@@ -71,7 +71,7 @@ public class GemOreBlock extends ExperienceDroppingBlock implements BeamLitBlock
 
     @Environment(EnvType.CLIENT)
     private static void glint(World world, BlockPos pos, BlockState state, Random random, float atFullLight) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             return;
         }
         java.util.Optional<net.sevenstars.middleearth.resources.datas.gems.GemType> gemType =

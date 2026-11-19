@@ -134,7 +134,7 @@ public class LapidaryScreenHandler extends ScreenHandler {
         this.player = playerInventory.player;
         this.properties = new ArrayPropertyDelegate(PROPERTY_COUNT);
         properties.set(P_MODE, table != null && atWheel ? FACETING : READING);
-        if (table != null && !player.getWorld().isClient()) {
+        if (table != null && !player.getEntityWorld().isClient()) {
             table.claim(player.getUuid(), atWheel);
         }
 
@@ -358,7 +358,7 @@ public class LapidaryScreenHandler extends ScreenHandler {
             if (getState() == STATE_STUDYING || isCutActive() || faceting == isFaceting()) {
                 return false;
             }
-            if (table != null && !player.getWorld().isClient()) {
+            if (table != null && !player.getEntityWorld().isClient()) {
                 net.minecraft.server.network.ServerPlayerEntity other = table.otherUser(player, faceting);
                 if (other != null) {
                     player.sendMessage(net.minecraft.text.Text.translatable("message.middle-earth.lapidary_table.in_use",
@@ -428,10 +428,10 @@ public class LapidaryScreenHandler extends ScreenHandler {
     }
 
     private boolean start() {
-        if (getState() == STATE_STUDYING || player.getWorld().isClient()) {
+        if (getState() == STATE_STUDYING || player.getEntityWorld().isClient()) {
             return false;
         }
-        Setup setup = setup(getGem(), player.getWorld().getRegistryManager());
+        Setup setup = setup(getGem(), player.getEntityWorld().getRegistryManager());
         if (setup == null || hasNotesWaiting()) {
             return false;
         }
@@ -508,19 +508,19 @@ public class LapidaryScreenHandler extends ScreenHandler {
             properties.set(P_STATE, STATE_IDLE);
             properties.set(P_GRADE, 0);
         }
-        if (inventory == gemInventory && table != null && !player.getWorld().isClient()) {
+        if (inventory == gemInventory && table != null && !player.getEntityWorld().isClient()) {
             table.setStudyGem(getGem());
         }
     }
 
     private void takeStudyGem() {
-        if (table != null && !player.getWorld().isClient() && !table.getStudyGem().isEmpty() && getGem().isEmpty()) {
+        if (table != null && !player.getEntityWorld().isClient() && !table.getStudyGem().isEmpty() && getGem().isEmpty()) {
             gemInventory.setStack(GEM, table.getStudyGem().copy());
         }
     }
 
     private void leaveStudyGem() {
-        if (table != null && !player.getWorld().isClient()) {
+        if (table != null && !player.getEntityWorld().isClient()) {
             ItemStack gem = gemInventory.removeStack(GEM);
             table.setStudyGem(gem);
         }
@@ -578,12 +578,12 @@ public class LapidaryScreenHandler extends ScreenHandler {
     public void onClosed(PlayerEntity player) {
         super.onClosed(player);
         boolean studying = !isFaceting();
-        ItemStack gem = table != null && !player.getWorld().isClient() ? gemInventory.removeStack(GEM) : ItemStack.EMPTY;
+        ItemStack gem = table != null && !player.getEntityWorld().isClient() ? gemInventory.removeStack(GEM) : ItemStack.EMPTY;
         context.run((world, pos) -> dropInventory(player, gemInventory));
         if (table != null) {
             table.abandonFacet(player.getUuid());
             table.release(player.getUuid());
-            if (!player.getWorld().isClient() && studying) {
+            if (!player.getEntityWorld().isClient() && studying) {
                 table.setStudyGem(gem);
             }
         }

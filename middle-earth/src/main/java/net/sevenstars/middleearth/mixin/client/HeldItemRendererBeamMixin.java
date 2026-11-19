@@ -1,8 +1,8 @@
 package net.sevenstars.middleearth.mixin.client;
 
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
@@ -25,11 +25,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class HeldItemRendererBeamMixin {
     @Shadow
     @Final
-    private EntityRenderDispatcher entityRenderDispatcher;
+    private EntityRenderManager entityRenderDispatcher;
 
-    @Inject(at = @At("HEAD"), method = "renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemDisplayContext;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V", cancellable = true)
+    @Inject(at = @At("HEAD"), method = "renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemDisplayContext;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;I)V", cancellable = true)
     private void middleearth$noteLamp(LivingEntity entity, ItemStack stack, ItemDisplayContext context, MatrixStack matrices,
-                                      VertexConsumerProvider consumers, int light, CallbackInfo ci) {
+                                      OrderedRenderCommandQueue consumers, int light, CallbackInfo ci) {
         if (context.isFirstPerson()) {
             LampBeams.noteFirstPerson(stack, context.isLeftHand(), matrices.peek().getPositionMatrix());
             HeldFlames.noteFirstPerson(stack, context.isLeftHand(), matrices.peek().getPositionMatrix());
@@ -42,7 +42,7 @@ public class HeldItemRendererBeamMixin {
     @Inject(at = @At("HEAD"), method = "renderFirstPersonItem", cancellable = true)
     private void middleearth$gripLight(AbstractClientPlayerEntity player, float tickProgress, float pitch, Hand hand,
                                        float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
-                                       VertexConsumerProvider consumers, int light, CallbackInfo ci) {
+                                       OrderedRenderCommandQueue consumers, int light, CallbackInfo ci) {
         if (hand != Hand.OFF_HAND || player.isInvisible() || player.isUsingSpyglass() || !GrippedLights.gripped(item)) {
             return;
         }

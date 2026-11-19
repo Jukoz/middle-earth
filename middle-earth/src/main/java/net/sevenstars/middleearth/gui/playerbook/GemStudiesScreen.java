@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.gui.playerbook;
 
+import net.minecraft.client.gui.Click;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.recipe.RecipeSerializerRegistryME;
 
@@ -422,10 +423,13 @@ public class GemStudiesScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         if (button == 0 && page == ARTS && !heldBook().isEmpty()) {
             if (clickArts(mouseX, mouseY)) {
-                client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.2F));
+                client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.2F));
                 return true;
             }
         } else if (button == 0 && !heldBook().isEmpty()) {
@@ -433,12 +437,12 @@ public class GemStudiesScreen extends Screen {
                 int rowY = top() + 40 + i * 18;
                 if (mouseX >= left() + 42 && mouseX <= left() + 150 && mouseY >= rowY && mouseY < rowY + 18) {
                     selected = GemTypeRegistry.ALL.get(i);
-                    client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.2F));
+                    client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.2F));
                     return true;
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(new Click(mouseX, mouseY, click.buttonInfo()), doubled);
     }
 
     private int drawWrapped(DrawContext context, Text text, int x, int y, int width, int color) {

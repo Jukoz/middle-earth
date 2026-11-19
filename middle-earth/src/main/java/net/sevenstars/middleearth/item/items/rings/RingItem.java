@@ -14,7 +14,7 @@ import net.minecraft.util.Formatting;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.RingForgingDataComponent;
-import net.sevenstars.middleearth.item.dataComponents.TemperatureDataComponent;
+import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.registries.content.rings.RingMetalRegistry;
 import net.sevenstars.middleearth.registries.content.rings.RingThemeRegistry;
@@ -94,12 +94,12 @@ public class RingItem extends Item {
         }
         ItemStack worn = RingSlot.get(user);
         if (!RingSlot.canRemove(user, worn)) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 RingSlot.bound(user);
             }
             return ActionResult.FAIL;
         }
-        if (!world.isClient) {
+        if (!world.isClient()) {
             RingSlot.set(user, stack);
             user.setStackInHand(hand, worn.copy());
             RingSlot.playEquipSound(user);

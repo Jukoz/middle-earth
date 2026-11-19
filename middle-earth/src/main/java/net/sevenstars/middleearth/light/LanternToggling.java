@@ -28,7 +28,7 @@ public final class LanternToggling {
             return ActionResult.PASS;
         }
         boolean on = !HeldLights.isOn(stack);
-        if (!world.isClient) {
+        if (!world.isClient()) {
             stack.set(DataComponentTypesME.LAMP_ON, on);
             world.playSound(null, player.getBlockPos(), on ? SoundEvents.ITEM_FLINTANDSTEEL_USE : SoundEvents.BLOCK_CANDLE_EXTINGUISH,
                 SoundCategory.PLAYERS, 0.6F, 1.3F);

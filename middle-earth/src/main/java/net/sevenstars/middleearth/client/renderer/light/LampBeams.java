@@ -11,14 +11,16 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.RenderSetup;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexFormats;
@@ -109,7 +111,7 @@ public final class LampBeams {
     public static Beam held(PlayerEntity player, HeldLight.Beam light, float tickProgress) {
         Vec3d look = player.getRotationVec(tickProgress);
         Vec3d from = lens(player, look, tickProgress);
-        return new Beam(from, BeamLights.beamEnd(player.getWorld(), from, look, light.range()), light.color());
+        return new Beam(from, BeamLights.beamEnd(player.getEntityWorld(), from, look, light.range()), light.color());
     }
 
     /** Lens position: from the drawn first-person hand if fresh, else estimated from the raised arm. */
@@ -166,7 +168,7 @@ public final class LampBeams {
         float scale = (float) (world / hand);
         Vector3f view = new Vector3f(handView.x * scale, handView.y * scale, handView.z);
         Vector3f offset = new Quaternionf(camera.getRotation()).transform(view);
-        return camera.getPos().add(offset.x, offset.y, offset.z);
+        return camera.getCameraPos().add(offset.x, offset.y, offset.z);
     }
 
     /** A point of the world-turned hand matrix back into view space. */
@@ -177,15 +179,15 @@ public final class LampBeams {
     }
 
     private static void renderHeld(WorldRenderContext context) {
-        ClientWorld world = context.world();
-        MatrixStack matrices = context.matrixStack();
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientWorld world = client.world;
+        MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
         if (world == null || matrices == null || consumers == null) {
             return;
         }
-        float tickProgress = context.tickCounter().getTickProgress(true);
-        Vec3d camera = context.camera().getPos();
-        MinecraftClient client = MinecraftClient.getInstance();
+        float tickProgress = client.getRenderTickCounter().getTickProgress(true);
+        Vec3d camera = client.gameRenderer.getCamera().getCameraPos();
         for (AbstractClientPlayerEntity player : world.getPlayers()) {
             if (!(HeldLights.held(player) instanceof HeldLight.Beam light)) {
                 continue;
@@ -204,10 +206,10 @@ public final class LampBeams {
     }
 
     public static RenderLayer layer() {
-        return RenderLayer.getDragonRays();
+        return RenderLayers.dragonRays();
     }
 
-    private static final RenderLayer OVERLAY_LAYER = RenderLayer.of(MiddleEarth.MOD_ID + "_held_beam", 1536, false, false,
+    private static final RenderLayer OVERLAY_LAYER = RenderLayer.of(MiddleEarth.MOD_ID + "_held_beam", RenderSetup.builder(
         RenderPipelines.register(RenderPipeline.builder(RenderPipelines.TRANSFORMS_PROJECTION_FOG_SNIPPET)
             .withLocation(MiddleEarth.id("pipeline/held_beam"))
             .withVertexShader("core/rendertype_lightning")
@@ -216,8 +218,7 @@ public final class LampBeams {
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withBlend(BlendFunction.LIGHTNING)
             .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.TRIANGLES)
-            .build()),
-        RenderLayer.MultiPhaseParameters.builder().build(false));
+            .build())).expectedBufferSize(1536).build());
 
     public static double fadeLength(int range) {
         return range * FADE_SHARE;

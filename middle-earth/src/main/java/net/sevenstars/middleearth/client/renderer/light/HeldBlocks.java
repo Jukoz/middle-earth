@@ -7,7 +7,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
@@ -46,7 +46,7 @@ public final class HeldBlocks {
         return state;
     }
 
-    public static boolean renderThirdPerson(ItemStack stack, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+    public static boolean renderThirdPerson(ItemStack stack, MatrixStack matrices, OrderedRenderCommandQueue consumers, int light) {
         HeldLightData data = HeldLights.data(true, stack);
         BlockState state = data == null ? null : state(data, stack);
         if (state == null) {
@@ -69,7 +69,7 @@ public final class HeldBlocks {
         return true;
     }
 
-    public static boolean renderFirstPerson(ItemStack stack, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+    public static boolean renderFirstPerson(ItemStack stack, MatrixStack matrices, OrderedRenderCommandQueue consumers, int light) {
         HeldLightData data = HeldLights.data(true, stack);
         BlockState state = data == null ? null : state(data, stack);
         if (state == null) {
@@ -86,8 +86,7 @@ public final class HeldBlocks {
         return true;
     }
 
-    private static void render(BlockState state, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
-        MinecraftClient.getInstance().getBlockRenderManager().renderBlockAsEntity(state, matrices, consumers, light,
-            OverlayTexture.DEFAULT_UV);
+    private static void render(BlockState state, MatrixStack matrices, OrderedRenderCommandQueue consumers, int light) {
+        consumers.submitBlock(matrices, state, light, OverlayTexture.DEFAULT_UV, 0);
     }
 }

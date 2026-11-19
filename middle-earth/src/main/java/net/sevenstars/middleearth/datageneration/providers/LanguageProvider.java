@@ -6,7 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.block.special.forge.MetalTypes;
+import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
@@ -42,6 +42,9 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Elvenkings Halls", "Elvenking's Halls");
         specialNames.put("Nurn", "Núrn");
         specialNames.put("Rhun", "Rhûn");
+        specialNames.put("Anorien", "Anórien");
+        specialNames.put("Udun", "Udûn");
+        specialNames.put("Morsel", "Morel");
         specialNames.put("Lorien", "Lórien");
         specialNames.put("Nazgul", "Nazgûl");
         specialNames.put("Capital", "Dale Capital");

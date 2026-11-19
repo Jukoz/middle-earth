@@ -42,7 +42,7 @@ public final class RingTooltip {
         if (forging == null) {
             return;
         }
-        if (!Screen.hasShiftDown()) {
+        if (!net.minecraft.client.MinecraftClient.getInstance().isShiftPressed()) {
             tooltip.accept(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".gem_info.hold_shift").formatted(Formatting.DARK_GRAY));
             return;
         }

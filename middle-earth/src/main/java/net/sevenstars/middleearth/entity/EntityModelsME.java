@@ -1,12 +1,13 @@
 package net.sevenstars.middleearth.entity;
 
+import net.sevenstars.middleearth.features.storage.block.coffers.CofferModels;
+
 import com.google.common.collect.ImmutableMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.sevenstars.middleearth.block.special.bellows.BellowsBlockEntityRenderer;
-import net.sevenstars.middleearth.block.special.coffers.*;
-import net.sevenstars.middleearth.block.special.reinforcedChest.ReinforcedChestEntityRenderer;
+import net.sevenstars.middleearth.features.smithing.block.bellows.BellowsBlockEntityRenderer;
+import net.sevenstars.middleearth.features.storage.block.reinforcedChest.ReinforcedChestEntityRenderer;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlockEntityRenderer;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntityModel;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollModel;
@@ -45,14 +46,14 @@ public class EntityModelsME {
 
         builder.put(EntityModelLayersME.REINFORCED_CHEST, ReinforcedChestEntityRenderer.getTexturedModelData());
         builder.put(EntityModelLayersME.BELLOWS, BellowsBlockEntityRenderer.getTexturedModelData());
-        builder.put(EntityModelLayersME.LARCH_COFFER, LarchCofferEntityRenderer.getTexturedModelData());
-        builder.put(EntityModelLayersME.PINE_COFFER, PineCofferEntityRenderer.getTexturedModelData());
-        builder.put(EntityModelLayersME.SPRUCE_COFFER, SpruceCofferEntityRenderer.getTexturedModelData());
-        builder.put(EntityModelLayersME.FIR_COFFER, FirCofferEntityRenderer.getTexturedModelData());
-        builder.put(EntityModelLayersME.BEECH_COFFER, BeechCofferEntityRenderer.getTexturedModelData());
-        builder.put(EntityModelLayersME.CHESTNUT_COFFER, ChestnutCofferEntityRenderer.getTexturedModelData());
-        builder.put(EntityModelLayersME.OAK_COFFER, OakCofferEntityRenderer.getTexturedModelData());
-        builder.put(EntityModelLayersME.WILLOW_COFFER, WillowCofferEntityRenderer.getTexturedModelData());
+        builder.put(EntityModelLayersME.LARCH_COFFER, CofferModels.larch());
+        builder.put(EntityModelLayersME.PINE_COFFER, CofferModels.pine());
+        builder.put(EntityModelLayersME.SPRUCE_COFFER, CofferModels.spruce());
+        builder.put(EntityModelLayersME.FIR_COFFER, CofferModels.fir());
+        builder.put(EntityModelLayersME.BEECH_COFFER, CofferModels.beech());
+        builder.put(EntityModelLayersME.CHESTNUT_COFFER, CofferModels.chestnut());
+        builder.put(EntityModelLayersME.OAK_COFFER, CofferModels.oak());
+        builder.put(EntityModelLayersME.WILLOW_COFFER, CofferModels.willow());
         builder.put(EntityModelLayersME.OLD_SKULL, OldSkullBlockEntityRenderer.getTexturedModelData());
         builder.put(EntityModelLayersME.REINFORCED_BARREL, BarrelEntityModel.getTexturedModelData());
         builder.put(EntityModelLayersME.REINFORCED_BARREL_WATER_MASK, BarrelEntityModel.getBaseTexturedModelData());

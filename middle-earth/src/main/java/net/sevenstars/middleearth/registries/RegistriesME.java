@@ -1,7 +1,22 @@
 package net.sevenstars.middleearth.registries;
 
+import net.sevenstars.middleearth.features.farming.FarmingItems;
+
+import net.sevenstars.middleearth.features.storage.StorageBlocks;
+
+import net.sevenstars.middleearth.features.cooking.CookingItems;
+
+import net.sevenstars.middleearth.mixin.ShovelItemAccessor;
 import net.fabricmc.fabric.api.item.v1.ComponentTooltipAppenderRegistry;
 import net.fabricmc.fabric.api.registry.*;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.enums.BedPart;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.world.poi.PointOfInterestType;
+import net.minecraft.world.poi.PointOfInterestTypes;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeveledCauldronBlock;
 import net.minecraft.block.cauldron.CauldronBehavior;
@@ -11,6 +26,7 @@ import net.minecraft.item.HoeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -21,18 +37,19 @@ import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
-import net.sevenstars.middleearth.block.registration.GenericBlockSetRegistryME;
+import net.sevenstars.middleearth.features.building.GenericBlockSetRegistryME;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
-import net.sevenstars.middleearth.datageneration.content.models.HotMetalsModel;
+import net.sevenstars.middleearth.features.smithing.datagen.HotMetalsModel;
 import net.sevenstars.middleearth.datageneration.content.models.SimpleDyeableItemModel;
 import net.sevenstars.middleearth.datageneration.content.tags.LeavesSets;
 import net.sevenstars.middleearth.datageneration.content.tags.Saplings;
 import net.sevenstars.middleearth.item.*;
 
-import java.io.File;
+import java.util.ArrayList;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class RegistriesME {
@@ -61,51 +78,26 @@ public class RegistriesME {
 
         //ashen_stone
 
-        if (MiddleEarth.IS_DEBUG){
-            try {
-                File aliases = new File("aliases.txt");
-
-                if (aliases.createNewFile()) {
-                    MiddleEarth.LOGGER.logInfoMsg("File created: " + aliases.getName());
-                } else {
-                    MiddleEarth.LOGGER.logWarn("File already exists.");
-                }
-            } catch (IOException e) {
-                MiddleEarth.LOGGER.logError("An error occurred.", e);
+        List<String> log = new ArrayList<>();
+        for (RegistryAliasesME.Alias alias: RegistryAliasesME.aliases) {
+            String name = alias.name();
+            for (Map.Entry<String, String> map : specialAliases.entrySet()) {
+                name = name.replaceAll(map.getKey(), map.getValue());
             }
+            addAlias(alias.registry(), name, alias.name(), log);
+        }
+        for (RegistryAliasesME.ManualAlias alias: RegistryAliasesME.manualAliases) {
+            addAlias(alias.registry(), alias.oldName(), alias.newName(), log);
+        }
 
-            try {
-                FileWriter myWriter = new FileWriter("aliases.txt");
-                for (RegistryAliasesME.Alias alias: RegistryAliasesME.aliases) {
-                    String name = alias.name();
-                    for (Map.Entry<String, String> map : specialAliases.entrySet()) {
-                        name = name.replaceAll(map.getKey(), map.getValue());
-                    }
-                    alias.registry().addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, name), Identifier.of(MiddleEarth.MOD_ID, alias.name()));
-                    myWriter.write(alias.registry().getKey().getValue().getPath() + ": " + Identifier.of(MiddleEarth.OLD_MOD_ID, name) + " -> " + Identifier.of(MiddleEarth.MOD_ID, alias.name()) + "\r\n");
+        if (MiddleEarth.IS_DEBUG){
+            try (FileWriter writer = new FileWriter("aliases.txt")) {
+                for (String line : log) {
+                    writer.write(line + "\r\n");
                 }
-
-                for (RegistryAliasesME.ManualAlias alias: RegistryAliasesME.manualAliases) {
-                    alias.registry().addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, alias.oldName()), Identifier.of(MiddleEarth.MOD_ID, alias.newName()));
-                    myWriter.write(alias.registry().getKey().getValue().getPath() + ": " + Identifier.of(MiddleEarth.OLD_MOD_ID, alias.oldName()) + " -> " + Identifier.of(MiddleEarth.MOD_ID, alias.newName()) + "\r\n");
-                }
-
-                myWriter.close();
                 MiddleEarth.LOGGER.logTrace("Successfully wrote to the file.");
             } catch (IOException e) {
                 MiddleEarth.LOGGER.logError("RegistriesME :: An error occurred.", e);
-            }
-        } else {
-            for (RegistryAliasesME.Alias alias: RegistryAliasesME.aliases) {
-                String name = alias.name();
-                for (Map.Entry<String, String> map : specialAliases.entrySet()) {
-                    name = name.replaceAll(map.getKey(), map.getValue());
-                }
-                alias.registry().addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, name), Identifier.of(MiddleEarth.MOD_ID, alias.name()));
-            }
-
-            for (RegistryAliasesME.ManualAlias alias: RegistryAliasesME.manualAliases) {
-                alias.registry().addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, alias.oldName()), Identifier.of(MiddleEarth.MOD_ID, alias.newName()));
             }
         }
 
@@ -113,6 +105,13 @@ public class RegistriesME {
             alias.registry().addAlias(Identifier.of(MiddleEarth.MOD_ID, alias.oldName()), Identifier.of(MiddleEarth.MOD_ID, alias.newName()));
             alias.registry().addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, alias.oldName()), Identifier.of(MiddleEarth.MOD_ID, alias.newName()));
         }
+    }
+
+    private static void addAlias(Registry<?> registry, String oldName, String newName, List<String> log) {
+        Identifier oldId = Identifier.of(MiddleEarth.OLD_MOD_ID, oldName);
+        Identifier newId = Identifier.of(MiddleEarth.MOD_ID, newName);
+        registry.addAlias(oldId, newId);
+        log.add(registry.getKey().getValue().getPath() + ": " + oldId + " -> " + newId);
     }
 
     public static void registerToolTipAppenders() {
@@ -181,7 +180,7 @@ public class RegistriesME {
 
         FlammableBlockRegistry.getDefaultInstance().add(DecorativeBlockRegistryME.REINFORCED_SCAFFOLDING, 60, 60);
 
-        FlammableBlockRegistry.getDefaultInstance().add(DecorativeBlockRegistryME.WOOD_PILE, 5, 5);
+        FlammableBlockRegistry.getDefaultInstance().add(StorageBlocks.WOOD_PILE, 5, 5);
 
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.LEBETHRON_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.BERRY_HOLLY_LEAVES, 30, 60);
@@ -193,9 +192,33 @@ public class RegistriesME {
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.DRY_PINE_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.PINE_BRANCHES, 30, 60);
 
-        LeavesSets.leaves.forEach(block -> {
+        LeavesSets.getWoodSetLeaves().forEach(block -> {
             FlammableBlockRegistry.getDefaultInstance().add(block, 30, 60);
         });
+    }
+
+    public static void registerShovelPaths() {
+        Map<Block, BlockState> pathStates = ShovelItemAccessor.getPathStates();
+        pathStates.put(BlockRegistryME.DRY_DIRT, Blocks.DIRT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.CHALKSOIL_GRASS_BLOCK, BlockRegistryME.CHALKSOIL_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.CHALKSOIL, BlockRegistryME.CHALKSOIL_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.GRASSY_CHALKSOIL, BlockRegistryME.CHALKSOIL_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.COARSE_CHALKSOIL, BlockRegistryME.CHALKSOIL_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.LOAM_GRASS_BLOCK, BlockRegistryME.LOAM_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.LOAM, BlockRegistryME.LOAM_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.GRASSY_LOAM, BlockRegistryME.LOAM_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.COARSE_LOAM, BlockRegistryME.LOAM_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.PEAT_GRASS_BLOCK, BlockRegistryME.PEAT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.PEAT, BlockRegistryME.PEAT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.GRASSY_PEAT, BlockRegistryME.PEAT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.COARSE_PEAT, BlockRegistryME.PEAT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.SILT_GRASS_BLOCK, BlockRegistryME.SILT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.SILT, BlockRegistryME.SILT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.GRASSY_SILT, BlockRegistryME.SILT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.COARSE_SILT, BlockRegistryME.SILT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.DIRTY_ROOTS, Blocks.DIRT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.GRASSY_DIRT, Blocks.DIRT_PATH.getDefaultState());
+        pathStates.put(BlockRegistryME.TURF, Blocks.DIRT_PATH.getDefaultState());
     }
 
     public static void registerTillableBlocks() {
@@ -356,7 +379,7 @@ public class RegistriesME {
             builder.add(NatureBlockRegistryME.TAN_SHRUB, 100);
 
             builder.add(DecorativeBlockRegistryME.ROPE, 150);
-            builder.add(DecorativeBlockRegistryME.WOOD_PILE, 200);
+            builder.add(StorageBlocks.WOOD_PILE, 200);
 
             builder.add(BlockRegistryME.WHITE_WOOL_SLAB, 50);
             builder.add(BlockRegistryME.ORANGE_WOOL_SLAB, 50);
@@ -409,7 +432,6 @@ public class RegistriesME {
             builder.add(BlockRegistryME.RED_WOOL_STAIRS, 100);
             builder.add(BlockRegistryME.BLACK_WOOL_STAIRS, 100);
 
-            builder.add(WeaponItemsME.WOODEN_SPEAR, 300);
             builder.add(WeaponItemsME.WOODEN_DAGGER, 150);
 
             builder.add(WeaponItemsME.GONDORIAN_BOW, 300);
@@ -449,6 +471,18 @@ public class RegistriesME {
             builder.add(WeaponItemsME.MORIA_GOBLIN_BOW, 300);
             builder.add(WeaponItemsME.GOBLIN_TOWN_BOW, 300);
         }));
+    }
+
+    // Vanilla only lists its own beds as villager homes
+    public static void registerBedPointsOfInterest() {
+        RegistryEntry<PointOfInterestType> home = Registries.POINT_OF_INTEREST_TYPE.getOrThrow(PointOfInterestTypes.HOME);
+        for (Block bed : List.of(DecorativeBlockRegistryME.FANCY_BED, DecorativeBlockRegistryME.FUR_BED, DecorativeBlockRegistryME.STRAW_BED)) {
+            for (BlockState state : bed.getStateManager().getStates()) {
+                if (state.get(BedBlock.PART) == BedPart.HEAD) {
+                    PointOfInterestTypes.POI_STATES_TO_TYPE.putIfAbsent(state, home);
+                }
+            }
+        }
     }
 
     public static void registerComposterBlocks() {
@@ -548,6 +582,12 @@ public class RegistriesME {
         registry.add(NatureBlockRegistryME.FLOWERING_LILY_PADS, 0.65f);
         registry.add(NatureBlockRegistryME.SMALL_LILY_PADS, 0.65f);
         registry.add(NatureBlockRegistryME.SMALL_FLOWERING_LILY_PADS, 0.65f);
+        registry.add(NatureBlockRegistryME.LARGE_LILY_PAD, 0.65f);
+        registry.add(NatureBlockRegistryME.LARGE_FLOWERING_LILY_PAD, 0.65f);
+        registry.add(NatureBlockRegistryME.DUCKWEED, 0.30f);
+        registry.add(NatureBlockRegistryME.WILLOW_VINES, 0.50f);
+        registry.add(NatureBlockRegistryME.MIRKWOOD_VINES, 0.50f);
+        registry.add(NatureBlockRegistryME.FROZEN_GROWTH, 0.30f);
         registry.add(NatureBlockRegistryME.RED_HEATHER_BUSH, 0.30f);
         registry.add(NatureBlockRegistryME.RUSHES, 0.30f);
         registry.add(NatureBlockRegistryME.BRAMBLES_OF_MORDOR, 0.10f);
@@ -608,7 +648,7 @@ public class RegistriesME {
         registry.add(NatureBlockRegistryME.ASPEN_SAPLING, 0.3F);
         registry.add(NatureBlockRegistryME.BEECH_SAPLING, 0.3F);
 
-        LeavesSets.leaves.forEach(block -> {
+        LeavesSets.getWoodSetLeaves().forEach(block -> {
             registry.add(block, 0.3F);
         });
 
@@ -657,12 +697,12 @@ public class RegistriesME {
         registry.add(FoodItemsME.TOMATO, 0.5F);
         registry.add(FoodItemsME.BELL_PEPPER, 0.5F);
         registry.add(FoodItemsME.CUCUMBER, 0.5F);
-        registry.add(FoodItemsME.GARLIC, 0.5F);
-        registry.add(FoodItemsME.LEEK, 0.5F);
+        registry.add(FarmingItems.GARLIC, 0.5F);
+        registry.add(FarmingItems.LEEK, 0.5F);
         registry.add(FoodItemsME.LETTUCE, 0.5F);
-        registry.add(FoodItemsME.ONION, 0.5F);
+        registry.add(FarmingItems.ONION, 0.5F);
 
-        registry.add(FoodItemsME.LAYERED_CAKE, 1.0F);
+        registry.add(CookingItems.LAYERED_CAKE, 1.0F);
         registry.add(FoodItemsME.BERRY_PIE, 1.0F);
         registry.add(FoodItemsME.VEGETABLE_SKEWER, 1.0F);
         registry.add(FoodItemsME.VEGETABLE_SOUP, 1.0F);
@@ -676,12 +716,12 @@ public class RegistriesME {
         registry.add(ResourceItemsME.DRIED_PIPEWEED, 0.3F);
         registry.add(ResourceItemsME.PINECONE, 0.3F);
 
-        registry.add(ResourceItemsME.BELL_PEPPER_SEEDS, 0.3F);
-        registry.add(ResourceItemsME.CUCUMBER_SEEDS, 0.3F);
-        registry.add(ResourceItemsME.FLAX_SEEDS, 0.3F);
-        registry.add(ResourceItemsME.LETTUCE_SEEDS, 0.3F);
-        registry.add(ResourceItemsME.TOMATO_SEEDS, 0.3F);
-        registry.add(ResourceItemsME.PIPEWEED_SEEDS, 0.3F);
+        registry.add(FarmingItems.BELL_PEPPER_SEEDS, 0.3F);
+        registry.add(FarmingItems.CUCUMBER_SEEDS, 0.3F);
+        registry.add(FarmingItems.FLAX_SEEDS, 0.3F);
+        registry.add(FarmingItems.LETTUCE_SEEDS, 0.3F);
+        registry.add(FarmingItems.TOMATO_SEEDS, 0.3F);
+        registry.add(FarmingItems.PIPEWEED_SEEDS, 0.3F);
     }
 
     public static void registerLandPathNodeTypesBlocks() {
@@ -736,7 +776,7 @@ public class RegistriesME {
 
     //This not good but will do for now until more cases appear
     public static final CauldronBehavior CLEAN_ITEM = (state, world, pos, player, hand, stack) -> {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             player.giveItemStack(new ItemStack(Items.BONE));
             stack.decrement(1);
         }
@@ -753,7 +793,7 @@ public class RegistriesME {
         if (!stack.contains(DataComponentTypesME.TEMPERATURE_DATA)) {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         }
-        if (!world.isClient) {
+        if (!world.isClient()) {
             ItemStack originalStack = stack.copy();
             originalStack.setCount(1);
             originalStack.remove(DataComponentTypesME.TEMPERATURE_DATA);
@@ -792,7 +832,7 @@ public class RegistriesME {
         } else if (!stack.contains(DataComponentTypes.DYED_COLOR)) {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         } else {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 stack.remove(DataComponentTypes.DYED_COLOR);
                 player.incrementStat(Stats.CLEAN_ARMOR);
                 LeveledCauldronBlock.decrementFluidLevel(state, world, pos);

@@ -9,32 +9,40 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.SpriteHolder;
+import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
+import org.jetbrains.annotations.Nullable;
 
-/** Draws the table's crank, wheel, lenses, lamp, studied gem and fitted pump. */
+/**
+ * Draws the table's crank, wheel, lenses, lamp, studied gem and fitted pump. Everything the frame needs is copied from
+ * the block entity into {@link State} first, then submitted to the render queue.
+ */
 @Environment(EnvType.CLIENT)
-public class LapidaryTableRenderer implements BlockEntityRenderer<LapidaryTableBlockEntity> {
+public class LapidaryTableRenderer implements BlockEntityRenderer<LapidaryTableBlockEntity, LapidaryTableRenderer.State> {
     private static final float AXIS_Y = 10.5F / 16.0F;
     private static final float AXIS_Z = 8.0F / 16.0F;
     private static final float HANDLE_DEGREES_PER_TICK = 360.0F / 20.0F;
@@ -49,73 +57,105 @@ public class LapidaryTableRenderer implements BlockEntityRenderer<LapidaryTableB
     private static final float GEM_Y = 14.25F + 1.44F + 0.1F;
     private static final int WATER_COLOR = 0xC03F76E4;
     private static final float DOP_GEM_X = 7.95F, DOP_GEM_Y = 16.65F, DOP_GEM_Z = 8;
+    private static final SpriteIdentifier PUMP_STANDARD = blockSprite(MiddleEarth.id("block/foot_pump_standard"));
+    private static final SpriteIdentifier PUMP_NUMENOREAN = blockSprite(MiddleEarth.id("block/foot_pump_numenorean"));
+    private static final SpriteIdentifier WATER = blockSprite(Identifier.ofVanilla("block/water_still"));
 
     private final BlockRenderManager blocks;
-    private final ItemRenderer items;
+    private final ItemModelManager itemModels;
+    private final SpriteHolder sprites;
 
     public LapidaryTableRenderer(BlockEntityRendererFactory.Context context) {
-        this.blocks = context.getRenderManager();
-        this.items = context.getItemRenderer();
+        this.blocks = context.renderManager();
+        this.itemModels = context.itemModelManager();
+        this.sprites = context.spriteHolder();
+    }
+
+    private static SpriteIdentifier blockSprite(Identifier id) {
+        return new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, id);
     }
 
     @Override
-    public void render(LapidaryTableBlockEntity table, float tickProgress, MatrixStack matrices,
-                       VertexConsumerProvider vertexConsumers, int light, int overlay, Vec3d cameraPos) {
-        BlockState state = table.getCachedState();
-        if (!state.contains(LapidaryTableBlock.PART) || state.get(LapidaryTableBlock.PART) != LapidaryTableBlock.Part.TABLE
-            || table.getWorld() == null) {
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void updateRenderState(LapidaryTableBlockEntity table, State state, float tickProgress, Vec3d cameraPos,
+                                  ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay) {
+        BlockEntityRenderer.super.updateRenderState(table, state, tickProgress, cameraPos, crumblingOverlay);
+        BlockState block = table.getCachedState();
+        state.visible = block.contains(LapidaryTableBlock.PART) && block.get(LapidaryTableBlock.PART) == LapidaryTableBlock.Part.TABLE
+            && table.getWorld() != null;
+        if (!state.visible) {
             return;
         }
-        boolean cutting = state.get(LapidaryTableBlock.CUTTING);
-        float ticks = cutting ? (table.getWorld().getTime() % 360L) + tickProgress : 0;
-        BlockState parts = state.with(LapidaryTableBlock.CUTTING, false).with(LapidaryTableBlock.FACING, Direction.NORTH);
+        long time = table.getWorld().getTime();
+        boolean cutting = block.get(LapidaryTableBlock.CUTTING);
+        state.facing = block.get(LapidaryTableBlock.FACING);
+        state.parts = block.with(LapidaryTableBlock.CUTTING, false).with(LapidaryTableBlock.FACING, Direction.NORTH);
+        state.ticks = cutting ? (time % 360L) + tickProgress : 0;
+        state.pump = table.pumpTier();
+        state.pumpSeconds = cutting ? (time % 2000L + tickProgress) / 20.0F : 0;
+        state.water = table.getWater();
+        state.waterCapacity = table.waterCapacity();
+        state.wheel = wheel(table.upgrade(LapidaryTools.Slot.WHEEL));
+        state.lens = lens(table.upgrade(LapidaryTools.Slot.LENSES));
+        ItemStack lamp = table.upgrade(LapidaryTools.Slot.LAMP);
+        state.lamp = lamp.getItem() instanceof BlockItem lampItem ? lampItem.getBlock() : null;
+        state.lampLit = cutting || !table.getStudyGem().isEmpty();
+        state.gemSpin = (time + tickProgress) * 2;
+        int seed = (int) table.getPos().asLong();
+        itemModels.clearAndUpdate(state.cutGem, table.getCutGem(), ItemDisplayContext.FIXED, table.getWorld(), null, seed + 1);
+        itemModels.clearAndUpdate(state.studyGem, table.getStudyGem(), ItemDisplayContext.FIXED, table.getWorld(), null, seed);
+    }
+
+    @Override
+    public void render(State state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
+        if (!state.visible) {
+            return;
+        }
+        int light = state.lightmapCoordinates;
+        int overlay = OverlayTexture.DEFAULT_UV;
+        BlockState parts = state.parts;
 
         matrices.push();
         matrices.translate(0.5F, 0.0F, 0.5F);
-        matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(yRotation(state.get(LapidaryTableBlock.FACING))));
+        matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(yRotation(state.facing)));
         matrices.translate(-0.5F, 0.0F, -0.5F);
 
-        LapidaryTools pump = table.pumpTier();
-        if (pump != null) {
-            float seconds = cutting ? (table.getWorld().getTime() % 2000L + tickProgress) / 20.0F : 0;
-            renderPump(table, pump, parts, seconds, matrices, vertexConsumers, light, overlay);
+        if (state.pump != null) {
+            renderPump(state, parts, matrices, queue, light, overlay);
         }
 
         renderSpinning(parts.with(LapidaryTableBlock.PART, LapidaryTableBlock.Part.HANDLE),
-            ticks * HANDLE_DEGREES_PER_TICK, matrices, vertexConsumers, light, overlay);
-        renderSpinning(parts.with(LapidaryTableBlock.PART, wheel(table.upgrade(LapidaryTools.Slot.WHEEL))),
-            ticks * WHEEL_DEGREES_PER_TICK, matrices, vertexConsumers, light, overlay);
-        LapidaryTableBlock.Part lens = lens(table.upgrade(LapidaryTools.Slot.LENSES));
-        blocks.renderBlockAsEntity(parts.with(LapidaryTableBlock.PART, lens), matrices, vertexConsumers, light, overlay);
-        if (lens != LapidaryTableBlock.Part.LENS) {
-            BlockModelRenderer.render(matrices.peek(), vertexConsumers.getBuffer(TexturedRenderLayers.getItemEntityTranslucentCull()),
-                blocks.getModel(parts.with(LapidaryTableBlock.PART, lens == LapidaryTableBlock.Part.LENS_REFINED
-                    ? LapidaryTableBlock.Part.LENS_GLASS_REFINED : LapidaryTableBlock.Part.LENS_GLASS_EXQUISITE)),
-                1, 1, 1, light, overlay);
+            state.ticks * HANDLE_DEGREES_PER_TICK, matrices, queue, light, overlay);
+        renderSpinning(parts.with(LapidaryTableBlock.PART, state.wheel),
+            state.ticks * WHEEL_DEGREES_PER_TICK, matrices, queue, light, overlay);
+        queue.submitBlock(matrices, parts.with(LapidaryTableBlock.PART, state.lens), light, overlay, 0);
+        if (state.lens != LapidaryTableBlock.Part.LENS) {
+            BlockState glass = parts.with(LapidaryTableBlock.PART, state.lens == LapidaryTableBlock.Part.LENS_REFINED
+                ? LapidaryTableBlock.Part.LENS_GLASS_REFINED : LapidaryTableBlock.Part.LENS_GLASS_EXQUISITE);
+            queue.submitBlockStateModel(matrices, TexturedRenderLayers.getBlockTranslucentCull(), blocks.getModel(glass),
+                1, 1, 1, light, overlay, 0);
         }
 
-        boolean inUse = cutting || !table.getStudyGem().isEmpty();
-        ItemStack lamp = table.upgrade(LapidaryTools.Slot.LAMP);
-        if (lamp.getItem() instanceof BlockItem lampItem) {
-            renderLamp(lampItem.getBlock(), inUse, matrices, vertexConsumers, light, overlay);
+        if (state.lamp != null) {
+            renderLamp(state.lamp, state.lampLit, matrices, queue, light, overlay);
         }
-        ItemStack cutGem = table.getCutGem();
-        if (!cutGem.isEmpty()) {
+        if (!state.cutGem.isEmpty()) {
             matrices.push();
             matrices.translate(DOP_GEM_X / 16, DOP_GEM_Y / 16, DOP_GEM_Z / 16);
             matrices.scale(0.3F, 0.3F, 0.3F);
-            items.renderItem(cutGem, ItemDisplayContext.FIXED, light, OverlayTexture.DEFAULT_UV, matrices, vertexConsumers,
-                table.getWorld(), (int) table.getPos().asLong() + 1);
+            state.cutGem.render(matrices, queue, light, overlay, 0);
             matrices.pop();
         }
-        ItemStack gem = table.getStudyGem();
-        if (!gem.isEmpty()) {
+        if (!state.studyGem.isEmpty()) {
             matrices.push();
             matrices.translate(1.5F, GEM_Y / 16, 0.5F);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((table.getWorld().getTime() + tickProgress) * 2));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.gemSpin));
             matrices.scale(0.3F, 0.3F, 0.3F);
-            items.renderItem(gem, ItemDisplayContext.FIXED, light, OverlayTexture.DEFAULT_UV, matrices, vertexConsumers,
-                table.getWorld(), (int) table.getPos().asLong());
+            state.studyGem.render(matrices, queue, light, overlay, 0);
             matrices.pop();
         }
         matrices.pop();
@@ -133,8 +173,8 @@ public class LapidaryTableRenderer implements BlockEntityRenderer<LapidaryTableB
             : tier == LapidaryTools.RELIC ? LapidaryTableBlock.Part.LENS_EXQUISITE : LapidaryTableBlock.Part.LENS_REFINED;
     }
 
-    private void renderLamp(Block lamp, boolean lit, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
-                            int light, int overlay) {
+    private static void renderLamp(Block lamp, boolean lit, MatrixStack matrices, OrderedRenderCommandQueue queue,
+                                   int light, int overlay) {
         BlockState state = lamp.getDefaultState();
         if (state.contains(BeamLampBlock.FACING)) {
             state = state.with(BeamLampBlock.FACING, Direction.NORTH);
@@ -147,68 +187,66 @@ public class LapidaryTableRenderer implements BlockEntityRenderer<LapidaryTableB
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(45));
         matrices.scale(LAMP_SCALE, LAMP_SCALE, LAMP_SCALE);
         matrices.translate(-0.5F, 0, -0.5F);
-        blocks.renderBlockAsEntity(state, matrices, vertexConsumers, light, overlay);
+        queue.submitBlock(matrices, state, light, overlay, 0);
         matrices.pop();
     }
 
-    private void renderSpinning(BlockState part, float degrees, MatrixStack matrices,
-                                VertexConsumerProvider vertexConsumers, int light, int overlay) {
+    private static void renderSpinning(BlockState part, float degrees, MatrixStack matrices, OrderedRenderCommandQueue queue,
+                                       int light, int overlay) {
         matrices.push();
         matrices.translate(0.0F, AXIS_Y, AXIS_Z);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(degrees));
         matrices.translate(0.0F, -AXIS_Y, -AXIS_Z);
-        blocks.renderBlockAsEntity(part, matrices, vertexConsumers, light, overlay);
+        queue.submitBlock(matrices, part, light, overlay, 0);
         matrices.pop();
     }
 
-    private void renderPump(LapidaryTableBlockEntity table, LapidaryTools tier, BlockState parts, float seconds,
-                            MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
-        boolean relic = tier == LapidaryTools.RELIC;
-        blocks.renderBlockAsEntity(parts.with(LapidaryTableBlock.PART, relic ? LapidaryTableBlock.Part.PEDAL_BASE_ELVEN
-            : LapidaryTableBlock.Part.PEDAL_BASE), matrices, vertexConsumers, light, overlay);
+    private void renderPump(State state, BlockState parts, MatrixStack matrices, OrderedRenderCommandQueue queue,
+                            int light, int overlay) {
+        boolean relic = state.pump == LapidaryTools.RELIC;
+        queue.submitBlock(matrices, parts.with(LapidaryTableBlock.PART, relic ? LapidaryTableBlock.Part.PEDAL_BASE_ELVEN
+            : LapidaryTableBlock.Part.PEDAL_BASE), light, overlay, 0);
+        float seconds = state.pumpSeconds;
         float press = seconds > 0 ? 0.5F - 0.5F * MathHelper.cos(seconds * MathHelper.TAU) : 0;
         float angle = PEDAL_UP - PEDAL_PRESS * press;
         matrices.push();
         matrices.translate(0, HINGE_Y / 16, HINGE_Z / 16);
         matrices.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(angle));
         matrices.translate(0, -HINGE_Y / 16, -HINGE_Z / 16);
-        blocks.renderBlockAsEntity(parts.with(LapidaryTableBlock.PART, relic ? LapidaryTableBlock.Part.PEDAL_TOP_ELVEN
-            : LapidaryTableBlock.Part.PEDAL_TOP), matrices, vertexConsumers, light, overlay);
+        queue.submitBlock(matrices, parts.with(LapidaryTableBlock.PART, relic ? LapidaryTableBlock.Part.PEDAL_TOP_ELVEN
+            : LapidaryTableBlock.Part.PEDAL_TOP), light, overlay, 0);
         matrices.pop();
-        blocks.renderBlockAsEntity(parts.with(LapidaryTableBlock.PART, relic ? LapidaryTableBlock.Part.BASIN
-            : LapidaryTableBlock.Part.BUCKET), matrices, vertexConsumers, light, overlay);
+        queue.submitBlock(matrices, parts.with(LapidaryTableBlock.PART, relic ? LapidaryTableBlock.Part.BASIN
+            : LapidaryTableBlock.Part.BUCKET), light, overlay, 0);
 
-        var atlas = MinecraftClient.getInstance().getSpriteAtlas(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-        VertexConsumer cutout = vertexConsumers.getBuffer(RenderLayer.getEntityCutout(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE));
-        MatrixStack.Entry e = matrices.peek();
-        Sprite metal = atlas.apply(MiddleEarth.id(relic ? "block/foot_pump_numenorean" : "block/foot_pump_standard"));
-        leather(cutout, e, metal, angle, light, overlay);
+        Sprite metal = sprites.getSprite(relic ? PUMP_NUMENOREAN : PUMP_STANDARD);
+        queue.submitCustom(matrices, RenderLayers.entityCutout(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE), (e, cutout) -> {
+            leather(cutout, e, metal, angle, light, overlay);
+            float h = PIPE_HALF, s = 1.25F;
+            px(cutout, e, metal, 7.5F, 0, 10, 10.5F, 3, 11.5F, light, overlay);
+            pipe(cutout, e, metal, light, overlay,
+                9, PIPE_Y, 11.5F,
+                9, PIPE_Y, 15,
+                RISER_X, PIPE_Y, 15,
+                RISER_X, PIPE_Y, RISER_Z,
+                RISER_X, RISER_TOP - h, RISER_Z,
+                ARM_TO_X, RISER_TOP - h, RISER_Z,
+                ARM_TO_X, RISER_TOP - 2 * h - 0.75F, RISER_Z);
+            px(cutout, e, metal, RISER_X - s, 12, RISER_Z - s, RISER_X + s, 12.4F, RISER_Z + s, light, overlay);
+            px(cutout, e, metal, 12, 0.5F, 5, 13.5F, 3, 7, light, overlay);
+            pipe(cutout, e, metal, light, overlay, 13.5F, PIPE_Y, INLET_Z, VESSEL_WALL + 1.5F, PIPE_Y, INLET_Z);
+            px(cutout, e, metal, VESSEL_WALL - 1, PIPE_Y - s, INLET_Z - s, VESSEL_WALL, PIPE_Y + s, INLET_Z + s, light, overlay);
+        });
 
-        float h = PIPE_HALF, s = 1.25F;
-        px(cutout, e, metal, 7.5F, 0, 10, 10.5F, 3, 11.5F, light, overlay);
-        pipe(cutout, e, metal, light, overlay,
-            9, PIPE_Y, 11.5F,
-            9, PIPE_Y, 15,
-            RISER_X, PIPE_Y, 15,
-            RISER_X, PIPE_Y, RISER_Z,
-            RISER_X, RISER_TOP - h, RISER_Z,
-            ARM_TO_X, RISER_TOP - h, RISER_Z,
-            ARM_TO_X, RISER_TOP - 2 * h - 0.75F, RISER_Z);
-        px(cutout, e, metal, RISER_X - s, 12, RISER_Z - s, RISER_X + s, 12.4F, RISER_Z + s, light, overlay);
-        px(cutout, e, metal, 12, 0.5F, 5, 13.5F, 3, 7, light, overlay);
-        pipe(cutout, e, metal, light, overlay, 13.5F, PIPE_Y, INLET_Z, VESSEL_WALL + 1.5F, PIPE_Y, INLET_Z);
-        px(cutout, e, metal, VESSEL_WALL - 1, PIPE_Y - s, INLET_Z - s, VESSEL_WALL, PIPE_Y + s, INLET_Z + s, light, overlay);
-
-        int capacity = table.waterCapacity();
-        if (table.getWater() > 0 && capacity > 0) {
-            float fill = Math.min(1, table.getWater() / (float) capacity);
+        if (state.water > 0 && state.waterCapacity > 0) {
+            float fill = Math.min(1, state.water / (float) state.waterCapacity);
             float y = relic ? 1 + 4 * fill : 1 + 6 * fill;
             float x0 = 19, x1 = relic ? 27 : 25, z0 = relic ? 4 : 5, z1 = relic ? 12 : 11;
-            Sprite water = atlas.apply(net.minecraft.util.Identifier.ofVanilla("block/water_still"));
-            VertexConsumer translucent = vertexConsumers.getBuffer(TexturedRenderLayers.getItemEntityTranslucentCull());
+            Sprite water = sprites.getSprite(WATER);
             float u0 = water.getFrameU(0), u1 = water.getFrameU((x1 - x0) / 16), v0 = water.getFrameV(0), v1 = water.getFrameV((z1 - z0) / 16);
-            quad(translucent, e, light, overlay, WATER_COLOR, u0, u1, v0, v1, 0, 1, 0,
-                x0 / 16, y / 16, z1 / 16, x1 / 16, y / 16, z1 / 16, x1 / 16, y / 16, z0 / 16, x0 / 16, y / 16, z0 / 16);
+            queue.submitCustom(matrices, TexturedRenderLayers.getBlockTranslucentCull(), (e, translucent) ->
+                quad(translucent, e, light, overlay, WATER_COLOR, u0, u1, v0, v1, 0, 1, 0,
+                    x0 / 16, y / 16, z1 / 16, x1 / 16, y / 16, z1 / 16, x1 / 16, y / 16, z0 / 16, x0 / 16, y / 16, z0 / 16));
         }
     }
 
@@ -300,5 +338,23 @@ public class LapidaryTableRenderer implements BlockEntityRenderer<LapidaryTableB
             case WEST -> 270.0F;
             default -> 0.0F;
         };
+    }
+
+    public static class State extends BlockEntityRenderState {
+        public final ItemRenderState cutGem = new ItemRenderState();
+        public final ItemRenderState studyGem = new ItemRenderState();
+        public boolean visible;
+        public Direction facing = Direction.NORTH;
+        public BlockState parts;
+        public float ticks;
+        public @Nullable LapidaryTools pump;
+        public float pumpSeconds;
+        public int water;
+        public int waterCapacity;
+        public LapidaryTableBlock.Part wheel = LapidaryTableBlock.Part.WHEEL;
+        public LapidaryTableBlock.Part lens = LapidaryTableBlock.Part.LENS;
+        public @Nullable Block lamp;
+        public boolean lampLit;
+        public float gemSpin;
     }
 }

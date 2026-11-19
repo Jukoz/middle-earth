@@ -31,10 +31,10 @@ public class RingThemeRegistry {
 
     public static void bootstrap(Registerable<RingTheme> context) {
         RegistryEntryLookup<RingTheme> lookup = context.getRegistryLookup(RING_THEME_KEY);
-        register(context, lookup, SINDARIN, theme(DecorativeBlockRegistryME.ELVEN_TREATED_ANVIL, 40, 0xB4D7E3, RingWordRegistry.SINDARIN_WORDS));
-        register(context, lookup, KHUZDUL, theme(DecorativeBlockRegistryME.DWARVEN_TREATED_ANVIL, 15, 0xD9A55B, RingWordRegistry.KHUZDUL_WORDS));
-        register(context, lookup, ADUNAIC, theme(DecorativeBlockRegistryME.TREATED_ANVIL, 0, 0x7FA6C9, RingWordRegistry.ADUNAIC_WORDS));
-        register(context, lookup, BLACK_SPEECH, theme(DecorativeBlockRegistryME.ORCISH_TREATED_ANVIL, -40, 0xA0282C, RingWordRegistry.BLACK_SPEECH_WORDS));
+        register(context, lookup, SINDARIN, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.ELVEN_TREATED_ANVIL, 40, 0xB4D7E3, RingWordRegistry.SINDARIN_WORDS));
+        register(context, lookup, KHUZDUL, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.DWARVEN_TREATED_ANVIL, 15, 0xD9A55B, RingWordRegistry.KHUZDUL_WORDS));
+        register(context, lookup, ADUNAIC, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.TREATED_ANVIL, 0, 0x7FA6C9, RingWordRegistry.ADUNAIC_WORDS));
+        register(context, lookup, BLACK_SPEECH, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.ORCISH_TREATED_ANVIL, -40, 0xA0282C, RingWordRegistry.BLACK_SPEECH_WORDS));
     }
 
     private static RingTheme theme(Block anvil, int polarity, int color, TagKey<RingWord> words) {

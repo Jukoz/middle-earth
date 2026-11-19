@@ -1,5 +1,11 @@
 package net.sevenstars.middleearth.block.registration;
 
+import net.sevenstars.middleearth.features.cooking.block.CandleLayeredCakeBlock;
+import net.sevenstars.middleearth.features.cooking.block.LayeredCakeBlock;
+
+import net.sevenstars.middleearth.common.registration.BlockRegistrar;
+import net.sevenstars.middleearth.common.registration.RegistrationLists;
+import net.minecraft.block.OxidizablePaneBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -13,9 +19,8 @@ import net.sevenstars.middleearth.block.special.pointedBlocks.PointedDolomiteBlo
 import net.sevenstars.middleearth.block.special.pointedBlocks.PointedGalonnBlock;
 import net.sevenstars.middleearth.block.special.pointedBlocks.PointedIzherabanBlock;
 import net.sevenstars.middleearth.block.special.pointedBlocks.PointedLimestoneBlock;
-import net.sevenstars.middleearth.block.special.verticalSlabs.VerticalSlabBlock;
+import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
-import net.sevenstars.middleearth.datageneration.content.loot_tables.BlockDrops;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.minecraft.block.*;
 import net.minecraft.block.piston.PistonBehavior;
@@ -421,52 +426,52 @@ public class BlockRegistryME {
     public static final Block QUARTZ_BLOCK = registerMiscBlock("quartz_block",
             AmethystBlock::new,AbstractBlock.Settings.copy(Blocks.AMETHYST_BLOCK), true);
     public static final Block QUARTZ_CLUSTER = registerMiscBlock("quartz_cluster",
-            (settings) -> new AmethystClusterBlock(7,3, settings), AbstractBlock.Settings.copy(Blocks.AMETHYST_CLUSTER), false);
+            (settings) -> new AmethystClusterBlock(7,10, settings), AbstractBlock.Settings.copy(Blocks.AMETHYST_CLUSTER), false);
     public static final Block LARGE_QUARTZ_BUD = registerMiscBlock("large_quartz_bud",
-            (settings) -> new AmethystClusterBlock(5,3, settings), AbstractBlock.Settings.copy(BlockRegistryME.QUARTZ_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(5,10, settings), AbstractBlock.Settings.copy(BlockRegistryME.QUARTZ_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD), false);
     public static final Block MEDIUM_QUARTZ_BUD = registerMiscBlock("medium_quartz_bud",
-            (settings) -> new AmethystClusterBlock(4,3, settings), AbstractBlock.Settings.copy(BlockRegistryME.QUARTZ_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(4,10, settings), AbstractBlock.Settings.copy(BlockRegistryME.QUARTZ_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD), false);
     public static final Block SMALL_QUARTZ_BUD = registerMiscBlock("small_quartz_bud",
-            (settings) -> new AmethystClusterBlock(3,4, settings), AbstractBlock.Settings.copy(BlockRegistryME.QUARTZ_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(3,8, settings), AbstractBlock.Settings.copy(BlockRegistryME.QUARTZ_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD), false);
     public static final Block BUDDING_QUARTZ = registerMiscBlock("budding_quartz",
             (settings) -> new CustomBuddingGemBlock(settings, List.of(SMALL_QUARTZ_BUD,MEDIUM_QUARTZ_BUD,LARGE_QUARTZ_BUD, QUARTZ_CLUSTER)), AbstractBlock.Settings.copy(Blocks.BUDDING_AMETHYST), false);
 
     public static final Block RED_AGATE_BLOCK = registerMiscBlock("red_agate_block",
             AmethystBlock::new,AbstractBlock.Settings.copy(Blocks.AMETHYST_BLOCK), true);
     public static final Block RED_AGATE_CLUSTER = registerMiscBlock("red_agate_cluster",
-            (settings) -> new AmethystClusterBlock(7,3, settings), AbstractBlock.Settings.copy(Blocks.AMETHYST_CLUSTER), false);
+            (settings) -> new AmethystClusterBlock(7,10, settings), AbstractBlock.Settings.copy(Blocks.AMETHYST_CLUSTER), false);
     public static final Block LARGE_RED_AGATE_BUD = registerMiscBlock("large_red_agate_bud",
-            (settings) -> new AmethystClusterBlock(5,3, settings), AbstractBlock.Settings.copy(BlockRegistryME.RED_AGATE_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(5,10, settings), AbstractBlock.Settings.copy(BlockRegistryME.RED_AGATE_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD), false);
     public static final Block MEDIUM_RED_AGATE_BUD = registerMiscBlock("medium_red_agate_bud",
-            (settings) -> new AmethystClusterBlock(4,3, settings), AbstractBlock.Settings.copy(BlockRegistryME.RED_AGATE_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(4,10, settings), AbstractBlock.Settings.copy(BlockRegistryME.RED_AGATE_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD), false);
     public static final Block SMALL_RED_AGATE_BUD = registerMiscBlock("small_red_agate_bud",
-            (settings) -> new AmethystClusterBlock(3,4, settings), AbstractBlock.Settings.copy(BlockRegistryME.RED_AGATE_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(3,8, settings), AbstractBlock.Settings.copy(BlockRegistryME.RED_AGATE_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD), false);
     public static final Block BUDDING_RED_AGATE = registerMiscBlock("budding_red_agate",
             (settings) -> new CustomBuddingGemBlock(settings, List.of(SMALL_RED_AGATE_BUD,MEDIUM_RED_AGATE_BUD,LARGE_RED_AGATE_BUD, RED_AGATE_CLUSTER)),AbstractBlock.Settings.copy(Blocks.BUDDING_AMETHYST),  false);
 
     public static final Block CITRINE_BLOCK = registerMiscBlock("citrine_block",
             AmethystBlock::new,AbstractBlock.Settings.copy(Blocks.AMETHYST_BLOCK), true);
     public static final Block CITRINE_CLUSTER = registerMiscBlock("citrine_cluster",
-            (settings) -> new AmethystClusterBlock(7,3, settings), AbstractBlock.Settings.copy(Blocks.AMETHYST_CLUSTER), false);
+            (settings) -> new AmethystClusterBlock(7,10, settings), AbstractBlock.Settings.copy(Blocks.AMETHYST_CLUSTER), false);
     public static final Block LARGE_CITRINE_BUD = registerMiscBlock("large_citrine_bud",
-            (settings) -> new AmethystClusterBlock(5,3, settings), AbstractBlock.Settings.copy(BlockRegistryME.CITRINE_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(5,10, settings), AbstractBlock.Settings.copy(BlockRegistryME.CITRINE_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD), false);
     public static final Block MEDIUM_CITRINE_BUD = registerMiscBlock("medium_citrine_bud",
-            (settings) -> new AmethystClusterBlock(4,3, settings), AbstractBlock.Settings.copy(BlockRegistryME.CITRINE_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(4,10, settings), AbstractBlock.Settings.copy(BlockRegistryME.CITRINE_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD), false);
     public static final Block SMALL_CITRINE_BUD = registerMiscBlock("small_citrine_bud",
-            (settings) -> new AmethystClusterBlock(3,4, settings), AbstractBlock.Settings.copy(BlockRegistryME.CITRINE_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD), false);
+            (settings) -> new AmethystClusterBlock(3,8, settings), AbstractBlock.Settings.copy(BlockRegistryME.CITRINE_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD), false);
     public static final Block BUDDING_CITRINE = registerMiscBlock("budding_citrine",
             (settings) -> new CustomBuddingGemBlock(settings, List.of(SMALL_CITRINE_BUD,MEDIUM_CITRINE_BUD,LARGE_CITRINE_BUD, CITRINE_CLUSTER)), AbstractBlock.Settings.copy(Blocks.BUDDING_AMETHYST),false);
 
     public static final Block GLOWSTONE_BLOCK = registerMiscBlock("glowstone_block",
             AmethystBlock::new,AbstractBlock.Settings.copy(Blocks.AMETHYST_BLOCK).luminance(state -> 12), true);
     public static final Block GLOWSTONE_CLUSTER = registerMiscBlock("glowstone_cluster",
-            (settings) -> new AmethystClusterBlock(7,3, settings), AbstractBlock.Settings.copy(Blocks.AMETHYST_CLUSTER).luminance(state -> 10), false);
+            (settings) -> new AmethystClusterBlock(7,10, settings), AbstractBlock.Settings.copy(Blocks.AMETHYST_CLUSTER).luminance(state -> 10), false);
     public static final Block LARGE_GLOWSTONE_BUD = registerMiscBlock("large_glowstone_bud",
-            (settings) -> new AmethystClusterBlock(5,3, settings), AbstractBlock.Settings.copy(BlockRegistryME.GLOWSTONE_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD).luminance(state -> 9), false);
+            (settings) -> new AmethystClusterBlock(5,10, settings), AbstractBlock.Settings.copy(BlockRegistryME.GLOWSTONE_CLUSTER).sounds(BlockSoundGroup.LARGE_AMETHYST_BUD).luminance(state -> 9), false);
     public static final Block MEDIUM_GLOWSTONE_BUD = registerMiscBlock("medium_glowstone_bud",
-            (settings) -> new AmethystClusterBlock(4,3, settings), AbstractBlock.Settings.copy(BlockRegistryME.GLOWSTONE_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD).luminance(state -> 7), false);
+            (settings) -> new AmethystClusterBlock(4,10, settings), AbstractBlock.Settings.copy(BlockRegistryME.GLOWSTONE_CLUSTER).sounds(BlockSoundGroup.MEDIUM_AMETHYST_BUD).luminance(state -> 7), false);
     public static final Block SMALL_GLOWSTONE_BUD = registerMiscBlock("small_glowstone_bud",
-            (settings) -> new AmethystClusterBlock(3,4, settings), AbstractBlock.Settings.copy(BlockRegistryME.GLOWSTONE_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD).luminance(state -> 5), false);
+            (settings) -> new AmethystClusterBlock(3,8, settings), AbstractBlock.Settings.copy(BlockRegistryME.GLOWSTONE_CLUSTER).sounds(BlockSoundGroup.SMALL_AMETHYST_BUD).luminance(state -> 5), false);
     public static final Block BUDDING_GLOWSTONE = registerMiscBlock("budding_glowstone",
             (settings) -> new CustomBuddingGemBlock(settings, List.of(SMALL_GLOWSTONE_BUD,MEDIUM_GLOWSTONE_BUD,LARGE_GLOWSTONE_BUD, GLOWSTONE_CLUSTER)), AbstractBlock.Settings.copy(Blocks.BUDDING_AMETHYST),false);
 
@@ -753,42 +758,6 @@ public class BlockRegistryME {
     //endregion
 
     //region FOOD
-    public static final Block LAYERED_CAKE = registerTablessBlock("layered_cake",
-            LayeredCakeBlock::new, AbstractBlock.Settings.copy(Blocks.CAKE), false);
-    public static final Block CANDLES_LAYERED_CAKE = registerTablessBlock("candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block WHITE_CANDLES_LAYERED_CAKE = registerTablessBlock("white_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.WHITE_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block ORANGE_CANDLES_LAYERED_CAKE = registerTablessBlock("orange_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.ORANGE_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block MAGENTA_CANDLES_LAYERED_CAKE = registerTablessBlock("magenta_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.MAGENTA_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block LIGHT_BLUE_CANDLES_LAYERED_CAKE = registerTablessBlock("light_blue_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.LIGHT_BLUE_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block YELLOW_CANDLES_LAYERED_CAKE = registerTablessBlock("yellow_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.YELLOW_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block LIME_CANDLES_LAYERED_CAKE = registerTablessBlock("lime_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.LIME_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block PINK_CANDLES_LAYERED_CAKE = registerTablessBlock("pink_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.PINK_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block GRAY_CANDLES_LAYERED_CAKE = registerTablessBlock("gray_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.GRAY_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block LIGHT_GRAY_CANDLES_LAYERED_CAKE = registerTablessBlock("light_gray_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.LIGHT_GRAY_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block CYAN_CANDLES_LAYERED_CAKE = registerTablessBlock("cyan_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.CYAN_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block PURPLE_CANDLES_LAYERED_CAKE = registerTablessBlock("purple_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.PURPLE_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block BLUE_CANDLES_LAYERED_CAKE = registerTablessBlock("blue_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.BLUE_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block BROWN_CANDLES_LAYERED_CAKE = registerTablessBlock("brown_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.BROWN_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block GREEN_CANDLES_LAYERED_CAKE = registerTablessBlock("green_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.GREEN_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block RED_CANDLES_LAYERED_CAKE = registerTablessBlock("red_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.RED_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
-    public static final Block BLACK_CANDLES_LAYERED_CAKE = registerTablessBlock("black_candles_layered_cake",
-            (settings) -> new CandleLayeredCakeBlock(Blocks.BLACK_CANDLE, settings), AbstractBlock.Settings.copy(Blocks.BLACK_CANDLE_CAKE), false);
 
     //
 
@@ -796,7 +765,7 @@ public class BlockRegistryME {
         Block block = (Block)factory.apply(settings.registryKey(keyOfBlock(name)));
         registerBlockItem(name, block);
         if(drop){
-            BlockDrops.blocks.add(block);
+            RegistrationLists.DROPS.add(block);
         }
         group.add(block.asItem().getDefaultStack());
         TranslationEntries.blockEntries.add(block);
@@ -807,7 +776,7 @@ public class BlockRegistryME {
     public static Block registerTablessBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings, boolean drop) {
         Block block = factory.apply(settings.registryKey(BlockRegistryME.keyOfBlock(name)));
         if(drop){
-            BlockDrops.blocks.add(block);
+            RegistrationLists.DROPS.add(block);
         }
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.BLOCK, name));
 
@@ -827,18 +796,19 @@ public class BlockRegistryME {
     }
 
     static void registerBlockItem(String name, Block block) {
-        var item = Registry.register(Registries.ITEM, Identifier.of(MiddleEarth.MOD_ID, name),
-                new BlockItem(block, new Item.Settings().registryKey(keyOfItem(name))));
-        Item.BLOCK_ITEMS.put(block, item);
-        RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.ITEM, name));
+        registerBlockItem(name, block, new Item.Settings());
+    }
+
+    static void registerBlockItem(String name, Block block, Item.Settings itemSettings) {
+        BlockRegistrar.registerBlockItem(name, block, itemSettings);
     }
 
     public static RegistryKey<Block> keyOfBlock(String id) {
-        return RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, id));
+        return BlockRegistrar.keyOfBlock(id);
     }
 
     public static RegistryKey<Item> keyOfItem(String id) {
-        return RegistryKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, id));
+        return BlockRegistrar.keyOfItem(id);
     }
 
     public static void registerModBlocks() {

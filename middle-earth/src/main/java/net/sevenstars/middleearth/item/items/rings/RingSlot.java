@@ -10,7 +10,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.RingForgingDataComponent;
@@ -66,12 +66,12 @@ public final class RingSlot {
     }
 
     public static void playEquipSound(PlayerEntity player) {
-        if (player.getWorld().isClient) {
+        if (player.getEntityWorld().isClient()) {
             return;
         }
-        player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_ARMOR_EQUIP_GOLD,
+        player.getEntityWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_ARMOR_EQUIP_GOLD,
                 player.getSoundCategory(), 0.6F, 1.4F);
-        player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+        player.getEntityWorld().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                 player.getSoundCategory(), 0.5F, 1.6F);
     }
 
@@ -82,7 +82,7 @@ public final class RingSlot {
     /** Drops the worn ring with the rest of the inventory unless keepInventory is on. */
     public static void dropOnDeath(PlayerEntity player, ServerWorld world) {
         ItemStack worn = get(player);
-        if (worn.isEmpty() || world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY)) {
+        if (worn.isEmpty() || world.getGameRules().getValue(GameRules.KEEP_INVENTORY)) {
             return;
         }
         set(player, ItemStack.EMPTY);

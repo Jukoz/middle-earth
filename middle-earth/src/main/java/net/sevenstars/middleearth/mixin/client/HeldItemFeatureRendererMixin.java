@@ -3,7 +3,7 @@ package net.sevenstars.middleearth.mixin.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -25,9 +25,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(HeldItemFeatureRenderer.class)
 public class HeldItemFeatureRendererMixin {
     @Inject(method = "renderItem", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/render/item/ItemRenderState;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;II)V"))
-    private void middleearth$noteFlame(ArmedEntityRenderState state, ItemRenderState itemState, Arm arm, MatrixStack matrices,
-                                       VertexConsumerProvider consumers, int light, CallbackInfo ci) {
+        target = "Lnet/minecraft/client/render/item/ItemRenderState;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;III)V"))
+    private void middleearth$noteFlame(ArmedEntityRenderState state, ItemRenderState itemState, ItemStack stack, Arm arm,
+                                       MatrixStack matrices, OrderedRenderCommandQueue consumers, int light, CallbackInfo ci) {
         if (arm != state.mainArm.getOpposite() || !(state instanceof ArmedEntityRenderStateAccess access)) {
             return;
         }
@@ -42,15 +42,15 @@ public class HeldItemFeatureRendererMixin {
     }
 
     @WrapOperation(method = "renderItem", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/render/item/ItemRenderState;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;II)V"))
-    private void middleearth$heldBlock(ItemRenderState itemState, MatrixStack matrices, VertexConsumerProvider consumers,
-                                       int light, int overlay, Operation<Void> original, ArmedEntityRenderState state,
-                                       ItemRenderState itemStateArg, Arm arm, MatrixStack matricesArg,
-                                       VertexConsumerProvider consumersArg, int lightArg) {
+        target = "Lnet/minecraft/client/render/item/ItemRenderState;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;III)V"))
+    private void middleearth$heldBlock(ItemRenderState itemState, MatrixStack matrices, OrderedRenderCommandQueue consumers,
+                                       int light, int overlay, int outline, Operation<Void> original, ArmedEntityRenderState state,
+                                       ItemRenderState itemStateArg, ItemStack stack, Arm arm, MatrixStack matricesArg,
+                                       OrderedRenderCommandQueue consumersArg, int lightArg) {
         if (arm == state.mainArm.getOpposite() && state instanceof ArmedEntityRenderStateAccess access
             && HeldBlocks.renderThirdPerson(access.getOffHandStackItself(), matrices, consumers, light)) {
             return;
         }
-        original.call(itemState, matrices, consumers, light, overlay);
+        original.call(itemState, matrices, consumers, light, overlay, outline);
     }
 }

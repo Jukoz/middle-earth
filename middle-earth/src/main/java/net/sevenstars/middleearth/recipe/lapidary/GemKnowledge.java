@@ -61,14 +61,14 @@ public final class GemKnowledge {
     }
 
     private static void grantAdvancements(ServerPlayerEntity player, RegistryKey<GemType> gem, StudyGrade grade) {
-        if (player.getServer() == null || !gem.getValue().getNamespace().equals(MiddleEarth.MOD_ID)) {
+        if (player.getEntityWorld().getServer() == null || !gem.getValue().getNamespace().equals(MiddleEarth.MOD_ID)) {
             return;
         }
         for (StudyGrade reached : StudyGrade.values()) {
             if (!grade.atLeast(reached)) {
                 break;
             }
-            AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(advancementId(gem, reached));
+            AdvancementEntry advancement = player.getEntityWorld().getServer().getAdvancementLoader().get(advancementId(gem, reached));
             if (advancement == null) {
                 continue;
             }

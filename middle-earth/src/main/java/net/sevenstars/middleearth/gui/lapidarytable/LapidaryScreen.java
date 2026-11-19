@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.gui.lapidarytable;
 
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.KeyInput;
 import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlockEntity;
 import net.sevenstars.middleearth.recipe.lapidary.LapidaryTools;
 import net.sevenstars.middleearth.item.ResourceItemsME;
@@ -958,7 +960,7 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
     }
 
     private void playClick(float pitch) {
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, pitch, 0.35F));
+        client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, pitch, 0.35F));
     }
 
     @Override
@@ -974,7 +976,7 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
         context.getMatrices().pushMatrix();
         context.getMatrices().scale(fit);
         renderFitted(context, (int) (mouseX / fit), (int) (mouseY / fit), deltaTicks);
-        context.renderTooltip();
+        context.drawDeferredElements();
         context.getMatrices().popMatrix();
     }
 
@@ -1576,7 +1578,10 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         mouseX /= fit;
         mouseY /= fit;
         if (button == 0 && !reading() && (phase == Phase.READY || phase == Phase.RUNNING)
@@ -1607,11 +1612,13 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(new Click(mouseX, mouseY, click.buttonInfo()), doubled);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        double mouseX = click.x();
+        double mouseY = click.y();
         mouseX /= fit;
         mouseY /= fit;
         deltaX /= fit;
@@ -1636,11 +1643,14 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
             }
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.mouseDragged(new Click(mouseX, mouseY, click.buttonInfo()), deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(Click click) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         mouseX /= fit;
         mouseY /= fit;
         if (button == 0 && grindHeld) {
@@ -1653,7 +1663,7 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
             pendingTicks = 10;
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(new Click(mouseX, mouseY, click.buttonInfo()));
     }
 
     @Override
@@ -1668,7 +1678,8 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
         if (!reading() && keyCode == GLFW.GLFW_KEY_SPACE) {
             if (phase == Phase.READY || phase == Phase.RUNNING) {
                 grindHeld = true;
@@ -1697,16 +1708,17 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
                 }
             }
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean keyReleased(KeyInput input) {
+        int keyCode = input.key();
         if (keyCode == GLFW.GLFW_KEY_SPACE && grindHeld) {
             grindHeld = false;
             return true;
         }
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        return super.keyReleased(input);
     }
 
     private void dragLamp(double mouseX, double mouseY) {
@@ -1792,11 +1804,11 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
         private ItemStack icon;
         private final int raise;
 
-        IconButton(int x, int y, ItemStack icon, int raise, Text name, Runnable onPress) {
+        IconButton(int x, int y, ItemStack icon, int raise, net.minecraft.text.Text name, Runnable onPress) {
             this(x, y, 20, icon, raise, name, onPress);
         }
 
-        IconButton(int x, int y, int size, ItemStack icon, int raise, Text name, Runnable onPress) {
+        IconButton(int x, int y, int size, ItemStack icon, int raise, net.minecraft.text.Text name, Runnable onPress) {
             super(x, y, size, size, name, button -> onPress.run(), DEFAULT_NARRATION_SUPPLIER);
             this.icon = icon;
             this.raise = raise;
@@ -1808,7 +1820,8 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
         }
 
         @Override
-        public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {
+        protected void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+            drawButton(context);
             int inset = (getWidth() - 16) / 2;
             context.drawItem(icon, getX() + inset, getY() + inset - raise);
         }
@@ -1820,13 +1833,15 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
         private final boolean left;
 
         ArrowButton(int x, int y, int width, int height, boolean left, Runnable onPress) {
-            super(x, y, width, height, Text.translatable(left ? "gui.middle-earth.lapidary.turn_left"
+            super(x, y, width, height, net.minecraft.text.Text.translatable(left ? "gui.middle-earth.lapidary.turn_left"
                 : "gui.middle-earth.lapidary.turn_right"), button -> onPress.run(), DEFAULT_NARRATION_SUPPLIER);
             this.left = left;
         }
 
         @Override
-        public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {
+        protected void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+            drawButton(context);
+            int color = active ? 0xFFFFFFFF : 0xFFA0A0A0;
             int length = HEAD + SHAFT;
             int x0 = getX() + (getWidth() - length) / 2;
             int cy = getY() + getHeight() / 2;

@@ -375,7 +375,7 @@ public class LapidaryTableBlockEntity extends BlockEntity {
     }
 
     private void showCutGem() {
-        if (world != null && !world.isClient) {
+        if (world != null && !world.isClient()) {
             world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
         }
     }

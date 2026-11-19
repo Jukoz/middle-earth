@@ -149,7 +149,7 @@ public final class HeldLights {
     }
 
     public static @Nullable HeldLight of(World world, ItemStack stack) {
-        return of(world.isClient, stack);
+        return of(world.isClient(), stack);
     }
 
     public static boolean ambientLight(MinecraftServer server) {
@@ -169,20 +169,20 @@ public final class HeldLights {
     }
 
     public static @Nullable HeldLight active(World world, ItemStack stack) {
-        return active(world.isClient, stack);
+        return active(world.isClient(), stack);
     }
 
     public static @Nullable HeldLight held(PlayerEntity player) {
         if (player.isSpectator()) {
             return null;
         }
-        HeldLight light = active(player.getWorld(), player.getOffHandStack());
+        HeldLight light = active(player.getEntityWorld(), player.getOffHandStack());
         return light != null ? light : worn(player);
     }
 
     public static @Nullable HeldLight worn(PlayerEntity player) {
         ItemStack head = player.getEquippedStack(EquipmentSlot.HEAD);
-        HeldLightData data = wornData(player.getWorld().isClient, head);
+        HeldLightData data = wornData(player.getEntityWorld().isClient(), head);
         if (data == null || (data.light().toggled() && !isOn(head))) {
             return null;
         }

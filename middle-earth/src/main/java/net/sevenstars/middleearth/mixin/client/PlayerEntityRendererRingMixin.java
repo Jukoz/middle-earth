@@ -2,16 +2,16 @@ package net.sevenstars.middleearth.mixin.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.PlayerLikeEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.client.renderer.rings.RingBand;
@@ -23,19 +23,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Fills the ring band into the player render state and draws it on the first-person main arm. */
 @Mixin(PlayerEntityRenderer.class)
-public abstract class PlayerEntityRendererRingMixin extends LivingEntityRenderer<AbstractClientPlayerEntity, PlayerEntityRenderState, PlayerEntityModel> {
+public abstract class PlayerEntityRendererRingMixin extends LivingEntityRenderer<PlayerLikeEntity, PlayerEntityRenderState, PlayerEntityModel> {
     protected PlayerEntityRendererRingMixin(EntityRendererFactory.Context ctx, PlayerEntityModel model, float shadowRadius) {
         super(ctx, model, shadowRadius);
     }
 
-    @Inject(method = "updateRenderState(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V",
+    @Inject(method = "updateRenderState(Lnet/minecraft/entity/PlayerLikeEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V",
             at = @At("TAIL"))
-    private void middleearth$ringBandState(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickProgress, CallbackInfo ci) {
-        ((RingBandRenderer.RingBandRenderState) state).middleearth$setRingBand(RingBand.of(player));
+    private void middleearth$ringBandState(PlayerLikeEntity entity, PlayerEntityRenderState state, float tickProgress, CallbackInfo ci) {
+        ((RingBandRenderer.RingBandRenderState) state).middleearth$setRingBand(entity instanceof PlayerEntity player ? RingBand.of(player) : null);
     }
 
     @Inject(method = "renderArm", at = @At("TAIL"))
-    private void middleearth$firstPersonRing(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, Identifier skinTexture,
+    private void middleearth$firstPersonRing(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, Identifier skinTexture,
                                              ModelPart arm, boolean sleeveVisible, CallbackInfo ci) {
         ClientPlayerEntity player = MinecraftClient.getInstance().player;
         if (player == null) {
@@ -45,7 +45,7 @@ public abstract class PlayerEntityRendererRingMixin extends LivingEntityRenderer
         if (side != player.getMainArm()) {
             return;
         }
-        boolean slim = player.getSkinTextures().model() == SkinTextures.Model.SLIM;
-        RingBandRenderer.renderOnArm(matrices, vertexConsumers, light, RingBand.of(player), arm, side, slim, false);
+        boolean slim = player.getSkin().model() == net.minecraft.entity.player.PlayerSkinType.SLIM;
+        RingBandRenderer.renderOnArm(matrices, queue, light, RingBand.of(player), arm, side, slim, false);
     }
 }

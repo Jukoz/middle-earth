@@ -9,7 +9,6 @@
     "AnvilScreenHandlerMixin",
     "BannerPatternRegisterMixin",
     "BeehiveBlockMixin",
-    "BlockEntityTypeMixin",
     "BlockMixin",
     "CarvedPumpkinBlockMixin",
     "ChunkGenerationStepMixin",
@@ -38,7 +37,7 @@
     "ServerPlayNetworkHandlerRingMixin",
     "ServerWorldMixin",
     "ShearItemMixin",
-    "ShovelItemMixin",
+    "ShovelItemAccessor",
     "SpawnHelperMixin",
     "ToolComponentMixin",
     "ToolItemMixin",
@@ -47,6 +46,9 @@
   "client": [
     "IntegratedServerLoaderMixin",
     "client.AbstractClientPlayerEntityMixin",
+    "client.AtmosphericFogModifierMixin",
+    "client.ClientWorldMixin",
+    "client.CreateWorldScreenMixin",
     "client.BipedEntityModelMixin",
     "client.BipedEntityRendererMixin",
     "client.BipedEntityRenderStateMixin",
@@ -69,6 +71,8 @@
     "client.SlotAccessor"
   ],
   "server": [
+    "AbstractPropertiesHandlerAccessor",
+    "ServerMainMixin"
   ],
   "injectors": {
     "defaultRequire": 1

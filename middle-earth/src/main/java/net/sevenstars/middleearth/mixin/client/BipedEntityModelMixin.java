@@ -31,7 +31,7 @@ public class BipedEntityModelMixin {
 
 
     @Inject(at = @At("TAIL"), method = "positionRightArm")
-    private <T extends BipedEntityRenderState> void positionRightArm(T state, BipedEntityModel.ArmPose armPose, CallbackInfo ci) {
+    private <T extends BipedEntityRenderState> void positionRightArm(T state, CallbackInfo ci) {
         ArmedEntityRenderStateAccess renderStateAccess = ((ArmedEntityRenderStateAccess)state);
         ItemStack handItem = renderStateAccess.getMainHandStack();
 
@@ -41,11 +41,11 @@ public class BipedEntityModelMixin {
             tryItemAnimation(handItem, true);
         }
         middleearth$raiseLamp(state, true);
-        middleearth$lowerLantern(state, armPose, true);
+        middleearth$lowerLantern(state, state.rightArmPose, true);
     }
 
     @Inject(at = @At("TAIL"), method = "positionLeftArm")
-    private <T extends BipedEntityRenderState> void positionLeftArm(T state, BipedEntityModel.ArmPose armPose, CallbackInfo ci) {
+    private <T extends BipedEntityRenderState> void positionLeftArm(T state, CallbackInfo ci) {
         ArmedEntityRenderStateAccess renderStateAccess = ((ArmedEntityRenderStateAccess)state);
         ItemStack handItem = renderStateAccess.getOffHandStack();
         if(renderStateAccess.isRestrained()) {
@@ -54,7 +54,7 @@ public class BipedEntityModelMixin {
             tryItemAnimation(handItem, false);
         }
         middleearth$raiseLamp(state, false);
-        middleearth$lowerLantern(state, armPose, false);
+        middleearth$lowerLantern(state, state.leftArmPose, false);
     }
 
     private static final float RAISED_ARM_PITCH = -1.3F;

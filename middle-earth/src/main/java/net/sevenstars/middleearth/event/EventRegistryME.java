@@ -18,6 +18,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -29,6 +30,7 @@ import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
+import net.sevenstars.middleearth.world.StartInMiddleEarth;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 import java.util.Objects;
@@ -39,14 +41,16 @@ public class EventRegistryME {
     public static void register(){
         ServerPlayConnectionEvents.JOIN.register((serverPlayNetworkHandler, packetSender, minecraftServer) -> {
             ServerPlayerEntity player = serverPlayNetworkHandler.getPlayer();
-            MiddleEarthHeightMap.setSeed(player.getWorld().getSeed());
+            MiddleEarthHeightMap.setSeed(player.getEntityWorld().getSeed());
+
+            StartInMiddleEarth.onJoin(player);
 
             PlayerData data = StateSaverAndLoader.getPlayerState(player);
             if(data == null)
                 return;
             if(data != null && data.getRace() != null){
                 RaceUtil.reset(player);
-                boolean isInMiddleEarth = DimensionRegistryME.isInMiddleEarth(player.getWorld());
+                boolean isInMiddleEarth = DimensionRegistryME.isInMiddleEarth(player.getEntityWorld());
                 if(isInMiddleEarth){
                     RaceUtil.initializeRace(player);
                 } else if(ServerConfigME.ENABLE_KEEP_RACE_ON_DIMENSION_SWAP){
@@ -61,9 +65,9 @@ public class EventRegistryME {
             }
         });
 
-        ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, entity, killedEntity) -> {
+        ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, entity, killedEntity, damageSource) -> {
             if(entity instanceof PlayerEntity playerEntity) {
-                ItemStack stack = Objects.requireNonNull(playerEntity.getStackInHand(playerEntity.getActiveHand()));
+                ItemStack stack = Objects.requireNonNull(playerEntity.getMainHandStack());
                 RegistryEntry<Enchantment> enchantmentRegistryEntry = world.getRegistryManager()
                         .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.BEHEADING).orElseThrow();
                 boolean hasEnchant = stack.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
@@ -72,7 +76,7 @@ public class EventRegistryME {
                     ItemStack drop = ItemStack.EMPTY;
                     if(killedEntity instanceof PlayerEntity killedPlayer) {
                         drop = new ItemStack(Items.PLAYER_HEAD);
-                        drop.set(DataComponentTypes.PROFILE, new ProfileComponent(killedPlayer.getGameProfile()));
+                        drop.set(DataComponentTypes.PROFILE, ProfileComponent.ofStatic(killedPlayer.getGameProfile()));
                     }
                     if(!drop.isEmpty()) {
                         killedEntity.dropStack(world, drop);
@@ -82,7 +86,7 @@ public class EventRegistryME {
         });
 
         PlayerBlockBreakEvents.AFTER.register((world, playerEntity, blockPos, blockState, blockEntity) -> {
-            ItemStack stack = Objects.requireNonNull(playerEntity.getStackInHand(playerEntity.getActiveHand()));
+            ItemStack stack = Objects.requireNonNull(playerEntity.getMainHandStack());
             ToolComponent toolComponent = stack.get(DataComponentTypes.TOOL);
             RegistryEntry<Enchantment> enchantmentRegistryEntry = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.HEWING).orElseThrow();
             boolean hasEnchant = stack.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
@@ -91,8 +95,7 @@ public class EventRegistryME {
 
             if (hasEnchant) {
                 if (!playerEntity.isCreative() && !playerEntity.isSneaking()) {
-                    assert toolComponent != null;
-                    if (toolComponent.isCorrectForDrops(blockState)){
+                    if (toolComponent != null && toolComponent.isCorrectForDrops(blockState)){
                         if (playerEntity.getFacing() == Direction.DOWN || playerEntity.getFacing() == Direction.UP){
                             if (level == 1){
                                 level1BreakVertical(world, playerEntity, blockPos, stack, hardness);
@@ -116,7 +119,7 @@ public class EventRegistryME {
         });
 
         PlayerBlockBreakEvents.AFTER.register((world, playerEntity, blockPos, blockState, blockEntity) -> {
-            ItemStack stack = Objects.requireNonNull(playerEntity.getStackInHand(playerEntity.getActiveHand()));
+            ItemStack stack = Objects.requireNonNull(playerEntity.getMainHandStack());
             ToolComponent toolComponent = stack.get(DataComponentTypes.TOOL);
             RegistryEntry<Enchantment> enchantmentRegistryEntry = world.getRegistryManager()
                     .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.TREE_FELLER).orElseThrow();
@@ -124,10 +127,9 @@ public class EventRegistryME {
             int level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, stack);
             float hardness = blockState.getBlock().getHardness();
 
-            if (hasEnchant) {
+            if (hasEnchant && blockState.isIn(BlockTags.LOGS)) {
                 if (!playerEntity.isCreative() && !playerEntity.isSneaking()) {
-                    assert toolComponent != null;
-                    if (toolComponent.isCorrectForDrops(blockState)){
+                    if (toolComponent != null && toolComponent.isCorrectForDrops(blockState)){
                         int[] blockCount = new int[]{16};
                         if(level == 2) blockCount[0] = 64;
                         else if(level == 3) blockCount[0] = 256;
@@ -235,6 +237,7 @@ public class EventRegistryME {
                             ? world.getBlockEntity(blockpos)
                             : null;
 
+                    player.incrementStat(Stats.MINED.getOrCreateStat(blockState.getBlock()));
                     Block.dropStacks(blockState, world, blockpos, blockEntity, player, stack);
                     world.breakBlock(blockpos, false, player);
                     stack.postMine(world, blockState, blockpos, player);

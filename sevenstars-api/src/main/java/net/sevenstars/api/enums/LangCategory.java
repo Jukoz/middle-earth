@@ -6,7 +6,7 @@ public enum LangCategory {
     SCREEN("screen"),
     CONTAINER("container"),
     ADVANCEMENTS("advancements"),
-    ITEM_GROUP("itemGroup"),
+    ITEM_GROUP("item_group"),
     EFFECT("effect"),
     ENCHANTMENT("enchantment"),
     BLOCK("block"),

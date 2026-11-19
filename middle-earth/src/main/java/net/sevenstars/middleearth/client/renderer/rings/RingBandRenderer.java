@@ -11,15 +11,13 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
@@ -51,7 +49,7 @@ public class RingBandRenderer extends FeatureRenderer<PlayerEntityRenderState, P
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, PlayerEntityRenderState state,
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, PlayerEntityRenderState state,
                        float limbAngle, float limbDistance) {
         RingBand band = ((RingBandRenderState) state).middleearth$getRingBand();
         if (band == null || state.invisible) {
@@ -59,12 +57,12 @@ public class RingBandRenderer extends FeatureRenderer<PlayerEntityRenderState, P
         }
         PlayerEntityModel model = this.getContextModel();
         ModelPart arm = state.mainArm == Arm.RIGHT ? model.rightArm : model.leftArm;
-        boolean slim = state.skinTextures.model() == SkinTextures.Model.SLIM;
-        renderOnArm(matrices, vertexConsumers, light, band, arm, state.mainArm, slim, !state.equippedChestStack.isEmpty());
+        boolean slim = state.skinTextures.model() == net.minecraft.entity.player.PlayerSkinType.SLIM;
+        renderOnArm(matrices, queue, light, band, arm, state.mainArm, slim, !state.equippedChestStack.isEmpty());
     }
 
     /** Also used for the first-person arm. */
-    public static void renderOnArm(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, @Nullable RingBand band,
+    public static void renderOnArm(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, @Nullable RingBand band,
                                    ModelPart arm, Arm side, boolean slim, boolean armoured) {
         if (band == null) {
             return;
@@ -75,12 +73,12 @@ public class RingBandRenderer extends FeatureRenderer<PlayerEntityRenderState, P
         int lit = band.glow() > 0 ? LightmapTextureManager.pack(
                 Math.max(LightmapTextureManager.getBlockLightCoordinates(light), band.glow()),
                 LightmapTextureManager.getSkyLightCoordinates(light)) : light;
-        VertexConsumer consumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE));
+        var layer = RenderLayers.entityCutoutNoCull(TEXTURE);
         matrices.push();
         arm.applyTransform(matrices);
-        bandPart.render(matrices, consumer, lit, OverlayTexture.DEFAULT_UV, band.bandColor());
+        queue.submitModelPart(bandPart, matrices, layer, lit, OverlayTexture.DEFAULT_UV, null, false, false, band.bandColor(), null, 0);
         if (band.hasGem()) {
-            gemPart.render(matrices, consumer, lit, OverlayTexture.DEFAULT_UV, band.gemColor());
+            queue.submitModelPart(gemPart, matrices, layer, lit, OverlayTexture.DEFAULT_UV, null, false, false, band.gemColor(), null, 0);
         }
         matrices.pop();
     }

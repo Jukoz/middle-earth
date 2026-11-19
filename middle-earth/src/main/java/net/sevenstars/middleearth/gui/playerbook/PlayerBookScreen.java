@@ -1,5 +1,10 @@
 package net.sevenstars.middleearth.gui.playerbook;
 
+import net.sevenstars.middleearth.features.inscription.InscriptionItems;
+
+import net.sevenstars.middleearth.features.smithing.SmithingItems;
+
+import net.minecraft.client.gui.Click;
 import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -48,8 +53,8 @@ public class PlayerBookScreen extends Screen {
         super(title);
         chapters = List.of(new Chapter("playerbook.chapter_getting_started", PlayerBookChapters.GETTING_STARTED, ResourceItemsME.STARLIGHT_PHIAL),
                 new Chapter("playerbook.chapter_mining", PlayerBookChapters.MINING, ToolItemsME.STEEL_PICKAXE),
-                new Chapter("playerbook.chapter_smithing", PlayerBookChapters.SMITHING, ToolItemsME.SMITHING_HAMMER),
-                new Chapter("playerbook.chapter_enchanting", PlayerBookChapters.ENCHANTING, DecorativeItemsME.INSCRIPTION_TABLE),
+                new Chapter("playerbook.chapter_smithing", PlayerBookChapters.SMITHING, SmithingItems.SMITHING_HAMMER),
+                new Chapter("playerbook.chapter_enchanting", PlayerBookChapters.ENCHANTING, InscriptionItems.INSCRIPTION_TABLE),
                 new Chapter("playerbook.chapter_mounts", PlayerBookChapters.MOUNTS, EggItemsME.WARG_SPAWN_EGG),
                 new Chapter("playerbook.chapter_dungeons", PlayerBookChapters.DUNGEONS, DecorativeItemsME.SPIDER_TRIAL_SPAWNER.asItem()),
                 new Chapter("playerbook.chapter_gem_studies", PlayerBookChapters.GEM_STUDIES, ResourceItemsME.RAW_RUBY));
@@ -125,7 +130,10 @@ public class PlayerBookScreen extends Screen {
 
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         if(currentPage == 0) { // Table of content
             if (button == 0) {
                 int centerX = this.width / 2;
@@ -139,21 +147,23 @@ public class PlayerBookScreen extends Screen {
                             mouseY >= startTooltipY && mouseY <= startTooltipY + 9) {
                         if (chapter.chapter == PlayerBookChapters.GEM_STUDIES) {
                             // Its pages come from the notes bound into this book, so it has its own screen.
-                            this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0F));
+                            this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0F));
                             this.client.setScreen(new GemStudiesScreen(this));
                             return true;
                         }
                         this.currentChapter = chapter.chapter;
                         this.currentPage = 1;
                         updatePageButtons();
-                        this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                        this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                         return true;
                     }
                     index++;
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        boolean clicked = super.mouseClicked(click, doubled);
+        this.setFocused(null);
+        return clicked;
     }
 
     private void renderTooltip(DrawContext context, int mouseX, int mouseY) {

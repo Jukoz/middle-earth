@@ -127,7 +127,7 @@ public class BeamLampBlock extends BlockWithEntity implements Waterloggable {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             boolean lit = !state.get(LIT);
             world.setBlockState(pos, state.with(LIT, lit), Block.NOTIFY_ALL);
             world.playSound(null, pos, lit ? SoundEvents.ITEM_FLINTANDSTEEL_USE : SoundEvents.BLOCK_CANDLE_EXTINGUISH,
@@ -182,6 +182,6 @@ public class BeamLampBlock extends BlockWithEntity implements Waterloggable {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : validateTicker(type, BlockEntityRegistryME.BEAM_LAMP, BeamLampBlockEntity::serverTick);
+        return world.isClient() ? null : validateTicker(type, BlockEntityRegistryME.BEAM_LAMP, BeamLampBlockEntity::serverTick);
     }
 }

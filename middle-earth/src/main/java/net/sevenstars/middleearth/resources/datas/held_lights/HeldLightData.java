@@ -24,12 +24,15 @@ public record HeldLightData(List<String> items, Slot slot, HeldLight light, Vect
             : DataResult.error(() -> "Not an item id or #tag: " + text);
     });
 
+    /** Vanilla's vector codec reads read-only vectors; ours are kept as plain Vector3f. */
+    private static final Codec<Vector3f> VEC3F = Codecs.VECTOR_3F.xmap(Vector3f::new, v -> v);
+
     public static final Codec<HeldLightData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         ITEM_OR_TAG.listOf().fieldOf("items").forGetter(HeldLightData::items),
         Slot.CODEC.optionalFieldOf("slot", Slot.OFFHAND).forGetter(HeldLightData::slot),
         HeldLight.CODEC.fieldOf("light").forGetter(HeldLightData::light),
-        Codecs.VECTOR_3F.optionalFieldOf("grip", DEFAULT_GRIP).forGetter(HeldLightData::grip),
-        Codecs.VECTOR_3F.optionalFieldOf("lens", DEFAULT_LENS).forGetter(HeldLightData::lens),
+        VEC3F.optionalFieldOf("grip", DEFAULT_GRIP).forGetter(HeldLightData::grip),
+        VEC3F.optionalFieldOf("lens", DEFAULT_LENS).forGetter(HeldLightData::lens),
         Display.CODEC.optionalFieldOf("display", Display.DEFAULT).forGetter(HeldLightData::display),
         Flames.CODEC.optionalFieldOf("flames").forGetter(HeldLightData::flames),
         Identifier.CODEC.optionalFieldOf("held_block").forGetter(HeldLightData::heldBlock)
@@ -71,7 +74,7 @@ public record HeldLightData(List<String> items, Slot slot, HeldLight light, Vect
         public static final Identifier DEFAULT_PARTICLE = Identifier.ofVanilla("small_flame");
 
         public static final Codec<Flames> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codecs.VECTOR_3F.listOf().fieldOf("points").forGetter(Flames::points),
+            VEC3F.listOf().fieldOf("points").forGetter(Flames::points),
             Identifier.CODEC.optionalFieldOf("particle", DEFAULT_PARTICLE).forGetter(Flames::particle),
             HeldLight.RGB.optionalFieldOf("tint").forGetter(Flames::tint),
             Codec.BOOL.optionalFieldOf("small", false).forGetter(Flames::small)

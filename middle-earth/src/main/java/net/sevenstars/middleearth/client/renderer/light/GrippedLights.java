@@ -3,11 +3,10 @@ package net.sevenstars.middleearth.client.renderer.light;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.item.HeldItemRenderer;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.item.Item;
@@ -40,12 +39,12 @@ public final class GrippedLights {
         return HeldLights.of(true, stack) instanceof HeldLight light && light.toggled() && light.hold() == HeldLight.Hold.GAZE;
     }
 
-    public static void render(HeldItemRenderer renderer, EntityRenderDispatcher dispatcher, AbstractClientPlayerEntity player,
+    public static void render(HeldItemRenderer renderer, EntityRenderManager dispatcher, AbstractClientPlayerEntity player,
                               Arm arm, float swingProgress, float equipProgress, ItemStack stack, MatrixStack matrices,
-                              VertexConsumerProvider consumers, int light) {
+                              OrderedRenderCommandQueue consumers, int light) {
         boolean right = arm == Arm.RIGHT;
         float f = right ? 1 : -1;
-        boolean slim = player.getSkinTextures().model() == SkinTextures.Model.SLIM;
+        boolean slim = player.getSkin().model() == net.minecraft.entity.player.PlayerSkinType.SLIM;
 
         float up = raise(stack);
         if (up <= 0) {
@@ -65,11 +64,11 @@ public final class GrippedLights {
             matrices.translate(-restFist.x, -restFist.y, -restFist.z);
             armPose(matrices, f, swingProgress, equipProgress);
             if (right) {
-                playerRenderer.renderRightArm(matrices, consumers, light, player.getSkinTextures().texture(),
-                    player.isPartVisible(PlayerModelPart.RIGHT_SLEEVE));
+                playerRenderer.renderRightArm(matrices, consumers, light, player.getSkin().body().texturePath(),
+                    player.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE));
             } else {
-                playerRenderer.renderLeftArm(matrices, consumers, light, player.getSkinTextures().texture(),
-                    player.isPartVisible(PlayerModelPart.LEFT_SLEEVE));
+                playerRenderer.renderLeftArm(matrices, consumers, light, player.getSkin().body().texturePath(),
+                    player.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE));
             }
             matrices.pop();
         }

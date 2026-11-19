@@ -40,7 +40,7 @@ public class BeamLampItem extends BlockItem {
     private static void toggle(ItemStack stack, World world, PlayerEntity player) {
         boolean on = !HeldLights.isOn(stack);
         stack.set(DataComponentTypesME.LAMP_ON, on);
-        if (!world.isClient && player != null) {
+        if (!world.isClient() && player != null) {
             world.playSound(null, player.getBlockPos(), on ? SoundEvents.ITEM_FLINTANDSTEEL_USE : SoundEvents.BLOCK_CANDLE_EXTINGUISH,
                 SoundCategory.PLAYERS, 0.6F, 1.3F);
         }

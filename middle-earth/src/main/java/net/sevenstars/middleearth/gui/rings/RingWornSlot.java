@@ -23,7 +23,7 @@ public class RingWornSlot extends Slot {
     @Override
     public boolean canTakeItems(PlayerEntity player) {
         if (!RingSlot.canRemove(player, getStack())) {
-            if (!player.getWorld().isClient) {
+            if (!player.getEntityWorld().isClient()) {
                 RingSlot.bound(player);
             }
             return false;

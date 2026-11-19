@@ -91,16 +91,16 @@ public final class LapidaryKnowledge {
             learned.add(tools.id());
             player.setAttached(LEARNED, List.copyOf(learned));
         }
-        if (player.getServer() != null) {
+        if (player.getEntityWorld().getServer() != null) {
             List<RecipeEntry<?>> recipes = new ArrayList<>();
-            for (RecipeEntry<?> entry : player.getServer().getRecipeManager().values()) {
+            for (RecipeEntry<?> entry : player.getEntityWorld().getServer().getRecipeManager().values()) {
                 String art = art(entry.id());
                 if (art != null && (art.equals(SHARED) || art.equals(tools.id()))) {
                     recipes.add(entry);
                 }
             }
             player.unlockRecipes(recipes);
-            AdvancementEntry advancement = player.getServer().getAdvancementLoader().get(advancementId(tools));
+            AdvancementEntry advancement = player.getEntityWorld().getServer().getAdvancementLoader().get(advancementId(tools));
             if (advancement != null) {
                 AdvancementProgress progress = player.getAdvancementTracker().getProgress(advancement);
                 for (String criterion : progress.getUnobtainedCriteria()) {

@@ -89,7 +89,7 @@ public final class HeldFlames {
             if (HeldLights.of(true, stack) instanceof HeldLight light && light.toggled()) {
                 lines.add(net.minecraft.text.Text.translatable(HeldLights.isOn(stack) ? "tooltip.middle-earth.held_light.lit"
                     : "tooltip.middle-earth.held_light.shaded").formatted(net.minecraft.util.Formatting.GRAY));
-                lines.add(net.minecraft.text.Text.translatable(net.minecraft.client.gui.screen.Screen.hasShiftDown()
+                lines.add(net.minecraft.text.Text.translatable(MinecraftClient.getInstance().isShiftPressed()
                     ? "tooltip.middle-earth.held_light.hint" : "tooltip.middle-earth.held_light.hold_shift")
                     .formatted(net.minecraft.util.Formatting.DARK_GRAY));
             }
@@ -118,7 +118,7 @@ public final class HeldFlames {
     public static void noteThirdPerson(ItemStack stack, Matrix4f matrix) {
         Kind kind = kind(stack);
         if (kind != null) {
-            Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
+            Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
             List<Vec3d> flames = new ArrayList<>();
             for (Vector3f flame : kind.flames()) {
                 Vector3f at = matrix.transformPosition(kind.flame(flame, false));
@@ -134,7 +134,7 @@ public final class HeldFlames {
             return;
         }
         List<Vector3f> wicks = data.flames().get().points();
-        Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
+        Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
         List<Vec3d> flames = new ArrayList<>();
         for (Vector3f wick : wicks) {
             Vector3f at = matrix.transformPosition(new Vector3f(wick).div(16));
@@ -205,9 +205,9 @@ public final class HeldFlames {
             } else {
                 net.minecraft.client.particle.Particle flame = MinecraftClient.getInstance().particleManager
                     .addParticle(kind.particle(), at.x, at.y, at.z, 0, 0.012, 0);
-                if (flame != null) {
+                if (flame instanceof net.minecraft.client.particle.BillboardParticle tinted) {
                     int rgb = kind.tint();
-                    flame.setColor(((rgb >> 16) & 0xFF) / 255F, ((rgb >> 8) & 0xFF) / 255F, (rgb & 0xFF) / 255F);
+                    tinted.setColor(((rgb >> 16) & 0xFF) / 255F, ((rgb >> 8) & 0xFF) / 255F, (rgb & 0xFF) / 255F);
                     flame.scale(0.6F);
                 }
             }

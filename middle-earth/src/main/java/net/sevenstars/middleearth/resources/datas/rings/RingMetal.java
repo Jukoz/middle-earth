@@ -3,7 +3,7 @@ package net.sevenstars.middleearth.resources.datas.rings;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.text.TextColor;
-import net.sevenstars.middleearth.block.special.forge.MetalTypes;
+import net.sevenstars.middleearth.common.metal.MetalTypes;
 
 /** A ring metal entry in the {@code middle-earth:ring_metal} registry: its forge metal, tooltip colour and slot count. */
 public record RingMetal(MetalTypes metal, TextColor color, int slots) {
