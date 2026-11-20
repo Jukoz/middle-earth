@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=south,formed=true,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/hearth"
+    },
+    "facing=south,formed=false,theme=black_speech": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 180
+    },
+    "facing=west,formed=true,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/hearth",
+      "y": 90
+    },
+    "facing=west,formed=false,theme=black_speech": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 270
+    },
+    "facing=north,formed=true,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/hearth",
+      "y": 180
+    },
+    "facing=north,formed=false,theme=black_speech": {
+      "model": "middle-earth:block/refinery_hearth"
+    },
+    "facing=east,formed=true,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/hearth",
+      "y": 270
+    },
+    "facing=east,formed=false,theme=black_speech": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 90
+    },
+    "facing=south,formed=true,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/hearth"
+    },
+    "facing=south,formed=false,theme=khuzdul": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 180
+    },
+    "facing=west,formed=true,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/hearth",
+      "y": 90
+    },
+    "facing=west,formed=false,theme=khuzdul": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 270
+    },
+    "facing=north,formed=true,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/hearth",
+      "y": 180
+    },
+    "facing=north,formed=false,theme=khuzdul": {
+      "model": "middle-earth:block/refinery_hearth"
+    },
+    "facing=east,formed=true,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/hearth",
+      "y": 270
+    },
+    "facing=east,formed=false,theme=khuzdul": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 90
+    },
+    "facing=south,formed=true,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/hearth"
+    },
+    "facing=south,formed=false,theme=sindarin": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 180
+    },
+    "facing=west,formed=true,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/hearth",
+      "y": 90
+    },
+    "facing=west,formed=false,theme=sindarin": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 270
+    },
+    "facing=north,formed=true,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/hearth",
+      "y": 180
+    },
+    "facing=north,formed=false,theme=sindarin": {
+      "model": "middle-earth:block/refinery_hearth"
+    },
+    "facing=east,formed=true,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/hearth",
+      "y": 270
+    },
+    "facing=east,formed=false,theme=sindarin": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 90
+    },
+    "facing=south,formed=true,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/hearth"
+    },
+    "facing=south,formed=false,theme=adunaic": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 180
+    },
+    "facing=west,formed=true,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/hearth",
+      "y": 90
+    },
+    "facing=west,formed=false,theme=adunaic": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 270
+    },
+    "facing=north,formed=true,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/hearth",
+      "y": 180
+    },
+    "facing=north,formed=false,theme=adunaic": {
+      "model": "middle-earth:block/refinery_hearth"
+    },
+    "facing=east,formed=true,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/hearth",
+      "y": 270
+    },
+    "facing=east,formed=false,theme=adunaic": {
+      "model": "middle-earth:block/refinery_hearth",
+      "y": 90
+    }
+  }
+}

@@ -186,6 +186,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         net.sevenstars.middleearth.client.renderer.RingTooltip.register();
         net.sevenstars.middleearth.client.renderer.rings.RingBandRenderer.register();
         net.sevenstars.middleearth.client.renderer.light.LampBeams.register();
+        net.sevenstars.middleearth.client.renderer.refinery.RefineryPreview.register();
         net.sevenstars.middleearth.client.renderer.light.HeldFlames.register();
         BlockEntityRendererFactories.register(BlockEntityRegistryME.OLD_SKULL, OldSkullBlockEntityRenderer::new);
         //BlockEntityRendererFactories.register(ModBlockEntities.CROCKPOT, CrockpotEntityRenderer::new);

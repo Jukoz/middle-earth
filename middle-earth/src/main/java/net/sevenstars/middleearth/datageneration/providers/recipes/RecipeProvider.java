@@ -63,6 +63,23 @@ public class RecipeProvider extends FabricRecipeProvider {
 
             @Override
             public void generate() {
+                //region RING LORE: Refinery Hearth, one recipe per theme (steel block + base stone), locked behind Of Metals Refined
+                for (net.sevenstars.middleearth.block.special.refinery.RefineryTheme theme : net.sevenstars.middleearth.block.special.refinery.RefineryTheme.values()) {
+                    ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.DECORATIONS, DecorativeBlockRegistryME.REFINERY_HEARTH)
+                        .pattern("STS")
+                        .pattern("SBS")
+                        .pattern("WWW")
+                        .input('S', theme.steelBlock())
+                        .input('T', BlockRegistryME.TREATED_STEEL_TRAPDOOR)
+                        .input('B', Blocks.BLAST_FURNACE)
+                        .input('W', theme.base())
+                        .group("refinery_hearth")
+                        .criterion("never", net.minecraft.advancement.criterion.Criteria.IMPOSSIBLE.create(new net.minecraft.advancement.criterion.ImpossibleCriterion.Conditions()))
+                        .offerTo(exporter, Identifier.of(MiddleEarth.MOD_ID, net.sevenstars.middleearth.item.items.rings.RingKnowledge.RECIPE_FOLDER
+                            + net.sevenstars.middleearth.registries.content.rings.RingLorePageRegistry.METALS_REFINED.getValue().getPath()
+                            + "/refinery_hearth_" + theme.asString()).toString());
+                }
+                //endregion
                 //region STONE RECIPES
                 for (StoneBlockSetBuilder record : StoneBlockSetRegistryME.stoneSetsList) {
                     if(record.hasMossy) {

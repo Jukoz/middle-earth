@@ -365,6 +365,8 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         needsStoneTools.add(DecorativeBlockRegistryME.WATERING_CAN);
 
         mineablePickaxe.add(DecorativeBlockRegistryME.GOLDEN_CHALICE);
+        mineablePickaxe.add(DecorativeBlockRegistryME.REFINERY_HEARTH);
+        mineablePickaxe.add(DecorativeBlockRegistryME.REFINERY_PART);
 
         mineablePickaxe.add(DecorativeBlockRegistryME.ARKENSTONE);
         mineablePickaxe.add(DecorativeBlockRegistryME.WALL_ARKENSTONE);

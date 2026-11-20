@@ -638,6 +638,19 @@ public class DecorativeBlockRegistryME {
             AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision().dropsNothing()
                     .sounds(net.minecraft.sound.BlockSoundGroup.CHISELED_BOOKSHELF)
                     .pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY));
+    // controller of the Metallurgic Refinery multiblock; placed first at the bottom centre
+    public static final Block REFINERY_HEARTH = registerBlockWithItem("refinery_hearth",
+            net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock::new,
+            AbstractBlock.Settings.create().mapColor(net.minecraft.block.MapColor.STONE_GRAY)
+                    .instrument(net.minecraft.block.enums.NoteBlockInstrument.BASEDRUM).requiresTool().strength(3.5F)
+                    .sounds(net.minecraft.sound.BlockSoundGroup.STONE).nonOpaque());
+    // one cell of a formed refinery; it has no item and drops nothing itself (the Hearth gives back the real block)
+    public static final Block REFINERY_PART = registerBlock("refinery_part",
+            net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock::new,
+            AbstractBlock.Settings.create().mapColor(net.minecraft.block.MapColor.STONE_GRAY).requiresTool().strength(3.5F)
+                    .sounds(net.minecraft.sound.BlockSoundGroup.STONE).nonOpaque().dropsNothing()
+                    .luminance(net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock::luminance)
+                    .pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK));
 
     public static final Block TREATED_WOOD_LADDER = registerBlockWithItem("treated_wood_ladder",
             ThickLadderBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).sounds(BlockSoundGroup.LADDER).burnable());

@@ -1,0 +1,1564 @@
+{
+  "variants": {
+    "cell=1,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back_left"
+    },
+    "cell=2,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back"
+    },
+    "cell=3,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back_right"
+    },
+    "cell=4,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_left"
+    },
+    "cell=5,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_right"
+    },
+    "cell=6,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_front_left"
+    },
+    "cell=7,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_front_right"
+    },
+    "cell=8,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/bars"
+    },
+    "cell=9,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pot"
+    },
+    "cell=10,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_back_left"
+    },
+    "cell=11,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_back"
+    },
+    "cell=12,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_left"
+    },
+    "cell=13,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_front_left"
+    },
+    "cell=14,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_front"
+    },
+    "cell=16,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pour_lever"
+    },
+    "cell=17,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof"
+    },
+    "cell=18,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_back_left"
+    },
+    "cell=19,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_back"
+    },
+    "cell=20,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_left"
+    },
+    "cell=21,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_front_left"
+    },
+    "cell=22,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_front"
+    },
+    "cell=23,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/chimney"
+    },
+    "cell=24,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/basin"
+    },
+    "cell=25,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pedestal"
+    },
+    "cell=26,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/mould"
+    },
+    "cell=27,facing=south,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/bellows"
+    },
+    "cell=1,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back_left",
+      "y": 90
+    },
+    "cell=2,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back",
+      "y": 90
+    },
+    "cell=3,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back_right",
+      "y": 90
+    },
+    "cell=4,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_left",
+      "y": 90
+    },
+    "cell=5,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_right",
+      "y": 90
+    },
+    "cell=6,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_front_left",
+      "y": 90
+    },
+    "cell=7,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_front_right",
+      "y": 90
+    },
+    "cell=8,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/bars",
+      "y": 90
+    },
+    "cell=9,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pot",
+      "y": 90
+    },
+    "cell=10,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_back_left",
+      "y": 90
+    },
+    "cell=11,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_back",
+      "y": 90
+    },
+    "cell=12,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_left",
+      "y": 90
+    },
+    "cell=13,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_front_left",
+      "y": 90
+    },
+    "cell=14,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_front",
+      "y": 90
+    },
+    "cell=16,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+      "y": 90
+    },
+    "cell=17,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof",
+      "y": 90
+    },
+    "cell=18,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_back_left",
+      "y": 90
+    },
+    "cell=19,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_back",
+      "y": 90
+    },
+    "cell=20,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_left",
+      "y": 90
+    },
+    "cell=21,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_front_left",
+      "y": 90
+    },
+    "cell=22,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_front",
+      "y": 90
+    },
+    "cell=23,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/chimney",
+      "y": 90
+    },
+    "cell=24,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/basin",
+      "y": 90
+    },
+    "cell=25,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pedestal",
+      "y": 90
+    },
+    "cell=26,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/mould",
+      "y": 90
+    },
+    "cell=27,facing=west,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/bellows",
+      "y": 90
+    },
+    "cell=1,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back_left",
+      "y": 180
+    },
+    "cell=2,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back",
+      "y": 180
+    },
+    "cell=3,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back_right",
+      "y": 180
+    },
+    "cell=4,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_left",
+      "y": 180
+    },
+    "cell=5,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_right",
+      "y": 180
+    },
+    "cell=6,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_front_left",
+      "y": 180
+    },
+    "cell=7,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_front_right",
+      "y": 180
+    },
+    "cell=8,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/bars",
+      "y": 180
+    },
+    "cell=9,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pot",
+      "y": 180
+    },
+    "cell=10,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_back_left",
+      "y": 180
+    },
+    "cell=11,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_back",
+      "y": 180
+    },
+    "cell=12,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_left",
+      "y": 180
+    },
+    "cell=13,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_front_left",
+      "y": 180
+    },
+    "cell=14,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_front",
+      "y": 180
+    },
+    "cell=16,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+      "y": 180
+    },
+    "cell=17,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof",
+      "y": 180
+    },
+    "cell=18,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_back_left",
+      "y": 180
+    },
+    "cell=19,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_back",
+      "y": 180
+    },
+    "cell=20,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_left",
+      "y": 180
+    },
+    "cell=21,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_front_left",
+      "y": 180
+    },
+    "cell=22,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_front",
+      "y": 180
+    },
+    "cell=23,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/chimney",
+      "y": 180
+    },
+    "cell=24,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/basin",
+      "y": 180
+    },
+    "cell=25,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pedestal",
+      "y": 180
+    },
+    "cell=26,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/mould",
+      "y": 180
+    },
+    "cell=27,facing=north,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/bellows",
+      "y": 180
+    },
+    "cell=1,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back_left",
+      "y": 270
+    },
+    "cell=2,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back",
+      "y": 270
+    },
+    "cell=3,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_back_right",
+      "y": 270
+    },
+    "cell=4,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_left",
+      "y": 270
+    },
+    "cell=5,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_right",
+      "y": 270
+    },
+    "cell=6,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_front_left",
+      "y": 270
+    },
+    "cell=7,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/base_front_right",
+      "y": 270
+    },
+    "cell=8,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/bars",
+      "y": 270
+    },
+    "cell=9,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pot",
+      "y": 270
+    },
+    "cell=10,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_back_left",
+      "y": 270
+    },
+    "cell=11,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_back",
+      "y": 270
+    },
+    "cell=12,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_left",
+      "y": 270
+    },
+    "cell=13,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_front_left",
+      "y": 270
+    },
+    "cell=14,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/wall_front",
+      "y": 270
+    },
+    "cell=16,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+      "y": 270
+    },
+    "cell=17,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof",
+      "y": 270
+    },
+    "cell=18,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_back_left",
+      "y": 270
+    },
+    "cell=19,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_back",
+      "y": 270
+    },
+    "cell=20,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_left",
+      "y": 270
+    },
+    "cell=21,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_front_left",
+      "y": 270
+    },
+    "cell=22,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/roof_front",
+      "y": 270
+    },
+    "cell=23,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/chimney",
+      "y": 270
+    },
+    "cell=24,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/basin",
+      "y": 270
+    },
+    "cell=25,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/pedestal",
+      "y": 270
+    },
+    "cell=26,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/mould",
+      "y": 270
+    },
+    "cell=27,facing=east,theme=black_speech": {
+      "model": "middle-earth:block/refinery/black_speech/bellows",
+      "y": 270
+    },
+    "cell=1,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back_left"
+    },
+    "cell=2,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back"
+    },
+    "cell=3,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back_right"
+    },
+    "cell=4,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_left"
+    },
+    "cell=5,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_right"
+    },
+    "cell=6,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_front_left"
+    },
+    "cell=7,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_front_right"
+    },
+    "cell=8,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/bars"
+    },
+    "cell=9,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pot"
+    },
+    "cell=10,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_back_left"
+    },
+    "cell=11,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_back"
+    },
+    "cell=12,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_left"
+    },
+    "cell=13,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_front_left"
+    },
+    "cell=14,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_front"
+    },
+    "cell=16,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pour_lever"
+    },
+    "cell=17,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof"
+    },
+    "cell=18,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_back_left"
+    },
+    "cell=19,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_back"
+    },
+    "cell=20,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_left"
+    },
+    "cell=21,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_front_left"
+    },
+    "cell=22,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_front"
+    },
+    "cell=23,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/chimney"
+    },
+    "cell=24,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/basin"
+    },
+    "cell=25,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pedestal"
+    },
+    "cell=26,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/mould"
+    },
+    "cell=27,facing=south,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/bellows"
+    },
+    "cell=1,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back_left",
+      "y": 90
+    },
+    "cell=2,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back",
+      "y": 90
+    },
+    "cell=3,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back_right",
+      "y": 90
+    },
+    "cell=4,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_left",
+      "y": 90
+    },
+    "cell=5,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_right",
+      "y": 90
+    },
+    "cell=6,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_front_left",
+      "y": 90
+    },
+    "cell=7,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_front_right",
+      "y": 90
+    },
+    "cell=8,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/bars",
+      "y": 90
+    },
+    "cell=9,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pot",
+      "y": 90
+    },
+    "cell=10,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_back_left",
+      "y": 90
+    },
+    "cell=11,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_back",
+      "y": 90
+    },
+    "cell=12,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_left",
+      "y": 90
+    },
+    "cell=13,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_front_left",
+      "y": 90
+    },
+    "cell=14,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_front",
+      "y": 90
+    },
+    "cell=16,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pour_lever",
+      "y": 90
+    },
+    "cell=17,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof",
+      "y": 90
+    },
+    "cell=18,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_back_left",
+      "y": 90
+    },
+    "cell=19,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_back",
+      "y": 90
+    },
+    "cell=20,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_left",
+      "y": 90
+    },
+    "cell=21,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_front_left",
+      "y": 90
+    },
+    "cell=22,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_front",
+      "y": 90
+    },
+    "cell=23,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/chimney",
+      "y": 90
+    },
+    "cell=24,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/basin",
+      "y": 90
+    },
+    "cell=25,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pedestal",
+      "y": 90
+    },
+    "cell=26,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/mould",
+      "y": 90
+    },
+    "cell=27,facing=west,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/bellows",
+      "y": 90
+    },
+    "cell=1,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back_left",
+      "y": 180
+    },
+    "cell=2,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back",
+      "y": 180
+    },
+    "cell=3,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back_right",
+      "y": 180
+    },
+    "cell=4,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_left",
+      "y": 180
+    },
+    "cell=5,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_right",
+      "y": 180
+    },
+    "cell=6,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_front_left",
+      "y": 180
+    },
+    "cell=7,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_front_right",
+      "y": 180
+    },
+    "cell=8,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/bars",
+      "y": 180
+    },
+    "cell=9,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pot",
+      "y": 180
+    },
+    "cell=10,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_back_left",
+      "y": 180
+    },
+    "cell=11,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_back",
+      "y": 180
+    },
+    "cell=12,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_left",
+      "y": 180
+    },
+    "cell=13,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_front_left",
+      "y": 180
+    },
+    "cell=14,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_front",
+      "y": 180
+    },
+    "cell=16,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pour_lever",
+      "y": 180
+    },
+    "cell=17,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof",
+      "y": 180
+    },
+    "cell=18,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_back_left",
+      "y": 180
+    },
+    "cell=19,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_back",
+      "y": 180
+    },
+    "cell=20,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_left",
+      "y": 180
+    },
+    "cell=21,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_front_left",
+      "y": 180
+    },
+    "cell=22,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_front",
+      "y": 180
+    },
+    "cell=23,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/chimney",
+      "y": 180
+    },
+    "cell=24,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/basin",
+      "y": 180
+    },
+    "cell=25,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pedestal",
+      "y": 180
+    },
+    "cell=26,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/mould",
+      "y": 180
+    },
+    "cell=27,facing=north,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/bellows",
+      "y": 180
+    },
+    "cell=1,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back_left",
+      "y": 270
+    },
+    "cell=2,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back",
+      "y": 270
+    },
+    "cell=3,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_back_right",
+      "y": 270
+    },
+    "cell=4,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_left",
+      "y": 270
+    },
+    "cell=5,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_right",
+      "y": 270
+    },
+    "cell=6,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_front_left",
+      "y": 270
+    },
+    "cell=7,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/base_front_right",
+      "y": 270
+    },
+    "cell=8,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/bars",
+      "y": 270
+    },
+    "cell=9,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pot",
+      "y": 270
+    },
+    "cell=10,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_back_left",
+      "y": 270
+    },
+    "cell=11,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_back",
+      "y": 270
+    },
+    "cell=12,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_left",
+      "y": 270
+    },
+    "cell=13,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_front_left",
+      "y": 270
+    },
+    "cell=14,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/wall_front",
+      "y": 270
+    },
+    "cell=16,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pour_lever",
+      "y": 270
+    },
+    "cell=17,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof",
+      "y": 270
+    },
+    "cell=18,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_back_left",
+      "y": 270
+    },
+    "cell=19,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_back",
+      "y": 270
+    },
+    "cell=20,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_left",
+      "y": 270
+    },
+    "cell=21,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_front_left",
+      "y": 270
+    },
+    "cell=22,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/roof_front",
+      "y": 270
+    },
+    "cell=23,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/chimney",
+      "y": 270
+    },
+    "cell=24,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/basin",
+      "y": 270
+    },
+    "cell=25,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/pedestal",
+      "y": 270
+    },
+    "cell=26,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/mould",
+      "y": 270
+    },
+    "cell=27,facing=east,theme=khuzdul": {
+      "model": "middle-earth:block/refinery/khuzdul/bellows",
+      "y": 270
+    },
+    "cell=1,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back_left"
+    },
+    "cell=2,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back"
+    },
+    "cell=3,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back_right"
+    },
+    "cell=4,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_left"
+    },
+    "cell=5,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_right"
+    },
+    "cell=6,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_front_left"
+    },
+    "cell=7,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_front_right"
+    },
+    "cell=8,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/bars"
+    },
+    "cell=9,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pot"
+    },
+    "cell=10,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_back_left"
+    },
+    "cell=11,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_back"
+    },
+    "cell=12,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_left"
+    },
+    "cell=13,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_front_left"
+    },
+    "cell=14,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_front"
+    },
+    "cell=16,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pour_lever"
+    },
+    "cell=17,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof"
+    },
+    "cell=18,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_back_left"
+    },
+    "cell=19,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_back"
+    },
+    "cell=20,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_left"
+    },
+    "cell=21,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_front_left"
+    },
+    "cell=22,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_front"
+    },
+    "cell=23,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/chimney"
+    },
+    "cell=24,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/basin"
+    },
+    "cell=25,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pedestal"
+    },
+    "cell=26,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/mould"
+    },
+    "cell=27,facing=south,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/bellows"
+    },
+    "cell=1,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back_left",
+      "y": 90
+    },
+    "cell=2,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back",
+      "y": 90
+    },
+    "cell=3,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back_right",
+      "y": 90
+    },
+    "cell=4,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_left",
+      "y": 90
+    },
+    "cell=5,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_right",
+      "y": 90
+    },
+    "cell=6,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_front_left",
+      "y": 90
+    },
+    "cell=7,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_front_right",
+      "y": 90
+    },
+    "cell=8,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/bars",
+      "y": 90
+    },
+    "cell=9,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pot",
+      "y": 90
+    },
+    "cell=10,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_back_left",
+      "y": 90
+    },
+    "cell=11,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_back",
+      "y": 90
+    },
+    "cell=12,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_left",
+      "y": 90
+    },
+    "cell=13,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_front_left",
+      "y": 90
+    },
+    "cell=14,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_front",
+      "y": 90
+    },
+    "cell=16,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pour_lever",
+      "y": 90
+    },
+    "cell=17,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof",
+      "y": 90
+    },
+    "cell=18,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_back_left",
+      "y": 90
+    },
+    "cell=19,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_back",
+      "y": 90
+    },
+    "cell=20,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_left",
+      "y": 90
+    },
+    "cell=21,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_front_left",
+      "y": 90
+    },
+    "cell=22,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_front",
+      "y": 90
+    },
+    "cell=23,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/chimney",
+      "y": 90
+    },
+    "cell=24,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/basin",
+      "y": 90
+    },
+    "cell=25,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pedestal",
+      "y": 90
+    },
+    "cell=26,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/mould",
+      "y": 90
+    },
+    "cell=27,facing=west,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/bellows",
+      "y": 90
+    },
+    "cell=1,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back_left",
+      "y": 180
+    },
+    "cell=2,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back",
+      "y": 180
+    },
+    "cell=3,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back_right",
+      "y": 180
+    },
+    "cell=4,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_left",
+      "y": 180
+    },
+    "cell=5,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_right",
+      "y": 180
+    },
+    "cell=6,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_front_left",
+      "y": 180
+    },
+    "cell=7,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_front_right",
+      "y": 180
+    },
+    "cell=8,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/bars",
+      "y": 180
+    },
+    "cell=9,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pot",
+      "y": 180
+    },
+    "cell=10,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_back_left",
+      "y": 180
+    },
+    "cell=11,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_back",
+      "y": 180
+    },
+    "cell=12,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_left",
+      "y": 180
+    },
+    "cell=13,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_front_left",
+      "y": 180
+    },
+    "cell=14,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_front",
+      "y": 180
+    },
+    "cell=16,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pour_lever",
+      "y": 180
+    },
+    "cell=17,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof",
+      "y": 180
+    },
+    "cell=18,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_back_left",
+      "y": 180
+    },
+    "cell=19,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_back",
+      "y": 180
+    },
+    "cell=20,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_left",
+      "y": 180
+    },
+    "cell=21,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_front_left",
+      "y": 180
+    },
+    "cell=22,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_front",
+      "y": 180
+    },
+    "cell=23,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/chimney",
+      "y": 180
+    },
+    "cell=24,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/basin",
+      "y": 180
+    },
+    "cell=25,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pedestal",
+      "y": 180
+    },
+    "cell=26,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/mould",
+      "y": 180
+    },
+    "cell=27,facing=north,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/bellows",
+      "y": 180
+    },
+    "cell=1,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back_left",
+      "y": 270
+    },
+    "cell=2,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back",
+      "y": 270
+    },
+    "cell=3,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_back_right",
+      "y": 270
+    },
+    "cell=4,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_left",
+      "y": 270
+    },
+    "cell=5,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_right",
+      "y": 270
+    },
+    "cell=6,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_front_left",
+      "y": 270
+    },
+    "cell=7,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/base_front_right",
+      "y": 270
+    },
+    "cell=8,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/bars",
+      "y": 270
+    },
+    "cell=9,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pot",
+      "y": 270
+    },
+    "cell=10,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_back_left",
+      "y": 270
+    },
+    "cell=11,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_back",
+      "y": 270
+    },
+    "cell=12,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_left",
+      "y": 270
+    },
+    "cell=13,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_front_left",
+      "y": 270
+    },
+    "cell=14,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/wall_front",
+      "y": 270
+    },
+    "cell=16,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pour_lever",
+      "y": 270
+    },
+    "cell=17,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof",
+      "y": 270
+    },
+    "cell=18,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_back_left",
+      "y": 270
+    },
+    "cell=19,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_back",
+      "y": 270
+    },
+    "cell=20,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_left",
+      "y": 270
+    },
+    "cell=21,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_front_left",
+      "y": 270
+    },
+    "cell=22,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/roof_front",
+      "y": 270
+    },
+    "cell=23,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/chimney",
+      "y": 270
+    },
+    "cell=24,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/basin",
+      "y": 270
+    },
+    "cell=25,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/pedestal",
+      "y": 270
+    },
+    "cell=26,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/mould",
+      "y": 270
+    },
+    "cell=27,facing=east,theme=sindarin": {
+      "model": "middle-earth:block/refinery/sindarin/bellows",
+      "y": 270
+    },
+    "cell=1,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left"
+    },
+    "cell=2,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back"
+    },
+    "cell=3,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right"
+    },
+    "cell=4,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_left"
+    },
+    "cell=5,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_right"
+    },
+    "cell=6,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left"
+    },
+    "cell=7,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right"
+    },
+    "cell=8,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/bars"
+    },
+    "cell=9,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pot"
+    },
+    "cell=10,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left"
+    },
+    "cell=11,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back"
+    },
+    "cell=12,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left"
+    },
+    "cell=13,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left"
+    },
+    "cell=14,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front"
+    },
+    "cell=16,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pour_lever"
+    },
+    "cell=17,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof"
+    },
+    "cell=18,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left"
+    },
+    "cell=19,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back"
+    },
+    "cell=20,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left"
+    },
+    "cell=21,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left"
+    },
+    "cell=22,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front"
+    },
+    "cell=23,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/chimney"
+    },
+    "cell=24,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/basin"
+    },
+    "cell=25,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal"
+    },
+    "cell=26,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/mould"
+    },
+    "cell=27,facing=south,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/bellows"
+    },
+    "cell=1,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 90
+    },
+    "cell=2,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 90
+    },
+    "cell=3,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 90
+    },
+    "cell=4,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 90
+    },
+    "cell=5,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 90
+    },
+    "cell=6,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 90
+    },
+    "cell=7,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 90
+    },
+    "cell=8,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/bars",
+      "y": 90
+    },
+    "cell=9,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 90
+    },
+    "cell=10,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 90
+    },
+    "cell=11,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 90
+    },
+    "cell=12,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 90
+    },
+    "cell=13,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 90
+    },
+    "cell=14,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 90
+    },
+    "cell=16,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pour_lever",
+      "y": 90
+    },
+    "cell=17,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 90
+    },
+    "cell=18,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 90
+    },
+    "cell=19,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 90
+    },
+    "cell=20,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 90
+    },
+    "cell=21,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 90
+    },
+    "cell=22,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 90
+    },
+    "cell=23,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 90
+    },
+    "cell=24,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 90
+    },
+    "cell=25,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 90
+    },
+    "cell=26,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 90
+    },
+    "cell=27,facing=west,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 90
+    },
+    "cell=1,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 180
+    },
+    "cell=2,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 180
+    },
+    "cell=3,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 180
+    },
+    "cell=4,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 180
+    },
+    "cell=5,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 180
+    },
+    "cell=6,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 180
+    },
+    "cell=7,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 180
+    },
+    "cell=8,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/bars",
+      "y": 180
+    },
+    "cell=9,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 180
+    },
+    "cell=10,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 180
+    },
+    "cell=11,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 180
+    },
+    "cell=12,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 180
+    },
+    "cell=13,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 180
+    },
+    "cell=14,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 180
+    },
+    "cell=16,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pour_lever",
+      "y": 180
+    },
+    "cell=17,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 180
+    },
+    "cell=18,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 180
+    },
+    "cell=19,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 180
+    },
+    "cell=20,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 180
+    },
+    "cell=21,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 180
+    },
+    "cell=22,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 180
+    },
+    "cell=23,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 180
+    },
+    "cell=24,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 180
+    },
+    "cell=25,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 180
+    },
+    "cell=26,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 180
+    },
+    "cell=27,facing=north,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 180
+    },
+    "cell=1,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 270
+    },
+    "cell=2,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 270
+    },
+    "cell=3,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 270
+    },
+    "cell=4,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 270
+    },
+    "cell=5,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 270
+    },
+    "cell=6,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 270
+    },
+    "cell=7,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 270
+    },
+    "cell=8,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/bars",
+      "y": 270
+    },
+    "cell=9,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 270
+    },
+    "cell=10,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 270
+    },
+    "cell=11,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 270
+    },
+    "cell=12,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 270
+    },
+    "cell=13,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 270
+    },
+    "cell=14,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 270
+    },
+    "cell=16,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pour_lever",
+      "y": 270
+    },
+    "cell=17,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 270
+    },
+    "cell=18,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 270
+    },
+    "cell=19,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 270
+    },
+    "cell=20,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 270
+    },
+    "cell=21,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 270
+    },
+    "cell=22,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 270
+    },
+    "cell=23,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 270
+    },
+    "cell=24,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 270
+    },
+    "cell=25,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 270
+    },
+    "cell=26,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 270
+    },
+    "cell=27,facing=east,theme=adunaic": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 270
+    }
+  }
+}
