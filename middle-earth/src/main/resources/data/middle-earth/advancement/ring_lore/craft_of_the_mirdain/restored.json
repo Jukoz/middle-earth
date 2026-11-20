@@ -1,0 +1,63 @@
+{
+  "parent": "middle-earth:ring_lore/craft_of_the_mirdain/found",
+  "display": {
+    "icon": {
+      "id": "middle-earth:ring_lore_tome",
+      "components": {
+        "middle-earth:ring_lore_tome": "middle-earth:craft_of_the_mirdain",
+        "middle-earth:lore_pages": [
+          "middle-earth:of_metals_refined",
+          "middle-earth:the_shaping_song",
+          "middle-earth:the_sindarin_mode",
+          "middle-earth:the_runes_of_narvi",
+          "middle-earth:of_stones_set_in_rings",
+          "middle-earth:fate_of_the_three",
+          "middle-earth:fate_of_the_seven"
+        ]
+      }
+    },
+    "title": {
+      "translate": "advancement.middle-earth.ring_lore.restored.title",
+      "with": [
+        {
+          "translate": "ring_lore_tome.middle-earth.craft_of_the_mirdain"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancement.middle-earth.ring_lore.restored.description",
+      "with": [
+        {
+          "translate": "ring_lore_tome.middle-earth.craft_of_the_mirdain"
+        }
+      ]
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "of_metals_refined": {
+      "trigger": "minecraft:impossible"
+    },
+    "the_shaping_song": {
+      "trigger": "minecraft:impossible"
+    },
+    "the_sindarin_mode": {
+      "trigger": "minecraft:impossible"
+    },
+    "the_runes_of_narvi": {
+      "trigger": "minecraft:impossible"
+    },
+    "of_stones_set_in_rings": {
+      "trigger": "minecraft:impossible"
+    },
+    "fate_of_the_three": {
+      "trigger": "minecraft:impossible"
+    },
+    "fate_of_the_seven": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

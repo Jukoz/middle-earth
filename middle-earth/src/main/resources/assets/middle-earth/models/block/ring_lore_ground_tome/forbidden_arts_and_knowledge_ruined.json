@@ -1,0 +1,7 @@
+{
+  "parent": "middle-earth:block/ring_lore_ground_tome/template_ruined",
+  "textures": {
+    "0": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_ruined",
+    "particle": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_ruined"
+  }
+}

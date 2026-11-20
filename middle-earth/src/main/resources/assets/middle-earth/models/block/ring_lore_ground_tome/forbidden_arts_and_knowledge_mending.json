@@ -1,0 +1,7 @@
+{
+  "parent": "middle-earth:block/ring_lore_ground_tome/template_mending",
+  "textures": {
+    "0": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_mending",
+    "particle": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_mending"
+  }
+}

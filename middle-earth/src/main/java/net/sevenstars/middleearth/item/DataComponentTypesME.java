@@ -119,6 +119,30 @@ public class DataComponentTypesME {
             .codec(RingForgingDataComponent.CODEC)
             .packetCodec(RingForgingDataComponent.PACKET_CODEC));
 
+    public static final ComponentType<net.sevenstars.middleearth.item.dataComponents.InscriptionScrollDataComponent> INSCRIPTION_SCROLL = register("inscription_scroll", builder -> builder
+            .codec(net.sevenstars.middleearth.item.dataComponents.InscriptionScrollDataComponent.CODEC)
+            .packetCodec(net.sevenstars.middleearth.item.dataComponents.InscriptionScrollDataComponent.PACKET_CODEC));
+
+    /** Which lost page a Lost Lore Page item is. */
+    public static final ComponentType<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLorePage>> LORE_PAGE = register("lore_page", builder -> builder
+            .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_LORE_PAGE))
+            .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_PAGE)));
+
+    /** Which Ring Lore Tome a tome stack is. */
+    public static final ComponentType<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLoreTome>> RING_LORE_TOME = register("ring_lore_tome", builder -> builder
+            .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_LORE_TOME))
+            .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_TOME)));
+
+    /** The lost pages bound into a Ring Lore Tome. */
+    public static final ComponentType<java.util.List<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLorePage>>> LORE_PAGES = register("lore_pages", builder -> builder
+            .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_LORE_PAGE).listOf())
+            .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_PAGE).collect(net.minecraft.network.codec.PacketCodecs.toList())));
+
+    /** Pages a binding craft just added to a tome; taught to the crafting player, then removed. */
+    public static final ComponentType<java.util.List<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLorePage>>> JUST_BOUND_PAGES = register("just_bound_pages", builder -> builder
+            .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_LORE_PAGE).listOf())
+            .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_PAGE).collect(net.minecraft.network.codec.PacketCodecs.toList())));
+
     public static final ComponentType<BroadhoofGoatColor> GOAT_VARIANT = register(
             "broadhoof_goat/variant", builder -> builder.codec(BroadhoofGoatColor.CODEC).packetCodec(BroadhoofGoatColor.PACKET_CODEC)
     );

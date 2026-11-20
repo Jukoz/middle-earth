@@ -18,7 +18,16 @@ import net.sevenstars.middleearth.features.smithing.item.SmithingHammerItem;
 import net.sevenstars.middleearth.item.dataComponents.RingForgingDataComponent;
 import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.sevenstars.middleearth.item.items.gems.GemCut;
+import net.sevenstars.middleearth.item.dataComponents.InscriptionScrollDataComponent;
+import net.sevenstars.middleearth.item.items.rings.InscriptionScrollItem;
+import net.sevenstars.middleearth.item.items.rings.LorePageItem;
 import net.sevenstars.middleearth.item.items.rings.RingItem;
+import net.sevenstars.middleearth.item.items.rings.RingLoreTomeItem;
+import net.sevenstars.middleearth.registries.content.rings.RingLorePageRegistry;
+import net.sevenstars.middleearth.resources.datas.rings.RingLorePage;
+import net.sevenstars.middleearth.resources.datas.rings.RingScrollTier;
+import net.minecraft.component.type.ContainerComponent;
+import net.minecraft.util.Rarity;
 import net.sevenstars.middleearth.item.items.weapons.CustomAxeWeaponItem;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.sevenstars.middleearth.item.utils.ToolMaterialsME;
@@ -156,6 +165,34 @@ public class ToolItemsME {
                 List.of(new RingForgingDataComponent.Inscribed(RingWordRegistry.SIGHT, 1)), List.of()));
         ItemGroupsME.TOOLS_CONTENTS.add(inscribedRing(RingMetalRegistry.COPPER, 64, -25, RingThemeRegistry.KHUZDUL,
                 List.of(new RingForgingDataComponent.Inscribed(RingWordRegistry.LUCK, 1)), List.of(RingCurseRegistry.MARKED, RingCurseRegistry.SUNBANE)));
+    }
+
+    public static final Item INSCRIPTION_SCROLL = registerRingLore("inscription_scroll",
+            InscriptionScrollItem::new, new Item.Settings().maxCount(1));
+    public static final Item LOST_LORE_PAGE = registerRingLore("lost_lore_page",
+            LorePageItem::new, new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON));
+    public static final Item RING_LORE_TOME = registerRingLore("ring_lore_tome",
+            RingLoreTomeItem::new, new Item.Settings().maxCount(1).rarity(Rarity.RARE)
+                    .component(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT));
+
+    static {
+        for (RingScrollTier tier : RingScrollTier.values()) {
+            ItemGroupsME.TOOLS_CONTENTS.add(InscriptionScrollItem.of(INSCRIPTION_SCROLL, InscriptionScrollDataComponent.blank(tier)));
+        }
+        for (RegistryKey<RingLorePage> page : RingLorePageRegistry.ALL) {
+            ItemGroupsME.TOOLS_CONTENTS.add(LorePageItem.of(LOST_LORE_PAGE, page));
+        }
+        for (RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLoreTome> tome
+                : net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry.ALL) {
+            ItemGroupsME.TOOLS_CONTENTS.add(RingLoreTomeItem.of(RING_LORE_TOME, tome));
+        }
+    }
+
+    /** Ring-lore items are named in RingTranslations rather than from their ids. */
+    private static Item registerRingLore(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
+        Item item = factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name)));
+        RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.ITEM, name));
+        return Registry.register(Registries.ITEM, BlockRegistryME.keyOfItem(name), item);
     }
 
     private static ItemStack inscribedRing(RegistryKey<RingMetal> metal, int purity, int polarity, RegistryKey<RingTheme> theme,

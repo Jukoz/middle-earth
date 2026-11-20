@@ -114,6 +114,24 @@
     {
       "type": "minecraft:paletted_permutations",
       "textures": [
+        "middle-earth:item/ring_lore/page/normal",
+        "middle-earth:item/ring_lore/page/tattered",
+        "middle-earth:item/ring_lore/page/burnt"
+      ],
+      "palette_key": "middle-earth:ring_lore_palettes/key",
+      "permutations": {
+        "iron_gall": "middle-earth:ring_lore_palettes/iron_gall",
+        "oak_gall": "middle-earth:ring_lore_palettes/oak_gall",
+        "blood": "middle-earth:ring_lore_palettes/blood",
+        "tyrian": "middle-earth:ring_lore_palettes/tyrian",
+        "ultramarine": "middle-earth:ring_lore_palettes/ultramarine",
+        "teal": "middle-earth:ring_lore_palettes/teal",
+        "silver": "middle-earth:ring_lore_palettes/silver"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
         "middle-earth:item/ring/ring",
         "middle-earth:item/ring/ring_set"
       ],

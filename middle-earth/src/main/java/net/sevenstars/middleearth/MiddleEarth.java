@@ -149,8 +149,10 @@ public class MiddleEarth implements ModInitializer {
 		CustomWorldGeneration.generateModWorldGen();
 		LootModifiers.modifyLootTables();
 		net.sevenstars.middleearth.recipe.lapidary.GemKnowledge.register();
+		net.sevenstars.middleearth.item.items.rings.RingKnowledge.register();
 		net.sevenstars.middleearth.recipe.lapidary.LapidaryKnowledge.register();
 		net.sevenstars.middleearth.item.items.rings.RingSlot.register();
+		net.sevenstars.middleearth.item.items.rings.RingLoreChestLoot.register();
 		net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock.registerEvents();
 		InscriptionWordBank.addWordsToBank();
 		net.sevenstars.middleearth.light.HeldLights.registerDefaults();

@@ -632,6 +632,12 @@ public class DecorativeBlockRegistryME {
             GroundBookBlock::new, AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
     public static final Block DWARVEN_GROUND_BOOK = registerBlockWithItem("dwarven_ground_book",
             DwarvenGroundBookBlock::new, AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
+    // set down from a Ring Lore Tome item, which it keeps and drops; no block item of its own
+    public static final Block RING_LORE_GROUND_TOME = registerBlock("ring_lore_ground_tome",
+            net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlock::new,
+            AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision().dropsNothing()
+                    .sounds(net.minecraft.sound.BlockSoundGroup.CHISELED_BOOKSHELF)
+                    .pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY));
 
     public static final Block TREATED_WOOD_LADDER = registerBlockWithItem("treated_wood_ladder",
             ThickLadderBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).sounds(BlockSoundGroup.LADDER).burnable());

@@ -23,7 +23,10 @@ public class RecipeSerializerRegistryME<T extends Recipe<?>> {
 
     /** Player Book + any gem notes: binds the notes' Gem Studies into the book. */
     public static final SpecialCraftingRecipe.SpecialRecipeSerializer<net.sevenstars.middleearth.recipe.lapidary.EyewearLensesRecipe> EYEWEAR_LENSES = register("eyewear_lenses", new SpecialCraftingRecipe.SpecialRecipeSerializer<>(net.sevenstars.middleearth.recipe.lapidary.EyewearLensesRecipe::new));
+    /** Ring Lore Tome + any of its own lost pages: binds them all in. */
+    public static final SpecialCraftingRecipe.SpecialRecipeSerializer<RingLoreTomeBindingRecipe> RING_LORE_TOME_BINDING = register("ring_lore_tome_binding", new SpecialCraftingRecipe.SpecialRecipeSerializer<>(RingLoreTomeBindingRecipe::new));
     public static final SpecialCraftingRecipe.SpecialRecipeSerializer<net.sevenstars.middleearth.recipe.lapidary.GemStudiesBookRecipe> GEM_STUDIES_BOOK = register("gem_studies_book", new SpecialCraftingRecipe.SpecialRecipeSerializer<>(net.sevenstars.middleearth.recipe.lapidary.GemStudiesBookRecipe::new));
+
 
     static <S extends RecipeSerializer<T>, T extends Recipe<?>> S register(String id, S serializer) {
         return Registry.register(Registries.RECIPE_SERIALIZER, Identifier.of(MiddleEarth.MOD_ID, id), serializer);

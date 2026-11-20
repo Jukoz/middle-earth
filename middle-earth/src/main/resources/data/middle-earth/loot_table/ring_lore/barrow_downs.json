@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:inscription_scroll",
+          "weight": 100,
+          "functions": [
+            {
+              "function": "middle-earth:inscription_word"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 190
+        }
+      ]
+    }
+  ]
+}

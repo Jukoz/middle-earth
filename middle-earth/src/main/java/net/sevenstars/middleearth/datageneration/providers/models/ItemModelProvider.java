@@ -160,6 +160,7 @@ public class ItemModelProvider extends FabricModelProvider {
 
         registerGems(itemModelGenerator);
         registerRing(itemModelGenerator);
+        registerRingLore(itemModelGenerator);
 
         registerPalettedItem(ResourceItemsME.ROD, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.LARGE_ROD, itemModelGenerator);
@@ -433,6 +434,50 @@ public class ItemModelProvider extends FabricModelProvider {
         ItemModel.Unbaked heated = ItemModels.basic(uploadRingSprite("item/ring/ring_heated", itemModelGenerator));
         itemModelGenerator.output.accept(ToolItemsME.RING,
                 ItemModels.condition(new HotComponentProperty(), heated, ItemModels.composite(ring, gem)));
+    }
+
+    private void registerRingLore(ItemModelGenerator itemModelGenerator) {
+        // Each tier's sprite with a grey tie layer tinted in the word's colour.
+        List<RangeDispatchItemModel.Entry> scrolls = new ArrayList<>();
+        ItemModel.Unbaked tattered = null;
+        for (net.sevenstars.middleearth.resources.datas.rings.RingScrollTier tier
+                : net.sevenstars.middleearth.resources.datas.rings.RingScrollTier.values()) {
+            Identifier base = MiddleEarth.id("item/ring_lore/inscription_scroll/" + tier.asString());
+            Identifier model = Models.GENERATED_TWO_LAYERS.upload(base,
+                    TextureMap.layered(base, base.withSuffixedPath("_tie")), itemModelGenerator.modelCollector);
+            ItemModel.Unbaked tinted = ItemModels.tinted(model, new net.minecraft.client.render.item.tint.ConstantTintSource(-1),
+                    new net.sevenstars.middleearth.item.items.rings.InscriptionWordTintSource());
+            if (tier.ordinal() == 0) {
+                tattered = tinted;
+            } else {
+                scrolls.add(ItemModels.rangeDispatchEntry(tinted, tier.ordinal()));
+            }
+        }
+        itemModelGenerator.output.accept(ToolItemsME.INSCRIPTION_SCROLL, ItemModels.rangeDispatch(
+                new net.sevenstars.middleearth.item.items.rings.InscriptionScrollLookProperty(), tattered, scrolls));
+
+        // Every sheet in every ink: the atlas palette-swaps the sheets into these sprites.
+        List<SelectItemModel.SwitchCase<String>> pages = new ArrayList<>();
+        for (String sheet : net.sevenstars.middleearth.resources.datas.rings.RingLorePage.SHEETS) {
+            for (String ink : net.sevenstars.middleearth.resources.datas.rings.RingLorePage.INKS) {
+                pages.add(ItemModels.switchCase(sheet + "_" + ink,
+                        ItemModels.basic(uploadRingSprite("item/ring_lore/page/" + sheet + "_" + ink, itemModelGenerator))));
+            }
+        }
+        itemModelGenerator.output.accept(ToolItemsME.LOST_LORE_PAGE, ItemModels.select(
+                new net.sevenstars.middleearth.item.items.rings.LorePageLookProperty(),
+                ItemModels.basic(MiddleEarth.id("item/ring_lore/page/normal_iron_gall")), pages));
+        // Every built-in tome texture at every wear stage.
+        List<SelectItemModel.SwitchCase<String>> tomes = new ArrayList<>();
+        for (String texture : net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry.TEXTURES) {
+            for (String wear : net.sevenstars.middleearth.item.items.rings.RingLore.WEAR_NAMES) {
+                tomes.add(ItemModels.switchCase(texture + "_" + wear,
+                        ItemModels.basic(uploadRingSprite("item/ring_lore/tome/" + texture + "_" + wear, itemModelGenerator))));
+            }
+        }
+        itemModelGenerator.output.accept(ToolItemsME.RING_LORE_TOME, ItemModels.select(
+                new net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty(),
+                ItemModels.basic(MiddleEarth.id("item/ring_lore/tome/craft_of_the_mirdain_ruined")), tomes));
     }
 
     private static Identifier uploadRingSprite(String sprite, ItemModelGenerator itemModelGenerator) {

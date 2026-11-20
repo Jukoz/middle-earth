@@ -30,11 +30,15 @@ public class ScreenHandlerRegistryME {
     public static final ScreenHandlerType<StructureNestScreenHandler> STRUCTURE_NEST_SCREEN_HANDLER
             = new ExtendedScreenHandlerType<>(StructureNestScreenHandler::new, StructureNestScreenData.PACKET_CODEC.cast());
 
+    public static final ScreenHandlerType<net.sevenstars.middleearth.gui.rings.RingLoreTomeScreenHandler> RING_LORE_TOME_SCREEN_HANDLER
+            = new ExtendedScreenHandlerType<>(net.sevenstars.middleearth.gui.rings.RingLoreTomeScreenHandler::new,
+            net.sevenstars.middleearth.gui.rings.RingLoreTomeSource.PACKET_CODEC.cast());
 
     public static void registerAllScreenHandlers() {
         register("lapidary_table", LAPIDARY_SCREEN_HANDLER);
         register("structure_manager", STRUCTURE_MANAGER_SCREEN_HANDLER);
         register("structure_nest", STRUCTURE_NEST_SCREEN_HANDLER);
+        register("ring_lore_tome", RING_LORE_TOME_SCREEN_HANDLER);
     }
 
     private static void register(String name, ScreenHandlerType handlerType) {

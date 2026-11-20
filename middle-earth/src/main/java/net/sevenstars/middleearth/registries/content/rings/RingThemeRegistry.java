@@ -12,6 +12,7 @@ import net.minecraft.text.TextColor;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+import net.sevenstars.middleearth.resources.datas.rings.RingScript;
 import net.sevenstars.middleearth.resources.datas.rings.RingTheme;
 import net.sevenstars.middleearth.resources.datas.rings.RingWord;
 
@@ -31,14 +32,14 @@ public class RingThemeRegistry {
 
     public static void bootstrap(Registerable<RingTheme> context) {
         RegistryEntryLookup<RingTheme> lookup = context.getRegistryLookup(RING_THEME_KEY);
-        register(context, lookup, SINDARIN, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.ELVEN_TREATED_ANVIL, 40, 0xB4D7E3, RingWordRegistry.SINDARIN_WORDS));
-        register(context, lookup, KHUZDUL, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.DWARVEN_TREATED_ANVIL, 15, 0xD9A55B, RingWordRegistry.KHUZDUL_WORDS));
-        register(context, lookup, ADUNAIC, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.TREATED_ANVIL, 0, 0x7FA6C9, RingWordRegistry.ADUNAIC_WORDS));
-        register(context, lookup, BLACK_SPEECH, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.ORCISH_TREATED_ANVIL, -40, 0xA0282C, RingWordRegistry.BLACK_SPEECH_WORDS));
+        register(context, lookup, SINDARIN, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.ELVEN_TREATED_ANVIL, 20, 0xB4D7E3, RingWordRegistry.SINDARIN_WORDS, RingScript.BELERIAND));
+        register(context, lookup, KHUZDUL, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.DWARVEN_TREATED_ANVIL, 15, 0xD9A55B, RingWordRegistry.KHUZDUL_WORDS, RingScript.ANGERTHAS_MORIA));
+        register(context, lookup, ADUNAIC, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.TREATED_ANVIL, 0, 0x7FA6C9, RingWordRegistry.ADUNAIC_WORDS, RingScript.NUMENOREAN));
+        register(context, lookup, BLACK_SPEECH, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.ORCISH_TREATED_ANVIL, -30, 0xA0282C, RingWordRegistry.BLACK_SPEECH_WORDS, RingScript.RING_INSCRIPTION));
     }
 
-    private static RingTheme theme(Block anvil, int polarity, int color, TagKey<RingWord> words) {
-        return new RingTheme(List.of(anvil), polarity, TextColor.fromRgb(color), words);
+    private static RingTheme theme(Block anvil, int polarity, int color, TagKey<RingWord> words, RingScript script) {
+        return new RingTheme(List.of(anvil), polarity, TextColor.fromRgb(color), words, Optional.of(script));
     }
 
     private static void register(Registerable<RingTheme> context, RegistryEntryLookup<RingTheme> lookup,

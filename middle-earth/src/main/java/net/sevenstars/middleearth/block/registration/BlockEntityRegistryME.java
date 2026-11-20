@@ -28,6 +28,8 @@ public class BlockEntityRegistryME {
     public static BlockEntityType<net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlockEntity> BEAM_LAMP = register("beam_lamp",
             net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlockEntity::new,
             DecorativeBlockRegistryME.CITRINE_BULLSEYE_LAMP, DecorativeBlockRegistryME.MIRDAIN_BEAM_LAMP);
+    public static BlockEntityType<net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlockEntity> RING_LORE_GROUND_TOME = register("ring_lore_ground_tome",
+            net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlockEntity::new, DecorativeBlockRegistryME.RING_LORE_GROUND_TOME);
     public static BlockEntityType<StructureManagerBlockEntity> STRUCTURE_MANAGER = register("structure_manager", StructureManagerBlockEntity::new,
             DecorativeBlockRegistryME.STRUCTURE_MANAGER,
             DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER);

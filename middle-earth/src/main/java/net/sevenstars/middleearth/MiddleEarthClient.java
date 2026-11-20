@@ -131,6 +131,14 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         EntityModelsME.getModels();
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("sneak_attack"), SneakAttackProperty.CODEC);
+        net.minecraft.client.render.item.property.numeric.NumericProperties.ID_MAPPER.put(MiddleEarth.id("inscription_scroll_look"),
+                net.sevenstars.middleearth.item.items.rings.InscriptionScrollLookProperty.CODEC);
+        net.minecraft.client.render.item.tint.TintSourceTypes.ID_MAPPER.put(MiddleEarth.id("inscription_word"),
+                net.sevenstars.middleearth.item.items.rings.InscriptionWordTintSource.CODEC);
+        net.minecraft.client.render.item.property.select.SelectProperties.ID_MAPPER.put(MiddleEarth.id("lore_page_look"),
+                net.sevenstars.middleearth.item.items.rings.LorePageLookProperty.TYPE);
+        net.minecraft.client.render.item.property.select.SelectProperties.ID_MAPPER.put(MiddleEarth.id("ring_lore_tome_look"),
+                net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty.TYPE);
 
         // Entities
 
@@ -165,6 +173,7 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(EntitiesME.SEAT_ENTITY, SeatRenderer::new);
         //HandledScreens.register(ModScreenHandlers.CROCKPOT_SCREEN_HANDLER, CrockpotScreen::new);
+        HandledScreens.register(ScreenHandlerRegistryME.RING_LORE_TOME_SCREEN_HANDLER, net.sevenstars.middleearth.gui.rings.RingLoreTomeScreen::new);
         HandledScreens.register(ScreenHandlerRegistryME.STRUCTURE_MANAGER_SCREEN_HANDLER, StructureManagerScreen::new);
         HandledScreens.register(ScreenHandlerRegistryME.STRUCTURE_NEST_SCREEN_HANDLER, StructureNestScreen::new);
 

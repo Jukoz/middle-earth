@@ -8,11 +8,13 @@ import net.minecraft.recipe.RecipeUnlocker;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
 
-/** Lapidary knowledge recipes give nothing to players who have not learned them. */
+/** Lapidary and ring lore knowledge recipes give nothing to players who have not learned them. */
 @Mixin(CraftingResultInventory.class)
 public abstract class LapidaryCraftingResultMixin implements RecipeUnlocker {
     @Override
     public boolean shouldCraftRecipe(ServerPlayerEntity player, RecipeEntry<?> recipe) {
-        return LapidaryKnowledge.canMake(player, recipe.id()) && RecipeUnlocker.super.shouldCraftRecipe(player, recipe);
+        return LapidaryKnowledge.canMake(player, recipe.id())
+            && net.sevenstars.middleearth.item.items.rings.RingKnowledge.canMake(player, recipe.id())
+            && RecipeUnlocker.super.shouldCraftRecipe(player, recipe);
     }
 }

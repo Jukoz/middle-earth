@@ -1,0 +1,36 @@
+{
+  "parent": "middle-earth:ring_lore/root",
+  "display": {
+    "icon": {
+      "id": "middle-earth:ring_lore_tome",
+      "components": {
+        "middle-earth:ring_lore_tome": "middle-earth:craft_of_the_mirdain"
+      }
+    },
+    "title": {
+      "translate": "ring_lore_tome.middle-earth.craft_of_the_mirdain"
+    },
+    "description": {
+      "translate": "advancement.middle-earth.ring_lore.found.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middle-earth:ring_lore_tome",
+            "components": {
+              "middle-earth:ring_lore_tome": "middle-earth:craft_of_the_mirdain"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
