@@ -37,6 +37,8 @@ import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.Supplier;
+import net.sevenstars.middleearth.item.items.rings.SetDownPieceEntity;
+
 public class EntitiesME {
     // Npc
     public static final EntityType<NpcEntity> NPC = register("npc", EntityType.Builder.create(NpcEntity::new, SpawnGroup.MONSTER).dimensions(0.8f, 1.8f));
@@ -79,6 +81,10 @@ public class EntitiesME {
     public static final EntityType<SmokeRingProjectileEntity> SMOKE_RING_PROJECTILE = registerEntity("smoke_ring_projectile", SmokeRingProjectileEntity::new, SpawnGroup.MISC, 0.5F, 0.5F);
 
     public static final EntityType<SpearEntity> SPEAR = registerEntity("spear", SpearEntity::new, SpawnGroup.MISC, 1f, 1f);
+
+    public static final EntityType<SetDownPieceEntity> SET_DOWN_PIECE = register("set_down_piece",
+        EntityType.Builder.<SetDownPieceEntity>create(SetDownPieceEntity::new, SpawnGroup.MISC)
+            .dimensions(0.35F, 0.12F).maxTrackingRange(6).trackingTickInterval(20));
 
     // Seat
     public static final EntityType<SeatEntity> SEAT_ENTITY = register("seat_entity", EntityType.Builder.create(SeatEntity::new, SpawnGroup.MISC).dimensions(0.1F, 0.1F));

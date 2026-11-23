@@ -53,6 +53,8 @@ import net.sevenstars.middleearth.world.gen.CustomWorldGeneration;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapGeneration;
 import net.sevenstars.middleearth.world.spawners.EntitySpawningME;
 
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
+
 public class MiddleEarth implements ModInitializer {
 	public static final String MOD_ID = "middle-earth";
 	public static final String OLD_MOD_ID = "me";
@@ -148,6 +150,7 @@ public class MiddleEarth implements ModInitializer {
 
 		CustomWorldGeneration.generateModWorldGen();
 		LootModifiers.modifyLootTables();
+		RefineryTongsItem.registerEvents();
 		InscriptionWordBank.addWordsToBank();
 
 		// Dynamic Data

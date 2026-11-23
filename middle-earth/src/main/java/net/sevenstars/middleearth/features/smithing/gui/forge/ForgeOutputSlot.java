@@ -4,6 +4,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 
 public class ForgeOutputSlot extends Slot {
     private final PlayerEntity player;
@@ -49,6 +50,6 @@ public class ForgeOutputSlot extends Slot {
 
     @Override
     public boolean canTakeItems(PlayerEntity playerEntity) {
-        return isEnabled;
+        return isEnabled && RefineryTongsItem.canTakeBare(playerEntity, this);
     }
 }

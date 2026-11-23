@@ -59,6 +59,8 @@ import net.sevenstars.middleearth.client.renderer.handheld.HeaterShieldModelRend
 import net.sevenstars.middleearth.client.renderer.handheld.HeldBannerModelRenderer;
 import net.sevenstars.middleearth.client.renderer.handheld.KiteShieldModelRenderer;
 import net.sevenstars.middleearth.client.renderer.handheld.RoundShieldModelRenderer;
+import net.sevenstars.middleearth.client.renderer.handheld.SetDownPieceRenderer;
+import net.sevenstars.middleearth.client.renderer.handheld.TongsPieceModelRenderer;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.datageneration.content.tags.Crops;
 import net.sevenstars.middleearth.entity.EntitiesME;
@@ -130,6 +132,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesME.CAVE_TROLL, CaveTrollRenderer::new);
         EntityRendererRegistry.register(EntitiesME.STONE_TROLL, StoneTrollRenderer::new);
         EntityRendererRegistry.register(EntitiesME.PETRIFIED_TROLL, PetrifiedTrollRenderer::new);
+        EntityRendererRegistry.register(EntitiesME.SET_DOWN_PIECE, SetDownPieceRenderer::new);
 
         EntityRendererRegistry.register(EntitiesME.BROADHOOF_GOAT, BroadhoofGoatRenderer::new);
         EntityRendererRegistry.register(EntitiesME.GREAT_HORN, GreatHornRenderer::new);
@@ -184,6 +187,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "heater_shield"), HeaterShieldModelRenderer.Unbaked.CODEC);
         SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "kite_shield"), KiteShieldModelRenderer.Unbaked.CODEC);
         SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "round_shield"), RoundShieldModelRenderer.Unbaked.CODEC);
+        SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "tongs_piece"), TongsPieceModelRenderer.Unbaked.CODEC);
 
         for(ArmorModelsME.CustomHelmetModels model : ArmorModelsME.CustomHelmetModels.values()){
             ArmorRenderer.register(new HelmetArmorRenderer(model.getModel()), model.getItem());

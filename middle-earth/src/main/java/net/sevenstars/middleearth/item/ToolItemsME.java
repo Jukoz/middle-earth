@@ -21,6 +21,7 @@ import net.sevenstars.middleearth.registries.RegistryAliasesME;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 
 public class ToolItemsME {
     /**
@@ -121,6 +122,18 @@ public class ToolItemsME {
             (settings) -> new PipeItem(settings, 5), new Item.Settings().maxCount(1));
     public static final Item LONGBOTTOM_PIPE = registerItem2dGUI3dPerson("longbottom_pipe",
             (settings) -> new PipeItem(settings, 5), new Item.Settings().maxCount(1));
+
+    // smithing tongs wear like the smithing hammer of their metal (iron has no hammer: between bronze and steel)
+    public static final Item COPPER_SMITHING_TONGS = tongs("copper_smithing_tongs", 32);
+    public static final Item IRON_SMITHING_TONGS = tongs("iron_smithing_tongs", 192);
+    public static final Item BRONZE_SMITHING_TONGS = tongs("bronze_smithing_tongs", 128);
+    public static final Item STEEL_SMITHING_TONGS = tongs("steel_smithing_tongs", 256);
+
+    private static Item tongs(String name, int durability) {
+        Item item = new RefineryTongsItem(new Item.Settings().maxDamage(durability).registryKey(BlockRegistryME.keyOfItem(name)));
+        ItemGroupsME.TOOLS_CONTENTS.add(item.getDefaultStack());
+        return registerItem(item, name);
+    }
     
     private static Item registerItemHandheld(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
         Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name)));
