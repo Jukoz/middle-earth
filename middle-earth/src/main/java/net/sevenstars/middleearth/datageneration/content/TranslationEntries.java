@@ -831,6 +831,9 @@ public class TranslationEntries {
 
             put(of(LangCategory.KEY, "category." + MiddleEarth.MOD_ID, "me"), "Middle-earth");
             put(of(LangCategory.KEY, "hood_state_toggle"), "Toggle Worn Hood state");
+            put(of(LangCategory.KEY, "action_wheel"), "Action Wheel (hold)");
+            put("wheel.middle-earth.select_option", "Select an option...");
+            put("wheel.middle-earth.back", "Back");
             put(of(LangCategory.KEY, "map_teleport"), "Map Teleport");
             put(of(LangCategory.KEY, "map_fullscreen_toggle"), "Toggle Map Fullscreen");
 

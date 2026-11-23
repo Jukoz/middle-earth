@@ -99,6 +99,8 @@ import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.particles.custom.BiomeFogParticle;
 import net.sevenstars.middleearth.registries.AtlasesME;
 
+import net.sevenstars.middleearth.client.wheel.ActionWheelClient;
+
 public class MiddleEarthClient implements ClientModInitializer {
     
     public static final EntityModelLayer CUSTOM_ARMOR_HELMET = new EntityModelLayer(Identifier.of(MiddleEarth.MOD_ID, "armor"), "_1");
@@ -121,6 +123,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         ClientNetworkHandlerME.register(new ConnectionToServer());
 
         KeyInputHandler.register();
+        ActionWheelClient.register();
         ClientTickEvents.END_CLIENT_TICK.register(OnboardingFactionScreenController::tickPendingMandatory);
 
         EntityModelsME.getModels();

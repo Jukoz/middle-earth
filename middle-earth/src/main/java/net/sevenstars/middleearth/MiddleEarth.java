@@ -55,6 +55,8 @@ import net.sevenstars.middleearth.world.spawners.EntitySpawningME;
 
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 
+import net.sevenstars.middleearth.wheel.ActionWheels;
+
 public class MiddleEarth implements ModInitializer {
 	public static final String MOD_ID = "middle-earth";
 	public static final String OLD_MOD_ID = "me";
@@ -155,6 +157,7 @@ public class MiddleEarth implements ModInitializer {
 
 		// Dynamic Data
         DynamicRegistriesME.register();
+        ActionWheels.register();
 		RegistriesME.registerRegistryAliases();
 
 		try {

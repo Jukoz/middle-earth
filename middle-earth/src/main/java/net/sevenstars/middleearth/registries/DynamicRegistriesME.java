@@ -31,6 +31,8 @@ import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTextu
 import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTexturePattern;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.StructureManagerData;
 
+import net.sevenstars.middleearth.wheel.ActionWheel;
+
 public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<Race>> RACE = RegistryKey.ofRegistry(MiddleEarth.id("race"));
     public static final RegistryKey<Registry<Faction>> FACTION = RegistryKey.ofRegistry(MiddleEarth.id("faction"));
@@ -52,6 +54,7 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
 
     public static final RegistryKey<Registry<SpiderVariant>> SPIDER_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("spider_variants"));
     public static final RegistryKey<Registry<GreatHornVariant>> GREAT_HORN_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("great_horn_variants"));
+    public static final RegistryKey<Registry<ActionWheel>> ACTION_WHEEL = RegistryKey.ofRegistry(MiddleEarth.id("action_wheel"));
 
     public static void register() {
         MiddleEarth.LOGGER.logDebugMsg("Registering Dynamic Entries for " + MiddleEarth.MOD_ID);
@@ -73,6 +76,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
 
         DynamicRegistries.registerSynced(SPIDER_VARIANTS, SpiderVariant.CODEC);
         DynamicRegistries.registerSynced(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC);
+        // server only: players get resolved wheels in a packet
+        DynamicRegistries.register(ACTION_WHEEL, ActionWheel.CODEC);
     }
 
     public static void prepareBoostrap(RegistryBuilder registryBuilder) {
