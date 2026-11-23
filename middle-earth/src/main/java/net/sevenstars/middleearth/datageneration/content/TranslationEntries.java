@@ -116,6 +116,7 @@ public class TranslationEntries {
             put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.inscription_table.description"), "Improve a piece of equipment like the smiths of yore");
             put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.chisel.title"), "Chiseled Figure");
             put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.chisel.description"), "Create an Inscribing Chisel");
+            put("message.middle-earth.smithing.too_hot", "Too hot to touch: take it with tongs");
             put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.smithing_hammer.title"), "Hammer Time");
             put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.smithing_hammer.description"), "Create a Smithing Hammer");
             put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.bronze_ingot.title"), "Bronze Age");

@@ -113,7 +113,6 @@ public class RingTranslations {
         put("message." + ID + ".refinery.broken", "The Metallurgic Refinery has come apart");
         put("message." + ID + ".refinery.too_hot", "The pot is too hot to touch while the melt runs");
         put("message." + ID + ".refinery.use_tongs", "The ring is too hot to hold: take it with tongs");
-        put("message." + ID + ".smithing.too_hot", "Too hot to touch: take it with tongs");
         put("message." + ID + ".refinery.need_levels", "This melt needs %s levels of experience");
         put("message." + ID + ".refinery.begun", "The melt has begun: keep the heat in the band");
         put("message." + ID + ".refinery.melt_lost", "The Metallurgic Refinery has come apart and the melt is lost");
