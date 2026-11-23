@@ -14,6 +14,7 @@ import net.sevenstars.middleearth.item.ResourceItemsME;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.item.BlockItem;
 
 public class SimpleItemModel {
     public static List<Item> items = RegistrationLists.SIMPLE_ITEM_MODELS;
@@ -119,8 +120,8 @@ public class SimpleItemModel {
             add(ResourceItemsME.RED_AGATE_SHARD);
             add(ResourceItemsME.CITRINE_SHARD);
             // The focused lamps show their 3D block model instead (assets/middle-earth/items).
-            for (net.minecraft.item.Item lapidary : ResourceItemsME.LAPIDARY_ITEMS) {
-                if (!(lapidary instanceof net.minecraft.item.BlockItem) // the lamps and pumps have their own models
+            for (Item lapidary : ResourceItemsME.LAPIDARY_ITEMS) {
+                if (!(lapidary instanceof BlockItem) // the lamps and pumps have their own models
                         && lapidary != ResourceItemsME.STANDARD_PUMP && lapidary != ResourceItemsME.NUMENOREAN_PUMP) {
                     add(lapidary);
                 }

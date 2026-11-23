@@ -127,9 +127,8 @@ public final class RingLore {
         return total > 0 && restored(stack, lookup, tome) >= total;
     }
 
-    public static final java.util.List<String> WEAR_NAMES = java.util.List.of("ruined", "mending", "restored");
+    public static final List<String> WEAR_NAMES = List.of("ruined", "mending", "restored");
 
-    /** Which tome a stack is, or null for a bare tome. */
     public static RegistryKey<RingLoreTome> tome(ItemStack stack) {
         return stack.get(DataComponentTypesME.RING_LORE_TOME);
     }
@@ -144,19 +143,16 @@ public final class RingLore {
         return tome != null && isRestored(stack, lookup, tome);
     }
 
-    /** The lost page a stack holds, or null if it is not one. */
     public static RegistryKey<RingLorePage> page(ItemStack stack) {
         return stack.getItem() instanceof LorePageItem ? stack.get(DataComponentTypesME.LORE_PAGE) : null;
     }
 
-    /** Whether a lost page belongs to this tome and is not bound into it yet. */
     public static boolean canBind(ItemStack tomeStack, RegistryKey<RingLorePage> page, RegistryWrapper.WrapperLookup lookup) {
         RegistryKey<RingLoreTome> tome = tome(tomeStack);
         return tome != null && page != null && !pages(tomeStack).contains(page)
                 && RingLorePageRegistry.get(lookup, page).map(entry -> entry.tome().equals(tome)).orElse(false);
     }
 
-    /** Adds pages to a tome's bound pages, in the order given. */
     public static void bind(ItemStack tomeStack, List<RegistryKey<RingLorePage>> added) {
         List<RegistryKey<RingLorePage>> bound = new ArrayList<>(pages(tomeStack));
         bound.addAll(added);

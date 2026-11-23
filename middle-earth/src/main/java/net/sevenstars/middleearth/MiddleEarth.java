@@ -52,6 +52,17 @@ import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.sevenstars.middleearth.world.gen.CustomWorldGeneration;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapGeneration;
 import net.sevenstars.middleearth.world.spawners.EntitySpawningME;
+import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock;
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
+import net.sevenstars.middleearth.item.items.rings.RingKnowledge;
+import net.sevenstars.middleearth.item.items.rings.RingLoreChestLoot;
+import net.sevenstars.middleearth.item.items.rings.RingSlot;
+import net.sevenstars.middleearth.light.BeamLights;
+import net.sevenstars.middleearth.light.HeldLights;
+import net.sevenstars.middleearth.light.LanternToggling;
+import net.sevenstars.middleearth.recipe.lapidary.GemKnowledge;
+import net.sevenstars.middleearth.recipe.lapidary.LapidaryKnowledge;
 
 public class MiddleEarth implements ModInitializer {
 	public static final String MOD_ID = "middle-earth";
@@ -148,16 +159,18 @@ public class MiddleEarth implements ModInitializer {
 
 		CustomWorldGeneration.generateModWorldGen();
 		LootModifiers.modifyLootTables();
-		net.sevenstars.middleearth.recipe.lapidary.GemKnowledge.register();
-		net.sevenstars.middleearth.item.items.rings.RingKnowledge.register();
-		net.sevenstars.middleearth.recipe.lapidary.LapidaryKnowledge.register();
-		net.sevenstars.middleearth.item.items.rings.RingSlot.register();
-		net.sevenstars.middleearth.item.items.rings.RingLoreChestLoot.register();
-		net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock.registerEvents();
+		GemKnowledge.register();
+		RingKnowledge.register();
+		LapidaryKnowledge.register();
+		RingSlot.register();
+		RingLoreChestLoot.register();
+		LapidaryTableBlock.registerEvents();
+		RefineryPartBlock.registerEvents();
+		RefineryTongsItem.registerEvents();
 		InscriptionWordBank.addWordsToBank();
-		net.sevenstars.middleearth.light.HeldLights.registerDefaults();
-		net.sevenstars.middleearth.light.BeamLights.register();
-		net.sevenstars.middleearth.light.LanternToggling.register();
+		HeldLights.registerDefaults();
+		BeamLights.register();
+		LanternToggling.register();
 
 		// Dynamic Data
         DynamicRegistriesME.register();

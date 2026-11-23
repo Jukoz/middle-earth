@@ -33,6 +33,12 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Hand;
+import net.sevenstars.middleearth.gui.lapidarytable.LapidaryScreenHandler;
 
 /** Keeps the table's paper, faceting slots, cut progress and upgrades between visits. */
 public class LapidaryTableBlockEntity extends BlockEntity {
@@ -197,14 +203,14 @@ public class LapidaryTableBlockEntity extends BlockEntity {
         return true;
     }
 
-    public @Nullable net.minecraft.server.network.ServerPlayerEntity otherUser(net.minecraft.entity.player.PlayerEntity player,
+    public @Nullable ServerPlayerEntity otherUser(PlayerEntity player,
                                                                               boolean faceting) {
         UUID user = faceting ? facetUser : studyUser;
         if (user == null || user.equals(player.getUuid()) || world == null || world.getServer() == null) {
             return null;
         }
-        net.minecraft.server.network.ServerPlayerEntity holder = world.getServer().getPlayerManager().getPlayer(user);
-        if (holder == null || !(holder.currentScreenHandler instanceof net.sevenstars.middleearth.gui.lapidarytable.LapidaryScreenHandler handler)
+        ServerPlayerEntity holder = world.getServer().getPlayerManager().getPlayer(user);
+        if (holder == null || !(holder.currentScreenHandler instanceof LapidaryScreenHandler handler)
             || !handler.isFor(this) || handler.isFaceting() != faceting) {
             if (faceting) {
                 facetUser = null;
@@ -297,7 +303,7 @@ public class LapidaryTableBlockEntity extends BlockEntity {
         }
     }
 
-    public boolean pourWater(PlayerEntity player, net.minecraft.util.Hand hand) {
+    public boolean pourWater(PlayerEntity player, Hand hand) {
         if (pumpTier() == null) {
             return false;
         }
@@ -362,7 +368,7 @@ public class LapidaryTableBlockEntity extends BlockEntity {
         return false;
     }
 
-    private void upgradesChanged(net.minecraft.sound.SoundEvent sound) {
+    private void upgradesChanged(SoundEvent sound) {
         markDirty();
         if (world != null) {
             world.playSound(null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
@@ -482,18 +488,18 @@ public class LapidaryTableBlockEntity extends BlockEntity {
     public static void clientTick(World world, BlockPos pos, BlockState state, LapidaryTableBlockEntity table) {
         Direction facing = state.get(LapidaryTableBlock.FACING);
         if (world.getRandom().nextInt(4) == 0) {
-            spawn(world, pos, facing, 24, 18, 13, net.minecraft.particle.ParticleTypes.SMALL_FLAME);
+            spawn(world, pos, facing, 24, 18, 13, ParticleTypes.SMALL_FLAME);
         }
         if (state.get(LapidaryTableBlock.CUTTING) && world.getRandom().nextInt(3) == 0 && table.pumpTier() != null) {
             spawn(world, pos, facing, NOZZLE_X,
                 NOZZLE_Y,
                 NOZZLE_Z,
-                net.minecraft.particle.ParticleTypes.FALLING_WATER);
+                ParticleTypes.FALLING_WATER);
         }
     }
 
     private static void spawn(World world, BlockPos pos, Direction facing, double mx, double my, double mz,
-                              net.minecraft.particle.ParticleEffect particle) {
+                              ParticleEffect particle) {
         double lx = mx / 16 - 0.5, lz = mz / 16 - 0.5;
         double x = switch (facing) {
             case EAST -> -lz;

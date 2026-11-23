@@ -159,7 +159,7 @@ public class GemStudiesScreen extends Screen {
     }
 
     private int[][] setRows() {
-        List<Text> names = new java.util.ArrayList<>();
+        List<Text> names = new ArrayList<>();
         for (LapidaryTools tools : LapidaryTools.values()) {
             names.add(Text.translatable(tools.translationKey()));
         }
@@ -173,7 +173,7 @@ public class GemStudiesScreen extends Screen {
     }
 
     private int[][] partRows(List<Item> parts) {
-        List<Text> names = new java.util.ArrayList<>();
+        List<Text> names = new ArrayList<>();
         for (Item part : parts) {
             names.add(part.getName());
         }
@@ -236,7 +236,7 @@ public class GemStudiesScreen extends Screen {
             return;
         }
         Item shown = selectedPart;
-        String id = net.minecraft.registry.Registries.ITEM.getId(shown).getPath();
+        String id = Registries.ITEM.getId(shown).getPath();
         int y = drawWrapped(context, shown.getName().copy().formatted(Formatting.BOLD), rightX, top + 20, RIGHT_W, BLACK) + 2;
         y = drawWrapped(context, Text.translatable("screen.middle-earth.gem_studies.arts." + id), rightX, y, RIGHT_W, BLACK) + 3;
         LapidaryRecipeLayouts.Layout layout = LapidaryRecipeLayouts.of(shown);

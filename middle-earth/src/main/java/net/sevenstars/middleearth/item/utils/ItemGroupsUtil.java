@@ -33,6 +33,8 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
+import net.sevenstars.middleearth.item.items.gems.CutGemItem;
+import net.sevenstars.middleearth.registries.content.gems.GemTypeRegistry;
 
 public class ItemGroupsUtil {
     private static final Comparator<RegistryEntry<NpcType>> NPC_DATA_COMPARATOR = Comparator.comparing(RegistryEntry::value, Comparator.comparing(NpcType::getId));
@@ -84,10 +86,10 @@ public class ItemGroupsUtil {
         if(PART_LIST.contains(itemStack.getItem())) {
             return processSmithingMaterial(itemStack.getItem(), displayContext);
         }
-        if(itemStack.getItem() instanceof net.sevenstars.middleearth.item.items.gems.CutGemItem cutGem) {
+        if(itemStack.getItem() instanceof CutGemItem cutGem) {
             // One entry per gem type, like smithing parts per metal.
             List<ItemStack> gems = new ArrayList<>();
-            for (var gemType : net.sevenstars.middleearth.registries.content.gems.GemTypeRegistry.ALL) {
+            for (var gemType : GemTypeRegistry.ALL) {
                 gems.add(ResourceItemsME.cutGem(cutGem.getCut(), gemType));
             }
             return gems;

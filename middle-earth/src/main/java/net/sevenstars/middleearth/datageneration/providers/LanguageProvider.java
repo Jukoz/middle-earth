@@ -17,6 +17,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import net.sevenstars.middleearth.datageneration.content.GemTranslations;
+import net.sevenstars.middleearth.datageneration.content.RingTranslations;
 
 public class LanguageProvider extends FabricLanguageProvider {
 
@@ -126,8 +128,8 @@ public class LanguageProvider extends FabricLanguageProvider {
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);
-        net.sevenstars.middleearth.datageneration.content.GemTranslations.ENTRIES.forEach(translationBuilder::add);
-        net.sevenstars.middleearth.datageneration.content.RingTranslations.ENTRIES.forEach(translationBuilder::add);
+        GemTranslations.ENTRIES.forEach(translationBuilder::add);
+        RingTranslations.ENTRIES.forEach(translationBuilder::add);
 
         createBannerTranslation(translationBuilder, "item", "round_shield");
         createBannerTranslation(translationBuilder, "item", "heater_shield");

@@ -39,6 +39,13 @@ import net.sevenstars.middleearth.item.items.gems.GemCut;
 import net.sevenstars.middleearth.item.items.gems.RawGemItem;
 import net.sevenstars.middleearth.registries.content.gems.GemTypeRegistry;
 import net.sevenstars.middleearth.resources.datas.gems.GemType;
+import java.util.ArrayList;
+import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
+import net.sevenstars.middleearth.block.special.beamlamp.BeamLampItem;
+import net.sevenstars.middleearth.item.items.gems.GemNotesItem;
+import net.sevenstars.middleearth.item.items.gems.LapidaryScrollItem;
+import net.sevenstars.middleearth.recipe.lapidary.LapidaryTools;
+import net.sevenstars.middleearth.recipe.lapidary.StudyGrade;
 
 public class ResourceItemsME {
 
@@ -135,16 +142,15 @@ public class ResourceItemsME {
 
     /** Raw gem item per gem type, in creative tab order. */
     public static final Map<RegistryKey<GemType>, Item> RAW_GEMS = new LinkedHashMap<>();
-    /** Cut gem item per cut. */
     public static final Map<GemCut, CutGemItem> CUT_GEMS = new EnumMap<>(GemCut.class);
 
     /** Notes written at the Lapidary Table, one item per study grade (the gem is a component); hidden from tabs. */
-    public static final Map<net.sevenstars.middleearth.recipe.lapidary.StudyGrade, Item> GEM_NOTES = new EnumMap<>(net.sevenstars.middleearth.recipe.lapidary.StudyGrade.class);
+    public static final Map<StudyGrade, Item> GEM_NOTES = new EnumMap<>(StudyGrade.class);
 
     static {
-        for (var grade : net.sevenstars.middleearth.recipe.lapidary.StudyGrade.values()) {
+        for (var grade : StudyGrade.values()) {
             GEM_NOTES.put(grade, registerHiddenItem(grade.notesId(),
-                    settings -> new net.sevenstars.middleearth.item.items.gems.GemNotesItem(settings, grade), new Item.Settings().maxCount(16)));
+                    settings -> new GemNotesItem(settings, grade), new Item.Settings().maxCount(16)));
         }
         List.of(RAW_ADAMANT, RAW_RUBY, RAW_SAPPHIRE, RAW_BERYL, RAW_HADORITE, RAW_OPAL, RAW_ONYX, RAW_MOONSTONE)
                 .forEach(item -> RAW_GEMS.put(item.getComponents().get(DataComponentTypesME.GEM_TYPE), item));
@@ -157,7 +163,7 @@ public class ResourceItemsME {
 
     // ---- The lost lapidary arts: Lapidary Tools and everything on the way to them (see LapidaryKnowledge). ----
     /** Every item of the lapidary arts, in creative tab order (their names are in GemTranslations). */
-    public static final List<Item> LAPIDARY_ITEMS = new java.util.ArrayList<>();
+    public static final List<Item> LAPIDARY_ITEMS = new ArrayList<>();
 
     public static final Item CITRINE_GLASS = registerLapidary("citrine_glass", Item::new, new Item.Settings());
     public static final Item AMETHYST_GLASS = registerLapidary("amethyst_glass", Item::new, new Item.Settings());
@@ -170,19 +176,19 @@ public class ResourceItemsME {
 
     public static final Item REFINED_FOCUSING_LENSES = registerLapidary("refined_focusing_lenses", Item::new, part(Rarity.UNCOMMON));
     public static final Item ENHANCED_GRINDING_WHEEL = registerLapidary("enhanced_grinding_wheel", Item::new, part(Rarity.UNCOMMON));
-    public static final Item CITRINE_BULLSEYE_LAMP = registerLamp("citrine_bullseye_lamp", net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME.CITRINE_BULLSEYE_LAMP, Rarity.UNCOMMON);
+    public static final Item CITRINE_BULLSEYE_LAMP = registerLamp("citrine_bullseye_lamp", DecorativeBlockRegistryME.CITRINE_BULLSEYE_LAMP, Rarity.UNCOMMON);
     public static final Item STANDARD_PUMP = registerLapidary("standard_pump", Item::new, part(Rarity.UNCOMMON));
     public static final Item EXQUISITE_FOCUSING_LENSES = registerLapidary("exquisite_focusing_lenses", Item::new, part(Rarity.RARE));
     public static final Item KHAZAD_GRINDING_WHEEL = registerLapidary("khazad_grinding_wheel", Item::new, part(Rarity.RARE));
-    public static final Item MIRDAIN_BEAM_LAMP = registerLamp("mirdain_beam_lamp", net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME.MIRDAIN_BEAM_LAMP, Rarity.RARE);
+    public static final Item MIRDAIN_BEAM_LAMP = registerLamp("mirdain_beam_lamp", DecorativeBlockRegistryME.MIRDAIN_BEAM_LAMP, Rarity.RARE);
     public static final Item NUMENOREAN_PUMP = registerLapidary("numenorean_pump", Item::new, part(Rarity.RARE));
 
     public static final Item MASTERWORK_LAPIDARY_SCROLL = registerLapidary("masterwork_lapidary_scroll",
-            settings -> new net.sevenstars.middleearth.item.items.gems.LapidaryScrollItem(settings,
-                    net.sevenstars.middleearth.recipe.lapidary.LapidaryTools.MASTERWORK), part(Rarity.RARE));
+            settings -> new LapidaryScrollItem(settings,
+                    LapidaryTools.MASTERWORK), part(Rarity.RARE));
     public static final Item RELIC_LAPIDARY_SCROLL = registerLapidary("relic_lapidary_scroll",
-            settings -> new net.sevenstars.middleearth.item.items.gems.LapidaryScrollItem(settings,
-                    net.sevenstars.middleearth.recipe.lapidary.LapidaryTools.RELIC), part(Rarity.EPIC));
+            settings -> new LapidaryScrollItem(settings,
+                    LapidaryTools.RELIC), part(Rarity.EPIC));
 
     public static final Item RED_AGATE_SHARD = registerItem("red_agate_shard",
             Item::new, new Item.Settings());
@@ -369,8 +375,8 @@ public class ResourceItemsME {
     }
 
     /** A focused lamp: a lapidary part that is also a placeable block and an off-hand lamp. */
-    private static Item registerLamp(String name, net.minecraft.block.Block block, Rarity rarity) {
-        Item item = registerLapidary(name, settings -> new net.sevenstars.middleearth.block.special.beamlamp.BeamLampItem(block, settings),
+    private static Item registerLamp(String name, Block block, Rarity rarity) {
+        Item item = registerLapidary(name, settings -> new BeamLampItem(block, settings),
             part(rarity).component(DataComponentTypesME.LAMP_ON, false));
         Item.BLOCK_ITEMS.put(block, item);
         return item;

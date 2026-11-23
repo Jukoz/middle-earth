@@ -113,7 +113,6 @@ public class GemOreFeature extends Feature<GemOreFeatureConfig> {
         return world.getBiome(new BlockPos(x, surfaceY, z)).isIn(config.region().get());
     }
 
-    /** Groups touching host ore blocks into clusters. */
     private static List<List<Long>> clusters(Set<Long> hosts) {
         List<List<Long>> clusters = new ArrayList<>();
         Set<Long> seen = new HashSet<>();

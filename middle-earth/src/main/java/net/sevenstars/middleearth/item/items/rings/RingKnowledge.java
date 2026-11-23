@@ -48,7 +48,6 @@ public final class RingKnowledge {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> unlockRecipes(handler.getPlayer()));
     }
 
-    /** The page a recipe is locked behind, or null for an ordinary recipe. */
     public static @Nullable Identifier recipePage(RegistryKey<Recipe<?>> recipe) {
         Identifier id = recipe.getValue();
         if (!id.getNamespace().equals(MiddleEarth.MOD_ID) || !id.getPath().startsWith(RECIPE_FOLDER)) {

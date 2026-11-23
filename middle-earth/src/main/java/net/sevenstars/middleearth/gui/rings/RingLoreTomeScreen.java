@@ -40,6 +40,7 @@ import net.sevenstars.middleearth.resources.datas.rings.RingWord;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.text.StyleSpriteSource;
 
 /**
  * An open Ring Lore Tome, drawn on the player book's art recoloured per tome. Spreads: contents (title, author, wear
@@ -128,7 +129,6 @@ public class RingLoreTomeScreen extends HandledScreen<RingLoreTomeScreenHandler>
         return RingLore.wear(handler.tome(), lookup());
     }
 
-    /** Slot indices of the scrolls kept, in order. */
     private List<Integer> kept() {
         List<Integer> kept = new ArrayList<>();
         for (int i = 0; i < RingLoreTomeScreenHandler.SCROLL_SLOTS; i++) {
@@ -426,7 +426,7 @@ public class RingLoreTomeScreen extends HandledScreen<RingLoreTomeScreenHandler>
 
     /** Draws a word in a script's font, each mark centred over its letter; returns the width drawn. */
     private int drawScript(DrawContext context, RingScript script, String form, int gx, int gy, int color) {
-        Style style = Style.EMPTY.withFont(new net.minecraft.text.StyleSpriteSource.Font(script.font()));
+        Style style = Style.EMPTY.withFont(new StyleSpriteSource.Font(script.font()));
         int cx = gx;
         for (RingScript.Glyph glyph : script.write(form)) {
             Text base = Text.literal(String.valueOf(glyph.base())).setStyle(style);

@@ -41,7 +41,6 @@ public final class RingLoreChestLoot {
     public static final AttachmentType<Identifier> TABLE = AttachmentRegistry.<Identifier>builder()
             .persistent(Identifier.CODEC)
             .buildAndRegister(MiddleEarth.id("ring_lore_table"));
-    /** Players who have already rolled this chest's ring lore. */
     public static final AttachmentType<List<UUID>> ROLLED = AttachmentRegistry.<List<UUID>>builder()
             .persistent(Uuids.CODEC.listOf())
             .initializer(List::of)

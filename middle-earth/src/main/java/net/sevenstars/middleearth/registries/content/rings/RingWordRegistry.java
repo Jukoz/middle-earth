@@ -104,7 +104,6 @@ public class RingWordRegistry {
             Map.entry(PRESERVATION, List.of("caw", "ashmâr", "halad", "bharn")),
             Map.entry(NATURE, List.of("galas", "adnâkh", "inzil", "kîb")));
 
-    /** The colour of each word's scroll tie. */
     private static final Map<RegistryKey<RingWord>, Integer> COLORS = Map.ofEntries(
             Map.entry(NOURISHMENT, 0xC9A227), Map.entry(SIGHT, 0x8A6FBF), Map.entry(LUCK, 0x2EAD6B),
             Map.entry(WATER, 0x2E6FB5), Map.entry(ENDURANCE, 0x8B5A2B), Map.entry(SWIFTNESS, 0xD8D8D8),

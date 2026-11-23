@@ -20,6 +20,7 @@ import net.minecraft.world.gen.feature.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import net.sevenstars.middleearth.world.features.underground.gems.GemOreFeatureRegistryME;
 
 public class CaveBiomesME {
     public static final int defaultWater = 4159204;
@@ -433,7 +434,7 @@ public class CaveBiomesME {
             generationSettings.feature(GenerationStep.Feature.UNDERGROUND_ORES, feature);
         }
         // Gems hide inside the ore clusters placed above, so they come in the next step.
-        net.sevenstars.middleearth.world.features.underground.gems.GemOreFeatureRegistryME.addTo(generationSettings);
+        GemOreFeatureRegistryME.addTo(generationSettings);
 
         Biome biome = biomeColors.createBiomeBuilder()
                 .precipitation(precipitation)

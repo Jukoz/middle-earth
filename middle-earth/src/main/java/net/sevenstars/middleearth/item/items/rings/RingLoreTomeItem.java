@@ -41,6 +41,7 @@ import net.sevenstars.middleearth.resources.datas.rings.RingLoreTome;
 
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.block.Block;
 
 /**
  * A Ring Lore Tome; which one (title, author, texture) comes from its {@code ring_lore_tome} component. Lost pages
@@ -106,7 +107,7 @@ public class RingLoreTomeItem extends Item {
             return ActionResult.PASS;
         }
         if (!world.isClient()) {
-            world.setBlockState(pos, state, net.minecraft.block.Block.NOTIFY_ALL);
+            world.setBlockState(pos, state, Block.NOTIFY_ALL);
             if (world.getBlockEntity(pos) instanceof RingLoreGroundTomeBlockEntity ground) {
                 ground.setStack(stack.copyWithCount(1));
             }
@@ -116,7 +117,6 @@ public class RingLoreTomeItem extends Item {
         return ActionResult.SUCCESS;
     }
 
-    /** The tome's title from its data, or the item name for a bare tome. */
     public static Text title(ItemStack stack, RegistryWrapper.WrapperLookup lookup) {
         return RingLoreTomeRegistry.get(lookup, RingLore.tome(stack)).map(RingLoreTome::title).orElse(stack.getName());
     }
@@ -153,7 +153,6 @@ public class RingLoreTomeItem extends Item {
         return true;
     }
 
-    /** Teaches the crafting player the pages a binding craft just added. */
     @Override
     public void onCraftByPlayer(ItemStack stack, PlayerEntity player) {
         List<RegistryKey<RingLorePage>> added = stack.remove(DataComponentTypesME.JUST_BOUND_PAGES);

@@ -51,6 +51,17 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 
 import static net.minecraft.client.data.ItemModelGenerator.createModelWithInHandVariant;
+import java.util.Map;
+import net.minecraft.client.render.item.model.EmptyItemModel;
+import net.minecraft.client.render.item.tint.ConstantTintSource;
+import net.sevenstars.middleearth.item.items.rings.InscriptionScrollLookProperty;
+import net.sevenstars.middleearth.item.items.rings.InscriptionWordTintSource;
+import net.sevenstars.middleearth.item.items.rings.LorePageLookProperty;
+import net.sevenstars.middleearth.item.items.rings.RingLore;
+import net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty;
+import net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry;
+import net.sevenstars.middleearth.resources.datas.rings.RingLorePage;
+import net.sevenstars.middleearth.resources.datas.rings.RingScrollTier;
 
 public class ItemModelProvider extends FabricModelProvider {
 
@@ -378,15 +389,15 @@ public class ItemModelProvider extends FabricModelProvider {
     }
 
     /** Gem textures are paletted per gem type (blocks atlas, middle-earth:gem_palettes). */
-    private static final Model GEM_MODEL = new Model(java.util.Optional.of(MiddleEarth.id("item/gem")), java.util.Optional.empty(), TextureKey.LAYER0);
+    private static final Model GEM_MODEL = new Model(Optional.of(MiddleEarth.id("item/gem")), Optional.empty(), TextureKey.LAYER0);
     /**
      * Cut gems: the paletted gem, and over it its cut's glint (item/cut_gem_glint/<cut>, animated). A paletted sprite
      * cannot animate, so the glint is a layer of its own, white and see-through, shared by every gem type of the cut.
      */
-    private static final Model CUT_GEM_MODEL = new Model(java.util.Optional.of(MiddleEarth.id("item/gem")), java.util.Optional.empty(),
+    private static final Model CUT_GEM_MODEL = new Model(Optional.of(MiddleEarth.id("item/gem")), Optional.empty(),
             TextureKey.LAYER0, TextureKey.LAYER1);
     /** Which of Sind's three raw shapes each gem uses. */
-    private static final java.util.Map<String, Integer> RAW_GEM_SHAPES = java.util.Map.of(
+    private static final Map<String, Integer> RAW_GEM_SHAPES = Map.of(
             "adamant", 1, "ruby", 1, "sapphire", 1, "beryl", 2, "hadorite", 2, "opal", 2, "onyx", 3, "moonstone", 3);
 
     private void registerGems(ItemModelGenerator itemModelGenerator) {
@@ -417,8 +428,8 @@ public class ItemModelProvider extends FabricModelProvider {
         for (RegistryKey<RingMetal> metal : RingMetalRegistry.ALL) {
             String name = RingMetalRegistry.name(metal);
             metals.add(ItemModels.switchCase(metal, ItemModels.condition(ItemModels.hasComponentProperty(DataComponentTypesME.GEM_TYPE),
-                    ItemModels.basic(uploadRingSprite("item/ring/ring_set_" + name, itemModelGenerator)),
-                    ItemModels.basic(uploadRingSprite("item/ring/ring_" + name, itemModelGenerator)))));
+                    ItemModels.basic(uploadSmallRingSprite("item/ring/ring_set_" + name, itemModelGenerator)),
+                    ItemModels.basic(uploadSmallRingSprite("item/ring/ring_" + name, itemModelGenerator)))));
         }
         ItemModel.Unbaked ring = ItemModels.select(new ComponentSelectProperty<>(DataComponentTypesME.RING_METAL),
                 ItemModels.basic(MiddleEarth.id("item/ring/ring_gold")), metals);
@@ -426,12 +437,12 @@ public class ItemModelProvider extends FabricModelProvider {
         List<SelectItemModel.SwitchCase<RegistryKey<GemType>>> gems = new ArrayList<>();
         for (RegistryKey<GemType> gemType : GemTypeRegistry.ALL) {
             gems.add(ItemModels.switchCase(gemType,
-                    ItemModels.basic(uploadRingSprite("item/ring/gem_" + GemTypeRegistry.name(gemType), itemModelGenerator))));
+                    ItemModels.basic(uploadSmallRingSprite("item/ring/gem_" + GemTypeRegistry.name(gemType), itemModelGenerator))));
         }
         ItemModel.Unbaked gem = ItemModels.select(new ComponentSelectProperty<>(DataComponentTypesME.GEM_TYPE),
-                new net.minecraft.client.render.item.model.EmptyItemModel.Unbaked(), gems);
+                new EmptyItemModel.Unbaked(), gems);
 
-        ItemModel.Unbaked heated = ItemModels.basic(uploadRingSprite("item/ring/ring_heated", itemModelGenerator));
+        ItemModel.Unbaked heated = ItemModels.basic(uploadSmallRingSprite("item/ring/ring_heated", itemModelGenerator));
         itemModelGenerator.output.accept(ToolItemsME.RING,
                 ItemModels.condition(new HotComponentProperty(), heated, ItemModels.composite(ring, gem)));
     }
@@ -440,13 +451,13 @@ public class ItemModelProvider extends FabricModelProvider {
         // Each tier's sprite with a grey tie layer tinted in the word's colour.
         List<RangeDispatchItemModel.Entry> scrolls = new ArrayList<>();
         ItemModel.Unbaked tattered = null;
-        for (net.sevenstars.middleearth.resources.datas.rings.RingScrollTier tier
-                : net.sevenstars.middleearth.resources.datas.rings.RingScrollTier.values()) {
+        for (RingScrollTier tier
+                : RingScrollTier.values()) {
             Identifier base = MiddleEarth.id("item/ring_lore/inscription_scroll/" + tier.asString());
             Identifier model = Models.GENERATED_TWO_LAYERS.upload(base,
                     TextureMap.layered(base, base.withSuffixedPath("_tie")), itemModelGenerator.modelCollector);
-            ItemModel.Unbaked tinted = ItemModels.tinted(model, new net.minecraft.client.render.item.tint.ConstantTintSource(-1),
-                    new net.sevenstars.middleearth.item.items.rings.InscriptionWordTintSource());
+            ItemModel.Unbaked tinted = ItemModels.tinted(model, new ConstantTintSource(-1),
+                    new InscriptionWordTintSource());
             if (tier.ordinal() == 0) {
                 tattered = tinted;
             } else {
@@ -454,30 +465,38 @@ public class ItemModelProvider extends FabricModelProvider {
             }
         }
         itemModelGenerator.output.accept(ToolItemsME.INSCRIPTION_SCROLL, ItemModels.rangeDispatch(
-                new net.sevenstars.middleearth.item.items.rings.InscriptionScrollLookProperty(), tattered, scrolls));
+                new InscriptionScrollLookProperty(), tattered, scrolls));
 
         // Every sheet in every ink: the atlas palette-swaps the sheets into these sprites.
         List<SelectItemModel.SwitchCase<String>> pages = new ArrayList<>();
-        for (String sheet : net.sevenstars.middleearth.resources.datas.rings.RingLorePage.SHEETS) {
-            for (String ink : net.sevenstars.middleearth.resources.datas.rings.RingLorePage.INKS) {
+        for (String sheet : RingLorePage.SHEETS) {
+            for (String ink : RingLorePage.INKS) {
                 pages.add(ItemModels.switchCase(sheet + "_" + ink,
                         ItemModels.basic(uploadRingSprite("item/ring_lore/page/" + sheet + "_" + ink, itemModelGenerator))));
             }
         }
         itemModelGenerator.output.accept(ToolItemsME.LOST_LORE_PAGE, ItemModels.select(
-                new net.sevenstars.middleearth.item.items.rings.LorePageLookProperty(),
+                new LorePageLookProperty(),
                 ItemModels.basic(MiddleEarth.id("item/ring_lore/page/normal_iron_gall")), pages));
         // Every built-in tome texture at every wear stage.
         List<SelectItemModel.SwitchCase<String>> tomes = new ArrayList<>();
-        for (String texture : net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry.TEXTURES) {
-            for (String wear : net.sevenstars.middleearth.item.items.rings.RingLore.WEAR_NAMES) {
+        for (String texture : RingLoreTomeRegistry.TEXTURES) {
+            for (String wear : RingLore.WEAR_NAMES) {
                 tomes.add(ItemModels.switchCase(texture + "_" + wear,
                         ItemModels.basic(uploadRingSprite("item/ring_lore/tome/" + texture + "_" + wear, itemModelGenerator))));
             }
         }
         itemModelGenerator.output.accept(ToolItemsME.RING_LORE_TOME, ItemModels.select(
-                new net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty(),
+                new RingLoreTomeLookProperty(),
                 ItemModels.basic(MiddleEarth.id("item/ring_lore/tome/craft_of_the_mirdain_ruined")), tomes));
+    }
+
+    // the ring and its gems use a parent with small hand, ground and frame transforms, so it is held at its real size
+    private static final Model SMALL_ITEM = new Model(Optional.of(MiddleEarth.id("item/ring/small_item")), Optional.empty(), TextureKey.LAYER0);
+
+    private static Identifier uploadSmallRingSprite(String sprite, ItemModelGenerator itemModelGenerator) {
+        Identifier id = MiddleEarth.id(sprite);
+        return SMALL_ITEM.upload(id, TextureMap.layer0(id), itemModelGenerator.modelCollector);
     }
 
     private static Identifier uploadRingSprite(String sprite, ItemModelGenerator itemModelGenerator) {

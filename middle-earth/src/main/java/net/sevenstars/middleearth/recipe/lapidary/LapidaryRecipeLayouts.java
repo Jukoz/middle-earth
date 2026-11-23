@@ -20,6 +20,7 @@ import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
+import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
 
 /** Shapes of the lapidary recipes, shared by datagen and the Player Book diagrams. */
 public final class LapidaryRecipeLayouts {
@@ -120,7 +121,7 @@ public final class LapidaryRecipeLayouts {
                 'G', item(ResourceItemsME.CITRINE_GLASS))),
             new Layout(art, ResourceItemsME.STANDARD_PUMP, 1, List.of(" PR", "RLR", "WP "), Map.of(
                 'P', metal(ResourceItemsME.ARMOR_PLATE, "steel"), 'R', metal(ResourceItemsME.ROD, "steel"),
-                'L', item(net.sevenstars.middleearth.features.smithing.SmithingBlocks.BELLOWS), 'W', item(DecorativeBlockRegistryME.WOODEN_BUCKET))));
+                'L', item(SmithingBlocks.BELLOWS), 'W', item(DecorativeBlockRegistryME.WOODEN_BUCKET))));
     }
 
     private static List<Layout> relic() {

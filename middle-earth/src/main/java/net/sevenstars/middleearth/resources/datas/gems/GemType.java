@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.text.TextColor;
 
 import java.util.List;
+import net.minecraft.util.math.random.Random;
 
 /** A gem type entry in the {@code middle-earth:gem_type} registry. */
 public record GemType(GemAspect aspect, TextColor color, List<String> inscriptionWords, int studyBand,
@@ -17,7 +18,7 @@ public record GemType(GemAspect aspect, TextColor color, List<String> inscriptio
             TextColor.CODEC.listOf().optionalFieldOf("spark_colors", List.of()).forGetter(GemType::sparkColors)
     ).apply(instance, GemType::new));
 
-    public int sparkRgb(net.minecraft.util.math.random.Random random) {
+    public int sparkRgb(Random random) {
         return sparkColors.isEmpty() ? color.getRgb() : sparkColors.get(random.nextInt(sparkColors.size())).getRgb();
     }
 }

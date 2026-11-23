@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import com.mojang.serialization.DataResult;
 
 /** A ring's forging progress: purity, step qualities, polarity, Fëa, theme, inscribed words, set gem and curses. */
 public record RingForgingDataComponent(int purity, Optional<Integer> shaping, Optional<Integer> inscription,
@@ -139,8 +140,8 @@ public record RingForgingDataComponent(int purity, Optional<Integer> shaping, Op
     public record Gem(GemCut cut, int quality) {
         private static final Codec<GemCut> CUT_CODEC = Codec.STRING.comapFlatMap(
                 id -> Arrays.stream(GemCut.values()).filter(cut -> cut.id().equals(id)).findFirst()
-                        .map(com.mojang.serialization.DataResult::success)
-                        .orElseGet(() -> com.mojang.serialization.DataResult.error(() -> "Unknown gem cut: " + id)),
+                        .map(DataResult::success)
+                        .orElseGet(() -> DataResult.error(() -> "Unknown gem cut: " + id)),
                 GemCut::id);
 
         public static final Codec<Gem> CODEC = RecordCodecBuilder.create(instance -> instance.group(

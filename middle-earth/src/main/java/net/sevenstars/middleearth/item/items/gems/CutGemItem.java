@@ -13,6 +13,7 @@ import net.sevenstars.middleearth.registries.content.gems.GemTypeRegistry;
 import net.sevenstars.middleearth.resources.datas.gems.GemType;
 
 import java.util.function.Consumer;
+import net.sevenstars.middleearth.recipe.CraftQuality;
 
 /** A cut gem, one item per cut; its gem type is a component and its charges are durability. */
 public class CutGemItem extends Item {
@@ -43,7 +44,7 @@ public class CutGemItem extends Item {
         tooltip.accept(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".cut_gem.tier", cut.tier()).formatted(Formatting.GRAY));
         Integer quality = stack.get(DataComponentTypesME.GEM_QUALITY);
         if (quality != null) {
-            net.sevenstars.middleearth.recipe.CraftQuality level = net.sevenstars.middleearth.recipe.CraftQuality.of(quality);
+            CraftQuality level = CraftQuality.of(quality);
             tooltip.accept(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".cut_gem.quality",
                 Text.translatable(level.translationKey()).styled(style -> style.withColor(level.color()))).formatted(Formatting.GRAY));
         }

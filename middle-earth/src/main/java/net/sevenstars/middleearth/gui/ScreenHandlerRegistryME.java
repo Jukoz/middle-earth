@@ -17,12 +17,17 @@ import net.sevenstars.middleearth.features.inscription.gui.InscriptionTableScree
 import net.sevenstars.middleearth.gui.structuremanager.StructureManagerScreenData;
 import net.sevenstars.middleearth.gui.structuremanager.structurenest.StructureNestScreenData;
 import net.sevenstars.middleearth.gui.structuremanager.structurenest.StructureNestScreenHandler;
+import net.sevenstars.middleearth.gui.lapidarytable.LapidaryScreenHandler;
+import net.sevenstars.middleearth.gui.refinery.RefineryCrucibleScreenHandler;
+import net.sevenstars.middleearth.gui.refinery.RefineryFuelboxScreenHandler;
+import net.sevenstars.middleearth.gui.rings.RingLoreTomeScreenHandler;
+import net.sevenstars.middleearth.gui.rings.RingLoreTomeSource;
 
 public class ScreenHandlerRegistryME {
     
 
-    public static final ScreenHandlerType<net.sevenstars.middleearth.gui.lapidarytable.LapidaryScreenHandler> LAPIDARY_SCREEN_HANDLER
-            = new ScreenHandlerType<>(net.sevenstars.middleearth.gui.lapidarytable.LapidaryScreenHandler::new, FeatureFlags.VANILLA_FEATURES);
+    public static final ScreenHandlerType<LapidaryScreenHandler> LAPIDARY_SCREEN_HANDLER
+            = new ScreenHandlerType<>(LapidaryScreenHandler::new, FeatureFlags.VANILLA_FEATURES);
 
     public static final ScreenHandlerType<StructureManagerScreenHandler> STRUCTURE_MANAGER_SCREEN_HANDLER
             = new ExtendedScreenHandlerType<>(StructureManagerScreenHandler::new, StructureManagerScreenData.PACKET_CODEC.cast());
@@ -30,15 +35,23 @@ public class ScreenHandlerRegistryME {
     public static final ScreenHandlerType<StructureNestScreenHandler> STRUCTURE_NEST_SCREEN_HANDLER
             = new ExtendedScreenHandlerType<>(StructureNestScreenHandler::new, StructureNestScreenData.PACKET_CODEC.cast());
 
-    public static final ScreenHandlerType<net.sevenstars.middleearth.gui.rings.RingLoreTomeScreenHandler> RING_LORE_TOME_SCREEN_HANDLER
-            = new ExtendedScreenHandlerType<>(net.sevenstars.middleearth.gui.rings.RingLoreTomeScreenHandler::new,
-            net.sevenstars.middleearth.gui.rings.RingLoreTomeSource.PACKET_CODEC.cast());
+    public static final ScreenHandlerType<RingLoreTomeScreenHandler> RING_LORE_TOME_SCREEN_HANDLER
+            = new ExtendedScreenHandlerType<>(RingLoreTomeScreenHandler::new,
+            RingLoreTomeSource.PACKET_CODEC.cast());
+
+    public static final ScreenHandlerType<RefineryFuelboxScreenHandler> REFINERY_FUELBOX_SCREEN_HANDLER
+            = new ScreenHandlerType<>(RefineryFuelboxScreenHandler::new, FeatureFlags.VANILLA_FEATURES);
+
+    public static final ScreenHandlerType<RefineryCrucibleScreenHandler> REFINERY_CRUCIBLE_SCREEN_HANDLER
+            = new ScreenHandlerType<>(RefineryCrucibleScreenHandler::new, FeatureFlags.VANILLA_FEATURES);
 
     public static void registerAllScreenHandlers() {
         register("lapidary_table", LAPIDARY_SCREEN_HANDLER);
         register("structure_manager", STRUCTURE_MANAGER_SCREEN_HANDLER);
         register("structure_nest", STRUCTURE_NEST_SCREEN_HANDLER);
         register("ring_lore_tome", RING_LORE_TOME_SCREEN_HANDLER);
+        register("refinery_fuelbox", REFINERY_FUELBOX_SCREEN_HANDLER);
+        register("refinery_crucible", REFINERY_CRUCIBLE_SCREEN_HANDLER);
     }
 
     private static void register(String name, ScreenHandlerType handlerType) {

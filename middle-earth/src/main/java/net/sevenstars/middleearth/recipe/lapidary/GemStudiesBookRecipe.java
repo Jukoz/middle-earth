@@ -20,6 +20,11 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import net.sevenstars.middleearth.item.items.gems.LapidaryScrollItem;
 
 /** Binds gem notes and lapidary scrolls into the Player Book; only matches if something new is taught. */
 public class GemStudiesBookRecipe extends SpecialCraftingRecipe {
@@ -36,7 +41,7 @@ public class GemStudiesBookRecipe extends SpecialCraftingRecipe {
     public ItemStack craft(CraftingRecipeInput input, RegistryWrapper.WrapperLookup registries) {
         ItemStack book = ItemStack.EMPTY;
         Map<Identifier, StudyGrade> learned = new HashMap<>();
-        java.util.Set<String> scrolls = new java.util.LinkedHashSet<>();
+        Set<String> scrolls = new LinkedHashSet<>();
         for (ItemStack stack : input.getStacks()) {
             if (stack.isEmpty()) {
                 continue;
@@ -52,7 +57,7 @@ public class GemStudiesBookRecipe extends SpecialCraftingRecipe {
                     return ItemStack.EMPTY;
                 }
                 learned.merge(gem.getValue(), notes.getGrade(), StudyGrade::best);
-            } else if (stack.getItem() instanceof net.sevenstars.middleearth.item.items.gems.LapidaryScrollItem scroll) {
+            } else if (stack.getItem() instanceof LapidaryScrollItem scroll) {
                 scrolls.add(scroll.tools().id());
             } else {
                 return ItemStack.EMPTY;
@@ -70,7 +75,7 @@ public class GemStudiesBookRecipe extends SpecialCraftingRecipe {
                 improved = true;
             }
         }
-        java.util.List<String> pages = new java.util.ArrayList<>(book.getOrDefault(DataComponentTypesME.LAPIDARY_PAGES, java.util.List.of()));
+        List<String> pages = new ArrayList<>(book.getOrDefault(DataComponentTypesME.LAPIDARY_PAGES, List.of()));
         for (String scroll : scrolls) {
             if (!pages.contains(scroll)) {
                 pages.add(scroll);
@@ -83,7 +88,7 @@ public class GemStudiesBookRecipe extends SpecialCraftingRecipe {
         ItemStack result = book.copyWithCount(1);
         result.set(DataComponentTypesME.GEM_STUDIES, Map.copyOf(studies));
         if (!pages.isEmpty()) {
-            result.set(DataComponentTypesME.LAPIDARY_PAGES, java.util.List.copyOf(pages));
+            result.set(DataComponentTypesME.LAPIDARY_PAGES, List.copyOf(pages));
         }
         return result;
     }

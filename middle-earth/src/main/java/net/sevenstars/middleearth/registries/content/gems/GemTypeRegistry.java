@@ -13,6 +13,7 @@ import net.sevenstars.middleearth.resources.datas.gems.GemType;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Arrays;
 
 /** The built-in gem types. */
 public class GemTypeRegistry {
@@ -49,7 +50,7 @@ public class GemTypeRegistry {
 
     private static GemType gem(GemAspect aspect, int color, List<String> words, int studyBand, int... sparkColors) {
         return new GemType(aspect, TextColor.fromRgb(color), words, studyBand,
-            java.util.Arrays.stream(sparkColors).mapToObj(TextColor::fromRgb).toList());
+            Arrays.stream(sparkColors).mapToObj(TextColor::fromRgb).toList());
     }
 
     private static void register(Registerable<GemType> context, RegistryEntryLookup<GemType> lookup,

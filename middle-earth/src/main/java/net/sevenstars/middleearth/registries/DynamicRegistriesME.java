@@ -42,6 +42,10 @@ import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTextureMaterial;
 import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTexturePattern;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.StructureManagerData;
+import net.sevenstars.middleearth.registries.content.rings.RingLorePageRegistry;
+import net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry;
+import net.sevenstars.middleearth.resources.datas.rings.RingLorePage;
+import net.sevenstars.middleearth.resources.datas.rings.RingLoreTome;
 
 public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<Race>> RACE = RegistryKey.ofRegistry(MiddleEarth.id("race"));
@@ -67,8 +71,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<RingWord>> RING_WORD = RegistryKey.ofRegistry(MiddleEarth.id("ring_word"));
     public static final RegistryKey<Registry<RingTheme>> RING_THEME = RegistryKey.ofRegistry(MiddleEarth.id("ring_theme"));
     public static final RegistryKey<Registry<RingCurse>> RING_CURSE = RegistryKey.ofRegistry(MiddleEarth.id("ring_curse"));
-    public static final RegistryKey<Registry<net.sevenstars.middleearth.resources.datas.rings.RingLorePage>> RING_LORE_PAGE = RegistryKey.ofRegistry(MiddleEarth.id("ring_lore_page"));
-    public static final RegistryKey<Registry<net.sevenstars.middleearth.resources.datas.rings.RingLoreTome>> RING_LORE_TOME = RegistryKey.ofRegistry(MiddleEarth.id("ring_lore_tome"));
+    public static final RegistryKey<Registry<RingLorePage>> RING_LORE_PAGE = RegistryKey.ofRegistry(MiddleEarth.id("ring_lore_page"));
+    public static final RegistryKey<Registry<RingLoreTome>> RING_LORE_TOME = RegistryKey.ofRegistry(MiddleEarth.id("ring_lore_tome"));
 
     public static final RegistryKey<Registry<SpiderVariant>> SPIDER_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("spider_variants"));
     public static final RegistryKey<Registry<GreatHornVariant>> GREAT_HORN_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("great_horn_variants"));
@@ -98,8 +102,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         DynamicRegistries.registerSynced(RING_WORD, RingWord.CODEC);
         DynamicRegistries.registerSynced(RING_THEME, RingTheme.CODEC);
         DynamicRegistries.registerSynced(RING_CURSE, RingCurse.CODEC);
-        DynamicRegistries.registerSynced(RING_LORE_PAGE, net.sevenstars.middleearth.resources.datas.rings.RingLorePage.CODEC);
-        DynamicRegistries.registerSynced(RING_LORE_TOME, net.sevenstars.middleearth.resources.datas.rings.RingLoreTome.CODEC);
+        DynamicRegistries.registerSynced(RING_LORE_PAGE, RingLorePage.CODEC);
+        DynamicRegistries.registerSynced(RING_LORE_TOME, RingLoreTome.CODEC);
         DynamicRegistries.registerSynced(SPIDER_VARIANTS, SpiderVariant.CODEC);
         DynamicRegistries.registerSynced(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC);
         DynamicRegistries.registerSynced(HELD_LIGHT, HeldLightData.CODEC);
@@ -119,8 +123,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         registryBuilder.addRegistry(RING_WORD, RingWordRegistry::bootstrap);
         registryBuilder.addRegistry(RING_THEME, RingThemeRegistry::bootstrap);
         registryBuilder.addRegistry(RING_CURSE, RingCurseRegistry::bootstrap);
-        registryBuilder.addRegistry(RING_LORE_PAGE, net.sevenstars.middleearth.registries.content.rings.RingLorePageRegistry::bootstrap);
-        registryBuilder.addRegistry(RING_LORE_TOME, net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry::bootstrap);
+        registryBuilder.addRegistry(RING_LORE_PAGE, RingLorePageRegistry::bootstrap);
+        registryBuilder.addRegistry(RING_LORE_TOME, RingLoreTomeRegistry::bootstrap);
         registryBuilder.addRegistry(SPIDER_VARIANTS, SpiderVariantRegistry::bootstrap);
         registryBuilder.addRegistry(GREAT_HORN_VARIANTS, GreatHornVariantRegistry::bootstrap);
         registryBuilder.addRegistry(HELD_LIGHT, HeldLightRegistry::bootstrap);
@@ -139,8 +143,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         pack.addProvider(RingWordsProvider::new);
         pack.addProvider(RingThemesProvider::new);
         pack.addProvider(RingCursesProvider::new);
-        pack.addProvider(net.sevenstars.middleearth.datageneration.providers.dynamic.RingLorePagesProvider::new);
-        pack.addProvider(net.sevenstars.middleearth.datageneration.providers.dynamic.RingLoreTomesProvider::new);
+        pack.addProvider(RingLorePagesProvider::new);
+        pack.addProvider(RingLoreTomesProvider::new);
         pack.addProvider(StructureEventProvider::new);
         pack.addProvider(GreatHornVariantsProvider::new);
         pack.addProvider(HeldLightsProvider::new);

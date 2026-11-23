@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.world.gen.placementmodifier.BiomePlacementModifier;
 
 /** Where each gem hides: host ore, depth band, gems per chunk and region. */
 public class GemOreFeatureRegistryME {
@@ -85,7 +86,7 @@ public class GemOreFeatureRegistryME {
         RegistryEntryLookup<ConfiguredFeature<?, ?>> lookup = context.getRegistryLookup(RegistryKeys.CONFIGURED_FEATURE);
         PLACEMENTS.keySet().forEach(name ->
                 PlacedFeatures.register(context, PLACED.get(name), lookup.getOrThrow(CONFIGURED.get(name)),
-                        List.of(net.minecraft.world.gen.placementmodifier.BiomePlacementModifier.of())));
+                        List.of(BiomePlacementModifier.of())));
     }
 
     public static void addTo(GenerationSettings.LookupBackedBuilder generationSettings) {

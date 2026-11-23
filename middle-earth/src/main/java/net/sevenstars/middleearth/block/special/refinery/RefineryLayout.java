@@ -12,6 +12,7 @@ import net.minecraft.block.LeverBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.enums.BlockFace;
 import net.minecraft.block.enums.SlabType;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -22,6 +23,7 @@ import net.sevenstars.middleearth.features.building.block.verticalSlabs.Vertical
 import net.sevenstars.middleearth.features.cooking.CookingBlocks;
 import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.BlockView;
 
 /**
  * The Metallurgic Refinery build, relative to its Hearth. "Front" is the Hearth's facing (towards whoever placed it),
@@ -33,32 +35,35 @@ public final class RefineryLayout {
         CAULDRON, TABLE, PLATE, BELLOWS
     }
 
-    /** One cell: {@code right}, {@code up} and {@code front} blocks away from the Hearth, plus a key for its place name. */
-    public record Part(Kind kind, int right, int up, int front, String where) {
+    /** One cell: {@code right}, {@code up} and {@code front} blocks away from the Hearth, and its name. */
+    public record Part(Kind kind, int right, int up, int front, RefineryCell cell) {
+        public String where() {
+            return cell.asString();
+        }
     }
 
     public static final List<Part> PARTS = List.of(
-        part(Kind.HEARTH, 0, 0, 0, "hearth"),
-        part(Kind.BASE, -1, 0, -1, "base_back_left"), part(Kind.BASE, 0, 0, -1, "base_back"),
-        part(Kind.BASE, 1, 0, -1, "base_back_right"), part(Kind.BASE, -1, 0, 0, "base_left"),
-        part(Kind.BASE, 1, 0, 0, "base_right"), part(Kind.BASE, -1, 0, 1, "base_front_left"),
-        part(Kind.BASE, 1, 0, 1, "base_front_right"),
-        part(Kind.BARS, 0, 0, 1, "bars"),
-        part(Kind.GRAY_POT, 0, 1, 0, "pot"),
-        part(Kind.HORSESHOE, -1, 1, -1, "wall_back_left"), part(Kind.HORSESHOE, 0, 1, -1, "wall_back"),
-        part(Kind.HORSESHOE, -1, 1, 0, "wall_left"), part(Kind.HORSESHOE, -1, 1, 1, "wall_front_left"),
-        part(Kind.HORSESHOE, 0, 1, 1, "wall_front"),
-        part(Kind.MOUTH, 1, 1, 0, "mouth"),
-        part(Kind.POUR_LEVER, 1, 1, 1, "pour_lever"),
-        part(Kind.TOP_SLAB, 0, 2, 0, "roof"),
-        part(Kind.SIDE_SLAB, -1, 2, -1, "roof_back_left"), part(Kind.SIDE_SLAB, 0, 2, -1, "roof_back"),
-        part(Kind.SIDE_SLAB, -1, 2, 0, "roof_left"), part(Kind.SIDE_SLAB, -1, 2, 1, "roof_front_left"),
-        part(Kind.SIDE_SLAB, 0, 2, 1, "roof_front"),
-        part(Kind.CHIMNEY, 0, 3, 0, "chimney"),
-        part(Kind.CAULDRON, 0, 0, -2, "basin"),
-        part(Kind.TABLE, 2, 0, 0, "pedestal"),
-        part(Kind.PLATE, 2, 1, 0, "mould"),
-        part(Kind.BELLOWS, 1, 0, 2, "bellows"));
+        part(Kind.HEARTH, 0, 0, 0, RefineryCell.HEARTH),
+        part(Kind.BASE, -1, 0, -1, RefineryCell.BASE_BACK_LEFT), part(Kind.BASE, 0, 0, -1, RefineryCell.BASE_BACK),
+        part(Kind.BASE, 1, 0, -1, RefineryCell.BASE_BACK_RIGHT), part(Kind.BASE, -1, 0, 0, RefineryCell.BASE_LEFT),
+        part(Kind.BASE, 1, 0, 0, RefineryCell.BASE_RIGHT), part(Kind.BASE, -1, 0, 1, RefineryCell.BASE_FRONT_LEFT),
+        part(Kind.BASE, 1, 0, 1, RefineryCell.BASE_FRONT_RIGHT),
+        part(Kind.BARS, 0, 0, 1, RefineryCell.BARS),
+        part(Kind.GRAY_POT, 0, 1, 0, RefineryCell.POT),
+        part(Kind.HORSESHOE, -1, 1, -1, RefineryCell.WALL_BACK_LEFT), part(Kind.HORSESHOE, 0, 1, -1, RefineryCell.WALL_BACK),
+        part(Kind.HORSESHOE, -1, 1, 0, RefineryCell.WALL_LEFT), part(Kind.HORSESHOE, -1, 1, 1, RefineryCell.WALL_FRONT_LEFT),
+        part(Kind.HORSESHOE, 0, 1, 1, RefineryCell.WALL_FRONT),
+        part(Kind.MOUTH, 1, 1, 0, RefineryCell.MOUTH),
+        part(Kind.POUR_LEVER, 1, 1, 1, RefineryCell.POUR_LEVER),
+        part(Kind.TOP_SLAB, 0, 2, 0, RefineryCell.ROOF),
+        part(Kind.SIDE_SLAB, -1, 2, -1, RefineryCell.ROOF_BACK_LEFT), part(Kind.SIDE_SLAB, 0, 2, -1, RefineryCell.ROOF_BACK),
+        part(Kind.SIDE_SLAB, -1, 2, 0, RefineryCell.ROOF_LEFT), part(Kind.SIDE_SLAB, -1, 2, 1, RefineryCell.ROOF_FRONT_LEFT),
+        part(Kind.SIDE_SLAB, 0, 2, 1, RefineryCell.ROOF_FRONT),
+        part(Kind.CHIMNEY, 0, 3, 0, RefineryCell.CHIMNEY),
+        part(Kind.CAULDRON, 0, 0, -2, RefineryCell.BASIN),
+        part(Kind.TABLE, 2, 0, 0, RefineryCell.PEDESTAL),
+        part(Kind.PLATE, 2, 1, 0, RefineryCell.MOULD),
+        part(Kind.BELLOWS, 1, 0, 2, RefineryCell.BELLOWS));
 
     /** The base cells that decide the theme. */
     private static final List<Part> BASE = PARTS.stream().filter(p -> p.kind == Kind.BASE).toList();
@@ -66,8 +71,16 @@ public final class RefineryLayout {
     private RefineryLayout() {
     }
 
-    private static Part part(Kind kind, int right, int up, int front, String where) {
-        return new Part(kind, right, up, front, where);
+    static {
+        for (int i = 0; i < PARTS.size(); i++) {
+            if (PARTS.get(i).cell.ordinal() != i) {
+                throw new IllegalStateException("RefineryCell order differs from PARTS at " + PARTS.get(i).cell);
+            }
+        }
+    }
+
+    private static Part part(Kind kind, int right, int up, int front, RefineryCell cell) {
+        return new Part(kind, right, up, front, cell);
     }
 
     public static Direction right(Direction front) {
@@ -164,7 +177,8 @@ public final class RefineryLayout {
             case CAULDRON -> Blocks.WATER_CAULDRON.getDefaultState();
             case TABLE -> shown.table().getDefaultState();
             case PLATE -> CookingBlocks.CERAMIC_PLATE.getDefaultState();
-            case BELLOWS -> SmithingBlocks.BELLOWS.getDefaultState();
+            // the bellows blows along its facing: back toward the base block it stands in front of
+            case BELLOWS -> SmithingBlocks.BELLOWS.getDefaultState().with(Properties.HORIZONTAL_FACING, front.getOpposite());
         };
     }
 
@@ -178,7 +192,6 @@ public final class RefineryLayout {
         return state.with(VerticalSlabBlock.FACING, facing);
     }
 
-    /** True when the build is whole for the given theme. */
     public static boolean complete(World world, BlockPos hearth, Direction front, @Nullable RefineryTheme theme) {
         return theme != null && missing(world, hearth, front, theme).isEmpty();
     }
@@ -192,7 +205,19 @@ public final class RefineryLayout {
         throw new IllegalArgumentException(kind.name());
     }
 
-    /** The Hearth of the formed build a part cell belongs to. */
+    /** Facing a bellows placed at {@code pos} should take to blow at its base block, if it stands in the bellows spot of an unformed refinery. */
+    public static @Nullable Direction bellowsFacing(BlockView world, BlockPos pos) {
+        int cell = index(Kind.BELLOWS);
+        for (Direction front : Direction.Type.HORIZONTAL) {
+            BlockState hearth = world.getBlockState(hearthOf(pos, front, cell));
+            if (hearth.getBlock() instanceof RefineryHearthBlock && !hearth.get(RefineryHearthBlock.FORMED)
+                && hearth.get(RefineryHearthBlock.FACING) == front) {
+                return front.getOpposite();
+            }
+        }
+        return null;
+    }
+
     public static BlockPos hearthOf(BlockPos cell, Direction front, int index) {
         Part part = PARTS.get(index);
         return cell.offset(right(front), -part.right).down(part.up).offset(front, -part.front);
@@ -208,7 +233,6 @@ public final class RefineryLayout {
             hearth.getZ() + 0.5 + right.getOffsetZ() * r + front.getOffsetZ() * f);
     }
 
-    /** A world point in model pixels. */
     public static Vec3d toModel(BlockPos hearth, Direction front, Vec3d point) {
         Direction right = right(front);
         double dx = point.x - hearth.getX() - 0.5, dz = point.z - hearth.getZ() - 0.5;

@@ -4,6 +4,9 @@ import net.sevenstars.middleearth.MiddleEarth;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
+import net.sevenstars.middleearth.item.ResourceItemsME;
 
 /** English text for the gem rework. */
 public class GemTranslations {
@@ -193,9 +196,9 @@ public class GemTranslations {
         put("block.middle-earth.citrine_bullseye_lamp", "Citrine Bullseye Lamp");
         put("block.middle-earth.mirdain_beam_lamp", "Mirdain Beam Lamp");
         put("block.middle-earth.beam_light", "Beam Light");
-        java.util.Map<String, String> lapidaryNames = java.util.Map.of("numenorean_pump", "Númenórean Pump", "masterwork_lapidary_scroll", "Lost Master's Study of Gems", "relic_lapidary_scroll", "Ancient Eregion Gemcraft Folio");
-        for (net.minecraft.item.Item item : net.sevenstars.middleearth.item.ResourceItemsME.LAPIDARY_ITEMS) {
-            String path = net.minecraft.registry.Registries.ITEM.getId(item).getPath();
+        Map<String, String> lapidaryNames = Map.of("numenorean_pump", "Númenórean Pump", "masterwork_lapidary_scroll", "Lost Master's Study of Gems", "relic_lapidary_scroll", "Ancient Eregion Gemcraft Folio");
+        for (Item item : ResourceItemsME.LAPIDARY_ITEMS) {
+            String path = Registries.ITEM.getId(item).getPath();
             String name = lapidaryNames.get(path);
             if (name == null) {
                 StringBuilder words = new StringBuilder();

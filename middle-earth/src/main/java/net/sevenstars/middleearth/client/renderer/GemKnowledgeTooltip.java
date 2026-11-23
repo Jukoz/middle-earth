@@ -18,6 +18,7 @@ import net.sevenstars.middleearth.registries.content.gems.GemTypeRegistry;
 import net.sevenstars.middleearth.resources.datas.gems.GemType;
 
 import java.util.function.Consumer;
+import net.minecraft.text.Style;
 
 /** Gem tooltip details from what the player has studied, shown while Shift is held. */
 @Environment(EnvType.CLIENT)
@@ -38,7 +39,7 @@ public final class GemKnowledgeTooltip {
         if (gem == null || client.player == null) {
             return;
         }
-        if (!net.minecraft.client.MinecraftClient.getInstance().isShiftPressed()) {
+        if (!MinecraftClient.getInstance().isShiftPressed()) {
             tooltip.accept(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".gem_info.hold_shift").formatted(Formatting.DARK_GRAY));
             return;
         }
@@ -74,7 +75,7 @@ public final class GemKnowledgeTooltip {
     }
 
     private static void wrap(MinecraftClient client, String line, Consumer<Text> tooltip, Formatting... style) {
-        for (var part : client.textRenderer.getTextHandler().wrapLines(line, MAX_WIDTH, net.minecraft.text.Style.EMPTY)) {
+        for (var part : client.textRenderer.getTextHandler().wrapLines(line, MAX_WIDTH, Style.EMPTY)) {
             tooltip.accept(Text.literal(part.getString()).formatted(style));
         }
     }

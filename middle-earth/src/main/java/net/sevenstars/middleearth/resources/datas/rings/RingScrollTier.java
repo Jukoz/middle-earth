@@ -9,6 +9,7 @@ import net.minecraft.util.function.ValueLists;
 import net.sevenstars.middleearth.MiddleEarth;
 
 import java.util.function.IntFunction;
+import java.util.function.ToIntFunction;
 
 /**
  * Inscription scroll tiers: a scroll's tier is its word's rarity (common tattered, uncommon scribed, rare sealed,
@@ -21,7 +22,7 @@ public enum RingScrollTier implements StringIdentifiable {
     ANCIENT("ancient", Formatting.LIGHT_PURPLE, 0xD6A840);
 
     public static final Codec<RingScrollTier> CODEC = StringIdentifiable.createCodec(RingScrollTier::values);
-    private static final IntFunction<RingScrollTier> BY_ID = ValueLists.createIndexToValueFunction((java.util.function.ToIntFunction<RingScrollTier>) Enum::ordinal, values(),
+    private static final IntFunction<RingScrollTier> BY_ID = ValueLists.createIndexToValueFunction((ToIntFunction<RingScrollTier>) Enum::ordinal, values(),
             ValueLists.OutOfBoundsHandling.CLAMP);
     public static final PacketCodec<ByteBuf, RingScrollTier> PACKET_CODEC = PacketCodec.of(
             (tier, buf) -> buf.writeByte(tier.ordinal()), buf -> BY_ID.apply(buf.readByte()));

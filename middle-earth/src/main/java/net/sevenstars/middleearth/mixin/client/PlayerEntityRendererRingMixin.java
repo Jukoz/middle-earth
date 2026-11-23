@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.entity.player.PlayerSkinType;
 
 /** Fills the ring band into the player render state and draws it on the first-person main arm. */
 @Mixin(PlayerEntityRenderer.class)
@@ -45,7 +46,7 @@ public abstract class PlayerEntityRendererRingMixin extends LivingEntityRenderer
         if (side != player.getMainArm()) {
             return;
         }
-        boolean slim = player.getSkin().model() == net.minecraft.entity.player.PlayerSkinType.SLIM;
+        boolean slim = player.getSkin().model() == PlayerSkinType.SLIM;
         RingBandRenderer.renderOnArm(matrices, queue, light, RingBand.of(player), arm, side, slim, false);
     }
 }

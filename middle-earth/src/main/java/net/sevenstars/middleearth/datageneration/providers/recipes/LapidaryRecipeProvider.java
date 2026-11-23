@@ -25,6 +25,11 @@ import net.minecraft.recipe.book.RecipeCategory;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.ItemTags;
+import net.sevenstars.middleearth.item.DecorativeItemsME;
+import net.sevenstars.middleearth.item.ResourceItemsME;
 
 /** Recipes for the lost lapidary arts; locked until learned from a scroll. */
 public class LapidaryRecipeProvider extends FabricRecipeProvider {
@@ -45,17 +50,17 @@ public class LapidaryRecipeProvider extends FabricRecipeProvider {
 
             @Override
             public void generate() {
-                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.DECORATIONS, net.sevenstars.middleearth.item.DecorativeItemsME.LAPIDARY_TABLE)
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.DECORATIONS, DecorativeItemsME.LAPIDARY_TABLE)
                     .pattern("nln")
                     .pattern("gwc")
                     .pattern("ppp")
-                    .input('n', net.minecraft.item.Items.GOLD_NUGGET)
-                    .input('l', net.minecraft.item.Items.GLASS_PANE)
-                    .input('g', metal(net.sevenstars.middleearth.item.ResourceItemsME.ROD, "gold"))
-                    .input('w', net.minecraft.item.Items.GRINDSTONE)
-                    .input('c', metal(net.sevenstars.middleearth.item.ResourceItemsME.ROD, "steel"))
-                    .input('p', ingredientFromTag(net.minecraft.registry.tag.ItemTags.PLANKS))
-                    .criterion(hasItem(net.minecraft.item.Items.GRINDSTONE), conditionsFromItem(net.minecraft.item.Items.GRINDSTONE))
+                    .input('n', Items.GOLD_NUGGET)
+                    .input('l', Items.GLASS_PANE)
+                    .input('g', metal(ResourceItemsME.ROD, "gold"))
+                    .input('w', Items.GRINDSTONE)
+                    .input('c', metal(ResourceItemsME.ROD, "steel"))
+                    .input('p', ingredientFromTag(ItemTags.PLANKS))
+                    .criterion(hasItem(Items.GRINDSTONE), conditionsFromItem(Items.GRINDSTONE))
                     .offerTo(exporter);
 
                 for (LapidaryTools tools : LapidaryTools.values()) {
@@ -88,7 +93,7 @@ public class LapidaryRecipeProvider extends FabricRecipeProvider {
             }
 
             private String idOf(Item item) {
-                return net.minecraft.registry.Registries.ITEM.getId(item).getPath();
+                return Registries.ITEM.getId(item).getPath();
             }
         };
     }

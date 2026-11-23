@@ -44,6 +44,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
+import net.minecraft.text.Text;
+import net.sevenstars.middleearth.recipe.lapidary.LapidaryTools;
 
 /** Lapidary Table slots and server side of the study and faceting minigames. */
 public class LapidaryScreenHandler extends ScreenHandler {
@@ -284,7 +286,7 @@ public class LapidaryScreenHandler extends ScreenHandler {
         return facetState.get(LapidaryTableBlockEntity.F_CAP);
     }
 
-    public int getUpgradeTier(net.sevenstars.middleearth.recipe.lapidary.LapidaryTools.Slot slot) {
+    public int getUpgradeTier(LapidaryTools.Slot slot) {
         int packed = facetState.get(LapidaryTableBlockEntity.F_UPGRADES);
         return switch (slot) {
             case WHEEL -> packed % 3;
@@ -359,9 +361,9 @@ public class LapidaryScreenHandler extends ScreenHandler {
                 return false;
             }
             if (table != null && !player.getEntityWorld().isClient()) {
-                net.minecraft.server.network.ServerPlayerEntity other = table.otherUser(player, faceting);
+                ServerPlayerEntity other = table.otherUser(player, faceting);
                 if (other != null) {
-                    player.sendMessage(net.minecraft.text.Text.translatable("message.middle-earth.lapidary_table.in_use",
+                    player.sendMessage(Text.translatable("message.middle-earth.lapidary_table.in_use",
                         other.getDisplayName()), true);
                     return false;
                 }

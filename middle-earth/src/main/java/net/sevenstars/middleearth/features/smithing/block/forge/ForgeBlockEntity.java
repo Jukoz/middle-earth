@@ -65,6 +65,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import net.sevenstars.middleearth.item.items.rings.RingItem;
 
 public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<Object>, SidedInventory {
     private static final String ID = "forge";
@@ -620,7 +621,7 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
                 if (entity.getStack(i).isEmpty()){
                     hasColdItem = true;
                 } else if(!HotMetalsModel.nuggets.contains(item) && !HotMetalsModel.ingots.contains(item) && !HotMetalsModel.items.contains(item)
-                        && !net.sevenstars.middleearth.item.items.rings.RingItem.canHeat(entity.getStack(i))) {
+                        && !RingItem.canHeat(entity.getStack(i))) {
                     return false; // One of the items cannot be heated
                 } else {
                     TemperatureDataComponent temperatureComponent = entity.getStack(i).get(DataComponentTypesME.TEMPERATURE_DATA);

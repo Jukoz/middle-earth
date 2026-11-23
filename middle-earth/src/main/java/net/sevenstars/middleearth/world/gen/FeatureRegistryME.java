@@ -20,6 +20,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.gen.feature.*;
 import net.sevenstars.middleearth.world.features.platedfood.PlatedFoodFeature;
 import net.sevenstars.middleearth.world.features.platedfood.PlatedFoodFeatureConfig;
+import net.sevenstars.middleearth.world.features.underground.gems.GemOreFeature;
+import net.sevenstars.middleearth.world.features.underground.gems.GemOreFeatureConfig;
 
 public class FeatureRegistryME {
     public static Feature<DeltaFeatureConfig> DELTA_FEATURE = register("delta_feature", new DeltaFeature(DeltaFeatureConfig.CODEC));
@@ -38,8 +40,8 @@ public class FeatureRegistryME {
     public static final Feature<DefaultFeatureConfig> MIRKWOOD_VINE = register("mirkwood_vine", new MirkwoodVinesFeature(DefaultFeatureConfig.CODEC));
     public static final Feature<DefaultFeatureConfig> WILLOW_VINE = register("willow_vine", new WillowVinesFeature(DefaultFeatureConfig.CODEC));
 
-    public static final Feature<net.sevenstars.middleearth.world.features.underground.gems.GemOreFeatureConfig> GEM_ORE =
-            register("gem_ore", new net.sevenstars.middleearth.world.features.underground.gems.GemOreFeature());
+    public static final Feature<GemOreFeatureConfig> GEM_ORE =
+            register("gem_ore", new GemOreFeature());
 
     public static void init() {
         MiddleEarth.LOGGER.logInfoMsg("Registering new features");

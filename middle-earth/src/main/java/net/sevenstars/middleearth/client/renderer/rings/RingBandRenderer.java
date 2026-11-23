@@ -23,6 +23,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.entity.player.PlayerSkinType;
 
 /**
  * Draws the worn ring as a small finger ring on the back of the main hand, with a tiny gem set in it.
@@ -57,7 +58,7 @@ public class RingBandRenderer extends FeatureRenderer<PlayerEntityRenderState, P
         }
         PlayerEntityModel model = this.getContextModel();
         ModelPart arm = state.mainArm == Arm.RIGHT ? model.rightArm : model.leftArm;
-        boolean slim = state.skinTextures.model() == net.minecraft.entity.player.PlayerSkinType.SLIM;
+        boolean slim = state.skinTextures.model() == PlayerSkinType.SLIM;
         renderOnArm(matrices, queue, light, band, arm, state.mainArm, slim, !state.equippedChestStack.isEmpty());
     }
 

@@ -40,6 +40,9 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Hand;
 
 /** The two-block Lapidary Table: a cutting half and a study half. */
 public class LapidaryTableBlock extends BlockWithEntity {
@@ -165,7 +168,7 @@ public class LapidaryTableBlock extends BlockWithEntity {
                 table.removeUpgrade(player);
                 return ActionResult.SUCCESS;
             }
-            net.minecraft.server.network.ServerPlayerEntity other = table.otherUser(player, state.get(PART) != Part.STUDY);
+            ServerPlayerEntity other = table.otherUser(player, state.get(PART) != Part.STUDY);
             if (other != null) {
                 player.sendMessage(Text.translatable("message.middle-earth.lapidary_table.in_use", other.getDisplayName()), false);
                 return ActionResult.SUCCESS;
@@ -177,8 +180,8 @@ public class LapidaryTableBlock extends BlockWithEntity {
 
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player,
-                                         net.minecraft.util.Hand hand, BlockHitResult hit) {
-        if (stack.isOf(net.minecraft.item.Items.WATER_BUCKET)
+                                         Hand hand, BlockHitResult hit) {
+        if (stack.isOf(Items.WATER_BUCKET)
             && world.getBlockEntity(tablePos(state, pos)) instanceof LapidaryTableBlockEntity table && table.pumpTier() != null) {
             if (!world.isClient()) {
                 table.pourWater(player, hand);

@@ -21,6 +21,7 @@ import net.sevenstars.middleearth.light.HeldLights;
 import net.sevenstars.middleearth.resources.datas.held_lights.HeldLightData;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import net.minecraft.entity.player.PlayerSkinType;
 
 /** First-person off hand gripping a lantern by its handle: raised while lit, lowered out of view while shaded. */
 @Environment(EnvType.CLIENT)
@@ -44,7 +45,7 @@ public final class GrippedLights {
                               OrderedRenderCommandQueue consumers, int light) {
         boolean right = arm == Arm.RIGHT;
         float f = right ? 1 : -1;
-        boolean slim = player.getSkin().model() == net.minecraft.entity.player.PlayerSkinType.SLIM;
+        boolean slim = player.getSkin().model() == PlayerSkinType.SLIM;
 
         float up = raise(stack);
         if (up <= 0) {

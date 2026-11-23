@@ -53,9 +53,7 @@
     "client.BipedEntityRendererMixin",
     "client.BipedEntityRenderStateMixin",
     "client.CreativeInventoryScreenRingMixin",
-    "client.GameRendererFovInvoker",
     "client.GuiRendererMixin",
-    "client.HandledScreenAccessor",
     "client.HeldItemFeatureRendererMixin",
     "client.HeldItemRendererBeamMixin",
     "client.HeldItemRendererMixin",
@@ -67,8 +65,7 @@
     "client.PlayerEntityModelMixin",
     "client.PlayerEntityRendererMixin",
     "client.PlayerEntityRendererRingMixin",
-    "client.PlayerEntityRenderStateRingMixin",
-    "client.SlotAccessor"
+    "client.PlayerEntityRenderStateRingMixin"
   ],
   "server": [
     "AbstractPropertiesHandlerAccessor",

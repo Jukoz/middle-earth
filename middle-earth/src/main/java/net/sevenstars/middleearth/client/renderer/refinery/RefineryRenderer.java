@@ -49,14 +49,17 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryCrucible;
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlockEntity;
 import net.sevenstars.middleearth.block.special.refinery.RefineryLayout;
+import net.sevenstars.middleearth.block.special.refinery.RefineryMelt;
 import net.sevenstars.middleearth.block.special.refinery.RefineryTheme;
 import net.sevenstars.middleearth.entity.EntityModelLayersME;
 import net.sevenstars.middleearth.features.smithing.block.bellows.BellowsBlockEntityRenderState;
 import net.sevenstars.middleearth.features.smithing.block.bellows.BellowsModel;
 import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
+import net.sevenstars.middleearth.item.ToolItemsME;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -72,6 +75,13 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
     private static final int FULL_BRIGHT = LightmapTextureManager.MAX_LIGHT_COORDINATE;
     private static final float POT_X = 28, POT_Y = 16;
     private static final Vec3d BELLOWS = new Vec3d(40, 0, 56);
+    // where each loaded item lies on the pot's top (model px, with its turn in degrees): four metals, then two catalysts
+    private static final float[][] PILE = {{22, 26.15F, 22, 20}, {26, 26.45F, 26, 110}, {26, 26.75F, 22, 65}, {22, 27.05F, 26, 160},
+        {24, 27.4F, 24, 35}, {24.5F, 27.7F, 23.5F, 125}};
+    // where quenched nuggets lie on the basin floor around the landing point (dx, dz in px, turn in degrees)
+    private static final int BASIN_SHOWN = 8;
+    private static final float[][] BASIN_SPOTS = {{0, 0, 10}, {2.5F, 1.5F, 80}, {-2.5F, 1, 150}, {1, -2.5F, 210},
+        {-1.5F, -2, 290}, {3.5F, -1, 40}, {-3.5F, -1.5F, 120}, {0.5F, 3, 260}};
     private static final SpriteIdentifier LAVA = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE,
         MiddleEarth.id("block/refinery/molten"));
     private static final SpriteIdentifier WATER = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE,
@@ -123,12 +133,34 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
         state.potTilt = -tilt * RefineryHearthBlockEntity.POT_TILT * MathHelper.DEGREES_PER_RADIAN;
         state.pourPull = -tilt * 90;
         state.stream = RefineryHearthBlockEntity.streaming(poured);
-        state.glow = hearth.mouldFull() || (hearth.pouring() && poured >= RefineryHearthBlockEntity.STREAM_START + 8);
+        state.glow = !hearth.mould().isEmpty() || (hearth.pouring() && poured >= RefineryHearthBlockEntity.STREAM_START + 8);
+        // molten metal shows while a melt runs and through its last pour
+        RefineryMelt melt = hearth.melt();
+        state.melting = melt != null || poured >= 0 && poured < RefineryHearthBlockEntity.POUR_TICKS;
+
+        // the mould shows what it holds, else what the melt or the load will make
+        RefineryCrucible crucible = hearth.contents();
+        if (!hearth.mould().isEmpty()) {
+            state.ingotMould = !hearth.mould().isOf(ToolItemsME.RING);
+        } else if (melt != null) {
+            state.ingotMould = melt.mode != RefineryCrucible.Mode.RING;
+        } else {
+            state.ingotMould = !crucible.ringMould();
+        }
+        state.pileCount = 0;
+        for (int i = 0; i < RefineryCrucible.SIZE && !state.melting; i++) {
+            ItemStack stack = crucible.getStack(i);
+            if (!stack.isEmpty()) {
+                items.clearAndUpdate(state.pile[state.pileCount], stack, ItemDisplayContext.FIXED, world, null, i);
+                state.pileSpot[state.pileCount++] = i;
+            }
+        }
 
         state.ripple = 0;
         state.nuggets.clear();
-        for (int k = 0; k < RefineryHearthBlockEntity.nuggets(); k++) {
-            float age = poured - RefineryHearthBlockEntity.nuggetStart(k);
+        float slagged = now - hearth.slagAt();
+        for (int k = 0; k < hearth.slagCount(); k++) {
+            float age = slagged - RefineryHearthBlockEntity.slagStart(k);
             float since = age - RefineryHearthBlockEntity.NUGGET_SPLASH;
             if (since >= 0 && since < 12) {
                 // the surface heaves and settles after a nugget drops in
@@ -140,8 +172,28 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
             }
         }
         if (!state.nuggets.isEmpty()) {
-            items.clearAndUpdate(state.nugget, nugget(), ItemDisplayContext.GROUND, world, null, 0);
+            items.clearAndUpdate(state.nugget, nugget(hearth.slagItem()), ItemDisplayContext.GROUND, world, null, 0);
         }
+
+        // the basin's quenched nuggets lie on its floor, a few of each kind; those still falling are drawn above
+        state.basinCount = 0;
+        int landed = 0;
+        for (int k = 0; k < hearth.slagCount(); k++) {
+            if (slagged - RefineryHearthBlockEntity.slagStart(k) < RefineryHearthBlockEntity.NUGGET_LIFE) {
+                landed--;
+            }
+        }
+        for (ItemStack stack : hearth.basin()) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            int show = Math.min(3, stack.getCount() + (ItemStack.areItemsEqual(stack, hearth.slagItem()) ? landed : 0));
+            for (int i = 0; i < show && state.basinCount < BASIN_SHOWN; i++) {
+                items.clearAndUpdate(state.basin[state.basinCount], stack, ItemDisplayContext.GROUND, world, null, state.basinCount);
+                state.basinCount++;
+            }
+        }
+        state.basinLight = light(world, pos, state.front, 24, 8, -8);
 
         state.waterTint = 0xFF000000 | BiomeColors.getWaterColor(world, BlockPos.ofFloored(
             RefineryLayout.toWorld(pos, state.front, 24, 8, -8)));
@@ -156,9 +208,11 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
         return WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(RefineryLayout.toWorld(hearth, front, x, y, z)));
     }
 
-    private ItemStack nugget() {
-        if (nugget == null) {
-            nugget = new ItemStack(Items.GOLD_NUGGET);
+    // the falling nugget glows hot until it reaches the water
+    private ItemStack nugget(ItemStack slag) {
+        ItemStack kind = slag.isEmpty() ? new ItemStack(Items.IRON_NUGGET) : slag;
+        if (nugget == null || !ItemStack.areItemsEqual(nugget, kind)) {
+            nugget = kind.copyWithCount(1);
             nugget.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
         }
         return nugget;
@@ -179,12 +233,13 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
         drawWater(state, model, matrices, queue);
         draw(state, model, "pour_lever", matrices, queue, p -> p.rx, p -> p.ry, p -> p.rz + state.pourPull, false, false);
         draw(state, model, "crucible", matrices, queue, p -> p.rx, p -> p.ry, p -> p.rz, false, true);
-        draw(state, model, "mould_ring", matrices, queue, p -> p.rx, p -> p.ry, p -> p.rz, false, false);
+        drawPile(state, matrices, queue);
+        draw(state, model, state.ingotMould ? "mould_ingot" : "mould_ring", matrices, queue, p -> p.rx, p -> p.ry, p -> p.rz, false, false);
         if (state.stream) {
             draw(state, model, "pour_stream", matrices, queue, p -> p.rx, p -> p.ry, p -> p.rz, true, true);
         }
         if (state.glow) {
-            draw(state, model, "glow_ring", matrices, queue, p -> p.rx, p -> p.ry, p -> p.rz, true, false);
+            draw(state, model, state.ingotMould ? "glow_ingot" : "glow_ring", matrices, queue, p -> p.rx, p -> p.ry, p -> p.rz, true, false);
         }
         for (float[] n : state.nuggets) {
             matrices.push();
@@ -194,7 +249,33 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
             state.nugget.render(matrices, queue, FULL_BRIGHT, OverlayTexture.DEFAULT_UV, 0);
             matrices.pop();
         }
+        Vec3d floor = RefineryHearthBlockEntity.nuggetAt(RefineryHearthBlockEntity.NUGGET_LIFE);
+        for (int i = 0; i < state.basinCount; i++) {
+            float[] spot = BASIN_SPOTS[i];
+            matrices.push();
+            matrices.translate(floor.x + spot[0], floor.y, floor.z + spot[1]);
+            matrices.scale(16, 16, 16);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spot[2]));
+            state.basin[i].render(matrices, queue, state.basinLight, OverlayTexture.DEFAULT_UV, 0);
+            matrices.pop();
+        }
         matrices.pop();
+    }
+
+    // the loaded items lie flat on the pot's top, as a campfire shows its food
+    private void drawPile(State state, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+        int light = state.light.getOrDefault("crucible", FULL_BRIGHT);
+        for (int k = 0; k < state.pileCount; k++) {
+            float[] at = PILE[state.pileSpot[k]];
+            matrices.push();
+            matrices.translate(at[0], at[1], at[2]);
+            matrices.scale(16, 16, 16);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(at[3]));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
+            matrices.scale(0.375F, 0.375F, 0.375F);
+            state.pile[k].render(matrices, queue, light, OverlayTexture.DEFAULT_UV, 0);
+            matrices.pop();
+        }
     }
 
     // as the ME bellows renderer draws a placed bellows, turned so the nozzle blows into the hearth
@@ -254,6 +335,9 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
         RenderLayer atlas = RenderLayers.beaconBeam(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, false);
         Sprite lava = sprites.getSprite(LAVA);
         for (Piece piece : pieces) {
+            if (piece.molten && group.equals("crucible") && !state.melting) {
+                continue;
+            }
             int light = piece.molten ? FULL_BRIGHT : lit;
             matrices.push();
             if (tips && (group.equals("crucible") || onPot(piece))) {
@@ -375,10 +459,27 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
         float pourPull, potTilt;
         int waterTint = 0xFF3F76E4;
         float ripple;
-        boolean stream, glow;
+        boolean stream, glow, melting, ingotMould;
+        int pileCount;
+        final int[] pileSpot = new int[RefineryCrucible.SIZE];
+        final ItemRenderState[] pile = new ItemRenderState[RefineryCrucible.SIZE];
+
+        State() {
+            for (int i = 0; i < pile.length; i++) {
+                pile[i] = new ItemRenderState();
+            }
+        }
         final Map<String, Integer> light = new HashMap<>();
         final BellowsBlockEntityRenderState bellows = new BellowsBlockEntityRenderState();
         final ItemRenderState nugget = new ItemRenderState();
+        final ItemRenderState[] basin = new ItemRenderState[BASIN_SHOWN];
+        int basinCount, basinLight;
+
+        {
+            for (int i = 0; i < basin.length; i++) {
+                basin[i] = new ItemRenderState();
+            }
+        }
         final List<float[]> nuggets = new ArrayList<>();
     }
 }

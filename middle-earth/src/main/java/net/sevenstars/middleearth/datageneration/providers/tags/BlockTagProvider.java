@@ -311,7 +311,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         needsStoneTools.add(OreStoneSetRegistryME.DEEPSLATE.tin_ore());
         needsStoneTools.add(OreStoneSetRegistryME.DEEPSLATE.lead_ore());
 
-        needsIronTools.add(net.sevenstars.middleearth.block.registration.NatureBlockRegistryME.GEM_ORE);
+        needsIronTools.add(NatureBlockRegistryME.GEM_ORE);
         needsIronTools.add(OreStoneSetRegistryME.NURGON.tin_ore());
         needsIronTools.add(OreStoneSetRegistryME.NURGON.lead_ore());
         needsIronTools.add(OreStoneSetRegistryME.NURGON.silver_ore());
@@ -366,7 +366,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         mineablePickaxe.add(DecorativeBlockRegistryME.GOLDEN_CHALICE);
         mineablePickaxe.add(DecorativeBlockRegistryME.REFINERY_HEARTH);
-        mineablePickaxe.add(DecorativeBlockRegistryME.REFINERY_PART);
+        DecorativeBlockRegistryME.REFINERY_PARTS.forEach(mineablePickaxe::add);
 
         mineablePickaxe.add(DecorativeBlockRegistryME.ARKENSTONE);
         mineablePickaxe.add(DecorativeBlockRegistryME.WALL_ARKENSTONE);

@@ -33,8 +33,8 @@ public abstract class CreativeInventoryScreenRingMixin {
         }
         for (Slot slot : ((HandledScreen<?>) (Object) this).getScreenHandler().slots) {
             if (slot.inventory instanceof RingSlotInventory) {
-                ((SlotAccessor) slot).middleearth$setX(RING_X);
-                ((SlotAccessor) slot).middleearth$setY(RING_Y);
+                slot.x = RING_X;
+                slot.y = RING_Y;
             }
         }
     }
@@ -42,9 +42,9 @@ public abstract class CreativeInventoryScreenRingMixin {
     @Inject(method = "drawBackground", at = @At("TAIL"))
     private void middleearth$drawRingFrame(DrawContext context, float deltaTicks, int mouseX, int mouseY, CallbackInfo ci) {
         if (selectedTab.getType() == ItemGroup.Type.INVENTORY) {
-            HandledScreenAccessor screen = (HandledScreenAccessor) this;
+            HandledScreen<?> screen = (HandledScreen<?>) (Object) this;
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RingSlot.FRAME_SPRITE,
-                    screen.middleearth$getX() + RING_X - 1, screen.middleearth$getY() + RING_Y - 1, 18, 18);
+                    screen.x + RING_X - 1, screen.y + RING_Y - 1, 18, 18);
         }
     }
 }

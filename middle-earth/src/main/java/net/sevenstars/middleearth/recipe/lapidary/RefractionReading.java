@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.util.Identifier;
+import java.util.Collections;
 
 /** Geometry of the Refraction Reading study, deterministic so server and client agree. */
 public final class RefractionReading {
@@ -50,7 +51,6 @@ public final class RefractionReading {
         return points;
     }
 
-    /** The outline turned by the gem's rotation step. */
     public static double[][] rotate(double[][] outline, int gemStep) {
         double angle = Math.toRadians(gemStep * STEP_DEGREES);
         double cos = Math.cos(angle);
@@ -182,7 +182,7 @@ public final class RefractionReading {
         for (int attempt = 0; attempt < 200 && !escaping.isEmpty(); attempt++) {
             int start = random.nextInt(states);
             List<Integer> shuffled = new ArrayList<>(escaping);
-            java.util.Collections.shuffle(shuffled, random);
+            Collections.shuffle(shuffled, random);
             int[] runes = new int[runeCount];
             int found = 0;
             for (int state : shuffled) {

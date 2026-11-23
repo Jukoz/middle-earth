@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 
 public class MineablePickaxe {
     public static List<Block> baseStoneOverworld = new ArrayList<>() {
@@ -71,7 +72,7 @@ public class MineablePickaxe {
 
             add(BlockRegistryME.ADAMANT_BLOCK);
             add(BlockRegistryME.RUBY_BLOCK);
-            add(net.sevenstars.middleearth.block.registration.NatureBlockRegistryME.GEM_ORE);
+            add(NatureBlockRegistryME.GEM_ORE);
             add(BlockRegistryME.BERYL_BLOCK);
             add(BlockRegistryME.HADORITE_BLOCK);
             add(BlockRegistryME.OPAL_BLOCK);

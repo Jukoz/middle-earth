@@ -24,6 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 
 public abstract class AbstractShapingAnvilBlock extends BlockWithEntity {
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
@@ -74,7 +75,9 @@ public abstract class AbstractShapingAnvilBlock extends BlockWithEntity {
         Inventory blockEntity = (Inventory) world.getBlockEntity(pos);
 
         if (!world.isClient()) {
-            if (player.getMainHandStack().isEmpty() && !blockEntity.getStack(0).isEmpty()) {
+            if (player.getMainHandStack().isEmpty() && RefineryTongsItem.isHot(blockEntity.getStack(0))) {
+                RefineryTongsItem.burn((ServerWorld) world, player);
+            } else if (player.getMainHandStack().isEmpty() && !blockEntity.getStack(0).isEmpty()) {
                 player.equipStack(EquipmentSlot.MAINHAND, blockEntity.getStack(0));
                 blockEntity.removeStack(0);
             } else {

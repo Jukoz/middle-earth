@@ -96,6 +96,28 @@ import net.sevenstars.api.network.connections.ConnectionToServer;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.particles.custom.BiomeFogParticle;
 import net.sevenstars.middleearth.registries.AtlasesME;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.minecraft.client.render.item.property.numeric.NumericProperties;
+import net.minecraft.client.render.item.property.select.SelectProperties;
+import net.minecraft.client.render.item.tint.TintSourceTypes;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.sevenstars.middleearth.client.renderer.GemKnowledgeTooltip;
+import net.sevenstars.middleearth.client.renderer.RingTooltip;
+import net.sevenstars.middleearth.client.renderer.block.LapidaryTableRenderer;
+import net.sevenstars.middleearth.client.renderer.handheld.TongsPieceModelRenderer;
+import net.sevenstars.middleearth.client.renderer.light.BeamLampRenderer;
+import net.sevenstars.middleearth.client.renderer.light.HeldFlames;
+import net.sevenstars.middleearth.client.renderer.light.LampBeams;
+import net.sevenstars.middleearth.client.renderer.refinery.RefineryPreview;
+import net.sevenstars.middleearth.client.renderer.rings.RingBandRenderer;
+import net.sevenstars.middleearth.gui.lapidarytable.LapidaryScreen;
+import net.sevenstars.middleearth.gui.rings.RingLoreTomeScreen;
+import net.sevenstars.middleearth.item.items.rings.InscriptionScrollLookProperty;
+import net.sevenstars.middleearth.item.items.rings.InscriptionWordTintSource;
+import net.sevenstars.middleearth.item.items.rings.LorePageLookProperty;
+import net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty;
+import net.sevenstars.middleearth.recipe.lapidary.LapidaryEyewear;
 
 public class MiddleEarthClient implements ClientModInitializer {
     
@@ -117,11 +139,11 @@ public class MiddleEarthClient implements ClientModInitializer {
     public void onInitializeClient() {
         AtlasesME.registerAtlas();
 		// Lensed eyewear says which lenses it has.
-		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, tooltipContext, type, lines) -> {
-			int lenses = net.sevenstars.middleearth.recipe.lapidary.LapidaryEyewear.fitted(stack);
+		ItemTooltipCallback.EVENT.register((stack, tooltipContext, type, lines) -> {
+			int lenses = LapidaryEyewear.fitted(stack);
 			if (lenses > 0) {
-				lines.add(net.minecraft.text.Text.translatable("tooltip.middle-earth.eyewear_lenses." + (lenses == 1 ? "refined" : "exquisite"))
-					.formatted(net.minecraft.util.Formatting.AQUA));
+				lines.add(Text.translatable("tooltip.middle-earth.eyewear_lenses." + (lenses == 1 ? "refined" : "exquisite"))
+					.formatted(Formatting.AQUA));
 			}
 		});
         ClientNetworkHandlerME.register(new ConnectionToServer());
@@ -131,14 +153,14 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         EntityModelsME.getModels();
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("sneak_attack"), SneakAttackProperty.CODEC);
-        net.minecraft.client.render.item.property.numeric.NumericProperties.ID_MAPPER.put(MiddleEarth.id("inscription_scroll_look"),
-                net.sevenstars.middleearth.item.items.rings.InscriptionScrollLookProperty.CODEC);
-        net.minecraft.client.render.item.tint.TintSourceTypes.ID_MAPPER.put(MiddleEarth.id("inscription_word"),
-                net.sevenstars.middleearth.item.items.rings.InscriptionWordTintSource.CODEC);
-        net.minecraft.client.render.item.property.select.SelectProperties.ID_MAPPER.put(MiddleEarth.id("lore_page_look"),
-                net.sevenstars.middleearth.item.items.rings.LorePageLookProperty.TYPE);
-        net.minecraft.client.render.item.property.select.SelectProperties.ID_MAPPER.put(MiddleEarth.id("ring_lore_tome_look"),
-                net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty.TYPE);
+        NumericProperties.ID_MAPPER.put(MiddleEarth.id("inscription_scroll_look"),
+                InscriptionScrollLookProperty.CODEC);
+        TintSourceTypes.ID_MAPPER.put(MiddleEarth.id("inscription_word"),
+                InscriptionWordTintSource.CODEC);
+        SelectProperties.ID_MAPPER.put(MiddleEarth.id("lore_page_look"),
+                LorePageLookProperty.TYPE);
+        SelectProperties.ID_MAPPER.put(MiddleEarth.id("ring_lore_tome_look"),
+                RingLoreTomeLookProperty.TYPE);
 
         // Entities
 
@@ -173,21 +195,21 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(EntitiesME.SEAT_ENTITY, SeatRenderer::new);
         //HandledScreens.register(ModScreenHandlers.CROCKPOT_SCREEN_HANDLER, CrockpotScreen::new);
-        HandledScreens.register(ScreenHandlerRegistryME.RING_LORE_TOME_SCREEN_HANDLER, net.sevenstars.middleearth.gui.rings.RingLoreTomeScreen::new);
+        HandledScreens.register(ScreenHandlerRegistryME.RING_LORE_TOME_SCREEN_HANDLER, RingLoreTomeScreen::new);
         HandledScreens.register(ScreenHandlerRegistryME.STRUCTURE_MANAGER_SCREEN_HANDLER, StructureManagerScreen::new);
         HandledScreens.register(ScreenHandlerRegistryME.STRUCTURE_NEST_SCREEN_HANDLER, StructureNestScreen::new);
 
-        HandledScreens.register(ScreenHandlerRegistryME.LAPIDARY_SCREEN_HANDLER, net.sevenstars.middleearth.gui.lapidarytable.LapidaryScreen::new);
+        HandledScreens.register(ScreenHandlerRegistryME.LAPIDARY_SCREEN_HANDLER, LapidaryScreen::new);
         // Lapidary Table: turns the crank and wheel while cutting.
-        BlockEntityRendererFactories.register(BlockEntityRegistryME.LAPIDARY_TABLE, net.sevenstars.middleearth.client.renderer.block.LapidaryTableRenderer::new);
-        BlockEntityRendererFactories.register(BlockEntityRegistryME.BEAM_LAMP, net.sevenstars.middleearth.client.renderer.light.BeamLampRenderer::new);
+        BlockEntityRendererFactories.register(BlockEntityRegistryME.LAPIDARY_TABLE, LapidaryTableRenderer::new);
+        BlockEntityRendererFactories.register(BlockEntityRegistryME.BEAM_LAMP, BeamLampRenderer::new);
         // What the player knows about a gem type, on raw and cut gem tooltips.
-        net.sevenstars.middleearth.client.renderer.GemKnowledgeTooltip.register();
-        net.sevenstars.middleearth.client.renderer.RingTooltip.register();
-        net.sevenstars.middleearth.client.renderer.rings.RingBandRenderer.register();
-        net.sevenstars.middleearth.client.renderer.light.LampBeams.register();
-        net.sevenstars.middleearth.client.renderer.refinery.RefineryPreview.register();
-        net.sevenstars.middleearth.client.renderer.light.HeldFlames.register();
+        GemKnowledgeTooltip.register();
+        RingTooltip.register();
+        RingBandRenderer.register();
+        LampBeams.register();
+        RefineryPreview.register();
+        HeldFlames.register();
         BlockEntityRendererFactories.register(BlockEntityRegistryME.OLD_SKULL, OldSkullBlockEntityRenderer::new);
         //BlockEntityRendererFactories.register(ModBlockEntities.CROCKPOT, CrockpotEntityRenderer::new);
         BlockEntityRendererFactories.register(net.minecraft.block.entity.BlockEntityType.DECORATED_POT, LootablePotBlockEntityRenderer::new);
@@ -212,6 +234,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "heater_shield"), HeaterShieldModelRenderer.Unbaked.CODEC);
         SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "kite_shield"), KiteShieldModelRenderer.Unbaked.CODEC);
         SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "round_shield"), RoundShieldModelRenderer.Unbaked.CODEC);
+        SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "tongs_piece"), TongsPieceModelRenderer.Unbaked.CODEC);
 
         for(ArmorModelsME.CustomHelmetModels model : ArmorModelsME.CustomHelmetModels.values()){
             ArmorRenderer.register(new HelmetArmorRenderer(model.getModel()), model.getItem());
@@ -258,7 +281,7 @@ public class MiddleEarthClient implements ClientModInitializer {
 
     private void initializeRenderLayerMap() {
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.MORGUL_IVY, BlockRenderLayer.CUTOUT);
-        BlockRenderLayerMap.putBlock(net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME.LAPIDARY_TABLE, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.LAPIDARY_TABLE, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.HANGING_WEBS, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.CORNER_COBWEB, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.SHELOBITE_LARVA_EGG, BlockRenderLayer.CUTOUT);

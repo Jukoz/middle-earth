@@ -18,6 +18,9 @@ import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import java.util.Optional;
+import net.sevenstars.middleearth.client.particle.GemSparks;
+import net.sevenstars.middleearth.resources.datas.gems.GemType;
 
 /** A gem hidden in rock: looks and mines like its host stone, with only a coloured glint as a tell. */
 public class GemOreBlock extends ExperienceDroppingBlock implements BeamLitBlock {
@@ -74,7 +77,7 @@ public class GemOreBlock extends ExperienceDroppingBlock implements BeamLitBlock
         if (!world.isClient()) {
             return;
         }
-        java.util.Optional<net.sevenstars.middleearth.resources.datas.gems.GemType> gemType =
+        Optional<GemType> gemType =
             GemTypeRegistry.get(world.getRegistryManager(), state.get(GEM).key());
         for (Direction face : Direction.values()) {
             BlockPos open = pos.offset(face);
@@ -93,7 +96,7 @@ public class GemOreBlock extends ExperienceDroppingBlock implements BeamLitBlock
                 double x = axis == Direction.Axis.X ? 0.5 + 0.5625 * face.getOffsetX() : random.nextFloat();
                 double y = axis == Direction.Axis.Y ? 0.5 + 0.5625 * face.getOffsetY() : random.nextFloat();
                 double z = axis == Direction.Axis.Z ? 0.5 + 0.5625 * face.getOffsetZ() : random.nextFloat();
-                net.sevenstars.middleearth.client.particle.GemSparks.spark(pos.getX() + x, pos.getY() + y, pos.getZ() + z, dimmed);
+                GemSparks.spark(pos.getX() + x, pos.getY() + y, pos.getZ() + z, dimmed);
             }
         }
     }

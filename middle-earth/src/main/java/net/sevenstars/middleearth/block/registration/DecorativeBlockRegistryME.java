@@ -50,6 +50,15 @@ import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import java.util.List;
+import net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlock;
+import net.sevenstars.middleearth.block.special.beamlamp.BeamLampKind;
+import net.sevenstars.middleearth.block.special.beamlight.BeamLightBlock;
+import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryTheme;
+import net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlock;
 
 public class DecorativeBlockRegistryME {
 
@@ -90,13 +99,13 @@ public class DecorativeBlockRegistryME {
 
 
     public static final Block LAPIDARY_TABLE = registerBlock("lapidary_table",
-            net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock::new,
-            AbstractBlock.Settings.create().mapColor(net.minecraft.block.MapColor.OAK_TAN)
-                    .instrument(net.minecraft.block.enums.NoteBlockInstrument.BASS).strength(2.5F)
-                    .sounds(net.minecraft.sound.BlockSoundGroup.WOOD).nonOpaque().dynamicBounds()
+            LapidaryTableBlock::new,
+            AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
+                    .instrument(NoteBlockInstrument.BASS).strength(2.5F)
+                    .sounds(BlockSoundGroup.WOOD).nonOpaque().dynamicBounds()
                     // the study half's candle is always lit: a mild glow
-                    .luminance(state -> state.get(net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock.PART)
-                            == net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock.Part.STUDY ? 5 : 0));
+                    .luminance(state -> state.get(LapidaryTableBlock.PART)
+                            == LapidaryTableBlock.Part.STUDY ? 5 : 0));
 
     public static final Block STRUCTURE_MANAGER = registerBlock("structure_manager",
             StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
@@ -634,23 +643,30 @@ public class DecorativeBlockRegistryME {
             DwarvenGroundBookBlock::new, AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
     // set down from a Ring Lore Tome item, which it keeps and drops; no block item of its own
     public static final Block RING_LORE_GROUND_TOME = registerBlock("ring_lore_ground_tome",
-            net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlock::new,
+            RingLoreGroundTomeBlock::new,
             AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision().dropsNothing()
-                    .sounds(net.minecraft.sound.BlockSoundGroup.CHISELED_BOOKSHELF)
-                    .pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY));
+                    .sounds(BlockSoundGroup.CHISELED_BOOKSHELF)
+                    .pistonBehavior(PistonBehavior.DESTROY));
     // controller of the Metallurgic Refinery multiblock; placed first at the bottom centre
     public static final Block REFINERY_HEARTH = registerBlockWithItem("refinery_hearth",
-            net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock::new,
-            AbstractBlock.Settings.create().mapColor(net.minecraft.block.MapColor.STONE_GRAY)
-                    .instrument(net.minecraft.block.enums.NoteBlockInstrument.BASEDRUM).requiresTool().strength(3.5F)
-                    .sounds(net.minecraft.sound.BlockSoundGroup.STONE).nonOpaque());
-    // one cell of a formed refinery; it has no item and drops nothing itself (the Hearth gives back the real block)
-    public static final Block REFINERY_PART = registerBlock("refinery_part",
-            net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock::new,
-            AbstractBlock.Settings.create().mapColor(net.minecraft.block.MapColor.STONE_GRAY).requiresTool().strength(3.5F)
-                    .sounds(net.minecraft.sound.BlockSoundGroup.STONE).nonOpaque().dropsNothing()
-                    .luminance(net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock::luminance)
-                    .pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK));
+            RefineryHearthBlock::new,
+            AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY)
+                    .instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(3.5F)
+                    .sounds(BlockSoundGroup.STONE).nonOpaque());
+    // the cells of a formed refinery, one block per theme; no item, and they drop nothing themselves (the Hearth gives back the real block)
+    public static final Block MORGUL_REFINERY_PART = registerRefineryPart(RefineryTheme.BLACK_SPEECH);
+    public static final Block KHAZAD_REFINERY_PART = registerRefineryPart(RefineryTheme.KHUZDUL);
+    public static final Block EDHEL_REFINERY_PART = registerRefineryPart(RefineryTheme.SINDARIN);
+    public static final Block EDAIN_REFINERY_PART = registerRefineryPart(RefineryTheme.ADUNAIC);
+    public static final List<Block> REFINERY_PARTS = List.of(MORGUL_REFINERY_PART, KHAZAD_REFINERY_PART, EDHEL_REFINERY_PART, EDAIN_REFINERY_PART);
+
+    private static Block registerRefineryPart(RefineryTheme theme) {
+        return registerBlock(theme.partId(), settings -> new RefineryPartBlock(theme, settings),
+                AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).requiresTool().strength(3.5F)
+                        .sounds(BlockSoundGroup.STONE).nonOpaque().dropsNothing()
+                        .luminance(RefineryPartBlock::luminance)
+                        .pistonBehavior(PistonBehavior.BLOCK));
+    }
 
     public static final Block TREATED_WOOD_LADDER = registerBlockWithItem("treated_wood_ladder",
             ThickLadderBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).sounds(BlockSoundGroup.LADDER).burnable());
@@ -733,22 +749,22 @@ public class DecorativeBlockRegistryME {
 
     /** The lapidary arts' focused lamps (their items are in ResourceItemsME). */
     public static final Block CITRINE_BULLSEYE_LAMP = registerBlock("citrine_bullseye_lamp",
-            settings -> new net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlock(net.sevenstars.middleearth.block.special.beamlamp.BeamLampKind.BULLSEYE, settings),
-            AbstractBlock.Settings.create().luminance(state -> state.get(Properties.LIT) ? net.sevenstars.middleearth.block.special.beamlamp.BeamLampKind.GLOW : 0)
-                    .strength(1.0f).nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.LANTERN).pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY));
+            settings -> new BeamLampBlock(BeamLampKind.BULLSEYE, settings),
+            AbstractBlock.Settings.create().luminance(state -> state.get(Properties.LIT) ? BeamLampKind.GLOW : 0)
+                    .strength(1.0f).nonOpaque().sounds(BlockSoundGroup.LANTERN).pistonBehavior(PistonBehavior.DESTROY));
     public static final Block MIRDAIN_BEAM_LAMP = registerBlock("mirdain_beam_lamp",
-            settings -> new net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlock(net.sevenstars.middleearth.block.special.beamlamp.BeamLampKind.MIRDAIN, settings),
-            AbstractBlock.Settings.create().luminance(state -> state.get(Properties.LIT) ? net.sevenstars.middleearth.block.special.beamlamp.BeamLampKind.GLOW : 0)
-                    .strength(1.0f).nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.LANTERN).pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY));
+            settings -> new BeamLampBlock(BeamLampKind.MIRDAIN, settings),
+            AbstractBlock.Settings.create().luminance(state -> state.get(Properties.LIT) ? BeamLampKind.GLOW : 0)
+                    .strength(1.0f).nonOpaque().sounds(BlockSoundGroup.LANTERN).pistonBehavior(PistonBehavior.DESTROY));
 
     public static final Block REINFORCED_SCAFFOLDING = registerBlock("reinforced_scaffolding",
             ReinforcedScaffoldingBlock::new, AbstractBlock.Settings.copy(Blocks.SCAFFOLDING).mapColor(MapColor.SPRUCE_BROWN)
                     .sounds(BlockSoundGroup.WOOD).allowsSpawning(Blocks::never).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never));
 
-    public static final Block BEAM_LIGHT = registerBlock("beam_light", net.sevenstars.middleearth.block.special.beamlight.BeamLightBlock::new,
+    public static final Block BEAM_LIGHT = registerBlock("beam_light", BeamLightBlock::new,
             AbstractBlock.Settings.create().replaceable().noCollision().dropsNothing().nonOpaque().noBlockBreakParticles()
-                    .luminance(state -> state.get(net.sevenstars.middleearth.block.special.beamlight.BeamLightBlock.LEVEL))
-                    .pistonBehavior(net.minecraft.block.piston.PistonBehavior.DESTROY));
+                    .luminance(state -> state.get(BeamLightBlock.LEVEL))
+                    .pistonBehavior(PistonBehavior.DESTROY));
 
     public static Block registerBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
         return BlockRegistrar.register(name, factory, settings);

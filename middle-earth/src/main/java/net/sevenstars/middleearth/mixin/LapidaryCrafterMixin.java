@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.sevenstars.middleearth.item.items.rings.RingKnowledge;
 
 /** Crafters cannot make lapidary or ring lore knowledge recipes. */
 @Mixin(CrafterBlock.class)
@@ -22,7 +23,7 @@ public abstract class LapidaryCrafterMixin {
                                                       CallbackInfoReturnable<Optional<RecipeEntry<CraftingRecipe>>> cir) {
         Optional<RecipeEntry<CraftingRecipe>> recipe = cir.getReturnValue();
         if (recipe.isPresent() && (LapidaryKnowledge.isLocked(recipe.get().id())
-            || net.sevenstars.middleearth.item.items.rings.RingKnowledge.isLocked(recipe.get().id()))) {
+            || RingKnowledge.isLocked(recipe.get().id()))) {
             cir.setReturnValue(Optional.empty());
         }
     }

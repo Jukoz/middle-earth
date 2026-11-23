@@ -40,6 +40,9 @@ import net.sevenstars.middleearth.item.DecorativeItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.loot.function.CopyStateLootFunction;
+import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
 
 public class BlockLootTableProvider extends FabricBlockLootTableProvider {
     private final CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup;
@@ -198,8 +201,11 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
 
         cobbleDrops(BlockRegistryME.STONE_MYCELIUM, Blocks.COBBLESTONE);
 
-        addDrop(DecorativeBlockRegistryME.REFINERY_HEARTH);
-        addDrop(DecorativeBlockRegistryME.LAPIDARY_TABLE, LootTable.builder().pool(this.addSurvivesExplosionCondition(DecorativeBlockRegistryME.LAPIDARY_TABLE, LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(DecorativeBlockRegistryME.LAPIDARY_TABLE).conditionally(BlockStatePropertyLootCondition.builder(DecorativeBlockRegistryME.LAPIDARY_TABLE).properties(StatePredicate.Builder.create().exactMatch(net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock.PART, net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock.Part.TABLE)))))));
+        addDrop(DecorativeBlockRegistryME.REFINERY_HEARTH, LootTable.builder().pool(this.addSurvivesExplosionCondition(DecorativeBlockRegistryME.REFINERY_HEARTH,
+                LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(DecorativeBlockRegistryME.REFINERY_HEARTH)
+                        .apply(CopyStateLootFunction.builder(DecorativeBlockRegistryME.REFINERY_HEARTH)
+                                .addProperty(RefineryHearthBlock.THEME))))));
+        addDrop(DecorativeBlockRegistryME.LAPIDARY_TABLE, LootTable.builder().pool(this.addSurvivesExplosionCondition(DecorativeBlockRegistryME.LAPIDARY_TABLE, LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(DecorativeBlockRegistryME.LAPIDARY_TABLE).conditionally(BlockStatePropertyLootCondition.builder(DecorativeBlockRegistryME.LAPIDARY_TABLE).properties(StatePredicate.Builder.create().exactMatch(LapidaryTableBlock.PART, LapidaryTableBlock.Part.TABLE)))))));
         largeDoorDrop(DecorativeBlockRegistryME.LARCH_HOBBIT_DOOR);
         largeDoorDrop(DecorativeBlockRegistryME.SPRUCE_HOBBIT_DOOR);
         largeDoorDrop(DecorativeBlockRegistryME.BLUE_HOBBIT_DOOR);

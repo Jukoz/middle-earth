@@ -15,6 +15,16 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.UnaryOperator;
+import com.mojang.serialization.Codec;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.network.codec.PacketCodecs;
+import net.sevenstars.middleearth.recipe.CraftQuality;
+import net.sevenstars.middleearth.recipe.lapidary.StudyGrade;
+import net.sevenstars.middleearth.resources.datas.rings.RingLorePage;
+import net.sevenstars.middleearth.resources.datas.rings.RingLoreTome;
+import net.sevenstars.middleearth.resources.datas.rings.RingMetal;
 
 public class DataComponentTypesME {
 
@@ -83,35 +93,35 @@ public class DataComponentTypesME {
             .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.GEM_TYPE)));
 
     /** How well this raw gem was studied at the Lapidary Table; absent = unstudied (cannot be cut yet). */
-    public static final ComponentType<net.sevenstars.middleearth.recipe.lapidary.StudyGrade> STUDY_GRADE = register("study_grade", builder -> builder
-            .codec(net.sevenstars.middleearth.recipe.lapidary.StudyGrade.CODEC)
-            .packetCodec(net.sevenstars.middleearth.recipe.lapidary.StudyGrade.PACKET_CODEC));
+    public static final ComponentType<StudyGrade> STUDY_GRADE = register("study_grade", builder -> builder
+            .codec(StudyGrade.CODEC)
+            .packetCodec(StudyGrade.PACKET_CODEC));
 
     /**
      * A cut gem's hidden quality value, 0-100, from its faceting runs (see
-     * {@link net.sevenstars.middleearth.recipe.CraftQuality}); absent = never faceted (counts as 0).
+     * {@link CraftQuality}); absent = never faceted (counts as 0).
      */
     public static final ComponentType<Integer> GEM_QUALITY = register("gem_quality", builder -> builder
-            .codec(com.mojang.serialization.Codec.intRange(0, 100))
-            .packetCodec(net.minecraft.network.codec.PacketCodecs.VAR_INT));
+            .codec(Codec.intRange(0, 100))
+            .packetCodec(PacketCodecs.VAR_INT));
 
     /** The best gem notes bound into a Player Book, per gem type (its Gem Studies chapter). */
-    public static final ComponentType<java.util.Map<Identifier, net.sevenstars.middleearth.recipe.lapidary.StudyGrade>> GEM_STUDIES = register("gem_studies", builder -> builder
-            .codec(com.mojang.serialization.Codec.unboundedMap(Identifier.CODEC, net.sevenstars.middleearth.recipe.lapidary.StudyGrade.CODEC))
-            .packetCodec(net.minecraft.network.codec.PacketCodecs.map(java.util.HashMap::new, Identifier.PACKET_CODEC, net.sevenstars.middleearth.recipe.lapidary.StudyGrade.PACKET_CODEC)
-                    .<java.util.Map<Identifier, net.sevenstars.middleearth.recipe.lapidary.StudyGrade>>xmap(java.util.Map::copyOf, java.util.HashMap::new)));
+    public static final ComponentType<Map<Identifier, StudyGrade>> GEM_STUDIES = register("gem_studies", builder -> builder
+            .codec(Codec.unboundedMap(Identifier.CODEC, StudyGrade.CODEC))
+            .packetCodec(PacketCodecs.map(HashMap::new, Identifier.PACKET_CODEC, StudyGrade.PACKET_CODEC)
+                    .<Map<Identifier, StudyGrade>>xmap(Map::copyOf, HashMap::new)));
 
     /** The lapidary scrolls bound into a Player Book ("masterwork", "relic"): pages in its Gem Studies chapter. */
-    public static final ComponentType<java.util.List<String>> LAPIDARY_PAGES = register("lapidary_pages", builder -> builder
-            .codec(com.mojang.serialization.Codec.STRING.listOf())
-            .packetCodec(net.minecraft.network.codec.PacketCodecs.STRING.collect(net.minecraft.network.codec.PacketCodecs.toList())));
+    public static final ComponentType<List<String>> LAPIDARY_PAGES = register("lapidary_pages", builder -> builder
+            .codec(Codec.STRING.listOf())
+            .packetCodec(PacketCodecs.STRING.collect(PacketCodecs.toList())));
 
     /** The lenses fitted in Glasses or a Dwarven Monocle: 1 Refined, 2 Exquisite (see LapidaryEyewear). */
     public static final ComponentType<Integer> EYEWEAR_LENSES = register("eyewear_lenses", builder -> builder
-            .codec(com.mojang.serialization.Codec.intRange(1, 2))
-            .packetCodec(net.minecraft.network.codec.PacketCodecs.VAR_INT));
+            .codec(Codec.intRange(1, 2))
+            .packetCodec(PacketCodecs.VAR_INT));
 
-    public static final ComponentType<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingMetal>> RING_METAL = register("ring_metal", builder -> builder
+    public static final ComponentType<RegistryKey<RingMetal>> RING_METAL = register("ring_metal", builder -> builder
             .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_METAL))
             .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_METAL)));
 
@@ -123,33 +133,30 @@ public class DataComponentTypesME {
             .codec(net.sevenstars.middleearth.item.dataComponents.InscriptionScrollDataComponent.CODEC)
             .packetCodec(net.sevenstars.middleearth.item.dataComponents.InscriptionScrollDataComponent.PACKET_CODEC));
 
-    /** Which lost page a Lost Lore Page item is. */
-    public static final ComponentType<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLorePage>> LORE_PAGE = register("lore_page", builder -> builder
+    public static final ComponentType<RegistryKey<RingLorePage>> LORE_PAGE = register("lore_page", builder -> builder
             .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_LORE_PAGE))
             .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_PAGE)));
 
-    /** Which Ring Lore Tome a tome stack is. */
-    public static final ComponentType<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLoreTome>> RING_LORE_TOME = register("ring_lore_tome", builder -> builder
+    public static final ComponentType<RegistryKey<RingLoreTome>> RING_LORE_TOME = register("ring_lore_tome", builder -> builder
             .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_LORE_TOME))
             .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_TOME)));
 
-    /** The lost pages bound into a Ring Lore Tome. */
-    public static final ComponentType<java.util.List<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLorePage>>> LORE_PAGES = register("lore_pages", builder -> builder
+    public static final ComponentType<List<RegistryKey<RingLorePage>>> LORE_PAGES = register("lore_pages", builder -> builder
             .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_LORE_PAGE).listOf())
-            .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_PAGE).collect(net.minecraft.network.codec.PacketCodecs.toList())));
+            .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_PAGE).collect(PacketCodecs.toList())));
 
     /** Pages a binding craft just added to a tome; taught to the crafting player, then removed. */
-    public static final ComponentType<java.util.List<RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLorePage>>> JUST_BOUND_PAGES = register("just_bound_pages", builder -> builder
+    public static final ComponentType<List<RegistryKey<RingLorePage>>> JUST_BOUND_PAGES = register("just_bound_pages", builder -> builder
             .codec(RegistryKey.createCodec(DynamicRegistriesME.RING_LORE_PAGE).listOf())
-            .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_PAGE).collect(net.minecraft.network.codec.PacketCodecs.toList())));
+            .packetCodec(RegistryKey.createPacketCodec(DynamicRegistriesME.RING_LORE_PAGE).collect(PacketCodecs.toList())));
 
     public static final ComponentType<BroadhoofGoatColor> GOAT_VARIANT = register(
             "broadhoof_goat/variant", builder -> builder.codec(BroadhoofGoatColor.CODEC).packetCodec(BroadhoofGoatColor.PACKET_CODEC)
     );
 
     public static final ComponentType<Boolean> LAMP_ON = register("lamp_on", builder -> builder
-            .codec(com.mojang.serialization.Codec.BOOL)
-            .packetCodec(net.minecraft.network.codec.PacketCodecs.BOOLEAN));
+            .codec(Codec.BOOL)
+            .packetCodec(PacketCodecs.BOOLEAN));
 
     private static <T> ComponentType<T> register(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.DATA_COMPONENT_TYPE, id));

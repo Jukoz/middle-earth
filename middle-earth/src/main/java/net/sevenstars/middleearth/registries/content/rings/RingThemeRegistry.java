@@ -18,6 +18,7 @@ import net.sevenstars.middleearth.resources.datas.rings.RingWord;
 
 import java.util.List;
 import java.util.Optional;
+import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
 
 /** The built-in ring themes, one per treated anvil; the stone anvil has none and cannot shape rings. */
 public class RingThemeRegistry {
@@ -32,10 +33,10 @@ public class RingThemeRegistry {
 
     public static void bootstrap(Registerable<RingTheme> context) {
         RegistryEntryLookup<RingTheme> lookup = context.getRegistryLookup(RING_THEME_KEY);
-        register(context, lookup, SINDARIN, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.ELVEN_TREATED_ANVIL, 20, 0xB4D7E3, RingWordRegistry.SINDARIN_WORDS, RingScript.BELERIAND));
-        register(context, lookup, KHUZDUL, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.DWARVEN_TREATED_ANVIL, 15, 0xD9A55B, RingWordRegistry.KHUZDUL_WORDS, RingScript.ANGERTHAS_MORIA));
-        register(context, lookup, ADUNAIC, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.TREATED_ANVIL, 0, 0x7FA6C9, RingWordRegistry.ADUNAIC_WORDS, RingScript.NUMENOREAN));
-        register(context, lookup, BLACK_SPEECH, theme(net.sevenstars.middleearth.features.smithing.SmithingBlocks.ORCISH_TREATED_ANVIL, -30, 0xA0282C, RingWordRegistry.BLACK_SPEECH_WORDS, RingScript.RING_INSCRIPTION));
+        register(context, lookup, SINDARIN, theme(SmithingBlocks.ELVEN_TREATED_ANVIL, 20, 0xB4D7E3, RingWordRegistry.SINDARIN_WORDS, RingScript.BELERIAND));
+        register(context, lookup, KHUZDUL, theme(SmithingBlocks.DWARVEN_TREATED_ANVIL, 15, 0xD9A55B, RingWordRegistry.KHUZDUL_WORDS, RingScript.ANGERTHAS_MORIA));
+        register(context, lookup, ADUNAIC, theme(SmithingBlocks.TREATED_ANVIL, 0, 0x7FA6C9, RingWordRegistry.ADUNAIC_WORDS, RingScript.NUMENOREAN));
+        register(context, lookup, BLACK_SPEECH, theme(SmithingBlocks.ORCISH_TREATED_ANVIL, -30, 0xA0282C, RingWordRegistry.BLACK_SPEECH_WORDS, RingScript.RING_INSCRIPTION));
     }
 
     private static RingTheme theme(Block anvil, int polarity, int color, TagKey<RingWord> words, RingScript script) {

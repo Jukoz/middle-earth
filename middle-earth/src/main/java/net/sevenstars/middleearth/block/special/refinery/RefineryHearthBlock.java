@@ -10,6 +10,10 @@ import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BlockStateComponent;
+import net.minecraft.data.recipe.RecipeExporter;
+import net.minecraft.recipe.ShapedRecipe;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
@@ -29,19 +33,26 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementEntry;
+import net.minecraft.recipe.Recipe;
+import net.minecraft.registry.RegistryKey;
 
 /**
  * The Refinery Hearth: placed first at the bottom centre of a Metallurgic Refinery, facing whoever placed it. It checks
  * the build around it and forms the refinery once every part is in place. Empty-hand use names the next missing part
  * and toggles the client's ghost preview; with an item in hand it lets that item act, so parts can be placed against it.
+ * The item keeps the theme of the recipe it was made with (block_state component); the preview starts in that theme
+ * until the base blocks decide it.
  */
 public class RefineryHearthBlock extends BlockWithEntity {
     public static final MapCodec<RefineryHearthBlock> CODEC = createCodec(RefineryHearthBlock::new);
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty FORMED = BooleanProperty.of("formed");
-    public static final EnumProperty<RefineryTheme> THEME = RefineryPartBlock.THEME;
+    public static final EnumProperty<RefineryTheme> THEME = EnumProperty.of("theme", RefineryTheme.class);
 
     /** Set by the client entrypoint to toggle the ghost preview; does nothing on a dedicated server. */
     public static Consumer<BlockPos> previewToggle = pos -> {
@@ -111,6 +122,41 @@ public class RefineryHearthBlock extends BlockWithEntity {
             hearth.report(serverPlayer);
         }
         return ActionResult.SUCCESS;
+    }
+
+    @Override
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
+        return withTheme(new ItemStack(this), state.get(THEME));
+    }
+
+    public static ItemStack withTheme(ItemStack stack, RefineryTheme theme) {
+        stack.set(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT.with(THEME, theme));
+        return stack;
+    }
+
+    /** Datagen: hands on each theme's Hearth recipe with that theme set on the result. */
+    public static RecipeExporter themedExporter(RecipeExporter exporter, RefineryTheme theme) {
+        return new RecipeExporter() {
+            @Override
+            public void accept(RegistryKey<Recipe<?>> key, Recipe<?> recipe,
+                               AdvancementEntry advancement) {
+                if (recipe instanceof ShapedRecipe shaped) {
+                    ItemStack result = withTheme(shaped.result.copy(), theme);
+                    recipe = new ShapedRecipe(shaped.getGroup(), shaped.getCategory(), shaped.raw, result, shaped.showNotification());
+                }
+                exporter.accept(key, recipe, advancement);
+            }
+
+            @Override
+            public Advancement.Builder getAdvancementBuilder() {
+                return exporter.getAdvancementBuilder();
+            }
+
+            @Override
+            public void addRootAdvancement() {
+                exporter.addRootAdvancement();
+            }
+        };
     }
 
     @Override

@@ -45,13 +45,15 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import static net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME.LEAVES_STRENGTH;
+import net.minecraft.block.enums.NoteBlockInstrument;
+import net.sevenstars.middleearth.block.special.gems.GemOreBlock;
 
 public class NatureBlockRegistryME {
 
     /** A gem hidden in the rock, disguised as its stone; no block item (see GemOreBlock). */
-    public static final Block GEM_ORE = registerBlock("gem_ore", net.sevenstars.middleearth.block.special.gems.GemOreBlock::new,
-            AbstractBlock.Settings.create().mapColor(net.minecraft.block.MapColor.STONE_GRAY)
-                    .instrument(net.minecraft.block.enums.NoteBlockInstrument.BASEDRUM).requiresTool().strength(3.0F, 6.0F)
+    public static final Block GEM_ORE = registerBlock("gem_ore", GemOreBlock::new,
+            AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY)
+                    .instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(3.0F, 6.0F)
                     // A faint glow to go with the glint; particles can't light the world themselves.
                     .luminance(state -> 2).sounds(BlockSoundGroup.STONE), false);
 

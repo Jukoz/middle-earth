@@ -24,6 +24,7 @@ import net.sevenstars.middleearth.resources.datas.gems.GemType;
 import net.sevenstars.middleearth.resources.datas.rings.RingPolarity;
 
 import java.util.function.Consumer;
+import net.minecraft.client.MinecraftClient;
 
 /** Ring tooltip details, shown while Shift is held. */
 @Environment(EnvType.CLIENT)
@@ -42,7 +43,7 @@ public final class RingTooltip {
         if (forging == null) {
             return;
         }
-        if (!net.minecraft.client.MinecraftClient.getInstance().isShiftPressed()) {
+        if (!MinecraftClient.getInstance().isShiftPressed()) {
             tooltip.accept(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".gem_info.hold_shift").formatted(Formatting.DARK_GRAY));
             return;
         }

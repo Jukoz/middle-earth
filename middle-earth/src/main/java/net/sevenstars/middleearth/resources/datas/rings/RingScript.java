@@ -8,6 +8,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 /**
  * The scripts ring themes are written in, each a bitmap font of private-use glyphs ({@code font/tengwar},
@@ -94,7 +95,7 @@ public enum RingScript implements StringIdentifiable {
     }
 
     private static List<Sound> sounds(String word) {
-        String text = word.toLowerCase(java.util.Locale.ROOT);
+        String text = word.toLowerCase(Locale.ROOT);
         List<Sound> sounds = new ArrayList<>();
         int i = 0;
         while (i < text.length()) {

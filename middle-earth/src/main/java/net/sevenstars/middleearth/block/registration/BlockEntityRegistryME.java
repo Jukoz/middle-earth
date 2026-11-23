@@ -21,17 +21,21 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
+import net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlockEntity;
+import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlockEntity;
+import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlockEntity;
+import net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlockEntity;
 
 public class BlockEntityRegistryME {
-    public static BlockEntityType<net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlockEntity> LAPIDARY_TABLE = register("lapidary_table",
-            net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlockEntity::new, DecorativeBlockRegistryME.LAPIDARY_TABLE);
-    public static BlockEntityType<net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlockEntity> BEAM_LAMP = register("beam_lamp",
-            net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlockEntity::new,
+    public static BlockEntityType<LapidaryTableBlockEntity> LAPIDARY_TABLE = register("lapidary_table",
+            LapidaryTableBlockEntity::new, DecorativeBlockRegistryME.LAPIDARY_TABLE);
+    public static BlockEntityType<BeamLampBlockEntity> BEAM_LAMP = register("beam_lamp",
+            BeamLampBlockEntity::new,
             DecorativeBlockRegistryME.CITRINE_BULLSEYE_LAMP, DecorativeBlockRegistryME.MIRDAIN_BEAM_LAMP);
-    public static BlockEntityType<net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlockEntity> RING_LORE_GROUND_TOME = register("ring_lore_ground_tome",
-            net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlockEntity::new, DecorativeBlockRegistryME.RING_LORE_GROUND_TOME);
-    public static BlockEntityType<net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlockEntity> REFINERY_HEARTH = register("refinery_hearth",
-            net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlockEntity::new, DecorativeBlockRegistryME.REFINERY_HEARTH);
+    public static BlockEntityType<RingLoreGroundTomeBlockEntity> RING_LORE_GROUND_TOME = register("ring_lore_ground_tome",
+            RingLoreGroundTomeBlockEntity::new, DecorativeBlockRegistryME.RING_LORE_GROUND_TOME);
+    public static BlockEntityType<RefineryHearthBlockEntity> REFINERY_HEARTH = register("refinery_hearth",
+            RefineryHearthBlockEntity::new, DecorativeBlockRegistryME.REFINERY_HEARTH);
     public static BlockEntityType<StructureManagerBlockEntity> STRUCTURE_MANAGER = register("structure_manager", StructureManagerBlockEntity::new,
             DecorativeBlockRegistryME.STRUCTURE_MANAGER,
             DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER);

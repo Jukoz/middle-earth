@@ -35,6 +35,7 @@ import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.held_lights.HeldLightData;
 import org.jetbrains.annotations.Nullable;
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 
 /** Lookup of which items give off held or worn light, built per side from the {@code held_light} registry. */
 public final class HeldLights {
@@ -160,7 +161,18 @@ public final class HeldLights {
         return stack.getOrDefault(DataComponentTypesME.LAMP_ON, true);
     }
 
+    /** Hot metal held in tongs glows like a candle. */
+    private static final HeldLight HOT_IN_TONGS = new HeldLight.Glow(3, false, false, HeldLight.Hold.RAISED);
+
+    private static boolean hotTongs(@Nullable ItemStack stack) {
+        return stack != null && stack.getItem() instanceof RefineryTongsItem
+            && RefineryTongsItem.isHot(RefineryTongsItem.held(stack));
+    }
+
     public static @Nullable HeldLight active(boolean isClient, ItemStack stack) {
+        if (hotTongs(stack)) {
+            return HOT_IN_TONGS;
+        }
         HeldLight light = of(isClient, stack);
         if (light == null || (light.toggled() && !isOn(stack))) {
             return null;
@@ -177,6 +189,10 @@ public final class HeldLights {
             return null;
         }
         HeldLight light = active(player.getEntityWorld(), player.getOffHandStack());
+        if (light == null && hotTongs(player.getMainHandStack())) {
+            // tongs work from either hand, so their glowing piece does too
+            light = HOT_IN_TONGS;
+        }
         return light != null ? light : worn(player);
     }
 

@@ -44,6 +44,7 @@ import net.sevenstars.middleearth.world.features.underground.CavesConfiguredFeat
 import net.sevenstars.middleearth.world.features.underground.CavesPlacedFeatureRegistryME;
 import net.sevenstars.middleearth.world.features.vegetation.VegetationConfiguredFeatureRegistryME;
 import net.sevenstars.middleearth.world.features.vegetation.VegetationPlacedFeatureRegistryME;
+import net.sevenstars.middleearth.world.features.underground.gems.GemOreFeatureRegistryME;
 
 public class DataGeneration implements DataGeneratorEntrypoint {
     public static boolean isDataGen = false;
@@ -97,8 +98,8 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, OrePlacedFeatureRegistryME::bootstrap);
         registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, CavesPlacedFeatureRegistryME::bootstrap);
         registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, MiscPlacedFeatureRegistryME::bootstrap);
-        registryBuilder.addRegistry(RegistryKeys.CONFIGURED_FEATURE, net.sevenstars.middleearth.world.features.underground.gems.GemOreFeatureRegistryME::bootstrapConfigured);
-        registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, net.sevenstars.middleearth.world.features.underground.gems.GemOreFeatureRegistryME::bootstrapPlaced);
+        registryBuilder.addRegistry(RegistryKeys.CONFIGURED_FEATURE, GemOreFeatureRegistryME::bootstrapConfigured);
+        registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, GemOreFeatureRegistryME::bootstrapPlaced);
 
         registryBuilder.addRegistry(DynamicRegistriesME.SKIN_MATERIAL, CharacterMaterialsRegistryME::bootstrapSkins);
         registryBuilder.addRegistry(DynamicRegistriesME.SKIN_PATTERN, CharacterPatternsRegistryME::bootstrapSkins);

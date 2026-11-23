@@ -46,6 +46,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
+import net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry;
+import net.sevenstars.middleearth.resources.datas.rings.RingLoreTome;
 
 public class ToolItemsME {
     /**
@@ -148,8 +151,22 @@ public class ToolItemsME {
             (settings) -> new PipeItem(settings, 5), new Item.Settings().maxCount(1));
 
     public static final Item RING = registerItem(new RingItem(new Item.Settings().registryKey(BlockRegistryME.keyOfItem("ring"))), "ring");
+    // smithing tongs wear like the smithing hammer of their metal (iron has no hammer: between bronze and steel)
+    public static final Item COPPER_SMITHING_TONGS = tongs("copper_smithing_tongs", 32);
+    public static final Item IRON_SMITHING_TONGS = tongs("iron_smithing_tongs", 192);
+    public static final Item BRONZE_SMITHING_TONGS = tongs("bronze_smithing_tongs", 128);
+    public static final Item STEEL_SMITHING_TONGS = tongs("steel_smithing_tongs", 256);
+
+    private static Item tongs(String name, int durability) {
+        return registerItem(new RefineryTongsItem(new Item.Settings().maxDamage(durability)
+            .registryKey(BlockRegistryME.keyOfItem(name))), name);
+    }
 
     static {
+        ItemGroupsME.TOOLS_CONTENTS.add(COPPER_SMITHING_TONGS.getDefaultStack());
+        ItemGroupsME.TOOLS_CONTENTS.add(IRON_SMITHING_TONGS.getDefaultStack());
+        ItemGroupsME.TOOLS_CONTENTS.add(BRONZE_SMITHING_TONGS.getDefaultStack());
+        ItemGroupsME.TOOLS_CONTENTS.add(STEEL_SMITHING_TONGS.getDefaultStack());
         ItemGroupsME.TOOLS_CONTENTS.add(ring(RingMetalRegistry.COPPER, 64, -40));
         ItemGroupsME.TOOLS_CONTENTS.add(ring(RingMetalRegistry.IRON, 75, 0));
         ItemGroupsME.TOOLS_CONTENTS.add(ring(RingMetalRegistry.SILVER, 83, 30));
@@ -182,8 +199,8 @@ public class ToolItemsME {
         for (RegistryKey<RingLorePage> page : RingLorePageRegistry.ALL) {
             ItemGroupsME.TOOLS_CONTENTS.add(LorePageItem.of(LOST_LORE_PAGE, page));
         }
-        for (RegistryKey<net.sevenstars.middleearth.resources.datas.rings.RingLoreTome> tome
-                : net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry.ALL) {
+        for (RegistryKey<RingLoreTome> tome
+                : RingLoreTomeRegistry.ALL) {
             ItemGroupsME.TOOLS_CONTENTS.add(RingLoreTomeItem.of(RING_LORE_TOME, tome));
         }
     }
