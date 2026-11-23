@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "minecraft:container",
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "middle-earth:item/ring/elven_smithing_tongs_holding"
+        },
+        {
+          "type": "minecraft:special",
+          "base": "middle-earth:item/ring/elven_smithing_tongs_holding",
+          "model": {
+            "type": "middle-earth:tongs_piece"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/ring/elven_smithing_tongs"
+    }
+  }
+}

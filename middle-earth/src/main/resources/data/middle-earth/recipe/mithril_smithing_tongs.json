@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "I I",
+    " I ",
+    "S S"
+  ],
+  "key": {
+    "I": "middle-earth:mithril_ingot",
+    "S": {
+      "fabric:type": "fabric:components",
+      "base": "middle-earth:rod",
+      "components": {
+        "minecraft:trim": {
+          "material": "middle-earth:steel",
+          "pattern": "middle-earth:smithing_part"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "middle-earth:mithril_smithing_tongs",
+    "count": 1
+  }
+}
