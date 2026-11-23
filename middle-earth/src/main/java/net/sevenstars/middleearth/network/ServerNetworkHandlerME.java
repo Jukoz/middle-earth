@@ -32,6 +32,7 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         PayloadTypeRegistry.playS2C().register(ShapingAnvilRecipePacket.ID, ShapingAnvilRecipePacket.CODEC);
         PayloadTypeRegistry.playS2C().register(ArtisanRecipePacket.ID, ArtisanRecipePacket.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketOpenMapScreen.ID, PacketOpenMapScreen.CODEC);
+        PayloadTypeRegistry.playS2C().register(PacketOpenActionWheel.ID, PacketOpenActionWheel.CODEC);
 
         // REGISTRY : Client to server
         PayloadTypeRegistry.playC2S().register(PacketStructureManagerRespawnEntities.ID, PacketStructureManagerRespawnEntities.CODEC);
@@ -55,6 +56,8 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         PayloadTypeRegistry.playC2S().register(ArtisanIndexPacket.ID, ArtisanIndexPacket.CODEC);
         PayloadTypeRegistry.playC2S().register(ArtisanTableTabPacket.ID, ArtisanTableTabPacket.CODEC);
         PayloadTypeRegistry.playC2S().register(HoodStateTogglePacket.ID, PacketCodecs.codec(MapCodec.unit(new HoodStateTogglePacket()).codec()));
+        PayloadTypeRegistry.playC2S().register(PacketActionWheelRequest.ID, PacketActionWheelRequest.CODEC);
+        PayloadTypeRegistry.playC2S().register(PacketActionWheelChoose.ID, PacketActionWheelChoose.CODEC);
 
         // Application [SERVER SIDE]
         ServerPlayNetworking.registerGlobalReceiver(PacketStructureManagerRespawnEntities.ID, wrapServerHandler(connection, PacketStructureManagerRespawnEntities::process));
@@ -78,5 +81,7 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         ServerPlayNetworking.registerGlobalReceiver(ArtisanIndexPacket.ID, wrapServerHandler(connection, ArtisanIndexPacket::process));
         ServerPlayNetworking.registerGlobalReceiver(ArtisanTableTabPacket.ID, wrapServerHandler(connection, ArtisanTableTabPacket::process));
         ServerPlayNetworking.registerGlobalReceiver(HoodStateTogglePacket.ID, wrapServerHandler(connection, HoodStateTogglePacket::process));
+        ServerPlayNetworking.registerGlobalReceiver(PacketActionWheelRequest.ID, wrapServerHandler(connection, PacketActionWheelRequest::process));
+        ServerPlayNetworking.registerGlobalReceiver(PacketActionWheelChoose.ID, wrapServerHandler(connection, PacketActionWheelChoose::process));
     }
 }

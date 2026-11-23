@@ -47,6 +47,8 @@ import net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry;
 import net.sevenstars.middleearth.resources.datas.rings.RingLorePage;
 import net.sevenstars.middleearth.resources.datas.rings.RingLoreTome;
 
+import net.sevenstars.middleearth.wheel.ActionWheel;
+
 public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<Race>> RACE = RegistryKey.ofRegistry(MiddleEarth.id("race"));
     public static final RegistryKey<Registry<Faction>> FACTION = RegistryKey.ofRegistry(MiddleEarth.id("faction"));
@@ -76,6 +78,7 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
 
     public static final RegistryKey<Registry<SpiderVariant>> SPIDER_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("spider_variants"));
     public static final RegistryKey<Registry<GreatHornVariant>> GREAT_HORN_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("great_horn_variants"));
+    public static final RegistryKey<Registry<ActionWheel>> ACTION_WHEEL = RegistryKey.ofRegistry(MiddleEarth.id("action_wheel"));
 
     public static final RegistryKey<Registry<HeldLightData>> HELD_LIGHT = RegistryKey.ofRegistry(MiddleEarth.id("held_light"));
 
@@ -107,6 +110,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         DynamicRegistries.registerSynced(SPIDER_VARIANTS, SpiderVariant.CODEC);
         DynamicRegistries.registerSynced(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC);
         DynamicRegistries.registerSynced(HELD_LIGHT, HeldLightData.CODEC);
+        // server only: players get resolved wheels in a packet
+        DynamicRegistries.register(ACTION_WHEEL, ActionWheel.CODEC);
     }
 
     public static void prepareBoostrap(RegistryBuilder registryBuilder) {

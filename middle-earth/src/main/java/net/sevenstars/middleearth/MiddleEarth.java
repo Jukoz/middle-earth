@@ -64,6 +64,8 @@ import net.sevenstars.middleearth.light.LanternToggling;
 import net.sevenstars.middleearth.recipe.lapidary.GemKnowledge;
 import net.sevenstars.middleearth.recipe.lapidary.LapidaryKnowledge;
 
+import net.sevenstars.middleearth.wheel.ActionWheels;
+
 public class MiddleEarth implements ModInitializer {
 	public static final String MOD_ID = "middle-earth";
 	public static final String OLD_MOD_ID = "me";
@@ -174,6 +176,7 @@ public class MiddleEarth implements ModInitializer {
 
 		// Dynamic Data
         DynamicRegistriesME.register();
+        ActionWheels.register();
 		RegistriesME.registerRegistryAliases();
 
 		try {
