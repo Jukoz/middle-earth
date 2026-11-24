@@ -22,5 +22,7 @@ public class ClientNetworkHandlerME extends ClientNetworkHandlerAPI {
         ClientPlayNetworking.registerGlobalReceiver(ArtisanRecipePacket.ID, wrapClientHandler(connection, ArtisanRecipePacket::process));
         ClientPlayNetworking.registerGlobalReceiver(PacketOpenMapScreen.ID, wrapClientHandler(connection, PacketOpenMapScreen::process));
         ClientPlayNetworking.registerGlobalReceiver(PacketOpenActionWheel.ID, wrapClientHandler(connection, PacketOpenActionWheel::process));
+        ClientPlayNetworking.registerGlobalReceiver(PacketConfigAction.ID, wrapClientHandler(connection, PacketConfigAction::process));
+        ClientPlayNetworking.registerGlobalReceiver(PacketJigsawFits.ID, wrapClientHandler(connection, PacketJigsawFits::process));
     }
 }
