@@ -1,19 +1,16 @@
 package net.sevenstars.middleearth;
 
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
+import net.minecraft.resource.ResourceType;
+import net.minecraft.resource.SynchronousResourceReloader;
+import net.minecraft.block.entity.BlockEntityType;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
+import net.sevenstars.middleearth.config.ClientConfigME;
+import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.features.ClientFeatures;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
-
-
-
-
-
-
-
-
-
-
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
@@ -26,6 +23,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.sevenstars.middleearth.gui.cavetroll.CaveTrollScreen;
 import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
@@ -35,9 +33,7 @@ import net.minecraft.client.render.item.property.bool.BooleanProperties;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.block.special.fire_of_orthanc.FireOfOrthancEntityRenderer;
-import net.sevenstars.middleearth.features.cooking.block.plate.PlateEntityRenderer;
 import net.sevenstars.middleearth.block.special.pots.LootablePotBlockEntityRenderer;
-import net.sevenstars.middleearth.features.storage.block.reinforcedChest.ReinforcedChestEntityRenderer;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlockEntityRenderer;
 import net.sevenstars.middleearth.client.BlockColorsME;
 import net.sevenstars.middleearth.client.model.equipment.CustomBootsModel;
@@ -54,6 +50,8 @@ import net.sevenstars.middleearth.client.model.hand.HeldBannerEntityModel;
 import net.sevenstars.middleearth.client.model.hand.shields.HeaterShieldEntityModel;
 import net.sevenstars.middleearth.client.model.hand.shields.KiteShieldEntityModel;
 import net.sevenstars.middleearth.client.model.hand.shields.RoundShieldEntityModel;
+import net.sevenstars.middleearth.client.renderer.BuildersToolRenderer;
+import net.sevenstars.middleearth.client.renderer.BuildersToolSelection;
 import net.sevenstars.middleearth.client.renderer.armor.*;
 import net.sevenstars.middleearth.client.renderer.handheld.HeaterShieldModelRenderer;
 import net.sevenstars.middleearth.client.renderer.handheld.HeldBannerModelRenderer;
@@ -63,6 +61,8 @@ import net.sevenstars.middleearth.client.renderer.handheld.SetDownPieceRenderer;
 import net.sevenstars.middleearth.client.renderer.handheld.TongsPieceModelRenderer;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.datageneration.content.tags.Crops;
+import net.sevenstars.middleearth.dev.NpcDebug;
+import net.sevenstars.middleearth.dev.NpcDebugRenderer;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.EntityModelsME;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntityRenderer;
@@ -73,7 +73,7 @@ import net.sevenstars.middleearth.entity.beasts.trolls.petrified.PetrifiedTrollR
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollRenderer;
 import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollRenderer;
 import net.sevenstars.middleearth.entity.beasts.warg.WargRenderer;
-import net.sevenstars.middleearth.entity.npcs.renderer.NpcEntityRenderer;
+import net.sevenstars.middleearth.features.npcs.renderer.NpcEntityRenderer;
 import net.sevenstars.middleearth.entity.projectile.boulder.BoulderEntityRenderer;
 import net.sevenstars.middleearth.entity.projectile.smoke.SmokeRingProjectileRenderer;
 import net.sevenstars.middleearth.entity.projectile.spear.SpearEntityRenderer;
@@ -83,11 +83,12 @@ import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerRender
 import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobRenderer;
 import net.sevenstars.middleearth.event.KeyInputHandler;
 import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
+import net.sevenstars.middleearth.client.TrollRiderCamera;
 import net.sevenstars.middleearth.gui.ScreenHandlerRegistryME;
 import net.sevenstars.middleearth.features.artisan.gui.ArtisanTableScreen;
 import net.sevenstars.middleearth.features.inscription.gui.InscriptionTableScreen;
-import net.sevenstars.middleearth.gui.structuremanager.StructureManagerScreen;
-import net.sevenstars.middleearth.gui.structuremanager.structurenest.StructureNestScreen;
+import net.sevenstars.middleearth.gui.structuremanager.bedtag.BedTagScreen;
+import net.sevenstars.middleearth.gui.structuremanager.structuremarker.StructureMarkerScreen;
 import net.sevenstars.middleearth.features.storage.gui.wood_pile.WoodPileScreen;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
@@ -119,12 +120,26 @@ public class MiddleEarthClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        if(NpcDebug.ENABLED)
+            NpcDebugRenderer.register();
+        BuildersToolRenderer.register();
+        BuildersToolSelection.register();
         AtlasesME.registerAtlas();
         ClientNetworkHandlerME.register(new ConnectionToServer());
 
         KeyInputHandler.register();
         ActionWheelClient.register();
         ClientTickEvents.END_CLIENT_TICK.register(OnboardingFactionScreenController::tickPendingMandatory);
+
+        // Register configs after client language files are loaded, and refresh comments on language switch
+        Identifier configReloaderId = MiddleEarth.id("config_localization_reloader");
+        ResourceLoader clientResourceLoader = ResourceLoader.get(ResourceType.CLIENT_RESOURCES);
+        clientResourceLoader.registerReloader(configReloaderId, (SynchronousResourceReloader) manager -> {
+            ServerConfigME.registerOrRefreshLocalization();
+            ClientConfigME.registerOrRefreshLocalization();
+        });
+        clientResourceLoader.addReloaderOrdering(ResourceReloaderKeys.Client.LANGUAGES, configReloaderId);
+        TrollRiderCamera.register();
 
         EntityModelsME.getModels();
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("sneak_attack"), SneakAttackProperty.CODEC);
@@ -148,7 +163,6 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesME.SPAWN_OF_SHELOB, SpawnOfShelobRenderer::new);
         //EntityRendererRegistry.register(EntitiesME.BALROG, BalrogRenderer::new);
 
-
         EntityRendererRegistry.register(EntitiesME.FIRE_OF_ORTHANC, FireOfOrthancEntityRenderer::new);
         EntityRendererRegistry.register(EntitiesME.PEBBLE, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(EntitiesME.PINECONE, FlyingItemEntityRenderer::new);
@@ -160,15 +174,15 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(EntitiesME.NPC, NpcEntityRenderer::new);
 
-
         EntityRendererRegistry.register(EntitiesME.SEAT_ENTITY, SeatRenderer::new);
         //HandledScreens.register(ModScreenHandlers.CROCKPOT_SCREEN_HANDLER, CrockpotScreen::new);
-        HandledScreens.register(ScreenHandlerRegistryME.STRUCTURE_MANAGER_SCREEN_HANDLER, StructureManagerScreen::new);
-        HandledScreens.register(ScreenHandlerRegistryME.STRUCTURE_NEST_SCREEN_HANDLER, StructureNestScreen::new);
+        HandledScreens.register(ScreenHandlerRegistryME.CAVE_TROLL_SCREEN_HANDLER, CaveTrollScreen::new);
+        HandledScreens.register(ScreenHandlerRegistryME.STRUCTURE_MARKER_SCREEN_HANDLER, StructureMarkerScreen::new);
+        HandledScreens.register(ScreenHandlerRegistryME.BED_TAG_SCREEN_HANDLER, BedTagScreen::new);
 
         BlockEntityRendererFactories.register(BlockEntityRegistryME.OLD_SKULL, OldSkullBlockEntityRenderer::new);
         //BlockEntityRendererFactories.register(ModBlockEntities.CROCKPOT, CrockpotEntityRenderer::new);
-        BlockEntityRendererFactories.register(net.minecraft.block.entity.BlockEntityType.DECORATED_POT, LootablePotBlockEntityRenderer::new);
+        BlockEntityRendererFactories.register(BlockEntityType.DECORATED_POT, LootablePotBlockEntityRenderer::new);
 
         EntityModelLayerRegistry.registerModelLayer(CUSTOM_ARMOR_HELMET, CustomHelmetModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(CUSTOM_ARMOR_CHESTPLATE, CustomChestplateModel::getTexturedModelData);
@@ -183,7 +197,6 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(ROUND_SHIELD_LAYER, RoundShieldEntityModel::getTexturedModelData);
 
         EntityModelLayerRegistry.registerModelLayer(HELD_BANNER_LAYER, HeldBannerEntityModel::getTexturedModelData);
-
 
         SpecialModelTypes.ID_MAPPER.put(Identifier.of(MiddleEarth.MOD_ID, "held_banner"), HeldBannerModelRenderer.Unbaked.CODEC);
 
@@ -661,7 +674,6 @@ public class MiddleEarthClient implements ClientModInitializer {
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.ARKENSTONE, BlockRenderLayer.TRANSLUCENT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.WALL_ARKENSTONE, BlockRenderLayer.TRANSLUCENT);
 
-
         SimpleWoodChairModel.vanillaChairs.forEach(block -> {
             BlockRenderLayerMap.putBlock(block.base(), BlockRenderLayer.CUTOUT);
         });
@@ -671,7 +683,7 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.STRUCTURE_MANAGER, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER, BlockRenderLayer.CUTOUT);
-        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.STRUCTURE_NEST, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.STRUCTURE_MARKER, BlockRenderLayer.CUTOUT);
 
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.MIRKWOOD_VINES, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.WILLOW_VINES, BlockRenderLayer.CUTOUT);

@@ -7,6 +7,7 @@ import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.sevenstars.middleearth.features.farming.FarmingItems;
 
 import net.sevenstars.middleearth.features.storage.StorageBlocks;
+import net.sevenstars.middleearth.features.storage.StorageItems;
 
 import net.sevenstars.middleearth.features.cooking.CookingBlocks;
 
@@ -2637,6 +2638,105 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(Items.RESIN_CLUMP),
                                 conditionsFromItem(Items.RESIN_CLUMP))
                         .offerTo(exporter);
+
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.WHITE_DYE),
+                                StorageItems.WHITE_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.BLACK_DYE),
+                                StorageItems.BLACK_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.BLUE_DYE),
+                                StorageItems.BLUE_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.BROWN_DYE),
+                                StorageItems.BROWN_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.CYAN_DYE),
+                                StorageItems.CYAN_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.GREEN_DYE),
+                                StorageItems.GREEN_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.GRAY_DYE),
+                                StorageItems.GRAY_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.LIGHT_BLUE_DYE),
+                                StorageItems.LIGHT_BLUE_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.LIGHT_GRAY_DYE),
+                                StorageItems.LIGHT_GRAY_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.LIME_DYE),
+                                StorageItems.LIME_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.MAGENTA_DYE),
+                                StorageItems.MAGENTA_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.ORANGE_DYE),
+                                StorageItems.ORANGE_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.PINK_DYE),
+                                StorageItems.PINK_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.PURPLE_DYE),
+                                StorageItems.PURPLE_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.RED_DYE),
+                                StorageItems.RED_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+                TransmuteRecipeJsonBuilder.create(RecipeCategory.BUILDING_BLOCKS,
+                                this.ingredientFromTag(ItemTagsME.SACKS),
+                                Ingredient.ofItem(Items.YELLOW_DYE),
+                                StorageItems.YELLOW_SACK)
+                        .criterion(hasItem(StorageItems.SACK),conditionsFromItem(StorageItems.SACK))
+                        .offerTo(exporter);
+
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, Items.BELL, 1)
                         .pattern("VSV")

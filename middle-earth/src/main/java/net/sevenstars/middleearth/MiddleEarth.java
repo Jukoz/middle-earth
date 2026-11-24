@@ -1,23 +1,18 @@
 package net.sevenstars.middleearth;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.Features;
 import net.sevenstars.middleearth.features.building.GenericBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
-
-
-
-
-
-
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
 import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.api.utils.ModLogger;
+import net.sevenstars.middleearth.features.npcs.Npcs;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
-import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.entity.EntitiesME;
@@ -26,6 +21,7 @@ import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.ai.brain.ActivitiesME;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
 import net.sevenstars.middleearth.entity.ai.brain.SensorsME;
+import net.sevenstars.middleearth.features.npcs.ai.NpcSensors;
 import net.sevenstars.middleearth.event.EventRegistryME;
 import net.sevenstars.middleearth.gui.ScreenHandlerRegistryME;
 import net.sevenstars.middleearth.item.*;
@@ -51,7 +47,6 @@ import net.sevenstars.middleearth.world.biomes.surface.MapBiomeData;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.sevenstars.middleearth.world.gen.CustomWorldGeneration;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapGeneration;
-import net.sevenstars.middleearth.world.spawners.EntitySpawningME;
 
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 
@@ -79,10 +74,15 @@ public class MiddleEarth implements ModInitializer {
 		LOGGER.logInfoMsg("================ MiddleEarth ================");
 
 		ServerNetworkHandlerME.register(new ConnectionToClient());
+		Npcs.register();
 		EventRegistryME.register();
 		StartInMiddleEarth.register();
-		ServerConfigME.registerConfigs();
-		ClientConfigME.registerConfigs();
+
+		// register on server start
+		// *** FABRIC EVENT ***
+		ServerLifecycleEvents.SERVER_STARTING.register(
+				server -> ServerConfigME.registerConfigs()
+		);
 
 		RecipesME.registerRecipes();
 		DataComponentTypesME.registerModComponentTypes();
@@ -134,10 +134,10 @@ public class MiddleEarth implements ModInitializer {
 
 
 		EntitiesME.registerModEntities();
-		EntitySpawningME.addSpawns();
 
 		// Entity AI
 		SensorsME.registerModSensors();
+		NpcSensors.register();
 		ActivitiesME.registerModActivities();
 		MemoryModulesME.registerModMemoryModules();
 
