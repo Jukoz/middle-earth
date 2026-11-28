@@ -21,6 +21,7 @@ import net.minecraft.util.math.random.RandomSeed;
 import net.minecraft.world.*;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
+import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.StructureTerrainAdaptation;
@@ -48,6 +49,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 public class MiddleEarthChunkGenerator extends ChunkGenerator {
     public static final int MEDGON_LEVEL = -32;
@@ -374,18 +376,12 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         List<StructureStart> structureStarts = structures.getStructureStarts(chunk.getPos(), s -> true);
         CaveSampler caves = new CaveSampler(chunk.getPos().getStartX(), chunk.getPos().getStartZ(), bottomY, chunk.getTopYInclusive());
 
+        int topY = chunk.getTopYInclusive();
         for(int x = 0; x < 16; x++) {
             for(int z = 0; z < 16; z++) {
                 int posX = (chunk.getPos().x * 16) + x;
                 int posZ = (chunk.getPos().z * 16) + z;
-                 MapBasedCustomBiome customHeightBiomeHeightData = null;
-                if(middleEarthMapUtils.isWorldCoordinateInBorder(posX, posZ)) {
-                    RegistryEntry<Biome> biome = region.getBiome(new BlockPos(posX, chunk.getTopYInclusive(), posZ));
-                    customHeightBiomeHeightData = MapBasedBiomePool.getBiome(biome, posX, posZ);
-                }
-                if(customHeightBiomeHeightData == null) {
-                    customHeightBiomeHeightData = MapBasedBiomePool.defaultBiome;
-                }
+                MapBasedCustomBiome customHeightBiomeHeightData = mapBiomeAt(posX, posZ, () -> region.getBiome(new BlockPos(posX, topY, posZ)));
 
                 float height = MiddleEarthHeightMap.getHeight(posX, posZ);
 
@@ -715,10 +711,24 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         return -4;
     }
 
+    // The floor heightmaps see through water, like vanilla's
     @Override
     public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world, NoiseConfig noiseConfig) {
-        float worldHeight = 1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z);
-        return Math.max(64, (int)worldHeight);
+        int ground = (int) (1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z));
+        if(heightmap == Heightmap.Type.OCEAN_FLOOR_WG || heightmap == Heightmap.Type.OCEAN_FLOOR)
+            return ground;
+        // Asked at the ground, since below it the source answers with the cave biome
+        int waterHeight = mapBiomeAt(x, z, () -> getBiomeSource().getBiome(BiomeCoords.fromBlock(x), BiomeCoords.fromBlock(ground), BiomeCoords.fromBlock(z),
+                noiseConfig.getMultiNoiseSampler())).getWaterHeight();
+        // The first free block above the top of the water, like vanilla's heightmaps
+        return Math.max(waterHeight + 1, ground);
+    }
+
+    private MapBasedCustomBiome mapBiomeAt(int x, int z, Supplier<RegistryEntry<Biome>> biomeAt) {
+        MapBasedCustomBiome biome = null;
+        if(middleEarthMapUtils.isWorldCoordinateInBorder(x, z))
+            biome = MapBasedBiomePool.getBiome(biomeAt.get(), x, z);
+        return biome != null ? biome : MapBasedBiomePool.defaultBiome;
     }
 
     @Override
