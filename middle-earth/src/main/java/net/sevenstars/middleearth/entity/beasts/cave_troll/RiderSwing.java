@@ -21,7 +21,8 @@ import org.jetbrains.annotations.Nullable;
 public final class RiderSwing {
     private static final double PLAYER_BASE_ATTACK_SPEED = 4.0;
     private static final double PLAYER_BASE_ATTACK_DAMAGE = 1.0;
-    private static final float DAMAGE_MULTIPLIER = 2.5f;
+    private static final double FIST_DAMAGE = 1.0;
+    private static final float DAMAGE_MULTIPLIER = 1.75f;
 
     private RiderSwing() {
     }
@@ -66,9 +67,15 @@ public final class RiderSwing {
 
     // Vanilla's charge scaling
     private static float damage(ServerWorld world, CaveTrollEntity troll, ItemStack club, Entity target, DamageSource source, float charge) {
-        float base = (float)playerStat(troll, EntityAttributes.ATTACK_DAMAGE, PLAYER_BASE_ATTACK_DAMAGE) * DAMAGE_MULTIPLIER;
+        float base = (float)weaponDamage(troll) * DAMAGE_MULTIPLIER;
         float enchantDamage = EnchantmentHelper.getDamage(world, club, target, source, base) - base;
         return base * (0.2f + charge * charge * 0.8f) + enchantDamage * charge;
+    }
+
+    // The weapon's tooltip damage, or a fist when the troll holds nothing that hits
+    private static double weaponDamage(CaveTrollEntity troll) {
+        double bonus = playerStat(troll, EntityAttributes.ATTACK_DAMAGE, 0.0);
+        return bonus > 0 ? PLAYER_BASE_ATTACK_DAMAGE + bonus : FIST_DAMAGE;
     }
 
     // The stat a player would have holding the troll's weapon
