@@ -29,6 +29,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
+import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
@@ -45,9 +46,10 @@ public class EventRegistryME {
     public static void register(){
         // The client passes so the attack packet still reaches the server, which swaps the rider's hit for the troll's
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if(player.getVehicle() instanceof CaveTrollEntity troll && troll != entity && troll.getControllingPassenger() == player) {
+            CaveTrollEntity troll = RiderSwing.steeredTroll(player);
+            if(troll != null && troll != entity) {
                 if(world instanceof ServerWorld serverWorld) {
-                    troll.riderSwing(serverWorld, player, entity);
+                    RiderSwing.swing(serverWorld, troll, player, entity);
                     return ActionResult.FAIL;
                 }
             }
