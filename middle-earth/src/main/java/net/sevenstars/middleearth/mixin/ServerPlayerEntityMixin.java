@@ -17,6 +17,7 @@ import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
+import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
@@ -171,7 +172,8 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
     @Inject(method = "swingHand", at = @At("TAIL"))
     private void swingRiddenTroll(Hand hand, CallbackInfo ci) {
         ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
-        if(hand == Hand.MAIN_HAND && player.getVehicle() instanceof CaveTrollEntity troll && troll.getControllingPassenger() == player) {
+        CaveTrollEntity troll = RiderSwing.steeredTroll(player);
+        if(hand == Hand.MAIN_HAND && troll != null) {
             troll.swingHand(Hand.MAIN_HAND);
         }
     }
