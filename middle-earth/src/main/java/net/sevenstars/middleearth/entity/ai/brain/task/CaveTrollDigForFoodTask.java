@@ -56,6 +56,7 @@ public class CaveTrollDigForFoodTask extends MultiTickTask<CaveTrollEntity> {
 
         if(!items.isEmpty()) {
             ItemStack itemStack = items.getFirst();
+            entity.dropStack(world, entity.getMainHandStack().copyAndEmpty());
             entity.equipStack(EquipmentSlot.MAINHAND, itemStack);
         }
 
