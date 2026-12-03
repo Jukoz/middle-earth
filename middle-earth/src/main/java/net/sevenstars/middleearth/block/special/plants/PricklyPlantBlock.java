@@ -5,6 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -19,6 +20,7 @@ public class PricklyPlantBlock extends CustomPlantBlock {
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (entity instanceof LivingEntity livingEntity && world instanceof ServerWorld serverWorld) {
+            if (isMount(entity)) return;
             Vec3d vec3d = entity.isControlledByPlayer() ? entity.getMovement() : entity.getLastRenderPos().subtract(entity.getPos());
             if (vec3d.horizontalLengthSquared() > 0.0) {
                 double d = Math.abs(vec3d.getX());
@@ -28,5 +30,9 @@ public class PricklyPlantBlock extends CustomPlantBlock {
                 }
             }
         }
+    }
+
+    private static boolean isMount(Entity entity) {
+        return entity instanceof AbstractHorseEntity || entity.hasControllingPassenger();
     }
 }
