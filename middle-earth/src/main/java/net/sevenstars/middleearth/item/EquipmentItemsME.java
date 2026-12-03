@@ -1822,8 +1822,8 @@ public class EquipmentItemsME {
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)));
 
     public static final Item WARG_ISENGARD_PLATE_ARMOR = registerGeneratedItem("warg_isengard_plate_armor",
-            Item::new, ItemSettingsME.wargArmor(ArmorMaterialsME.WARG_ISENGARD_PLATE_ARMOR.material())
-                    .component(DataComponentTypesME.ARMOR_TIER_DATA, new ArmorTierDataComponent(ArmorMaterialsME.WARG_ISENGARD_PLATE_ARMOR.tier()))
+            Item::new, ItemSettingsME.wargArmor(ArmorMaterialsME.WARG_MORDOR_MAIL_ARMOR.material())
+                    .component(DataComponentTypesME.ARMOR_TIER_DATA, new ArmorTierDataComponent(ArmorMaterialsME.WARG_MORDOR_MAIL_ARMOR.tier()))
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)));
     //endregion
 
