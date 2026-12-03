@@ -20,7 +20,7 @@ public class PricklyPlantBlock extends CustomPlantBlock {
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (entity instanceof LivingEntity livingEntity && world instanceof ServerWorld serverWorld) {
-            if (isMount(entity)) return;
+            if (isMount(entity) || entity.hasVehicle()) return;
             Vec3d vec3d = entity.isControlledByPlayer() ? entity.getMovement() : entity.getLastRenderPos().subtract(entity.getPos());
             if (vec3d.horizontalLengthSquared() > 0.0) {
                 double d = Math.abs(vec3d.getX());
