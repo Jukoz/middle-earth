@@ -87,9 +87,14 @@ public class BigBoulderFeature extends Feature<BigBoulderFeatureConfig> {
         int maxChunkX = Math.min(ChunkSectionPos.getSectionCoord(bounds.getMaxX()), center.x + 1);
         int minChunkZ = Math.max(ChunkSectionPos.getSectionCoord(bounds.getMinZ()), center.z - 1);
         int maxChunkZ = Math.min(ChunkSectionPos.getSectionCoord(bounds.getMaxZ()), center.z + 1);
+
         for(int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
             for(int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                for(StructureStart start : structureAccessor.getStructureStarts(new ChunkPos(chunkX, chunkZ), structure -> true)) {
+                ChunkPos chunkPos = new ChunkPos(chunkX, chunkZ);
+                if (!world.isChunkLoaded(chunkPos.x, chunkPos.z)) {
+                    continue;
+                }
+                for(StructureStart start : structureAccessor.getStructureStarts(chunkPos, structure -> true)) {
                     for(StructurePiece piece : start.getChildren()) {
                         if(piece.getBoundingBox().intersects(bounds)) return true;
                     }
