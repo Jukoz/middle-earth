@@ -37,6 +37,9 @@ public class BlockDrops {
 
             add(DecorativeBlockRegistryME.TAPPER);
 
+            add(DecorativeBlockRegistryME.BEAM_AGED_WOOD);
+            add(DecorativeBlockRegistryME.BEAM_TREATED_WOOD);
+
             add(DecorativeBlockRegistryME.BROWN_JUG);
             add(DecorativeBlockRegistryME.GRAY_POT);
             add(DecorativeBlockRegistryME.LARGE_JUG);

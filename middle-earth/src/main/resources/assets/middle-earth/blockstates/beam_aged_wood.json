@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=east,attachment=0": {
+      "model": "middle-earth:block/beam_aged_wood_wall",
+      "y": 90
+    },
+    "facing=north,attachment=0": {
+      "model": "middle-earth:block/beam_aged_wood_wall"
+    },
+    "facing=south,attachment=0": {
+      "model": "middle-earth:block/beam_aged_wood_wall",
+      "y": 180
+    },
+    "facing=west,attachment=0": {
+      "model": "middle-earth:block/beam_aged_wood_wall",
+      "y": 270
+    },
+    "facing=east,attachment=1": {
+      "model": "middle-earth:block/beam_aged_wood",
+      "y": 90
+    },
+    "facing=north,attachment=1": {
+      "model": "middle-earth:block/beam_aged_wood"
+    },
+    "facing=south,attachment=1": {
+      "model": "middle-earth:block/beam_aged_wood",
+      "y": 180
+    },
+    "facing=west,attachment=1": {
+      "model": "middle-earth:block/beam_aged_wood",
+      "y": 270
+    },
+    "facing=east,attachment=2": {
+      "model": "middle-earth:block/beam_aged_wood_ceiling",
+      "y": 90
+    },
+    "facing=north,attachment=2": {
+      "model": "middle-earth:block/beam_aged_wood_ceiling"
+    },
+    "facing=south,attachment=2": {
+      "model": "middle-earth:block/beam_aged_wood_ceiling",
+      "y": 180
+    },
+    "facing=west,attachment=2": {
+      "model": "middle-earth:block/beam_aged_wood_ceiling",
+      "y": 270
+    }
+  }
+}

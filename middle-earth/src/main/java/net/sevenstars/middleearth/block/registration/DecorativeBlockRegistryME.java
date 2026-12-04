@@ -277,6 +277,11 @@ public class DecorativeBlockRegistryME {
     public static final Block TAPPER = registerBlock("tapper",
             TapperBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD).breakInstantly().nonOpaque());
 
+    public static final Block BEAM_AGED_WOOD = registerBlockWithItem("beam_aged_wood",
+            WoodBeam::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD));
+    public static final Block BEAM_TREATED_WOOD = registerBlockWithItem("beam_treated_wood",
+            WoodBeam::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD));
+
     public static final Block WOOD_FRAMED_WINDOW = registerBlockWithItem("wood_framed_window",
             TransparentBlock::new, AbstractBlock.Settings.copy(Blocks.GLASS));
     public static final Block WOOD_FRAMED_WINDOW_PANE = registerBlockWithItem("wood_framed_window_pane",

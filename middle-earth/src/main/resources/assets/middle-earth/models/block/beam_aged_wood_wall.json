@@ -1,0 +1,24 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"texture_size": [32, 32],
+	"textures": {
+		"0": "middle-earth:block/beam_aged_wood_wall",
+		"particle": "middle-earth:block/beam_aged_wood_wall"
+	},
+	"elements": [
+		{
+			"from": [5, 0, 10],
+			"to": [11, 16, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 0, 14]},
+			"faces": {
+				"north": {"uv": [2, 3, 5, 11], "texture": "#0"},
+				"east": {"uv": [5, 3, 8, 11], "texture": "#0"},
+				"south": {"uv": [2, 3, 5, 11], "texture": "#0"},
+				"west": {"uv": [5, 3, 8, 11], "texture": "#0"},
+				"up": {"uv": [8, 3, 5, 0], "texture": "#0"},
+				"down": {"uv": [8, 0, 5, 3], "texture": "#0"}
+			}
+		}
+	]
+}
