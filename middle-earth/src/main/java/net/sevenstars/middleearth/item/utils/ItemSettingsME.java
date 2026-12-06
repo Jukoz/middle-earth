@@ -54,6 +54,10 @@ public interface ItemSettingsME {
                 .add(EntityAttributes.ENTITY_INTERACTION_RANGE, new EntityAttributeModifier(ENTITY_INTERACTION_RANGE_MODIFIER_ID, (double)attackRange, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND).build();
     }
 
+    static Item.Settings horseArmor(ArmorMaterial material) {
+        return new Item.Settings().horseArmor(material).maxCount(1);
+    }
+
     static Item.Settings goatArmor(ArmorMaterial material) {
         RegistryEntryLookup<EntityType<?>> registryEntryLookup = Registries.createEntryLookup(Registries.ENTITY_TYPE);
         return new Item.Settings().attributeModifiers(material.createAttributeModifiers(EquipmentType.BODY))

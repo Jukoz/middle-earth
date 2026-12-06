@@ -35,6 +35,8 @@
     "ShovelItemAccessor",
     "SpawnHelperMixin",
     "StructureMixin",
+    "StructurePoolBasedGeneratorMixin",
+    "StructurePoolGeneratorMixin",
     "ToolComponentMixin",
     "ToolItemMixin",
     "TrunkPlacerTypeInvoker"
