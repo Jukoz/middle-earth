@@ -715,10 +715,14 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         return -4;
     }
 
+    // The floor heightmaps see through water, like vanilla's
     @Override
     public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world, NoiseConfig noiseConfig) {
-        float worldHeight = 1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z);
-        return Math.max(64, (int)worldHeight);
+        int ground = (int) (1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z));
+        if(heightmap == Heightmap.Type.OCEAN_FLOOR_WG || heightmap == Heightmap.Type.OCEAN_FLOOR)
+            return ground;
+        // The first free block above the top of the water, like vanilla's heightmaps
+        return Math.max(WATER_HEIGHT + 1, ground);
     }
 
     @Override
