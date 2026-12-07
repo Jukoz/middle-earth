@@ -25,6 +25,7 @@ public class SmithingTrimMaterialsME {
     public static final RegistryKey<ArmorTrimMaterial> SILVER = of("silver");
     public static final RegistryKey<ArmorTrimMaterial> STEEL = of("steel");
     public static final RegistryKey<ArmorTrimMaterial> TIN = of("tin");
+    public static final RegistryKey<ArmorTrimMaterial> THIKIL_MAHALUL = of("thikil_mahalul");
 
     public static void bootstrap(Registerable<ArmorTrimMaterial> registry) {
         register(registry, BRONZE, Style.EMPTY.withColor(13151627), new ArmorTrimAssets(new ArmorTrimAssets.AssetId("bronze"), Map.of()));
@@ -38,6 +39,7 @@ public class SmithingTrimMaterialsME {
         register(registry, SILVER, Style.EMPTY.withColor(15397618), new ArmorTrimAssets(new ArmorTrimAssets.AssetId("silver"), Map.of()));
         register(registry, STEEL, Style.EMPTY.withColor(0xECECEC), new ArmorTrimAssets(new ArmorTrimAssets.AssetId("steel"), Map.of()));
         register(registry, TIN, Style.EMPTY.withColor(13026492), new ArmorTrimAssets(new ArmorTrimAssets.AssetId("tin"), Map.of()));
+        register(registry, THIKIL_MAHALUL, Style.EMPTY.withColor(13423322), new ArmorTrimAssets(new ArmorTrimAssets.AssetId("thikil_mahalul"), Map.of()));
     }
 
     private static void register(Registerable<ArmorTrimMaterial> registry, RegistryKey<ArmorTrimMaterial> key, Style style, ArmorTrimAssets assets) {

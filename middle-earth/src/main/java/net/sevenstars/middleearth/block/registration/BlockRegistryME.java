@@ -380,6 +380,8 @@ public class BlockRegistryME {
             Block::new,AbstractBlock.Settings.copy(Blocks.RAW_IRON_BLOCK).strength(4f).requiresTool(),true);
     public static final Block MITHRIL_BLOCK = registerMiscBlock("mithril_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(6f).requiresTool(),true);
+    public static final Block THIKIL_MAHALUL_BLOCK = registerMiscBlock("thikil_mahalul_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(7f).requiresTool(),true);
     public static final Block RAW_TIN_BLOCK = registerMiscBlock("raw_tin_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.STONE).strength(2f).requiresTool(),true);
     public static final Block TIN_BLOCK = registerMiscBlock("tin_block",
@@ -413,6 +415,14 @@ public class BlockRegistryME {
     public static final Block SAPPHIRE_BLOCK = registerMiscBlock("sapphire_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
     public static final Block BERYL_BLOCK = registerMiscBlock("beryl_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block TOPAZ_BLOCK = registerMiscBlock("topaz_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block SPINEL_BLOCK = registerMiscBlock("spinel_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block AQUAMARINE_BLOCK = registerMiscBlock("aquamarine_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block TOURMALINE_BLOCK = registerMiscBlock("tourmaline_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
     public static final Block HADORITE_BLOCK = registerMiscBlock("hadorite_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);

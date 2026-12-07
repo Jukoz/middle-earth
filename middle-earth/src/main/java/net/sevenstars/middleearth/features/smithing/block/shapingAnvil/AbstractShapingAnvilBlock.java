@@ -1,6 +1,8 @@
 package net.sevenstars.middleearth.features.smithing.block.shapingAnvil;
 
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.property.EnumProperty;
 import net.sevenstars.middleearth.features.smithing.item.SmithingHammerItem;
 import net.minecraft.block.*;
@@ -72,37 +74,32 @@ public abstract class AbstractShapingAnvilBlock extends BlockWithEntity {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        Inventory blockEntity = (Inventory) world.getBlockEntity(pos);
-
-        if (!world.isClient()) {
-            if (player.getMainHandStack().isEmpty() && RefineryTongsItem.isHot(blockEntity.getStack(0))) {
-                RefineryTongsItem.burn((ServerWorld) world, player);
-            } else if (player.getMainHandStack().isEmpty() && !blockEntity.getStack(0).isEmpty()) {
-                player.equipStack(EquipmentSlot.MAINHAND, blockEntity.getStack(0));
-                blockEntity.removeStack(0);
-            } else {
-                NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
-                if (screenHandlerFactory != null) {
-                    player.openHandledScreen(screenHandlerFactory);
-                }
-            }
-        }
-
-        return ActionResult.SUCCESS;
+        return ActionResult.PASS; // every right-click is handled in AnvilClicks
     }
 
     @Override
     protected void onBlockBreakStart(BlockState state, World world, BlockPos pos, PlayerEntity player) {
+        strike(world, pos, player);
+    }
+
+    /** A left-click with the hammer: strikes the piece once the swing is charged. */
+    static void strike(World world, BlockPos pos, PlayerEntity player) {
         ItemStack stack = player.getEquippedStack(EquipmentSlot.MAINHAND);
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (!world.isClient()) {
-            if (stack.getItem() instanceof SmithingHammerItem hammer && player.getAttackCooldownProgress(0.5f) > 0.9f) {
+            if (stack.getItem() instanceof SmithingHammerItem hammer && player.getAttackCooldownProgress(0.5f) > (AnvilGrip.grips(player, pos) ? AnvilGrip.GRIPPED_CHARGE : 0.9f)) {
+                player.resetTicksSinceLastAttack();
                 player.incrementStat(Stats.USED.getOrCreateStat(hammer));
                 stack.use(world, player, Hand.MAIN_HAND);
                 stack.damage(1, player, EquipmentSlot.MAINHAND);
                 if (blockEntity instanceof ShapingAnvilBlockEntity shapingAnvilBlockEntity) {
                     ServerWorld serverWorld = (ServerWorld) world;
-                    shapingAnvilBlockEntity.bonk(shapingAnvilBlockEntity, serverWorld, stack);
+                    shapingAnvilBlockEntity.striker = player;
+                    try {
+                        shapingAnvilBlockEntity.bonk(shapingAnvilBlockEntity, serverWorld, stack);
+                    } finally {
+                        shapingAnvilBlockEntity.striker = null;
+                    }
                 }
             }
         }

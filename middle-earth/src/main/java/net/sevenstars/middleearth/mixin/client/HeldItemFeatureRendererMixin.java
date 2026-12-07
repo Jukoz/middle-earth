@@ -37,7 +37,7 @@ public class HeldItemFeatureRendererMixin {
                 && ((FeatureRenderer<?, ?>) (Object) this).getContextModel() instanceof BipedEntityModel<?> model) {
                 HangingLanterns.hang(matrices, arm == Arm.LEFT ? model.leftArm : model.rightArm);
             }
-            HeldFlames.noteThirdPerson(offHand, matrices.peek().getPositionMatrix());
+            HeldFlames.noteThirdPerson(offHand, matrices.peek().getPositionMatrix(), state.x, state.y, state.z);
         }
     }
 

@@ -1,0 +1,76 @@
+{
+ "textures": {
+  "particle": "#stone"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    2,
+    10,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      14,
+      0,
+      16,
+      10
+     ],
+     "texture": "#stone"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      2,
+      10
+     ],
+     "texture": "#stone"
+    },
+    "east": {
+     "uv": [
+      14,
+      6,
+      16,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      0,
+      6,
+      2,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "up": {
+     "uv": [
+      14,
+      0,
+      16,
+      2
+     ],
+     "texture": "#stone",
+     "rotation": 270
+    },
+    "down": {
+     "uv": [
+      0,
+      14,
+      2,
+      16
+     ],
+     "texture": "#stone"
+    }
+   }
+  }
+ ]
+}

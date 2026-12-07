@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    "middle-earth:foundry",
+    "middle-earth:dwarven_foundry",
+    "middle-earth:elven_foundry",
+    "middle-earth:orcish_foundry"
+  ],
+  "source": {
+    "type": "middle-earth:foundry"
+  }
+}

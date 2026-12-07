@@ -12,14 +12,15 @@ public enum RefineryCell implements StringIdentifiable {
     POT,
     WALL_BACK_LEFT, WALL_BACK, WALL_LEFT, WALL_FRONT_LEFT, WALL_FRONT,
     MOUTH,
-    POUR_LEVER,
+    CORNER_FRONT, CORNER_BACK,
     ROOF,
     ROOF_BACK_LEFT, ROOF_BACK, ROOF_LEFT, ROOF_FRONT_LEFT, ROOF_FRONT,
     CHIMNEY,
     BASIN,
     PEDESTAL,
     MOULD,
-    BELLOWS;
+    BELLOWS,
+    HOOD_BACK, HOOD, HOOD_FRONT;
 
     private final String id = name().toLowerCase(Locale.ROOT);
 
@@ -28,7 +29,6 @@ public enum RefineryCell implements StringIdentifiable {
         return id;
     }
 
-    /** The Hearth is its own block and the mouth stays empty, so neither is ever a part block. */
     public boolean isPart() {
         return this != HEARTH && this != MOUTH;
     }

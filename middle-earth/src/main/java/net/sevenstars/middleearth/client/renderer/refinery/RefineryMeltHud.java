@@ -1,88 +1,88 @@
 package net.sevenstars.middleearth.client.renderer.refinery;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.util.Identifier;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.WorldChunk;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.refinery.RefineryCrucible;
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlockEntity;
 import net.sevenstars.middleearth.block.special.refinery.RefineryLayout;
 import net.sevenstars.middleearth.block.special.refinery.RefineryMelt;
 import net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock;
-import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
+import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.ToolItemsME;
-import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
-import org.jetbrains.annotations.Nullable;
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
+import net.sevenstars.middleearth.item.items.rings.RingKnowledge;
+import net.sevenstars.middleearth.registries.content.rings.RingLorePageRegistry;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * The melt's panel at the left edge while the player stands at a running refinery, in the forge screen's style: the hot
- * crucible and the piece being made, a lava bar zoomed on the current band with its window and a needle, the fire's
- * flame (how hard a bellows pull hits), and the band's slag nugget with its progress. A thought bubble up and right of the
- * crosshair hints at the next move; it clears once the move is made and only comes back for a new need, or for the same
- * one after a short pause.
+ * The refinery's HUD; no temperatures anywhere, the fire and the metal are the cues.
+ * <ul>
+ * <li>Left of the crosshair, near a refinery with a melt, a pour or a filled mould: a faint panel with the next step
+ * that isn't about heat (add coal, pull the chain, take the piece, an unlearned craft) and the melt's rounds (cleared,
+ * burnt, still to come; the current round's slag and its progress).</li>
+ * <li>Aiming at the pull chain: what a pull does now.</li>
+ * </ul>
  */
 @Environment(EnvType.CLIENT)
 public final class RefineryMeltHud {
-    private static final Identifier THOUGHT = MiddleEarth.id("textures/gui/refinery/thought.png");
-    private static final Identifier SHEET = MiddleEarth.id("textures/gui/forge_heating.png");
-    private static final Identifier FLAME = Identifier.ofVanilla("container/furnace/lit_progress");
     private static final double REACH = 9;
-    /** The bar shows from this far under the band's target up to a little past its burn line. */
-    private static final double BELOW = 150, PAST_BURN = 20;
-    private static final int PANEL_W = 46, BAR_W = 14;
-    private static final int NEW_BAND_TICKS = 60, SETTLE_TICKS = 10, COOLDOWN_TICKS = 60;
-
-    // the bubble's state, client only
-    private static String shown = "", pending = "";
-    private static long pendingSince;
-    private static final Map<String, Long> fulfilled = new HashMap<>();
-    private static double lastFlame;
+    private static final int GAP = 10, PAD = 3, MARK = 4;
+    private static final int FACE = 0x30C6C6C6, LIGHT = 0x40FFFFFF, SHADOW = 0x40555555, OUTLINE = 0x60000000, TEXT = 0xFFFFFFFF;
+    private static final int CLEARED = 0xFF6FCF4A, BURNT = 0xFFC03020, AHEAD = 0x80A0A0A0, BAR_BACK = 0xA0202020;
 
     private RefineryMeltHud() {
     }
 
     public static void render(DrawContext context, RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.world == null || client.currentScreen != null || client.options.hudHidden) {
+        PlayerEntity player = client.player;
+        if (player == null || client.world == null || client.currentScreen != null || client.options.hudHidden) {
             return;
         }
-        RefineryHearthBlockEntity hearth = nearest(client.world, client.player.getBlockPos());
-        if (hearth == null) {
-            shown = pending = "";
-            return;
+        Aim aim = aim(client);
+        if (aim != null && aim.chain) {
+            chainHud(context, client, aim.hearth);
         }
-        RefineryMelt melt = hearth.melt();
-        long time = client.world.getTime();
-        boolean lit = lit(client.world, hearth);
-        if (melt != null) {
-            panel(context, client, melt, lit);
+        RefineryHearthBlockEntity hearth = nearest(client.world, player.getBlockPos());
+        if (hearth != null) {
+            minigame(context, client, hearth, aim != null && aim.chain && aim.hearth == hearth);
         }
-        Hint hint = bubbleHint(hint(hearth, melt, lit, time), melt, time);
-        if (hint != null) {
-            int cx = context.getScaledWindowWidth() / 2, cy = context.getScaledWindowHeight() / 2;
-            // a whole-pixel scale that keeps the cloud about a quarter of the screen's height at any GUI scale
-            int scale = Math.max(2, Math.round(context.getScaledWindowHeight() / 80F));
-            float bob = MathHelper.sin((time + tickCounter.getTickProgress(false)) / 8F) * scale;
-            bubble(context, hint.icon, cx + 6 * scale, cy - 26 * scale + Math.round(bob), scale, time);
+    }
+
+    // ---- what the crosshair is on
+
+    private record Aim(RefineryHearthBlockEntity hearth, boolean chain) {
+    }
+
+    private static @Nullable Aim aim(MinecraftClient client) {
+        if (!(client.crosshairTarget instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
+            return null;
         }
+        BlockState state = client.world.getBlockState(hit.getBlockPos());
+        if (!(state.getBlock() instanceof RefineryPartBlock)
+            || !(client.world.getBlockEntity(RefineryPartBlock.hearth(state, hit.getBlockPos())) instanceof RefineryHearthBlockEntity hearth)
+            || !hearth.formed()) {
+            return null;
+        }
+        return new Aim(hearth, hearth.controlAt(hit.getPos()) == RefineryHearthBlockEntity.Control.PULL_CHAIN);
     }
 
     private static @Nullable RefineryHearthBlockEntity nearest(ClientWorld world, BlockPos at) {
@@ -120,50 +120,77 @@ public final class RefineryMeltHud {
         return bars.getBlock() instanceof RefineryPartBlock && bars.get(RefineryPartBlock.LIT);
     }
 
-    private static void panel(DrawContext context, MinecraftClient client, RefineryMelt melt, boolean lit) {
-        int screenH = context.getScaledWindowHeight();
-        int barH = MathHelper.clamp(screenH - 150, 60, 120);
-        int h = barH + 86;
-        int x = 4, y = (screenH - h) / 2;
-        frame(context, x, y, PANEL_W, h);
+    // ---- left of the crosshair: next step and rounds
 
-        // the hot crucible and what it makes
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, SHEET, x + 3, y + 4, 228, 74, 20, 24, 256, 256);
-        context.drawItem(product(melt), x + 26, y + 8);
-
-        int bx = x + (PANEL_W - BAR_W) / 2, by = y + 32;
-        bar(context, client, melt, bx, by, barH, x + PANEL_W + 3);
-
-        // the flame: its height is how hard the next pull will hit
-        int fy = by + barH + 4;
-        int flameH = lit ? 3 + (int) Math.round(melt.flame * 11) : 0;
-        if (flameH > 0) {
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, FLAME, 14, 14, 0, 14 - flameH, x + (PANEL_W - 14) / 2, fy + 14 - flameH, 14, flameH);
-        }
-
-        // the band being driven off
-        int sy = fy + 18;
-        RefineryMelt.Band band = melt.band();
-        if (band != null) {
-            ItemStack icon = RefineryMelt.slag(band);
-            context.drawItem(icon.isEmpty() ? new ItemStack(Items.COBBLESTONE) : icon.copyWithCount(1), x + 4, sy);
-            int w = PANEL_W - 8, done = (int) Math.round(melt.progress() * w);
-            context.fill(x + 4, sy + 18, x + 4 + w, sy + 21, 0xFF373737);
-            context.fill(x + 4, sy + 18, x + 4 + done, sy + 21, 0xFF6FCF4A);
-        }
-        String count = Math.min(melt.index() + 1, melt.bands.size()) + "/" + melt.bands.size();
-        context.drawText(client.textRenderer, count, x + 22, sy + 5, 0xFF3F3F3F, false);
+    private record Step(ItemStack icon, Text text) {
     }
 
-    /** A window frame like ME's screens: black rim, light top-left, dark bottom-right, grey face. */
-    private static void frame(DrawContext context, int x, int y, int w, int h) {
-        context.fill(x + 1, y, x + w - 1, y + h, 0xFF000000);
-        context.fill(x, y + 1, x + w, y + h - 1, 0xFF000000);
-        context.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFC6C6C6);
-        context.fill(x + 1, y + 1, x + w - 2, y + 3, 0xFFFFFFFF);
-        context.fill(x + 1, y + 1, x + 3, y + h - 2, 0xFFFFFFFF);
-        context.fill(x + 2, y + h - 3, x + w - 1, y + h - 1, 0xFF555555);
-        context.fill(x + w - 3, y + 2, x + w - 1, y + h - 1, 0xFF555555);
+    /** The next step that isn't about heat; null while there's nothing to do but work the fire. */
+    private static @Nullable Step step(RefineryHearthBlockEntity hearth, @Nullable RefineryMelt melt, boolean lit, boolean onChain) {
+        ItemStack mould = hearth.mould();
+        if (!mould.isEmpty()) {
+            return RefineryTongsItem.isHot(mould) ? new Step(new ItemStack(ToolItemsME.STEEL_SMITHING_TONGS), text("tongs", "Too Hot: Take it with tongs"))
+                : new Step(mould.copyWithCount(1), text("take", "Cooled: Take it from the mould"));
+        }
+        if (melt == null && !hearth.pouring() && hearth.crucible() != null && !hearth.crucible().isEmpty()
+            && !RingKnowledge.knows(MinecraftClient.getInstance().player, RingLorePageRegistry.METALS_REFINED)) {
+            return new Step(new ItemStack(ToolItemsME.LOST_LORE_PAGE), text("unlearned", "Unlearned: Of Metals Refined"));
+        }
+        if (melt == null || hearth.pouring()) {
+            return null;
+        }
+        if (melt.clean() || melt.poured()) {
+            return onChain ? null : new Step(new ItemStack(Items.IRON_CHAIN), text("pull", "Refined: Pull the chain to pour"));
+        }
+        if (melt.band() != null && !lit) {
+            return new Step(new ItemStack(Items.COAL), text("coal", "Fire Out: Add coal"));
+        }
+        return null;
+    }
+
+    private static void minigame(DrawContext context, MinecraftClient client, RefineryHearthBlockEntity hearth, boolean onChain) {
+        TextRenderer font = client.textRenderer;
+        RefineryMelt melt = hearth.melt();
+        Step step = step(hearth, melt, lit(client.world, hearth), onChain);
+        boolean rounds = melt != null && !melt.bands.isEmpty() && !melt.poured();
+        if (step == null && !rounds) {
+            return;
+        }
+        int stepW = step == null ? 0 : 16 + 3 + font.getWidth(step.text);
+        int n = rounds ? melt.bands.size() : 0;
+        int roundsW = rounds ? Math.max(n * (MARK + 1) - 1, 16 + 3 + 30) : 0;
+        int width = Math.max(stepW, roundsW) + 2 * PAD;
+        int height = (step == null ? 0 : 16) + (step != null && rounds ? 3 : 0) + (rounds ? MARK + 2 + 16 : 0) + 2 * PAD;
+        int right = context.getScaledWindowWidth() / 2 - GAP, left = right - width;
+        int top = context.getScaledWindowHeight() / 2 - height / 2;
+        panel(context, left, top, width, height);
+        int x = left + PAD, y = top + PAD;
+        if (step != null) {
+            context.drawItem(step.icon, x, y);
+            context.drawTextWithShadow(font, step.text, x + 19, y + 4, TEXT);
+            y += 16 + 3;
+        }
+        if (rounds) {
+            for (int k = 0; k < n; k++) {
+                int mx = x + k * (MARK + 1);
+                int colour = k < melt.index() ? (melt.progress(k) >= 1 ? CLEARED : BURNT) : AHEAD;
+                context.fill(mx, y, mx + MARK, y + MARK, colour);
+                if (k == melt.index()) {
+                    context.fill(mx, y + MARK, mx + MARK, y + MARK + 1, TEXT);
+                }
+            }
+            y += MARK + 2;
+            RefineryMelt.Band band = melt.band();
+            if (band != null) {
+                ItemStack slag = RefineryMelt.slag(band);
+                context.drawItem(slag.isEmpty() ? new ItemStack(Items.COBBLESTONE) : slag.copyWithCount(1), x, y);
+                int bx = x + 19, by = y + 7, bw = width - 2 * PAD - 19;
+                context.fill(bx, by, bx + bw, by + 3, BAR_BACK);
+                context.fill(bx, by, bx + (int) Math.round(melt.progress() * bw), by + 3, CLEARED);
+            } else {
+                context.drawItem(product(melt), x, y);
+            }
+        }
     }
 
     private static ItemStack product(RefineryMelt melt) {
@@ -177,125 +204,69 @@ public final class RefineryMeltHud {
         return stack;
     }
 
-    private static void bar(DrawContext context, MinecraftClient client, RefineryMelt melt, int x, int y, int barH, int textX) {
-        RefineryMelt.Band band = melt.band();
-        double target = band != null ? band.target() : melt.floor() + BELOW / 2;
-        double low = target - BELOW, high = band != null ? melt.burnLine() + PAST_BURN : target + 90;
-        // a sunken slot like the forge's gauge
-        context.fill(x - 1, y - 1, x + BAR_W + 1, y + barH + 1, 0xFF373737);
-        context.fill(x, y, x + BAR_W + 1, y + barH + 1, 0xFFFFFFFF);
-        context.fill(x, y, x + BAR_W, y + barH, 0xFF2A2420);
-        // the lava fill from the forge's own strip, tiled up to the heat
-        int fill = (int) Math.round(MathHelper.clamp((melt.heat - low) / (high - low), 0, 1) * barH);
-        for (int done = 0; done < fill; ) {
-            int piece = Math.min(58, fill - done);
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, SHEET, x, y + barH - done - piece, 178, 56 + 58 - piece, BAR_W, piece, 256, 256);
-            done += piece;
-        }
-        if (band != null) {
-            int top = row(band.target() + melt.width, low, high, y, barH), bottom = row(band.target() - melt.width, low, high, y, barH);
-            context.fill(x, top, x + BAR_W, bottom, 0x40FFFFFF);
-            context.fill(x - 3, top, x + BAR_W + 3, top + 1, 0xFFFFD75A);
-            context.fill(x - 3, bottom, x + BAR_W + 3, bottom + 1, 0xFFFFD75A);
-            // past this red line the round burns
-            int burn = row(melt.burnLine(), low, high, y, barH);
-            context.fill(x - 3, burn, x + BAR_W + 3, burn + 1, 0xFFE03020);
-        }
-        // the needle: a mark across the bar with a pointer on its right, and the heat beside the panel
-        int needle = row(melt.heat, low, high, y, barH);
-        context.fill(x - 2, needle, x + BAR_W + 2, needle + 1, 0xFFFFFFFF);
-        context.fill(x + BAR_W + 2, needle - 2, x + BAR_W + 3, needle + 3, 0xFFFFFFFF);
-        context.fill(x + BAR_W + 3, needle - 1, x + BAR_W + 4, needle + 2, 0xFFFFFFFF);
-        context.drawText(client.textRenderer, Math.round(melt.heat) + "°C", textX, needle - 4, 0xFFFFFFFF, true);
-    }
+    // ---- the pull chain
 
-    private static int row(double heat, double low, double high, int y, int barH) {
-        return y + barH - (int) Math.round(MathHelper.clamp((heat - low) / (high - low), 0, 1) * barH);
-    }
-
-    private record Hint(String key, ItemStack icon) {
-    }
-
-    /** What the smith should do next; null while the band is being worked well. */
-    private static @Nullable Hint hint(RefineryHearthBlockEntity hearth, @Nullable RefineryMelt melt, boolean lit, long time) {
-        ItemStack mould = hearth.mould();
-        if (!mould.isEmpty()) {
-            return RefineryTongsItem.isHot(mould) ? new Hint("tongs", new ItemStack(ToolItemsME.IRON_SMITHING_TONGS)) : new Hint("take", mould.copyWithCount(1));
-        }
-        if (melt == null || hearth.pouring()) {
-            return null;
-        }
-        if (melt.clean() || melt.poured()) {
-            return new Hint("lever", new ItemStack(Items.LEVER));
-        }
-        RefineryMelt.Band band = melt.band();
-        if (band == null) {
-            return null;
-        }
-        if (!lit) {
-            return new Hint("coal", new ItemStack(Items.COAL));
-        }
-        if (melt.index() > 0 && time - melt.bandAt() < NEW_BAND_TICKS) {
-            ItemStack next = RefineryMelt.slag(band);
-            return new Hint("band" + melt.index(), next.isEmpty() ? new ItemStack(Items.COBBLESTONE) : next.copyWithCount(1));
-        }
-        double off = melt.heat - band.target();
-        if (off > melt.width) {
-            return new Hint("clock", new ItemStack(Items.CLOCK));
-        }
-        // still climbing to the floor on the fire alone, or the flame is still carrying it up: nothing to do yet
-        if (off < -melt.width && melt.heat >= melt.floor() - 5 && melt.flame <= 0.02) {
-            return new Hint("bellows", new ItemStack(SmithingBlocks.BELLOWS.asItem()));
-        }
-        return null;
-    }
-
-    /**
-     * Turns the raw need into what the bubble shows: a need must hold a moment before it shows, a shown need that is met
-     * (the need goes, or the bellows were pulled) clears and starts that need's pause, and it isn't shown again until the
-     * pause is over.
-     */
-    private static @Nullable Hint bubbleHint(@Nullable Hint need, @Nullable RefineryMelt melt, long time) {
-        String key = need == null ? "" : need.key;
-        boolean pulled = melt != null && melt.flame > lastFlame + 0.05;
-        lastFlame = melt == null ? 0 : melt.flame;
-        if (!shown.isEmpty() && (!shown.equals(key) || shown.equals("bellows") && pulled)) {
-            fulfilled.put(shown, time);
-            shown = "";
-        }
-        if (key.isEmpty()) {
-            pending = "";
-            return null;
-        }
-        if (shown.isEmpty()) {
-            if (!key.equals(pending)) {
-                pending = key;
-                pendingSince = time;
+    private static void chainHud(DrawContext context, MinecraftClient client, RefineryHearthBlockEntity hearth) {
+        RefineryMelt melt = hearth.melt();
+        ItemStack icon = ItemStack.EMPTY;
+        Text text;
+        Text second = null;
+        if (hearth.pouring()) {
+            text = text("pouring", "Pouring: Wait for the mould");
+        } else if (!hearth.mould().isEmpty()) {
+            text = text("clear_mould", "Mould Full: Clear the mould");
+        } else if (melt != null && (melt.clean() || melt.poured())) {
+            icon = product(melt);
+            text = text("pour", "Refined: Pull to pour");
+        } else if (melt != null) {
+            text = text("still_refining", "Refining: Not ready to pour");
+        } else if (hearth.crucible() != null && !hearth.crucible().isEmpty()) {
+            text = text("pull_start", "Loaded: Pull to start refining");
+            RefineryCrucible crucible = hearth.crucible();
+            if (crucible.metalsFull()) {
+                int cost = crucible.ringLoad() == null ? 0 : RefineryMelt.fea(new RefineryCrucible.Melt(RefineryCrucible.Mode.RING, crucible.ringLoad()));
+                PlayerEntity player = client.player;
+                boolean short_ = player != null && !player.isCreative() && player.experienceLevel < cost;
+                second = cost <= 0 ? text("no_cost", "Costs no levels")
+                    : Text.translatableWithFallback("hud.middle-earth.refinery.cost", "Costs %s levels", cost)
+                    .formatted(short_ ? Formatting.RED : Formatting.GREEN);
             }
-            Long met = fulfilled.get(key);
-            boolean rested = met == null || time - met >= COOLDOWN_TICKS || time < met;
-            if (rested && time - pendingSince >= SETTLE_TICKS) {
-                shown = key;
-            }
+        } else {
+            text = text("nothing_to_pour", "Empty: Nothing to pour");
         }
-        return shown.equals(key) ? need : null;
+        TextRenderer font = client.textRenderer;
+        int lines = second == null ? 1 : 2;
+        int textW = Math.max(font.getWidth(text), second == null ? 0 : font.getWidth(second));
+        int textH = lines * font.fontHeight + (lines - 1) * 2;
+        int width = (icon.isEmpty() ? 0 : 19) + textW + 2 * PAD, height = Math.max(icon.isEmpty() ? 0 : 16, textH) + 2 * PAD;
+        int left = context.getScaledWindowWidth() / 2 + GAP, top = context.getScaledWindowHeight() / 2 - height / 2;
+        panel(context, left, top, width, height);
+        int x = left + PAD;
+        if (!icon.isEmpty()) {
+            context.drawItem(icon, x, top + PAD);
+            x += 19;
+        }
+        int y = top + (height - textH) / 2 + 1;
+        context.drawTextWithShadow(font, text, x, y, TEXT);
+        if (second != null) {
+            context.drawTextWithShadow(font, second, x, y + font.fontHeight + 2, TEXT);
+        }
     }
 
-    // the cloud, its trail of dots running down-left toward the crosshair and appearing one after the other
-    private static void bubble(DrawContext context, ItemStack icon, int x, int y, int scale, long time) {
-        var matrices = context.getMatrices();
-        matrices.pushMatrix();
-        matrices.translate(x, y);
-        matrices.scale(scale, scale);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, THOUGHT, 0, 0, 0, 0, 26, 22, 32, 32);
-        long phase = (time / 10) % 4;
-        if (phase >= 1) {
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, THOUGHT, 1, 21, 26, 0, 5, 5, 32, 32);
-        }
-        if (phase >= 2) {
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, THOUGHT, -3, 27, 26, 6, 3, 3, 32, 32);
-        }
-        context.drawItem(icon, 5, 3);
-        matrices.popMatrix();
+    private static Text text(String key, String fallback) {
+        return Text.translatableWithFallback("hud.middle-earth.refinery." + key, fallback);
+    }
+
+    // ME's panel, faint: black outline with its corners cut, a light edge top left and a dark one bottom right
+    private static void panel(DrawContext context, int x, int y, int w, int h) {
+        context.fill(x + 1, y, x + w - 1, y + 1, OUTLINE);
+        context.fill(x + 1, y + h - 1, x + w - 1, y + h, OUTLINE);
+        context.fill(x, y + 1, x + 1, y + h - 1, OUTLINE);
+        context.fill(x + w - 1, y + 1, x + w, y + h - 1, OUTLINE);
+        context.fill(x + 1, y + 1, x + w - 2, y + 2, LIGHT);
+        context.fill(x + 1, y + 2, x + 2, y + h - 2, LIGHT);
+        context.fill(x + 2, y + h - 2, x + w - 1, y + h - 1, SHADOW);
+        context.fill(x + w - 2, y + 1, x + w - 1, y + h - 2, SHADOW);
+        context.fill(x + 2, y + 2, x + w - 2, y + h - 2, FACE);
     }
 }

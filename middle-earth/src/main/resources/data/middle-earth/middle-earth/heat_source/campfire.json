@@ -1,0 +1,14 @@
+{
+  "blocks": [
+    "minecraft:campfire"
+  ],
+  "properties": {
+    "lit": "true"
+  },
+  "max_heat": 50,
+  "seconds_to_max": 10,
+  "particle": {
+    "type": "minecraft:flame"
+  },
+  "sound": "minecraft:block.fire.ambient"
+}

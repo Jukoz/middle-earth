@@ -5,6 +5,8 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.registry.tag.ItemTags;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.client.renderer.ArmedEntityRenderStateAccess;
+import net.sevenstars.middleearth.client.renderer.light.HeldFlames;
 import net.sevenstars.middleearth.client.model.equipment.CustomHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.HelmetAddonModel;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
@@ -64,7 +66,16 @@ public class HelmetArmorRenderer implements ArmorRenderer {
                         Identifier.of(MiddleEarth.MOD_ID, texture.replaceAll(".png", "_addition.png")), dyeable);
             }
         }
-        
+
+        if (contextModel != null && HeldFlames.hasWornFlames(stack)) {
+            ItemStack worn = state instanceof ArmedEntityRenderStateAccess access && !access.getHeadStackItself().isEmpty()
+                ? access.getHeadStackItself() : stack;
+            matrices.push();
+            contextModel.head.applyTransform(matrices);
+            HeldFlames.noteWorn(worn, matrices.peek().getPositionMatrix(), state.x, state.y, state.z);
+            matrices.pop();
+        }
+
         HelmetAttachmentDataComponent hoodDataComponent = stack.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA);
         if (hoodDataComponent == null) return;
 

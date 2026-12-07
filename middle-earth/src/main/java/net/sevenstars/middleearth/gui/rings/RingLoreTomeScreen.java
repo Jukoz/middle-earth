@@ -75,7 +75,7 @@ public class RingLoreTomeScreen extends HandledScreen<RingLoreTomeScreenHandler>
     private static final int FADED = 0xFF7A6A58;
     private static final int HOVER = 0xFF8A4B12;
     private static final int[] POLARITY_INK = {0xFF8A6A12, 0xFF5A5A50, 0xFF7A1E1E};
-    private static final String[] POLARITIES = {"hallowed", "unbound", "corrupted"};
+    private static final String[] POLARITIES = {"hallowed", "neutral", "corrupted"};
     private static final String SCREEN = "screen." + MiddleEarth.MOD_ID + ".ring_lore_tome.";
     /** Overlay in the book's layout tearing both pages down to a scrap by the spine; the contents' torn mark below. */
     private static final Identifier TORN = MiddleEarth.id("textures/gui/ring_lore_tome/torn_page.png");

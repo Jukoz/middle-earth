@@ -21,6 +21,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.item.ToolItemsME;
+import net.sevenstars.middleearth.item.DataComponentTypesME;
+import net.sevenstars.middleearth.features.smithing.heat.HeatSource;
+import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 
 /**
  * A piece set down from the tongs: it lies flat where it lands and is never picked up by walking over it. Tongs lift
@@ -31,6 +34,9 @@ public class SetDownPieceEntity extends Entity {
     /** A dropped item's lifetime, 5 minutes. */
     private static final int DESPAWN_AGE = 6000;
     private int age;
+    // unrounded heat and time on the current heat source; server only, a reload just starts the count again
+    private float heat;
+    private int heatTicks;
 
     public SetDownPieceEntity(EntityType<?> type, World world) {
         super(type, world);
@@ -70,13 +76,41 @@ public class SetDownPieceEntity extends Entity {
         double friction = isOnGround() ? 0.5 : 0.98;
         setVelocity(getVelocity().multiply(friction, isOnGround() ? 0 : 0.98, friction));
         World world = getEntityWorld();
-        if (world.isClient()) {
-            if (RefineryTongsItem.isHot(getPiece()) && world.random.nextInt(8) == 0) {
-                world.addParticleClient(ParticleTypes.SMOKE, getX(), getY() + 0.05, getZ(), 0, 0.02, 0);
-            }
-        } else if (getPiece().isEmpty() || ++age >= DESPAWN_AGE) {
+        // heat rising off it is HeatParticles' job, client side
+        if (!world.isClient() && (!heat((ServerWorld) world) || getPiece().isEmpty() || ++age >= DESPAWN_AGE)) {
             discard();
         }
+    }
+
+    /** A piece lying in or on a heat source heats slowly; false when the source burnt it away. */
+    private boolean heat(ServerWorld world) {
+        ItemStack piece = getPiece();
+        HeatSource source = HeatSource.at(world, getBlockPos());
+        if (source == null) {
+            source = HeatSource.at(world, getBlockPos().down());
+        }
+        if (source == null || !RefineryTongsItem.heatable(piece)) {
+            heatTicks = 0;
+            heat = 0; // off the fire the piece's own temperature is the truth (it cools)
+            if (age % 20 == 0 && RefineryTongsItem.isHot(piece)) {
+                ItemStack cooler = piece.copy();
+                if (net.sevenstars.middleearth.features.smithing.heat.Cooling.cool(world, cooler)) setPiece(cooler);
+            }
+            return true;
+        }
+        heatTicks++;
+        heat = source.heated(Math.max(heat, RefineryTongsItem.temperature(piece)), true);
+        if (HeatSource.burnsAway(heat)) {
+            RefineryTongsItem.burnAway(world, getEntityPos());
+            return false;
+        }
+        if (HeatSource.kept(heat) > RefineryTongsItem.temperature(piece)) {
+            ItemStack hotter = piece.copy();
+            hotter.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(HeatSource.kept(heat)));
+            setPiece(hotter);
+        }
+        source.effects(world, getEntityPos(), heatTicks);
+        return true;
     }
 
     @Override
@@ -104,6 +138,12 @@ public class SetDownPieceEntity extends Entity {
         if (tongs != null) {
             if (!RefineryTongsItem.held(tongs).isEmpty()) {
                 return ActionResult.PASS;
+            }
+            if (!RefineryTongsItem.canGrip(tongs, piece)) {
+                if (!world.isClient()) {
+                    RefineryTongsItem.tooWeak(player);
+                }
+                return ActionResult.FAIL;
             }
             if (!world.isClient()) {
                 RefineryTongsItem.hold(tongs, piece.copy());

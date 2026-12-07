@@ -1,0 +1,197 @@
+{
+  "textures": {
+    "foundry": "middle-earth:block/dwarven_foundry",
+    "particle": "middle-earth:block/dwarven_foundry"
+  },
+  "elements": [
+    {
+      "name": "crank 1",
+      "from": [
+        7,
+        7,
+        18
+      ],
+      "to": [
+        14,
+        9,
+        19
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            5.71429,
+            5.66667,
+            6.71429,
+            6
+          ],
+          "texture": "#foundry"
+        },
+        "north": {
+          "uv": [
+            4.71429,
+            5.66667,
+            5.71429,
+            6
+          ],
+          "texture": "#foundry"
+        },
+        "up": {
+          "uv": [
+            5.14286,
+            0,
+            6.14286,
+            0.16667
+          ],
+          "texture": "#foundry"
+        },
+        "down": {
+          "uv": [
+            6.14286,
+            0,
+            7.14286,
+            0.16667
+          ],
+          "texture": "#foundry"
+        },
+        "west": {
+          "uv": [
+            0,
+            1.5,
+            0.14286,
+            1.83333
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            0,
+            1.5,
+            0.14286,
+            1.83333
+          ],
+          "texture": "#foundry"
+        }
+      }
+    },
+    {
+      "name": "crank 2",
+      "from": [
+        12,
+        7,
+        19
+      ],
+      "to": [
+        14,
+        9,
+        21
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            2.85714,
+            5.83333,
+            3.14286,
+            6.16667
+          ],
+          "texture": "#foundry"
+        },
+        "west": {
+          "uv": [
+            7.42857,
+            8,
+            7.71429,
+            8.33333
+          ],
+          "texture": "#foundry"
+        },
+        "up": {
+          "uv": [
+            7.71429,
+            8,
+            8,
+            8.33333
+          ],
+          "texture": "#foundry"
+        },
+        "down": {
+          "uv": [
+            8.42857,
+            5.66667,
+            8.71429,
+            6
+          ],
+          "texture": "#foundry"
+        }
+      }
+    },
+    {
+      "name": "crank cap",
+      "from": [
+        12,
+        7,
+        21
+      ],
+      "to": [
+        14,
+        9,
+        22
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.42857,
+            5.66667,
+            8.71429,
+            6
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            15.85714,
+            1,
+            16,
+            1.33333
+          ],
+          "texture": "#foundry"
+        },
+        "south": {
+          "uv": [
+            8.85714,
+            8,
+            9.14286,
+            8.33333
+          ],
+          "texture": "#foundry"
+        },
+        "west": {
+          "uv": [
+            0,
+            1.16667,
+            0.14286,
+            1.5
+          ],
+          "texture": "#foundry"
+        },
+        "up": {
+          "uv": [
+            13.57143,
+            0,
+            13.85714,
+            0.16667
+          ],
+          "texture": "#foundry"
+        },
+        "down": {
+          "uv": [
+            14.14286,
+            0,
+            14.42857,
+            0.16667
+          ],
+          "texture": "#foundry"
+        }
+      }
+    }
+  ]
+}

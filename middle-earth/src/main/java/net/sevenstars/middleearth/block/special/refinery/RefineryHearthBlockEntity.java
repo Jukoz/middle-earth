@@ -4,14 +4,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeverBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -30,7 +33,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
@@ -45,9 +50,15 @@ import net.sevenstars.middleearth.item.dataComponents.RingForgingDataComponent;
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 import net.minecraft.util.collection.DefaultedList;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
+import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
 import net.sevenstars.middleearth.features.smithing.SmithingRecipes;
+import net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleVesselBlock;
+import net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleVesselBlockEntity;
+import net.sevenstars.middleearth.features.cooking.block.plate.PlateBlockEntity;
+import net.sevenstars.middleearth.features.smithing.SmithingItems;
+import net.sevenstars.middleearth.features.smithing.item.CrucibleLoad;
+import net.sevenstars.middleearth.features.smithing.item.CrucibleTongsItem;
 import net.sevenstars.middleearth.features.smithing.recipe.AlloyingRecipe;
-import net.sevenstars.middleearth.gui.refinery.RefineryCrucibleScreenHandler;
 import net.sevenstars.middleearth.gui.refinery.RefineryFuelboxScreenHandler;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.recipe.Ingredient;
@@ -55,63 +66,64 @@ import net.minecraft.recipe.Ingredient;
 /**
  * The refinery's controller. Unformed, it re-checks the build once a second and forms it when whole and a player who
  * knows "Of Metals Refined" is near: every cell is swapped for a {@link RefineryPartBlock} and the replaced blocks are
- * kept here. Formed, it runs the controls (levers, bellows, pour and mould) and puts the blocks back when any part goes.
+ * kept here. Formed, it runs the controls (pull chain, bellows and mould) and puts the blocks back when any part goes.
  * Control state is timestamped in world ticks and synced so the client can animate it.
  */
 public class RefineryHearthBlockEntity extends BlockEntity {
-    public enum Control { POUR_LEVER, BELLOWS, MOULD }
+    public enum Control { PULL_CHAIN, BELLOWS, MOULD }
 
-    /** A bellows stroke, and the shortest gap between puffs when the use key is held. */
     public static final int PUMP_TICKS = 12;
-    public static final int LEVER_TICKS = 4;
-    // the pour, in ticks from the pull: the pot tips over TIP, holds, then returns; metal runs from STREAM_START to STREAM_END
-    public static final int TIP = 20, HOLD_END = 60, POUR_TICKS = 80, STREAM_START = 18, STREAM_END = 62;
-    public static final float POT_TILT = 0.45F;
-    // when a band clears its slag nuggets leave the spout NUGGET_GAP ticks apart, and live NUGGET_LIFE ticks
+    public static final int PULL_TICKS = 18;
+    public static final int LID_DROP = 15, SINK_END = 35;
+    public static final int LIFT = 40, RISE_END = 80, TIP_END = 95, STREAM_START = 95, STREAM_END = 135, UNTIP_END = 150,
+        POUR_TICKS = 180;
     public static final int NUGGET_GAP = 12, NUGGET_LIFE = 70;
     private static final int SYNC_EVERY = 5, BASIN_TYPES = 6;
-    private static final int SLIDE = 26;
+    private static final int SLIDE = 8;
+    private static final double SLAG_Y = 13, SLAG_IN = 1, SLAG_OUT = -2.5;
     private static final double WATER = 10, BASIN_FLOOR = 3;
-    /** Age at which a nugget drops into the basin water. */
     public static final int NUGGET_SPLASH = splashAge();
     private static final int CHECK_EVERY = 20;
     private static final int NAG_EVERY = 200;
     private static final double SMITH_REACH = 8;
     private static final int HOT = 100;
-    private static final int POUR = RefineryLayout.index(RefineryLayout.Kind.POUR_LEVER);
     private static final int PLATE = RefineryLayout.index(RefineryLayout.Kind.PLATE);
     private static final int CHIMNEY = RefineryLayout.index(RefineryLayout.Kind.CHIMNEY);
     private static final int BARS = RefineryLayout.index(RefineryLayout.Kind.BARS);
     private static final int MOUTH = RefineryLayout.index(RefineryLayout.Kind.MOUTH);
     private static final int BASIN = RefineryLayout.index(RefineryLayout.Kind.CAULDRON);
+    private static final int POT = RefineryLayout.index(RefineryLayout.Kind.CRUCIBLE);
+    private static final String CRUCIBLE_LANG = "message.middle-earth.crucible.";
+    private static final int INGOT_MB = 144, NUGGET_MB = 16;
 
     private final BlockState[] parts = new BlockState[RefineryLayout.PARTS.size()];
+    private ItemStack plateItem = ItemStack.EMPTY;
     private @Nullable RefineryTheme theme;
     private long nextNag;
     private boolean changing;
     private boolean relit;
 
     private boolean pouring;
-    private long pumpAt = -100, pourAt = -1000;
+    private boolean potless;
+    private long pumpAt = -100, pourAt = -1000, pullAt = -100, lowerAt = -1000;
     private @Nullable RefineryMelt melt;
-    /** What the last pour left in the mould: a hot ring or an ingot. */
     private ItemStack mould = ItemStack.EMPTY;
-    /** Quenched slag nuggets in the basin, a stack per kind at most. */
     private final DefaultedList<ItemStack> basin = DefaultedList.ofSize(BASIN_TYPES, ItemStack.EMPTY);
     private long slagAt = -1000;
     private int slagCount;
     private ItemStack slagItem = ItemStack.EMPTY;
-    /** Set while building the client's copy, which leaves out what only the server needs. */
     private boolean forClient;
 
-    private final RefineryFuelbox fuelbox = new RefineryFuelbox(this::fuelboxChanged, this::canUseStores);
+    private final RefineryFuelbox fuelbox = new RefineryFuelbox(this::fuelboxChanged, this::canUseStores, () -> world);
     private final RefineryCrucible crucible = new RefineryCrucible(this::crucibleChanged, this::canUseStores, this::alloys);
+    public static final int LOAD_GAP = 5;
+    private static final float XP_PER_INGOT = 1.5F;
+    private final long[] shownAt = new long[RefineryCrucible.SIZE];
 
     public RefineryHearthBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityRegistryME.REFINERY_HEARTH, pos, state);
     }
 
-    /** The fuel store; only usable, and only fed by hoppers, while the refinery is formed. */
     public @Nullable RefineryFuelbox fuelbox() {
         return formed() ? fuelbox : null;
     }
@@ -122,7 +134,7 @@ public class RefineryHearthBlockEntity extends BlockEntity {
     }
 
     private void fuelboxChanged() {
-        markDirty();
+        sync();
         if (!changing && world instanceof ServerWorld serverWorld && formed()) {
             BlockPos bars = RefineryLayout.at(pos, front(), RefineryLayout.PARTS.get(BARS));
             BlockState now = serverWorld.getBlockState(bars);
@@ -135,17 +147,14 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         }
     }
 
-    /** The pot's load before a melt; only usable while the refinery is formed. */
     public @Nullable RefineryCrucible crucible() {
         return formed() ? crucible : null;
     }
 
-    /** What the pot holds, for drawing it; empty while unformed. */
     public RefineryCrucible contents() {
         return crucible;
     }
 
-    /** ME's forge alloys (every alloying recipe with more than one ingredient that gives a real metal); server only. */
     /** The forge's melt-down recipes (four bronze back into bronze) take the alloy itself; the pot makes alloys only. */
     private static boolean meltDown(AlloyingRecipe recipe, MetalTypes metal) {
         for (Ingredient input : recipe.inputs) {
@@ -158,16 +167,20 @@ public class RefineryHearthBlockEntity extends BlockEntity {
     }
 
     private List<AlloyingRecipe> alloys() {
+        return alloyRecipes().stream().map(RecipeEntry::value).toList();
+    }
+
+    public List<RecipeEntry<AlloyingRecipe>> alloyRecipes() {
         if (!(world instanceof ServerWorld serverWorld)) {
             return List.of();
         }
-        List<AlloyingRecipe> found = new ArrayList<>();
+        List<RecipeEntry<AlloyingRecipe>> found = new ArrayList<>();
         for (RecipeEntry<AlloyingRecipe> entry : serverWorld.getRecipeManager().getAllOfType(SmithingRecipes.FORGE)) {
             AlloyingRecipe recipe = entry.value();
             MetalTypes metal = RefineryCrucible.metal(recipe.getAlloyResult());
             if (recipe.inputs.size() > 1 && metal != null && metal != MetalTypes.CHICKEN_NUGGY && metal != MetalTypes.EMPTY
                 && !meltDown(recipe, metal)) {
-                found.add(recipe);
+                found.add(entry);
             }
         }
         return found;
@@ -179,13 +192,184 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         }
     }
 
-    public void openCrucible(ServerPlayerEntity player) {
-        if (melt != null) {
-            player.sendMessage(Text.translatable("message.middle-earth.refinery.too_hot"), true);
-        } else if (formed()) {
-            player.openHandledScreen(new SimpleNamedScreenHandlerFactory((syncId, inventory, user) ->
-                new RefineryCrucibleScreenHandler(syncId, inventory, crucible, this::begin), Text.translatable("container.middle-earth.refinery_crucible")));
+    public boolean idle() {
+        return formed() && !potless && melt == null && !pouring;
+    }
+
+    public boolean hasPot() {
+        return !potless;
+    }
+
+    /** Locking Crucible Tongs on the pot. */
+    public void tongs(ServerWorld world, PlayerEntity player, ItemStack tongs) {
+        if (!formed()) {
+            return;
         }
+        if (pouring) {
+            player.sendMessage(Text.translatable(CRUCIBLE_LANG + "busy"), true);
+            return;
+        }
+        CrucibleLoad held = CrucibleTongsItem.load(tongs);
+        String refused;
+        if (!potless) {
+            if (held != null) {
+                refused = CRUCIBLE_LANG + "has_pot";
+            } else {
+                refused = liftRefusal();
+                if (refused == null) {
+                    CrucibleTongsItem.hold(tongs, takeOut());
+                    potless = true;
+                    parts[POT] = null;
+                }
+            }
+        } else if (held == null) {
+            refused = CRUCIBLE_LANG + "no_pot";
+        } else {
+            refused = setIn(world, held);
+            if (refused == null) {
+                CrucibleTongsItem.hold(tongs, null);
+            }
+        }
+        if (refused != null) {
+            player.sendMessage(Text.translatable(refused), true);
+            return;
+        }
+        Vec3d pot = RefineryLayout.toWorld(pos, front(), 25, 24, 24);
+        world.playSound(null, pot.x, pot.y, pot.z, SoundEvents.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.9F, 1.1F);
+        markDirty();
+        sync();
+    }
+
+    /** Why the pot can't come out now, or null: a ring melt stays in until poured, a melt still refining until refined. */
+    private @Nullable String liftRefusal() {
+        if (melt == null) {
+            return null;
+        }
+        if (melt.mode == RefineryCrucible.Mode.RING) {
+            return "message.middle-earth.refinery.pot_ring";
+        }
+        return !melt.clean() && !melt.poured() ? "message.middle-earth.refinery.pot_refining" : null;
+    }
+
+    /** Empties the pot into a crucible load. */
+    private CrucibleLoad takeOut() {
+        List<ItemStack> inputs = new ArrayList<>();
+        for (ItemStack stack : crucible.getHeldStacks()) {
+            if (!stack.isEmpty()) {
+                inputs.add(stack.copy());
+            }
+        }
+        changing = true;
+        crucible.getHeldStacks().clear();
+        changing = false;
+        CrucibleLoad load = new CrucibleLoad(inputs, 0, "empty", 0);
+        if (melt != null && liftRefusal() == null) {
+            melt.startPouring();
+            float heat = (float) MathHelper.clamp((melt.heat - RefineryMelt.AMBIENT) / (RefineryMelt.MOLTEN - RefineryMelt.AMBIENT), 0, 1);
+            load = new CrucibleLoad(inputs, melt.storage(), melt.metal.getName(), heat, world == null ? 0 : world.getTime());
+        }
+        melt = null;
+        return load;
+    }
+
+    /** Sets a crucible into the empty pot spot, or says why not. */
+    private @Nullable String setIn(ServerWorld world, CrucibleLoad held) {
+        if (held.storage() > 0 && !held.inputs().isEmpty()) {
+            return "message.middle-earth.refinery.pot_unfit";
+        }
+        if (held.storage() > 0) {
+            MetalTypes metal = MetalTypes.fromValue(held.metal());
+            int ingots = held.storage() / INGOT_MB, nuggets = held.storage() % INGOT_MB / NUGGET_MB;
+            if (metal == null || metal.getIngot() == null || metal.getNugget() == null || ingots + nuggets <= 0) {
+                return "message.middle-earth.refinery.pot_unfit";
+            }
+            melt = RefineryMelt.molten(metal, ingots, nuggets, held.heatAt(world.getTime()), world.getTime());
+            lowerAt = world.getTime();
+        } else {
+            changing = true;
+            boolean fits = true;
+            for (ItemStack input : held.inputs()) {
+                ItemStack left = input.copy();
+                while (!left.isEmpty() && crucible.addOne(left)) {
+                }
+                fits &= left.isEmpty();
+            }
+            if (!fits) {
+                crucible.getHeldStacks().clear();
+                changing = false;
+                return "message.middle-earth.refinery.pot_unfit";
+            }
+            changing = false;
+            Arrays.fill(shownAt, 0);
+        }
+        potless = false;
+        // the built pot keeps the way it was placed; one set in with tongs faces as the Hearth does
+        if (parts[POT] == null || !parts[POT].isOf(SmithingBlocks.CRUCIBLE)) {
+            parts[POT] = SmithingBlocks.CRUCIBLE.getDefaultState().with(CrucibleVesselBlock.FACING, front());
+        }
+        return null;
+    }
+
+    public boolean shown(int slot, long time) {
+        return time >= shownAt[slot];
+    }
+
+    /** Puts {@code stacks} into {@code slots}, each a moment after the last. */
+    public void load(ServerPlayerEntity player, int[] slots, List<ItemStack> stacks) {
+        if (!idle() || world == null) {
+            stacks.forEach(stack -> giveBack(player, stack));
+            return;
+        }
+        boolean metals = slots.length > 0 && slots[0] < RefineryCrucible.METALS;
+        changing = true;
+        for (int i = metals ? 0 : RefineryCrucible.METALS; i < (metals ? RefineryCrucible.METALS : RefineryCrucible.SIZE); i++) {
+            giveBack(player, crucible.removeStack(i));
+        }
+        long now = world.getTime();
+        for (int k = 0; k < slots.length; k++) {
+            crucible.setStack(slots[k], stacks.get(k));
+            shownAt[slots[k]] = now + (long) k * LOAD_GAP;
+        }
+        changing = false;
+        markDirty();
+        sync();
+    }
+
+    public boolean nuggetsOnly() {
+        return formed() && !potless && !pouring && melt != null && melt.nuggetsOnly() > 0;
+    }
+
+    /** Hands the pot's load back to the player (what doesn't fit drops). */
+    public void empty(ServerPlayerEntity player) {
+        if (nuggetsOnly()) {
+            melt = null;
+            markDirty();
+            sync();
+            Vec3d pot = RefineryLayout.toWorld(pos, front(), 25, 24, 24);
+            world.playSound(null, pot.x, pot.y, pot.z, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.6F, 1.2F);
+            return;
+        }
+        if (!idle() || crucible.isEmpty()) {
+            return;
+        }
+        changing = true;
+        for (int i = 0; i < RefineryCrucible.SIZE; i++) {
+            giveBack(player, crucible.removeStack(i));
+        }
+        changing = false;
+        markDirty();
+        sync();
+        player.getEntityWorld().playSound(null, player.getBlockPos(), SoundEvents.ITEM_BUNDLE_REMOVE_ONE, SoundCategory.BLOCKS, 0.6F, 0.9F);
+    }
+
+    private static void giveBack(ServerPlayerEntity player, ItemStack stack) {
+        if (!player.isCreative() && !stack.isEmpty()) {
+            player.getInventory().offerOrDrop(stack);
+        }
+    }
+
+    public void addedByHand(int slot) {
+        shownAt[slot] = 0;
     }
 
     public void openFuelbox(ServerPlayerEntity player) {
@@ -239,43 +423,29 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         return pourAt;
     }
 
-    /** How far the pot is tipped, 0..1, {@code poured} ticks after the pull. */
-    public static float tilt(float poured) {
-        if (poured < 0 || poured >= POUR_TICKS) {
-            return 0;
-        }
-        if (poured < TIP) {
-            return ease(poured / TIP);
-        }
-        return poured < HOLD_END ? 1 : 1 - ease((poured - HOLD_END) / (POUR_TICKS - HOLD_END));
+    public long pullAt() {
+        return pullAt;
     }
 
-    private static float ease(float t) {
-        return t * t * (3 - 2 * t);
+    public long lowerAt() {
+        return lowerAt;
     }
 
     public static boolean streaming(float poured) {
         return poured >= STREAM_START && poured < STREAM_END;
     }
 
-    /** Ticks after a band clears at which its slag nugget {@code k} leaves the spout. */
     public static int slagStart(int k) {
         return k * NUGGET_GAP;
     }
 
-    /**
-     * Where a slag nugget is {@code age} ticks after it leaves the spout, in model pixels: it slides down the 22.5 degree
-     * spout, drops in an arc into the basin and sinks to the floor.
-     */
+    /** Where a slag nugget is {@code age} ticks after it sets out, in model pixels. */
     public static Vec3d nuggetAt(float age) {
-        double y0 = 22.5, z0 = 8;
-        double y1 = 21 - 14 * Math.sin(Math.toRadians(22.5)) + 1.5, z1 = 8 - 14 * Math.cos(Math.toRadians(22.5));
         if (age < SLIDE) {
-            double k = age / SLIDE;
-            return new Vec3d(24, y0 + (y1 - y0) * k, z0 + (z1 - z0) * k);
+            return new Vec3d(24, SLAG_Y, SLAG_IN + (SLAG_OUT - SLAG_IN) * age / SLIDE);
         }
         double t = Math.min(age - SLIDE, NUGGET_SPLASH - SLIDE);
-        double y = y1 - 0.0625 * t * t, z = z1 - 0.3 * t;
+        double y = SLAG_Y - 0.0625 * t * t, z = SLAG_OUT - 0.3 * t;
         if (age > NUGGET_SPLASH) {
             y = Math.max(BASIN_FLOOR, WATER - 0.2 * (age - NUGGET_SPLASH));
         }
@@ -283,11 +453,10 @@ public class RefineryHearthBlockEntity extends BlockEntity {
     }
 
     private static int splashAge() {
-        double y1 = 21 - 14 * Math.sin(Math.toRadians(22.5)) + 1.5;
-        return SLIDE + (int) Math.ceil(Math.sqrt((y1 - WATER) / 0.0625));
+        return SLIDE + (int) Math.ceil(Math.sqrt((SLAG_Y - WATER) / 0.0625));
     }
 
-    private boolean formed() {
+    public boolean formed() {
         BlockState state = getCachedState();
         return state.getBlock() instanceof RefineryHearthBlock && state.get(RefineryHearthBlock.FORMED);
     }
@@ -318,6 +487,70 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         }
     }
 
+    /** The melt's heat while the lid hides it, by {@link RefineryMelt#heatStage()}. */
+    private static void lidOnCues(World world, BlockPos pos, Direction front, double stage) {
+        Random random = world.random;
+        if (stage < 1) {
+            return;
+        }
+        boolean hot = stage >= 2, burning = stage >= 3;
+        if (random.nextFloat() < (burning ? 0.5F : hot ? 0.25F : 0.08F)) {
+            Vec3d at = RefineryLayout.toWorld(pos, front, 20 + random.nextDouble() * 8, 20 + random.nextDouble() * 2, 20 + random.nextDouble() * 8);
+            world.addParticleClient(ParticleTypeRegistryME.HEAT_SMOKE, at.x, at.y, at.z, 1 / 16.0, 0, 0);
+        }
+        if (hot && random.nextFloat() < (burning ? 0.8F : 0.25F)) {
+            double[] p = rim(random, 17, 31, 18, 30);
+            Vec3d at = RefineryLayout.toWorld(pos, front, p[0], 16.2, p[1]);
+            world.addParticleClient(burning && random.nextBoolean() ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME,
+                at.x, at.y, at.z, 0, 0.01 + random.nextDouble() * 0.015, 0);
+        }
+        if (hot && random.nextFloat() < (burning ? 0.6F : 0.08F)) {
+            double[] p = rim(random, 18, 30, 19, 29);
+            Vec3d at = RefineryLayout.toWorld(pos, front, p[0], 15.5, p[1]);
+            Vec3d centre = RefineryLayout.toWorld(pos, front, 24, 15.5, 24);
+            Vec3d out = at.subtract(centre).normalize().multiply(0.04 + random.nextDouble() * 0.04);
+            world.addParticleClient(ParticleTypeRegistryME.MOLTEN_SPARK, at.x, at.y, at.z, out.x, 0.05 + random.nextDouble() * 0.04, out.z);
+        }
+        if (burning && random.nextFloat() < 0.1F) {
+            Vec3d at = RefineryLayout.toWorld(pos, front, 24, 16, 24);
+            world.addParticleClient(ParticleTypes.LAVA, at.x, at.y, at.z, 0, 0, 0);
+        }
+        Vec3d pot = RefineryLayout.toWorld(pos, front, 24, 15.5, 24);
+        if (burning) {
+            if (random.nextFloat() < 1 / 6F) {
+                world.playSoundClient(pot.x, pot.y, pot.z, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS,
+                    0.2F, 1.5F + random.nextFloat() * 0.4F, false);
+            }
+            if (random.nextFloat() < 1 / 8F) {
+                world.playSoundClient(pot.x, pot.y, pot.z, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.5F, 1.1F + random.nextFloat() * 0.3F, false);
+            }
+        } else if (hot) {
+            if (random.nextFloat() < 1 / 10F) {
+                world.playSoundClient(pot.x, pot.y, pot.z, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.4F, 0.8F + random.nextFloat() * 0.2F, false);
+            }
+            if (random.nextFloat() < 1 / 40F) {
+                world.playSoundClient(pot.x, pot.y, pot.z, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, 0.4F, 0.9F, false);
+            }
+        } else if (random.nextFloat() < 1 / 50F) {
+            world.playSoundClient(pot.x, pot.y, pot.z, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, 0.2F, 0.6F + random.nextFloat() * 0.1F, false);
+        }
+    }
+
+    /** A random point on the edge of the rectangle x0..x1, z0..z1 (model pixels). */
+    private static double[] rim(Random random, double x0, double x1, double z0, double z1) {
+        double w = x1 - x0, d = z1 - z0, t = random.nextDouble() * 2 * (w + d);
+        if (t < w) {
+            return new double[]{x0 + t, z0};
+        }
+        if ((t -= w) < d) {
+            return new double[]{x1, z0 + t};
+        }
+        if ((t -= d) < w) {
+            return new double[]{x1 - t, z1};
+        }
+        return new double[]{x0, z1 - (t - w)};
+    }
+
     public static void clientTick(World world, BlockPos pos, BlockState state, RefineryHearthBlockEntity hearth) {
         if (!state.get(RefineryHearthBlock.FORMED)) {
             return;
@@ -333,20 +566,28 @@ public class RefineryHearthBlockEntity extends BlockEntity {
                     blow.x + (world.random.nextDouble() - 0.5) * 0.02, 0.01, blow.z + (world.random.nextDouble() - 0.5) * 0.02);
             }
         }
+        for (int i = 0; i < RefineryCrucible.SIZE; i++) {
+            if (hearth.shownAt[i] == time && !hearth.crucible.getStack(i).isEmpty()) {
+                Vec3d pot = RefineryLayout.toWorld(pos, front, 25, 24, 24);
+                world.playSoundClient(pot.x, pot.y, pot.z, i >= RefineryCrucible.METALS ? SoundEvents.ITEM_BUNDLE_INSERT
+                    : SoundEvents.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.6F, 0.8F + i * 0.05F, false);
+            }
+        }
         long poured = time - hearth.pourAt;
         if (streaming(poured) && poured % 6 == 0) {
-            // the pot's lip where the metal leaves it, with the pot tipped
-            Vec3d lip = RefineryLayout.toWorld(pos, front, 35, 24, 24 + (world.random.nextDouble() - 0.5) * 3);
+            Vec3d lip = RefineryLayout.toWorld(pos, front, 33, 20, 24 + (world.random.nextDouble() - 0.5) * 2);
             Vec3d out = RefineryLayout.toWorld(BlockPos.ORIGIN, front, 24 + (world.random.nextDouble() - 0.3) * 0.3, 0,
                 24 + (world.random.nextDouble() - 0.5) * 0.3).subtract(0.5, 0, 0.5);
             world.addParticleClient(ParticleTypeRegistryME.MOLTEN_SPARK, lip.x, lip.y, lip.z, out.x, 0.03 + world.random.nextDouble() * 0.02, out.z);
         }
         if (hearth.melt != null) {
-            // the client runs the same heat model between the server's corrections
             BlockState bars = world.getBlockState(RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(BARS)));
             boolean fire = bars.getBlock() instanceof RefineryPartBlock && bars.get(RefineryPartBlock.LIT);
             hearth.melt.stepHeat(0.05, fire);
             hearth.melt.work(0.05, time);
+            if (time - hearth.pourAt >= POUR_TICKS + LID_DROP && time - hearth.lowerAt >= SINK_END) {
+                lidOnCues(world, pos, front, hearth.melt.heatStage());
+            }
         }
         long slagged = time - hearth.slagAt;
         for (int k = 0; k < hearth.slagCount; k++) {
@@ -362,22 +603,18 @@ public class RefineryHearthBlockEntity extends BlockEntity {
                     0.15F, 1.8F, false);
             }
         }
-        // the chimney smokes while the fire in the fuelbox burns
         BlockState bars = world.getBlockState(RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(BARS)));
         if (bars.getBlock() instanceof RefineryPartBlock && bars.get(RefineryPartBlock.LIT)) {
             chimneySmoke(world, RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(CHIMNEY)));
         }
         if (!hearth.mould.isEmpty() && time % 8 == 0) {
-            Vec3d mould = RefineryLayout.toWorld(pos, front, 56 + (world.random.nextDouble() - 0.5) * 5, 12.5,
+            Vec3d mould = RefineryLayout.toWorld(pos, front, 56 + (world.random.nextDouble() - 0.5) * 5, 16.5,
                 24 + (world.random.nextDouble() - 0.5) * 5);
             world.addParticleClient(ParticleTypes.SMOKE, mould.x, mould.y, mould.z, 0, 0.02, 0);
         }
     }
 
-    /**
-     * ME's chimney smoke and crackle at its rate, but rising from the flue's mouth: the 6px opening at the top of the
-     * cell, not from mid-block as the free-standing chimney does, which left puffs inside the model.
-     */
+    /** ME's chimney smoke and crackle at its rate, but rising from the flue's mouth. */
     private static void chimneySmoke(World world, BlockPos chimney) {
         var random = world.random;
         if (random.nextInt(400) == 0) {
@@ -436,29 +673,51 @@ public class RefineryHearthBlockEntity extends BlockEntity {
 
     private void form(ServerWorld world, BlockState state, RefineryTheme found) {
         Direction front = state.get(RefineryHearthBlock.FACING);
+        BlockPos potAt = RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(POT));
+        CrucibleLoad built = world.getBlockEntity(potAt) instanceof CrucibleVesselBlockEntity vessel ? vessel.load() : null;
         changing = true;
         theme = found;
         for (int i : order(true)) {
             BlockPos at = RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(i));
             parts[i] = world.getBlockState(at);
+            // the plate's item is kept for the restore rather than thrown out as the cell changes
+            if (i == PLATE && world.getBlockEntity(at) instanceof PlateBlockEntity plate) {
+                plateItem = plate.getStack().copy();
+                plate.setStack(ItemStack.EMPTY);
+            }
             world.setBlockState(at, RefineryPartBlock.of(found, i, front).with(RefineryPartBlock.LIT, i == BARS && fuelbox.hasFuel()), QUIET);
         }
         pouring = false;
+        potless = false;
         world.setBlockState(pos, state.with(RefineryHearthBlock.FORMED, true).with(RefineryHearthBlock.THEME, found), Block.NOTIFY_ALL);
         relight(front);
         changing = false;
+        if (built != null && !built.isEmpty()) {
+            crucible.getHeldStacks().clear();
+            melt = null;
+            if (setIn(world, built) != null) {
+                for (ItemStack input : built.inputs()) {
+                    ItemScatterer.spawn(world, potAt.getX(), potAt.getY() + 1, potAt.getZ(), input.copy());
+                }
+                crucible.getHeldStacks().clear();
+                if (built.storage() > 0 && setIn(world, built.withoutInputs()) != null) {
+                    world.playSound(null, potAt, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.8F, 1.0F);
+                }
+            }
+            markDirty();
+        }
         sync();
     }
 
     private static final int QUIET = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS;
 
-    /** Cells to swap: the levers and plate before what they hang on when forming, after it when restoring. */
+    /** Cells to swap: the plate before what it lies on when forming, after it when restoring. */
     private static List<Integer> order(boolean attachmentsFirst) {
         List<Integer> first = new ArrayList<>(), rest = new ArrayList<>();
         for (int i = 0; i < RefineryLayout.PARTS.size(); i++) {
             RefineryLayout.Kind kind = RefineryLayout.PARTS.get(i).kind();
             if (kind != RefineryLayout.Kind.HEARTH && kind != RefineryLayout.Kind.MOUTH) {
-                (i == POUR || i == PLATE ? first : rest).add(i);
+                (i == PLATE ? first : rest).add(i);
             }
         }
         if (attachmentsFirst) {
@@ -469,15 +728,29 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         return rest;
     }
 
-    /** Puts the build back. {@code broken} is a cell being broken: it is not restored, its block drops instead. */
+    /** Puts the build back. */
     private void unform(ServerWorld world, @Nullable BlockPos broken, @Nullable PlayerEntity breaker) {
         Direction front = front();
+        boolean lost = melt != null && liftRefusal() != null;
+        CrucibleLoad kept = potless ? CrucibleLoad.EMPTY : takeOut();
         changing = true;
+        List<BlockPos> restoredAt = new ArrayList<>();
         for (int i : order(false)) {
             BlockState original = parts[i] != null ? parts[i] : Blocks.AIR.getDefaultState();
             BlockPos at = RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(i));
+            if (i == POT && at.equals(broken)) {
+                CrucibleLoad left = kept.keptOnBreak(world, at);
+                if (!original.isAir() && (breaker == null || !breaker.isCreative() && breaker.canHarvest(original))) {
+                    ItemStack pot = new ItemStack(SmithingItems.CRUCIBLE);
+                    if (!left.isEmpty()) {
+                        pot.set(DataComponentTypesME.CRUCIBLE_LOAD, left);
+                        pot.set(DataComponentTypes.ATTRIBUTE_MODIFIERS, CrucibleTongsItem.carrySlow(left));
+                    }
+                    ItemScatterer.spawn(world, at.getX(), at.getY(), at.getZ(), pot);
+                }
+                continue;
+            }
             if (at.equals(broken)) {
-                // the cell gives back what it was built from, if the tool used could have mined that block
                 if (!original.isAir() && (breaker == null || !breaker.isCreative() && breaker.canHarvest(original))) {
                     Block.dropStacks(original, world, at, null, breaker, breaker == null ? ItemStack.EMPTY : breaker.getMainHandStack());
                 }
@@ -485,8 +758,27 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             }
             BlockState now = world.getBlockState(at);
             if (now.getBlock() instanceof RefineryPartBlock && RefineryPartBlock.hearth(now, at).equals(pos)) {
-                world.setBlockState(at, restored(i, original), Block.NOTIFY_ALL);
+                // quietly, so no block reshapes against cells still to come back; the neighbour pass below settles them
+                world.setBlockState(at, restored(i, original), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                restoredAt.add(at);
+                if (i == POT && world.getBlockEntity(at) instanceof CrucibleVesselBlockEntity vessel) {
+                    vessel.setLoad(kept);
+                }
+                if (i == PLATE && world.getBlockEntity(at) instanceof PlateBlockEntity plate) {
+                    plate.setStack(plateItem);
+                    plateItem = ItemStack.EMPTY;
+                }
             }
+        }
+        for (BlockPos at : restoredAt) {
+            BlockState back = world.getBlockState(at);
+            world.updateNeighbors(at, back.getBlock());
+            back.updateNeighbors(world, at, Block.NOTIFY_ALL);
+        }
+        if (!plateItem.isEmpty()) {
+            BlockPos plateAt = RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(PLATE));
+            ItemScatterer.spawn(world, plateAt.getX(), plateAt.getY(), plateAt.getZ(), plateItem);
+            plateItem = ItemStack.EMPTY;
         }
         Arrays.fill(parts, null);
         pouring = false;
@@ -495,21 +787,17 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             world.setBlockState(pos, state.with(RefineryHearthBlock.FORMED, false), Block.NOTIFY_ALL);
         }
         theme = null;
-        // the fuel spills out of the fuelbox
         ItemScatterer.spawn(world, RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(BARS)), fuelbox.stacks());
         fuelbox.stacks().clear();
-        // and the pot's load out of its mouth; a running melt is lost, the basin's nuggets and the mould's piece drop
         BlockPos mouth = RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(MOUTH));
-        ItemScatterer.spawn(world, mouth, crucible.getHeldStacks());
-        crucible.getHeldStacks().clear();
         ItemScatterer.spawn(world, RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(BASIN)), basin);
         basin.clear();
         if (!mould.isEmpty()) {
             ItemScatterer.spawn(world, mouth.getX(), mouth.getY(), mouth.getZ(), mould);
             mould = ItemStack.EMPTY;
         }
-        boolean lost = melt != null;
         melt = null;
+        potless = false;
         relight(front);
         changing = false;
         for (ServerPlayerEntity player : nearby(world)) {
@@ -518,10 +806,7 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         markDirty();
     }
 
-    /**
-     * Has the light at every cell worked out afresh. Swapping blocks that give off no light never does this on its own,
-     * so light saved there earlier (an old build made the Hearth and pot glow) would otherwise stay for good.
-     */
+    /** Has the light at every cell worked out afresh. */
     private void relight(Direction front) {
         if (world == null) {
             return;
@@ -532,14 +817,7 @@ public class RefineryHearthBlockEntity extends BlockEntity {
     }
 
     private BlockState restored(int i, BlockState original) {
-        if (original.isOf(Blocks.LEVER) && i == POUR) {
-            return original.with(LeverBlock.POWERED, false);
-        }
         return original;
-    }
-
-    private static boolean powered(@Nullable BlockState lever) {
-        return lever != null && lever.contains(LeverBlock.POWERED) && lever.get(LeverBlock.POWERED);
     }
 
     public void partBroken(BlockPos at, PlayerEntity player) {
@@ -548,7 +826,6 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         }
     }
 
-    /** A part's block went some other way (explosion, command). */
     public void partRemoved(BlockPos at) {
         if (world instanceof ServerWorld serverWorld && formed() && !changing) {
             unform(serverWorld, at, null);
@@ -569,8 +846,8 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             return null;
         }
         Vec3d p = RefineryLayout.toModel(pos, front(), hit);
-        if (RefineryLayout.inside(p, RefineryShapes.POUR_LEVER, 3)) {
-            return Control.POUR_LEVER;
+        if (RefineryLayout.inside(p, RefineryShapes.PULL_CHAIN, 2)) {
+            return Control.PULL_CHAIN;
         }
         if (RefineryLayout.inside(p, RefineryShapes.MOULD, 2.5)) {
             return Control.MOULD;
@@ -587,10 +864,23 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         }
         long time = world.getTime();
         switch (control) {
-            case POUR_LEVER -> {
-                // one pull tips the pot for a whole pour; the lever springs back with it. Only a running melt pours.
-                lever(serverWorld, POUR, true);
+            case PULL_CHAIN -> {
+                if (time - pullAt < PULL_TICKS || time - lowerAt < SINK_END) {
+                    return;
+                }
+                pull(serverWorld);
+                if (melt == null && !pouring && crucible.melt() != null) {
+                    begin(player);
+                    sync();
+                    return;
+                }
                 if (time - pourAt < POUR_TICKS || !mould.isEmpty() || melt == null) {
+                    sync();
+                    return;
+                }
+                if (!melt.pourable()) {
+                    player.sendMessage(Text.translatable("message.middle-earth.refinery.pot_heating"), true);
+                    sync();
                     return;
                 }
                 melt.startPouring();
@@ -605,9 +895,8 @@ public class RefineryHearthBlockEntity extends BlockEntity {
                 world.playSound(null, pot.x, pot.y, pot.z, SoundEvents.ITEM_BUCKET_EMPTY_LAVA, SoundCategory.BLOCKS, 0.8F, 1.1F);
             }
             case BELLOWS -> {
-                // the first puff at a loaded, cold pot asks to begin (the crucible screen holds the Begin button)
                 if (melt == null && !pouring && crucible.melt() != null) {
-                    openCrucible(player);
+                    begin(player);
                     return;
                 }
                 pump();
@@ -617,7 +906,7 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         sync();
     }
 
-    /** The finished piece goes into the mould: the ring, hot, or the next ingot. Once all are poured the melt is over. */
+    /** The finished piece goes into the mould: the ring, hot, or the next ingot. */
     private void fillMould() {
         if (melt == null) {
             return;
@@ -648,11 +937,15 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         if (mould.isEmpty()) {
             return;
         }
-        Vec3d at = RefineryLayout.toWorld(pos, front(), 56, 12, 24);
+        Vec3d at = RefineryLayout.toWorld(pos, front(), 56, 16, 24);
         if (RefineryTongsItem.isHot(mould)) {
             ItemStack tongs = RefineryTongsItem.emptyTongs(player);
             if (tongs == null) {
                 RefineryTongsItem.burn(world, player);
+                return;
+            }
+            if (!tongs.isOf(ToolItemsME.STEEL_SMITHING_TONGS)) {
+                RefineryTongsItem.tooWeak(player);
                 return;
             }
             RefineryTongsItem.hold(tongs, mould.copy());
@@ -685,20 +978,24 @@ public class RefineryHearthBlockEntity extends BlockEntity {
 
     /** Starts the melt from the pot's load, for a player who knows "Of Metals Refined" and has the levels a ring costs. */
     public void begin(ServerPlayerEntity player) {
-        if (!(world instanceof ServerWorld serverWorld) || !formed() || melt != null || pouring) {
+        if (!(world instanceof ServerWorld serverWorld) || !formed() || potless || melt != null || pouring) {
             return;
         }
         RefineryCrucible.Melt load = crucible.melt();
         if (load == null) {
             return;
         }
+        Vec3d pot = RefineryLayout.toWorld(pos, front(), 25, 24, 24);
         if (!knows(player)) {
-            player.sendMessage(Text.translatable("message.middle-earth.refinery.unknown"), true);
+            world.playSound(null, pot.x, pot.y, pot.z, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.3F, 0.5F);
+            serverWorld.spawnParticles(ParticleTypes.SMOKE, pot.x, pot.y, pot.z, 4, 0.15, 0.05, 0.15, 0.01);
             return;
         }
         int cost = RefineryMelt.fea(load);
         if (!player.isCreative() && player.experienceLevel < cost) {
-            player.sendMessage(Text.translatable("message.middle-earth.refinery.need_levels", cost), true);
+            world.playSound(null, pot.x, pot.y, pot.z, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.7F, 0.9F);
+            serverWorld.spawnParticles(ParticleTypes.LARGE_SMOKE, pot.x, pot.y, pot.z, 8, 0.2, 0.1, 0.2, 0.02);
+            serverWorld.spawnParticles(ParticleTypes.LAVA, pot.x, pot.y, pot.z, 2, 0.1, 0.05, 0.1, 0.0);
             return;
         }
         if (!player.isCreative() && cost > 0) {
@@ -711,21 +1008,40 @@ public class RefineryHearthBlockEntity extends BlockEntity {
                 metals.add(metal);
             }
         }
+        lowerAt = serverWorld.getTime();
         melt = RefineryMelt.begin(load, metals, crucible.alloyCount(), crucible.hasOre(), crucible.getStack(RefineryCrucible.METALS),
             crucible.getStack(RefineryCrucible.METALS + 1), cost, serverWorld.getTime(), serverWorld.random);
+        if (load.mode() != RefineryCrucible.Mode.RING) {
+            payMeltXp(serverWorld, pot);
+        }
         changing = true;
         crucible.getHeldStacks().clear();
         changing = false;
-        player.closeHandledScreen();
-        Vec3d pot = RefineryLayout.toWorld(pos, front(), 25, 24, 24);
         world.playSound(null, pot.x, pot.y, pot.z, SoundEvents.BLOCK_FIRE_AMBIENT, SoundCategory.BLOCKS, 1.0F, 0.8F);
         player.sendMessage(Text.translatable("message.middle-earth.refinery.begun"), true);
         sync();
     }
 
+    /** Melt xp, paid once as the pieces go molten: only raw metal and ore earn it, never metal that was molten before. */
+    private void payMeltXp(ServerWorld world, Vec3d at) {
+        int raw = 0;
+        for (int i = 0; i < RefineryCrucible.METALS; i++) {
+            ItemStack stack = crucible.getStack(i);
+            MetalTypes metal = RefineryCrucible.metalOf(stack);
+            if (metal != null && !stack.isOf(metal.getIngot()) && !stack.isOf(metal.getNugget()) && !stack.isOf(Items.COPPER_NUGGET)) {
+                raw++;
+            }
+        }
+        float xp = XP_PER_INGOT * raw;
+        int whole = (int) xp + (world.random.nextFloat() < xp - (int) xp ? 1 : 0);
+        if (whole > 0) {
+            ExperienceOrbEntity.spawn(world, at, whole);
+        }
+    }
+
     private void tickMelt(ServerWorld world) {
         double dt = 0.05;
-        boolean fire = burnFuel(dt);
+        boolean fire = burnFuel(world, dt);
         melt.stepHeat(dt, fire);
         RefineryMelt.Band cleared = melt.work(dt, world.getTime());
         if (cleared != null) {
@@ -734,7 +1050,6 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             world.playSound(null, pot.x, pot.y, pot.z, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.8F, 0.9F);
             sync();
         } else if (melt.takeRuined()) {
-            // the round burnt: the metal spits and the impurity stays
             Vec3d pot = RefineryLayout.toWorld(pos, front(), 25, 24, 24);
             world.playSound(null, pot.x, pot.y, pot.z, SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, SoundCategory.BLOCKS, 1.0F, 0.6F);
             world.spawnParticles(ParticleTypes.LARGE_SMOKE, pot.x, pot.y + 0.2, pot.z, 12, 0.2, 0.1, 0.2, 0.02);
@@ -745,20 +1060,31 @@ public class RefineryHearthBlockEntity extends BlockEntity {
     }
 
     /** Pays for {@code dt} seconds of fire from the fuelbox, an item at a time; false once there is nothing left to burn. */
-    private boolean burnFuel(double dt) {
+    private boolean burnFuel(ServerWorld world, double dt) {
         double left = melt.fuel() - melt.burn(dt);
         while (left <= 0) {
             ItemStack taken = ItemStack.EMPTY;
+            int slot = 0;
             for (int i = 0; i < RefineryFuelbox.SIZE && taken.isEmpty(); i++) {
-                if (!fuelbox.getStack(i).isEmpty()) {
+                if (RefineryFuelbox.isFuel(world, fuelbox.getStack(i))) {
                     taken = fuelbox.removeStack(i, 1);
+                    slot = i;
                 }
             }
             if (taken.isEmpty()) {
                 melt.fuel(0);
                 return false;
             }
-            left += RefineryFuelbox.worth(taken);
+            left += RefineryFuelbox.worth(world, taken);
+            ItemStack remainder = taken.getRecipeRemainder();
+            if (!remainder.isEmpty()) {
+                if (fuelbox.getStack(slot).isEmpty()) {
+                    fuelbox.setStack(slot, remainder);
+                } else {
+                    Vec3d at = Vec3d.ofCenter(RefineryLayout.at(pos, front(), RefineryLayout.PARTS.get(BARS)));
+                    ItemScatterer.spawn(world, at.x, at.y, at.z, remainder);
+                }
+            }
         }
         melt.fuel(left);
         return true;
@@ -785,9 +1111,10 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         }
     }
 
-    private void lever(ServerWorld world, int cell, boolean on) {
-        BlockPos at = RefineryLayout.at(pos, front(), RefineryLayout.PARTS.get(cell));
-        world.playSound(null, at, SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.BLOCKS, 0.3F, on ? 0.6F : 0.5F);
+    private void pull(ServerWorld world) {
+        pullAt = world.getTime();
+        Vec3d at = RefineryLayout.toWorld(pos, front(), 45, 27, 38.5);
+        world.playSound(null, at.x, at.y, at.z, SoundEvents.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.8F, 0.7F);
     }
 
     /** One bellows stroke: a puff of draft into a running melt, else just the puff. */
@@ -873,7 +1200,6 @@ public class RefineryHearthBlockEntity extends BlockEntity {
 
     @Override
     public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
-        // the client never needs the kept blocks or the fuel, and this goes out several times a second during a melt
         forClient = true;
         try {
             return createNbt(registries);
@@ -896,7 +1222,9 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             view.put("parts", BlockState.CODEC.listOf(), kept);
         }
         view.putBoolean("pouring", pouring);
+        view.putBoolean("potless", potless);
         view.put("mould", ItemStack.OPTIONAL_CODEC, mould);
+        view.put("plate_item", ItemStack.OPTIONAL_CODEC, plateItem);
         Inventories.writeData(view.get("basin"), basin);
         view.putLong("slag_at", slagAt);
         view.putInt("slag_count", slagCount);
@@ -906,10 +1234,11 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         }
         view.putLong("pump_at", pumpAt);
         view.putLong("pour_at", pourAt);
-        if (!forClient) {
-            Inventories.writeData(view.get("fuelbox"), fuelbox.stacks());
-        }
+        view.putLong("pull_at", pullAt);
+        view.putLong("lower_at", lowerAt);
+        Inventories.writeData(view.get("fuelbox"), fuelbox.stacks());
         Inventories.writeData(view.get("crucible"), crucible.getHeldStacks());
+        view.put("shown_at", Codec.LONG.listOf(), Arrays.stream(shownAt).boxed().toList());
     }
 
     @Override
@@ -922,7 +1251,9 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             parts[i] = kept.get(i).isAir() ? null : kept.get(i);
         }
         pouring = view.getBoolean("pouring", false);
+        potless = view.getBoolean("potless", false);
         mould = view.read("mould", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        plateItem = view.read("plate_item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         basin.clear();
         Inventories.readData(view.getReadView("basin"), basin);
         slagAt = view.getLong("slag_at", -1000);
@@ -931,9 +1262,15 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         melt = RefineryMelt.read(view);
         pumpAt = view.getLong("pump_at", -100);
         pourAt = view.getLong("pour_at", -1000);
+        pullAt = view.getLong("pull_at", -100);
+        lowerAt = view.getLong("lower_at", -1000);
         fuelbox.stacks().clear();
         Inventories.readData(view.getReadView("fuelbox"), fuelbox.stacks());
         crucible.getHeldStacks().clear();
         Inventories.readData(view.getReadView("crucible"), crucible.getHeldStacks());
+        List<Long> shown = view.read("shown_at", Codec.LONG.listOf()).orElse(List.of());
+        for (int i = 0; i < shownAt.length; i++) {
+            shownAt[i] = i < shown.size() ? shown.get(i) : 0;
+        }
     }
 }

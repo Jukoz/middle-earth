@@ -39,6 +39,7 @@ import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.items.PipeItem;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
 import net.sevenstars.middleearth.item.items.weapons.CustomLongswordWeaponItem;
+import net.sevenstars.middleearth.features.smithing.client.HeatItemModel;
 import net.sevenstars.middleearth.features.smithing.item.HotComponentProperty;
 import net.sevenstars.middleearth.item.items.weapons.SneakAttackProperty;
 import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
@@ -62,6 +63,7 @@ import net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty;
 import net.sevenstars.middleearth.registries.content.rings.RingLoreTomeRegistry;
 import net.sevenstars.middleearth.resources.datas.rings.RingLorePage;
 import net.sevenstars.middleearth.resources.datas.rings.RingScrollTier;
+import net.sevenstars.middleearth.features.smithing.client.ShapingTargetItemModel;
 
 public class ItemModelProvider extends FabricModelProvider {
 
@@ -175,6 +177,10 @@ public class ItemModelProvider extends FabricModelProvider {
 
         registerPalettedItem(ResourceItemsME.ROD, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.LARGE_ROD, itemModelGenerator);
+        // drawn as the part it is becoming; a piece with no target shows as a plain iron ingot
+        itemModelGenerator.output.accept(ResourceItemsME.UNFINISHED_PIECE, new ShapingTargetItemModel.Unbaked(
+                ItemModels.basic(Models.GENERATED.upload(ResourceItemsME.UNFINISHED_PIECE,
+                        TextureMap.layer0(Identifier.ofVanilla("item/iron_ingot")), itemModelGenerator.modelCollector))));
 
         registerPalettedItem(ResourceItemsME.PICKAXE_HEAD, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.AXE_HEAD, itemModelGenerator);
@@ -396,15 +402,30 @@ public class ItemModelProvider extends FabricModelProvider {
      */
     private static final Model CUT_GEM_MODEL = new Model(Optional.of(MiddleEarth.id("item/gem")), Optional.empty(),
             TextureKey.LAYER0, TextureKey.LAYER1);
+    /**
+     * Opal and moonstone add a layer of animated colour (item/<folder>/<shape>), under the glint on cuts: opal's
+     * play-of-colour flecks, moonstone's drifting blue sheen.
+     */
+    private static final Model CUT_OVERLAY_MODEL = new Model(Optional.of(MiddleEarth.id("item/gem")), Optional.empty(),
+            TextureKey.LAYER0, TextureKey.LAYER1, TextureKey.LAYER2);
+    private static final Map<RegistryKey<GemType>, String> GEM_OVERLAYS = Map.of(
+            GemTypeRegistry.OPAL, "opal_flecks", GemTypeRegistry.MOONSTONE, "moonstone_sheen");
     /** Which of Sind's three raw shapes each gem uses. */
-    private static final Map<String, Integer> RAW_GEM_SHAPES = Map.of(
-            "adamant", 1, "ruby", 1, "sapphire", 1, "beryl", 2, "hadorite", 2, "opal", 2, "onyx", 3, "moonstone", 3);
+    private static final Map<String, Integer> RAW_GEM_SHAPES = Map.ofEntries(
+            Map.entry("adamant", 1), Map.entry("ruby", 1), Map.entry("sapphire", 1), Map.entry("beryl", 2),
+            Map.entry("topaz", 1), Map.entry("spinel", 1), Map.entry("aquamarine", 2), Map.entry("tourmaline", 3),
+            Map.entry("hadorite", 2), Map.entry("opal", 2), Map.entry("onyx", 3), Map.entry("moonstone", 3));
 
     private void registerGems(ItemModelGenerator itemModelGenerator) {
         ResourceItemsME.RAW_GEMS.forEach((gemType, item) -> {
             String gem = GemTypeRegistry.name(gemType);
-            Identifier model = GEM_MODEL.upload(item, TextureMap.layer0(MiddleEarth.id("item/raw_gem/raw_" + RAW_GEM_SHAPES.get(gem) + "_" + gem)),
-                    itemModelGenerator.modelCollector);
+            int shape = RAW_GEM_SHAPES.get(gem);
+            Identifier texture = MiddleEarth.id("item/raw_gem/raw_" + shape + "_" + gem);
+            String overlay = GEM_OVERLAYS.get(gemType);
+            Identifier model = overlay != null
+                    ? CUT_GEM_MODEL.upload(item, TextureMap.layered(texture, MiddleEarth.id("item/" + overlay + "/raw_" + shape)),
+                            itemModelGenerator.modelCollector)
+                    : GEM_MODEL.upload(item, TextureMap.layer0(texture), itemModelGenerator.modelCollector);
             itemModelGenerator.output.accept(item, ItemModels.basic(model));
         });
         ResourceItemsME.CUT_GEMS.forEach((cut, item) -> {
@@ -412,8 +433,12 @@ public class ItemModelProvider extends FabricModelProvider {
             Identifier glint = MiddleEarth.id("item/cut_gem_glint/" + cut.id());
             for (RegistryKey<GemType> gemType : GemTypeRegistry.ALL) {
                 String texture = "item/cut_gem/" + cut.id() + "_" + GemTypeRegistry.name(gemType);
-                Identifier model = CUT_GEM_MODEL.upload(MiddleEarth.id(texture), TextureMap.layered(MiddleEarth.id(texture), glint),
-                        itemModelGenerator.modelCollector);
+                String overlay = GEM_OVERLAYS.get(gemType);
+                Identifier model = overlay != null
+                        ? CUT_OVERLAY_MODEL.upload(MiddleEarth.id(texture), TextureMap.layered(MiddleEarth.id(texture),
+                                MiddleEarth.id("item/" + overlay + "/" + cut.id()), glint), itemModelGenerator.modelCollector)
+                        : CUT_GEM_MODEL.upload(MiddleEarth.id(texture), TextureMap.layered(MiddleEarth.id(texture), glint),
+                                itemModelGenerator.modelCollector);
                 cases.add(ItemModels.switchCase(gemType, ItemModels.basic(model)));
             }
             Identifier fallback = CUT_GEM_MODEL.upload(MiddleEarth.id("item/cut_gem/" + cut.id()),
@@ -424,27 +449,42 @@ public class ItemModelProvider extends FabricModelProvider {
     }
 
     private void registerRing(ItemModelGenerator itemModelGenerator) {
+        // the inventory keeps the big sprite; hands, tongs, frames and the ground draw a small one at full pixel size
+        ItemModel.Unbaked big = ringModel(itemModelGenerator, "", ItemModelProvider::uploadSmallRingSprite, SMALL_ITEM_TWO_LAYERS);
+        ItemModel.Unbaked small = ringModel(itemModelGenerator, "_small", ItemModelProvider::uploadRingSprite, Models.GENERATED_TWO_LAYERS);
+        itemModelGenerator.output.accept(ToolItemsME.RING, ItemModels.select(new DisplayContextProperty(), big,
+                ItemModels.switchCase(List.of(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                        ItemDisplayContext.THIRD_PERSON_LEFT_HAND, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        ItemDisplayContext.FIXED, ItemDisplayContext.GROUND), small)));
+    }
+
+    private ItemModel.Unbaked ringModel(ItemModelGenerator itemModelGenerator, String size,
+                                        java.util.function.BiFunction<String, ItemModelGenerator, Identifier> upload, Model twoLayers) {
         List<SelectItemModel.SwitchCase<RegistryKey<RingMetal>>> metals = new ArrayList<>();
         for (RegistryKey<RingMetal> metal : RingMetalRegistry.ALL) {
             String name = RingMetalRegistry.name(metal);
             metals.add(ItemModels.switchCase(metal, ItemModels.condition(ItemModels.hasComponentProperty(DataComponentTypesME.GEM_TYPE),
-                    ItemModels.basic(uploadSmallRingSprite("item/ring/ring_set_" + name, itemModelGenerator)),
-                    ItemModels.basic(uploadSmallRingSprite("item/ring/ring_" + name, itemModelGenerator)))));
+                    ItemModels.basic(upload.apply("item/ring/ring_set" + size + "_" + name, itemModelGenerator)),
+                    ItemModels.basic(upload.apply("item/ring/ring" + size + "_" + name, itemModelGenerator)))));
         }
         ItemModel.Unbaked ring = ItemModels.select(new ComponentSelectProperty<>(DataComponentTypesME.RING_METAL),
-                ItemModels.basic(MiddleEarth.id("item/ring/ring_gold")), metals);
+                ItemModels.basic(MiddleEarth.id("item/ring/ring" + size + "_gold")), metals);
 
         List<SelectItemModel.SwitchCase<RegistryKey<GemType>>> gems = new ArrayList<>();
         for (RegistryKey<GemType> gemType : GemTypeRegistry.ALL) {
-            gems.add(ItemModels.switchCase(gemType,
-                    ItemModels.basic(uploadSmallRingSprite("item/ring/gem_" + GemTypeRegistry.name(gemType), itemModelGenerator))));
+            String overlay = GEM_OVERLAYS.get(gemType);
+            Identifier ringGem = MiddleEarth.id("item/ring/gem" + size + "_" + GemTypeRegistry.name(gemType));
+            Identifier gemModel = overlay != null
+                    ? twoLayers.upload(ringGem, TextureMap.layered(
+                            ringGem, MiddleEarth.id("item/" + overlay + "/ring_gem" + size)), itemModelGenerator.modelCollector)
+                    : upload.apply("item/ring/gem" + size + "_" + GemTypeRegistry.name(gemType), itemModelGenerator);
+            gems.add(ItemModels.switchCase(gemType, ItemModels.basic(gemModel)));
         }
         ItemModel.Unbaked gem = ItemModels.select(new ComponentSelectProperty<>(DataComponentTypesME.GEM_TYPE),
                 new EmptyItemModel.Unbaked(), gems);
 
-        ItemModel.Unbaked heated = ItemModels.basic(uploadSmallRingSprite("item/ring/ring_heated", itemModelGenerator));
-        itemModelGenerator.output.accept(ToolItemsME.RING,
-                ItemModels.condition(new HotComponentProperty(), heated, ItemModels.composite(ring, gem)));
+        Identifier heated = upload.apply("item/ring/ring" + size + "_heated", itemModelGenerator);
+        return new HeatItemModel.Unbaked(ItemModels.composite(ring, gem), heated);
     }
 
     private void registerRingLore(ItemModelGenerator itemModelGenerator) {
@@ -493,6 +533,8 @@ public class ItemModelProvider extends FabricModelProvider {
 
     // the ring and its gems use a parent with small hand, ground and frame transforms, so it is held at its real size
     private static final Model SMALL_ITEM = new Model(Optional.of(MiddleEarth.id("item/ring/small_item")), Optional.empty(), TextureKey.LAYER0);
+    private static final Model SMALL_ITEM_TWO_LAYERS = new Model(Optional.of(MiddleEarth.id("item/ring/small_item")), Optional.empty(),
+            TextureKey.LAYER0, TextureKey.LAYER1);
 
     private static Identifier uploadSmallRingSprite(String sprite, ItemModelGenerator itemModelGenerator) {
         Identifier id = MiddleEarth.id(sprite);
@@ -526,9 +568,9 @@ public class ItemModelProvider extends FabricModelProvider {
         Models.GENERATED.upload(identifierItem, TextureMap.layer0(identifier2), itemModelGenerator.modelCollector);
         unbaked2 = ItemModels.basic(identifierItem);
 
-        ItemModel.Unbaked unbakedHotItem = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_hot", Models.GENERATED));
+        Identifier hotModel = itemModelGenerator.registerSubModel(item, "_hot", Models.GENERATED);
 
-        itemModelGenerator.output.accept(item, ItemModels.condition(new HotComponentProperty(), unbakedHotItem, ItemModels.select(new TrimMaterialProperty(), unbaked2, list)));
+        itemModelGenerator.output.accept(item, new HeatItemModel.Unbaked(ItemModels.select(new TrimMaterialProperty(), unbaked2, list), hotModel));
     }
 
     public final void registerHotIngotsItem(Item item, ItemModelGenerator itemModelGenerator) {
@@ -542,25 +584,29 @@ public class ItemModelProvider extends FabricModelProvider {
             idPath = "tall_small_ingot_hot";
         } else if(item == ResourceItemsME.EDHEL_STEEL_INGOT || item == ResourceItemsME.MITHRIL_INGOT) {
             idPath = "small_ingot_hot";
-        } else if(item == ResourceItemsME.KHAZAD_STEEL_INGOT) {
+        } else if(item == ResourceItemsME.KHAZAD_STEEL_INGOT || item == ResourceItemsME.THIKIL_MAHALUL_INGOT) {
             idPath = "tall_ingot_hot";
         } else if(item == ResourceItemsME.BURZUM_STEEL_INGOT) {
             idPath = "thick_ingot_hot";
+        } else if(item == ResourceItemsME.CRUDE_INGOT) {
+            idPath = "crude_ingot_hot";
         }
 
         Identifier textureId = MiddleEarth.idFilePath( "item", idPath);
-        ItemModel.Unbaked unbakedHotItem = ItemModels.basic(Models.GENERATED.upload(ModelIds.getItemSubModelId(item, "_hot"),
-                TextureMap.layer0(textureId), itemModelGenerator.modelCollector));
+        Identifier hotModel = Models.GENERATED.upload(ModelIds.getItemSubModelId(item, "_hot"),
+                TextureMap.layer0(textureId), itemModelGenerator.modelCollector);
 
-        itemModelGenerator.output.accept(item, ItemModels.condition(new HotComponentProperty(), unbakedHotItem, unbakedItem));
+        itemModelGenerator.output.accept(item, new HeatItemModel.Unbaked(unbakedItem, hotModel));
     }
 
     public final void registerHotNuggetItem(Item item, ItemModelGenerator itemModelGenerator) {
         ItemModel.Unbaked unbakedItem = ItemModels.basic(itemModelGenerator.upload(item, Models.GENERATED));
-        ItemModel.Unbaked unbakedHotItem = ItemModels.basic(Models.GENERATED.upload(ModelIds.getItemSubModelId(item, "_hot"),
-                TextureMap.layer0(MiddleEarth.idFilePath( "item", "nugget_hot")), itemModelGenerator.modelCollector));
+        // each metal's nugget has its own outline, so each has its own hot texture
+        Identifier textureId = MiddleEarth.idFilePath("item", Registries.ITEM.getId(item).getPath() + "_hot");
+        Identifier hotModel = Models.GENERATED.upload(ModelIds.getItemSubModelId(item, "_hot"),
+                TextureMap.layer0(textureId), itemModelGenerator.modelCollector);
 
-        itemModelGenerator.output.accept(item, ItemModels.condition(new HotComponentProperty(), unbakedHotItem, unbakedItem));
+        itemModelGenerator.output.accept(item, new HeatItemModel.Unbaked(unbakedItem, hotModel));
     }
 
     public final void registerHotItem(Item item, ItemModelGenerator itemModelGenerator) {

@@ -24,14 +24,14 @@ public class RingTranslations {
         put("ring_metal." + ID + ".mithril", "Mithril");
 
         put(RingPolarity.HALLOWED.translationKey(), "Hallowed");
-        put(RingPolarity.PRESERVING.translationKey(), "Preserving");
+        put(RingPolarity.EXALTED.translationKey(), "Exalted");
         put(RingPolarity.STEADFAST.translationKey(), "Steadfast");
-        put(RingPolarity.UNCLOUDED.translationKey(), "Unclouded");
-        put(RingPolarity.UNBOUND.translationKey(), "Unbound");
-        put(RingPolarity.WEARY.translationKey(), "Weary");
-        put(RingPolarity.ENSNARING.translationKey(), "Ensnaring");
-        put(RingPolarity.WRAITH_BINDING.translationKey(), "Wraith-Binding");
-        put(RingPolarity.DOOM_WROUGHT.translationKey(), "Doom-Wrought");
+        put(RingPolarity.FAIR.translationKey(), "Fair");
+        put(RingPolarity.NEUTRAL.translationKey(), "Neutral");
+        put(RingPolarity.WAYWARD.translationKey(), "Wayward");
+        put(RingPolarity.TAINTED.translationKey(), "Tainted");
+        put(RingPolarity.SHADOWED.translationKey(), "Shadowed");
+        put(RingPolarity.CORRUPTED.translationKey(), "Corrupted");
 
         put("item." + ID + ".ring.metal", "%s Ring");
         put("tooltip." + ID + ".ring.quality", "Quality: %s");
@@ -99,23 +99,55 @@ public class RingTranslations {
         put("item." + ID + ".ring_lore_tome", "Ring Lore Tome");
         put("block." + ID + ".ring_lore_ground_tome", "Ring Lore Tome");
         put("message." + ID + ".refinery.next", "Next: %s at the %s (%s left)");
-        put("message." + ID + ".refinery.base", "Lay the base at the %s: ashenstone, izheraban or calcite brickwork, or galonn tiles");
+        put("message." + ID + ".refinery.base", "Lay the base at the %s: ashenstone, izheraban or andesite brickwork, or galonn tiles");
         put("message." + ID + ".refinery.clear", "Keep the %s clear");
         put("message." + ID + ".refinery.keep_clear", "Keep this space clear");
-        put("container." + ID + ".refinery_fuelbox", "Refinery Fuelbox");
-        put("container." + ID + ".refinery_crucible", "Refinery Crucible");
-        put("gui." + ID + ".refinery.begin", "Begin");
-        put("gui." + ID + ".refinery.ring", "Makes a Ring");
-        put("gui." + ID + ".refinery.ingots", "Makes %s");
-        put("gui." + ID + ".refinery.load", "Load 4 metal");
+        put("container." + ID + ".refinery_fuelbox", "Refinery Kiln");
+        put("wheel." + ID + ".refinery.ring", "Forge a Ring");
+        put("wheel." + ID + ".refinery.alloy", "Alloy");
+        put("wheel." + ID + ".refinery.smelt", "Smelt");
+        put("wheel." + ID + ".refinery.empty", "Empty Crucible");
+        put("wheel." + ID + ".refinery.ingots", "Ingots");
+        put("wheel." + ID + ".refinery.catalysts", "Catalysts");
+        put("wheel." + ID + ".refinery.select_metal", "Choose a metal...");
+        put("wheel." + ID + ".refinery.select_alloy", "Choose an alloy...");
+        put("wheel." + ID + ".refinery.select_catalysts", "Choose catalysts...");
+        put("hud." + ID + ".refinery.melting", "Melting");
+        put("hud." + ID + ".refinery.stoke", "Stoke the fire");
+        put("hud." + ID + ".refinery.kiln_empty", "Empty: Add fuel");
+        put("hud." + ID + ".refinery.cost", "Costs %s levels");
+        put("hud." + ID + ".refinery.no_cost", "Costs no levels");
+        put("hud." + ID + ".refinery.empty", "Empty");
+        put("hud." + ID + ".refinery.check", "Check the crucible");
+        put("hud." + ID + ".refinery.start", "Start refining");
+        put("hud." + ID + ".refinery.start_cost", "%s %s");
+        put("hud." + ID + ".refinery.levels", "(%s levels)");
+        put("hud." + ID + ".refinery.tongs", "Too Hot: Take it with tongs");
+        put("hud." + ID + ".refinery.take", "Cooled: Take it from the mould");
+        put("hud." + ID + ".refinery.unlearned", "Unlearned: Of Metals Refined");
+        put("hud." + ID + ".refinery.pull", "Refined: Pull the chain to pour");
+        put("hud." + ID + ".refinery.coal", "Fire Out: Add coal");
+        put("hud." + ID + ".refinery.pouring", "Pouring: Wait for the mould");
+        put("hud." + ID + ".refinery.clear_mould", "Mould Full: Clear the mould");
+        put("hud." + ID + ".refinery.pour", "Refined: Pull to pour");
+        put("hud." + ID + ".refinery.still_refining", "Refining: Not ready to pour");
+        put("hud." + ID + ".refinery.pull_start", "Loaded: Pull to start refining");
+        put("hud." + ID + ".refinery.nothing_to_pour", "Empty: Nothing to pour");
+        put("wheel." + ID + ".refinery.locked_dross", "Unlearned: Of Purging the Dross");
+        put("wheel." + ID + ".refinery.pair", "%s + %s");
         put("message." + ID + ".refinery.unknown", "The refinery is built, but finishing it needs the knowledge of Of Metals Refined");
         put("message." + ID + ".refinery.formed", "The Metallurgic Refinery is complete");
         put("message." + ID + ".refinery.broken", "The Metallurgic Refinery has come apart");
+        put("message." + ID + ".smithing.steel_tongs", "Too Heavy: Use steel tongs");
         put("message." + ID + ".refinery.too_hot", "The pot is too hot to touch while the melt runs");
-        put("message." + ID + ".refinery.use_tongs", "The ring is too hot to hold: take it with tongs");
+        put("message." + ID + ".refinery.use_tongs", "Too Hot: Take the ring with tongs");
         put("message." + ID + ".refinery.need_levels", "This melt needs %s levels of experience");
         put("message." + ID + ".refinery.begun", "The melt has begun: keep the heat in the band");
         put("message." + ID + ".refinery.melt_lost", "The Metallurgic Refinery has come apart and the melt is lost");
+        put("message." + ID + ".refinery.pot_heating", "The metal is still warming up on the fire");
+        put("message." + ID + ".refinery.pot_unfit", "The refinery's pot can't take that load");
+        put("message." + ID + ".refinery.pot_ring", "A ring melt stays in the pot until it is poured");
+        put("message." + ID + ".refinery.pot_refining", "The metal is still refining: finish clearing it first");
         put("message." + ID + ".refinery.where.base_back_left", "back left of the base");
         put("message." + ID + ".refinery.where.base_back", "back of the base");
         put("message." + ID + ".refinery.where.base_back_right", "back right of the base");
@@ -123,7 +155,7 @@ public class RingTranslations {
         put("message." + ID + ".refinery.where.base_right", "right of the Hearth");
         put("message." + ID + ".refinery.where.base_front_left", "front left of the base");
         put("message." + ID + ".refinery.where.base_front_right", "front right of the base");
-        put("message." + ID + ".refinery.where.bars", "front of the Hearth (the fuelbox)");
+        put("message." + ID + ".refinery.where.bars", "front of the Hearth (the Refinery Kiln)");
         put("message." + ID + ".refinery.where.pot", "top of the Hearth");
         put("message." + ID + ".refinery.where.wall_back_left", "back left, second layer");
         put("message." + ID + ".refinery.where.wall_back", "back of the pot");
@@ -131,7 +163,8 @@ public class RingTranslations {
         put("message." + ID + ".refinery.where.wall_front_left", "front left, second layer");
         put("message." + ID + ".refinery.where.wall_front", "front of the pot, above the bars");
         put("message." + ID + ".refinery.where.mouth", "pot's mouth, right of the pot");
-        put("message." + ID + ".refinery.where.pour_lever", "right face of the block above the bars (the pour lever)");
+        put("message." + ID + ".refinery.where.corner_front", "right of the block above the bars (a vertical slab)");
+        put("message." + ID + ".refinery.where.corner_back", "right of the block behind the pot (a vertical slab)");
         put("message." + ID + ".refinery.where.roof", "top of the pot (upper half slab)");
         put("message." + ID + ".refinery.where.roof_back_left", "back left, third layer");
         put("message." + ID + ".refinery.where.roof_back", "back, third layer");
@@ -188,7 +221,7 @@ public class RingTranslations {
         put("screen." + ID + ".ring_lore_tome.no_word.tooltip", "%s has no word for this");
         put("screen." + ID + ".ring_lore_tome.form", "%s, in %s");
         put("screen." + ID + ".ring_lore_tome.hallowed", "Hallowed");
-        put("screen." + ID + ".ring_lore_tome.unbound", "Unbound");
+        put("screen." + ID + ".ring_lore_tome.neutral", "Neutral");
         put("screen." + ID + ".ring_lore_tome.corrupted", "Corrupted");
         put("ring_scroll_tier." + ID + ".tattered.lore", "Torn from a smith's daybook; damp and mice have had most of it.");
         put("ring_scroll_tier." + ID + ".scribed.lore", "Copied fair by an apprentice's hand, every stroke still plain.");
@@ -318,7 +351,7 @@ public class RingTranslations {
 
     private static void hints(String word, String hallowed, String unbound, String corrupted) {
         put("ring_word." + ID + "." + word + ".hallowed", hallowed);
-        put("ring_word." + ID + "." + word + ".unbound", unbound);
+        put("ring_word." + ID + "." + word + ".neutral", unbound);
         put("ring_word." + ID + "." + word + ".corrupted", corrupted);
     }
 

@@ -1,0 +1,31 @@
+{
+ "textures": {
+  "t": "middle-earth:block/coal_forge/bellows_hole",
+  "particle": "middle-earth:block/coal_forge/bellows_hole"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    -0.02
+   ],
+   "to": [
+    13,
+    4,
+    -0.02
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      10,
+      4
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

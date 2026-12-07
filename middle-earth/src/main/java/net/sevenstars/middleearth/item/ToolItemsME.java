@@ -151,29 +151,18 @@ public class ToolItemsME {
             (settings) -> new PipeItem(settings, 5), new Item.Settings().maxCount(1));
 
     public static final Item RING = registerItem(new RingItem(new Item.Settings().registryKey(BlockRegistryME.keyOfItem("ring"))), "ring");
-    // smithing tongs wear like the smithing hammer of their metal (iron has no hammer: between bronze and steel)
-    public static final Item COPPER_SMITHING_TONGS = tongs("copper_smithing_tongs", 32);
-    public static final Item IRON_SMITHING_TONGS = tongs("iron_smithing_tongs", 192);
-    public static final Item BRONZE_SMITHING_TONGS = tongs("bronze_smithing_tongs", 128);
-    public static final Item STEEL_SMITHING_TONGS = tongs("steel_smithing_tongs", 256);
-    public static final Item NOBLE_SMITHING_TONGS = tongs("noble_smithing_tongs", 512);
-    public static final Item DWARVEN_SMITHING_TONGS = tongs("dwarven_smithing_tongs", 256);
-    public static final Item DWARVEN_NOBLE_SMITHING_TONGS = tongs("dwarven_noble_smithing_tongs", 512);
-    public static final Item ELVEN_SMITHING_TONGS = tongs("elven_smithing_tongs", 256);
-    public static final Item ELVEN_NOBLE_SMITHING_TONGS = tongs("elven_noble_smithing_tongs", 512);
-    public static final Item ORCISH_SMITHING_TONGS = tongs("orcish_smithing_tongs", 256);
-    public static final Item ORCISH_ELITE_SMITHING_TONGS = tongs("orcish_elite_smithing_tongs", 512);
-    public static final Item MITHRIL_SMITHING_TONGS = tongs("mithril_smithing_tongs",
-            new Item.Settings().component(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE));
+    // copper tongs wear like the copper smithing hammer; steel tongs never wear and are the only ones that grip rings
+    public static final Item COPPER_SMITHING_TONGS = tongs("copper_smithing_tongs", "Copper Smithing Tongs",
+            new Item.Settings().maxDamage(ToolMaterialsME.COPPER_HAMMER.durability()));
+    public static final Item STEEL_SMITHING_TONGS = tongs("steel_smithing_tongs", "Steel Smithing Tongs",
+            new Item.Settings().maxCount(1));
 
-    private static Item tongs(String name, int durability) {
-        return tongs(name, new Item.Settings().maxDamage(durability));
-    }
-
-    private static Item tongs(String name, Item.Settings settings) {
+    private static Item tongs(String name, String title, Item.Settings settings) {
         Item item = new RefineryTongsItem(settings.registryKey(BlockRegistryME.keyOfItem(name)));
         ItemGroupsME.TOOLS_CONTENTS.add(item.getDefaultStack());
-        return registerItem(item, name);
+        TranslationEntries.manualEntries.put("item." + MiddleEarth.MOD_ID + "." + name, title);
+        RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.ITEM, name));
+        return Registry.register(Registries.ITEM, BlockRegistryME.keyOfItem(name), item);
     }
 
     static {

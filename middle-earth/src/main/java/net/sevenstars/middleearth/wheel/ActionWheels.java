@@ -96,13 +96,13 @@ public final class ActionWheels {
         return true;
     }
 
-    public static boolean open(ServerPlayerEntity player, WheelTarget target, boolean byKey) {
+    public static boolean open(ServerPlayerEntity player, WheelTarget target) {
         WheelContext context = WheelContext.of(player, target);
         WheelNode root = context == null ? null : resolve(context);
         if (root == null || root.children().isEmpty()) {
             return false;
         }
-        ServerPlayNetworking.send(player, new PacketOpenActionWheel(target, root, byKey));
+        ServerPlayNetworking.send(player, new PacketOpenActionWheel(target, root));
         return true;
     }
 
@@ -129,6 +129,14 @@ public final class ActionWheels {
         } catch (RuntimeException e) {
             MiddleEarth.LOGGER.logError("Action wheel action " + node.action().type() + " failed", e);
         }
+        if (node.stay()) {
+            // the client kept its wheel open: send it again as it now resolves
+            WheelContext after = WheelContext.of(player, target);
+            WheelNode root = after == null ? null : resolve(after);
+            if (root != null) {
+                ServerPlayNetworking.send(player, new PacketOpenActionWheel(target, root));
+            }
+        }
     }
 
     public static @Nullable WheelNode resolve(WheelContext context) {
@@ -137,8 +145,9 @@ public final class ActionWheels {
             return null;
         }
         int[] budget = {WheelNode.MAX_NODES};
-        return WheelNode.branch("", ItemStack.EMPTY, Text.empty(), Text.translatable(wheel.title()), true,
-            resolveAll(context, wheel.options(), 1, budget));
+        List<WheelNode> children = new ArrayList<>(resolveAll(context, wheel.options(), 1, budget));
+        wheel.source().ifPresent(call -> addMade(context, call, children, budget));
+        return WheelNode.branch("", ItemStack.EMPTY, Text.empty(), Text.translatable(wheel.title()), true, children);
     }
 
     private static @Nullable ActionWheel find(WheelContext context) {
@@ -149,7 +158,7 @@ public final class ActionWheels {
         }
         ActionWheel best = null;
         for (ActionWheel wheel : registry) {
-            if ((best == null || wheel.priority() > best.priority()) && wheel.fits(context)) {
+            if ((best == null || wheel.priority() > best.priority()) && wheel.fits(context) && wheel.condition().map(call -> test(context, call)).orElse(true)) {
                 best = wheel;
             }
         }
@@ -176,36 +185,42 @@ public final class ActionWheels {
     }
 
     private static WheelNode resolve(WheelContext context, WheelOption option, int depth, int[] budget) {
-        ItemStack icon = option.icon().map(ItemStack::new).orElse(ItemStack.EMPTY);
+        List<ItemStack> icons = option.icon().orElse(List.of()).stream().map(ItemStack::copy).toList();
+        ItemStack icon = icons.isEmpty() ? ItemStack.EMPTY : icons.getFirst();
+        Identifier sprite = option.sprite().orElse(null);
         Text label = option.label().<Text>map(Text::translatable).orElse(icon.isEmpty() ? Text.literal(option.id()) : icon.getName());
         if (option.requires().isPresent() && !test(context, option.requires().get())) {
-            return WheelNode.leaf(option.id(), ItemStack.EMPTY, LOCKED, false, null);
+            return WheelNode.leaf(option.id(), ItemStack.EMPTY, option.lockedLabel().<Text>map(Text::translatable).orElse(LOCKED), false, null)
+                .withIcons(option.lockedIcon().orElse(List.of()).stream().map(ItemStack::copy).toList());
         }
         boolean enabled = option.condition().map(call -> test(context, call)).orElse(true);
         boolean branch = !option.options().isEmpty() || option.source().isPresent();
         if (!branch) {
-            return WheelNode.leaf(option.id(), icon, label, enabled && option.action().isPresent(), option.action().orElse(null));
+            return WheelNode.leaf(option.id(), icon, label, enabled && option.action().isPresent(), option.action().orElse(null))
+                .withIcons(icons).withSprite(sprite);
         }
         List<WheelNode> children = new ArrayList<>();
         if (depth < WheelNode.MAX_DEPTH) {
             children.addAll(resolveAll(context, option.options(), depth + 1, budget));
-            option.source().ifPresent(call -> {
-                for (WheelNode made : source(context, call)) {
-                    int size = made.size();
-                    if (children.size() >= WheelNode.MAX_OPTIONS || size > budget[0]) {
-                        break;
-                    }
-                    budget[0] -= size;
-                    children.add(made);
-                }
-            });
+            option.source().ifPresent(call -> addMade(context, call, children, budget));
         }
         if (children.size() > WheelNode.MAX_OPTIONS) {
             children.subList(WheelNode.MAX_OPTIONS, children.size()).clear();
         }
         Text title = option.title().<Text>map(Text::translatable).orElse(label);
-        return children.isEmpty() ? WheelNode.leaf(option.id(), icon, label, false, null)
-            : WheelNode.branch(option.id(), icon, label, title, enabled, children);
+        return (children.isEmpty() ? WheelNode.leaf(option.id(), icon, label, false, null)
+            : WheelNode.branch(option.id(), icon, label, title, enabled, children)).withIcons(icons).withSprite(sprite);
+    }
+
+    private static void addMade(WheelContext context, WheelCall call, List<WheelNode> children, int[] budget) {
+        for (WheelNode made : source(context, call)) {
+            int size = made.size();
+            if (children.size() >= WheelNode.MAX_OPTIONS || size > budget[0]) {
+                break;
+            }
+            budget[0] -= size;
+            children.add(made);
+        }
     }
 
     private static boolean test(WheelContext context, WheelCall call) {

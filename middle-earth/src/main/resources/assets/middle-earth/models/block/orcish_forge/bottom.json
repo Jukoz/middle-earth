@@ -1,0 +1,78 @@
+{
+  "textures": {
+    "front_off": "middle-earth:block/orcish_forge/front_off",
+    "sheet": "middle-earth:block/orcish_forge/sheet",
+    "top_off": "middle-earth:block/orcish_forge/top_off",
+    "particle": "middle-earth:block/orcish_forge/sheet"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            13.75,
+            12.0,
+            15.75
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#front_off"
+        },
+        "south": {
+          "uv": [
+            14.0,
+            13.75,
+            16.0,
+            15.75
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            13.75,
+            14.0,
+            15.75
+          ],
+          "texture": "#sheet"
+        },
+        "up": {
+          "uv": [
+            16.0,
+            16.0,
+            0.0,
+            0.0
+          ],
+          "texture": "#top_off"
+        },
+        "down": {
+          "uv": [
+            14.0,
+            11.75,
+            12.0,
+            13.75
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

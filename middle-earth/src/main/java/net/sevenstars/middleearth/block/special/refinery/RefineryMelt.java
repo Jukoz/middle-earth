@@ -43,19 +43,12 @@ public final class RefineryMelt {
         }
     }
 
-    // heat model (C, seconds). The fire alone carries the heat up to the band's floor and holds it there. Each bellows
-    // pull stokes the flame; while any flame shows the heat keeps rising, faster the bigger the flame, and the flame dies
-    // back on its own, so heat put in keeps coming after the pulls stop. With the flame out the heat falls to the floor.
-    // Too far over the band burns the impurity's round: it is lost and stays in the metal.
     public static final double AMBIENT = 20, HOT_LOSS = 0.5;
-    /** How far under the band's bottom its floor sits, and how fast the fire alone climbs to it. */
     private static final double FLOOR_GAP = 30, CLIMB = 25;
     private static final double STOKE = 0.25, START = 0.6;
+    public static final double MOLTEN = 900;
 
-    /**
-     * How hard a mode is: band half-width, heat rise at full flame (C/s), flame fade (per second), fall with the flame
-     * out (C/s), how many half-widths over the band's top it burns, and seconds in the band to clear it.
-     */
+    /** How hard a mode is. */
     public record Tier(double width, double rise, double fade, double drop, double burn, double clear) {
         public static Tier of(RefineryCrucible.Mode mode) {
             return switch (mode) {
@@ -65,8 +58,8 @@ public final class RefineryMelt {
             };
         }
     }
-    // coal per second while a melt runs, more with a roaring flame
     private static final double BURN_BASE = 0.3, BURN_FLAME = 0.3;
+    public static final double FULL_BURN = BURN_BASE + BURN_FLAME;
     private static final int STONE = 1250;
     private static final Map<MetalTypes, Integer> TARGET = new EnumMap<>(Map.of(MetalTypes.TIN, 232, MetalTypes.LEAD, 327,
         MetalTypes.SILVER, 962, MetalTypes.GOLD, 1064, MetalTypes.COPPER, 1085, MetalTypes.IRON, 1538));
@@ -74,7 +67,6 @@ public final class RefineryMelt {
     private record Impurity(MetalTypes metal, int min, int max) {
     }
 
-    // rarest first; the last takes whatever is left of the impurities' total
     private static final Map<MetalTypes, List<Impurity>> CHART = new EnumMap<>(Map.of(
         MetalTypes.COPPER, List.of(new Impurity(MetalTypes.GOLD, 1, 3), new Impurity(MetalTypes.SILVER, 2, 6), rest(MetalTypes.IRON)),
         MetalTypes.IRON, List.of(new Impurity(MetalTypes.GOLD, 1, 2), new Impurity(MetalTypes.LEAD, 2, 5), rest(MetalTypes.COPPER)),
@@ -88,7 +80,6 @@ public final class RefineryMelt {
         return new Impurity(metal, 0, 0);
     }
 
-    // catalyst pairs per base metal: hallowed, twisted, neutral
     private static final Map<MetalTypes, String[][]> PAIRS = new EnumMap<>(Map.of(
         MetalTypes.COPPER, pairs("middle-earth:citrine_shard", "middle-earth:swan_feather", "middle-earth:red_agate_shard", "middle-earth:tough_berries", "middle-earth:quartz_shard", "minecraft:charcoal"),
         MetalTypes.IRON, pairs("middle-earth:citrine_shard", "middle-earth:calcite_rocks", "middle-earth:red_agate_shard", "minecraft:fermented_spider_eye", "middle-earth:quartz_shard", "middle-earth:limestone_rocks"),
@@ -98,31 +89,40 @@ public final class RefineryMelt {
         MetalTypes.TIN, pairs("middle-earth:swan_feather", "middle-earth:starlight_phial", "middle-earth:dirty_bone", "middle-earth:ash", "minecraft:bone_meal", "middle-earth:birch_water"),
         MetalTypes.LEAD, pairs("middle-earth:citrine_shard", "middle-earth:calcite_rocks", "minecraft:fermented_spider_eye", "middle-earth:ash", "middle-earth:limestone_rocks", "minecraft:charcoal")));
 
+    /** The base metal's catalyst pairs, hallowed, twisted then neutral; a pair naming an unknown item is left out. */
+    public static List<Item[]> catalystPairs(MetalTypes base) {
+        List<Item[]> found = new ArrayList<>();
+        for (String[] pair : PAIRS.getOrDefault(base, new String[0][])) {
+            Item a = Registries.ITEM.get(net.minecraft.util.Identifier.of(pair[0]));
+            Item b = Registries.ITEM.get(net.minecraft.util.Identifier.of(pair[1]));
+            if (a != Items.AIR && b != Items.AIR) {
+                found.add(new Item[]{a, b});
+            }
+        }
+        return found;
+    }
+
     private static String[][] pairs(String... ids) {
         return new String[][]{{ids[0], ids[1]}, {ids[2], ids[3]}, {ids[4], ids[5]}};
     }
 
     public final RefineryCrucible.Mode mode;
-    /** What comes out: the ring's metal, the ore's metal or the alloy. */
     public final MetalTypes metal;
     public final List<Band> bands;
     private final double[] progress;
     private int index;
-    /** Band half-width in C and how fast the heat falls, both set by the catalysts. */
     public final double width, coolScale;
     public final int polarity, fea;
-    /** Pieces a perfect melt doubles: 4 for ore, the forge's count for an alloy, 1 for a ring. */
     private final int baseCount;
     public double heat, draft;
-    /** 0 a plain coal fire, 1 roaring. */
     public double flame;
     private double loss, fuel;
     public final Tier tier;
     private boolean ruined;
-    /** Where the fire alone holds the heat; set per band, kept after the last one. */
     private double floor;
-    /** Pieces still to pour; -1 until the first pour fixes the yield. */
     private int left;
+    private int nuggets;
+    private boolean setIn;
     private int purity;
     private long bandAt;
 
@@ -155,16 +155,43 @@ public final class RefineryMelt {
         for (int k = 0; k <= Math.min(index, this.bands.size() - 1); k++) {
             this.floor = floorOf(this.bands.get(k));
         }
+        if (this.bands.isEmpty()) {
+            this.floor = MOLTEN;
+        }
+    }
+
+    public boolean pourable() {
+        return !bands.isEmpty() || heat >= MOLTEN * 0.95;
     }
 
     private double floorOf(Band band) {
         return band.target - width - FLOOR_GAP;
     }
 
-    /** Over this heat the current band's round burns. */
     public double burnLine() {
         Band band = band();
         return band == null ? Double.MAX_VALUE : band.target + width * (1 + tier.burn);
+    }
+
+    /** Where the heat sits for the lid-on cues, on one scale. */
+    public double heatStage() {
+        Band current = band();
+        Band b = current != null ? current : bands.isEmpty() ? null : bands.getLast();
+        if (b == null) {
+            return Math.max(0, Math.min(1.5, 1.5 * (heat - AMBIENT) / (MOLTEN - AMBIENT)));
+        }
+        double low = b.target - width, high = b.target + width, burn = b.target + width * (1 + tier.burn);
+        double s;
+        if (heat < low) {
+            s = Math.max(0, (heat - AMBIENT) / (low - AMBIENT));
+        } else if (heat < high) {
+            s = 1 + (heat - low) / (high - low);
+        } else if (heat < burn) {
+            s = 2 + (heat - high) / (burn - high);
+        } else {
+            s = 3 + Math.min(1, (heat - burn) / width);
+        }
+        return current == null ? Math.min(s, 2.99) : s;
     }
 
     public double floor() {
@@ -185,7 +212,6 @@ public final class RefineryMelt {
         MetalTypes base = load.mode() == RefineryCrucible.Mode.ALLOY ? mostCommon(ingredients) : load.metal();
         List<Band> bands = new ArrayList<>();
         double scale = 1;
-        // raw pieces and ore blocks bring stone, an alloy's as much as an ore melt's
         if (load.mode() == RefineryCrucible.Mode.ORE || ore) {
             double stone = 18 + random.nextDouble() * 4;
             bands.add(new Band("", STONE, stone));
@@ -203,7 +229,6 @@ public final class RefineryMelt {
         }
         bands.sort(Comparator.comparingInt(Band::target));
 
-        // the catalysts narrow or widen the mode's band
         double width = Tier.of(load.mode()).width, cool = 1;
         int polarity = 0;
         int kind = catalysts(base, catalystA, catalystB);
@@ -224,12 +249,34 @@ public final class RefineryMelt {
         };
         RefineryMelt melt = new RefineryMelt(load.mode().name(), load.metal().getName(), bands, List.of(), 0, width, cool, polarity, fea,
             baseCount, AMBIENT, 0, 0, 0, 0, -1, 0, now);
-        // a plain coal flame to begin with, well short of the first floor
         melt.heat = Math.max(AMBIENT, melt.floor * START);
         return melt;
     }
 
-    private static MetalTypes mostCommon(List<MetalTypes> metals) {
+    /** Metal set in with Locking Crucible Tongs. */
+    public static RefineryMelt molten(MetalTypes metal, int ingots, int nuggets, float heat, long now) {
+        int pieces = ingots + (nuggets > 0 ? 1 : 0);
+        RefineryMelt melt = new RefineryMelt(RefineryCrucible.Mode.ALLOY.name(), metal.getName(), List.of(), List.of(), 0,
+            Tier.of(RefineryCrucible.Mode.ALLOY).width, 1, 0, 0, pieces, AMBIENT + (MOLTEN - AMBIENT) * heat, 0, 0, 0, 0, pieces, 100, now);
+        melt.nuggets = nuggets;
+        melt.setIn = true;
+        return melt;
+    }
+
+    public boolean setIn() {
+        return setIn;
+    }
+
+    public int nuggetsOnly() {
+        return left == 1 && nuggets > 0 ? nuggets : 0;
+    }
+
+    public int storage() {
+        int pieces = Math.max(0, left);
+        return nuggets > 0 && pieces > 0 ? (pieces - 1) * 144 + nuggets * 16 : pieces * 144;
+    }
+
+    public static MetalTypes mostCommon(List<MetalTypes> metals) {
         Map<MetalTypes, Integer> counts = new EnumMap<>(MetalTypes.class);
         MetalTypes best = MetalTypes.IRON;
         int most = 0;
@@ -243,10 +290,7 @@ public final class RefineryMelt {
         return best;
     }
 
-    /**
-     * An alloy's bands: the main metal's impurities first, then the other ingredient metals'; an impurity that is itself an
-     * ingredient is no band, and iron never is while tin is in (they won't part). At most four; added ones take 1-3%.
-     */
+    /** An alloy's bands: the main metal's impurities first, then the other ingredient metals'. */
     private static List<Impurity> alloyChart(MetalTypes base, List<MetalTypes> ingredients) {
         Set<MetalTypes> in = new LinkedHashSet<>(ingredients);
         List<Impurity> own = new ArrayList<>();
@@ -323,6 +367,10 @@ public final class RefineryMelt {
         return index < progress.length ? progress[index] : 1;
     }
 
+    public double progress(int k) {
+        return k >= 0 && k < progress.length ? progress[k] : 0;
+    }
+
     public boolean clean() {
         return index >= bands.size();
     }
@@ -363,12 +411,10 @@ public final class RefineryMelt {
         flame = Math.max(0, flame - tier.fade * dt);
     }
 
-    /** Coal burnt over {@code dt} seconds; a roaring flame burns more. */
     public double burn(double dt) {
         return (BURN_BASE + BURN_FLAME * flame) * dt;
     }
 
-    /** The coal-equivalents already paid for and not yet burnt. */
     public double fuel() {
         return fuel;
     }
@@ -385,7 +431,6 @@ public final class RefineryMelt {
         }
         double off = heat - band.target;
         if (heat >= burnLine()) {
-            // the round is burnt: what was driven off is lost with it, and the impurity stays in the metal
             progress[index] = 0;
             ruined = true;
             index++;
@@ -411,7 +456,6 @@ public final class RefineryMelt {
         return null;
     }
 
-    /** True once after a round burnt, so the hearth can mark it. */
     public boolean takeRuined() {
         boolean was = ruined;
         ruined = false;
@@ -440,12 +484,21 @@ public final class RefineryMelt {
         }
         left--;
         if (mode == RefineryCrucible.Mode.RING) {
-            return null; // the Hearth makes the ring, as it knows the ring metal registry
+            return null;
+        }
+        if (left == 0 && nuggets > 0) {
+            int count = nuggets;
+            nuggets = 0;
+            return new ItemStack(metal.getNugget(), count);
         }
         return new ItemStack(metal.getIngot());
     }
 
     public @Nullable RegistryKey<RingMetal> ringMetal() {
+        return ringMetal(metal);
+    }
+
+    public static @Nullable RegistryKey<RingMetal> ringMetal(MetalTypes metal) {
         return switch (metal) {
             case COPPER -> RingMetalRegistry.COPPER;
             case IRON -> RingMetalRegistry.IRON;
@@ -504,6 +557,8 @@ public final class RefineryMelt {
         view.putInt("left", left);
         view.putInt("purity", purity);
         view.putLong("band_at", bandAt);
+        view.putInt("nuggets", nuggets);
+        view.putBoolean("set_in", setIn);
     }
 
     public static @Nullable RefineryMelt read(ReadView parent) {
@@ -513,11 +568,14 @@ public final class RefineryMelt {
             return null;
         }
         try {
-            return new RefineryMelt(mode, view.getString("metal", "iron"),
+            RefineryMelt melt = new RefineryMelt(mode, view.getString("metal", "iron"),
                 view.read("bands", Band.CODEC.listOf()).orElse(List.of()), view.read("progress", Codec.DOUBLE.listOf()).orElse(List.of()),
                 view.getInt("index", 0), d(view, "width", 15), d(view, "cool", 1), view.getInt("polarity", 0), view.getInt("fea", 0),
                 view.getInt("base_count", 1), d(view, "heat", AMBIENT), d(view, "draft", 0), d(view, "flame", 0), d(view, "loss", 0), d(view, "fuel", 0),
                 view.getInt("left", -1), view.getInt("purity", 0), view.getLong("band_at", 0));
+            melt.nuggets = view.getInt("nuggets", 0);
+            melt.setIn = view.getBoolean("set_in", false);
+            return melt;
         } catch (IllegalArgumentException e) {
             return null;
         }

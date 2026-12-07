@@ -22,9 +22,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LightType;
 import net.minecraft.world.RaycastContext;
 import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
+import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import org.jetbrains.annotations.Nullable;
 
 /** Beams briefly blind orcs, trolls and spiders in dark, covered places, at most once per mob every five minutes. */
@@ -54,8 +54,8 @@ public final class LampDazzle {
             return DEEP_BLIND_TICKS;
         }
         if (entity instanceof NpcEntity npc) {
-            NpcType npcType = npc.getNpcType();
-            return npcType != null && ORC_KIND.contains(npcType.getRace()) ? DEEP_BLIND_TICKS : 0;
+            NpcClass npcClass = npc.getNpcClass();
+            return npcClass != null && ORC_KIND.contains(npcClass.getRace()) ? DEEP_BLIND_TICKS : 0;
         }
         return 0;
     }

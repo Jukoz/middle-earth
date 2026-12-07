@@ -3,40 +3,52 @@ package net.sevenstars.middleearth.block.special.refinery;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.collection.DefaultedList;
-import net.sevenstars.middleearth.MiddleEarth;
+import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
- * The refinery's fuelbox: four slots of coal, charcoal or coal blocks (the {@code middle-earth:refinery_fuel} tag).
- * Fuel only burns while a melt is running; while any is in, the fire shows in the bars.
+ * The Refinery Kiln's store: five slots of any furnace fuel, each worth its furnace burn time in
+ * coal (coal = 1). Fuel only burns while a melt is running; while any is in, the fire shows in the bars.
  */
 public class RefineryFuelbox implements Inventory {
-    public static final int SIZE = 4;
-    public static final TagKey<Item> FUEL = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("refinery_fuel"));
+    public static final int SIZE = 5;
+    private static final double COAL_TICKS = 1600;
 
     private final DefaultedList<ItemStack> stacks = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
     private final Runnable changed;
     private final Predicate<PlayerEntity> usable;
+    private final Supplier<World> world;
 
-    public RefineryFuelbox(Runnable changed, Predicate<PlayerEntity> usable) {
+    public RefineryFuelbox(Runnable changed, Predicate<PlayerEntity> usable, Supplier<World> world) {
         this.changed = changed;
         this.usable = usable;
+        this.world = world;
     }
 
-    public static boolean isFuel(ItemStack stack) {
-        return stack.isIn(FUEL);
+    public static boolean isFuel(@Nullable World world, ItemStack stack) {
+        return world != null && !stack.isEmpty() && world.getFuelRegistry().isFuel(stack);
     }
 
-    /** Coal-equivalents one item of this fuel is worth: a coal block burns as nine coal. */
-    public static int worth(ItemStack stack) {
-        return stack.isOf(Items.COAL_BLOCK) ? 9 : 1;
+    public static double worth(@Nullable World world, ItemStack stack) {
+        return world == null ? 0 : world.getFuelRegistry().getFuelTicks(stack) / COAL_TICKS;
+    }
+
+    /** Coal-equivalents of everything in the store. */
+    public double total() {
+        double sum = 0;
+        for (ItemStack stack : stacks) {
+            sum += worth(world.get(), stack) * stack.getCount();
+        }
+        return sum;
+    }
+
+    private boolean isFuel(ItemStack stack) {
+        return isFuel(world.get(), stack);
     }
 
     public DefaultedList<ItemStack> stacks() {
@@ -44,7 +56,12 @@ public class RefineryFuelbox implements Inventory {
     }
 
     public boolean hasFuel() {
-        return !isEmpty();
+        for (ItemStack stack : stacks) {
+            if (isFuel(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public int insert(ItemStack held) {

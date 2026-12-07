@@ -1,5 +1,8 @@
 package net.sevenstars.middleearth.item;
 
+import net.sevenstars.middleearth.features.smithing.item.CrucibleLoad;
+import net.sevenstars.middleearth.features.smithing.item.CruciblePour;
+import net.sevenstars.middleearth.features.smithing.item.ShapingProgressComponent;
 import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 
 import net.sevenstars.middleearth.MiddleEarth;
@@ -37,6 +40,10 @@ public class DataComponentTypesME {
 
     public static final ComponentType<TemperatureDataComponent> TEMPERATURE_DATA = register("temperature", (builder) -> {
         return builder.codec(TemperatureDataComponent.CODEC).packetCodec(TemperatureDataComponent.PACKET_CODEC);
+    });
+
+    public static final ComponentType<ShapingProgressComponent> SHAPING_PROGRESS = register("shaping_progress", (builder) -> {
+        return builder.codec(ShapingProgressComponent.CODEC).packetCodec(ShapingProgressComponent.PACKET_CODEC);
     });
 
     public static final ComponentType<ArmorVariantDataComponent> ARMOR_VARIANT_DATA = register("armor_variant", (builder) -> {
@@ -157,6 +164,13 @@ public class DataComponentTypesME {
     public static final ComponentType<Boolean> LAMP_ON = register("lamp_on", builder -> builder
             .codec(Codec.BOOL)
             .packetCodec(PacketCodecs.BOOLEAN));
+
+    public static final ComponentType<CrucibleLoad> CRUCIBLE_LOAD = register("crucible_load", builder -> builder
+        .codec(CrucibleLoad.CODEC).packetCodec(CrucibleLoad.PACKET_CODEC));
+    public static final ComponentType<CruciblePour> CRUCIBLE_POUR = register("crucible_pour", builder -> builder
+        .codec(CruciblePour.CODEC).packetCodec(CruciblePour.PACKET_CODEC));
+    public static final ComponentType<net.minecraft.util.Unit> NO_CRUCIBLE = register("no_crucible", builder -> builder
+        .codec(net.minecraft.util.Unit.CODEC).packetCodec(net.minecraft.network.codec.PacketCodec.unit(net.minecraft.util.Unit.INSTANCE)));
 
     private static <T> ComponentType<T> register(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.DATA_COMPONENT_TYPE, id));

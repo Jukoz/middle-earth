@@ -48,6 +48,7 @@ public class SimpleBlockModel {
             //METALS
             add(BlockRegistryME.RAW_MITHRIL_BLOCK);
             add(BlockRegistryME.MITHRIL_BLOCK);
+            add(BlockRegistryME.THIKIL_MAHALUL_BLOCK);
             add(BlockRegistryME.RAW_TIN_BLOCK);
             add(BlockRegistryME.TIN_BLOCK);
             add(BlockRegistryME.RAW_LEAD_BLOCK);
@@ -65,6 +66,10 @@ public class SimpleBlockModel {
             add(BlockRegistryME.ADAMANT_BLOCK);
             add(BlockRegistryME.RUBY_BLOCK);
             add(BlockRegistryME.BERYL_BLOCK);
+            add(BlockRegistryME.TOPAZ_BLOCK);
+            add(BlockRegistryME.SPINEL_BLOCK);
+            add(BlockRegistryME.AQUAMARINE_BLOCK);
+            add(BlockRegistryME.TOURMALINE_BLOCK);
             add(BlockRegistryME.HADORITE_BLOCK);
             add(BlockRegistryME.OPAL_BLOCK);
             add(BlockRegistryME.ONYX_BLOCK);

@@ -121,6 +121,7 @@ import net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty;
 import net.sevenstars.middleearth.recipe.lapidary.LapidaryEyewear;
 
 import net.sevenstars.middleearth.client.wheel.ActionWheelClient;
+import net.sevenstars.middleearth.client.wheel.CrosshairHudClient;
 
 public class MiddleEarthClient implements ClientModInitializer {
     
@@ -144,6 +145,8 @@ public class MiddleEarthClient implements ClientModInitializer {
             NpcDebugRenderer.register();
         BuildersToolRenderer.register();
         BuildersToolSelection.register();
+        net.sevenstars.middleearth.features.smithing.client.SoftMetalTooltip.register();
+        net.sevenstars.middleearth.features.smithing.client.AnvilGripClient.register();
         AtlasesME.registerAtlas();
 		// Lensed eyewear says which lenses it has.
 		ItemTooltipCallback.EVENT.register((stack, tooltipContext, type, lines) -> {
@@ -157,6 +160,7 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         KeyInputHandler.register();
         ActionWheelClient.register();
+        CrosshairHudClient.register();
         ClientTickEvents.END_CLIENT_TICK.register(OnboardingFactionScreenController::tickPendingMandatory);
 
         // Register configs after client language files are loaded, and refresh comments on language switch

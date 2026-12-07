@@ -1,0 +1,12 @@
+{
+  "blocks": [
+    "middle-earth:morgul_refinery_part",
+    "middle-earth:khazad_refinery_part",
+    "middle-earth:edhel_refinery_part",
+    "middle-earth:edain_refinery_part"
+  ],
+  "properties": {
+    "part": "bars"
+  },
+  "source": "middle-earth:refinery_kiln"
+}

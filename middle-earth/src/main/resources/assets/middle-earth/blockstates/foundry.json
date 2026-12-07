@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "facing=south,part=hearth": {
+      "model": "middle-earth:block/crucible/hearth"
+    },
+    "facing=south,part=hoist_low": {
+      "model": "middle-earth:block/crucible/hoist_low"
+    },
+    "facing=south,part=hoist_high": {
+      "model": "middle-earth:block/crucible/hoist_high"
+    },
+    "facing=south,part=flue": {
+      "model": "middle-earth:block/crucible/flue"
+    },
+    "facing=south,mould=nugget,part=bench": {
+      "model": "middle-earth:block/crucible/bench_nugget"
+    },
+    "facing=south,mould=ingot,part=bench": {
+      "model": "middle-earth:block/crucible/bench_ingot"
+    },
+    "facing=south,mould=rod,part=bench": {
+      "model": "middle-earth:block/crucible/bench_rod"
+    },
+    "facing=south,mould=armor_plate,part=bench": {
+      "model": "middle-earth:block/crucible/bench_armor_plate"
+    },
+    "facing=south,mould=large_rod,part=bench": {
+      "model": "middle-earth:block/crucible/bench_large_rod"
+    },
+    "facing=west,part=hearth": {
+      "model": "middle-earth:block/crucible/hearth",
+      "y": 90
+    },
+    "facing=west,part=hoist_low": {
+      "model": "middle-earth:block/crucible/hoist_low",
+      "y": 90
+    },
+    "facing=west,part=hoist_high": {
+      "model": "middle-earth:block/crucible/hoist_high",
+      "y": 90
+    },
+    "facing=west,part=flue": {
+      "model": "middle-earth:block/crucible/flue",
+      "y": 90
+    },
+    "facing=west,mould=nugget,part=bench": {
+      "model": "middle-earth:block/crucible/bench_nugget",
+      "y": 90
+    },
+    "facing=west,mould=ingot,part=bench": {
+      "model": "middle-earth:block/crucible/bench_ingot",
+      "y": 90
+    },
+    "facing=west,mould=rod,part=bench": {
+      "model": "middle-earth:block/crucible/bench_rod",
+      "y": 90
+    },
+    "facing=west,mould=armor_plate,part=bench": {
+      "model": "middle-earth:block/crucible/bench_armor_plate",
+      "y": 90
+    },
+    "facing=west,mould=large_rod,part=bench": {
+      "model": "middle-earth:block/crucible/bench_large_rod",
+      "y": 90
+    },
+    "facing=north,part=hearth": {
+      "model": "middle-earth:block/crucible/hearth",
+      "y": 180
+    },
+    "facing=north,part=hoist_low": {
+      "model": "middle-earth:block/crucible/hoist_low",
+      "y": 180
+    },
+    "facing=north,part=hoist_high": {
+      "model": "middle-earth:block/crucible/hoist_high",
+      "y": 180
+    },
+    "facing=north,part=flue": {
+      "model": "middle-earth:block/crucible/flue",
+      "y": 180
+    },
+    "facing=north,mould=nugget,part=bench": {
+      "model": "middle-earth:block/crucible/bench_nugget",
+      "y": 180
+    },
+    "facing=north,mould=ingot,part=bench": {
+      "model": "middle-earth:block/crucible/bench_ingot",
+      "y": 180
+    },
+    "facing=north,mould=rod,part=bench": {
+      "model": "middle-earth:block/crucible/bench_rod",
+      "y": 180
+    },
+    "facing=north,mould=armor_plate,part=bench": {
+      "model": "middle-earth:block/crucible/bench_armor_plate",
+      "y": 180
+    },
+    "facing=north,mould=large_rod,part=bench": {
+      "model": "middle-earth:block/crucible/bench_large_rod",
+      "y": 180
+    },
+    "facing=east,part=hearth": {
+      "model": "middle-earth:block/crucible/hearth",
+      "y": 270
+    },
+    "facing=east,part=hoist_low": {
+      "model": "middle-earth:block/crucible/hoist_low",
+      "y": 270
+    },
+    "facing=east,part=hoist_high": {
+      "model": "middle-earth:block/crucible/hoist_high",
+      "y": 270
+    },
+    "facing=east,part=flue": {
+      "model": "middle-earth:block/crucible/flue",
+      "y": 270
+    },
+    "facing=east,mould=nugget,part=bench": {
+      "model": "middle-earth:block/crucible/bench_nugget",
+      "y": 270
+    },
+    "facing=east,mould=ingot,part=bench": {
+      "model": "middle-earth:block/crucible/bench_ingot",
+      "y": 270
+    },
+    "facing=east,mould=rod,part=bench": {
+      "model": "middle-earth:block/crucible/bench_rod",
+      "y": 270
+    },
+    "facing=east,mould=armor_plate,part=bench": {
+      "model": "middle-earth:block/crucible/bench_armor_plate",
+      "y": 270
+    },
+    "facing=east,mould=large_rod,part=bench": {
+      "model": "middle-earth:block/crucible/bench_large_rod",
+      "y": 270
+    }
+  }
+}

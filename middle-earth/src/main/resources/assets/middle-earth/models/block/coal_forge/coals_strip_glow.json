@@ -1,0 +1,33 @@
+{
+ "textures": {
+  "t": "middle-earth:block/coal_forge/coal_glow",
+  "particle": "middle-earth:block/coal_forge/coal_glow"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    7.52,
+    0
+   ],
+   "to": [
+    14,
+    7.52,
+    2
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2,
+      0,
+      14,
+      2
+     ],
+     "texture": "#t"
+    }
+   },
+   "shade": false,
+   "light_emission": 15
+  }
+ ]
+}

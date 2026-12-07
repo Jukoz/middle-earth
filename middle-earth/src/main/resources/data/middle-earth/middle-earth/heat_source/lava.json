@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    "minecraft:lava"
+  ],
+  "max_heat": 140,
+  "seconds_to_max": 1.1667,
+  "particle": {
+    "type": "minecraft:lava"
+  },
+  "sound": "minecraft:block.lava.pop"
+}

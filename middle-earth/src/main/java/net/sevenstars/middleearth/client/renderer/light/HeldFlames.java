@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.client.renderer.light;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -9,6 +10,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
@@ -32,14 +35,14 @@ import org.joml.Vector3f;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.particle.BillboardParticle;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
-/** Flame and smoke particles at the tip of torches and candles carried in the off hand or worn. */
+/** Flame and smoke at the wicks of torches and candles carried in the off hand or worn. Flames are short-lived and
+ * put back on their wick every frame, so they never trail behind a moving holder. */
 @Environment(EnvType.CLIENT)
 public final class HeldFlames {
     private static final float RAISED_ROT = 16;
@@ -71,20 +74,30 @@ public final class HeldFlames {
     }
 
     private static final long FRESH_MS = 200;
+    private static final int LIFE = 5, LIFE_SPREAD = 3;
+    private static final double RISE = 0.025, JITTER = 0.004;
+    private static final float CANDLE_PARTICLE_SCALE = 0.75F;
     private static final Random RANDOM = Random.create();
+    private static final Object FIRST_PERSON = new Object();
 
     private static final List<Vector3f> firstPerson = new ArrayList<>();
     private static long firstPersonNoted;
     private static final Map<ItemStack, Seen> THIRD_PERSON = new WeakHashMap<>();
     private static final Map<ItemStack, Seen> WORN = new WeakHashMap<>();
-    private static final float CANDLE_PARTICLE_SCALE = 0.75F;
+    private static final List<Flame> FLAMES = new ArrayList<>();
 
     public static boolean hasWornFlames(ItemStack stack) {
         HeldLightData data = HeldLights.wornData(true, stack);
         return data != null && data.flames().isPresent();
     }
 
-    private record Seen(List<Vec3d> at, long time) {
+    /** Wick offsets from the holder's render position, as last drawn. */
+    private record Seen(List<Vec3d> offsets, long time) {
+    }
+
+    /** A live flame and the wick it is kept on. */
+    private record Flame(Particle particle, Object owner, @Nullable Map<ItemStack, Seen> source, @Nullable Entity holder,
+                         int wick, Vec3d jitter, double rise, long born, int lifeMs) {
     }
 
     private HeldFlames() {
@@ -92,8 +105,12 @@ public final class HeldFlames {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(HeldFlames::tick);
+        WorldRenderEvents.END_EXTRACTION.register(HeldFlames::anchor);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> HeldLights.load(handler.getRegistryManager(), true));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> HeldLights.clear(true));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            HeldLights.clear(true);
+            FLAMES.clear();
+        });
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
             if (HeldLights.of(true, stack) instanceof HeldLight light && light.toggled()) {
                 lines.add(Text.translatable(HeldLights.isOn(stack) ? "tooltip.middle-earth.held_light.lit"
@@ -124,37 +141,40 @@ public final class HeldFlames {
         }
     }
 
-    public static void noteThirdPerson(ItemStack stack, Matrix4f matrix) {
+    public static void noteThirdPerson(ItemStack stack, Matrix4f matrix, double x, double y, double z) {
         Kind kind = kind(stack);
         if (kind != null) {
             Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-            List<Vec3d> flames = new ArrayList<>();
+            List<Vec3d> offsets = new ArrayList<>();
             for (Vector3f flame : kind.flames()) {
                 Vector3f at = matrix.transformPosition(kind.flame(flame, false));
-                flames.add(camera.add(at.x, at.y, at.z));
+                offsets.add(camera.add(at.x - x, at.y - y, at.z - z));
             }
-            THIRD_PERSON.put(stack, new Seen(flames, Util.getMeasuringTimeMs()));
+            THIRD_PERSON.put(stack, new Seen(offsets, Util.getMeasuringTimeMs()));
         }
     }
 
-    public static void noteWorn(ItemStack stack, Matrix4f matrix) {
+    public static void noteWorn(ItemStack stack, Matrix4f matrix, double x, double y, double z) {
         HeldLightData data = HeldLights.wornData(true, stack);
         if (data == null || data.flames().isEmpty()) {
             return;
         }
-        List<Vector3f> wicks = data.flames().get().points();
         Vec3d camera = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-        List<Vec3d> flames = new ArrayList<>();
-        for (Vector3f wick : wicks) {
+        List<Vec3d> offsets = new ArrayList<>();
+        for (Vector3f wick : data.flames().get().points()) {
             Vector3f at = matrix.transformPosition(new Vector3f(wick).div(16));
-            flames.add(camera.add(at.x, at.y, at.z));
+            offsets.add(camera.add(at.x - x, at.y - y, at.z - z));
         }
-        WORN.put(stack, new Seen(flames, Util.getMeasuringTimeMs()));
+        WORN.put(stack, new Seen(offsets, Util.getMeasuringTimeMs()));
     }
 
     private static void tick(MinecraftClient client) {
         ClientWorld world = client.world;
         if (world == null || client.isPaused()) {
+            return;
+        }
+        FLAMES.removeIf(flame -> !flame.particle().isAlive());
+        if (client.options.getParticles().getValue() == ParticlesMode.MINIMAL) {
             return;
         }
         long now = Util.getMeasuringTimeMs();
@@ -166,17 +186,12 @@ public final class HeldFlames {
             }
             if (client.getCameraEntity() == player && client.options.getPerspective().isFirstPerson()) {
                 if (now - firstPersonNoted <= FRESH_MS) {
-                    for (Vector3f flame : firstPerson) {
-                        flicker(world, LampBeams.handToWorld(client, flame, 1.0F), kind);
+                    for (int i = 0; i < firstPerson.size(); i++) {
+                        kindle(client, FIRST_PERSON, null, null, i, kind, LampBeams.handToWorld(client, firstPerson.get(i), 1.0F), now);
                     }
                 }
             } else {
-                Seen seen = THIRD_PERSON.get(stack);
-                if (seen != null && now - seen.time() <= FRESH_MS) {
-                    for (Vec3d at : seen.at()) {
-                        flicker(world, at, kind);
-                    }
-                }
+                kindleAll(client, stack, THIRD_PERSON, player, kind, now);
             }
         }
         for (Entity entity : world.getEntities()) {
@@ -185,51 +200,101 @@ public final class HeldFlames {
             }
             ItemStack head = living.getEquippedStack(EquipmentSlot.HEAD);
             Kind worn = Kind.of(HeldLights.wornData(true, head));
-            if (worn == null) {
-                continue;
-            }
-            Seen seen = WORN.get(head);
-            if (seen != null && now - seen.time() <= FRESH_MS) {
-                for (Vec3d at : seen.at()) {
-                    flicker(world, at, worn);
-                }
+            if (worn != null) {
+                kindleAll(client, head, WORN, living, worn, now);
             }
         }
     }
 
-    private static void flicker(ClientWorld world, Vec3d at, Kind kind) {
-        if (MinecraftClient.getInstance().options.getParticles().getValue() == ParticlesMode.MINIMAL) {
+    private static void kindleAll(MinecraftClient client, ItemStack stack, Map<ItemStack, Seen> source, Entity holder, Kind kind, long now) {
+        Seen seen = source.get(stack);
+        if (seen == null || now - seen.time() > FRESH_MS) {
             return;
         }
+        Vec3d base = holder.getEntityPos();
+        for (int i = 0; i < seen.offsets().size(); i++) {
+            kindle(client, stack, source, holder, i, kind, base.add(seen.offsets().get(i)), now);
+        }
+    }
+
+    /** Keeps one or two short flames on a wick; overlapping sizes and a little jitter read as flicker. */
+    private static void kindle(MinecraftClient client, Object owner, @Nullable Map<ItemStack, Seen> source, @Nullable Entity holder,
+                               int wick, Kind kind, Vec3d at, long now) {
+        int live = 0;
+        for (Flame flame : FLAMES) {
+            if (flame.owner() == owner && flame.wick() == wick) {
+                live++;
+            }
+        }
         boolean candle = kind.small();
-        ParticleManager particles = MinecraftClient.getInstance().particleManager;
-        if (RANDOM.nextInt(3) == 0) {
-            if (candle) {
-                Particle flame = particles.addParticle(kind.particle(), at.x, at.y, at.z, 0, 0.004, 0);
-                if (flame != null) {
-                    flame.scale(CANDLE_PARTICLE_SCALE);
-                }
-            } else if (kind.tint() < 0) {
-                world.addParticleClient(kind.particle(), at.x, at.y, at.z, 0, 0.004, 0);
-            } else {
-                Particle flame = MinecraftClient.getInstance().particleManager
-                    .addParticle(kind.particle(), at.x, at.y, at.z, 0, 0.012, 0);
-                if (flame instanceof BillboardParticle tinted) {
+        if (live == 0 || (live < 2 && RANDOM.nextInt(2) == 0)) {
+            Particle particle = client.particleManager.addParticle(kind.particle(), at.x, at.y, at.z, 0, 0, 0);
+            if (particle != null) {
+                int life = LIFE + RANDOM.nextInt(LIFE_SPREAD);
+                particle.setVelocity(0, 0, 0);
+                particle.setMaxAge(life);
+                float size = 0.9F + RANDOM.nextFloat() * 0.2F;
+                if (kind.tint() >= 0 && particle instanceof BillboardParticle tinted) {
                     int rgb = kind.tint();
                     tinted.setColor(((rgb >> 16) & 0xFF) / 255F, ((rgb >> 8) & 0xFF) / 255F, (rgb & 0xFF) / 255F);
-                    flame.scale(0.6F);
+                    size *= 0.6F;
+                } else if (candle) {
+                    size *= CANDLE_PARTICLE_SCALE;
                 }
+                particle.scale(size);
+                double spread = JITTER * (candle ? 0.6 : 1);
+                Vec3d jitter = new Vec3d((RANDOM.nextDouble() - 0.5) * 2 * spread, 0, (RANDOM.nextDouble() - 0.5) * 2 * spread);
+                FLAMES.add(new Flame(particle, owner, source, holder, wick, jitter, RISE * (candle ? 0.6 : 1), now, life * 50));
             }
         }
         if (RANDOM.nextInt(12) == 0) {
-            if (candle) {
-                Particle smoke = particles.addParticle(ParticleTypes.SMOKE, at.x, at.y + 0.05, at.z, 0, 0.01, 0);
-                if (smoke != null) {
-                    smoke.scale(CANDLE_PARTICLE_SCALE);
-                }
-            } else {
-                world.addParticleClient(ParticleTypes.SMOKE, at.x, at.y + 0.05, at.z, 0, 0.01, 0);
+            Particle smoke = client.particleManager.addParticle(ParticleTypes.SMOKE, at.x, at.y + 0.05, at.z, 0, 0.01, 0);
+            if (smoke != null && candle) {
+                smoke.scale(CANDLE_PARTICLE_SCALE);
             }
         }
+    }
+
+    /** Before particles are drawn: puts every flame back on its wick for this frame, or puts it out. */
+    private static void anchor(WorldExtractionContext context) {
+        if (FLAMES.isEmpty()) {
+            return;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        float tickProgress = context.tickCounter().getTickProgress(true);
+        long now = Util.getMeasuringTimeMs();
+        Iterator<Flame> flames = FLAMES.iterator();
+        while (flames.hasNext()) {
+            Flame flame = flames.next();
+            Vec3d at = flame.particle().isAlive() ? wick(client, flame, tickProgress, now) : null;
+            if (at == null) {
+                flame.particle().markDead();
+                flames.remove();
+                continue;
+            }
+            float grown = Math.min(1, (now - flame.born()) / (float) flame.lifeMs());
+            at = at.add(flame.jitter()).add(0, flame.rise() * grown, 0);
+            Particle particle = flame.particle();
+            particle.setPos(at.x, at.y, at.z);
+            particle.lastX = at.x;
+            particle.lastY = at.y;
+            particle.lastZ = at.z;
+        }
+    }
+
+    private static @Nullable Vec3d wick(MinecraftClient client, Flame flame, float tickProgress, long now) {
+        if (flame.owner() == FIRST_PERSON) {
+            if (now - firstPersonNoted > FRESH_MS || flame.wick() >= firstPerson.size()
+                || !client.options.getPerspective().isFirstPerson()) {
+                return null;
+            }
+            return LampBeams.handToWorld(client, firstPerson.get(flame.wick()), tickProgress);
+        }
+        Seen seen = flame.source() == null ? null : flame.source().get(flame.owner());
+        Entity holder = flame.holder();
+        if (seen == null || holder == null || holder.isRemoved() || now - seen.time() > FRESH_MS || flame.wick() >= seen.offsets().size()) {
+            return null;
+        }
+        return holder.getLerpedPos(tickProgress).add(seen.offsets().get(flame.wick()));
     }
 }

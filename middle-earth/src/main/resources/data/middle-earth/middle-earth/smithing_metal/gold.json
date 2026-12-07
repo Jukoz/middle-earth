@@ -1,0 +1,7 @@
+{
+  "trim_material": "minecraft:gold",
+  "ingot": "minecraft:gold_ingot",
+  "nugget": "minecraft:gold_nugget",
+  "raw": "minecraft:raw_gold",
+  "soft": true
+}

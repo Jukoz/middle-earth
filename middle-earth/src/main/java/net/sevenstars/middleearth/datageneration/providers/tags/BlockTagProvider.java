@@ -386,6 +386,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         needsStoneTools.add(BlockRegistryME.CRUDE_BLOCK);
         needsIronTools.add(BlockRegistryME.STEEL_BLOCK);
         needsIronTools.add(BlockRegistryME.KHAZAD_STEEL_BLOCK);
+        needsIronTools.add(BlockRegistryME.THIKIL_MAHALUL_BLOCK);
         needsIronTools.add(BlockRegistryME.EDHEL_STEEL_BLOCK);
         needsIronTools.add(BlockRegistryME.BURZUM_STEEL_BLOCK);
 

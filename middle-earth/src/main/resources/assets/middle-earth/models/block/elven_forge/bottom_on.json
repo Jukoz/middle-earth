@@ -1,0 +1,79 @@
+{
+  "textures": {
+    "front_on": "middle-earth:block/elven_forge/front_on",
+    "sheet": "middle-earth:block/elven_forge/sheet",
+    "particle": "middle-earth:block/elven_forge/sheet"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        16,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#front_on"
+        },
+        "east": {
+          "uv": [
+            3.2,
+            0.0,
+            6.4,
+            3.2
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            3.2,
+            3.2,
+            6.4,
+            6.4
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            3.2,
+            3.2
+          ],
+          "texture": "#sheet"
+        },
+        "up": {
+          "uv": [
+            3.2,
+            9.6,
+            0.0,
+            6.4
+          ],
+          "texture": "#sheet",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            9.6,
+            0.0,
+            6.4,
+            3.2
+          ],
+          "texture": "#sheet",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

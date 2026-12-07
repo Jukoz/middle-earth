@@ -1,0 +1,9360 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "stone": "cobbled_andesite"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_andesite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_andesite/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ashenstone",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ashenstone/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_basalt",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_basalt/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blackstone",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blackstone/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_blue_tuff",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_calcite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_calcite/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_deepslate",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_deepslate/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_diorite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_diorite/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_dolomite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_dolomite/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gabbro",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gabbro/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_galonn",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_galonn/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_gneiss",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_gneiss/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_granite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_granite/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_hematite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_hematite/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_ironstone",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_ironstone/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_izheraban",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_izheraban/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_jadeite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_jadeite/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_khagalaban",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_khagalaban/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_limestone",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_limestone/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_medgon",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_medgon/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_nurgon",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_nurgon/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_pumice",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_pumice/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_quartzite",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_quartzite/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_schist",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_schist/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_slate",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_slate/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_tuff",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_tuff/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "cobbled_zigilaban",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/cobbled_zigilaban/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "andesite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/andesite_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "ashenstone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ashenstone_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "basalt_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/basalt_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "blackstone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blackstone_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "blue_tuff_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "calcite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/calcite_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "deepslate_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/deepslate_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "diorite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/diorite_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "dolomite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/dolomite_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "gabbro_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gabbro_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "galonn_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/galonn_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "gneiss_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/gneiss_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "granite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/granite_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "hematite_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/hematite_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "ironstone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/ironstone_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "izheraban_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/izheraban_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "khagalaban_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/khagalaban_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "limestone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/limestone_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "medgon_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/medgon_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "mixed_stones_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "nurgon_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/nurgon_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "pumice_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/pumice_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "slate_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/slate_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "stone_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/stone_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "tan_clay_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tan_clay_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "tuff_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/tuff_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/body"
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/corner"
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/corner_end"
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/wall"
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/filler"
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/corner",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/corner_end",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/wall",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/filler",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/corner",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/corner_end",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/wall",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/filler",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/corner",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/corner_end",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/wall",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "stone": "zigilaban_brickwork",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/zigilaban_brickwork/filler",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "coal|lit"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals"
+   }
+  },
+  {
+   "when": {
+    "fire": "lit"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_glow"
+   }
+  },
+  {
+   "when": {
+    "fire": "empty"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/floor_soot"
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/wall_soot"
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "none|east|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/wall_lit"
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "none|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_soot"
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_end_soot"
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_start_soot"
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "none|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_lit"
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_end_lit"
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_start_lit"
+   }
+  },
+  {
+   "when": {
+    "fire": "coal|lit",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_strip",
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "fire": "empty",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/floor_soot_strip",
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_strip_glow",
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "bellows": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/bellows_hole"
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/wall_soot",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "none|north|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/wall_lit",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "none|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_soot",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_end_soot",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_start_soot",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "none|south|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_lit",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_end_lit",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "north"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_start_lit",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "coal|lit",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_strip",
+    "y": 90,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "fire": "empty",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/floor_soot_strip",
+    "y": 90,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_strip_glow",
+    "y": 90,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "bellows": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/bellows_hole",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/wall_soot",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "none|north|east|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/wall_lit",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "none|north|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_soot",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_end_soot",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_start_soot",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "none|north|west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_lit",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_end_lit",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_start_lit",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "coal|lit",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_strip",
+    "y": 180,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "fire": "empty",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/floor_soot_strip",
+    "y": 180,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_strip_glow",
+    "y": 180,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "bellows": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/bellows_hole",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/wall_soot",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "none|north|east|south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/wall_lit",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "none|north|east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_soot",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_end_soot",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "empty|coal",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_start_soot",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "none|north|east"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_lit",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_end_lit",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "south"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/corner_start_lit",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "fire": "coal|lit",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_strip",
+    "y": 270,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "fire": "empty",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/floor_soot_strip",
+    "y": 270,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "fire": "lit",
+    "joined": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/coals_strip_glow",
+    "y": 270,
+    "uvlock": true
+   }
+  },
+  {
+   "when": {
+    "bellows": "west"
+   },
+   "apply": {
+    "model": "middle-earth:block/coal_forge/bellows_hole",
+    "y": 270
+   }
+  }
+ ]
+}

@@ -56,6 +56,7 @@ public class MineablePickaxe {
 
             add(BlockRegistryME.RAW_MITHRIL_BLOCK);
             add(BlockRegistryME.MITHRIL_BLOCK);
+            add(BlockRegistryME.THIKIL_MAHALUL_BLOCK);
             add(BlockRegistryME.RAW_TIN_BLOCK);
             add(BlockRegistryME.TIN_BLOCK);
             add(BlockRegistryME.RAW_LEAD_BLOCK);
@@ -74,6 +75,10 @@ public class MineablePickaxe {
             add(BlockRegistryME.RUBY_BLOCK);
             add(NatureBlockRegistryME.GEM_ORE);
             add(BlockRegistryME.BERYL_BLOCK);
+            add(BlockRegistryME.TOPAZ_BLOCK);
+            add(BlockRegistryME.SPINEL_BLOCK);
+            add(BlockRegistryME.AQUAMARINE_BLOCK);
+            add(BlockRegistryME.TOURMALINE_BLOCK);
             add(BlockRegistryME.HADORITE_BLOCK);
             add(BlockRegistryME.OPAL_BLOCK);
             add(BlockRegistryME.ONYX_BLOCK);
@@ -112,6 +117,16 @@ public class MineablePickaxe {
             add(BlockRegistryME.GILDED_BARS);
 
             add(SmithingBlocks.FORGE);
+            add(SmithingBlocks.DWARVEN_FORGE);
+            add(SmithingBlocks.ELVEN_FORGE);
+            add(SmithingBlocks.ORCISH_FORGE);
+            add(SmithingBlocks.CRUCIBLE);
+            add(SmithingBlocks.FOUNDRY);
+            add(SmithingBlocks.DWARVEN_FOUNDRY);
+            add(SmithingBlocks.ELVEN_FOUNDRY);
+            add(SmithingBlocks.ORCISH_FOUNDRY);
+            add(SmithingBlocks.COAL_FORGE);
+            add(SmithingBlocks.CASTING_BENCH);
 
             add(SmithingBlocks.STONE_ANVIL);
             add(SmithingBlocks.TREATED_ANVIL);

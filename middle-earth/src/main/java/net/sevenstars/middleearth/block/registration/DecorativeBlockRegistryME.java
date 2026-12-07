@@ -58,6 +58,8 @@ import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
 import net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock;
 import net.sevenstars.middleearth.block.special.refinery.RefineryTheme;
+import net.sevenstars.middleearth.block.special.optics.CrystalMirrorBlock;
+import net.sevenstars.middleearth.block.special.optics.LightConcentratorBlock;
 import net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlock;
 
 public class DecorativeBlockRegistryME {
@@ -755,6 +757,12 @@ public class DecorativeBlockRegistryME {
             settings -> new BeamLampBlock(BeamLampKind.MIRDAIN, settings),
             AbstractBlock.Settings.create().luminance(state -> state.get(Properties.LIT) ? BeamLampKind.GLOW : 0)
                     .strength(1.0f).nonOpaque().sounds(BlockSoundGroup.LANTERN).pistonBehavior(PistonBehavior.DESTROY));
+
+    /** From the assets repo's crystal and light set; placeable, no behaviour yet. */
+    public static final Block CRYSTAL_MIRROR = registerBlockWithItem("crystal_mirror", CrystalMirrorBlock::new,
+            AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).strength(1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block LIGHT_CONCENTRATOR = registerBlockWithItem("light_concentrator", LightConcentratorBlock::new,
+            AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).strength(1.5f).nonOpaque());
 
     public static final Block REINFORCED_SCAFFOLDING = registerBlock("reinforced_scaffolding",
             ReinforcedScaffoldingBlock::new, AbstractBlock.Settings.copy(Blocks.SCAFFOLDING).mapColor(MapColor.SPRUCE_BROWN)

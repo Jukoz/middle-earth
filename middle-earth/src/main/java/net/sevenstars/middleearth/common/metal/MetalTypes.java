@@ -30,6 +30,8 @@ public enum MetalTypes implements StringIdentifiable {
     NETHERITE(13, "netherite", Items.NETHERITE_INGOT, null, true, 6445145),
 
     CHICKEN_NUGGY(14, "chicken_nugget", ResourceItemsME.THERAPOD_NUGGET, ResourceItemsME.PTEROSAUR_NUGGET, false, 11242339),
+
+    THIKIL_MAHALUL(15, "thikil_mahalul", ResourceItemsME.THIKIL_MAHALUL_INGOT, ResourceItemsME.THIKIL_MAHALUL_NUGGET, false, 13423322),
     ;
 
     public static final Codec<MetalTypes> CODEC = StringIdentifiable.createCodec(MetalTypes::values);

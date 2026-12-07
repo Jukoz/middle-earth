@@ -129,12 +129,22 @@ public class ResourceItemsME {
     public static final Item MITHRIL_NUGGET = registerItem("mithril_nugget",
             Item::new, new Item.Settings().fireproof());
 
+    // Thikil-Mahalul, the Dwarven mithril alloy (3 mithril + 1 Khazad steel in the Foundry)
+    public static final Item THIKIL_MAHALUL_INGOT = registerItem("thikil_mahalul_ingot",
+            SmithingMaterialItem::new, new Item.Settings().fireproof());
+    public static final Item THIKIL_MAHALUL_NUGGET = registerItem("thikil_mahalul_nugget",
+            Item::new, new Item.Settings().fireproof());
+
     // Gems: one raw gem per gem type (replaces the old adamant/ruby/sapphire items, aliased), and one cut gem
     // item per cut whose gem type is a component on the stack.
     public static final Item RAW_ADAMANT = registerRawGem(GemTypeRegistry.ADAMANT);
     public static final Item RAW_RUBY = registerRawGem(GemTypeRegistry.RUBY);
     public static final Item RAW_SAPPHIRE = registerRawGem(GemTypeRegistry.SAPPHIRE);
     public static final Item RAW_BERYL = registerRawGem(GemTypeRegistry.BERYL);
+    public static final Item RAW_TOPAZ = registerRawGem(GemTypeRegistry.TOPAZ);
+    public static final Item RAW_SPINEL = registerRawGem(GemTypeRegistry.SPINEL);
+    public static final Item RAW_AQUAMARINE = registerRawGem(GemTypeRegistry.AQUAMARINE);
+    public static final Item RAW_TOURMALINE = registerRawGem(GemTypeRegistry.TOURMALINE);
     public static final Item RAW_HADORITE = registerRawGem(GemTypeRegistry.HADORITE);
     public static final Item RAW_OPAL = registerRawGem(GemTypeRegistry.OPAL);
     public static final Item RAW_ONYX = registerRawGem(GemTypeRegistry.ONYX);
@@ -152,7 +162,8 @@ public class ResourceItemsME {
             GEM_NOTES.put(grade, registerHiddenItem(grade.notesId(),
                     settings -> new GemNotesItem(settings, grade), new Item.Settings().maxCount(16)));
         }
-        List.of(RAW_ADAMANT, RAW_RUBY, RAW_SAPPHIRE, RAW_BERYL, RAW_HADORITE, RAW_OPAL, RAW_ONYX, RAW_MOONSTONE)
+        List.of(RAW_ADAMANT, RAW_RUBY, RAW_SAPPHIRE, RAW_BERYL, RAW_TOPAZ, RAW_SPINEL, RAW_AQUAMARINE, RAW_TOURMALINE,
+                        RAW_HADORITE, RAW_OPAL, RAW_ONYX, RAW_MOONSTONE)
                 .forEach(item -> RAW_GEMS.put(item.getComponents().get(DataComponentTypesME.GEM_TYPE), item));
         for (GemCut cut : GemCut.values()) {
             CUT_GEMS.put(cut, (CutGemItem) registerItem(cut.id() + "_cut_gem",
@@ -173,6 +184,10 @@ public class ResourceItemsME {
     public static final Item RUBY_GLASS = registerLapidary("ruby_glass", Item::new, new Item.Settings());
     public static final Item SAPPHIRE_GLASS = registerLapidary("sapphire_glass", Item::new, new Item.Settings());
     public static final Item BERYL_GLASS = registerLapidary("beryl_glass", Item::new, new Item.Settings());
+    public static final Item TOPAZ_GLASS = registerLapidary("topaz_glass", Item::new, new Item.Settings());
+    public static final Item SPINEL_GLASS = registerLapidary("spinel_glass", Item::new, new Item.Settings());
+    public static final Item AQUAMARINE_GLASS = registerLapidary("aquamarine_glass", Item::new, new Item.Settings());
+    public static final Item TOURMALINE_GLASS = registerLapidary("tourmaline_glass", Item::new, new Item.Settings());
 
     public static final Item REFINED_FOCUSING_LENSES = registerLapidary("refined_focusing_lenses", Item::new, part(Rarity.UNCOMMON));
     public static final Item ENHANCED_GRINDING_WHEEL = registerLapidary("enhanced_grinding_wheel", Item::new, part(Rarity.UNCOMMON));
@@ -246,6 +261,9 @@ public class ResourceItemsME {
             Item::new, new Item.Settings().maxCount(16));
     public static final Item LARGE_ROD = registerItem("large_rod",
             Item::new, new Item.Settings().maxCount(16));
+    // only made on the anvil, so kept out of the creative tab
+    public static final Item UNFINISHED_PIECE = ItemRegistrar.register("unfinished_piece",
+            net.sevenstars.middleearth.features.smithing.item.UnfinishedPieceItem::new, new Item.Settings().maxCount(1), null);
 
     public static final Item PICKAXE_HEAD = registerItem("pickaxe_head",
             SmithingMaterialItem::new, new Item.Settings().maxCount(16));

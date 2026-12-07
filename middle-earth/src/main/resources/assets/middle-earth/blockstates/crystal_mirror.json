@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middle-earth:block/crystal_mirror"
+    },
+    "facing=east": {
+      "model": "middle-earth:block/crystal_mirror",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middle-earth:block/crystal_mirror",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middle-earth:block/crystal_mirror",
+      "y": 270
+    }
+  }
+}

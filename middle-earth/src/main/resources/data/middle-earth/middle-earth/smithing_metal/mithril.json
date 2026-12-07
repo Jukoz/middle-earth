@@ -1,0 +1,7 @@
+{
+  "trim_material": "middle-earth:mithril",
+  "ingot": "middle-earth:mithril_ingot",
+  "nugget": "middle-earth:mithril_nugget",
+  "raw": "middle-earth:raw_mithril",
+  "soft": true
+}

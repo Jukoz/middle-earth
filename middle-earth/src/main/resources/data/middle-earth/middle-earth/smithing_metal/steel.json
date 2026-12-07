@@ -1,0 +1,6 @@
+{
+  "trim_material": "middle-earth:steel",
+  "ingot": "middle-earth:steel_ingot",
+  "nugget": "middle-earth:steel_nugget",
+  "soft": false
+}

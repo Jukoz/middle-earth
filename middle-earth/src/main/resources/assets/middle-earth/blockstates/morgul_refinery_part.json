@@ -84,11 +84,17 @@
     "facing=south,lit=true,part=wall_front": {
       "model": "middle-earth:block/refinery/black_speech/wall_front"
     },
-    "facing=south,lit=false,part=pour_lever": {
-      "model": "middle-earth:block/refinery/black_speech/pour_lever"
+    "facing=south,lit=false,part=corner_front": {
+      "model": "middle-earth:block/refinery/black_speech/corner_front"
     },
-    "facing=south,lit=true,part=pour_lever": {
-      "model": "middle-earth:block/refinery/black_speech/pour_lever"
+    "facing=south,lit=true,part=corner_front": {
+      "model": "middle-earth:block/refinery/black_speech/corner_front"
+    },
+    "facing=south,lit=false,part=corner_back": {
+      "model": "middle-earth:block/refinery/black_speech/corner_back"
+    },
+    "facing=south,lit=true,part=corner_back": {
+      "model": "middle-earth:block/refinery/black_speech/corner_back"
     },
     "facing=south,lit=false,part=roof": {
       "model": "middle-earth:block/refinery/black_speech/roof"
@@ -268,12 +274,20 @@
       "model": "middle-earth:block/refinery/black_speech/wall_front",
       "y": 90
     },
-    "facing=west,lit=false,part=pour_lever": {
-      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+    "facing=west,lit=false,part=corner_front": {
+      "model": "middle-earth:block/refinery/black_speech/corner_front",
       "y": 90
     },
-    "facing=west,lit=true,part=pour_lever": {
-      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+    "facing=west,lit=true,part=corner_front": {
+      "model": "middle-earth:block/refinery/black_speech/corner_front",
+      "y": 90
+    },
+    "facing=west,lit=false,part=corner_back": {
+      "model": "middle-earth:block/refinery/black_speech/corner_back",
+      "y": 90
+    },
+    "facing=west,lit=true,part=corner_back": {
+      "model": "middle-earth:block/refinery/black_speech/corner_back",
       "y": 90
     },
     "facing=west,lit=false,part=roof": {
@@ -476,12 +490,20 @@
       "model": "middle-earth:block/refinery/black_speech/wall_front",
       "y": 180
     },
-    "facing=north,lit=false,part=pour_lever": {
-      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+    "facing=north,lit=false,part=corner_front": {
+      "model": "middle-earth:block/refinery/black_speech/corner_front",
       "y": 180
     },
-    "facing=north,lit=true,part=pour_lever": {
-      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+    "facing=north,lit=true,part=corner_front": {
+      "model": "middle-earth:block/refinery/black_speech/corner_front",
+      "y": 180
+    },
+    "facing=north,lit=false,part=corner_back": {
+      "model": "middle-earth:block/refinery/black_speech/corner_back",
+      "y": 180
+    },
+    "facing=north,lit=true,part=corner_back": {
+      "model": "middle-earth:block/refinery/black_speech/corner_back",
       "y": 180
     },
     "facing=north,lit=false,part=roof": {
@@ -684,12 +706,20 @@
       "model": "middle-earth:block/refinery/black_speech/wall_front",
       "y": 270
     },
-    "facing=east,lit=false,part=pour_lever": {
-      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+    "facing=east,lit=false,part=corner_front": {
+      "model": "middle-earth:block/refinery/black_speech/corner_front",
       "y": 270
     },
-    "facing=east,lit=true,part=pour_lever": {
-      "model": "middle-earth:block/refinery/black_speech/pour_lever",
+    "facing=east,lit=true,part=corner_front": {
+      "model": "middle-earth:block/refinery/black_speech/corner_front",
+      "y": 270
+    },
+    "facing=east,lit=false,part=corner_back": {
+      "model": "middle-earth:block/refinery/black_speech/corner_back",
+      "y": 270
+    },
+    "facing=east,lit=true,part=corner_back": {
+      "model": "middle-earth:block/refinery/black_speech/corner_back",
       "y": 270
     },
     "facing=east,lit=false,part=roof": {
@@ -778,6 +808,96 @@
     },
     "facing=east,lit=true,part=bellows": {
       "model": "middle-earth:block/refinery/black_speech/bellows",
+      "y": 270
+    },
+    "facing=south,lit=false,part=hood_back": {
+      "model": "middle-earth:block/refinery/black_speech/hood_back"
+    },
+    "facing=south,lit=false,part=hood": {
+      "model": "middle-earth:block/refinery/black_speech/hood"
+    },
+    "facing=south,lit=false,part=hood_front": {
+      "model": "middle-earth:block/refinery/black_speech/hood_front"
+    },
+    "facing=south,lit=true,part=hood_back": {
+      "model": "middle-earth:block/refinery/black_speech/hood_back"
+    },
+    "facing=south,lit=true,part=hood": {
+      "model": "middle-earth:block/refinery/black_speech/hood"
+    },
+    "facing=south,lit=true,part=hood_front": {
+      "model": "middle-earth:block/refinery/black_speech/hood_front"
+    },
+    "facing=west,lit=false,part=hood_back": {
+      "model": "middle-earth:block/refinery/black_speech/hood_back",
+      "y": 90
+    },
+    "facing=west,lit=false,part=hood": {
+      "model": "middle-earth:block/refinery/black_speech/hood",
+      "y": 90
+    },
+    "facing=west,lit=false,part=hood_front": {
+      "model": "middle-earth:block/refinery/black_speech/hood_front",
+      "y": 90
+    },
+    "facing=west,lit=true,part=hood_back": {
+      "model": "middle-earth:block/refinery/black_speech/hood_back",
+      "y": 90
+    },
+    "facing=west,lit=true,part=hood": {
+      "model": "middle-earth:block/refinery/black_speech/hood",
+      "y": 90
+    },
+    "facing=west,lit=true,part=hood_front": {
+      "model": "middle-earth:block/refinery/black_speech/hood_front",
+      "y": 90
+    },
+    "facing=north,lit=false,part=hood_back": {
+      "model": "middle-earth:block/refinery/black_speech/hood_back",
+      "y": 180
+    },
+    "facing=north,lit=false,part=hood": {
+      "model": "middle-earth:block/refinery/black_speech/hood",
+      "y": 180
+    },
+    "facing=north,lit=false,part=hood_front": {
+      "model": "middle-earth:block/refinery/black_speech/hood_front",
+      "y": 180
+    },
+    "facing=north,lit=true,part=hood_back": {
+      "model": "middle-earth:block/refinery/black_speech/hood_back",
+      "y": 180
+    },
+    "facing=north,lit=true,part=hood": {
+      "model": "middle-earth:block/refinery/black_speech/hood",
+      "y": 180
+    },
+    "facing=north,lit=true,part=hood_front": {
+      "model": "middle-earth:block/refinery/black_speech/hood_front",
+      "y": 180
+    },
+    "facing=east,lit=false,part=hood_back": {
+      "model": "middle-earth:block/refinery/black_speech/hood_back",
+      "y": 270
+    },
+    "facing=east,lit=false,part=hood": {
+      "model": "middle-earth:block/refinery/black_speech/hood",
+      "y": 270
+    },
+    "facing=east,lit=false,part=hood_front": {
+      "model": "middle-earth:block/refinery/black_speech/hood_front",
+      "y": 270
+    },
+    "facing=east,lit=true,part=hood_back": {
+      "model": "middle-earth:block/refinery/black_speech/hood_back",
+      "y": 270
+    },
+    "facing=east,lit=true,part=hood": {
+      "model": "middle-earth:block/refinery/black_speech/hood",
+      "y": 270
+    },
+    "facing=east,lit=true,part=hood_front": {
+      "model": "middle-earth:block/refinery/black_speech/hood_front",
       "y": 270
     }
   }

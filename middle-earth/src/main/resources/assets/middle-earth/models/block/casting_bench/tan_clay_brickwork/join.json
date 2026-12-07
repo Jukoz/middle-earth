@@ -1,0 +1,42 @@
+{
+ "textures": {
+  "particle": "middle-earth:block/tan_clay_brickwork",
+  "stone": "middle-earth:block/tan_clay_brickwork"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    0
+   ],
+   "to": [
+    15,
+    8,
+    1
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      3,
+      15,
+      11
+     ],
+     "texture": "#stone",
+     "cullface": "north"
+    },
+    "down": {
+     "uv": [
+      1,
+      0,
+      15,
+      1
+     ],
+     "texture": "#stone",
+     "cullface": "down"
+    }
+   }
+  }
+ ]
+}

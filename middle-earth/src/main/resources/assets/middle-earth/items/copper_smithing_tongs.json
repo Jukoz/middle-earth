@@ -16,6 +16,22 @@
           "model": {
             "type": "middle-earth:tongs_piece"
           }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/ring/copper_smithing_tongs_jaw"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:empty"
+          }
         }
       ]
     },

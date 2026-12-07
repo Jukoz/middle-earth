@@ -19,7 +19,7 @@ public class GemTranslations {
     }
 
     static {
-        for (String gem : new String[]{"adamant", "ruby", "sapphire", "beryl", "hadorite", "opal", "onyx", "moonstone"}) {
+        for (String gem : new String[]{"adamant", "ruby", "sapphire", "beryl", "topaz", "spinel", "aquamarine", "tourmaline", "hadorite", "opal", "onyx", "moonstone"}) {
             put("gem_type." + ID + "." + gem, Character.toUpperCase(gem.charAt(0)) + gem.substring(1));
         }
         put("gem_aspect." + ID + ".attack", "Attack");
@@ -89,6 +89,18 @@ public class GemTranslations {
         put("gem_info.middle-earth.beryl.host", "Host rock: Gold ore");
         put("gem_info.middle-earth.beryl.depth", "Depth: In the Núrgon and Medgon, down among the roots of the mountains.");
         put("gem_info.middle-earth.beryl.region", "Region: All of Middle-earth");
+        put("gem_info.middle-earth.topaz.host", "Host rock: Tin ore");
+        put("gem_info.middle-earth.topaz.depth", "Depth: Where the tin lodes run deepest, down into the Núrgon.");
+        put("gem_info.middle-earth.topaz.region", "Region: All of Middle-earth");
+        put("gem_info.middle-earth.spinel.host", "Host rock: Copper ore in limestone and calcite");
+        put("gem_info.middle-earth.spinel.depth", "Depth: Above the deepslate, where copper runs through pale carbonate stone.");
+        put("gem_info.middle-earth.spinel.region", "Region: Wherever limestone or calcite lies");
+        put("gem_info.middle-earth.aquamarine.host", "Host rock: Tin ore");
+        put("gem_info.middle-earth.aquamarine.depth", "Depth: In the tin lodes of the deepslate, above where topaz is found.");
+        put("gem_info.middle-earth.aquamarine.region", "Region: All of Middle-earth");
+        put("gem_info.middle-earth.tourmaline.host", "Host rock: Copper or tin ore in slate");
+        put("gem_info.middle-earth.tourmaline.depth", "Depth: Above the deepslate, in veins through the slate.");
+        put("gem_info.middle-earth.tourmaline.region", "Region: Wherever slate lies");
         put("gem_info.middle-earth.hadorite.host", "Host rock: Lead ore");
         put("gem_info.middle-earth.hadorite.depth", "Depth: In the upper Núrgon, within the first of the deep delvings.");
         put("gem_info.middle-earth.hadorite.region", "Region: The lands of Men: Gondor, Rohan, Dale, the Vales of Anduin, Rhovanion and old Arnor");
@@ -195,6 +207,8 @@ public class GemTranslations {
         put("advancement.middle-earth.lapidary.tools.relic.description", "Read the Ancient Eregion Gemcraft Folio");
         put("block.middle-earth.citrine_bullseye_lamp", "Citrine Bullseye Lamp");
         put("block.middle-earth.mirdain_beam_lamp", "Mirdain Beam Lamp");
+        put("block.middle-earth.crystal_mirror", "Crystal Mirror");
+        put("block.middle-earth.light_concentrator", "Light Concentrator");
         put("block.middle-earth.beam_light", "Beam Light");
         Map<String, String> lapidaryNames = Map.of("numenorean_pump", "Númenórean Pump", "masterwork_lapidary_scroll", "Lost Master's Study of Gems", "relic_lapidary_scroll", "Ancient Eregion Gemcraft Folio");
         for (Item item : ResourceItemsME.LAPIDARY_ITEMS) {

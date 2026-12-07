@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,lit=false,part=bottom": {
+      "model": "middle-earth:block/orcish_forge/bottom",
+      "y": 270
+    },
+    "facing=north,lit=false,part=top": {
+      "model": "middle-earth:block/orcish_forge/top",
+      "y": 270
+    },
+    "facing=north,lit=true,part=bottom": {
+      "model": "middle-earth:block/orcish_forge/bottom_on",
+      "y": 270
+    },
+    "facing=north,lit=true,part=top": {
+      "model": "middle-earth:block/orcish_forge/top_on",
+      "y": 270
+    },
+    "facing=east,lit=false,part=bottom": {
+      "model": "middle-earth:block/orcish_forge/bottom"
+    },
+    "facing=east,lit=false,part=top": {
+      "model": "middle-earth:block/orcish_forge/top"
+    },
+    "facing=east,lit=true,part=bottom": {
+      "model": "middle-earth:block/orcish_forge/bottom_on"
+    },
+    "facing=east,lit=true,part=top": {
+      "model": "middle-earth:block/orcish_forge/top_on"
+    },
+    "facing=south,lit=false,part=bottom": {
+      "model": "middle-earth:block/orcish_forge/bottom",
+      "y": 90
+    },
+    "facing=south,lit=false,part=top": {
+      "model": "middle-earth:block/orcish_forge/top",
+      "y": 90
+    },
+    "facing=south,lit=true,part=bottom": {
+      "model": "middle-earth:block/orcish_forge/bottom_on",
+      "y": 90
+    },
+    "facing=south,lit=true,part=top": {
+      "model": "middle-earth:block/orcish_forge/top_on",
+      "y": 90
+    },
+    "facing=west,lit=false,part=bottom": {
+      "model": "middle-earth:block/orcish_forge/bottom",
+      "y": 180
+    },
+    "facing=west,lit=false,part=top": {
+      "model": "middle-earth:block/orcish_forge/top",
+      "y": 180
+    },
+    "facing=west,lit=true,part=bottom": {
+      "model": "middle-earth:block/orcish_forge/bottom_on",
+      "y": 180
+    },
+    "facing=west,lit=true,part=top": {
+      "model": "middle-earth:block/orcish_forge/top_on",
+      "y": 180
+    }
+  }
+}

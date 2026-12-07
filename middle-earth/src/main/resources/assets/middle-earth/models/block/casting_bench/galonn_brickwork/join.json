@@ -1,0 +1,42 @@
+{
+ "textures": {
+  "particle": "middle-earth:block/galonn_brickwork",
+  "stone": "middle-earth:block/galonn_brickwork"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    0
+   ],
+   "to": [
+    15,
+    8,
+    1
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      8,
+      15,
+      16
+     ],
+     "texture": "#stone",
+     "cullface": "north"
+    },
+    "down": {
+     "uv": [
+      1,
+      0,
+      15,
+      1
+     ],
+     "texture": "#stone",
+     "cullface": "down"
+    }
+   }
+  }
+ ]
+}

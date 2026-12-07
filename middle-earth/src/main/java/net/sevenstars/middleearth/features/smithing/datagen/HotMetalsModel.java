@@ -31,6 +31,7 @@ public class HotMetalsModel {
             add(ResourceItemsME.EDHEL_STEEL_INGOT);
             add(ResourceItemsME.BURZUM_STEEL_INGOT);
             add(ResourceItemsME.MITHRIL_INGOT);
+            add(ResourceItemsME.THIKIL_MAHALUL_INGOT);
             add(Items.NETHERITE_INGOT);
         }
     };
@@ -49,6 +50,7 @@ public class HotMetalsModel {
             add(ResourceItemsME.EDHEL_STEEL_NUGGET);
             add(ResourceItemsME.BURZUM_STEEL_NUGGET);
             add(ResourceItemsME.MITHRIL_NUGGET);
+            add(ResourceItemsME.THIKIL_MAHALUL_NUGGET);
         }
     };
 
@@ -74,6 +76,7 @@ public class HotMetalsModel {
             add(ResourceItemsME.SWORD_HILT);
             add(ResourceItemsME.ROD);
             add(ResourceItemsME.LARGE_ROD);
+            add(ResourceItemsME.UNFINISHED_PIECE);
 
             add(ResourceItemsME.MAIL_RING);
             add(ResourceItemsME.SCALE);

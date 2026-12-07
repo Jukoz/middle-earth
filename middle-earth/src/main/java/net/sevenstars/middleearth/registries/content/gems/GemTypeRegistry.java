@@ -23,13 +23,17 @@ public class GemTypeRegistry {
     public static final RegistryKey<GemType> RUBY = of("ruby");
     public static final RegistryKey<GemType> SAPPHIRE = of("sapphire");
     public static final RegistryKey<GemType> BERYL = of("beryl");
+    public static final RegistryKey<GemType> TOPAZ = of("topaz");
+    public static final RegistryKey<GemType> SPINEL = of("spinel");
+    public static final RegistryKey<GemType> AQUAMARINE = of("aquamarine");
+    public static final RegistryKey<GemType> TOURMALINE = of("tourmaline");
     public static final RegistryKey<GemType> HADORITE = of("hadorite");
     public static final RegistryKey<GemType> OPAL = of("opal");
     public static final RegistryKey<GemType> ONYX = of("onyx");
     public static final RegistryKey<GemType> MOONSTONE = of("moonstone");
 
     public static final List<RegistryKey<GemType>> ALL =
-            List.of(ADAMANT, RUBY, SAPPHIRE, BERYL, HADORITE, OPAL, ONYX, MOONSTONE);
+            List.of(ADAMANT, RUBY, SAPPHIRE, BERYL, TOPAZ, SPINEL, AQUAMARINE, TOURMALINE, HADORITE, OPAL, ONYX, MOONSTONE);
 
     private static final List<String> ATTACK_WORDS = List.of("fierce", "forceful", "noiseless", "bane");
     private static final List<String> DEFENSE_WORDS = List.of("pierce", "flame", "sturdy");
@@ -39,11 +43,15 @@ public class GemTypeRegistry {
     public static void bootstrap(Registerable<GemType> context) {
         RegistryEntryLookup<GemType> lookup = context.getRegistryLookup(GEM_TYPE_KEY);
         register(context, lookup, ADAMANT, gem(GemAspect.SPEED, 0xD9E5F1, SPEED_WORDS, 3));
-        register(context, lookup, RUBY, gem(GemAspect.ATTACK, 0xEA1C56, ATTACK_WORDS, 1));
+        register(context, lookup, RUBY, gem(GemAspect.ATTACK, 0xCE1313, ATTACK_WORDS, 1));
         register(context, lookup, SAPPHIRE, gem(GemAspect.DEFENSE, 0x328ECD, DEFENSE_WORDS, 1));
         register(context, lookup, BERYL, gem(GemAspect.UTILITY, 0x1FAE62, UTILITY_WORDS, 1));
-        register(context, lookup, HADORITE, gem(GemAspect.MEN, 0x9A74F2, UTILITY_WORDS, 2));
-        register(context, lookup, OPAL, gem(GemAspect.DWARVES, 0x8FD3F0, DEFENSE_WORDS, 2, 0xE58FC4, 0x8FD3F0, 0xFFFAF0));
+        register(context, lookup, TOPAZ, gem(GemAspect.SPEED, 0xE8912B, SPEED_WORDS, 1));
+        register(context, lookup, SPINEL, gem(GemAspect.ATTACK, 0xE53087, ATTACK_WORDS, 1, 0xF4B6D4, 0xFC7BB9, 0xE53087));
+        register(context, lookup, AQUAMARINE, gem(GemAspect.DEFENSE, 0x2696B7, DEFENSE_WORDS, 1, 0x84FCE9, 0x50CED7, 0x2696B7));
+        register(context, lookup, TOURMALINE, gem(GemAspect.UTILITY, 0x9CD292, UTILITY_WORDS, 1, 0xD9F4D0, 0xBCE6B0, 0x9CD292));
+        register(context, lookup, HADORITE, gem(GemAspect.MEN, 0x9A74F2, DEFENSE_WORDS, 2));
+        register(context, lookup, OPAL, gem(GemAspect.DWARVES, 0x8FD3F0, UTILITY_WORDS, 2, 0xFC8870, 0x54D4F0, 0x4EDE92, 0xFFFDF7));
         register(context, lookup, ONYX, gem(GemAspect.MORGUL, 0x6E6E78, ATTACK_WORDS, 2));
         register(context, lookup, MOONSTONE, gem(GemAspect.ELVES, 0xA6CDF8, SPEED_WORDS, 2));
     }
