@@ -36,6 +36,11 @@ public class GemOreFeatureRegistryME {
             "middle-earth:calcite_coal_ore", "middle-earth:slate_coal_ore", "middle-earth:chalk_coal_ore",
             "middle-earth:gabbro_coal_ore", "middle-earth:travertine_coal_ore");
 
+    private static final List<String> TIN_HOSTS = List.of("middle-earth:tin_ore", "middle-earth:deepslate_tin_ore",
+            "middle-earth:nurgon_tin_ore", "middle-earth:ashen_tin_ore", "middle-earth:limestone_tin_ore",
+            "middle-earth:calcite_tin_ore", "middle-earth:slate_tin_ore", "middle-earth:khagalaban_tin_ore",
+            "middle-earth:ironstone_tin_ore");
+
     private static final Map<String, Placement> PLACEMENTS = new LinkedHashMap<>();
 
     static {
@@ -45,6 +50,15 @@ public class GemOreFeatureRegistryME {
         add("sapphire", new Placement(GemKind.SAPPHIRE, -32, -1, 2, 3, null, List.of("middle-earth:nurgon_iron_ore")));
         add("beryl", new Placement(GemKind.BERYL, -48, -16, 2, 3, null,
                 List.of("middle-earth:nurgon_gold_ore", "middle-earth:medgon_gold_ore")));
+        add("topaz", new Placement(GemKind.TOPAZ, -20, 8, 2, 3, null, TIN_HOSTS));
+        // spinel grows in marble: copper lodes in the carbonate stones above the deepslate
+        add("spinel", new Placement(GemKind.SPINEL, 32, 96, 1, 2, null,
+                List.of("middle-earth:limestone_copper_ore", "middle-earth:calcite_copper_ore")));
+        // aquamarine shares the pegmatite tin with topaz, higher up
+        add("aquamarine", new Placement(GemKind.AQUAMARINE, 10, 38, 1, 2, null, TIN_HOSTS));
+        // tourmaline keeps to the schist-like slate
+        add("tourmaline", new Placement(GemKind.TOURMALINE, 32, 96, 1, 2, null,
+                List.of("middle-earth:slate_copper_ore", "middle-earth:slate_tin_ore")));
         add("hadorite", new Placement(GemKind.HADORITE, -24, -1, 1, 2, "men", List.of("middle-earth:nurgon_lead_ore")));
         add("opal", new Placement(GemKind.OPAL, -64, -32, 1, 2, "dwarves", List.of("middle-earth:medgon_iron_ore")));
         add("onyx", new Placement(GemKind.ONYX, 42, 59, 1, 2, "morgul", COAL_HOSTS));

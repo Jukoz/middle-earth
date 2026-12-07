@@ -20,7 +20,6 @@ import net.minecraft.util.math.random.ChunkRandom;
 import net.minecraft.util.math.random.RandomSeed;
 import net.minecraft.world.*;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.StructureAccessor;
@@ -684,7 +683,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
     
     @Override
     public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
-        StructureShield.around(world, chunk.getPos(), () -> super.generateFeatures(world, chunk, structureAccessor));
+        super.generateFeatures(world, chunk, structureAccessor);
     }
 
     @Override
@@ -722,15 +721,8 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         int ground = (int) (1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z));
         if(heightmap == Heightmap.Type.OCEAN_FLOOR_WG || heightmap == Heightmap.Type.OCEAN_FLOOR)
             return ground;
-        return Math.max(waterHeightAt(x, z, noiseConfig), ground);
-    }
-
-    private int waterHeightAt(int x, int z, NoiseConfig noiseConfig) {
-        MapBasedCustomBiome biome = null;
-        if(middleEarthMapUtils.isWorldCoordinateInBorder(x, z))
-            biome = MapBasedBiomePool.getBiome(getBiomeSource().getBiome(BiomeCoords.fromBlock(x), BiomeCoords.fromBlock(WATER_HEIGHT), BiomeCoords.fromBlock(z),
-                    noiseConfig.getMultiNoiseSampler()), x, z);
-        return (biome != null ? biome : MapBasedBiomePool.defaultBiome).getWaterHeight();
+        // The first free block above the top of the water, like vanilla's heightmaps
+        return Math.max(WATER_HEIGHT + 1, ground);
     }
 
     @Override

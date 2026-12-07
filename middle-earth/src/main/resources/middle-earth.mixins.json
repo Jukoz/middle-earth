@@ -33,7 +33,6 @@
     "MobEntityMixin",
     "PigEntityMixin",
     "JigsawBlockMixin",
-    "JigsawStructureMixin",
     "StructurePoolBasedGeneratorMixin",
     "StructurePoolGeneratorMixin",
     "PlayerEntityMixin",
@@ -51,6 +50,7 @@
     "ShearItemMixin",
     "ShovelItemAccessor",
     "SpawnHelperMixin",
+    "StructureMixin",
     "ToolComponentMixin",
     "ToolItemMixin",
     "TrunkPlacerTypeInvoker"
