@@ -1,7 +1,7 @@
 {
   "type": "minecraft:jigsaw",
   "biomes": "#middle-earth:has_structure/mordor_biomes",
-  "step": "surface_structures",
+  "step": "top_layer_modification",
   "spawn_overrides": {},
   "terrain_adaptation": "beard_box",
   "start_pool": "middle-earth:mordor_watch_tower",
