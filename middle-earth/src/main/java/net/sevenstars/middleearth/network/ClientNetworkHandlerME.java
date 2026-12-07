@@ -6,6 +6,7 @@ import net.sevenstars.middleearth.features.inscription.network.InscriptionEnchan
 
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
 
+import net.sevenstars.middleearth.features.structureedit.net.PacketJigsawFits;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.sevenstars.api.network.ClientNetworkHandlerAPI;
 import net.sevenstars.api.network.connections.IConnectionToServer;

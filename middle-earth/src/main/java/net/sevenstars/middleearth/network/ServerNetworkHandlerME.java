@@ -13,6 +13,12 @@ import net.sevenstars.middleearth.features.smithing.network.ForgeModeSwitchPacke
 import net.sevenstars.middleearth.features.smithing.network.ForgeOutputPacket;
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
 
+import net.sevenstars.middleearth.features.structureedit.net.PacketJigsawFits;
+import net.sevenstars.middleearth.features.structureedit.net.PacketJigsawFitsRequest;
+import net.sevenstars.middleearth.features.structureedit.net.PacketSectionEditRequest;
+import net.sevenstars.middleearth.features.structureedit.net.PacketSectionJoinRequest;
+import net.sevenstars.middleearth.features.structureedit.net.PacketStructureBoundsRequest;
+
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
