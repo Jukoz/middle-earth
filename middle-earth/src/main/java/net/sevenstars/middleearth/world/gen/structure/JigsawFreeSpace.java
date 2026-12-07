@@ -12,6 +12,7 @@ import java.util.List;
 
 // Stands in for vanilla's jigsaw free space: a region less the boxes already placed in it.
 // Vanilla cuts every piece out of one voxel shape, which gets slower with each piece
+// It only lives inside one jigsaw assembly (made in generate, passed to generatePiece, then dropped), so its voxel data is never read elsewhere
 public final class JigsawFreeSpace extends VoxelShape {
     private final Box region;
     private final List<Box> taken = new ArrayList<>();

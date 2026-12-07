@@ -147,7 +147,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
                 .add(EntityAttributes.MAX_HEALTH, 160.0)
                 .add(EntityAttributes.ARMOR, 10.0)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.8)
-                .add(EntityAttributes.ATTACK_SPEED, 0.4)
                 .add(EntityAttributes.FOLLOW_RANGE, 28.0)
                 .add(EntityAttributes.ATTACK_DAMAGE, 10.0)
                 .add(EntityAttributes.STEP_HEIGHT, 1.25)
@@ -447,27 +446,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         }
     }
 
-    // The troll swings, so its attack speed sets the cooldown
-    public float getRiderSwingCooldownTicks() {
-        return (float)(20.0 / this.getAttributeValue(EntityAttributes.ATTACK_SPEED));
-    }
-
-    public void riderSwing(ServerWorld world, PlayerEntity rider, Entity target) {
-        if(!this.isValidTarget(target)) {
-            return;
-        }
-
-        float charge = rider.getAttackCooldownProgress(0.5f);
-        rider.resetTicksSinceLastAttack();
-        this.swingHand(Hand.MAIN_HAND);
-
-        float damage = (float)this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) * (0.2f + charge * charge * 0.8f) + PLAYER_RIDER_DAMAGE_BONUS;
-        if(target.damage(world, this.getDamageSources().playerAttack(rider), damage) && target instanceof LivingEntity living) {
-            knockAway(living, charge * charge);
-        }
-        this.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.5f, 0.6f);
-    }
-
     private double getWeaponModifier(RegistryEntry<EntityAttribute> attribute, String id) {
         AttributeModifiersComponent component = this.getWeaponStack().get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
         if(component != null) {
@@ -480,7 +458,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         return 0;
     }
 
-    private void knockAway(LivingEntity target, double strength) {
+    void knockAway(LivingEntity target, double strength) {
         knockAway(target, this.getEntityPos(), strength);
     }
 

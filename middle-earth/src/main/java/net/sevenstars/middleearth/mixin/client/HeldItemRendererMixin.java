@@ -2,7 +2,7 @@ package net.sevenstars.middleearth.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
+import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.item.items.weapons.ranged.CustomCrossbowWeaponItem;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.item.HeldItemRenderer;
@@ -59,7 +59,7 @@ public class HeldItemRendererMixin {
     @WrapOperation(method = "updateHeldItems", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/network/ClientPlayerEntity;getHandEquippingProgress(F)F"))
     private float updateHeldItems(ClientPlayerEntity player, float baseTime, Operation<Float> original) {
-        if(player.getVehicle() instanceof CaveTrollEntity troll && troll.getControllingPassenger() == player) {
+        if(RiderSwing.isSteeringTroll(player)) {
             return 1.0f;
         }
         float progress = original.call(player, baseTime);

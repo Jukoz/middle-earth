@@ -6,6 +6,7 @@ import net.sevenstars.middleearth.world.gen.structure.RulePoolElement;
 public class CustomWorldGeneration {
 
     public static void generateModWorldGen() {
+        RulePoolElement.register();
         CaveBiomesME.init();
         FeatureRegistryME.init();
         RulePoolElement.register();
