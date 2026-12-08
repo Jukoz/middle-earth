@@ -5,12 +5,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
-/** A saved settlement or outpost. Later stages add stewards, prosperity, strength, treasury and laws. */
+/** A saved settlement or outpost: identity, residents, store chest positions, steward and its numbers. Later stages add laws. */
 public class SettlementRecord {
     public static final Codec<SettlementRecord> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Uuids.INT_STREAM_CODEC.fieldOf("id").forGetter(r -> r.id),
@@ -22,7 +26,11 @@ public class SettlementRecord {
             Codec.INT.fieldOf("stage").forGetter(r -> r.stage),
             BlockPos.CODEC.fieldOf("center").forGetter(r -> r.center),
             Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("residents").forGetter(r -> r.residents),
-            Codec.BOOL.fieldOf("residents_counted").forGetter(r -> r.residentsCounted)
+            Codec.BOOL.fieldOf("residents_counted").forGetter(r -> r.residentsCounted),
+            Codec.INT.optionalFieldOf("beds", 0).forGetter(r -> r.beds),
+            BlockPos.CODEC.listOf().optionalFieldOf("store_chests", List.of()).forGetter(r -> r.storeChests),
+            Uuids.INT_STREAM_CODEC.optionalFieldOf("steward").forGetter(r -> Optional.ofNullable(r.steward)),
+            SettlementEconomy.CODEC.optionalFieldOf("economy").forGetter(r -> Optional.ofNullable(r.economy))
     ).apply(instance, SettlementRecord::new));
 
     private final UUID id;
@@ -35,9 +43,19 @@ public class SettlementRecord {
     private final BlockPos center;
     private final Map<String, Integer> residents;
     private boolean residentsCounted;
+    private int beds;
+    private List<BlockPos> storeChests;
+    private UUID steward;
+    private SettlementEconomy economy;
 
     public SettlementRecord(UUID id, Identifier type, Identifier structure, String name, Identifier faction, SettlementType.Kind kind,
                             int stage, BlockPos center, Map<String, Integer> residents, boolean residentsCounted) {
+        this(id, type, structure, name, faction, kind, stage, center, residents, residentsCounted, 0, List.of(), Optional.empty(), Optional.empty());
+    }
+
+    private SettlementRecord(UUID id, Identifier type, Identifier structure, String name, Identifier faction, SettlementType.Kind kind,
+                             int stage, BlockPos center, Map<String, Integer> residents, boolean residentsCounted, int beds,
+                             List<BlockPos> storeChests, Optional<UUID> steward, Optional<SettlementEconomy> economy) {
         this.id = id;
         this.type = type;
         this.structure = structure;
@@ -48,6 +66,10 @@ public class SettlementRecord {
         this.center = center;
         this.residents = new HashMap<>(residents);
         this.residentsCounted = residentsCounted;
+        this.beds = beds;
+        this.storeChests = List.copyOf(storeChests);
+        this.steward = steward.orElse(null);
+        this.economy = economy.orElse(null);
     }
 
     public UUID id() { return id; }
@@ -60,6 +82,27 @@ public class SettlementRecord {
     public BlockPos center() { return center; }
     public Map<String, Integer> residents() { return Map.copyOf(residents); }
     public boolean residentsCounted() { return residentsCounted; }
+    public int beds() { return beds; }
+    public List<BlockPos> storeChests() { return storeChests; }
+    public Optional<UUID> steward() { return Optional.ofNullable(steward); }
+    public boolean hasPlayerSteward() { return steward != null; }
+
+    public @Nullable SettlementEconomy economy() { return economy; }
+
+    public void setStage(int stage) { this.stage = stage; }
+    public void setSteward(UUID steward) { this.steward = steward; }
+    public void setEconomy(SettlementEconomy economy) { this.economy = economy; }
+
+    public void setLayout(int beds, List<BlockPos> storeChests) {
+        this.beds = beds;
+        this.storeChests = List.copyOf(storeChests);
+    }
+
+    void changeResident(String job, int by) {
+        residents.merge(job, by, Integer::sum);
+        if (residents.get(job) <= 0)
+            residents.remove(job);
+    }
 
     public int residentCount() {
         return residents.values().stream().mapToInt(Integer::intValue).sum();
@@ -75,7 +118,9 @@ public class SettlementRecord {
     public boolean equals(Object o) {
         return o instanceof SettlementRecord r && id.equals(r.id) && type.equals(r.type) && structure.equals(r.structure)
                 && name.equals(r.name) && faction.equals(r.faction) && kind == r.kind && stage == r.stage
-                && center.equals(r.center) && residents.equals(r.residents) && residentsCounted == r.residentsCounted;
+                && center.equals(r.center) && residents.equals(r.residents) && residentsCounted == r.residentsCounted
+                && beds == r.beds && storeChests.equals(r.storeChests) && Objects.equals(steward, r.steward)
+                && Objects.equals(economy, r.economy);
     }
 
     @Override

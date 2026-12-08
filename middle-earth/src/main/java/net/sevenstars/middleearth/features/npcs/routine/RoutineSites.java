@@ -377,7 +377,7 @@ public class RoutineSites {
         site.setSeats(seats);
         site.setDoors(doors);
         site.setMarkers(markers);
-        Settlements.countResidents(world, start, beds, markers);
+        Settlements.surveyed(world, start, beds, markers, stores.stream().distinct().toList());
         sites.listNoEntry(world, site);
     }
 

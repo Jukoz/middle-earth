@@ -15,6 +15,7 @@ import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
 import net.sevenstars.middleearth.features.world.names.NameFilter;
 import net.sevenstars.middleearth.features.world.save.WorldSaves;
 import net.sevenstars.middleearth.features.world.settlement.CommandSettlement;
+import net.sevenstars.middleearth.features.world.settlement.SettlementDays;
 import net.sevenstars.middleearth.features.world.settlement.SettlementTicks;
 import net.sevenstars.middleearth.features.world.settlement.Settlements;
 
@@ -32,6 +33,7 @@ public class WorldUpdate implements Feature {
         CommandRegistrationCallback.EVENT.register(CommandWorldPerformance::register);
         Settlements.register();
         SettlementTicks.register();
+        SettlementDays.register();
         NameFilter.register();
         CommandRegistrationCallback.EVENT.register(CommandSettlement::register);
 

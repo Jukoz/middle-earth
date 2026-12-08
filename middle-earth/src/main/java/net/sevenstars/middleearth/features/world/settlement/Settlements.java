@@ -145,10 +145,17 @@ public final class Settlements {
         return CLAIM_RADII[Math.clamp(record.stage(), 0, CLAIM_RADII.length - 1)];
     }
 
-    /** Replaces the type's estimate with the beds and NPC spawn markers the structure actually placed. Once. */
-    public static void countResidents(ServerWorld world, StructureStart start, List<StructureFeatureData.Bed> beds, List<StructureFeatureData.Marker> markers) {
+    /** Takes the NPC site's survey: bed count and store chests every time, and residents (beds and NPC spawn markers) once. */
+    public static void surveyed(ServerWorld world, StructureStart start, List<StructureFeatureData.Bed> beds,
+                                List<StructureFeatureData.Marker> markers, List<BlockPos> storeChests) {
         SettlementRecord record = forStart(world, start);
-        if (record == null || record.residentsCounted())
+        if (record == null)
+            return;
+        if (record.beds() != beds.size() || !record.storeChests().equals(storeChests)) {
+            record.setLayout(beds.size(), storeChests);
+            store(world.getServer(), world.getRegistryKey()).markChanged(record.id());
+        }
+        if (record.residentsCounted())
             return;
         Map<String, Integer> counted = new HashMap<>();
         for (StructureFeatureData.Bed bed : beds)
@@ -159,6 +166,10 @@ public final class Settlements {
         if (counted.isEmpty())
             return;
         record.setResidents(counted);
+        store(world.getServer(), world.getRegistryKey()).markChanged(record.id());
+    }
+
+    public static void markChanged(ServerWorld world, SettlementRecord record) {
         store(world.getServer(), world.getRegistryKey()).markChanged(record.id());
     }
 
@@ -188,6 +199,7 @@ public final class Settlements {
             return;
         String name = type.kind() == SettlementType.Kind.SETTLEMENT ? pickName(server, typeId, type, id) : "";
         SettlementRecord record = new SettlementRecord(id, typeId, structure, name, type.faction(), type.kind(), 0, center, type.defaultResidents(), false);
+        SettlementDays.economyOf(record, SettlementRules.get(server));
         store.put(record);
         ServerWorld world = server.getWorld(dimension);
         if (world != null)

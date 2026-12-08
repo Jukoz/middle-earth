@@ -44,7 +44,10 @@ public final class SettlementTicks {
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(SettlementTicks::trackExisting);
         ServerTickEvents.END_SERVER_TICK.register(SettlementTicks::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> SCHEDULERS.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            SCHEDULERS.clear();
+            StoreSync.clear();
+        });
     }
 
     public static void onDay(DayListener listener) {
@@ -126,8 +129,10 @@ public final class SettlementTicks {
                 continue;
             TickScheduler scheduler = scheduler(world);
             SettlementRecord claim = Settlements.claimAt(world, pos.getX(), pos.getZ());
-            if (claim != null)
+            if (claim != null) {
                 scheduler.visit(claim.id(), running);
+                StoreSync.maybeSync(world, claim);
+            }
             for (SettlementRecord record : Settlements.nearby(world, pos.getX(), pos.getZ()))
                 if (record.kind() == SettlementType.Kind.OUTPOST
                         && record.center().getSquaredDistance(pos.getX(), record.center().getY(), pos.getZ()) <= OUTPOST_VISIT_RANGE * OUTPOST_VISIT_RANGE)

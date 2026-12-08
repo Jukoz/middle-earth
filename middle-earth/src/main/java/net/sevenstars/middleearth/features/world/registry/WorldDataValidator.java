@@ -1,10 +1,12 @@
 package net.sevenstars.middleearth.features.world.registry;
 
 import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.features.world.names.NameFilterList;
+import net.sevenstars.middleearth.features.world.settlement.SettlementRules;
 import net.sevenstars.middleearth.features.world.settlement.SettlementType;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -45,6 +47,25 @@ public final class WorldDataValidator {
         Registry<?> factions = registries.getOrThrow(DynamicRegistriesME.FACTION);
         Registry<?> npcTypes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
         Registry<Region> regions = registries.getOrThrow(WorldRegistries.REGION);
+        for (var entry : registries.getOrThrow(WorldRegistries.JOB_OUTPUT).getEntrySet()) {
+            String file = file(WorldRegistries.JOB_OUTPUT, entry.getKey());
+            entry.getValue().items().keySet().stream().filter(item -> !Registries.ITEM.containsId(item))
+                    .forEach(item -> errors.add(file + ": unknown item " + item));
+            if (entry.getValue().value() < 0)
+                errors.add(file + ": value can't be negative");
+        }
+        for (var entry : registries.getOrThrow(WorldRegistries.SETTLEMENT_RULES).getEntrySet()) {
+            String file = file(WorldRegistries.SETTLEMENT_RULES, entry.getKey());
+            SettlementRules rules = entry.getValue();
+            if (rules.strength().expected().size() != SettlementType.STAGES)
+                errors.add(file + ": strength.expected needs " + SettlementType.STAGES + " numbers");
+            if (rules.upkeep().overhead().size() != SettlementType.STAGES)
+                errors.add(file + ": upkeep.overhead needs " + SettlementType.STAGES + " numbers");
+            if (rules.prosperity().bands().size() != 4)
+                errors.add(file + ": prosperity.bands needs 4 edges");
+            if (rules.strength().titleShares().size() != 4)
+                errors.add(file + ": strength.title_shares needs 4 shares");
+        }
         for (var entry : registries.getOrThrow(WorldRegistries.NAME_FILTER).getEntrySet())
             for (NameFilterList.Blocked blocked : entry.getValue().blocked())
                 try {
