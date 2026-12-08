@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.world.economy.Prices;
 import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
 import net.sevenstars.middleearth.features.world.save.WorldState;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +21,7 @@ import java.util.function.Function;
 /**
  * What a settlement's day does: unloaded residents make their goods into the stores copy, everyone eats one food,
  * tax comes in (less the faction's tithe), upkeep goes out (paid by the faction unless a player is steward),
- * timed effects count down and prosperity moves toward its target. Outposts only keep their strength.
+ * timed effects count down, trade nudges fade and prosperity moves toward its target. Outposts only keep their strength.
  */
 public final class SettlementDays {
     public enum Title { DEFENCELESS, WEAK, GUARDED, STRONG, FORTIFIED }
@@ -63,6 +64,7 @@ public final class SettlementDays {
     public static Outcome runDay(SettlementRecord record, @Nullable SettlementType type, SettlementRules rules,
                                  Function<String, @Nullable JobOutput> outputs, boolean loaded) {
         SettlementEconomy economy = economyOf(record, rules);
+        Prices.fade(economy, rules);
         if (record.kind() == SettlementType.Kind.OUTPOST)
             return Outcome.NONE;
         SettlementRules.Upkeep up = rules.upkeep();

@@ -141,12 +141,12 @@ public final class CommandSettlement {
         return around.size();
     }
 
-    private static List<SettlementRecord> sorted(ServerWorld world, BlockPos at) {
+    static List<SettlementRecord> sorted(ServerWorld world, BlockPos at) {
         return Settlements.nearby(world, at.getX(), at.getZ()).stream()
                 .sorted(Comparator.comparingDouble(r -> distance(r, at))).toList();
     }
 
-    private static String label(SettlementRecord record) {
+    static String label(SettlementRecord record) {
         return record.name().isEmpty() ? record.type().getPath() : record.name();
     }
 

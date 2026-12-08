@@ -81,5 +81,25 @@
     "npc_tax": 5,
     "tithe": 5,
     "start_days": 10
+  },
+  "pricing": {
+    "cheap": 0.85,
+    "dear": 1.2,
+    "glut": 0.8,
+    "scarce": 1.3,
+    "stock_days": 7,
+    "normal_base": 8.0,
+    "normal_per_resident": 1.0,
+    "produced_days": 3,
+    "nudge_step": 0.002,
+    "nudge_max": 0.05,
+    "nudge_fade": 0.25,
+    "sell_share": 0.6,
+    "markups": {
+      "crafting": 1.1,
+      "smelting": 1.15,
+      "stonecutting": 1.1,
+      "smithing": 1.25
+    }
   }
 }

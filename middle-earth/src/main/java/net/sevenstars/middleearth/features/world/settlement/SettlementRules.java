@@ -10,8 +10,8 @@ import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
 import java.util.List;
 import java.util.Map;
 
-/** The tunable numbers behind prosperity, strength, upkeep and tax, from data/middle-earth/middle-earth/settlement_rules/default.json. */
-public record SettlementRules(Prosperity prosperity, Target target, Strength strength, Upkeep upkeep, Money money) {
+/** The tunable numbers behind prosperity, strength, upkeep, tax and prices, from data/middle-earth/middle-earth/settlement_rules/default.json. */
+public record SettlementRules(Prosperity prosperity, Target target, Strength strength, Upkeep upkeep, Money money, Pricing pricing) {
     public static final Identifier DEFAULT_ID = MiddleEarth.id("default");
 
     public record Prosperity(int start, int step, int rapidJump, int rapidDays, List<Integer> bands, double scaleMin, double scaleMax) {
@@ -85,15 +85,37 @@ public record SettlementRules(Prosperity prosperity, Target target, Strength str
         static final Money DEFAULT = new Money(5, 5, 10);
     }
 
+    public record Pricing(double cheap, double dear, double glut, double scarce, int stockDays, double normalBase, double normalPerResident,
+                          int producedDays, double nudgeStep, double nudgeMax, double nudgeFade, double sellShare, Map<String, Double> markups) {
+        static final Map<String, Double> MARKUPS = Map.of("crafting", 1.1, "smelting", 1.15, "stonecutting", 1.1, "smithing", 1.25);
+        static final Codec<Pricing> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("cheap", 0.85).forGetter(Pricing::cheap),
+                Codec.DOUBLE.optionalFieldOf("dear", 1.2).forGetter(Pricing::dear),
+                Codec.DOUBLE.optionalFieldOf("glut", 0.8).forGetter(Pricing::glut),
+                Codec.DOUBLE.optionalFieldOf("scarce", 1.3).forGetter(Pricing::scarce),
+                Codec.INT.optionalFieldOf("stock_days", 7).forGetter(Pricing::stockDays),
+                Codec.DOUBLE.optionalFieldOf("normal_base", 8.0).forGetter(Pricing::normalBase),
+                Codec.DOUBLE.optionalFieldOf("normal_per_resident", 1.0).forGetter(Pricing::normalPerResident),
+                Codec.INT.optionalFieldOf("produced_days", 3).forGetter(Pricing::producedDays),
+                Codec.DOUBLE.optionalFieldOf("nudge_step", 0.002).forGetter(Pricing::nudgeStep),
+                Codec.DOUBLE.optionalFieldOf("nudge_max", 0.05).forGetter(Pricing::nudgeMax),
+                Codec.DOUBLE.optionalFieldOf("nudge_fade", 0.25).forGetter(Pricing::nudgeFade),
+                Codec.DOUBLE.optionalFieldOf("sell_share", 0.6).forGetter(Pricing::sellShare),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("markups", MARKUPS).forGetter(Pricing::markups)
+        ).apply(i, Pricing::new));
+        static final Pricing DEFAULT = new Pricing(0.85, 1.2, 0.8, 1.3, 7, 8.0, 1.0, 3, 0.002, 0.05, 0.25, 0.6, MARKUPS);
+    }
+
     public static final Codec<SettlementRules> CODEC = RecordCodecBuilder.create(i -> i.group(
             Prosperity.CODEC.optionalFieldOf("prosperity", Prosperity.DEFAULT).forGetter(SettlementRules::prosperity),
             Target.CODEC.optionalFieldOf("target", Target.DEFAULT).forGetter(SettlementRules::target),
             Strength.CODEC.optionalFieldOf("strength", Strength.DEFAULT).forGetter(SettlementRules::strength),
             Upkeep.CODEC.optionalFieldOf("upkeep", Upkeep.DEFAULT).forGetter(SettlementRules::upkeep),
-            Money.CODEC.optionalFieldOf("money", Money.DEFAULT).forGetter(SettlementRules::money)
+            Money.CODEC.optionalFieldOf("money", Money.DEFAULT).forGetter(SettlementRules::money),
+            Pricing.CODEC.optionalFieldOf("pricing", Pricing.DEFAULT).forGetter(SettlementRules::pricing)
     ).apply(i, SettlementRules::new));
 
-    public static final SettlementRules DEFAULT = new SettlementRules(Prosperity.DEFAULT, Target.DEFAULT, Strength.DEFAULT, Upkeep.DEFAULT, Money.DEFAULT);
+    public static final SettlementRules DEFAULT = new SettlementRules(Prosperity.DEFAULT, Target.DEFAULT, Strength.DEFAULT, Upkeep.DEFAULT, Money.DEFAULT, Pricing.DEFAULT);
 
     public static SettlementRules get(MinecraftServer server) {
         SettlementRules rules = server.getRegistryManager().getOrThrow(WorldRegistries.SETTLEMENT_RULES).get(DEFAULT_ID);

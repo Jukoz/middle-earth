@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.world;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.sevenstars.middleearth.common.feature.Feature;
+import net.sevenstars.middleearth.features.world.economy.ItemValues;
 import net.sevenstars.middleearth.features.world.event.WorldEventSources;
 import net.sevenstars.middleearth.features.world.performance.CommandWorldPerformance;
 import net.sevenstars.middleearth.features.world.performance.Performance;
@@ -14,12 +15,13 @@ import net.sevenstars.middleearth.features.world.registry.WorldDataValidator;
 import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
 import net.sevenstars.middleearth.features.world.names.NameFilter;
 import net.sevenstars.middleearth.features.world.save.WorldSaves;
+import net.sevenstars.middleearth.features.world.settlement.CommandPrices;
 import net.sevenstars.middleearth.features.world.settlement.CommandSettlement;
 import net.sevenstars.middleearth.features.world.settlement.SettlementDays;
 import net.sevenstars.middleearth.features.world.settlement.SettlementTicks;
 import net.sevenstars.middleearth.features.world.settlement.Settlements;
 
-/** The World Update feature: registers its data, saves, player data, events, performance tools and settlements. */
+/** The World Update feature: registers its data, saves, player data, events, performance tools and settlements and prices. */
 public class WorldUpdate implements Feature {
     @Override
     public void register() {
@@ -36,6 +38,8 @@ public class WorldUpdate implements Feature {
         SettlementDays.register();
         NameFilter.register();
         CommandRegistrationCallback.EVENT.register(CommandSettlement::register);
+        ItemValues.register();
+        CommandRegistrationCallback.EVENT.register(CommandPrices::register);
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             WorldDataValidator.validateAndLog(server.getRegistryManager());

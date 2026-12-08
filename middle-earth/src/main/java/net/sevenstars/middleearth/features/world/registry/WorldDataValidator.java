@@ -5,6 +5,9 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.sevenstars.middleearth.features.world.economy.FactionTrade;
+import net.sevenstars.middleearth.features.world.economy.ItemValueList;
+import net.sevenstars.middleearth.features.world.economy.ItemValues;
 import net.sevenstars.middleearth.features.world.names.NameFilterList;
 import net.sevenstars.middleearth.features.world.settlement.SettlementRules;
 import net.sevenstars.middleearth.features.world.settlement.SettlementType;
@@ -65,6 +68,42 @@ public final class WorldDataValidator {
                 errors.add(file + ": prosperity.bands needs 4 edges");
             if (rules.strength().titleShares().size() != 4)
                 errors.add(file + ": strength.title_shares needs 4 shares");
+            SettlementRules.Pricing p = rules.pricing();
+            if (p.glut() > 1 || p.scarce() < 1 || p.cheap() <= 0 || p.dear() <= 0)
+                errors.add(file + ": pricing needs glut at most 1, scarce at least 1 and positive cheap and dear");
+            if (p.sellShare() <= 0 || p.sellShare() >= 1)
+                errors.add(file + ": pricing.sell_share must be between 0 and 1, or buying and selling in one place could profit");
+        }
+        for (var entry : registries.getOrThrow(WorldRegistries.ITEM_VALUE).getEntrySet()) {
+            String file = file(WorldRegistries.ITEM_VALUE, entry.getKey());
+            ItemValueList list = entry.getValue();
+            list.values().forEach((selector, value) -> {
+                String problem = ItemValues.checkSelector(selector);
+                if (problem != null)
+                    errors.add(file + ": " + problem);
+                if (value <= 0)
+                    errors.add(file + ": " + selector + " needs a value above 0");
+            });
+            for (String selector : list.unsellable()) {
+                String problem = ItemValues.checkSelector(selector);
+                if (problem != null)
+                    errors.add(file + ": unsellable " + problem);
+            }
+        }
+        for (var entry : registries.getOrThrow(WorldRegistries.FACTION_TRADE).getEntrySet()) {
+            String file = file(WorldRegistries.FACTION_TRADE, entry.getKey());
+            FactionTrade trade = entry.getValue();
+            checkRef(errors, file, "faction", trade.faction(), factions);
+            for (String selector : trade.cheap()) {
+                String problem = ItemValues.checkSelector(selector);
+                if (problem != null)
+                    errors.add(file + ": cheap " + problem);
+            }
+            for (String selector : trade.dear()) {
+                String problem = ItemValues.checkSelector(selector);
+                if (problem != null)
+                    errors.add(file + ": dear " + problem);
+            }
         }
         for (var entry : registries.getOrThrow(WorldRegistries.NAME_FILTER).getEntrySet())
             for (NameFilterList.Blocked blocked : entry.getValue().blocked())
