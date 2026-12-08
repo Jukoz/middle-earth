@@ -13,11 +13,14 @@ import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
-/** The World Update's small world-wide file: pending player changes now, war data from stage 6. */
+/** The World Update's small world-wide file: pending player changes, settlement names in use, war data from stage 6. */
 public class WorldState extends PersistentState {
     public record PendingChange(Identifier type, NbtCompound data) {
         public static final Codec<PendingChange> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -30,18 +33,21 @@ public class WorldState extends PersistentState {
 
     public static final Codec<WorldState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.optionalFieldOf("version", VERSION).forGetter(s -> VERSION),
-            Codec.unboundedMap(Uuids.STRING_CODEC, PendingChange.CODEC.listOf()).optionalFieldOf("pending", Map.of()).forGetter(s -> s.pending)
+            Codec.unboundedMap(Uuids.STRING_CODEC, PendingChange.CODEC.listOf()).optionalFieldOf("pending", Map.of()).forGetter(s -> s.pending),
+            Codec.unboundedMap(Identifier.CODEC, Codec.STRING.listOf()).optionalFieldOf("settlement_names", Map.of()).forGetter(s -> s.settlementNames)
     ).apply(instance, WorldState::new));
 
     private static final PersistentStateType<WorldState> TYPE =
             new PersistentStateType<>("middle-earth_world_update", WorldState::new, CODEC, (DataFixTypes) null);
 
     private final Map<UUID, List<PendingChange>> pending = new HashMap<>();
+    private final Map<Identifier, List<String>> settlementNames = new HashMap<>();
 
     public WorldState() {}
 
-    private WorldState(int version, Map<UUID, List<PendingChange>> pending) {
+    private WorldState(int version, Map<UUID, List<PendingChange>> pending, Map<Identifier, List<String>> settlementNames) {
         pending.forEach((id, list) -> this.pending.put(id, new ArrayList<>(list)));
+        settlementNames.forEach((type, names) -> this.settlementNames.put(type, new ArrayList<>(names)));
     }
 
     public static WorldState get(MinecraftServer server) {
@@ -59,6 +65,18 @@ public class WorldState extends PersistentState {
             return List.of();
         markDirty();
         return changes;
+    }
+
+    /** Every settlement name in use in the world, from any type or player, lower-cased. */
+    public Set<String> usedSettlementNames() {
+        Set<String> used = new HashSet<>();
+        settlementNames.values().forEach(names -> names.forEach(n -> used.add(n.toLowerCase(Locale.ROOT))));
+        return used;
+    }
+
+    public void useSettlementName(Identifier type, String name) {
+        settlementNames.computeIfAbsent(type, t -> new ArrayList<>()).add(name);
+        markDirty();
     }
 
     public int pendingFor(UUID player) {

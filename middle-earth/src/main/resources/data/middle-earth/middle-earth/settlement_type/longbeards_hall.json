@@ -1,0 +1,20 @@
+{
+  "faction": "middle-earth:longbeards.erebor",
+  "structures": ["middle-earth:longbeards_hall"],
+  "stages": ["camp", "delving", "hall", "hold", "deep"],
+  "steward": "lord",
+  "names": [
+    "Kibilnâr", "Narukhaz", "Felakgund", "Khelekbund", "Azanzirak", "Tarakdûm", "Gabilnâla", "Sigingund",
+    "Barazdûm", "Zigilnâla", "Khazadgund", "Narzâram", "Kheledûm", "Gabilzigil", "Tarakbund", "Uzbadgâl",
+    "Mahalnâr", "Sharbund", "Dûmnâla", "Khulzâram", "Azgundbar", "Bizarbund", "Ragnâla", "Inbardûm",
+    "Kibilgund", "Felakdûm", "Greyhammer", "Ironmere", "Stonebeard", "Brightforge", "Anvilmere", "Coldseam",
+    "Hammerfell", "Blackvein", "Copperhollow", "Lanterncrag", "Frostgate", "Silverthread", "Oldstone", "Emberhearth"
+  ],
+  "name_parts": {
+    "starts": ["Kibil", "Zigil", "Baraz", "Khazad", "Gabil", "Kheled", "Felak", "Tarak", "Uzbad", "Narag",
+               "Khelek", "Azan", "Bizar", "Mahal", "Inbar", "Sigin", "Khul", "Ragan", "Galab", "Zirak"],
+    "ends": ["dûm", "nâla", "gund", "bund", "zâram", "nâr", "gâl", "bar", "kâl", "zirak",
+             "khel", "ûr", "abad", "ruk", "thâl", "mek", "nûl", "gathol", "zâr", "inbar"]
+  },
+  "default_residents": { "lord": 1, "smith": 1, "miner": 2, "guard": 2, "labourer": 2 }
+}

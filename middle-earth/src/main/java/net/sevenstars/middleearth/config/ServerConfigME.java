@@ -42,6 +42,8 @@ public class ServerConfigME {
     /** Should the World Update step its preset down while the server lags, and back up once it recovers? **/
     public static boolean PERFORMANCE_AUTO;
 
+    public static boolean NAME_FILTER;
+
     public static void registerConfigs() {
         configs = new ConfigProvider();
         createServerConfigs();
@@ -84,6 +86,8 @@ public class ServerConfigME {
         configs.addKeyValuePair(new Pair<>("performancePreset", "standard"), "low, standard, high");
         configs.addDescription("Should the World Update step its preset down a level while the server lags for a minute, and back up once it recovers?");
         configs.addKeyValuePair(new Pair<>("performanceAuto", false), "boolean");
+        configs.addDescription("Should names players give to settlements, fellowships and market stalls be checked against the World Update name filter?");
+        configs.addKeyValuePair(new Pair<>("nameFilter", true), "boolean");
         configs.addLineJump();
 
         // PlayerFactionPayload configurations
@@ -128,6 +132,7 @@ public class ServerConfigME {
         ENABLE_HELD_AMBIENT_LIGHT = CONFIG.getOrDefault("enableHeldAmbientLight", true);
         PERFORMANCE_PRESET = CONFIG.getOrDefault("performancePreset", "standard");
         PERFORMANCE_AUTO = CONFIG.getOrDefault("performanceAuto", false);
+        NAME_FILTER = CONFIG.getOrDefault("nameFilter", true);
 
         // PlayerFactionPayload configurations
         ENABLE_FACTION_RESET = CONFIG.getOrDefault("enableFactionReset", true);

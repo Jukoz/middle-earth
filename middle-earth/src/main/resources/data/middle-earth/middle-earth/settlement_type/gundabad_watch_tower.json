@@ -1,0 +1,6 @@
+{
+  "faction": "middle-earth:hobgoblin_tribes.gundabad",
+  "kind": "outpost",
+  "structures": ["middle-earth:gundabad_watch_tower"],
+  "default_residents": { "guard": 2 }
+}

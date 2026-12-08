@@ -12,9 +12,12 @@ import net.sevenstars.middleearth.features.world.player.WorldPlayerData;
 import net.sevenstars.middleearth.features.world.registry.Regions;
 import net.sevenstars.middleearth.features.world.registry.WorldDataValidator;
 import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
+import net.sevenstars.middleearth.features.world.names.NameFilter;
 import net.sevenstars.middleearth.features.world.save.WorldSaves;
+import net.sevenstars.middleearth.features.world.settlement.CommandSettlement;
+import net.sevenstars.middleearth.features.world.settlement.Settlements;
 
-/** The World Update feature: registers its data, saves, player data, events and performance tools. */
+/** The World Update feature: registers its data, saves, player data, events, performance tools and settlements. */
 public class WorldUpdate implements Feature {
     @Override
     public void register() {
@@ -26,6 +29,9 @@ public class WorldUpdate implements Feature {
         Performance.register();
         WorldProfiler.register();
         CommandRegistrationCallback.EVENT.register(CommandWorldPerformance::register);
+        Settlements.register();
+        NameFilter.register();
+        CommandRegistrationCallback.EVENT.register(CommandSettlement::register);
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             WorldDataValidator.validateAndLog(server.getRegistryManager());

@@ -1,0 +1,6 @@
+{
+  "faction": "middle-earth:longbeards.erebor",
+  "kind": "outpost",
+  "structures": ["middle-earth:longbeards_watch_tower"],
+  "default_residents": { "guard": 2 }
+}

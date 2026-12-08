@@ -56,7 +56,8 @@
     "TrunkPlacerTypeInvoker",
     "world.BlockItemPlaceMixin",
     "world.ItemEntityPickupMixin",
-    "world.ItemStackCraftMixin"
+    "world.ItemStackCraftMixin",
+    "world.StructureStartPlaceMixin"
   ],
   "client": [
     "IntegratedServerLoaderMixin",

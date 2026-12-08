@@ -5,7 +5,7 @@
   "name": "Middle-earth World Update tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["net.sevenstars.middleearth.test.WorldFoundationTests"]
+    "fabric-gametest": ["net.sevenstars.middleearth.test.WorldFoundationTests", "net.sevenstars.middleearth.test.SettlementTests", "net.sevenstars.middleearth.test.NameFilterTests"]
   },
   "depends": {
     "middle-earth": "*"

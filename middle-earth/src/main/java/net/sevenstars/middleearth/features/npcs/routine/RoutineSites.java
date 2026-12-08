@@ -1,5 +1,8 @@
 package net.sevenstars.middleearth.features.npcs.routine;
 
+import net.sevenstars.middleearth.features.world.settlement.SettlementRecord;
+import net.sevenstars.middleearth.features.world.settlement.Settlements;
+
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -316,6 +319,9 @@ public class RoutineSites {
         site.setOwners(structure.streamTags()
                 .filter(tag -> tag.id().getNamespace().equals(MiddleEarth.MOD_ID) && tag.id().getPath().startsWith(FACTION_TAG_PREFIX))
                 .map(tag -> tag.id().getPath().substring(FACTION_TAG_PREFIX.length())).collect(Collectors.toSet()));
+        SettlementRecord record = Settlements.forStart(world, start);
+        if(record != null)
+            site.claim(record.faction());
         sites.sites.put(key, site);
         return site;
     }
@@ -371,6 +377,7 @@ public class RoutineSites {
         site.setSeats(seats);
         site.setDoors(doors);
         site.setMarkers(markers);
+        Settlements.countResidents(world, start, beds, markers);
         sites.listNoEntry(world, site);
     }
 

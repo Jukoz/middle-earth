@@ -12,12 +12,6 @@ import java.util.Optional;
 public final class WorldData {
     private WorldData() {}
 
-    public record SettlementType(Identifier faction) {
-        public static final Codec<SettlementType> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Identifier.CODEC.fieldOf("faction").forGetter(SettlementType::faction)
-        ).apply(instance, SettlementType::new));
-    }
-
     public record Deed(WorldEventType event) {
         public static final Codec<Deed> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 WorldEventType.CODEC.fieldOf("event").forGetter(Deed::event)

@@ -3,11 +3,17 @@ package net.sevenstars.middleearth.features.world.registry;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.sevenstars.middleearth.features.world.names.NameFilterList;
+import net.sevenstars.middleearth.features.world.settlement.SettlementType;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,6 +45,13 @@ public final class WorldDataValidator {
         Registry<?> factions = registries.getOrThrow(DynamicRegistriesME.FACTION);
         Registry<?> npcTypes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
         Registry<Region> regions = registries.getOrThrow(WorldRegistries.REGION);
+        for (var entry : registries.getOrThrow(WorldRegistries.NAME_FILTER).getEntrySet())
+            for (NameFilterList.Blocked blocked : entry.getValue().blocked())
+                try {
+                    Pattern.compile(blocked.pattern());
+                } catch (PatternSyntaxException e) {
+                    errors.add(file(WorldRegistries.NAME_FILTER, entry.getKey()) + ": pattern " + blocked.pattern() + " is not a valid regex");
+                }
 
         List<Map.Entry<Identifier, Region.Area>> allAreas = new ArrayList<>();
         for (var entry : regions.getEntrySet()) {
@@ -80,8 +93,27 @@ public final class WorldDataValidator {
             }
         }
 
-        for (var entry : registries.getOrThrow(WorldRegistries.SETTLEMENT_TYPE).getEntrySet())
-            checkRef(errors, file(WorldRegistries.SETTLEMENT_TYPE, entry.getKey()), "faction", entry.getValue().faction(), factions);
+        Registry<?> structures = registries.getOrThrow(RegistryKeys.STRUCTURE);
+        Map<Identifier, Identifier> structureOwners = new HashMap<>();
+        for (var entry : registries.getOrThrow(WorldRegistries.SETTLEMENT_TYPE).getEntrySet()) {
+            String file = file(WorldRegistries.SETTLEMENT_TYPE, entry.getKey());
+            SettlementType type = entry.getValue();
+            checkRef(errors, file, "faction", type.faction(), factions);
+            if (type.structures().isEmpty())
+                errors.add(file + ": has no structures");
+            for (Identifier structure : type.structures()) {
+                checkRef(errors, file, "structure", structure, structures);
+                Identifier other = structureOwners.put(structure, entry.getKey().getValue());
+                if (other != null)
+                    errors.add(file + ": structure " + structure + " is already used by settlement type " + other);
+            }
+            if (type.kind() == SettlementType.Kind.SETTLEMENT && type.stages().size() != SettlementType.STAGES)
+                errors.add(file + ": a settlement type needs " + SettlementType.STAGES + " stage names, has " + type.stages().size());
+            if (type.kind() == SettlementType.Kind.SETTLEMENT && type.names().isEmpty())
+                errors.add(file + ": a settlement type needs names");
+            if (type.nameParts().starts().isEmpty() != type.nameParts().ends().isEmpty())
+                errors.add(file + ": name_parts needs both starts and ends");
+        }
 
         for (var entry : registries.getOrThrow(WorldRegistries.QUEST).getEntrySet()) {
             String file = file(WorldRegistries.QUEST, entry.getKey());

@@ -4,12 +4,15 @@ import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.world.names.NameFilterList;
+import net.sevenstars.middleearth.features.world.settlement.SettlementType;
 
 /** World Update datapack registries. Only regions are synced to clients. */
 public final class WorldRegistries {
     public static final RegistryKey<Registry<Region>> REGION = RegistryKey.ofRegistry(MiddleEarth.id("region"));
     public static final RegistryKey<Registry<RegionNeighbours>> NEIGHBOURS = RegistryKey.ofRegistry(MiddleEarth.id("region_neighbours"));
-    public static final RegistryKey<Registry<WorldData.SettlementType>> SETTLEMENT_TYPE = RegistryKey.ofRegistry(MiddleEarth.id("settlement_type"));
+    public static final RegistryKey<Registry<SettlementType>> SETTLEMENT_TYPE = RegistryKey.ofRegistry(MiddleEarth.id("settlement_type"));
+    public static final RegistryKey<Registry<NameFilterList>> NAME_FILTER = RegistryKey.ofRegistry(MiddleEarth.id("name_filter"));
     public static final RegistryKey<Registry<WorldData.Deed>> DEED = RegistryKey.ofRegistry(MiddleEarth.id("deed"));
     public static final RegistryKey<Registry<WorldData.Quest>> QUEST = RegistryKey.ofRegistry(MiddleEarth.id("quest"));
     public static final RegistryKey<Registry<WorldData.Dialogue>> DIALOGUE = RegistryKey.ofRegistry(MiddleEarth.id("dialogue"));
@@ -20,7 +23,8 @@ public final class WorldRegistries {
     public static void register() {
         DynamicRegistries.registerSynced(REGION, Region.CODEC);
         DynamicRegistries.register(NEIGHBOURS, RegionNeighbours.CODEC);
-        DynamicRegistries.register(SETTLEMENT_TYPE, WorldData.SettlementType.CODEC);
+        DynamicRegistries.register(SETTLEMENT_TYPE, SettlementType.CODEC);
+        DynamicRegistries.register(NAME_FILTER, NameFilterList.CODEC);
         DynamicRegistries.register(DEED, WorldData.Deed.CODEC);
         DynamicRegistries.register(QUEST, WorldData.Quest.CODEC);
         DynamicRegistries.register(DIALOGUE, WorldData.Dialogue.CODEC);
