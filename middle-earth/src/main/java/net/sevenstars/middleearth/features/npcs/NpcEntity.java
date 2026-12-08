@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import net.sevenstars.middleearth.features.world.performance.Performance;
 import net.sevenstars.middleearth.features.world.performance.WorldProfiler;
 
 import net.sevenstars.middleearth.block.special.structureManager.features.NestHost;
@@ -58,6 +59,7 @@ import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.ai.NpcBrain;
+import net.sevenstars.middleearth.features.npcs.ai.NpcDetail;
 import net.sevenstars.middleearth.features.npcs.data.NpcData;
 import net.sevenstars.middleearth.features.npcs.data.NpcInitializationData;
 import net.sevenstars.middleearth.features.npcs.data.NpcTextureData;
@@ -231,6 +233,7 @@ public class NpcEntity extends PathAwareEntity implements CrossbowUser {
     // Age it fell silent (server) and last changed activity (client)
     private int talkUntil;
     private int talkSince;
+    private NpcDetail.Band detail = NpcDetail.Band.FULL;
 
     private @Nullable LivingEntity huntTarget = null;
     private @Nullable EntityType<?> huntKill = null;
@@ -1090,8 +1093,15 @@ public class NpcEntity extends PathAwareEntity implements CrossbowUser {
     @Override
     protected void mobTick(ServerWorld world) {
         long profileStart = WorldProfiler.begin();
-        WorldProfiler.countNpc();
         tryToInitializeData();
+        updateDetail();
+        WorldProfiler.countNpc(detail.ordinal(), isSleeping());
+        if(detail == NpcDetail.Band.HELD && !isSleeping()) {
+            climbOutOfWater();
+            super.mobTick(world);
+            WorldProfiler.end(WorldProfiler.WorldSystem.NPC_AI, profileStart);
+            return;
+        }
         NpcBrain.updateActivities(this);
         getBrain().tick(world, this);
         if(getTalk() != Talk.NONE && (age >= talkUntil || getTarget() != null || !getDayRoutine().isInCompany()))
@@ -1113,6 +1123,21 @@ public class NpcEntity extends PathAwareEntity implements CrossbowUser {
             rotate(getVehicle().getYaw(), false, getVehicle().getPitch(), false);
         }
         WorldProfiler.end(WorldProfiler.WorldSystem.NPC_AI, profileStart);
+    }
+
+    public NpcDetail.Band getDetail() {
+        return detail;
+    }
+
+    // Rechecked once a second, but an exception (a fight, a hurt) brings full detail at once; a held npc stops walking
+    private void updateDetail() {
+        NpcDetail.Band before = detail;
+        if((age + getId()) % NpcDetail.RECHECK_TICKS == 0 || age <= 1)
+            detail = NpcDetail.choose(this, Performance.current());
+        else if(detail != NpcDetail.Band.FULL && NpcDetail.alwaysFull(this))
+            detail = NpcDetail.Band.FULL;
+        if(detail == NpcDetail.Band.HELD && before != NpcDetail.Band.HELD)
+            getNavigation().stop();
     }
 
     // A sleeping target is a raid's, which reaches it through walls

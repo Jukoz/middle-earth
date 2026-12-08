@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.world;
 
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.sevenstars.middleearth.features.npcs.pathing.PathQueue;
 import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.world.economy.ItemValues;
 import net.sevenstars.middleearth.features.world.event.WorldEventSources;
@@ -32,6 +33,7 @@ public class WorldUpdate implements Feature {
         WorldEventSources.register();
         Performance.register();
         WorldProfiler.register();
+        PathQueue.register();
         CommandRegistrationCallback.EVENT.register(CommandWorldPerformance::register);
         Settlements.register();
         SettlementTicks.register();

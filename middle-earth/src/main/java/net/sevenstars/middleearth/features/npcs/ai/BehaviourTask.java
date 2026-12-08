@@ -18,10 +18,10 @@ final class BehaviourTask extends MultiTickTask<NpcEntity> {
         this.selector = new BehaviourSelector(behaviours);
     }
 
-    // Every other tick is a think tick, which the delays and counts in the npc code are in. Ids spread
-    // npcs over the two kinds
+    // Every other tick is a think tick (every 20th with reduced detail or asleep), which the delays and counts in
+    // the npc code are in. Ids spread npcs over the ticks
     static boolean isThinkTick(NpcEntity npc) {
-        return (npc.age + npc.getId()) % 2 == 0 || npc.age <= 1;
+        return (npc.age + npc.getId()) % NpcDetail.thinkEvery(npc) == 0 || npc.age <= 1;
     }
 
     @Nullable Activity getActivity() {

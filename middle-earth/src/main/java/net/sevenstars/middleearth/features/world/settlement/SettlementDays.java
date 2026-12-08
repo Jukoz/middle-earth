@@ -8,6 +8,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.world.economy.Prices;
+import net.sevenstars.middleearth.features.world.performance.Performance;
 import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
 import net.sevenstars.middleearth.features.world.save.WorldState;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +20,8 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * What a settlement's day does: unloaded residents make their goods into the stores copy, everyone eats one food,
+ * What a settlement's day does: residents no player is near enough to watch make their goods into the stores copy
+ * (written into loaded chests by StoreSync), everyone eats one food,
  * tax comes in (less the faction's tithe), upkeep goes out (paid by the faction unless a player is steward),
  * timed effects count down, trade nudges fade and prosperity moves toward its target. Outposts only keep their strength.
  */
@@ -54,15 +56,16 @@ public final class SettlementDays {
         boolean loaded = world.isChunkLoaded(record.center().getX() >> 4, record.center().getZ() >> 4);
         Registry<JobOutput> outputs = server.getRegistryManager().getOrThrow(WorldRegistries.JOB_OUTPUT);
         Outcome outcome = runDay(record, Settlements.typeOf(server, record), SettlementRules.get(server),
-                job -> outputs.get(MiddleEarth.id(job)), loaded);
+                job -> outputs.get(MiddleEarth.id(job)), isAttended(world, record));
         WorldState.get(server).addTithe(record.faction(), outcome.tithe());
         if (loaded)
             StoreSync.sync(world, record);
         Settlements.markChanged(world, record);
     }
 
+    /** attended: a player is within full NPC detail of the centre, so the residents' own work counts and the tick adds none. */
     public static Outcome runDay(SettlementRecord record, @Nullable SettlementType type, SettlementRules rules,
-                                 Function<String, @Nullable JobOutput> outputs, boolean loaded) {
+                                 Function<String, @Nullable JobOutput> outputs, boolean attended) {
         SettlementEconomy economy = economyOf(record, rules);
         Prices.fade(economy, rules);
         if (record.kind() == SettlementType.Kind.OUTPOST)
@@ -78,7 +81,7 @@ public final class SettlementDays {
                 if (output == null)
                     continue;
                 production += (long) output.value() * resident.getValue();
-                if (!loaded)
+                if (!attended)
                     output.items().forEach((item, count) -> economy.change(item, count * resident.getValue()));
             }
 
@@ -119,6 +122,14 @@ public final class SettlementDays {
         economy.effects.clear();
         economy.effects.addAll(left);
         return new Outcome(production, income, tithe, upkeep, !stewarded, eaten, deserted);
+    }
+
+    public static boolean isAttended(ServerWorld world, SettlementRecord record) {
+        double range = Performance.current().fullDetailRange;
+        for (var player : world.getPlayers())
+            if (!player.isSpectator() && player.squaredDistanceTo(record.center().toCenterPos()) <= range * range)
+                return true;
+        return false;
     }
 
     public static Parts target(SettlementRecord record, @Nullable SettlementType type, SettlementRules rules) {

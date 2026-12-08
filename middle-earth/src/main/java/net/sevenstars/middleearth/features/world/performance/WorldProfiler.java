@@ -20,17 +20,25 @@ public final class WorldProfiler {
 
     public static final int WINDOW_TICKS = 200;
     private static final int SYSTEMS = WorldSystem.values().length;
+    /** NPC counts kept per tick: full, reduced and held detail (the order of NpcDetail.Band), then asleep. */
+    public static final int NPC_KINDS = 4;
+    private static final int ASLEEP = 3;
 
     private static final long[] thisTick = new long[SYSTEMS];
     private static int npcsThisTick = 0;
+    private static final int[] kindsThisTick = new int[NPC_KINDS];
+    private static int refusedThisTick = 0;
     private static final long[][] window = new long[WINDOW_TICKS][SYSTEMS];
     private static final long[] tickNanos = new long[WINDOW_TICKS];
     private static final int[] npcs = new int[WINDOW_TICKS];
+    private static final int[][] kinds = new int[WINDOW_TICKS][NPC_KINDS];
+    private static final int[] refused = new int[WINDOW_TICKS];
     private static int slot = 0;
     private static int filled = 0;
     private static long tickStart = 0;
 
-    public record Report(int ticks, double tickMs, double[] systemMs, double activeNpcs) {}
+    /** npcKinds are averages per tick; refusedPerSecond counts path searches the shared queue turned away. */
+    public record Report(int ticks, double tickMs, double[] systemMs, double activeNpcs, double[] npcKinds, double refusedPerSecond) {}
 
     private WorldProfiler() {}
 
@@ -58,8 +66,13 @@ public final class WorldProfiler {
             childNanos[depth] += nanos;
     }
 
-    public static void countNpc() {
+    public static void countNpc(int band, boolean asleep) {
         npcsThisTick++;
+        kindsThisTick[asleep ? ASLEEP : band]++;
+    }
+
+    public static void countRefusedPath() {
+        refusedThisTick++;
     }
 
     private static void roll(long nanos) {
@@ -69,6 +82,10 @@ public final class WorldProfiler {
         tickNanos[slot] = nanos;
         npcs[slot] = npcsThisTick;
         npcsThisTick = 0;
+        System.arraycopy(kindsThisTick, 0, kinds[slot], 0, NPC_KINDS);
+        java.util.Arrays.fill(kindsThisTick, 0);
+        refused[slot] = refusedThisTick;
+        refusedThisTick = 0;
         slot = (slot + 1) % WINDOW_TICKS;
         filled = Math.min(filled + 1, WINDOW_TICKS);
     }
@@ -76,15 +93,21 @@ public final class WorldProfiler {
     public static Report report() {
         int n = Math.max(filled, 1);
         double[] systemMs = new double[SYSTEMS];
-        long tickTotal = 0, npcTotal = 0;
+        double[] npcKinds = new double[NPC_KINDS];
+        long tickTotal = 0, npcTotal = 0, refusedTotal = 0;
         for (int i = 0; i < filled; i++) {
             for (int s = 0; s < SYSTEMS; s++)
                 systemMs[s] += window[i][s];
+            for (int k = 0; k < NPC_KINDS; k++)
+                npcKinds[k] += kinds[i][k];
             tickTotal += tickNanos[i];
             npcTotal += npcs[i];
+            refusedTotal += refused[i];
         }
         for (int s = 0; s < SYSTEMS; s++)
             systemMs[s] = systemMs[s] / n / 1_000_000.0;
-        return new Report(filled, tickTotal / (double) n / 1_000_000.0, systemMs, npcTotal / (double) n);
+        for (int k = 0; k < NPC_KINDS; k++)
+            npcKinds[k] /= n;
+        return new Report(filled, tickTotal / (double) n / 1_000_000.0, systemMs, npcTotal / (double) n, npcKinds, refusedTotal * 20.0 / n);
     }
 }

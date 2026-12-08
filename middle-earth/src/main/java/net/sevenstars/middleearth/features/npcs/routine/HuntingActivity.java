@@ -25,6 +25,7 @@ import static net.sevenstars.middleearth.features.npcs.routine.ForagingActivity.
 import static net.sevenstars.middleearth.features.npcs.routine.NpcRoutine.SPOT_RANGE;
 import static net.sevenstars.middleearth.features.npcs.routine.NpcRoutine.isLoaded;
 import static net.sevenstars.middleearth.features.npcs.routine.NpcRoutine.itemName;
+import net.sevenstars.middleearth.features.npcs.pathing.PathQueue;
 
 class HuntingActivity extends RoutineActivity {
     private static final int STALKING_TIME = 20 * 60;
@@ -107,7 +108,7 @@ class HuntingActivity extends RoutineActivity {
                 npc.startHunt(prey, CHASE_TIME);
                 routine.startChase();
             }
-        } else if(random.nextInt(HUNT_ROAM_ONE_IN) == 0 && npc.getNavigation().isIdle() && RoutineSites.takePath(world)) {
+        } else if(random.nextInt(HUNT_ROAM_ONE_IN) == 0 && npc.getNavigation().isIdle() && PathQueue.take(npc)) {
             npc.getNavigation().startMovingTo(routine.spot().getX() + random.nextBetween(-HUNT_ROAM, HUNT_ROAM), routine.spot().getY(),
                     routine.spot().getZ() + random.nextBetween(-HUNT_ROAM, HUNT_ROAM), routine.speed * ROAM_SPEED);
         }

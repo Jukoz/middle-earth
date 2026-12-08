@@ -12,6 +12,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.ai.NpcDetail;
 import net.sevenstars.middleearth.features.world.performance.WorldProfiler;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,6 +33,8 @@ public class NpcNavigation extends MobNavigation {
     // The game's multiplier is private, so keep a copy
     private float searchMultiplier = 1;
     private boolean planning = false;
+    // Server tick of a path start the shared queue granted, which the next search uses up
+    int prepaidTick = -1;
     // Set while the super constructor builds it, so no initialiser
     private NpcPathNodeNavigator navigator;
 
@@ -42,8 +46,11 @@ public class NpcNavigation extends MobNavigation {
     @Override
     protected @Nullable Path findPathToAny(Set<BlockPos> positions, int range, boolean useHeadPos, int distance, float followRange) {
         float length = planning ? PLAN_LENGTH : searchMultiplier > 1 ? LONG_PATH_LENGTH : PATH_LENGTH;
+        // Reduced detail walks in short hops; a partial path towards a further target is fine
+        boolean hop = !planning && entity instanceof NpcEntity npc && npc.getDetail() == NpcDetail.Band.REDUCED;
+        PathQueue.countSearch(this, entity);
         long profileStart = WorldProfiler.begin();
-        Path path = super.findPathToAny(positions, range, useHeadPos, distance, Math.max(followRange, length));
+        Path path = super.findPathToAny(positions, range, useHeadPos, distance, hop ? NpcDetail.HOP_LENGTH : Math.max(followRange, length));
         WorldProfiler.end(WorldProfiler.WorldSystem.PATHFINDING, profileStart);
         return path;
     }

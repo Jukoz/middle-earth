@@ -13,6 +13,7 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.routine.RoutineSites;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
+import net.sevenstars.middleearth.features.npcs.pathing.PathQueue;
 
 // One way of picking where to walk next, and what to do when the walk can't start
 interface TravelMode {
@@ -264,7 +265,7 @@ interface TravelMode {
             boolean moving = walk(npc, leg);
             if(moving && isWorthWalking(npc))
                 return;
-            for(int attempt = 0; attempt < STROLL_RETRIES && npc.getEntityWorld() instanceof ServerWorld world && RoutineSites.takePath(world); attempt++) {
+            for(int attempt = 0; attempt < STROLL_RETRIES && PathQueue.take(npc); attempt++) {
                 Vec3d other = nearHome(npc, NoPenaltyTargeting.find(npc, STROLL_RETRY_RANGE, STROLL_RETRY_HEIGHT));
                 if(other != null && npc.getNavigation().startMovingTo(other.x, other.y, other.z, NpcBrain.WALK_SPEED) && isWorthWalking(npc))
                     return;

@@ -45,7 +45,10 @@ public final class CommandWorldPerformance {
         }
         double sum = total;
         source.sendFeedback(() -> Text.literal("  World Update total: %.3f ms (%s of the tick)".formatted(sum, percent(sum, report.tickMs()))), false);
-        source.sendFeedback(() -> Text.literal("  Active NPCs: %.0f".formatted(report.activeNpcs())), false);
+        double[] kinds = report.npcKinds();
+        source.sendFeedback(() -> Text.literal("  Active NPCs: %.0f (full detail %.0f, reduced %.0f, held %.0f, asleep %.0f)".formatted(
+                report.activeNpcs(), kinds[0], kinds[1], kinds[2], kinds[3])), false);
+        source.sendFeedback(() -> Text.literal("  Path searches refused by the shared queue: %.1f a second".formatted(report.refusedPerSecond())), false);
         return show(context);
     }
 

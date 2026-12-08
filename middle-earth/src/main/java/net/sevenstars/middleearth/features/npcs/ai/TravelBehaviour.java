@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import org.jetbrains.annotations.Nullable;
+import net.sevenstars.middleearth.features.npcs.pathing.PathQueue;
 
 final class TravelBehaviour extends Behaviour {
     // Vanilla walks 1 in 120 server ticks, so this is 1 in this many think ticks
@@ -54,6 +55,9 @@ final class TravelBehaviour extends Behaviour {
             if(npc.getRandom().nextInt(WANDER_CHANCE) != 0)
                 return false;
         }
+        // A refused start keeps a forced attempt for the next think
+        if(!PathQueue.take(npc))
+            return false;
         // One forced attempt, even if no target turns up
         ignoreChance = false;
         TravelMode.Leg planned = candidate.plan(npc);

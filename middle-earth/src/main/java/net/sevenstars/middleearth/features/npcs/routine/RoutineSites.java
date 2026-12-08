@@ -49,7 +49,6 @@ public class RoutineSites {
     private static final int SCAN_STEPS = 8;
     private static final int RETRIES = 1;
     private static final int ROUTINE_STARTS = 1;
-    private static final int PATH_REQUESTS = 3;
     private static final int ENTITY_SEARCHES = 1;
 
     private static final int WILD_CELL_SIZE = 48;
@@ -79,7 +78,6 @@ public class RoutineSites {
         final ArrayDeque<RoutineSite> retrying = new ArrayDeque<>();
         long budgetTick = -1;
         int starts;
-        int paths;
         int entitySearches;
 
         // Blocks off_limits markers face, plus the one above for a door's top half
@@ -110,7 +108,6 @@ public class RoutineSites {
                 return;
             budgetTick = time;
             starts = ROUTINE_STARTS;
-            paths = PATH_REQUESTS;
             entitySearches = ENTITY_SEARCHES;
         }
     }
@@ -174,14 +171,6 @@ public class RoutineSites {
         if(sites.starts <= 0)
             return false;
         sites.starts--;
-        return true;
-    }
-
-    public static boolean takePath(ServerWorld world) {
-        WorldSites sites = of(world);
-        if(sites.paths <= 0)
-            return false;
-        sites.paths--;
         return true;
     }
 

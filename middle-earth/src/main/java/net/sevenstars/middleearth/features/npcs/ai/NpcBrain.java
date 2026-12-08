@@ -96,6 +96,10 @@ public class NpcBrain {
         return isRunning(npc, RoutineBehaviour.class);
     }
 
+    public static boolean isRaidRunning(NpcEntity npc) {
+        return isRunning(npc, RaidBehaviour.class);
+    }
+
     public static boolean isTravelling(NpcEntity npc) {
         return isRunning(npc, TravelBehaviour.class);
     }

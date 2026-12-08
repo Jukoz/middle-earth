@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.List;
+import net.sevenstars.middleearth.features.npcs.pathing.PathQueue;
 
 final class WandererBedBehaviour extends Behaviour {
     private static final int MAXIMUM_TRIES = 3;
@@ -71,7 +72,7 @@ final class WandererBedBehaviour extends Behaviour {
     @Override
     void start(NpcEntity npc) {
         walkDeadline = npc.getEntityWorld().getTime() + WALK_LIMIT;
-        if(!walkToBed(npc))
+        if(PathQueue.take(npc) && !walkToBed(npc))
             giveUp((ServerWorld) npc.getEntityWorld());
     }
 
@@ -98,7 +99,7 @@ final class WandererBedBehaviour extends Behaviour {
             }
             npc.getNavigation().stop();
             npc.lieDown(bed);
-        } else if(npc.getNavigation().isIdle() && !walkToBed(npc)) {
+        } else if(npc.getNavigation().isIdle() && PathQueue.take(npc) && !walkToBed(npc)) {
             giveUp(world);
         }
     }

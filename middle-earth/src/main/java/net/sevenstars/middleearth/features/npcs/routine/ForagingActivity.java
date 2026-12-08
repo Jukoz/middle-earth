@@ -12,6 +12,7 @@ import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData;
 import java.util.List;
 
 import static net.sevenstars.middleearth.features.npcs.routine.NpcRoutine.SPOT_RANGE;
+import net.sevenstars.middleearth.features.npcs.pathing.PathQueue;
 
 class ForagingActivity extends RoutineActivity {
     private static final int FORAGING_TIME = 20 * 15;
@@ -77,7 +78,7 @@ class ForagingActivity extends RoutineActivity {
             routine.startReturn(world);
         } else if(random.nextInt(FORAGE_SWING_ONE_IN) == 0) {
             npc.swingHand(Hand.MAIN_HAND);
-        } else if(random.nextInt(FORAGE_ROAM_ONE_IN) == 0 && npc.getNavigation().isIdle() && RoutineSites.takePath(world)) {
+        } else if(random.nextInt(FORAGE_ROAM_ONE_IN) == 0 && npc.getNavigation().isIdle() && PathQueue.take(npc)) {
             npc.getNavigation().startMovingTo(routine.spot().getX() + random.nextBetween(-FORAGE_ROAM, FORAGE_ROAM), routine.spot().getY(), routine.spot().getZ() + random.nextBetween(-FORAGE_ROAM, FORAGE_ROAM), routine.speed * ROAM_SPEED);
         }
     }

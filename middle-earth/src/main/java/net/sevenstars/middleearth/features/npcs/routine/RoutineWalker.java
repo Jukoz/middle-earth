@@ -29,6 +29,8 @@ import java.util.Set;
 import static net.sevenstars.middleearth.features.npcs.routine.NpcRoutine.REST;
 import static net.sevenstars.middleearth.features.npcs.routine.NpcRoutine.isUnderCover;
 import static net.sevenstars.middleearth.features.npcs.routine.RoutineReturn.STORE_REACH;
+import net.sevenstars.middleearth.features.npcs.pathing.PathQueue;
+import net.sevenstars.middleearth.features.npcs.ai.NpcDetail;
 
 class RoutineWalker {
     static final double ARRIVAL_DISTANCE = 2.5;
@@ -108,7 +110,7 @@ class RoutineWalker {
         }
         if(watchProgress(world, target))
             return;
-        if(!mover().getNavigation().isIdle() || !RoutineSites.takePath(world))
+        if(!mover().getNavigation().isIdle() || !PathQueue.take(npc))
             return;
         walkLeg(world, target, goal);
     }
@@ -196,7 +198,8 @@ class RoutineWalker {
     }
 
     private boolean planWay(ServerWorld world, BlockPos target, boolean covered) {
-        if(failures > 0 && !planned && (covered || failures >= MAXIMUM_FAILURES - 1)
+        // Reduced detail never plans a whole route; its short hops chain towards the target instead
+        if(failures > 0 && !planned && npc.getDetail() == NpcDetail.Band.FULL && (covered || failures >= MAXIMUM_FAILURES - 1)
                 && mover().getNavigation() instanceof NpcNavigation navigation) {
             planned = true;
             Path whole = navigation.plan(target);
