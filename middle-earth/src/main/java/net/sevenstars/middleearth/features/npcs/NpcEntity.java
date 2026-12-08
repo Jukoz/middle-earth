@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import net.sevenstars.middleearth.features.world.performance.WorldProfiler;
+
 import net.sevenstars.middleearth.block.special.structureManager.features.NestHost;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.entity.ai.brain.Brain;
@@ -1087,6 +1089,8 @@ public class NpcEntity extends PathAwareEntity implements CrossbowUser {
     // [TICK AND MOVEMENT]
     @Override
     protected void mobTick(ServerWorld world) {
+        long profileStart = WorldProfiler.begin();
+        WorldProfiler.countNpc();
         tryToInitializeData();
         NpcBrain.updateActivities(this);
         getBrain().tick(world, this);
@@ -1108,6 +1112,7 @@ public class NpcEntity extends PathAwareEntity implements CrossbowUser {
         if(hasVehicle()){
             rotate(getVehicle().getYaw(), false, getVehicle().getPitch(), false);
         }
+        WorldProfiler.end(WorldProfiler.WorldSystem.NPC_AI, profileStart);
     }
 
     // A sleeping target is a raid's, which reaches it through walls

@@ -1,0 +1,36 @@
+package net.sevenstars.middleearth.features.world;
+
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.sevenstars.middleearth.common.feature.Feature;
+import net.sevenstars.middleearth.features.world.event.WorldEventSources;
+import net.sevenstars.middleearth.features.world.performance.CommandWorldPerformance;
+import net.sevenstars.middleearth.features.world.performance.Performance;
+import net.sevenstars.middleearth.features.world.performance.WorldProfiler;
+import net.sevenstars.middleearth.features.world.player.PendingChanges;
+import net.sevenstars.middleearth.features.world.player.WorldPlayerData;
+import net.sevenstars.middleearth.features.world.registry.Regions;
+import net.sevenstars.middleearth.features.world.registry.WorldDataValidator;
+import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
+import net.sevenstars.middleearth.features.world.save.WorldSaves;
+
+/** The World Update feature: registers its data, saves, player data, events and performance tools. */
+public class WorldUpdate implements Feature {
+    @Override
+    public void register() {
+        WorldRegistries.register();
+        WorldPlayerData.register();
+        WorldSaves.register();
+        PendingChanges.register();
+        WorldEventSources.register();
+        Performance.register();
+        WorldProfiler.register();
+        CommandRegistrationCallback.EVENT.register(CommandWorldPerformance::register);
+
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            WorldDataValidator.validateAndLog(server.getRegistryManager());
+            Regions.rebuild(server);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> Regions.clear());
+    }
+}

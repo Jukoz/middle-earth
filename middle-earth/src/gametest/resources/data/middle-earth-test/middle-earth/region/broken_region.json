@@ -1,0 +1,1 @@
+{ "faction": "middle-earth:no_such_faction", "kind": "frontier", "areas": [ { "min_x": 1000, "min_z": 1000, "max_x": 1099, "max_z": 1099 } ] }

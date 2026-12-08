@@ -11,6 +11,18 @@ dependencies {
     modImplementation(include("me.lucko:fabric-permissions-api:0.6.1"))
 }
 
+// World Update automated in-game tests (Minecraft's GameTest system): src/gametest, run with runGameTest.
+// Not part of the shipped mod.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "middle-earth-test"
+        enableGameTests = true
+        enableClientGameTests = false
+        eula = true
+    }
+}
+
 loom {
     runs {
         datagenClient {

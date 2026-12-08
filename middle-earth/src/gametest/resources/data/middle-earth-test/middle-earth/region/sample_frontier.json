@@ -1,0 +1,1 @@
+{ "faction": "middle-earth:hobgoblin_tribes.gundabad", "kind": "frontier", "areas": [ { "min_x": 100, "min_z": 0, "max_x": 199, "max_z": 99 } ] }

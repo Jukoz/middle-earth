@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "middle-earth-test",
+  "version": "1.0.0",
+  "name": "Middle-earth World Update tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["net.sevenstars.middleearth.test.WorldFoundationTests"]
+  },
+  "depends": {
+    "middle-earth": "*"
+  }
+}

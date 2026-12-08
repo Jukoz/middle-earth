@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.features.storage.Storage;
 import net.sevenstars.middleearth.features.inscription.Inscription;
 import net.sevenstars.middleearth.features.artisan.Artisan;
 import net.sevenstars.middleearth.features.farming.Farming;
-import net.sevenstars.middleearth.features.structureedit.StructureEdit;
+import net.sevenstars.middleearth.features.world.WorldUpdate;
 
 import java.util.List;
 
@@ -20,6 +20,6 @@ public class Features {
             new Inscription(),
             new Artisan(),
             new Farming(),
-            new StructureEdit()
+            new WorldUpdate()
     );
 }

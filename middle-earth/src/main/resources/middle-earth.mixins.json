@@ -53,7 +53,10 @@
     "StructureMixin",
     "ToolComponentMixin",
     "ToolItemMixin",
-    "TrunkPlacerTypeInvoker"
+    "TrunkPlacerTypeInvoker",
+    "world.BlockItemPlaceMixin",
+    "world.ItemEntityPickupMixin",
+    "world.ItemStackCraftMixin"
   ],
   "client": [
     "IntegratedServerLoaderMixin",

@@ -12,6 +12,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.world.performance.WorldProfiler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -41,7 +42,10 @@ public class NpcNavigation extends MobNavigation {
     @Override
     protected @Nullable Path findPathToAny(Set<BlockPos> positions, int range, boolean useHeadPos, int distance, float followRange) {
         float length = planning ? PLAN_LENGTH : searchMultiplier > 1 ? LONG_PATH_LENGTH : PATH_LENGTH;
-        return super.findPathToAny(positions, range, useHeadPos, distance, Math.max(followRange, length));
+        long profileStart = WorldProfiler.begin();
+        Path path = super.findPathToAny(positions, range, useHeadPos, distance, Math.max(followRange, length));
+        WorldProfiler.end(WorldProfiler.WorldSystem.PATHFINDING, profileStart);
+        return path;
     }
 
     // The game moves a target out of a block it thinks is solid, but an open trapdoor's isn't,
