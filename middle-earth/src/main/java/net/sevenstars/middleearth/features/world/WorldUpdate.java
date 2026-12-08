@@ -15,6 +15,7 @@ import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
 import net.sevenstars.middleearth.features.world.names.NameFilter;
 import net.sevenstars.middleearth.features.world.save.WorldSaves;
 import net.sevenstars.middleearth.features.world.settlement.CommandSettlement;
+import net.sevenstars.middleearth.features.world.settlement.SettlementTicks;
 import net.sevenstars.middleearth.features.world.settlement.Settlements;
 
 /** The World Update feature: registers its data, saves, player data, events, performance tools and settlements. */
@@ -30,6 +31,7 @@ public class WorldUpdate implements Feature {
         WorldProfiler.register();
         CommandRegistrationCallback.EVENT.register(CommandWorldPerformance::register);
         Settlements.register();
+        SettlementTicks.register();
         NameFilter.register();
         CommandRegistrationCallback.EVENT.register(CommandSettlement::register);
 

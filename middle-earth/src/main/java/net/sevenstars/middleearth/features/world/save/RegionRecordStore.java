@@ -21,8 +21,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 /**
- * Records saved in one file per 512x512-block area plus an index. Areas load on first use and only changed ones
- * are rewritten, on Minecraft's IO thread. Server thread only.
+ * Records saved in one file per 512x512-block area plus an index. Changed areas are rewritten on Minecraft's IO
+ * thread. Areas the index says are empty never touch the disk; others load on first use, or in the background when
+ * asked for with ready(), which tick code uses so the server thread never waits on a file. Server thread only.
  */
 public class RegionRecordStore<T> {
     private static final int AREA_SHIFT = 9;
@@ -36,6 +37,8 @@ public class RegionRecordStore<T> {
 
     private final Map<Long, Area<T>> areas = new HashMap<>();
     private final Map<UUID, Long> index = new HashMap<>();
+    private final Map<Long, Integer> counts = new HashMap<>();
+    private final Map<Long, CompletableFuture<Area<T>>> loading = new HashMap<>();
     private boolean indexDirty = false;
     private CompletableFuture<Void> writing = CompletableFuture.completedFuture(null);
 
@@ -69,6 +72,31 @@ public class RegionRecordStore<T> {
         return Collections.unmodifiableCollection(area(areaKey(blockX, blockZ)).records.values());
     }
 
+    /** True if the area around this block is in memory; otherwise starts loading it in the background. */
+    public boolean ready(int blockX, int blockZ) {
+        return ready(areaKey(blockX, blockZ));
+    }
+
+    /** True if this record's area is in memory, or the record doesn't exist; otherwise starts loading the area. */
+    public boolean readyFor(UUID id) {
+        Long key = index.get(id);
+        return key == null || ready(key);
+    }
+
+    /** Takes in areas that finished loading in the background. Call once a tick. */
+    public void poll() {
+        if (loading.isEmpty())
+            return;
+        Iterator<Map.Entry<Long, CompletableFuture<Area<T>>>> it = loading.entrySet().iterator();
+        while (it.hasNext()) {
+            var entry = it.next();
+            if (entry.getValue().isDone()) {
+                areas.putIfAbsent(entry.getKey(), entry.getValue().join());
+                it.remove();
+            }
+        }
+    }
+
     public Set<UUID> ids() {
         return Collections.unmodifiableSet(index.keySet());
     }
@@ -87,6 +115,9 @@ public class RegionRecordStore<T> {
         to.dirty = true;
         if (!Objects.equals(old, key)) {
             index.put(id, key);
+            if (old != null)
+                counts.merge(old, -1, Integer::sum);
+            counts.merge(key, 1, Integer::sum);
             indexDirty = true;
         }
     }
@@ -104,6 +135,7 @@ public class RegionRecordStore<T> {
         Area<T> area = area(key);
         area.records.remove(id);
         area.dirty = true;
+        counts.merge(key, -1, Integer::sum);
         indexDirty = true;
     }
 
@@ -128,8 +160,25 @@ public class RegionRecordStore<T> {
         return written;
     }
 
+    private boolean ready(long key) {
+        if (areas.containsKey(key))
+            return true;
+        if (counts.getOrDefault(key, 0) <= 0 && !loading.containsKey(key)) {
+            areas.put(key, new Area<>());
+            return true;
+        }
+        loading.computeIfAbsent(key, k -> CompletableFuture.supplyAsync(() -> readArea(k), Util.getIoWorkerExecutor()));
+        return false;
+    }
+
     private Area<T> area(long key) {
-        return areas.computeIfAbsent(key, this::readArea);
+        Area<T> area = areas.get(key);
+        if (area != null)
+            return area;
+        CompletableFuture<Area<T>> pending = loading.remove(key);
+        area = pending != null ? pending.join() : counts.getOrDefault(key, 0) <= 0 ? new Area<>() : readArea(key);
+        areas.put(key, area);
+        return area;
     }
 
     private Path areaFile(long key) {
@@ -170,7 +219,10 @@ public class RegionRecordStore<T> {
         if (nbt == null)
             return;
         for (String id : nbt.getKeys())
-            nbt.getLong(id).ifPresent(key -> index.put(UUID.fromString(id), key));
+            nbt.getLong(id).ifPresent(key -> {
+                index.put(UUID.fromString(id), key);
+                counts.merge(key, 1, Integer::sum);
+            });
     }
 
     private static @Nullable NbtCompound read(Path file) {

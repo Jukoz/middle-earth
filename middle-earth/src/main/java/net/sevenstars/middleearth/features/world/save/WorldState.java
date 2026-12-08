@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** The World Update's small world-wide file: pending player changes, settlement names in use, war data from stage 6. */
+/** The World Update's small world-wide file: pending player changes, settlement names in use, running time, war data from stage 6. */
 public class WorldState extends PersistentState {
     public record PendingChange(Identifier type, NbtCompound data) {
         public static final Codec<PendingChange> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -34,7 +34,8 @@ public class WorldState extends PersistentState {
     public static final Codec<WorldState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.INT.optionalFieldOf("version", VERSION).forGetter(s -> VERSION),
             Codec.unboundedMap(Uuids.STRING_CODEC, PendingChange.CODEC.listOf()).optionalFieldOf("pending", Map.of()).forGetter(s -> s.pending),
-            Codec.unboundedMap(Identifier.CODEC, Codec.STRING.listOf()).optionalFieldOf("settlement_names", Map.of()).forGetter(s -> s.settlementNames)
+            Codec.unboundedMap(Identifier.CODEC, Codec.STRING.listOf()).optionalFieldOf("settlement_names", Map.of()).forGetter(s -> s.settlementNames),
+            Codec.LONG.optionalFieldOf("running_ticks", 0L).forGetter(s -> s.running)
     ).apply(instance, WorldState::new));
 
     private static final PersistentStateType<WorldState> TYPE =
@@ -42,10 +43,12 @@ public class WorldState extends PersistentState {
 
     private final Map<UUID, List<PendingChange>> pending = new HashMap<>();
     private final Map<Identifier, List<String>> settlementNames = new HashMap<>();
+    private long running;
 
     public WorldState() {}
 
-    private WorldState(int version, Map<UUID, List<PendingChange>> pending, Map<Identifier, List<String>> settlementNames) {
+    private WorldState(int version, Map<UUID, List<PendingChange>> pending, Map<Identifier, List<String>> settlementNames, long running) {
+        this.running = running;
         pending.forEach((id, list) -> this.pending.put(id, new ArrayList<>(list)));
         settlementNames.forEach((type, names) -> this.settlementNames.put(type, new ArrayList<>(names)));
     }
@@ -72,6 +75,16 @@ public class WorldState extends PersistentState {
         Set<String> used = new HashSet<>();
         settlementNames.values().forEach(names -> names.forEach(n -> used.add(n.toLowerCase(Locale.ROOT))));
         return used;
+    }
+
+    /** Server ticks the world has run for; stops while the server is stopped or a singleplayer world is closed. */
+    public long running() {
+        return running;
+    }
+
+    public void advanceRunning() {
+        running++;
+        markDirty();
     }
 
     public void useSettlementName(Identifier type, String name) {

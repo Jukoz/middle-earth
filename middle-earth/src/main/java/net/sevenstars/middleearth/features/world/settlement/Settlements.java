@@ -35,6 +35,7 @@ public final class Settlements {
 
     private static final Map<RegistryKey<World>, RegionRecordStore<SettlementRecord>> STORES = new HashMap<>();
     private static final Set<UUID> QUEUED = ConcurrentHashMap.newKeySet();
+    private static final Deque<Runnable> WAITING_FOR_AREA = new ArrayDeque<>();
     private static Map<Identifier, Identifier> typeByStructure = Map.of();
     private static boolean indexed = false;
 
@@ -45,6 +46,7 @@ public final class Settlements {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             STORES.clear();
             QUEUED.clear();
+            WAITING_FOR_AREA.clear();
             typeByStructure = Map.of();
             indexed = false;
         });
@@ -65,8 +67,33 @@ public final class Settlements {
         server.execute(() -> create(server, dimension, structure, id, center));
     }
 
+    /** Takes in save areas loaded in the background and retries records that were waiting on them. Once a tick. */
+    public static void tick(MinecraftServer server) {
+        STORES.values().forEach(RegionRecordStore::poll);
+        for (int i = WAITING_FOR_AREA.size(); i > 0; i--)
+            WAITING_FOR_AREA.pollFirst().run();
+    }
+
+    /** True once the 9 save areas around a point are in memory; otherwise starts loading the missing ones. */
+    public static boolean areasReady(ServerWorld world, int x, int z) {
+        RegionRecordStore<SettlementRecord> store = store(world.getServer(), world.getRegistryKey());
+        boolean ready = true;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++)
+                ready &= store.ready(x + dx * AREA_SIZE, z + dz * AREA_SIZE);
+        return ready;
+    }
+
+    public static boolean readyFor(ServerWorld world, UUID id) {
+        return store(world.getServer(), world.getRegistryKey()).readyFor(id);
+    }
+
     public static @Nullable SettlementRecord get(ServerWorld world, UUID id) {
         return store(world.getServer(), world.getRegistryKey()).get(id);
+    }
+
+    public static Set<UUID> ids(ServerWorld world) {
+        return store(world.getServer(), world.getRegistryKey()).ids();
     }
 
     public static @Nullable SettlementRecord forStart(ServerWorld world, StructureStart start) {
@@ -150,13 +177,21 @@ public final class Settlements {
         if (typeId == null)
             return;
         RegionRecordStore<SettlementRecord> store = store(server, dimension);
+        if (!store.ready(center.getX(), center.getZ())) {
+            WAITING_FOR_AREA.addLast(() -> create(server, dimension, structure, id, center));
+            return;
+        }
         if (store.get(id) != null)
             return;
         SettlementType type = server.getRegistryManager().getOrThrow(WorldRegistries.SETTLEMENT_TYPE).get(typeId);
         if (type == null)
             return;
         String name = type.kind() == SettlementType.Kind.SETTLEMENT ? pickName(server, typeId, type, id) : "";
-        store.put(new SettlementRecord(id, typeId, structure, name, type.faction(), type.kind(), 0, center, type.defaultResidents(), false));
+        SettlementRecord record = new SettlementRecord(id, typeId, structure, name, type.faction(), type.kind(), 0, center, type.defaultResidents(), false);
+        store.put(record);
+        ServerWorld world = server.getWorld(dimension);
+        if (world != null)
+            SettlementTicks.track(world, record);
     }
 
     private static String pickName(MinecraftServer server, Identifier typeId, SettlementType type, UUID id) {

@@ -9,6 +9,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.features.world.registry.WorldDataValidator;
 import net.sevenstars.middleearth.features.world.settlement.SettlementRecord;
+import net.sevenstars.middleearth.features.world.settlement.SettlementTicks;
 import net.sevenstars.middleearth.features.world.settlement.SettlementType;
 import net.sevenstars.middleearth.features.world.settlement.Settlements;
 import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
@@ -46,6 +47,7 @@ public class SettlementTests {
                 context.assertEquals(SettlementType.Kind.SETTLEMENT, camp.kind(), "camp kind");
                 context.assertEquals(GUNDABAD, camp.faction(), "camp faction");
                 context.assertEquals(0, camp.stage(), "camp stage");
+                context.assertTrue(SettlementTicks.scheduler(world).entry(camp.id()) != null, "camp on the daily tick schedule");
                 SettlementRecord tower = towers.getFirst();
                 context.assertEquals(SettlementType.Kind.OUTPOST, tower.kind(), "tower kind");
                 context.assertEquals("", tower.name(), "tower name");

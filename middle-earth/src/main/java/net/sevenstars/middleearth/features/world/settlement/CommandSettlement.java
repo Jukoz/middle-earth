@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.world.settlement;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.server.command.CommandManager;
@@ -15,9 +16,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
-/** Operator debug commands: /middle_earth settlement shows the nearest record, /middle_earth settlement list the ones around. */
+/**
+ * Operator debug commands: /middle_earth settlement shows the nearest record and its daily tick, list shows the
+ * ones around, tick [days] runs days on the nearest one straight away.
+ */
 public final class CommandSettlement {
     private CommandSettlement() {}
 
@@ -26,7 +31,10 @@ public final class CommandSettlement {
                 .then(literal("settlement")
                         .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .executes(CommandSettlement::nearest)
-                        .then(literal("list").executes(CommandSettlement::list))));
+                        .then(literal("list").executes(CommandSettlement::list))
+                        .then(literal("tick").executes(context -> tick(context, 1))
+                                .then(argument("days", IntegerArgumentType.integer(1, TickScheduler.CATCH_UP_DAYS))
+                                        .executes(context -> tick(context, IntegerArgumentType.getInteger(context, "days")))))));
     }
 
     private static int nearest(CommandContext<ServerCommandSource> context) {
@@ -52,7 +60,28 @@ public final class CommandSettlement {
         source.sendFeedback(() -> Text.literal("  Residents %d (%s): %s".formatted(record.residentCount(),
                 record.residentsCounted() ? "counted" : "estimated", residents)), false);
         source.sendFeedback(() -> Text.literal("  You are " + (claim == null ? "in no claim" : "in the claim of " + label(claim))), false);
+        SettlementSchedule.Entry entry = SettlementTicks.scheduler(world).entry(record.id());
+        if (entry != null) {
+            long time = SettlementTicks.timeOfDay(world.getServer());
+            long next = (entry.lastDay + 1) * TickScheduler.DAY_TICKS + entry.offset - time;
+            source.sendFeedback(() -> Text.literal("  Last tick day %d; %s".formatted(entry.lastDay, entry.paused ? "paused until visited"
+                    : next <= 0 ? "due now" : "next in " + next + " ticks")), false);
+        }
         return 1;
+    }
+
+    private static int tick(CommandContext<ServerCommandSource> context, int days) {
+        ServerCommandSource source = context.getSource();
+        BlockPos at = BlockPos.ofFloored(source.getPosition());
+        List<SettlementRecord> around = sorted(source.getWorld(), at);
+        if (around.isEmpty()) {
+            source.sendError(Text.literal("No settlement records within about 512 blocks."));
+            return 0;
+        }
+        SettlementRecord record = around.getFirst();
+        SettlementTicks.forceDays(source.getWorld(), record, days);
+        source.sendFeedback(() -> Text.literal("Ran %d day(s) for %s".formatted(days, label(record))), true);
+        return days;
     }
 
     private static int list(CommandContext<ServerCommandSource> context) {
