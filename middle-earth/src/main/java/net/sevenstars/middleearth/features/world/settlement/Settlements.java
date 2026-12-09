@@ -1,6 +1,10 @@
 package net.sevenstars.middleearth.features.world.settlement;
 
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -18,11 +22,17 @@ import net.sevenstars.middleearth.features.world.save.WorldState;
 import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
 import net.sevenstars.middleearth.resources.datas.structure_features.StructureFeatureData;
 import net.sevenstars.middleearth.block.special.structureManager.marker.MarkerKind;
+import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.block.special.beds.BedTag;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 /**
  * Settlement and outpost records, one store per dimension. A record is made when a structure named by a
@@ -43,6 +53,10 @@ public final class Settlements {
 
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(Settlements::indexTypes);
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof NpcEntity npc && npc.getEntityWorld() instanceof ServerWorld world)
+                died(world, npc);
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             STORES.clear();
             QUEUED.clear();
@@ -145,28 +159,154 @@ public final class Settlements {
         return CLAIM_RADII[Math.clamp(record.stage(), 0, CLAIM_RADII.length - 1)];
     }
 
-    /** Takes the NPC site's survey: bed count and store chests every time, and residents (beds and NPC spawn markers) once. */
+    /**
+     * Takes the NPC site's survey: bed count, store chests and workplaces every time; residents once. On that first
+     * count a generated settlement gets its starting stage from its beds, and beds left without a job get the jobs
+     * its stage still lacks (see fillBeds).
+     */
     public static void surveyed(ServerWorld world, StructureStart start, List<StructureFeatureData.Bed> beds,
-                                List<StructureFeatureData.Marker> markers, List<BlockPos> storeChests) {
+                                List<StructureFeatureData.Marker> markers, List<StructureFeatureData.Station> stations, List<BlockPos> storeChests) {
         SettlementRecord record = forStart(world, start);
         if (record == null)
             return;
+        boolean changed = false;
         if (record.beds() != beds.size() || !record.storeChests().equals(storeChests)) {
             record.setLayout(beds.size(), storeChests);
-            store(world.getServer(), world.getRegistryKey()).markChanged(record.id());
+            changed = true;
         }
-        if (record.residentsCounted())
-            return;
+        Set<String> workplaces = new TreeSet<>();
+        stations.forEach(station -> workplaces.add(station.kind().asString()));
+        markers.forEach(marker -> workplaces.add(marker.kind().asString()));
+        changed |= record.staff().setWorkplaces(workplaces);
+        if (!record.residentsCounted())
+            changed |= countResidents(world, record, beds, markers);
+        if (changed)
+            store(world.getServer(), world.getRegistryKey()).markChanged(record.id());
+    }
+
+    private static boolean countResidents(ServerWorld world, SettlementRecord record, List<StructureFeatureData.Bed> beds,
+                                          List<StructureFeatureData.Marker> markers) {
+        DynamicRegistryManager registries = world.getRegistryManager();
         Map<String, Integer> counted = new HashMap<>();
+        Map<BlockPos, String> openNests = new LinkedHashMap<>();
         for (StructureFeatureData.Bed bed : beds)
-            bed.tag().ifPresent(tag -> counted.merge(tag.job().map(Identifier::getPath).orElse("villager"), 1, Integer::sum));
+            bed.tag().ifPresent(tag -> {
+                Optional<String> job = bedJob(tag);
+                if (job.isPresent())
+                    counted.merge(job.get(), 1, Integer::sum);
+                else
+                    openNests.put(bed.pos(), tag.nestKind());
+            });
         for (StructureFeatureData.Marker marker : markers)
             if (marker.kind() == MarkerKind.SPAWN_NPC)
                 counted.merge(marker.value().substring(marker.value().indexOf(':') + 1), marker.count(), Integer::sum);
+
+        SettlementType type = typeOf(world.getServer(), record);
+        Map<BlockPos, String> given = Map.of();
+        if (type != null && record.kind() == SettlementType.Kind.SETTLEMENT && !record.hasPlayerSteward()) {
+            record.setStage(Math.max(record.stage(), type.startingStage(record.structure(), beds.size())));
+            if (!type.staffing().isEmpty()) {
+                Registry<JobOutput> outputs = registries.getOrThrow(WorldRegistries.JOB_OUTPUT);
+                given = fillBeds(new ArrayList<>(openNests.keySet()), counted, type.staffingAt(record.stage()),
+                        job -> isFoodJob(outputs.get(MiddleEarth.id(job))),
+                        (bed, job) -> {
+                            String nestKind = openNests.get(bed);
+                            return NpcJobs.fits(registries, MiddleEarth.id(job), BedTag.folkOf(registries, nestKind), nestKind);
+                        });
+                record.staff().setBedJobs(given);
+            }
+        }
+        for (BlockPos bed : openNests.keySet())
+            counted.merge(given.getOrDefault(bed, "villager"), 1, Integer::sum);
         if (counted.isEmpty())
-            return;
+            return false;
         record.setResidents(counted);
-        store(world.getServer(), world.getRegistryKey()).markChanged(record.id());
+        return true;
+    }
+
+    /** The job a builder's bed tag houses: its own job, else its nest kind's (lord, farmer...), else guard for a guard nest. */
+    public static Optional<String> bedJob(BedTag tag) {
+        if (tag.job().isPresent())
+            return tag.job().map(Identifier::getPath);
+        Optional<Identifier> nest = NpcJobs.forNestKind(tag.nestKind());
+        if (nest.isPresent())
+            return nest.map(Identifier::getPath);
+        return NpcJobs.isGuardNest(tag.nestKind()) ? Optional.of("guard") : Optional.empty();
+    }
+
+    /**
+     * Hands the jobs a stage lacks to open beds, food jobs first and then in the staffing table's order. A bed only
+     * takes a job its nest fits (no smith in a guard bed); beds left over stay plain villagers.
+     */
+    public static Map<BlockPos, String> fillBeds(List<BlockPos> open, Map<String, Integer> have, Map<String, Integer> want,
+                                                 Predicate<String> food, BiPredicate<BlockPos, String> fits) {
+        List<String> missing = new ArrayList<>();
+        List<String> jobs = new ArrayList<>(want.keySet());
+        jobs.sort(Comparator.comparing((String job) -> !food.test(job)).thenComparing(Comparator.naturalOrder()));
+        // Round-robin so a short supply of beds spreads over the food jobs instead of filling one
+        int most = want.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+        for (boolean foodRound : new boolean[]{true, false})
+            for (int round = 0; round < most; round++)
+                for (String job : jobs)
+                    if (food.test(job) == foodRound && round >= have.getOrDefault(job, 0) && round < want.get(job))
+                        missing.add(job);
+        List<BlockPos> beds = new ArrayList<>(open);
+        beds.sort(Comparator.comparingLong(BlockPos::asLong));
+        Map<BlockPos, String> given = new LinkedHashMap<>();
+        for (String job : missing)
+            for (BlockPos bed : beds)
+                if (!given.containsKey(bed) && fits.test(bed, job)) {
+                    given.put(bed, job);
+                    break;
+                }
+        return given;
+    }
+
+    private static boolean isFoodJob(@Nullable JobOutput output) {
+        if (output == null)
+            return false;
+        for (Identifier item : output.items().keySet())
+            if (Registries.ITEM.containsId(item) && Registries.ITEM.get(item).getComponents().contains(DataComponentTypes.FOOD))
+                return true;
+        return false;
+    }
+
+    /** The settlement whose structure holds this spot, if any. */
+    public static @Nullable SettlementRecord containing(ServerWorld world, BlockPos pos) {
+        if (!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4))
+            return null;
+        StructureStart start = world.getStructureAccessor().getStructureContaining(pos, entry -> true);
+        return start == null || !start.hasChildren() ? null : forStart(world, start);
+    }
+
+    /** The job the first survey gave a bed its builder left open, if it gave one. */
+    public static Optional<Identifier> givenBedJob(ServerWorld world, BlockPos bed) {
+        SettlementRecord record = containing(world, bed);
+        return record == null ? Optional.empty() : record.staff().bedJob(bed).map(MiddleEarth::id);
+    }
+
+    /** A nest settled an NPC: if a death had left its job empty here, the place is filled again. */
+    public static void arrived(ServerWorld world, BlockPos home, @Nullable Identifier job) {
+        SettlementRecord record = containing(world, home);
+        if (record != null && record.staff().fill(residentKey(job)))
+            markChanged(world, record);
+    }
+
+    private static void died(ServerWorld world, NpcEntity npc) {
+        BlockPos host = npc.getHostPos();
+        if (host == null)
+            return;
+        SettlementRecord record = containing(world, host);
+        if (record != null && record.residentsCounted() && record.vacate(residentKey(npc.getJobId())))
+            markChanged(world, record);
+    }
+
+    // Guard duties picked at spawn count as the guard they were housed as
+    static String residentKey(@Nullable Identifier job) {
+        if (job == null)
+            return "villager";
+        String path = job.getPath();
+        return path.equals("gate_guard") || path.equals("patrol") ? "guard" : path;
     }
 
     public static void markChanged(ServerWorld world, SettlementRecord record) {

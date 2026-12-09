@@ -11,6 +11,7 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.world.settlement.Settlements;
 import net.sevenstars.middleearth.block.special.beds.BedTag;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.block.special.structureManager.marker.MarkerKind;
@@ -222,11 +223,15 @@ public class SpawnNestManager {
 
     private void settle(NpcEntity npc, SpawnNestNodeData data, ServerWorld world, BlockPos hostPos, @Nullable RoutineSite site, @Nullable BlockPos bedside) {
         Optional<Identifier> bedJob = getHouseholdJob();
+        // A bed its builder left open may have been given a job by the settlement's first survey
+        if(bedJob.isEmpty() && household.isPresent())
+            bedJob = Settlements.givenBedJob(world, household.get().bed());
         Optional<Identifier> job = bedJob.isPresent() ? bedJob : data.getJob();
         if(job.isEmpty() && (NpcJobs.isGuardNest(BedTag.nestKindOf(id)) || mansPosts(site, npc)))
             job = guardDuty(world, hostPos, site);
         job.ifPresent(npc::takeJob);
         npc.assignHost(hostPos);
+        Settlements.arrived(world, hostPos, npc.getJobId());
         if(npc.isPrisoner()) {
             npc.setPrisonCell(PrisonCell.around(world, npc.getBlockPos()));
         }

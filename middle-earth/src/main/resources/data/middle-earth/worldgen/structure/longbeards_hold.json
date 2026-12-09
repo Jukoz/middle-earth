@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#middle-earth:has_structure/longbeards_biomes",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "middle-earth:longbeards/hold_start",
+  "size": 20,
+  "start_height": {
+    "absolute": 0
+  },
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "max_distance_from_center": { "horizontal": 116, "vertical": 128 },
+  "use_expansion_hack": true,
+  "liquid_settings": "ignore_waterlogging"
+}

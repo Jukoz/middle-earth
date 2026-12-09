@@ -67,6 +67,7 @@ public class EreborNpcClassPool {
                                 .add(WeightedItemData.create(EquipmentItemsME.BLACKSMITH_APRON))
                                 .add(WeightedItemData.create().withWeight(10))
                         )
+                        .add(EquipmentSlot.FEET, GearSlotPool.create(WeightedItemData.create(EquipmentItemsME.DWARVEN_BOOTS)))
                         .add(EquipmentSlot.MAINHAND, GearSlotPool.create()
                                 .add(WeightedItemData.create(WeaponItemsME.EREBOR_DAGGER))
                                 .add(WeightedItemData.create(Items.AIR).withWeight(3))

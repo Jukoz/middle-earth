@@ -86,7 +86,8 @@ public class SettlementTests {
     @GameTest
     public void namesRunHandMadeThenJoinedThenNumbered(TestContext context) {
         SettlementType type = new SettlementType(GUNDABAD, SettlementType.Kind.SETTLEMENT, List.of(CAMP), List.of(), Optional.empty(),
-                List.of("Kazrak"), new SettlementType.NameParts(List.of("Ka", "Zu"), List.of("zrak", "rok")), Map.of());
+                List.of("Kazrak"), new SettlementType.NameParts(List.of("Ka", "Zu"), List.of("zrak", "rok")), Map.of(),
+                List.of(), Map.of(), List.of());
         UUID id = UUID.randomUUID();
         context.assertEquals("Kazrak", Settlements.chooseName(type, CAMP, Set.of(), id), "hand-made first");
         String joined = Settlements.chooseName(type, CAMP, Set.of("Kazrak"), id);

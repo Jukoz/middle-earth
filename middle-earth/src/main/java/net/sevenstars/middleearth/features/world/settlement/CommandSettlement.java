@@ -67,6 +67,15 @@ public final class CommandSettlement {
                 Settlements.claimRadius(world, record), Settlements.stageRadius(record))), false);
         source.sendFeedback(() -> Text.literal("  Residents %d (%s): %s".formatted(record.residentCount(),
                 record.residentsCounted() ? "counted" : "estimated", residents)), false);
+        if (!record.staff().vacant().isEmpty())
+            source.sendFeedback(() -> Text.literal("  Empty since a death: " + joined(record.staff().vacant())), false);
+        String idle = record.residents().keySet().stream().filter(job -> !SettlementDays.canWork(world.getServer(), record, job))
+                .sorted().collect(Collectors.joining(", "));
+        if (!idle.isEmpty())
+            source.sendFeedback(() -> Text.literal("  No workplace found for: " + idle), false);
+        if (!record.staff().bedJobs().isEmpty())
+            source.sendFeedback(() -> Text.literal("  Jobs given to open beds: " + joined(record.staff().bedJobs().values().stream()
+                    .collect(Collectors.toMap(job -> job, job -> 1, Integer::sum)))), false);
         source.sendFeedback(() -> Text.literal("  You are " + (claim == null ? "in no claim" : "in the claim of " + label(claim))), false);
         SettlementRules rules = SettlementRules.get(world.getServer());
         SettlementEconomy economy = SettlementDays.economyOf(record, rules);
@@ -94,6 +103,10 @@ public final class CommandSettlement {
                     : next <= 0 ? "due now" : "next in " + next + " ticks")), false);
         }
         return 1;
+    }
+
+    private static String joined(Map<String, Integer> counts) {
+        return counts.entrySet().stream().sorted(Map.Entry.comparingByKey()).map(e -> e.getKey() + " " + e.getValue()).collect(Collectors.joining(", "));
     }
 
     private static int set(CommandContext<ServerCommandSource> context, String field) {

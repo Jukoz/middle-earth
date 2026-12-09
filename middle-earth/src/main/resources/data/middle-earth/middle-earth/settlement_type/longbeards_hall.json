@@ -1,20 +1,176 @@
 {
   "faction": "middle-earth:longbeards.erebor",
-  "structures": ["middle-earth:longbeards_hall"],
-  "stages": ["camp", "delving", "hall", "hold", "deep"],
+  "structures": [
+    "middle-earth:longbeards_hall",
+    "middle-earth:longbeards_hold",
+    "middle-earth:longbeards_deep"
+  ],
+  "stages": [
+    "camp",
+    "delving",
+    "hall",
+    "hold",
+    "deep"
+  ],
   "steward": "lord",
   "names": [
-    "Kibilnâr", "Narukhaz", "Felakgund", "Khelekbund", "Azanzirak", "Tarakdûm", "Gabilnâla", "Sigingund",
-    "Barazdûm", "Zigilnâla", "Khazadgund", "Narzâram", "Kheledûm", "Gabilzigil", "Tarakbund", "Uzbadgâl",
-    "Mahalnâr", "Sharbund", "Dûmnâla", "Khulzâram", "Azgundbar", "Bizarbund", "Ragnâla", "Inbardûm",
-    "Kibilgund", "Felakdûm", "Greyhammer", "Ironmere", "Stonebeard", "Brightforge", "Anvilmere", "Coldseam",
-    "Hammerfell", "Blackvein", "Copperhollow", "Lanterncrag", "Frostgate", "Silverthread", "Oldstone", "Emberhearth"
+    "Kibilnâr",
+    "Narukhaz",
+    "Felakgund",
+    "Khelekbund",
+    "Azanzirak",
+    "Tarakdûm",
+    "Gabilnâla",
+    "Sigingund",
+    "Barazdûm",
+    "Zigilnâla",
+    "Khazadgund",
+    "Narzâram",
+    "Kheledûm",
+    "Gabilzigil",
+    "Tarakbund",
+    "Uzbadgâl",
+    "Mahalnâr",
+    "Sharbund",
+    "Dûmnâla",
+    "Khulzâram",
+    "Azgundbar",
+    "Bizarbund",
+    "Ragnâla",
+    "Inbardûm",
+    "Kibilgund",
+    "Felakdûm",
+    "Greyhammer",
+    "Ironmere",
+    "Stonebeard",
+    "Brightforge",
+    "Anvilmere",
+    "Coldseam",
+    "Hammerfell",
+    "Blackvein",
+    "Copperhollow",
+    "Lanterncrag",
+    "Frostgate",
+    "Silverthread",
+    "Oldstone",
+    "Emberhearth"
   ],
   "name_parts": {
-    "starts": ["Kibil", "Zigil", "Baraz", "Khazad", "Gabil", "Kheled", "Felak", "Tarak", "Uzbad", "Narag",
-               "Khelek", "Azan", "Bizar", "Mahal", "Inbar", "Sigin", "Khul", "Ragan", "Galab", "Zirak"],
-    "ends": ["dûm", "nâla", "gund", "bund", "zâram", "nâr", "gâl", "bar", "kâl", "zirak",
-             "khel", "ûr", "abad", "ruk", "thâl", "mek", "nûl", "gathol", "zâr", "inbar"]
+    "starts": [
+      "Kibil",
+      "Zigil",
+      "Baraz",
+      "Khazad",
+      "Gabil",
+      "Kheled",
+      "Felak",
+      "Tarak",
+      "Uzbad",
+      "Narag",
+      "Khelek",
+      "Azan",
+      "Bizar",
+      "Mahal",
+      "Inbar",
+      "Sigin",
+      "Khul",
+      "Ragan",
+      "Galab",
+      "Zirak"
+    ],
+    "ends": [
+      "dûm",
+      "nâla",
+      "gund",
+      "bund",
+      "zâram",
+      "nâr",
+      "gâl",
+      "bar",
+      "kâl",
+      "zirak",
+      "khel",
+      "ûr",
+      "abad",
+      "ruk",
+      "thâl",
+      "mek",
+      "nûl",
+      "gathol",
+      "zâr",
+      "inbar"
+    ]
   },
-  "default_residents": { "lord": 1, "smith": 1, "miner": 2, "guard": 2, "labourer": 2 }
+  "default_residents": {
+    "lord": 1,
+    "smith": 1,
+    "miner": 2,
+    "guard": 2,
+    "labourer": 2
+  },
+  "stage_beds": [
+    0,
+    8,
+    16,
+    28,
+    44
+  ],
+  "structure_stages": {
+    "middle-earth:longbeards_hold": 3,
+    "middle-earth:longbeards_deep": 4
+  },
+  "staffing": [
+    {
+      "lord": 1,
+      "guard": 2,
+      "miner": 1,
+      "smith": 1,
+      "hunter": 2,
+      "cook": 1
+    },
+    {
+      "lord": 1,
+      "guard": 3,
+      "miner": 3,
+      "smith": 1,
+      "hunter": 3,
+      "herdsman": 1,
+      "cook": 2,
+      "baker": 1,
+      "labourer": 1
+    },
+    {
+      "lord": 1,
+      "guard": 5,
+      "miner": 6,
+      "smith": 2,
+      "hunter": 4,
+      "herdsman": 2,
+      "cook": 2,
+      "baker": 2,
+      "labourer": 3
+    },
+    {
+      "lord": 1,
+      "guard": 8,
+      "miner": 8,
+      "smith": 4,
+      "hunter": 5,
+      "herdsman": 3,
+      "cook": 3,
+      "baker": 3,
+      "labourer": 5
+    },
+    {
+      "lord": 1,
+      "guard": 12,
+      "miner": 12,
+      "smith": 6,
+      "hunter": 7,
+      "herdsman": 4,
+      "cook": 4,
+      "baker": 4,
+      "labourer": 6
+    }
+  ]
 }

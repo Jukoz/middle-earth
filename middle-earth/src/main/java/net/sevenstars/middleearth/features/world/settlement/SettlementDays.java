@@ -7,6 +7,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.block.special.structureManager.marker.MarkerKind;
+import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.world.economy.Prices;
 import net.sevenstars.middleearth.features.world.performance.Performance;
 import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
@@ -14,14 +18,16 @@ import net.sevenstars.middleearth.features.world.save.WorldState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
- * What a settlement's day does: residents no player is near enough to watch make their goods into the stores copy
- * (written into loaded chests by StoreSync), everyone eats one food,
+ * What a settlement's day does: living residents no player is near enough to watch make their goods into the stores
+ * copy (written into loaded chests by StoreSync), as long as the survey found where their job works; everyone eats one food,
  * tax comes in (less the faction's tithe), upkeep goes out (paid by the faction unless a player is steward),
  * timed effects count down, trade nudges fade and prosperity moves toward its target. Outposts only keep their strength.
  */
@@ -56,16 +62,24 @@ public final class SettlementDays {
         boolean loaded = world.isChunkLoaded(record.center().getX() >> 4, record.center().getZ() >> 4);
         Registry<JobOutput> outputs = server.getRegistryManager().getOrThrow(WorldRegistries.JOB_OUTPUT);
         Outcome outcome = runDay(record, Settlements.typeOf(server, record), SettlementRules.get(server),
-                job -> outputs.get(MiddleEarth.id(job)), isAttended(world, record));
+                job -> outputs.get(MiddleEarth.id(job)), job -> canWork(server, record, job), isAttended(world, record));
         WorldState.get(server).addTithe(record.faction(), outcome.tithe());
         if (loaded)
             StoreSync.sync(world, record);
         Settlements.markChanged(world, record);
     }
 
-    /** attended: a player is within full NPC detail of the centre, so the residents' own work counts and the tick adds none. */
     public static Outcome runDay(SettlementRecord record, @Nullable SettlementType type, SettlementRules rules,
                                  Function<String, @Nullable JobOutput> outputs, boolean attended) {
+        return runDay(record, type, rules, outputs, job -> true, attended);
+    }
+
+    /**
+     * attended: a player is near enough that the residents run their routines (full or reduced detail), so their own
+     * work fills the stores and the tick adds none. working: whether a job has its workplace here.
+     */
+    public static Outcome runDay(SettlementRecord record, @Nullable SettlementType type, SettlementRules rules,
+                                 Function<String, @Nullable JobOutput> outputs, Predicate<String> working, boolean attended) {
         SettlementEconomy economy = economyOf(record, rules);
         Prices.fade(economy, rules);
         if (record.kind() == SettlementType.Kind.OUTPOST)
@@ -78,7 +92,7 @@ public final class SettlementDays {
         if (!idle)
             for (var resident : record.residents().entrySet()) {
                 JobOutput output = outputs.apply(resident.getKey());
-                if (output == null)
+                if (output == null || !working.test(resident.getKey()))
                     continue;
                 production += (long) output.value() * resident.getValue();
                 if (!attended)
@@ -125,11 +139,28 @@ public final class SettlementDays {
     }
 
     public static boolean isAttended(ServerWorld world, SettlementRecord record) {
-        double range = Performance.current().fullDetailRange;
+        double range = Performance.current().reducedDetailRange;
         for (var player : world.getPlayers())
             if (!player.isSpectator() && player.squaredDistanceTo(record.center().toCenterPos()) <= range * range)
                 return true;
         return false;
+    }
+
+    /** A job with stations or markers works only if the survey found one; open-air jobs (hunter, miner) always do. */
+    public static boolean canWork(MinecraftServer server, SettlementRecord record, String job) {
+        if (!record.residentsCounted())
+            return true;
+        NpcJob found = NpcJobs.get(server.getRegistryManager(), MiddleEarth.id(job));
+        if (found == null)
+            found = NpcJobs.get(MiddleEarth.id(job));
+        return found == null || worksWith(found.stations().stream().map(StationKind::asString).toList(),
+                found.stationMarkers().stream().map(MarkerKind::asString).toList(), record.staff().workplaces());
+    }
+
+    public static boolean worksWith(List<String> stations, List<String> markers, Collection<String> workplaces) {
+        if (stations.isEmpty() && markers.isEmpty())
+            return true;
+        return stations.stream().anyMatch(workplaces::contains) || markers.stream().anyMatch(workplaces::contains);
     }
 
     public static Parts target(SettlementRecord record, @Nullable SettlementType type, SettlementRules rules) {
@@ -137,7 +168,9 @@ public final class SettlementDays {
         SettlementRules.Target t = rules.target();
         int residents = record.residentCount();
         int food = residents == 0 ? t.foodMax() : (int) (t.foodMax() * Math.min(1.0, foodCount(economy) / (double) residents / t.foodDays()));
-        int expected = type == null ? 0 : type.defaultResidents().values().stream().mapToInt(Integer::intValue).sum();
+        int expected = type == null ? 0 : type.staffingAt(record.stage()).values().stream().mapToInt(Integer::intValue).sum();
+        if (record.beds() > 0)
+            expected = Math.min(expected, record.beds());
         int jobs = expected == 0 ? t.jobsMax() : (int) (t.jobsMax() * Math.min(1.0, residents / (double) expected));
         int safety = t.safetyByTitle().getOrDefault(title(record, rules).name().toLowerCase(), 0);
         double neededSpare = residents * t.housingSpareShare();

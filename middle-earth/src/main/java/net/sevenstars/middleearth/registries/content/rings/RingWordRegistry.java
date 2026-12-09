@@ -114,7 +114,7 @@ public class RingWordRegistry {
             Map.entry(SPIRIT, 0xEDEDED), Map.entry(COMMAND, 0xD4AF37));
 
     private static final List<RegistryKey<Structure>> LONGBEARDS = List.of(structure("longbeards_hall"),
-            structure("longbeards_house"), structure("longbeards_watch_tower"));
+            structure("longbeards_house"), structure("longbeards_watch_tower"), structure("longbeards_hold"), structure("longbeards_deep"));
     private static final RegistryKey<Structure> SPIDER_BURROW = structure("mirkwood_spider_burrow");
 
     /**

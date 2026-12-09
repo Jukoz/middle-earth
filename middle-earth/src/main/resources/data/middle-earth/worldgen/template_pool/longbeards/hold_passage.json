@@ -1,0 +1,90 @@
+{
+  "name": "middle-earth:longbeards_hold_passage",
+  "fallback": "middle-earth:longbeards/hold_passage_end",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_crossroads",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_crossroads",
+        "max_count": 5
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_corridor_straight",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_corridor",
+        "max_count": 10
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_corridor_left",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_corridor",
+        "max_count": 10
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_corridor_right",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_corridor",
+        "max_count": 10
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_corridor_bridge",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_corridor",
+        "max_count": 10
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_gallery",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_corridor",
+        "max_count": 10
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_descent",
+        "projection": "rigid",
+        "processors": "minecraft:empty",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_descent",
+        "max_count": 1
+      }
+    }
+  ]
+}

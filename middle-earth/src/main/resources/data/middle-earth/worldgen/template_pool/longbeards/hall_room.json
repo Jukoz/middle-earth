@@ -12,7 +12,7 @@
         "override_liquid_settings": "ignore_waterlogging"
       }
     },
-	{
+    {
       "weight": 2,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -22,37 +22,45 @@
         "override_liquid_settings": "ignore_waterlogging"
       }
     },
-	{
+    {
       "weight": 1,
       "element": {
-        "element_type": "minecraft:single_pool_element",
+        "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hall_smith_room",
         "projection": "rigid",
         "processors": "minecraft:empty",
-        "override_liquid_settings": "ignore_waterlogging"
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_smith_room",
+        "max_count": 2,
+        "priority": true
       }
     },
-	{
+    {
       "weight": 1,
       "element": {
-        "element_type": "minecraft:single_pool_element",
+        "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hall_feast_room",
         "projection": "rigid",
         "processors": "minecraft:empty",
-        "override_liquid_settings": "ignore_waterlogging"
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_feast_room",
+        "max_count": 2,
+        "priority": true
       }
     },
-	{
+    {
       "weight": 1,
       "element": {
-        "element_type": "minecraft:single_pool_element",
+        "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hall_barracks_room",
         "projection": "rigid",
         "processors": "minecraft:empty",
-        "override_liquid_settings": "ignore_waterlogging"
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_barracks_room",
+        "max_count": 2
       }
     },
-	{
+    {
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",

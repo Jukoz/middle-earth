@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "middle-earth:woodland_realm_hall",
-    "middle-earth:longbeards_hall"
+    "middle-earth:longbeards_hall",
+    "middle-earth:longbeards_hold",
+    "middle-earth:longbeards_deep"
   ]
 }
