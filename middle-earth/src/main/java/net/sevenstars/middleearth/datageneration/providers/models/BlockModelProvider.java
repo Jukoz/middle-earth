@@ -43,6 +43,7 @@ import net.sevenstars.middleearth.features.building.block.verticalSlabs.Vertical
 import net.sevenstars.middleearth.datageneration.content.ModelsME;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.datageneration.content.tags.LeavesSets;
+import net.sevenstars.middleearth.world.features.tree.parts.BranchBlock;
 
 import java.util.Objects;
 
@@ -390,6 +391,27 @@ public class BlockModelProvider extends FabricModelProvider {
 
             blockStateModelGenerator.blockStateCollector.accept(BlockStateModelGenerator
                     .createWallBlockState(wall, post, low, tall));
+        }
+
+        // Branches and boughs: a core plus an arm model turned toward each joined side, textured from their log
+        for (BranchModel.Branch block : BranchModel.blocks) {
+            Block branch = block.branch();
+            boolean bough = ((BranchBlock) branch).thickness() > 6;
+            TextureMap textures = new TextureMap().put(TextureKey.SIDE, TextureMap.getId(block.log())).put(TextureKey.END, TextureMap.getSubId(block.log(), "_top"));
+            WeightedVariant core = createWeightedVariant((bough ? ModelsME.BOUGH_CORE : ModelsME.BRANCH_CORE).upload(branch, textures, blockStateModelGenerator.modelCollector));
+            WeightedVariant arm = createWeightedVariant((bough ? ModelsME.BOUGH_ARM : ModelsME.BRANCH_ARM).upload(branch, textures, blockStateModelGenerator.modelCollector));
+            // east-west and up-down arms are a hair thinner, so arms crossing at the centre never share a face plane
+            WeightedVariant armX = createWeightedVariant((bough ? ModelsME.BOUGH_ARM_X : ModelsME.BRANCH_ARM_X).upload(branch, textures, blockStateModelGenerator.modelCollector));
+            WeightedVariant armY = createWeightedVariant((bough ? ModelsME.BOUGH_ARM_Y : ModelsME.BRANCH_ARM_Y).upload(branch, textures, blockStateModelGenerator.modelCollector));
+            Identifier inventory = (bough ? ModelsME.BOUGH_INVENTORY : ModelsME.BRANCH_INVENTORY).upload(branch, textures, blockStateModelGenerator.modelCollector);
+            blockStateModelGenerator.blockStateCollector.accept(MultipartBlockModelDefinitionCreator.create(branch).with(core)
+                    .with(createMultipartConditionBuilder().put(Properties.NORTH, true), arm)
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), armX.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), arm.apply(ROTATE_Y_180))
+                    .with(createMultipartConditionBuilder().put(Properties.WEST, true), armX.apply(ROTATE_Y_270))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, true), armY.apply(ROTATE_X_270))
+                    .with(createMultipartConditionBuilder().put(Properties.DOWN, true), armY.apply(ROTATE_X_90)));
+            blockStateModelGenerator.registerParentedItemModel(branch, inventory);
         }
 
         for (SimpleFenceModel.Fence block : SimpleFenceModel.blocks) {

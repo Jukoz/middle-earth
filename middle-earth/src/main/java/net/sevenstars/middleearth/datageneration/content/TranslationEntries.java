@@ -1111,7 +1111,6 @@ public class TranslationEntries {
             put("hud.middle-earth.casting_bench.mould", "%s (%s benches): Pour %s ingots");
             put("hud.middle-earth.casting_bench.take", "%s: Take the cast");
             put("hud.middle-earth.casting_bench.take_hot", "%s, hot: Take the cast with tongs");
-            put(of(LangCategory.ITEM, "crucible_tongs"), "Locking Crucible Tongs");
             put(of(LangCategory.BLOCK, "foundry"), "Foundry");
             put(of(LangCategory.BLOCK, "dwarven_foundry"), "Dwarven Foundry");
             put(of(LangCategory.BLOCK, "elven_foundry"), "Elven Foundry");

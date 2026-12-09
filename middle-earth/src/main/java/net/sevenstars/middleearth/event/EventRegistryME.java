@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.event;
 
+import net.sevenstars.middleearth.world.features.tree.procedural.TreeAgeing;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -35,6 +36,9 @@ import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
+import net.sevenstars.middleearth.world.features.tree.parts.TreeParts;
+import java.util.ArrayList;
+import java.util.List;
 import net.sevenstars.middleearth.world.StartInMiddleEarth;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
@@ -44,6 +48,8 @@ public class EventRegistryME {
     private static final String GOT_STARTER_ITEM = MiddleEarth.MOD_ID + ".received_starter_item";
 
     public static void register(){
+        TreeAgeing.register();
+
         // The client passes so the attack packet still reaches the server, which swaps the rider's hit for the troll's
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             CaveTrollEntity troll = RiderSwing.steeredTroll(player);
@@ -144,32 +150,51 @@ public class EventRegistryME {
             int level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, stack);
             float hardness = blockState.getBlock().getHardness();
 
-            if (hasEnchant && blockState.isIn(BlockTags.LOGS)) {
+            if (hasEnchant && TreeParts.isTreeWood(blockState)) {
                 if (!playerEntity.isCreative() && !playerEntity.isSneaking()) {
                     if (toolComponent != null && toolComponent.isCorrectForDrops(blockState)){
-                        int[] blockCount = new int[]{16};
-                        if(level == 2) blockCount[0] = 64;
-                        else if(level == 3) blockCount[0] = 256;
-                        breakTopLogs(world, playerEntity, blockPos, stack, hardness, blockCount);
+                        int blockCount = 16;
+                        if(level == 2) blockCount = 64;
+                        else if(level == 3) blockCount = 256;
+                        fellTree(world, playerEntity, blockPos, stack, hardness, blockCount);
                     }
                 }
             }
         });
     }
 
-    private static void breakTopLogs(World world, PlayerEntity player, BlockPos blockPos, ItemStack stack, float hardness, int[] attempts) {
-        BlockPos offsetY = blockPos.offset(Direction.Axis.Y, 1);
-        for(int z = -2; z < 2; z++) {
-            BlockPos offsetZ = offsetY.offset(Direction.Axis.Z, z);
-            for(int x = -2; x < 2; x++) {
-                BlockPos offset = offsetZ.offset(Direction.Axis.X, x);
-                if(world.getBlockState(offset).isIn(BlockTags.LOGS)) {
-                    if(attempts[0]-- <= 0) return;
-                    breakTopLogs(world, player, new BlockPos(offset), stack, hardness, attempts);
+    // Spreads from the cut through every touching log or generated tree piece (corners included, plus the
+    // old 2-block reach upward for sparse trunks), so sideways and drooping branches fall too.
+    // The stump stays: nothing below the cut within 2 blocks of it is taken. Highest blocks break first.
+    private static void fellTree(World world, PlayerEntity player, BlockPos cut, ItemStack stack, float hardness, int limit) {
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        List<BlockPos> found = new ArrayList<>();
+        seen.add(cut);
+        queue.add(cut);
+        BlockPos.Mutable next = new BlockPos.Mutable();
+        while (!queue.isEmpty() && found.size() < limit) {
+            BlockPos pos = queue.poll();
+            for (int y = -1; y <= 1; y++) {
+                int reach = y == 1 ? 2 : 1;
+                for (int x = -reach; x <= reach && found.size() < limit; x++) {
+                    for (int z = -reach; z <= reach && found.size() < limit; z++) {
+                        if (x == 0 && y == 0 && z == 0) continue;
+                        next.set(pos, x, y, z);
+                        if (next.getY() < cut.getY() && Math.abs(next.getX() - cut.getX()) <= 2 && Math.abs(next.getZ() - cut.getZ()) <= 2) continue;
+                        if (seen.contains(next) || !TreeParts.isTreeWood(world.getBlockState(next))) continue;
+                        BlockPos immutable = next.toImmutable();
+                        seen.add(immutable);
+                        queue.add(immutable);
+                        found.add(immutable);
+                    }
                 }
             }
         }
-        breakAndDamage(world, player, blockPos, stack, hardness);
+        found.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
+        for (BlockPos pos : found) {
+            breakAndDamage(world, player, pos, stack, hardness);
+        }
     }
 
     private static void level1BreakVertical(World world, PlayerEntity player, BlockPos blockPos, ItemStack stack, float hardness){

@@ -14,6 +14,9 @@ import net.sevenstars.middleearth.block.special.*;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.TransparentVerticalSlab;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
+import net.sevenstars.middleearth.world.features.tree.parts.TreePartBlocks;
+import net.sevenstars.middleearth.world.features.tree.parts.BranchBlock;
+import net.sevenstars.middleearth.world.features.tree.parts.TreeParts;
 
 import java.util.List;
 import java.util.Objects;
@@ -134,22 +137,30 @@ public class BlockSetRegistration {
                 AbstractBlock.Settings.create()
                         .mapColor(mapColor).instrument(instrument).sounds(soundGroup).strength(hardness, blastResistance), group);
 
-        Block slab = getVanillaOrCreateNew(name + "_wood_slab", SlabBlock::new,
+        Block slab = getVanillaOrCreateNew(name + "_wood_slab", TreePartBlocks.Slab::new,
                 AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
 
-        Block verticalSlab = getVanillaOrCreateNew(name + "_wood_vertical_slab", VerticalSlabBlock::new,
+        Block verticalSlab = getVanillaOrCreateNew(name + "_wood_vertical_slab", TreePartBlocks.VerticalSlab::new,
                 AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
 
-        Block stairs = getVanillaOrCreateNew(name + "_wood_stairs", (settings) -> new StairsBlock(
+        Block stairs = getVanillaOrCreateNew(name + "_wood_stairs", (settings) -> new TreePartBlocks.Stairs(
                 wood.getDefaultState(), settings), AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
 
-        Block wall = getVanillaOrCreateNew(name + "_wood_wall", WallBlock::new,
+        Block wall = getVanillaOrCreateNew(name + "_wood_wall", TreePartBlocks.Wall::new,
                 AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
 
-        Block fence = getVanillaOrCreateNew(name + "_wood_fence", FenceBlock::new,
+        Block fence = getVanillaOrCreateNew(name + "_wood_fence", TreePartBlocks.Fence::new,
+                AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
+
+        Block branch = getVanillaOrCreateNew(name + "_branch", settings -> new BranchBlock(4f, settings),
+                AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
+
+        Block bough = getVanillaOrCreateNew(name + "_bough", settings -> new BranchBlock(8f, settings),
                 AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
 
         FlammableBlockRegistry.getDefaultInstance().add(log, 5, 5);
+        FlammableBlockRegistry.getDefaultInstance().add(branch, 5, 5);
+        FlammableBlockRegistry.getDefaultInstance().add(bough, 5, 5);
         FlammableBlockRegistry.getDefaultInstance().add(wood, 5, 5);
         FlammableBlockRegistry.getDefaultInstance().add(slab, 5, 5);
         FlammableBlockRegistry.getDefaultInstance().add(verticalSlab, 5, 5);
@@ -163,9 +174,13 @@ public class BlockSetRegistration {
             builder.add(verticalSlab, 150);
             builder.add(wall, 300);
             builder.add(fence, 300);
+            builder.add(branch, 150);
+            builder.add(bough, 300);
         }));
 
-        return new BlockRecordTypes.WoodSet(log, wood, slab, verticalSlab, stairs, wall, fence);
+        BlockRecordTypes.WoodSet set = new BlockRecordTypes.WoodSet(log, wood, slab, verticalSlab, stairs, wall, fence, branch, bough);
+        TreeParts.register(set);
+        return set;
     }
 
     public static BlockRecordTypes.WoodSet createStemSet(String name, float hardness, float blastResistance, MapColor mapColor, NoteBlockInstrument instrument, BlockSoundGroup soundGroup, List<ItemStack> group) {
@@ -193,7 +208,13 @@ public class BlockSetRegistration {
         Block fence = getVanillaOrCreateNew(name + "_hyphae_fence", FenceBlock::new,
                 AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
 
-        return new BlockRecordTypes.WoodSet(log, wood, slab, verticalSlab, stairs, wall, fence);
+        Block branch = getVanillaOrCreateNew(name + "_branch", settings -> new BranchBlock(4f, settings),
+                AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
+
+        Block bough = getVanillaOrCreateNew(name + "_bough", settings -> new BranchBlock(8f, settings),
+                AbstractBlock.Settings.copy(wood).mapColor(mapColor).strength(hardness, blastResistance), group);
+
+        return new BlockRecordTypes.WoodSet(log, wood, slab, verticalSlab, stairs, wall, fence, branch, bough);
     }
 
     public static BlockRecordTypes.MushroomStemSet createMushroomStemSet(String name, float hardness, float blastResistance, MapColor mapColor, NoteBlockInstrument instrument, BlockSoundGroup soundGroup, List<ItemStack> group) {

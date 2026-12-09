@@ -54,7 +54,7 @@ public class BlockRecordTypes {
         }
     }
 
-    public record WoodSet(Block log, Block wood, Block slab, Block verticalSlab, Block stairs, Block wall, Block fence) {
+    public record WoodSet(Block log, Block wood, Block slab, Block verticalSlab, Block stairs, Block wall, Block fence, Block branch, Block bough) {
         public static List<Block> getAllBlocks(WoodSet set){
             List<Block> list = new ArrayList<>();
             list.add(set.log);

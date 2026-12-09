@@ -348,7 +348,7 @@ public class BiomesME {
         BiomeFeaturesME.addTuftGrass(vegetation);
         BiomeFeaturesME.addDioriteBoulder(vegetation);
 
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addRareLebethronTrees(vegetation);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
@@ -418,7 +418,7 @@ public class BiomesME {
 
         if(step == 0) { // Plains
             addGondorVegetation(generationSettings);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addWildLettuce(vegetation);
             BiomeFeaturesME.addRareBirchTrees(vegetation);
             BiomeFeaturesME.addRareOakBushes(vegetation);
@@ -464,7 +464,7 @@ public class BiomesME {
         BiomeFeaturesME.addWhitePalmTree(vegetation);
         BiomeFeaturesME.addWhiteFlowers(vegetation);
 
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
     }
@@ -498,7 +498,7 @@ public class BiomesME {
         } else {
             SpawnSettingsBuilderME.addPlainsMobs(spawnSettings);
             addGondorVegetation(generationSettings);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addSedum(vegetation);
             BiomeFeaturesME.addTallGrass(vegetation);
             BiomeFeaturesME.addWildGrass(vegetation);
@@ -1082,7 +1082,7 @@ public class BiomesME {
         vegetation.add(VegetationPlacedFeatures.RED_MUSHROOM_NORMAL);
         vegetation.add(VegetationPlacedFeatures.PATCH_SUGAR_CANE);
         vegetation.add(VegetationPlacedFeatures.PATCH_PUMPKIN);
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addFlowerGreenJewel(vegetation);
         BiomeFeaturesME.addWildFlax(vegetation);
         BiomeFeaturesME.addWildGrass(vegetation);
@@ -1223,7 +1223,7 @@ public class BiomesME {
         BiomeFeaturesME.addGravelOre(vegetation);
         BiomeFeaturesME.addDioriteBoulder(vegetation);
 
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
 
         if(step == 0) {
             BiomeFeaturesME.addTallGrass(vegetation);
@@ -1284,7 +1284,7 @@ public class BiomesME {
         BiomeFeaturesME.addDryGrass(vegetation);
         BiomeFeaturesME.addDeadHeather(vegetation);
 
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
     }
@@ -1517,7 +1517,7 @@ public class BiomesME {
             BiomeFeaturesME.addOakTrees(vegetation);
             BiomeFeaturesME.addRareOakTrees(vegetation);
             BiomeFeaturesME.addFalseOatgrass(vegetation);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         }
 
 
@@ -1774,7 +1774,7 @@ public class BiomesME {
             BiomeFeaturesME.addSpruceBushes(vegetation);
         }
 
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addOakBushes(vegetation);
         BiomeFeaturesME.addVeryRareBirchTrees(vegetation);
         BiomeFeaturesME.addVeryRareLebethronTrees(vegetation);
@@ -1794,7 +1794,7 @@ public class BiomesME {
         BiomeFeaturesME.addCalciteBoulder(vegetation);
         BiomeFeaturesME.addDioriteBoulder(vegetation);
 
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addOakBushes(vegetation);
 
         if(step == 0) { // Plains
@@ -1858,7 +1858,7 @@ public class BiomesME {
             BiomeFeaturesME.addOccasionalWildGrass(vegetation);
             BiomeFeaturesME.addClovers(vegetation);
             BiomeFeaturesME.addBeesOakTrees(vegetation);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addLimestoneBoulder(vegetation);
         } else if(step == 1) { // Cliffs
             BiomeFeaturesME.addSandToGrass(vegetation);
@@ -1884,7 +1884,7 @@ public class BiomesME {
 
             vegetation.add(VegetationPlacedFeatures.PATCH_LARGE_FERN);
             vegetation.add(VegetationPlacedFeatures.PATCH_GRASS_TAIGA);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addCoarseDirtOre(vegetation);
             BiomeFeaturesME.addRootedDirtOre(vegetation);
             BiomeFeaturesME.addNettles(vegetation);
@@ -1922,7 +1922,7 @@ public class BiomesME {
             vegetation.add(VegetationPlacedFeatures.FLOWER_CHERRY);
             vegetation.add(VegetationPlacedFeatures.TREES_CHERRY);
         } else if(step == 5) { // Meadow
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addSparseFieldDeadNormalHeather(vegetation);
             BiomeFeaturesME.addBigleafHydrangeas(vegetation);
             BiomeFeaturesME.addYellowTrolliusPatch(vegetation);
@@ -2013,7 +2013,7 @@ public class BiomesME {
             BiomeFeaturesME.addLossarnachFlowers(vegetation);
             BiomeFeaturesME.addGravelOre(vegetation);
             BiomeFeaturesME.addDioriteBoulder(vegetation);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addOakBushes(vegetation);
             BiomeFeaturesME.addVeryRareBirchTrees(vegetation);
             BiomeFeaturesME.addRareBeechTrees(vegetation);
@@ -2207,12 +2207,16 @@ public class BiomesME {
             addMegaMirkwoodTrees(generationSettings);
             BiomeFeaturesME.addCommonBeechTrees(vegetation);
             BiomeFeaturesME.addSmallMirkwoodTrees(vegetation);
-            BiomeFeaturesME.addRottenTrees(vegetation);
+            // sparse rot through all Mirkwood; the dark parts also have standing dead trees
+            BiomeFeaturesME.addSparseRottenTrees(vegetation);
+            if (dark) BiomeFeaturesME.addSparseDeadMirkwoodTrees(vegetation);
             BiomeFeaturesME.addCorruptedMoss(vegetation);
         } else {
             addMirkwoodTrees(generationSettings);
             BiomeFeaturesME.addBeechTrees(vegetation);
             BiomeFeaturesME.addRareMegaMirkwoodTrees(vegetation);
+            BiomeFeaturesME.addSparseRottenTrees(vegetation);
+            if (dark) BiomeFeaturesME.addSparseDeadMirkwoodTrees(vegetation);
             if(!dark) {
                 BiomeFeaturesME.addNettles(vegetation);
                 BiomeFeaturesME.addForestMoss(vegetation);
@@ -2787,7 +2791,7 @@ public class BiomesME {
             BiomeFeaturesME.addLilacFlower(vegetation);
             BiomeFeaturesME.addFlowerGreenJewel(vegetation);
             BiomeFeaturesME.addSparsePineTrees(vegetation);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         } else if (step == 2){ //Druwaith Iaur :gnuh:
             BiomeFeaturesME.addLarchTrees(vegetation);
             BiomeFeaturesME.addSparsePineTrees(vegetation);
@@ -2855,7 +2859,7 @@ public class BiomesME {
         BiomeFeaturesME.addAshenGravelOre(vegetation);
         BiomeFeaturesME.addDyingGrass(vegetation);
         BiomeFeaturesME.addShriveledShrubs(vegetation);
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
 
         if(step == 0) { // Plains
             BiomeFeaturesME.addVeryRareBeechTrees(vegetation);
@@ -2898,7 +2902,7 @@ public class BiomesME {
         BiomeFeaturesME.addDyingGrass(vegetation);
         BiomeFeaturesME.addRareWilderGrass(vegetation);
 
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addVeryRareBeechTrees(vegetation);
 
         if(step == 0) { // Plains
@@ -3051,7 +3055,7 @@ public class BiomesME {
             BiomeFeaturesME.addSmoothDolomiteBoulder(vegetation);
             BiomeFeaturesME.addHeath(vegetation);
             BiomeFeaturesME.addVeryRareBirchTrees(vegetation);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addOakBushes(vegetation);
             BiomeFeaturesME.addMixedWildWheatPatch(vegetation);
             BiomeFeaturesME.addCoarseSiltOre(vegetation);
@@ -3185,7 +3189,7 @@ public class BiomesME {
             BiomeFeaturesME.addOakBushes(vegetation);
             BiomeFeaturesME.addWheatGrass(vegetation);
             BiomeFeaturesME.addShriveledShrubs(vegetation);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         } else if(step == 1) { // Forest
             BiomeFeaturesME.addMossyBoulder(vegetation);
             SpawnSettingsBuilderME.addDeer(spawnSettings);
@@ -3361,7 +3365,7 @@ public class BiomesME {
         BiomeFeaturesME.addDryDirtOre(vegetation);
         BiomeFeaturesME.addGravelOre(vegetation);
         BiomeFeaturesME.addOakBushes(vegetation);
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
 
         if(step != 2){
             BiomeFeaturesME.addGraniteBoulder(vegetation);
@@ -3422,7 +3426,7 @@ public class BiomesME {
         vegetation.add(VegetationPlacedFeatures.RED_MUSHROOM_NORMAL);
         vegetation.add(VegetationPlacedFeatures.PATCH_SUGAR_CANE);
         vegetation.add(VegetationPlacedFeatures.PATCH_PUMPKIN);
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addFlowerGreenJewel(vegetation);
         BiomeFeaturesME.addWildFlax(vegetation);
         BiomeFeaturesME.addWildGrass(vegetation);
@@ -3485,7 +3489,7 @@ public class BiomesME {
             BiomeFeaturesME.addWildFlowers(vegetation);
             BiomeFeaturesME.addSparseGrass(vegetation);
             BiomeFeaturesME.addWildGrass(vegetation);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             if(step == 1) {
                 SpawnSettingsBuilderME.addCats(spawnSettings);
                 BiomeFeaturesME.addYellowTrolliusPatch(vegetation);
@@ -3516,7 +3520,7 @@ public class BiomesME {
             BiomeFeaturesME.addPodzolOre(vegetation);
             BiomeFeaturesME.addRareMorsel(vegetation);
             BiomeFeaturesME.addWildFlax(vegetation);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addBeechTrees(vegetation);
             BiomeFeaturesME.addBirchTrees(vegetation);
             BiomeFeaturesME.addChestnutTrees(vegetation);
@@ -3960,7 +3964,7 @@ public class BiomesME {
             BiomeFeaturesME.addVeryRareMegaMirkwoodTrees(vegetation);
         } else if(step == 1) { // Glade
             SpawnSettingsBuilderME.addFarmAnimals(spawnSettings);
-            vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+            vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             vegetation.add(VegetationPlacedFeatures.FLOWER_DEFAULT);
             BiomeFeaturesME.addRedHeather(vegetation);
             BiomeFeaturesME.addRedFlowers(vegetation);
@@ -4012,7 +4016,7 @@ public class BiomesME {
         SpawnSettingsBuilderME.addCats(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
 
         if(step == 0){
             addGondorVegetation(generationSettings);
@@ -4057,7 +4061,7 @@ public class BiomesME {
         BiomeFeaturesME.addSmallLilyPads(undergroundOres);
         BiomeFeaturesME.addSmallFloweringLilyPads(undergroundOres);
         BiomeFeaturesME.addWheatGrass(undergroundOres);
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addCommonWillowTrees(vegetation);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
@@ -4177,7 +4181,7 @@ public class BiomesME {
         vegetation.add(VegetationPlacedFeatures.RED_MUSHROOM_NORMAL);
         vegetation.add(VegetationPlacedFeatures.PATCH_SUGAR_CANE);
         vegetation.add(VegetationPlacedFeatures.PATCH_PUMPKIN);
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addFlowerGreenJewel(vegetation);
         BiomeFeaturesME.addWildFlax(vegetation);
         BiomeFeaturesME.addWildGrass(vegetation);
@@ -4237,7 +4241,7 @@ public class BiomesME {
         vegetation.add(VegetationPlacedFeatures.RED_MUSHROOM_NORMAL);
         vegetation.add(VegetationPlacedFeatures.PATCH_SUGAR_CANE);
         vegetation.add(VegetationPlacedFeatures.PATCH_PUMPKIN);
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         BiomeFeaturesME.addGravelOre(vegetation);
         BiomeFeaturesME.addRootedDirtOre(vegetation);
         BiomeFeaturesME.addDryDirtOre(vegetation);
@@ -4388,7 +4392,7 @@ public class BiomesME {
     public static void addRhunVegetation(GenerationSettings.LookupBackedBuilder generationSettings) {
         BiomeFeaturesME.addDisks(undergroundOres);
         BiomeFeaturesME.addGrass(vegetation);
-        vegetation.add(VegetationPlacedFeatures.TREES_PLAINS);
+        vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         vegetation.add(VegetationPlacedFeatures.FLOWER_DEFAULT);
         vegetation.add(VegetationPlacedFeatures.BROWN_MUSHROOM_NORMAL);
         vegetation.add(VegetationPlacedFeatures.RED_MUSHROOM_NORMAL);

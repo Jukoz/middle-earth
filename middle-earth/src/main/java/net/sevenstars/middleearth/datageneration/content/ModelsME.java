@@ -44,6 +44,17 @@ public class ModelsME {
     public static final Model LARGE_THICK_DOOR_RIGHT;
     public static final Model LARGE_THICK_DOOR_RIGHT_OPEN;
 
+    public static final Model BRANCH_CORE;
+    public static final Model BRANCH_ARM;
+    public static final Model BRANCH_ARM_X;
+    public static final Model BRANCH_ARM_Y;
+    public static final Model BRANCH_INVENTORY;
+    public static final Model BOUGH_CORE;
+    public static final Model BOUGH_ARM;
+    public static final Model BOUGH_ARM_X;
+    public static final Model BOUGH_ARM_Y;
+    public static final Model BOUGH_INVENTORY;
+
     public static final Model THICK_LADDER;
 
     public static final Model LARGE_PLANT;
@@ -76,6 +87,17 @@ public class ModelsME {
         COLUMN_WALL_SIDE = block("template_column_wall_side", "_side", TextureKey.TOP, TextureKey.BOTTOM, TextureKey.WALL, TextureKey.PARTICLE);
         COLUMN_WALL_SIDE_TALL = block("template_column_wall_side_tall", "_side_tall", TextureKey.TOP, TextureKey.BOTTOM, TextureKey.WALL, TextureKey.PARTICLE);
         COLUMN_WALL_INVENTORY = block("template_column_wall_inventory", "_inventory", TextureKey.TOP, TextureKey.BOTTOM, TextureKey.WALL, TextureKey.PARTICLE);
+
+        BRANCH_CORE = block("template_branch_core", "_core", TextureKey.SIDE, TextureKey.END);
+        BRANCH_ARM = block("template_branch_arm", "_arm", TextureKey.SIDE, TextureKey.END);
+        BRANCH_ARM_X = block("template_branch_arm_x", "_arm_x", TextureKey.SIDE, TextureKey.END);
+        BRANCH_ARM_Y = block("template_branch_arm_y", "_arm_y", TextureKey.SIDE, TextureKey.END);
+        BRANCH_INVENTORY = block("template_branch_inventory", "_inventory", TextureKey.SIDE, TextureKey.END);
+        BOUGH_CORE = block("template_bough_core", "_core", TextureKey.SIDE, TextureKey.END);
+        BOUGH_ARM = block("template_bough_arm", "_arm", TextureKey.SIDE, TextureKey.END);
+        BOUGH_ARM_X = block("template_bough_arm_x", "_arm_x", TextureKey.SIDE, TextureKey.END);
+        BOUGH_ARM_Y = block("template_bough_arm_y", "_arm_y", TextureKey.SIDE, TextureKey.END);
+        BOUGH_INVENTORY = block("template_bough_inventory", "_inventory", TextureKey.SIDE, TextureKey.END);
 
         WOOD_STOOL = block("wood_stool_template", TextureKey.ALL, TextureKey.PARTICLE);
         WOOD_BENCH = block("wood_bench_template", TextureKey.ALL, TextureKey.PARTICLE);

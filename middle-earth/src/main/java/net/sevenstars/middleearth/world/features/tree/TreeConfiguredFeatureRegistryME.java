@@ -6,8 +6,14 @@ import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.sevenstars.middleearth.world.features.tree.foliages.OvalFoliagePlacer;
+import net.sevenstars.middleearth.world.features.tree.foliages.ClusterFoliagePlacer;
 import net.sevenstars.middleearth.world.features.tree.foliages.PalmFoliagePlacer;
 import net.sevenstars.middleearth.world.features.tree.trunks.*;
+import net.sevenstars.middleearth.world.features.tree.decorators.HangingVinesTreeDecorator;
+import net.sevenstars.middleearth.world.features.tree.decorators.RootTangleTreeDecorator;
+import net.sevenstars.middleearth.world.features.tree.procedural.Growth;
+import net.minecraft.world.gen.foliage.FoliagePlacer;
+import net.minecraft.world.gen.trunk.TrunkPlacer;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -15,11 +21,16 @@ import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.PlacedFeature;
+import net.minecraft.world.gen.feature.PlacedFeatures;
+import net.minecraft.world.gen.feature.RandomFeatureConfig;
+import net.minecraft.world.gen.feature.RandomFeatureEntry;
 import net.minecraft.world.gen.feature.FeatureConfig;
 import net.minecraft.world.gen.feature.TreeFeatureConfig;
 import net.minecraft.world.gen.feature.size.TwoLayersFeatureSize;
@@ -35,6 +46,7 @@ import net.minecraft.world.gen.trunk.StraightTrunkPlacer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 public class TreeConfiguredFeatureRegistryME {
     public static final RegistryKey<ConfiguredFeature<?, ?>> ASPEN_TREE_KEY = registerKey("aspen_tree");
@@ -72,6 +84,9 @@ public class TreeConfiguredFeatureRegistryME {
     public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_BUSH_TREE_KEY = registerKey("silver_oak_bush_tree");
     public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_TREE_KEY = registerKey("oak_tree");
     public static final RegistryKey<ConfiguredFeature<?, ?>> BEES_OAK_TREE_KEY = registerKey("bees_oak_tree");
+    // ME stand-ins for vanilla's plains and birch-and-oak tree mixes, so ME biomes never place vanilla oaks
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PLAINS_TREES_KEY = registerKey("plains_trees");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH_AND_OAK_TREES_KEY = registerKey("birch_and_oak_trees");
     public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_TREE_VINES_KEY = registerKey("oak_vines_tree");
     public static final RegistryKey<ConfiguredFeature<?, ?>> OAK_SMALL_TREE_VINES_KEY = registerKey("oak_small_vines_tree");
     public static final RegistryKey<ConfiguredFeature<?, ?>> MEGA_OAK_TREE_KEY = registerKey("mega_oak_tree");
@@ -97,136 +112,69 @@ public class TreeConfiguredFeatureRegistryME {
         final ArrayList<BlockState> mallornLeaves = new ArrayList<>(Arrays.asList(WoodBlockSetRegistryME.MALLORN_SET.leaves.getDefaultState(), WoodBlockSetRegistryME.MALLORN_SET.leaves.getDefaultState(), NatureBlockRegistryME.FLOWERING_MALLORN_LEAVES.getDefaultState()));
         final ArrayList<BlockState> hollyLeaves = new ArrayList<>(Arrays.asList(WoodBlockSetRegistryME.HOLLY_SET.leaves.getDefaultState(), WoodBlockSetRegistryME.HOLLY_SET.leaves.getDefaultState(), NatureBlockRegistryME.BERRY_HOLLY_LEAVES.getDefaultState()));
 
-        register(context, ASPEN_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-                BlockStateProvider.of(WoodBlockSetRegistryME.ASPEN_SET.logBlocks.log()),
-                new CanopyTrunkPlacer(9, 2, 0.9f, 0.87f, 8.6f, 1, 0.4f, -0.15f, 0,1),
-                BlockStateProvider.of(WoodBlockSetRegistryME.ASPEN_SET.leaves),
-                new OvalFoliagePlacer(3, ConstantIntProvider.create(0), ConstantIntProvider.create(2), emptyList,0.4f),
-                new TwoLayersFeatureSize(1, 0, 2))
-                .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, ASPEN_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.ASPEN_SET.logBlocks.log(),
+            new SlenderTrunkPlacer(11, 3, 0, growth(0.18f, 0.7f, 4.5f, 22f), 0.45f, 2.5f, 35f, 0.75f, 0.4f, 0.3f),
+            WoodBlockSetRegistryME.ASPEN_SET.leaves, slenderPads(leaves(WoodBlockSetRegistryME.ASPEN_SET.leaves))).build());
         
-        register(context, BEECH_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.BEECH_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(12, 2, 0.91f, 0.87f, 5.0f, 3, 0.42f, -0.1f, 1,1),
-            BlockStateProvider.of(WoodBlockSetRegistryME.BEECH_SET.leaves),
-            new OvalFoliagePlacer(3, ConstantIntProvider.create(0), ConstantIntProvider.create(2), emptyList,0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, BEECH_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.BEECH_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(13, 3, 0, growth(0.2f, 1.3f, 5f, 35f), 0.75f, 0.15f, 0.25f, 5f, 6f, 100, 0.1f, 0.2f, 0.05f, 0.45f),
+            WoodBlockSetRegistryME.BEECH_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.BEECH_SET.leaves))).build());
 
-        register(context, BIRCH_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.BIRCH_LOG),
-            new CanopyTrunkPlacer(15, 2, 0.95f, 0.9f, 4.3f, 3, 0.37f,  0.025f,1,1),
-            BlockStateProvider.of(Blocks.BIRCH_LEAVES),
-            new OvalFoliagePlacer(3, ConstantIntProvider.create(0), ConstantIntProvider.create(2), emptyList,0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, MEGA_BIRCH_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.BIRCH_LOG),
-            new CanopyTrunkPlacer(18, 3, 1.0f, 0.67f, 5.2f, 3, 0.44f, -0.05f, 2, 1),
-            BlockStateProvider.of(Blocks.BIRCH_LEAVES),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList,0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, BIRCH_TREE_KEY, Feature.TREE, procedural(Blocks.BIRCH_LOG,
+            new SlenderTrunkPlacer(13, 3, 0, growth(0.18f, 0.75f, 4.5f, 24f), 0.4f, 3.2f, 45f, 0.7f, 0.6f, 0.4f),
+            Blocks.BIRCH_LEAVES, slenderPads(leaves(Blocks.BIRCH_LEAVES))).build());
+        register(context, MEGA_BIRCH_TREE_KEY, Feature.TREE, procedural(Blocks.BIRCH_LOG,
+            new SlenderTrunkPlacer(18, 3, 0, growth(0.5f, 1f, 0.2f, 1.6f, 8f, 36f).withRoots(4, 0f), 0.4f, 4f, 45f, 0.75f, 0.5f, 0.5f),
+            Blocks.BIRCH_LEAVES, slenderPads(leaves(Blocks.BIRCH_LEAVES))).build());
 
-        register(context, CHESTNUT_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.CHESTNUT_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(7, 2, 0.9f, 0.87f, 8.6f, 2, 0.4f, -0.15f, 0,1),
-            BlockStateProvider.of(WoodBlockSetRegistryME.CHESTNUT_SET.leaves),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(2), emptyList,0.14f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, CHESTNUT_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.CHESTNUT_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(8, 2, 0, growth(0.2f, 1.4f, 5f, 30f), 0.4f, 0.3f, 0.5f, 6.5f, 5.5f, 90, 0.3f, 0.5f, 0.2f, 0f),
+            WoodBlockSetRegistryME.CHESTNUT_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.CHESTNUT_SET.leaves))).build());
 
-        register(context, DARK_OAK_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.DARK_OAK_LOG),
-            new CanopyTrunkPlacer(11, 2, 0.97f, 0.87f, 5.0f, 3, 0.42f, -0.1f, 1,1),
-            BlockStateProvider.of(Blocks.DARK_OAK_LEAVES),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList, 0.3f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, MEGA_DARK_OAK_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.DARK_OAK_LOG),
-            new CanopyTrunkPlacer(21, 3, 1.8f, 0.55f, 6.1f, 3, 0.44f, -0.15f, 2, 0),
-            BlockStateProvider.of(Blocks.DARK_OAK_LEAVES),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList,0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, DARK_OAK_TREE_KEY, Feature.TREE, procedural(Blocks.DARK_OAK_LOG,
+            new BroadleafTrunkPlacer(9, 2, 0, growth(0.2f, 1.6f, 5f, 28f), 0.4f, 0.25f, 0.5f, 6f, 5f, 95, 0.2f, 0.4f, 0.35f, 0f),
+            Blocks.DARK_OAK_LEAVES, broadleafPads(leaves(Blocks.DARK_OAK_LEAVES))).build());
+        register(context, MEGA_DARK_OAK_TREE_KEY, Feature.TREE, procedural(Blocks.DARK_OAK_LOG,
+            new BroadleafTrunkPlacer(14, 3, 0, growth(0.5f, 1f, 0.25f, 2.6f, 10f, 34f).withRoots(6, 0.1f), 0.4f, 0.2f, 0.35f, 9f, 7f, 150, 0.25f, 0.5f, 0.3f, 0f),
+            Blocks.DARK_OAK_LEAVES, broadleafPads(leaves(Blocks.DARK_OAK_LEAVES))).build());
 
-        register(context, DEADWOOD_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-                BlockStateProvider.of(WoodBlockSetRegistryME.DEADWOOD_SET.logBlocks.wood()),
-                new LargeTrunkPlacer(13, 2, 0.82f, 0.5f, 2.1f, 1, 0.31f),
-                BlockStateProvider.of(Blocks.AIR),
-                new OvalFoliagePlacer(1, ConstantIntProvider.create(-1), ConstantIntProvider.create(1), emptyList, 0.0f),
-                new TwoLayersFeatureSize(1, 0, 2))
-                .dirtProvider(BlockStateProvider.of(BlockRegistryME.FOUL_DIRT)).build());
+        register(context, DEADWOOD_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.DEADWOOD_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(10, 2, 0, growth(0.4f, 1f, 0.2f, 1.3f, 5f, 18f).withSnag().withRoots(3, 0f), 0.5f, 0.35f, 0.8f, 4.5f, 4f, 50, 0.3f, 0.3f, 0.3f, 0f),
+            Blocks.AIR, broadleafPads(List.of())).dirtProvider(BlockStateProvider.of(BlockRegistryME.FOUL_DIRT)).build());
 
-        register(context, FIR_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.FIR_SET.logBlocks.log()),
-            new StraightTrunkPlacer(11, 2 , 1),
-            BlockStateProvider.of(WoodBlockSetRegistryME.FIR_SET.leaves),
-            new SpruceFoliagePlacer(ConstantIntProvider.create(3), UniformIntProvider.create(0, 2), UniformIntProvider.create(2, 3)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, FIR_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.FIR_SET.logBlocks.log(),
+            new ConiferTrunkPlacer(20, 5, 1, growth(0.2f, 1.3f, 5.4f, 45f), 0.1f, 1.3f, 5, 4f, 0.05f, 0.06f, 2, 0.4f),
+            WoodBlockSetRegistryME.FIR_SET.leaves, coniferPads(leaves(WoodBlockSetRegistryME.FIR_SET.leaves), 0.15f)).build());
 
-        register(context, HOLLY_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.HOLLY_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(9, 2, 0.9f, 0.87f, 8.6f, 1, 0.4f, -0.15f, 0,1),
-            BlockStateProvider.of(WoodBlockSetRegistryME.HOLLY_SET.leaves),
-            new OvalFoliagePlacer(3, ConstantIntProvider.create(-1), ConstantIntProvider.create(2), hollyLeaves, 0.17f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, HOLLY_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.HOLLY_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(6, 2, 0, growth(0.2f, 0.8f, 3.2f, 14f), 0.3f, 0.15f, 0.3f, 3.5f, 5f, 60, 0.1f, 0f, 0.45f, 0f),
+            WoodBlockSetRegistryME.HOLLY_SET.leaves, new ClusterFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 0.8f, 0.12f, 3f, hollyLeaves, 2)).build());
 
-        register(context, LARCH_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.LARCH_SET.logBlocks.log()),
-            new StraightTrunkPlacer(11, 2 , 1),
-            BlockStateProvider.of(WoodBlockSetRegistryME.LARCH_SET.leaves),
-            new SpruceFoliagePlacer(ConstantIntProvider.create(3), UniformIntProvider.create(0, 2), UniformIntProvider.create(2, 3)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, LARCH_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.LARCH_SET.logBlocks.log(),
+            new ConiferTrunkPlacer(18, 4, 1, growth(0.18f, 1.1f, 5f, 35f), 0.25f, 2f, 3, 4f, 0.25f, 0.1f, 1, 0.8f),
+            WoodBlockSetRegistryME.LARCH_SET.leaves, coniferPads(leaves(WoodBlockSetRegistryME.LARCH_SET.leaves), 0.35f)).build());
 
-        register(context, BLACK_LEBETHRON_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.BLACK_LEBETHRON_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(10, 2, 0.9f, 0.87f, 8.6f, 3, 0.42f, -0.15f, 0,1),
-            BlockStateProvider.of(NatureBlockRegistryME.LEBETHRON_LEAVES),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(2), emptyList, 0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, WHITE_LEBETHRON_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.WHITE_LEBETHRON_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(10, 2, 0.9f, 0.87f, 8.6f, 3, 0.42f, -0.15f, 0,1),
-            BlockStateProvider.of(NatureBlockRegistryME.LEBETHRON_LEAVES),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(2), emptyList, 0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, BLACK_LEBETHRON_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.BLACK_LEBETHRON_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(9, 3, 0, growth(0.2f, 1.3f, 4.5f, 20f), 0.5f, 0.3f, 0.4f, 5.5f, 6f, 85, 0.15f, 0.4f, 0.1f, 0f),
+            NatureBlockRegistryME.LEBETHRON_LEAVES, broadleafPads(leaves(NatureBlockRegistryME.LEBETHRON_LEAVES))).build());
+        register(context, WHITE_LEBETHRON_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.WHITE_LEBETHRON_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(9, 3, 0, growth(0.2f, 1.3f, 4.5f, 20f), 0.5f, 0.3f, 0.4f, 5.5f, 6f, 85, 0.15f, 0.4f, 0.1f, 0f),
+            NatureBlockRegistryME.LEBETHRON_LEAVES, broadleafPads(leaves(NatureBlockRegistryME.LEBETHRON_LEAVES))).build());
 
-        register(context, MALLORN_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(16, 2, 0.9f, 0.87f, 5.2f, 3, 0.45f, -0.15f, 0,1),
-            BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.leaves),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList,0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, SMALL_MALLORN_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(9, 2, 0.9f, 0.87f, 5.2f, 2, 0.45f, -0.15f, 0,1),
-            BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.leaves),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList,  0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, MEGA_MALLORN_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(34, 3, 1.6f, 0.56f, 8.3f, 4, 0.48f, 0f, 2,1),
-            BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.leaves),
-            new OvalFoliagePlacer(3, ConstantIntProvider.create(-1), ConstantIntProvider.create(4), emptyList,  0.7f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, MEGA_MALLORN_STRUCTURE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log()),
-            new CanopyTrunkStructurePlacer(35, 3, 1.6f, 0.56f, 8.3f, 4,
-                    0.48f, 0f, 2,1, 0.39f),
-            BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.leaves),
-            new OvalFoliagePlacer(3, ConstantIntProvider.create(-1), ConstantIntProvider.create(4), emptyList,  0.7f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        // mallorn: base, rand a, rand b, growth, crown start, tier spacing, spokes, spoke length, spoke rise
+        register(context, MALLORN_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log(),
+            new MallornTrunkPlacer(22, 4, 0, growth(0.2f, 1.6f, 6f, 40f).withRoots(4, 0f), 0.5f, 3.2f, 5, 4.2f, 0.12f),
+            WoodBlockSetRegistryME.MALLORN_SET.leaves, broadleafPads(mallornLeaves)).build());
+        register(context, SMALL_MALLORN_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log(),
+            new MallornTrunkPlacer(12, 3, 0, growth(0f, 0.5f, 0.18f, 1f, 4f, 20f), 0.45f, 2.6f, 4, 3.2f, 0.15f),
+            WoodBlockSetRegistryME.MALLORN_SET.leaves, broadleafPads(mallornLeaves)).build());
+        register(context, MEGA_MALLORN_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log(),
+            new MallornTrunkPlacer(34, 4, 0, growth(0.5f, 1f, 0.25f, 2.8f, 20f, 62f).withRoots(6, 0.2f), 0.55f, 3.8f, 6, 4.8f, 0.1f),
+            WoodBlockSetRegistryME.MALLORN_SET.leaves, broadleafPads(mallornLeaves)).build());
+        // the talan mallorn: the talan structure hangs a 9x9 platform 15-24 blocks up around a plus-shaped trunk core
+        register(context, MEGA_MALLORN_STRUCTURE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log(),
+            new MallornTrunkPlacer(34, 4, 0, growth(0.8f, 1f, 0.25f, 2.8f, 20f, 62f).withRoots(6, 0.2f), 0.55f, 3.8f, 6, 4.8f, 0.1f, 14, 26),
+            WoodBlockSetRegistryME.MALLORN_SET.leaves, broadleafPads(mallornLeaves)).build());
         register(context, MALLORN_BUSH_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
             BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.logBlocks.log()),
             new StraightTrunkPlacer(1, 0, 0), BlockStateProvider.of(WoodBlockSetRegistryME.MALLORN_SET.leaves),
@@ -238,106 +186,62 @@ public class TreeConfiguredFeatureRegistryME {
             new BushFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(1), 1),
             new TwoLayersFeatureSize(0, 0, 0)).build());
 
-        CanopyTrunkPlacer mapleTrunk = new CanopyTrunkPlacer(11, 2, 0.91f, 0.87f,
-                5.1f, 2, 0.37f, -0.1f, 1,1);
-        OvalFoliagePlacer mapleFoliage = new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList, 0.3f);
+        // broadleaf: base, rand a, rand b, growth, trunk ratio, lean, kink, crown radius, crown height, attractors, droop, low branch, split, column
+        BroadleafTrunkPlacer mapleTrunk = new BroadleafTrunkPlacer(9, 3, 0, growth(0.2f, 0.9f, 4.5f, 24f), 0.5f, 0.45f, 0.5f,
+                5.5f, 6.5f, 70, 0.2f, 0.6f, 0.1f, 0f);
+        BroadleafTrunkPlacer bigMapleTrunk = new BroadleafTrunkPlacer(12, 3, 0, growth(0.2f, 1.6f, 4.5f, 24f), 0.45f, 0.35f, 0.4f,
+                7f, 8f, 110, 0.25f, 0.5f, 0.1f, 0f);
 
-        register(context, MAPLE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MAPLE_SET.logBlocks.log()),
+        register(context, MAPLE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MAPLE_SET.logBlocks.log(),
+            bigMapleTrunk,
+            WoodBlockSetRegistryME.MAPLE_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.MAPLE_SET.leaves))).build());
+        register(context, YELLOW_MAPLE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MAPLE_SET.logBlocks.log(),
             mapleTrunk,
-            BlockStateProvider.of(WoodBlockSetRegistryME.MAPLE_SET.leaves),
-            mapleFoliage,
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, YELLOW_MAPLE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MAPLE_SET.logBlocks.log()),
+            NatureBlockRegistryME.YELLOW_MAPLE_LEAVES, broadleafPads(leaves(NatureBlockRegistryME.YELLOW_MAPLE_LEAVES, NatureBlockRegistryME.YELLOW_MAPLE_LEAVES, NatureBlockRegistryME.ORANGE_MAPLE_LEAVES))).build());
+        register(context, ORANGE_MAPLE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MAPLE_SET.logBlocks.log(),
             mapleTrunk,
-            BlockStateProvider.of(NatureBlockRegistryME.YELLOW_MAPLE_LEAVES),
-            mapleFoliage,
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, ORANGE_MAPLE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MAPLE_SET.logBlocks.log()),
+            NatureBlockRegistryME.ORANGE_MAPLE_LEAVES, broadleafPads(leaves(NatureBlockRegistryME.ORANGE_MAPLE_LEAVES, NatureBlockRegistryME.ORANGE_MAPLE_LEAVES, NatureBlockRegistryME.YELLOW_MAPLE_LEAVES))).build());
+        register(context, RED_MAPLE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MAPLE_SET.logBlocks.log(),
             mapleTrunk,
-            BlockStateProvider.of(NatureBlockRegistryME.ORANGE_MAPLE_LEAVES),
-            mapleFoliage,
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, RED_MAPLE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MAPLE_SET.logBlocks.log()),
+            NatureBlockRegistryME.RED_MAPLE_LEAVES, broadleafPads(leaves(NatureBlockRegistryME.RED_MAPLE_LEAVES, NatureBlockRegistryME.RED_MAPLE_LEAVES, NatureBlockRegistryME.ORANGE_MAPLE_LEAVES))).build());
+        register(context, SILVER_MAPLE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.SILVER_MAPLE_SET.logBlocks.log(),
             mapleTrunk,
-            BlockStateProvider.of(NatureBlockRegistryME.RED_MAPLE_LEAVES),
-            mapleFoliage,
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, SILVER_MAPLE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.SILVER_MAPLE_SET.logBlocks.log()),
+            WoodBlockSetRegistryME.MAPLE_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.MAPLE_SET.leaves))).build());
+        register(context, SILVER_YELLOW_MAPLE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.SILVER_MAPLE_SET.logBlocks.log(),
             mapleTrunk,
-            BlockStateProvider.of(WoodBlockSetRegistryME.MAPLE_SET.leaves),
-            mapleFoliage,
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, SILVER_YELLOW_MAPLE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.SILVER_MAPLE_SET.logBlocks.log()),
+            NatureBlockRegistryME.YELLOW_MAPLE_LEAVES, broadleafPads(leaves(NatureBlockRegistryME.YELLOW_MAPLE_LEAVES, NatureBlockRegistryME.YELLOW_MAPLE_LEAVES, NatureBlockRegistryME.ORANGE_MAPLE_LEAVES))).build());
+        register(context, SILVER_ORANGE_MAPLE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.SILVER_MAPLE_SET.logBlocks.log(),
             mapleTrunk,
-            BlockStateProvider.of(NatureBlockRegistryME.YELLOW_MAPLE_LEAVES),
-            mapleFoliage,
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, SILVER_ORANGE_MAPLE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.SILVER_MAPLE_SET.logBlocks.log()),
+            NatureBlockRegistryME.ORANGE_MAPLE_LEAVES, broadleafPads(leaves(NatureBlockRegistryME.ORANGE_MAPLE_LEAVES, NatureBlockRegistryME.ORANGE_MAPLE_LEAVES, NatureBlockRegistryME.YELLOW_MAPLE_LEAVES))).build());
+        register(context, SILVER_RED_MAPLE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.SILVER_MAPLE_SET.logBlocks.log(),
             mapleTrunk,
-            BlockStateProvider.of(NatureBlockRegistryME.ORANGE_MAPLE_LEAVES),
-            mapleFoliage,
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, SILVER_RED_MAPLE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.SILVER_MAPLE_SET.logBlocks.log()),
-            mapleTrunk,
-            BlockStateProvider.of(NatureBlockRegistryME.RED_MAPLE_LEAVES),
-            mapleFoliage,
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+            NatureBlockRegistryME.RED_MAPLE_LEAVES, broadleafPads(leaves(NatureBlockRegistryME.RED_MAPLE_LEAVES, NatureBlockRegistryME.RED_MAPLE_LEAVES, NatureBlockRegistryME.ORANGE_MAPLE_LEAVES))).build());
 
-        register(context, SMALL_MIRKWOOD_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.wood()),
-            new CanopyTrunkPlacer(7, 2, 0.9f, 0.87f, 3.2f, 1, 0.28f, -0.15f, 0, 0),
-            BlockStateProvider.of(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(-1), ConstantIntProvider.create(2), emptyList, 0.3f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.1F)))
+        RootTangleTreeDecorator mirkwoodRoots = new RootTangleTreeDecorator(NatureBlockRegistryME.MIRKWOOD_ROOTS.getDefaultState(),
+                NatureBlockRegistryME.MIRKWOOD_HANGING_ROOTS.getDefaultState(), 0.55f, 0.3f);
+        BroadleafTrunkPlacer mirkwoodTrunk = mirkwood(10, 3, growth(0.2f, 1.6f, 5f, 28f).withRoots(4, 0.8f), 10f, 5f, 200);
+        BroadleafTrunkPlacer megaMirkwoodTrunk = mirkwood(14, 3, growth(0.5f, 1f, 0.25f, 2.6f, 10f, 40f).withRoots(6, 1f), 12f, 7f, 200);
+        // mirkwood: gnarled broadleaf, closed low dome, arched roots, vines
+        register(context, SMALL_MIRKWOOD_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(6, 2, 0, growth(0f, 0.4f, 0.2f, 1f, 3f, 14f).withRoots(3, 0.6f), 0.4f, 0.35f, 0.7f, 6f, 4f, 110, 0.3f, 0.4f, 0.2f, 0f),
+            WoodBlockSetRegistryME.MIRKWOOD_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves)))
+            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.1F), mirkwoodRoots))
             .dirtProvider(BlockStateProvider.of(BlockRegistryME.LOAM)).build());
-        register(context, MIRKWOOD_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.wood()),
-            new LargeTrunkPlacer(14, 2, 1.1f, 0.55f, 3.2f, 2, 0.28f),
-            BlockStateProvider.of(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(-1), ConstantIntProvider.create(3), emptyList, 0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.25F)))
+        register(context, MIRKWOOD_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.log(),
+            mirkwoodTrunk, WoodBlockSetRegistryME.MIRKWOOD_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves)))
+            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.25F), mirkwoodRoots))
             .dirtProvider(BlockStateProvider.of(BlockRegistryME.LOAM)).build());
-        register(context, MEGA_MIRKWOOD_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.log()),
-            new LargeTrunkPlacer(27, 3, 2.3f, 0.6f, 6.2f, 5, 0.25f),
-            BlockStateProvider.of(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves),
-            new OvalFoliagePlacer(3, ConstantIntProvider.create(-1), ConstantIntProvider.create(4), emptyList, 0.5f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.25F)))
+        register(context, MEGA_MIRKWOOD_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.log(),
+            megaMirkwoodTrunk, WoodBlockSetRegistryME.MIRKWOOD_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves)))
+            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.25F), mirkwoodRoots))
             .dirtProvider(BlockStateProvider.of(BlockRegistryME.LOAM)).build());
 
-        register(context, DEAD_MIRKWOOD_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-                BlockStateProvider.of(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.wood()),
-                new LargeTrunkPlacer(14, 2, 1.1f, 0.55f, 3.2f, 2, 0.28f),
-                BlockStateProvider.of(Blocks.AIR),
-                new OvalFoliagePlacer(2, ConstantIntProvider.create(-1), ConstantIntProvider.create(3), emptyList, 0.4f),
-                new TwoLayersFeatureSize(1, 0, 2))
-                .dirtProvider(BlockStateProvider.of(BlockRegistryME.LOAM)).build());
-        register(context, DEAD_MEGA_MIRKWOOD_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-                BlockStateProvider.of(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.log()),
-                new LargeTrunkPlacer(27, 3, 2.3f, 0.6f, 6.2f, 5, 0.25f),
-                BlockStateProvider.of(Blocks.AIR),
-                new OvalFoliagePlacer(3, ConstantIntProvider.create(-1), ConstantIntProvider.create(4), emptyList, 0.5f),
-                new TwoLayersFeatureSize(1, 0, 2))
-                .dirtProvider(BlockStateProvider.of(BlockRegistryME.LOAM)).build());
+        register(context, DEAD_MIRKWOOD_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.log(),
+            mirkwood(10, 3, growth(0.4f, 1f, 0.2f, 1.6f, 5f, 28f).withSnag().withRoots(4, 0.8f), 10f, 5f, 200),
+            Blocks.AIR, broadleafPads(List.of())).decorators(List.of(mirkwoodRoots)).dirtProvider(BlockStateProvider.of(BlockRegistryME.LOAM)).build());
+        register(context, DEAD_MEGA_MIRKWOOD_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.log(),
+            mirkwood(14, 3, growth(0.6f, 1f, 0.25f, 2.6f, 10f, 40f).withSnag().withRoots(6, 1f), 12f, 7f, 200),
+            Blocks.AIR, broadleafPads(List.of())).decorators(List.of(mirkwoodRoots)).dirtProvider(BlockStateProvider.of(BlockRegistryME.LOAM)).build());
 
         register(context, OAK_BUSH_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
             BlockStateProvider.of(Blocks.OAK_LOG),
@@ -346,37 +250,28 @@ public class TreeConfiguredFeatureRegistryME {
             new TwoLayersFeatureSize(0, 0, 0)).build());
 
 
-        register(context, OAK_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.OAK_LOG),
-            new CanopyTrunkPlacer(12, 2, 0.91f, 0.87f, 5.0f, 3, 0.42f, -0.1f, 1,1),
-            BlockStateProvider.of(Blocks.OAK_LEAVES),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList, 0.3f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, BEES_OAK_TREE_KEY, Feature.TREE, oak().decorators(List.of(new BeehiveTreeDecorator(0.25F))).build());
-        register(context, OAK_TREE_VINES_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.OAK_LOG),
-            new CanopyTrunkPlacer(10, 2, 0.91f, 0.87f, 5.0f, 3, 0.42f, -0.1f, 1,1),
-            BlockStateProvider.of(Blocks.OAK_LEAVES),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList, 0.3f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.25F)))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, OAK_SMALL_TREE_VINES_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.OAK_LOG),
-            new StraightTrunkPlacer(4, 2, 0),
-            BlockStateProvider.of(Blocks.OAK_LEAVES),
-            new BlobFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 3),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.25F)))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, MEGA_OAK_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.OAK_LOG),
-            new CanopyTrunkPlacer(20, 3, 1.8f, 0.55f, 5.7f, 3, 0.38f, -0.15f, 2, 0),
-            BlockStateProvider.of(Blocks.OAK_LEAVES),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(0), ConstantIntProvider.create(3), emptyList, 0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, OAK_TREE_KEY, Feature.TREE, procedural(Blocks.OAK_LOG,
+            new BroadleafTrunkPlacer(10, 3, 0, growth(0.2f, 1.4f, 5f, 30f), 0.45f, 0.35f, 0.45f, 6.5f, 6.5f, 95, 0.25f, 0.5f, 0.15f, 0f),
+            Blocks.OAK_LEAVES, broadleafPads(leaves(Blocks.OAK_LEAVES))).build());
+        register(context, BEES_OAK_TREE_KEY, Feature.TREE, procedural(Blocks.OAK_LOG, new BroadleafTrunkPlacer(10, 3, 0, growth(0.2f, 1.4f, 5f, 30f), 0.45f, 0.35f, 0.45f, 6.5f, 6.5f, 95, 0.25f, 0.5f, 0.15f, 0f), Blocks.OAK_LEAVES, broadleafPads(leaves(Blocks.OAK_LEAVES))).decorators(List.of(new BeehiveTreeDecorator(0.25F))).build());
+        var trees = context.getRegistryLookup(RegistryKeys.CONFIGURED_FEATURE);
+        RegistryEntry<PlacedFeature> oak = PlacedFeatures.createEntry(trees.getOrThrow(OAK_TREE_KEY), PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
+        RegistryEntry<PlacedFeature> beesOak = PlacedFeatures.createEntry(trees.getOrThrow(BEES_OAK_TREE_KEY), PlacedFeatures.wouldSurvive(Blocks.OAK_SAPLING));
+        RegistryEntry<PlacedFeature> birch = PlacedFeatures.createEntry(trees.getOrThrow(BIRCH_TREE_KEY), PlacedFeatures.wouldSurvive(Blocks.BIRCH_SAPLING));
+        register(context, PLAINS_TREES_KEY, Feature.RANDOM_SELECTOR, new RandomFeatureConfig(List.of(new RandomFeatureEntry(beesOak, 0.05f)), oak));
+        register(context, BIRCH_AND_OAK_TREES_KEY, Feature.RANDOM_SELECTOR, new RandomFeatureConfig(List.of(
+                new RandomFeatureEntry(birch, 0.2f), new RandomFeatureEntry(beesOak, 0.05f)), oak));
+        register(context, OAK_TREE_VINES_KEY, Feature.TREE, procedural(Blocks.OAK_LOG,
+            new BroadleafTrunkPlacer(9, 3, 0, growth(0.2f, 1.4f, 5f, 30f), 0.45f, 0.3f, 0.5f, 6f, 6f, 90, 0.35f, 0.5f, 0.2f, 0f),
+            Blocks.OAK_LEAVES, broadleafPads(leaves(Blocks.OAK_LEAVES)))
+            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.25F))).build());
+        register(context, OAK_SMALL_TREE_VINES_KEY, Feature.TREE, procedural(Blocks.OAK_LOG,
+            new BroadleafTrunkPlacer(6, 2, 0, growth(0f, 0.35f, 0.2f, 0.9f, 5f, 30f), 0.45f, 0.3f, 0.5f, 4.5f, 4.5f, 60, 0.3f, 0.3f, 0.1f, 0f),
+            Blocks.OAK_LEAVES, broadleafPads(leaves(Blocks.OAK_LEAVES)))
+            .decorators(ImmutableList.of(new LeavesVineTreeDecorator(0.25F))).build());
+        register(context, MEGA_OAK_TREE_KEY, Feature.TREE, procedural(Blocks.OAK_LOG,
+            new BroadleafTrunkPlacer(14, 3, 0, growth(0.5f, 1f, 0.25f, 2.4f, 10f, 36f).withRoots(6, 0f), 0.45f, 0.3f, 0.45f, 9.5f, 8f, 160, 0.3f, 0.6f, 0.15f, 0f),
+            Blocks.OAK_LEAVES, broadleafPads(leaves(Blocks.OAK_LEAVES))).build());
 
         register(context, PALM_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
             BlockStateProvider.of(WoodBlockSetRegistryME.PALM_SET.logBlocks.log()),
@@ -393,97 +288,60 @@ public class TreeConfiguredFeatureRegistryME {
             new TwoLayersFeatureSize(1, 0, 2))
             .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
 
-        register(context, PINE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.PINE_SET.logBlocks.log()),
-            new SpruceTrunkPlacer(14, 3),
-            BlockStateProvider.of(WoodBlockSetRegistryME.PINE_SET.leaves),
-            new PineFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(1), UniformIntProvider.create(3, 4)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, DEAD_PINE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.PINE_SET.logBlocks.log()),
-            new SpruceTrunkPlacer(14, 3),
-            BlockStateProvider.of(Blocks.AIR),
-            new PineFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(1), ConstantIntProvider.create(1)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, DRY_PINE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.PINE_SET.logBlocks.log()),
-            new SpruceTrunkPlacer(14, 3),
-            BlockStateProvider.of(NatureBlockRegistryME.DRY_PINE_LEAVES),
-            new PineFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(1), UniformIntProvider.create(2, 3)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, PINE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.PINE_SET.logBlocks.log(),
+            new PineTrunkPlacer(22, 6, 0, growth(0.2f, 1.2f, 5f, 32f), 0.35f, 0.65f, 2.2f, 3, 3.5f, 0.35f, 0.3f, 0.55f, 0.6f, 1f),
+            WoodBlockSetRegistryME.PINE_SET.leaves, pinePads(leaves(WoodBlockSetRegistryME.PINE_SET.leaves), 0.25f)).build());
+        register(context, DEAD_PINE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.PINE_SET.logBlocks.log(),
+            new PineTrunkPlacer(22, 6, 0, growth(0.4f, 1f, 0.2f, 1.2f, 5f, 32f).withSnag(), 0.35f, 0.65f, 2.2f, 3, 3.5f, 0.35f, 0.3f, 0.55f, 0.6f, 1f),
+            Blocks.AIR, broadleafPads(List.of())).build());
+        register(context, DRY_PINE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.PINE_SET.logBlocks.log(),
+            new PineTrunkPlacer(16, 4, 0, growth(0.18f, 0.9f, 3.2f, 14f), 0.35f, 0.65f, 2.4f, 3, 3f, 0.3f, 0.45f, 0.6f, 0.7f, 1f),
+            NatureBlockRegistryME.DRY_PINE_LEAVES, pinePads(leaves(NatureBlockRegistryME.DRY_PINE_LEAVES), 0.4f)).build());
         register(context, DRY_PINE_BUSH_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
             BlockStateProvider.of(NatureBlockRegistryME.PINE_BRANCHES),
             new StraightTrunkPlacer(1, 0, 0), BlockStateProvider.of(NatureBlockRegistryME.DRY_PINE_LEAVES),
             new BushFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(1), 2),
             new TwoLayersFeatureSize(0, 0, 0)).build());
 
-        register(context, BLACK_PINE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.BLACK_PINE_SET.logBlocks.log()),
-            new SpruceTrunkPlacer(13, 3),
-            BlockStateProvider.of(WoodBlockSetRegistryME.BLACK_PINE_SET.leaves),
-            new PineFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(1), UniformIntProvider.create(3, 4)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
-        register(context, DEAD_BLACK_PINE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.BLACK_PINE_SET.logBlocks.log()),
-            new SpruceTrunkPlacer(13, 3),
-            BlockStateProvider.of(Blocks.AIR),
-            new PineFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(1), ConstantIntProvider.create(1)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, BLACK_PINE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.BLACK_PINE_SET.logBlocks.log(),
+            new PineTrunkPlacer(20, 5, 0, growth(0.2f, 1.2f, 5f, 28f), 0.3f, 0.38f, 1.6f, 4, 2.8f, 0.15f, 0.15f, 0f, 0.5f, 0f),
+            WoodBlockSetRegistryME.BLACK_PINE_SET.leaves, pinePads(leaves(WoodBlockSetRegistryME.BLACK_PINE_SET.leaves), 0.25f)).build());
+        register(context, DEAD_BLACK_PINE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.BLACK_PINE_SET.logBlocks.log(),
+            new PineTrunkPlacer(20, 5, 0, growth(0.4f, 1f, 0.2f, 1.2f, 5f, 28f).withSnag(), 0.3f, 0.38f, 1.6f, 4, 2.8f, 0.15f, 0.15f, 0f, 0.5f, 0f),
+            Blocks.AIR, broadleafPads(List.of())).build());
 
-        register(context, ROTTEN_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.ROTTEN_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(10, 2, 0.92f, 0.87f, 5.5f, 2, 0.38f, -0.1f, 1,1),
-            BlockStateProvider.of(Blocks.AIR),
-            new PineFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(1), ConstantIntProvider.create(1)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(BlockRegistryME.FOUL_DIRT)).build());
+        // snags: rotten grows crooked, scorched stiff and short-limbed
+        register(context, ROTTEN_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.ROTTEN_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(9, 2, 0, growth(0.4f, 1f, 0.2f, 1.2f, 4f, 16f).withSnag().withRoots(3, 0f), 0.5f, 0.5f, 0.9f, 4f, 4f, 45, 0.4f, 0.3f, 0.25f, 0f),
+            Blocks.AIR, broadleafPads(List.of())).dirtProvider(BlockStateProvider.of(BlockRegistryME.FOUL_DIRT)).build());
 
-        register(context, SCORCHED_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.SCORCHED_SET.logBlocks.log()),
-            new CanopyTrunkPlacer(10, 2, 0.92f, 0.87f, 5.5f, 3, 0.38f, -0.1f, 1,1),
-            BlockStateProvider.of(Blocks.AIR),
-            new PineFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(1), ConstantIntProvider.create(1)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(BlockRegistryME.ASHEN_DIRT)).build());
+        register(context, SCORCHED_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.SCORCHED_SET.logBlocks.log(),
+            new BroadleafTrunkPlacer(9, 2, 0, growth(0.4f, 1f, 0.2f, 1.2f, 4f, 16f).withSnag(), 0.6f, 0.1f, 0.05f, 3.5f, 4f, 35, 0f, 0.2f, 0.15f, 0f),
+            Blocks.AIR, broadleafPads(List.of())).dirtProvider(BlockStateProvider.of(BlockRegistryME.ASHEN_DIRT)).build());
 
-        register(context, SPRUCE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(Blocks.SPRUCE_LOG),
-            new StraightTrunkPlacer(14, 2, 0),
-            BlockStateProvider.of(Blocks.SPRUCE_LEAVES),
-            new SpruceFoliagePlacer(ConstantIntProvider.create(3), UniformIntProvider.create(0, 1), ConstantIntProvider.create(2)),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, SPRUCE_TREE_KEY, Feature.TREE, procedural(Blocks.SPRUCE_LOG,
+            new ConiferTrunkPlacer(22, 6, 0, growth(0.2f, 1.4f, 5.4f, 45f), 0.15f, 1.6f, 4, 5f, -0.15f, 0.12f, 2, 0.6f),
+            Blocks.SPRUCE_LEAVES, coniferPads(leaves(Blocks.SPRUCE_LEAVES), 0.15f)).build());
         register(context, SPRUCE_BUSH_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
             BlockStateProvider.of(Blocks.SPRUCE_LOG),
             new StraightTrunkPlacer(1, 0, 0), BlockStateProvider.of(Blocks.SPRUCE_LEAVES),
             new BushFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(1), 2),
             new TwoLayersFeatureSize(0, 0, 0)).build());
 
-        register(context, WHITE_SPRUCE_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-                BlockStateProvider.of(WoodBlockSetRegistryME.WHITE_SPRUCE_SET.logBlocks.log()),
-                new StraightTrunkPlacer(14, 2, 0),
-                BlockStateProvider.of(WoodBlockSetRegistryME.WHITE_SPRUCE_SET.leaves),
-                new SpruceFoliagePlacer(ConstantIntProvider.create(3), UniformIntProvider.create(0, 1), ConstantIntProvider.create(2)),
-                new TwoLayersFeatureSize(1, 0, 2))
-                .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        register(context, WHITE_SPRUCE_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.WHITE_SPRUCE_SET.logBlocks.log(),
+            new ConiferTrunkPlacer(20, 5, 0, growth(0.2f, 1.2f, 5f, 30f), 0.15f, 1.5f, 4, 4f, -0.1f, 0.1f, 2, 0.5f),
+            WoodBlockSetRegistryME.WHITE_SPRUCE_SET.leaves, coniferPads(leaves(WoodBlockSetRegistryME.WHITE_SPRUCE_SET.leaves), 0.15f)).build());
         register(context, WHITE_SPRUCE_BUSH_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
                 BlockStateProvider.of(WoodBlockSetRegistryME.WHITE_SPRUCE_SET.logBlocks.log()),
                 new StraightTrunkPlacer(1, 0, 0), BlockStateProvider.of(WoodBlockSetRegistryME.WHITE_SPRUCE_SET.leaves),
                 new BushFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(1), 2),
                 new TwoLayersFeatureSize(0, 0, 0)).build());
 
-        register(context, WILLOW_TREE_KEY, Feature.TREE, new TreeFeatureConfig.Builder(
-            BlockStateProvider.of(WoodBlockSetRegistryME.WILLOW_SET.logBlocks.log()),
-            new LargeTrunkPlacer(13, 2, 1.2f, 0.67f, 6.0f, 3, 0.32f),
-            BlockStateProvider.of(WoodBlockSetRegistryME.WILLOW_SET.leaves),
-            new OvalFoliagePlacer(2, ConstantIntProvider.create(-1), ConstantIntProvider.create(3), emptyList, 0.4f),
-            new TwoLayersFeatureSize(1, 0, 2))
-            .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK)).build());
+        // willow: base, rand a, rand b, growth, trunk ratio, lean, kink, crown radius, crown height, attractors, droop, split, curtain
+        register(context, WILLOW_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.WILLOW_SET.logBlocks.log(),
+            new WillowTrunkPlacer(9, 2, 0, growth(0.45f, 1f, 0.2f, 1.5f, 4f, 20f).withRoots(4, 0f), 0.35f, 0.3f, 0.3f, 6.5f, 5f, 90, 0.4f, 0.7f, 0.55f),
+            WoodBlockSetRegistryME.WILLOW_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.WILLOW_SET.leaves)))
+            .decorators(List.of(new HangingVinesTreeDecorator(NatureBlockRegistryME.WILLOW_VINES.getDefaultState(), 0.35f))).build());
     }
 
     private static TreeFeatureConfig.Builder builder(Block log, Block leaves, int baseHeight, int firstRandomHeight, int secondRandomHeight, int radius) {
@@ -492,6 +350,52 @@ public class TreeConfiguredFeatureRegistryME {
 
     private static TreeFeatureConfig.Builder oak() {
         return builder(Blocks.OAK_LOG, Blocks.OAK_LEAVES, 4, 2, 0, 2).ignoreVines();
+    }
+
+    // Growth: age min, age max (0 young .. 1 ancient), twig radius, max radius
+    // Real-scale height: young (age 0) and old (age 1) heights in metres, at 0.9 m a block. The trunk is capped at
+    // 0.06 blocks of radius per block of height, so young trees stand on wall or fence trunks
+    private static Growth growth(float twig, float max, float youngMetres, float oldMetres) {
+        return growth(0f, 1f, twig, max, youngMetres, oldMetres);
+    }
+
+    private static Growth growth(float ageMin, float ageMax, float twig, float max, float youngMetres, float oldMetres) {
+        return new Growth(ageMin, ageMax, twig, max, 0.15f, 0.2f, false, 0.06f,
+                youngMetres / Growth.METRES_PER_BLOCK, oldMetres / Growth.METRES_PER_BLOCK, 0, 0f, Optional.empty());
+    }
+
+    // Mirkwood: gnarled, kinked trunk, often split, under a wide closed dome
+    private static BroadleafTrunkPlacer mirkwood(int base, int rand, Growth growth, float crownRadius, float crownHeight, int attractors) {
+        return new BroadleafTrunkPlacer(base, rand, 0, growth, 0.4f, 0.35f, 0.75f, crownRadius, crownHeight, attractors, 0.35f, 0.6f, 0.3f, 0f);
+    }
+
+    private static TreeFeatureConfig.Builder procedural(Block log, TrunkPlacer trunk, Block leaves, FoliagePlacer foliage) {
+        return new TreeFeatureConfig.Builder(BlockStateProvider.of(log), trunk, BlockStateProvider.of(leaves), foliage, new TwoLayersFeatureSize(1, 0, 2))
+                .dirtProvider(BlockStateProvider.of(Blocks.GRASS_BLOCK));
+    }
+
+    // Repeat a block to weight it; the leaf colours form patches
+    private static List<BlockState> leaves(Block... blocks) {
+        return Arrays.stream(blocks).map(Block::getDefaultState).toList();
+    }
+
+    // radius, offset, flatness, hole chance, patch size, leaves, pad depth
+    private static ClusterFoliagePlacer broadleafPads(List<BlockState> leaves) {
+        return new ClusterFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 0.6f, 0.25f, 4f, leaves, 1);
+    }
+
+    private static ClusterFoliagePlacer slenderPads(List<BlockState> leaves) {
+        return new ClusterFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(0), 0.5f, 0.2f, 3f, leaves, 0);
+    }
+
+    // small flat shelves on every conifer branch node
+    private static ClusterFoliagePlacer coniferPads(List<BlockState> leaves, float holes) {
+        return new ClusterFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(0), 0.6f, holes, 3f, leaves, 0);
+    }
+
+    // pads along pine limbs: tufts when young, flat-bottomed clouds at the ends of old layered branches
+    private static ClusterFoliagePlacer pinePads(List<BlockState> leaves, float holes) {
+        return new ClusterFoliagePlacer(ConstantIntProvider.create(1), ConstantIntProvider.create(0), 0.6f, holes, 3f, leaves, 1);
     }
 
     public static RegistryKey<ConfiguredFeature<?, ?>> registerKey(String name) {

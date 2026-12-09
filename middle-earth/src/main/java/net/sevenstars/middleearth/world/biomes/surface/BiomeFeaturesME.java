@@ -367,6 +367,12 @@ public class BiomeFeaturesME {
     public static void addRottenTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.ROTTEN_TREE_KEY);
     }
+    public static void addSparseRottenTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.SPARSE_ROTTEN_PLACED_TREE_KEY);
+    }
+    public static void addSparseDeadMirkwoodTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.SPARSE_DEAD_MIRKWOOD_PLACED_TREE_KEY);
+    }
 
     public static void addScorchedTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.SCORCHED_TREE_PLACED_TREE_KEY);

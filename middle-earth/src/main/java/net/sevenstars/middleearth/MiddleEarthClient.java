@@ -36,6 +36,7 @@ import net.sevenstars.middleearth.block.special.fire_of_orthanc.FireOfOrthancEnt
 import net.sevenstars.middleearth.block.special.pots.LootablePotBlockEntityRenderer;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlockEntityRenderer;
 import net.sevenstars.middleearth.client.BlockColorsME;
+import net.sevenstars.middleearth.client.TreePartLeavesClient;
 import net.sevenstars.middleearth.client.model.equipment.CustomBootsModel;
 import net.sevenstars.middleearth.client.model.equipment.CustomChestplateModel;
 import net.sevenstars.middleearth.client.model.equipment.CustomHelmetModel;
@@ -297,6 +298,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         initializeRenderLayerMap();
         ClientFeatures.ALL.forEach(ClientFeature::registerClient);
         BlockColorsME.initializeBlockColors();
+        TreePartLeavesClient.register();
     }
 
     private void initializeRenderLayerMap() {

@@ -1,0 +1,19 @@
+{
+	"textures": {
+		"particle": "#side"
+	},
+	"elements": [
+		{
+			"name": "Arm, north: block face to centre, so opposite arms and neighbouring blocks meet on the same texture row",
+			"from": [6, 6, 0],
+			"to": [10, 10, 8],
+			"faces": {
+				"north": {"uv": [6, 6, 10, 10], "texture": "#end", "cullface": "north"},
+				"east": {"uv": [6, 0, 10, 8], "texture": "#side", "rotation": 90},
+				"west": {"uv": [6, 0, 10, 8], "texture": "#side", "rotation": 90},
+				"up": {"uv": [6, 0, 10, 8], "texture": "#side"},
+				"down": {"uv": [6, 0, 10, 8], "texture": "#side"}
+			}
+		}
+	]
+}

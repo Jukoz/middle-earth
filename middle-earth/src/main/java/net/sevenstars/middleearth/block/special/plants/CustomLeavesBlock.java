@@ -24,6 +24,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
+import net.sevenstars.middleearth.world.features.tree.parts.TreeParts;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -71,7 +72,7 @@ public class CustomLeavesBlock extends TintedParticleLeavesBlock {
                             mutable.set(pos, x, y, z);
                             if (visited.contains(mutable)) continue;
                             BlockState neighbor = world.getBlockState(mutable);
-                            if (neighbor.isIn(BlockTags.LOGS)) return distance;
+                            if (TreeParts.isTreeWood(neighbor)) return distance;
                             if (neighbor.getBlock() instanceof LeavesBlock) {
                                 BlockPos immutable = mutable.toImmutable();
                                 visited.add(immutable);

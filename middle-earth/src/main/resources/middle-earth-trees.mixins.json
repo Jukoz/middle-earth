@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.sevenstars.middleearth.mixin.trees",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "LeavesDistanceMixin",
+    "SaplingGrowthMixin",
+    "ForestAgeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

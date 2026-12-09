@@ -207,8 +207,6 @@ public class GemTranslations {
         put("advancement.middle-earth.lapidary.tools.relic.description", "Read the Ancient Eregion Gemcraft Folio");
         put("block.middle-earth.citrine_bullseye_lamp", "Citrine Bullseye Lamp");
         put("block.middle-earth.mirdain_beam_lamp", "Mirdain Beam Lamp");
-        put("block.middle-earth.crystal_mirror", "Crystal Mirror");
-        put("block.middle-earth.light_concentrator", "Light Concentrator");
         put("block.middle-earth.beam_light", "Beam Light");
         Map<String, String> lapidaryNames = Map.of("numenorean_pump", "Númenórean Pump", "masterwork_lapidary_scroll", "Lost Master's Study of Gems", "relic_lapidary_scroll", "Ancient Eregion Gemcraft Folio");
         for (Item item : ResourceItemsME.LAPIDARY_ITEMS) {

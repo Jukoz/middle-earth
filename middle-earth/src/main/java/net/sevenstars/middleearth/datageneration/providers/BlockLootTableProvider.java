@@ -114,6 +114,10 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             }
         }
 
+        for (Block part : net.sevenstars.middleearth.world.features.tree.parts.TreeParts.parts()) {
+            addDrop(part, treePartDrops(part, net.sevenstars.middleearth.world.features.tree.parts.TreeParts.logForPart(part)));
+        }
+
         for (LeavesDrops.LeavesDrop drop : LeavesDrops.blocks) {
             RegistryWrapper.Impl<Enchantment> impl = this.registries.getOrThrow(RegistryKeys.ENCHANTMENT);
             if (drop.toString().contains("pine")) {
@@ -277,6 +281,24 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                                 StatePredicate.Builder.create().exactMatch(RocksBlock.STAGE, 3)))
                         .rolls(ConstantLootNumberProvider.create(4.0f))
                         .with(ItemEntry.builder(rocksDrop))));
+    }
+
+    // Generated tree pieces drop one log of their wood; the same block placed by a player drops itself
+    public LootTable.Builder treePartDrops(Block part, Block log) {
+        net.minecraft.state.property.BooleanProperty treePart = net.sevenstars.middleearth.world.features.tree.parts.TreeParts.TREE_PART;
+        ItemEntry.Builder<?> self = ItemEntry.builder(part);
+        if (part instanceof SlabBlock) {
+            self.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)).conditionally(BlockStatePropertyLootCondition.builder(part)
+                    .properties(StatePredicate.Builder.create().exactMatch(SlabBlock.TYPE, SlabType.DOUBLE))));
+        } else if (part instanceof VerticalSlabBlock) {
+            self.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)).conditionally(BlockStatePropertyLootCondition.builder(part)
+                    .properties(StatePredicate.Builder.create().exactMatch(VerticalSlabBlock.DOUBLE, true))));
+        }
+        return LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
+                .with(net.minecraft.loot.entry.AlternativeEntry.builder(
+                        this.applyExplosionDecay(part, ItemEntry.builder(log).conditionally(BlockStatePropertyLootCondition.builder(part)
+                                .properties(StatePredicate.Builder.create().exactMatch(treePart, true)))),
+                        this.applyExplosionDecay(part, self))));
     }
 
     public LootTable.Builder slabDrops(Block drop) {

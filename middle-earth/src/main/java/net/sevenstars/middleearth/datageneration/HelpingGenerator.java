@@ -17,6 +17,7 @@ import net.sevenstars.middleearth.features.building.sets.builders.StoneBlockSetB
 import net.sevenstars.middleearth.features.building.sets.builders.WoodBlockSetBuilder;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.BlockDrops;
 import net.sevenstars.middleearth.datageneration.content.models.*;
+import net.sevenstars.middleearth.world.features.tree.parts.BranchBlock;
 import net.sevenstars.middleearth.datageneration.content.tags.*;
 
 import java.util.Objects;
@@ -280,6 +281,7 @@ public class HelpingGenerator {
                         SimpleStairModel.stairs.add(new SimpleStairModel.Stair(base, stairsBlock));
                     }
                 }
+                case BranchBlock branchBlock -> BranchModel.blocks.add(new BranchModel.Branch(base, branchBlock));
                 case WallBlock wallBlock -> {
                     Walls.walls.add(wallBlock);
                     if (tool != MiningTool.PICKAXE) NotMineableWithPickaxe.walls.add(wallBlock);
@@ -379,6 +381,7 @@ public class HelpingGenerator {
         BlockRecordTypes.WoodSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.wood(), set.slab(), MiningTool.AXE));
         Logs.logs.add(set.log());
         Logs.logs.add(set.wood());
+        for (Block branch : new Block[]{set.branch(), set.bough()}) addBlocksToLists(branch, set.log(), null, MiningTool.AXE);
     }
 
     public static void mushroomStemBlocks(BlockRecordTypes.MushroomStemSet set) {

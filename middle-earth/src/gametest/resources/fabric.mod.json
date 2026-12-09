@@ -5,7 +5,7 @@
   "name": "Middle-earth World Update tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["net.sevenstars.middleearth.test.WorldFoundationTests", "net.sevenstars.middleearth.test.SettlementTests", "net.sevenstars.middleearth.test.NameFilterTests", "net.sevenstars.middleearth.test.DailyTickTests", "net.sevenstars.middleearth.test.SettlementNumbersTests", "net.sevenstars.middleearth.test.PriceTests", "net.sevenstars.middleearth.test.NpcLoadTests", "net.sevenstars.middleearth.test.FellowshipTests", "net.sevenstars.middleearth.test.StaffingTests"]
+    "fabric-gametest": ["net.sevenstars.middleearth.test.WorldFoundationTests", "net.sevenstars.middleearth.test.SettlementTests", "net.sevenstars.middleearth.test.NameFilterTests", "net.sevenstars.middleearth.test.DailyTickTests", "net.sevenstars.middleearth.test.SettlementNumbersTests", "net.sevenstars.middleearth.test.PriceTests", "net.sevenstars.middleearth.test.NpcLoadTests", "net.sevenstars.middleearth.test.FellowshipTests", "net.sevenstars.middleearth.test.StaffingTests", "net.sevenstars.middleearth.test.ProceduralTreeTests"]
   },
   "depends": {
     "middle-earth": "*"
