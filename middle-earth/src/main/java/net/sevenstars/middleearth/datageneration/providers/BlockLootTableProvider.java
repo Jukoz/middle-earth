@@ -18,6 +18,7 @@ import net.minecraft.loot.condition.RandomChanceLootCondition;
 import net.minecraft.loot.condition.TableBonusLootCondition;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.entry.LeafEntry;
+import net.minecraft.loot.function.CopyStateLootFunction;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.predicate.StatePredicate;
@@ -38,7 +39,14 @@ import net.sevenstars.middleearth.datageneration.content.models.TintableCrossMod
 import net.sevenstars.middleearth.datageneration.content.tags.Saplings;
 import net.sevenstars.middleearth.item.DecorativeItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
+import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
+import net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock;
+import net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleBlock;
+import net.sevenstars.middleearth.features.smithing.block.crucible.CruciblePart;
+import net.sevenstars.middleearth.features.smithing.block.forge.ForgeBlock;
+import net.sevenstars.middleearth.features.smithing.block.forge.ForgePart;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.loot.function.CopyStateLootFunction;
 import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock;
@@ -141,6 +149,8 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             addPottedPlantDrops(pot);
         }
 
+        smithingDrops();
+
         addDrop(NatureBlockRegistryME.CAMPION, shortPlantDrops(NatureBlockRegistryME.CAMPION));
         addDrop(NatureBlockRegistryME.BLUE_BIGLEAF_HYDRANGEA, shortPlantDrops(NatureBlockRegistryME.BLUE_BIGLEAF_HYDRANGEA));
         addDrop(NatureBlockRegistryME.PINK_BIGLEAF_HYDRANGEA, shortPlantDrops(NatureBlockRegistryME.PINK_BIGLEAF_HYDRANGEA));
@@ -176,6 +186,9 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             }
             if (set.tin_ore() != null) {
                 addDrop(set.tin_ore(), oreDrops(set.tin_ore(), ResourceItemsME.RAW_TIN));
+            }
+            if (set.zinc_ore() != null) {
+                addDrop(set.zinc_ore(), oreDrops(set.zinc_ore(), ResourceItemsME.RAW_ZINC));
             }
             if (set.lead_ore() != null) {
                 addDrop(set.lead_ore(), oreDrops(set.lead_ore(), ResourceItemsME.RAW_LEAD));
@@ -278,6 +291,28 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         return LootTable.builder().pool(
                 LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(this.applyExplosionDecay(drop, ItemEntry.builder(drop).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)).conditionally(BlockStatePropertyLootCondition.builder(drop).properties(StatePredicate.Builder.create().exactMatch(VerticalSlabBlock.DOUBLE, true)))))));
+    }
+
+    // multi-part smithing blocks drop once, from their main part; the Forge Hearth keeps its stone
+    private void smithingDrops() {
+        addDrop(SmithingBlocks.CRUCIBLE, drops(SmithingBlocks.CRUCIBLE)
+            .apply(net.minecraft.loot.function.CopyComponentsLootFunction.blockEntity(net.minecraft.loot.context.LootContextParameters.BLOCK_ENTITY)
+                .include(net.sevenstars.middleearth.item.DataComponentTypesME.CRUCIBLE_LOAD).include(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS)));
+        for (Block forge : List.of(SmithingBlocks.DWARVEN_FORGE, SmithingBlocks.ELVEN_FORGE, SmithingBlocks.ORCISH_FORGE)) {
+            addDrop(forge, dropsWithProperty(forge, ForgeBlock.PART, ForgePart.TOP));
+        }
+        for (Block foundry : List.of(SmithingBlocks.FOUNDRY, SmithingBlocks.DWARVEN_FOUNDRY, SmithingBlocks.ELVEN_FOUNDRY, SmithingBlocks.ORCISH_FOUNDRY)) {
+            addDrop(foundry, dropsWithProperty(foundry, CrucibleBlock.PART, CruciblePart.HEARTH)
+                .apply(net.minecraft.loot.function.CopyComponentsLootFunction.blockEntity(net.minecraft.loot.context.LootContextParameters.BLOCK_ENTITY)
+                    .include(net.sevenstars.middleearth.item.DataComponentTypesME.NO_CRUCIBLE)));
+        }
+        addDrop(SmithingBlocks.COAL_FORGE, LootTable.builder().pool(addSurvivesExplosionCondition(SmithingBlocks.COAL_FORGE,
+                LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(SmithingBlocks.COAL_FORGE)
+                        .apply(CopyStateLootFunction.builder(SmithingBlocks.COAL_FORGE).addProperty(CoalForgeBlock.STONE))))));
+        addDrop(SmithingBlocks.CASTING_BENCH, LootTable.builder().pool(addSurvivesExplosionCondition(SmithingBlocks.CASTING_BENCH,
+                LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(SmithingBlocks.CASTING_BENCH)
+                        .apply(CopyStateLootFunction.builder(SmithingBlocks.CASTING_BENCH)
+                                .addProperty(net.sevenstars.middleearth.features.smithing.block.castingbench.CastingBenchBlock.STONE))))));
     }
 
     public void cobbleDrops(Block stoneBlock, Block cobbledBlock) {

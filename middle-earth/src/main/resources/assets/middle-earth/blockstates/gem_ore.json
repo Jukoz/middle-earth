@@ -1,73 +1,252 @@
 {
-  "variants": {
-    "stone=stone": {
-      "model": "minecraft:block/stone"
+  "multipart": [
+    {
+      "when": {
+        "stone": "stone"
+      },
+      "apply": {
+        "model": "minecraft:block/stone"
+      }
     },
-    "stone=deepslate": {
-      "model": "minecraft:block/deepslate"
+    {
+      "when": {
+        "stone": "deepslate"
+      },
+      "apply": {
+        "model": "minecraft:block/deepslate"
+      }
     },
-    "stone=granite": {
-      "model": "minecraft:block/granite"
+    {
+      "when": {
+        "stone": "granite"
+      },
+      "apply": {
+        "model": "minecraft:block/granite"
+      }
     },
-    "stone=andesite": {
-      "model": "minecraft:block/andesite"
+    {
+      "when": {
+        "stone": "andesite"
+      },
+      "apply": {
+        "model": "minecraft:block/andesite"
+      }
     },
-    "stone=diorite": {
-      "model": "minecraft:block/diorite"
+    {
+      "when": {
+        "stone": "diorite"
+      },
+      "apply": {
+        "model": "minecraft:block/diorite"
+      }
     },
-    "stone=calcite": {
-      "model": "minecraft:block/calcite"
+    {
+      "when": {
+        "stone": "calcite"
+      },
+      "apply": {
+        "model": "minecraft:block/calcite"
+      }
     },
-    "stone=tuff": {
-      "model": "minecraft:block/tuff"
+    {
+      "when": {
+        "stone": "tuff"
+      },
+      "apply": {
+        "model": "minecraft:block/tuff"
+      }
     },
-    "stone=medgon": {
-      "model": "middle-earth:block/medgon"
+    {
+      "when": {
+        "stone": "medgon"
+      },
+      "apply": {
+        "model": "middle-earth:block/medgon"
+      }
     },
-    "stone=nurgon": {
-      "model": "middle-earth:block/nurgon"
+    {
+      "when": {
+        "stone": "nurgon"
+      },
+      "apply": {
+        "model": "middle-earth:block/nurgon"
+      }
     },
-    "stone=ashenstone": {
-      "model": "middle-earth:block/ashenstone"
+    {
+      "when": {
+        "stone": "ashenstone"
+      },
+      "apply": {
+        "model": "middle-earth:block/ashenstone"
+      }
     },
-    "stone=limestone": {
-      "model": "middle-earth:block/limestone"
+    {
+      "when": {
+        "stone": "limestone"
+      },
+      "apply": {
+        "model": "middle-earth:block/limestone"
+      }
     },
-    "stone=chalk": {
-      "model": "middle-earth:block/chalk"
+    {
+      "when": {
+        "stone": "chalk"
+      },
+      "apply": {
+        "model": "middle-earth:block/chalk"
+      }
     },
-    "stone=travertine": {
-      "model": "middle-earth:block/travertine"
+    {
+      "when": {
+        "stone": "travertine"
+      },
+      "apply": {
+        "model": "middle-earth:block/travertine"
+      }
     },
-    "stone=gabbro": {
-      "model": "middle-earth:block/gabbro"
+    {
+      "when": {
+        "stone": "gabbro"
+      },
+      "apply": {
+        "model": "middle-earth:block/gabbro"
+      }
     },
-    "stone=slate": {
-      "model": "middle-earth:block/slate"
+    {
+      "when": {
+        "stone": "slate"
+      },
+      "apply": {
+        "model": "middle-earth:block/slate"
+      }
     },
-    "stone=khagalaban": {
-      "model": "middle-earth:block/khagalaban"
+    {
+      "when": {
+        "stone": "khagalaban"
+      },
+      "apply": {
+        "model": "middle-earth:block/khagalaban"
+      }
     },
-    "stone=ironstone": {
-      "model": "middle-earth:block/ironstone"
+    {
+      "when": {
+        "stone": "ironstone"
+      },
+      "apply": {
+        "model": "middle-earth:block/ironstone"
+      }
     },
-    "stone=hematite": {
-      "model": "middle-earth:block/hematite"
+    {
+      "when": {
+        "stone": "hematite"
+      },
+      "apply": {
+        "model": "middle-earth:block/hematite"
+      }
     },
-    "stone=galonn": {
-      "model": "middle-earth:block/galonn"
+    {
+      "when": {
+        "stone": "galonn"
+      },
+      "apply": {
+        "model": "middle-earth:block/galonn"
+      }
     },
-    "stone=izheraban": {
-      "model": "middle-earth:block/izheraban"
+    {
+      "when": {
+        "stone": "izheraban"
+      },
+      "apply": {
+        "model": "middle-earth:block/izheraban"
+      }
     },
-    "stone=dolomite": {
-      "model": "middle-earth:block/dolomite"
+    {
+      "when": {
+        "stone": "dolomite"
+      },
+      "apply": {
+        "model": "middle-earth:block/dolomite"
+      }
     },
-    "stone=green_tuff": {
-      "model": "middle-earth:block/green_tuff"
+    {
+      "when": {
+        "stone": "green_tuff"
+      },
+      "apply": {
+        "model": "middle-earth:block/green_tuff"
+      }
     },
-    "stone=blue_tuff": {
-      "model": "middle-earth:block/blue_tuff"
+    {
+      "when": {
+        "stone": "blue_tuff"
+      },
+      "apply": {
+        "model": "middle-earth:block/blue_tuff"
+      }
+    },
+    {
+      "when": {
+        "gem": "adamant"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/adamant"
+      }
+    },
+    {
+      "when": {
+        "gem": "beryl"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/beryl"
+      }
+    },
+    {
+      "when": {
+        "gem": "hadorite"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/hadorite"
+      }
+    },
+    {
+      "when": {
+        "gem": "moonstone"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/moonstone"
+      }
+    },
+    {
+      "when": {
+        "gem": "onyx"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/onyx"
+      }
+    },
+    {
+      "when": {
+        "gem": "opal"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/opal"
+      }
+    },
+    {
+      "when": {
+        "gem": "ruby"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/ruby"
+      }
+    },
+    {
+      "when": {
+        "gem": "sapphire"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/sapphire"
+      }
     }
-  }
+  ]
 }

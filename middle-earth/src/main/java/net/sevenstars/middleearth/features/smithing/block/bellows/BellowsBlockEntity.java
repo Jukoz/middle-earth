@@ -1,12 +1,11 @@
 package net.sevenstars.middleearth.features.smithing.block.bellows;
 
+import net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleBlock;
+import net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleBlockEntity;
 import net.sevenstars.middleearth.features.smithing.SmithingBlockEntities;
 
 
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.smithing.block.forge.ForgeBlockEntity;
+import net.sevenstars.middleearth.features.smithing.block.forge.ForgeStation;
 import net.sevenstars.middleearth.sound.SoundsME;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -55,10 +54,13 @@ public class BellowsBlockEntity extends BlockEntity {
             if (!world.isClient()){
                 if(blockEntity.activate(direction)){
                     BlockPos forgePos = pos.offset(state.get(BellowsBlock.FACING));
-                    if(world.getBlockState(forgePos).isIn(TagKey.of(RegistryKeys.BLOCK, MiddleEarth.id("forge")))) {
-                        ForgeBlockEntity forgeBlockEntity = (ForgeBlockEntity) world.getBlockEntity(forgePos);
-                        if(forgeBlockEntity != null) {
-                            forgeBlockEntity.bellowsBoost();
+                    ForgeStation forge = ForgeStation.at(world, forgePos);
+                    if (forge != null) {
+                        if (forge.acceptsBellows(pos)) forge.pumped();
+                    } else {
+                        CrucibleBlockEntity crucible = CrucibleBlock.hearthOf(world, forgePos, world.getBlockState(forgePos));
+                        if(crucible != null) {
+                            crucible.bellowsBoost();
                         }
                     }
                     world.playSound((PlayerEntity)null,  pos, SoundsME.BELLOWS_PUSH, SoundCategory.BLOCKS, 2.0F, 1.0F);

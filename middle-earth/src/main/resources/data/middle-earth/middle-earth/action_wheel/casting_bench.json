@@ -1,0 +1,9 @@
+{
+  "blocks": [
+    "middle-earth:casting_bench"
+  ],
+  "title": "wheel.middle-earth.crucible.mould_title",
+  "source": {
+    "type": "middle-earth:casting_bench_moulds"
+  }
+}

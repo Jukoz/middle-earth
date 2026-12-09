@@ -17,6 +17,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -32,39 +33,35 @@ import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.sevenstars.middleearth.features.smithing.item.CrucibleTongsItem;
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
+import net.sevenstars.middleearth.item.items.rings.RingKnowledge;
+import net.sevenstars.middleearth.registries.content.rings.RingLorePageRegistry;
+import net.sevenstars.middleearth.wheel.ActionWheels;
+import net.sevenstars.middleearth.wheel.WheelTarget;
 
 /**
- * One cell of a formed refinery; each theme has its own part block, so it breaks with that theme's stone. It draws its slice of the theme's model and takes its shape from the model's cubes;
- * the block that stood here is kept by the Hearth. Using a cell works the lever, bellows or mould under the cursor (by hand only, never by
- * stepping on it);
- * breaking one brings the refinery apart and drops what this cell was built from. The bars take fuel for the fuelbox
- * behind them, and hoppers into any bottom-layer cell feed it.
+ * One cell of a formed refinery; each theme has its own part block, so it breaks with that theme's stone. It draws its
+ * slice of the theme's model and takes its shape from the model's cubes; the block that stood here is kept by the
+ * Hearth. Using a cell works the lever, bellows or mould under the cursor; breaking one brings the refinery apart and
+ * drops what this cell was built from. The bars take fuel for the kiln behind them, and hoppers into any bottom-layer
+ * cell feed it.
  */
 public class RefineryPartBlock extends Block {
     public static final MapCodec<RefineryPartBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         RefineryTheme.CODEC.fieldOf("theme").forGetter(b -> b.theme), createSettingsCodec()).apply(i, RefineryPartBlock::new));
     public static final EnumProperty<RefineryCell> PART = EnumProperty.of("part", RefineryCell.class, RefineryCell::isPart);
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
-    /** Only ever true on the bars: the fuelbox holds fuel, so the fire shows. */
     public static final BooleanProperty LIT = Properties.LIT;
 
-    /**
-     * Only the pot collides as a whole block, so nobody climbs into the crucible; the walls and roof round it collide
-     * exactly as drawn.
-     */
     private static final boolean[] SEALED = new boolean[RefineryShapes.CELLS];
 
     static {
         for (int i = 0; i < SEALED.length; i++) {
-            SEALED[i] = RefineryLayout.PARTS.get(i).kind() == RefineryLayout.Kind.GRAY_POT;
+            SEALED[i] = RefineryLayout.PARTS.get(i).kind() == RefineryLayout.Kind.CRUCIBLE;
         }
     }
 
-    /**
-     * The bars' grille is a flat plane in the model, so it gets a near-flat aiming box over it (a shape can't be
-     * zero thick); outline only, so it never collides.
-     */
     private static final float[][] GRILLE = {{0, 4, 13.875F, 16, 14, 14.125F}};
 
     private static final VoxelShape[][][] SOLID =new VoxelShape[RefineryTheme.values().length][RefineryShapes.CELLS][4];
@@ -97,10 +94,9 @@ public class RefineryPartBlock extends Block {
         builder.add(PART, FACING, LIT);
     }
 
-    /** Candle-level light: the bars while the fuelbox burns and the pot cell for the molten metal the pour runs from. */
     public static int luminance(BlockState state) {
         RefineryLayout.Kind kind = RefineryLayout.PARTS.get(cell(state)).kind();
-        return kind == RefineryLayout.Kind.BARS && state.get(LIT) || kind == RefineryLayout.Kind.GRAY_POT ? 3 : 0;
+        return kind == RefineryLayout.Kind.BARS && state.get(LIT) || kind == RefineryLayout.Kind.CRUCIBLE ? 3 : 0;
     }
 
     public static BlockState of(RefineryTheme theme, int cell, Direction front) {
@@ -174,7 +170,6 @@ public class RefineryPartBlock extends Block {
         return collision(theme, cell(state), state.get(FACING));
     }
 
-    // sealed cells collide as full cubes, which would otherwise make the game shade them like solid stone
     @Override
     protected float getAmbientOcclusionLightLevel(BlockState state, BlockView world, BlockPos pos) {
         return 1.0F;
@@ -194,14 +189,14 @@ public class RefineryPartBlock extends Block {
     }
 
     public static void registerEvents() {
-        // sneaking with an item in hand skips the block's own use, so the bars and the pot are handled here
+        RefineryWheels.register();
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             BlockState state = world.getBlockState(hit.getBlockPos());
             if (player.isSpectator() || hand != Hand.MAIN_HAND || !(state.getBlock() instanceof RefineryPartBlock)) {
                 return ActionResult.PASS;
             }
             RefineryLayout.Kind kind = RefineryLayout.PARTS.get(cell(state)).kind();
-            if (kind != RefineryLayout.Kind.BARS && kind != RefineryLayout.Kind.GRAY_POT && kind != RefineryLayout.Kind.CAULDRON) {
+            if (kind != RefineryLayout.Kind.BARS && kind != RefineryLayout.Kind.CRUCIBLE && kind != RefineryLayout.Kind.CAULDRON) {
                 return ActionResult.PASS;
             }
             RefineryHearthBlockEntity hearth = hearth(world, state, hit.getBlockPos());
@@ -209,13 +204,13 @@ public class RefineryPartBlock extends Block {
                 return ActionResult.PASS;
             }
             if (kind == RefineryLayout.Kind.CAULDRON) {
-                // the basin's quenched nuggets come out by hand
                 if (!world.isClient() && player instanceof ServerPlayerEntity serverPlayer) {
                     hearth.collectBasin(serverPlayer);
                 }
                 return ActionResult.SUCCESS;
             }
-            return kind == RefineryLayout.Kind.BARS ? useBars(hearth, player, world.isClient()) : usePot(hearth, player, world.isClient());
+            return kind == RefineryLayout.Kind.BARS ? useBars(hearth, player, world.isClient())
+                : usePot(hearth, player, hit, world.isClient());
         });
         for (Block part : DecorativeBlockRegistryME.REFINERY_PARTS) {
             ItemStorage.SIDED.registerForBlocks((world, pos, state, blockEntity, side) -> {
@@ -235,14 +230,11 @@ public class RefineryPartBlock extends Block {
         return fuelbox == null ? null : FilteringStorage.insertOnlyOf(InventoryStorage.of(fuelbox, null));
     }
 
-    /**
-     * Right-click with fuel feeds as much as fits; sneaking, any other item, an empty hand or a full fuelbox opens it.
-     * Fuel in the off hand counts when the main hand holds none.
-     */
+    /** Right-click with fuel feeds as much as fits; sneaking, any other item, an empty hand or a full fuelbox opens it. */
     private static ActionResult useBars(RefineryHearthBlockEntity hearth, PlayerEntity player, boolean client) {
         RefineryFuelbox fuelbox = hearth.fuelbox();
         ItemStack held = player.getMainHandStack();
-        if (!RefineryFuelbox.isFuel(held) && RefineryFuelbox.isFuel(player.getOffHandStack())) {
+        if (!RefineryFuelbox.isFuel(player.getEntityWorld(), held) && RefineryFuelbox.isFuel(player.getEntityWorld(), player.getOffHandStack())) {
             held = player.getOffHandStack();
         }
         if (!player.isSneaking() && fuelbox.accepts(held)) {
@@ -259,17 +251,42 @@ public class RefineryPartBlock extends Block {
         return ActionResult.SUCCESS;
     }
 
-    /**
-     * Right-click with metal or a catalyst puts one in; sneaking, anything else, an empty hand or a full slot for it opens
-     * the crucible screen.
-     */
-    private static ActionResult usePot(RefineryHearthBlockEntity hearth, PlayerEntity player, boolean client) {
+    /** Right-click with metal or a catalyst puts one in; otherwise it opens the pot's action wheel. */
+    private static ActionResult usePot(RefineryHearthBlockEntity hearth, PlayerEntity player, BlockHitResult hit, boolean client) {
+        ItemStack main = player.getMainHandStack();
+        if (CrucibleTongsItem.isCrucibleTongs(main)) {
+            if (!client && player.getEntityWorld() instanceof ServerWorld serverWorld) {
+                hearth.tongs(serverWorld, player, main);
+            }
+            return ActionResult.SUCCESS;
+        }
+        if (!hearth.hasPot()) {
+            if (!client) {
+                player.sendMessage(Text.translatable("message.middle-earth.crucible.no_pot"), true);
+            }
+            return ActionResult.SUCCESS;
+        }
+        if (hearth.nuggetsOnly()) {
+            if (!client && player instanceof ServerPlayerEntity serverPlayer) {
+                ActionWheels.open(serverPlayer, WheelTarget.block(hit.getBlockPos(), hit.getSide()));
+            }
+            return ActionResult.SUCCESS;
+        }
+        if (hearth.melt() != null) {
+            if (!client && player.getEntityWorld() instanceof ServerWorld serverWorld) {
+                RefineryTongsItem.flinch(serverWorld, player, hit.getPos());
+            }
+            return ActionResult.SUCCESS;
+        }
         RefineryCrucible crucible = hearth.crucible();
         ItemStack held = player.getMainHandStack();
-        if (hearth.melt() == null && !player.isSneaking() && crucible.slotFor(held) >= 0) {
+        int slot = crucible.slotFor(held);
+        boolean catalyst = RefineryCrucible.isCatalyst(held);
+        if (!player.isSneaking() && slot >= 0 && (!catalyst || slot < RefineryCrucible.METALS
+            || (RefineryWheels.base(hearth) != null && RingKnowledge.knows(player, RingLorePageRegistry.PURGING_THE_DROSS)))) {
             if (!client) {
-                boolean catalyst = RefineryCrucible.isCatalyst(held);
                 crucible.addOne(player.isCreative() ? held.copy() : held);
+                hearth.addedByHand(slot);
                 player.getEntityWorld().playSound(null, player.getBlockPos(), catalyst
                     ? SoundEvents.ITEM_BUNDLE_INSERT : SoundEvents.BLOCK_CHAIN_PLACE,
                     SoundCategory.BLOCKS, 0.6F, catalyst ? 1.0F : 0.8F);
@@ -277,7 +294,7 @@ public class RefineryPartBlock extends Block {
             return ActionResult.SUCCESS;
         }
         if (!client && player instanceof ServerPlayerEntity serverPlayer) {
-            hearth.openCrucible(serverPlayer);
+            ActionWheels.open(serverPlayer, WheelTarget.block(hit.getBlockPos(), hit.getSide()));
         }
         return ActionResult.SUCCESS;
     }

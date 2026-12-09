@@ -121,6 +121,7 @@ import net.sevenstars.middleearth.item.items.rings.RingLoreTomeLookProperty;
 import net.sevenstars.middleearth.recipe.lapidary.LapidaryEyewear;
 
 import net.sevenstars.middleearth.client.wheel.ActionWheelClient;
+import net.sevenstars.middleearth.client.wheel.CrosshairHudClient;
 
 public class MiddleEarthClient implements ClientModInitializer {
     
@@ -144,6 +145,8 @@ public class MiddleEarthClient implements ClientModInitializer {
             NpcDebugRenderer.register();
         BuildersToolRenderer.register();
         BuildersToolSelection.register();
+        net.sevenstars.middleearth.features.smithing.client.SoftMetalTooltip.register();
+        net.sevenstars.middleearth.features.smithing.client.AnvilGripClient.register();
         AtlasesME.registerAtlas();
 		// Lensed eyewear says which lenses it has.
 		ItemTooltipCallback.EVENT.register((stack, tooltipContext, type, lines) -> {
@@ -157,6 +160,7 @@ public class MiddleEarthClient implements ClientModInitializer {
 
         KeyInputHandler.register();
         ActionWheelClient.register();
+        CrosshairHudClient.register();
         ClientTickEvents.END_CLIENT_TICK.register(OnboardingFactionScreenController::tickPendingMandatory);
 
         // Register configs after client language files are loaded, and refresh comments on language switch
@@ -297,6 +301,7 @@ public class MiddleEarthClient implements ClientModInitializer {
 
     private void initializeRenderLayerMap() {
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.MORGUL_IVY, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(NatureBlockRegistryME.GEM_ORE, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.LAPIDARY_TABLE, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.HANGING_WEBS, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.CORNER_COBWEB, BlockRenderLayer.CUTOUT);
@@ -585,7 +590,9 @@ public class MiddleEarthClient implements ClientModInitializer {
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.WALL_LEAD_LANTERN, BlockRenderLayer.CUTOUT);
 
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.BRONZE_CHAIN, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.BRASS_CHAIN, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.BRONZE_BROAD_CHAIN, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.BRASS_BROAD_CHAIN, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.CRUDE_CHAIN, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.SPIKY_CHAIN, BlockRenderLayer.CUTOUT);
@@ -602,15 +609,18 @@ public class MiddleEarthClient implements ClientModInitializer {
         BlockRenderLayerMap.putBlock(BlockRegistryME.WAXED_OXIDIZED_COPPER_BARS, BlockRenderLayer.CUTOUT);
         
         BlockRenderLayerMap.putBlock(BlockRegistryME.BRONZE_BARS, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(BlockRegistryME.BRASS_BARS, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.CRUDE_BARS, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.TREATED_STEEL_BARS, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.TREATED_STEEL_DOOR, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.BURZUM_BARS, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.AGED_WOOD_DOOR, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.BRONZE_DOOR, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(BlockRegistryME.BRASS_DOOR, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.CRUDE_DOOR, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.AGED_WOOD_TRAPDOOR, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.BRONZE_TRAPDOOR, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(BlockRegistryME.BRASS_TRAPDOOR, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.CRUDE_TRAPDOOR, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BlockRegistryME.TREATED_STEEL_TRAPDOOR, BlockRenderLayer.CUTOUT);
 
@@ -689,7 +699,9 @@ public class MiddleEarthClient implements ClientModInitializer {
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.SKULL_CANDLE, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.CANDLE_HEAP, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.SMALL_BRONZE_CHANDELIER, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.SMALL_BRASS_CHANDELIER, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.BRONZE_CHANDELIER, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.BRASS_CHANDELIER, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.SMALL_CHANDELIER, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.CHANDELIER, BlockRenderLayer.CUTOUT);
 

@@ -36,6 +36,8 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.held_lights.HeldLightData;
 import org.jetbrains.annotations.Nullable;
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
+import net.sevenstars.middleearth.features.smithing.item.CrucibleLoad;
+import net.sevenstars.middleearth.features.smithing.item.CrucibleTongsItem;
 
 /** Lookup of which items give off held or worn light, built per side from the {@code held_light} registry. */
 public final class HeldLights {
@@ -169,6 +171,18 @@ public final class HeldLights {
             && RefineryTongsItem.isHot(RefineryTongsItem.held(stack));
     }
 
+    /** A molten crucible in Locking Crucible Tongs lights by its heat, up to 12. */
+    private static final HeldLight[] MOLTEN_CRUCIBLE = new HeldLight[13];
+
+    private static @Nullable HeldLight moltenCrucible(World world, ItemStack stack) {
+        if (!CrucibleTongsItem.isCrucibleTongs(stack)) return null;
+        CrucibleLoad load = CrucibleTongsItem.load(stack);
+        int level = load == null || load.storage() <= 0 ? 0 : Math.round(12 * Math.min(1, load.heatAt(world.getTime())));
+        if (level <= 0) return null;
+        if (MOLTEN_CRUCIBLE[level] == null) MOLTEN_CRUCIBLE[level] = new HeldLight.Glow(level, false, false, HeldLight.Hold.RAISED);
+        return MOLTEN_CRUCIBLE[level];
+    }
+
     public static @Nullable HeldLight active(boolean isClient, ItemStack stack) {
         if (hotTongs(stack)) {
             return HOT_IN_TONGS;
@@ -193,6 +207,7 @@ public final class HeldLights {
             // tongs work from either hand, so their glowing piece does too
             light = HOT_IN_TONGS;
         }
+        if (light == null) light = moltenCrucible(player.getEntityWorld(), player.getMainHandStack());
         return light != null ? light : worn(player);
     }
 

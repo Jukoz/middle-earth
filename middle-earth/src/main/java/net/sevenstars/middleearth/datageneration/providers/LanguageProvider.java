@@ -7,7 +7,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
-import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
@@ -40,6 +39,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Burzum", "Búrzum");
         specialNames.put("Edhel Steel", "Edhel-Steel");
         specialNames.put("Khazad Steel", "Khazâd-Steel");
+        specialNames.put("Thikil Mahalul", "Thikil-Mahalul");
         specialNames.put("Druwaith", "Drúwaith");
         specialNames.put("Lothlorien", "Lothlórien");
         specialNames.put("Elvenkings Halls", "Elvenking's Halls");
@@ -53,6 +53,8 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Capital", "Dale Capital");
         specialNames.put("Kings Guard", "King's Guard");
         specialNames.put("Weaver Sting", "Weaver's Sting");
+        specialNames.put("Coal Forge", "Forge Hearth");
+        specialNames.put("Crucible Tongs", "Locking Crucible Tongs");
     }
 
     @Override
@@ -90,10 +92,6 @@ public class LanguageProvider extends FabricLanguageProvider {
         TranslationEntries.bannerPatternEntries.forEach(name -> {
             createBannerTranslation(translationBuilder, "block", "banner." + name);
         });
-
-        for (MetalTypes metalTypes : MetalTypes.values()){
-            createTranslation(translationBuilder, "tooltip", "liquid_" + metalTypes.getName());
-        }
 
         for (BackAttachmentsME cape : BackAttachmentsME.values()){
             createTranslation(translationBuilder, "tooltip", cape.getName());

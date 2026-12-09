@@ -1,0 +1,6 @@
+{
+ "parent": "middle-earth:block/coal_forge/template_corner_end",
+ "textures": {
+  "stone": "middle-earth:block/cobbled_gneiss"
+ }
+}

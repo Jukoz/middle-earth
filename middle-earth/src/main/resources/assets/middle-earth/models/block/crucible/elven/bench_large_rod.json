@@ -1,0 +1,83 @@
+{
+  "textures": {
+    "foundry": "middle-earth:block/elven_foundry",
+    "particle": "middle-earth:block/elven_foundry"
+  },
+  "elements": [
+    {
+      "name": "bench 1",
+      "from": [
+        -8,
+        0,
+        0
+      ],
+      "to": [
+        8,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.7143,
+            6.16667,
+            9,
+            8
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            0.1429,
+            1,
+            2.4286,
+            2.83333
+          ],
+          "texture": "#foundry"
+        },
+        "south": {
+          "uv": [
+            9.2857,
+            6.16667,
+            11.5714,
+            8
+          ],
+          "texture": "#foundry"
+        },
+        "down": {
+          "uv": [
+            0.1429,
+            0.16667,
+            2.4286,
+            2.83333
+          ],
+          "texture": "#foundry"
+        }
+      }
+    },
+    {
+      "name": "bench 2",
+      "from": [
+        -8,
+        11,
+        0
+      ],
+      "to": [
+        8,
+        11.01,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2.28571,
+            12.83333,
+            4.57143,
+            15.5
+          ],
+          "texture": "#foundry"
+        }
+      }
+    }
+  ]
+}

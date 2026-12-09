@@ -1,0 +1,31 @@
+{
+ "textures": {
+  "bed": "middle-earth:block/casting_bench/bed/nugget_pair_east",
+  "particle": "#bed"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    11,
+    1
+   ],
+   "to": [
+    15,
+    11,
+    15
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      1,
+      15,
+      15
+     ],
+     "texture": "#bed"
+    }
+   }
+  }
+ ]
+}

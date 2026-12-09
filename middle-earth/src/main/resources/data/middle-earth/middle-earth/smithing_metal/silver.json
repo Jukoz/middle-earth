@@ -1,0 +1,7 @@
+{
+  "trim_material": "middle-earth:silver",
+  "ingot": "middle-earth:silver_ingot",
+  "nugget": "middle-earth:silver_nugget",
+  "raw": "middle-earth:raw_silver",
+  "soft": true
+}

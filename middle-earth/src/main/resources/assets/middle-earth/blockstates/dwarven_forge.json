@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,lit=false,part=bottom": {
+      "model": "middle-earth:block/dwarven_forge/bottom"
+    },
+    "facing=north,lit=false,part=top": {
+      "model": "middle-earth:block/dwarven_forge/top"
+    },
+    "facing=north,lit=true,part=bottom": {
+      "model": "middle-earth:block/dwarven_forge/bottom_on"
+    },
+    "facing=north,lit=true,part=top": {
+      "model": "middle-earth:block/dwarven_forge/top_on"
+    },
+    "facing=east,lit=false,part=bottom": {
+      "model": "middle-earth:block/dwarven_forge/bottom",
+      "y": 90
+    },
+    "facing=east,lit=false,part=top": {
+      "model": "middle-earth:block/dwarven_forge/top",
+      "y": 90
+    },
+    "facing=east,lit=true,part=bottom": {
+      "model": "middle-earth:block/dwarven_forge/bottom_on",
+      "y": 90
+    },
+    "facing=east,lit=true,part=top": {
+      "model": "middle-earth:block/dwarven_forge/top_on",
+      "y": 90
+    },
+    "facing=south,lit=false,part=bottom": {
+      "model": "middle-earth:block/dwarven_forge/bottom",
+      "y": 180
+    },
+    "facing=south,lit=false,part=top": {
+      "model": "middle-earth:block/dwarven_forge/top",
+      "y": 180
+    },
+    "facing=south,lit=true,part=bottom": {
+      "model": "middle-earth:block/dwarven_forge/bottom_on",
+      "y": 180
+    },
+    "facing=south,lit=true,part=top": {
+      "model": "middle-earth:block/dwarven_forge/top_on",
+      "y": 180
+    },
+    "facing=west,lit=false,part=bottom": {
+      "model": "middle-earth:block/dwarven_forge/bottom",
+      "y": 270
+    },
+    "facing=west,lit=false,part=top": {
+      "model": "middle-earth:block/dwarven_forge/top",
+      "y": 270
+    },
+    "facing=west,lit=true,part=bottom": {
+      "model": "middle-earth:block/dwarven_forge/bottom_on",
+      "y": 270
+    },
+    "facing=west,lit=true,part=top": {
+      "model": "middle-earth:block/dwarven_forge/top_on",
+      "y": 270
+    }
+  }
+}

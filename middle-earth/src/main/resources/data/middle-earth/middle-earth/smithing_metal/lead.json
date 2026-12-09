@@ -1,0 +1,7 @@
+{
+  "trim_material": "middle-earth:lead",
+  "ingot": "middle-earth:lead_ingot",
+  "nugget": "middle-earth:lead_nugget",
+  "raw": "middle-earth:raw_lead",
+  "soft": true
+}

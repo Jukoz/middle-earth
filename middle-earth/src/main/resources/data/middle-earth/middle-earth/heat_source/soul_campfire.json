@@ -1,0 +1,14 @@
+{
+  "blocks": [
+    "minecraft:soul_campfire"
+  ],
+  "properties": {
+    "lit": "true"
+  },
+  "max_heat": 70,
+  "seconds_to_max": 10,
+  "particle": {
+    "type": "minecraft:soul_fire_flame"
+  },
+  "sound": "minecraft:block.fire.ambient"
+}

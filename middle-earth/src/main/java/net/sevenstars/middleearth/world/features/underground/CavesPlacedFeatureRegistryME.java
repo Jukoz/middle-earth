@@ -102,6 +102,7 @@ public class CavesPlacedFeatureRegistryME {
     public static final RegistryKey<PlacedFeature> ORE_COPPER = registerKey("ore_copper");
     public static final RegistryKey<PlacedFeature> ORE_COPPER_UPPER = registerKey("ore_copper_upper");
     public static final RegistryKey<PlacedFeature> ORE_TIN = registerKey("ore_tin");
+    public static final RegistryKey<PlacedFeature> ORE_ZINC = registerKey("ore_zinc");
     public static final RegistryKey<PlacedFeature> ORE_LAPIS = registerKey("ore_lapis");
     public static final RegistryKey<PlacedFeature> ORE_LAPIS_ABUNDANT = registerKey("ore_lapis_abundant");
     public static final RegistryKey<PlacedFeature> ORE_LEAD = registerKey("ore_lead");
@@ -228,6 +229,7 @@ public class CavesPlacedFeatureRegistryME {
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> coalOre = registryEntryLookup.getOrThrow(CavesConfiguredFeatureRegistryME.ORE_COAL);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> copperOre = registryEntryLookup.getOrThrow(CavesConfiguredFeatureRegistryME.ORE_COPPER);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> tinOre = registryEntryLookup.getOrThrow(CavesConfiguredFeatureRegistryME.ORE_TIN);
+        RegistryEntry.Reference<ConfiguredFeature<?, ?>> zincOre = registryEntryLookup.getOrThrow(CavesConfiguredFeatureRegistryME.ORE_ZINC);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> lapisOre = registryEntryLookup.getOrThrow(CavesConfiguredFeatureRegistryME.ORE_LAPIS);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> leadOre = registryEntryLookup.getOrThrow(CavesConfiguredFeatureRegistryME.ORE_LEAD);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> quartziteOre = registryEntryLookup.getOrThrow(CavesConfiguredFeatureRegistryME.ORE_QUARTZITE);
@@ -355,6 +357,7 @@ public class CavesPlacedFeatureRegistryME {
         PlacedFeatures.register(featureRegisterable, ORE_COPPER_UPPER, copperOre, modifiersWithCount(10, HeightRangePlacementModifier.trapezoid(YOffset.fixed(80), YOffset.fixed(300))));
         PlacedFeatures.register(featureRegisterable, ORE_COPPER, copperOre, modifiersWithCount(12, HeightRangePlacementModifier.trapezoid(YOffset.fixed(MiddleEarthChunkGenerator.NURGON_LEVEL), YOffset.fixed(120))));
         PlacedFeatures.register(featureRegisterable, ORE_TIN, tinOre, modifiersWithCount(10, HeightRangePlacementModifier.trapezoid(YOffset.fixed(-20), YOffset.fixed(80))));
+        PlacedFeatures.register(featureRegisterable, ORE_ZINC, zincOre, modifiersWithCount(9, HeightRangePlacementModifier.trapezoid(YOffset.fixed(-32), YOffset.fixed(48))));
         PlacedFeatures.register(featureRegisterable, ORE_LAPIS, lapisOre, modifiersWithCount(1, HeightRangePlacementModifier.trapezoid(YOffset.fixed(MiddleEarthChunkGenerator.NURGON_LEVEL), YOffset.fixed(MiddleEarthChunkGenerator.DEEPSLATE_LEVEL))));
         PlacedFeatures.register(featureRegisterable, ORE_LAPIS_ABUNDANT, lapisOre, modifiersWithCount(2, HeightRangePlacementModifier.trapezoid(YOffset.fixed(MiddleEarthChunkGenerator.NURGON_LEVEL), YOffset.fixed(MiddleEarthChunkGenerator.DEEPSLATE_LEVEL))));
         PlacedFeatures.register(featureRegisterable, ORE_LEAD, leadOre, modifiersWithCount(9, HeightRangePlacementModifier.trapezoid(YOffset.fixed(-48), YOffset.fixed(16))));

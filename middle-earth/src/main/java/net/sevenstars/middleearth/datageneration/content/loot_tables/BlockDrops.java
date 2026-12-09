@@ -24,6 +24,8 @@ public class BlockDrops {
         {
             add(DecorativeBlockRegistryME.CITRINE_BULLSEYE_LAMP);
             add(DecorativeBlockRegistryME.MIRDAIN_BEAM_LAMP);
+            add(DecorativeBlockRegistryME.CRYSTAL_MIRROR);
+            add(DecorativeBlockRegistryME.LIGHT_CONCENTRATOR);
             add(DecorativeBlockRegistryME.SILVER_LANTERN);
             add(DecorativeBlockRegistryME.WALL_SILVER_LANTERN);
             add(DecorativeBlockRegistryME.ELVEN_LANTERN);
@@ -76,7 +78,9 @@ public class BlockDrops {
             add(DecorativeBlockRegistryME.CANDLE_HOLDER);
             add(DecorativeBlockRegistryME.CERAMIC_LAMP);
             add(DecorativeBlockRegistryME.SMALL_BRONZE_CHANDELIER);
+            add(DecorativeBlockRegistryME.SMALL_BRASS_CHANDELIER);
             add(DecorativeBlockRegistryME.BRONZE_CHANDELIER);
+            add(DecorativeBlockRegistryME.BRASS_CHANDELIER);
             add(DecorativeBlockRegistryME.SMALL_CHANDELIER);
             add(DecorativeBlockRegistryME.CHANDELIER);
 
@@ -92,7 +96,9 @@ public class BlockDrops {
             add(DecorativeBlockRegistryME.ROPE);
 
             add(DecorativeBlockRegistryME.BRONZE_CHAIN);
+            add(DecorativeBlockRegistryME.BRASS_CHAIN);
             add(DecorativeBlockRegistryME.BRONZE_BROAD_CHAIN);
+            add(DecorativeBlockRegistryME.BRASS_BROAD_CHAIN);
             add(DecorativeBlockRegistryME.CRUDE_CHAIN);
             add(DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN);
             add(DecorativeBlockRegistryME.SPIKY_CHAIN);

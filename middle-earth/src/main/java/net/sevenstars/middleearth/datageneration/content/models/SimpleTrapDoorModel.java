@@ -18,6 +18,7 @@ public class SimpleTrapDoorModel {
             add(new Trapdoor(BlockRegistryME.WATTLE_AND_WHITE_DAUB, BlockRegistryME.WATTLE_TRAPDOOR, true));
             add(new Trapdoor(BlockRegistryME.AGED_WOOD_TRAPDOOR, BlockRegistryME.AGED_WOOD_TRAPDOOR, true));
             add(new Trapdoor(BlockRegistryME.BRONZE_BLOCK, BlockRegistryME.BRONZE_TRAPDOOR, true));
+            add(new Trapdoor(BlockRegistryME.BRASS_BLOCK, BlockRegistryME.BRASS_TRAPDOOR, true));
             add(new Trapdoor(BlockRegistryME.CRUDE_BLOCK, BlockRegistryME.CRUDE_TRAPDOOR, true));
             add(new Trapdoor(BlockRegistryME.STEEL_BLOCK, BlockRegistryME.TREATED_STEEL_TRAPDOOR, true));
         }

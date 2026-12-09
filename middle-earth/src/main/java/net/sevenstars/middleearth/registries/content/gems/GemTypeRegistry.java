@@ -39,11 +39,11 @@ public class GemTypeRegistry {
     public static void bootstrap(Registerable<GemType> context) {
         RegistryEntryLookup<GemType> lookup = context.getRegistryLookup(GEM_TYPE_KEY);
         register(context, lookup, ADAMANT, gem(GemAspect.SPEED, 0xD9E5F1, SPEED_WORDS, 3));
-        register(context, lookup, RUBY, gem(GemAspect.ATTACK, 0xEA1C56, ATTACK_WORDS, 1));
+        register(context, lookup, RUBY, gem(GemAspect.ATTACK, 0xCE1313, ATTACK_WORDS, 1));
         register(context, lookup, SAPPHIRE, gem(GemAspect.DEFENSE, 0x328ECD, DEFENSE_WORDS, 1));
         register(context, lookup, BERYL, gem(GemAspect.UTILITY, 0x1FAE62, UTILITY_WORDS, 1));
-        register(context, lookup, HADORITE, gem(GemAspect.MEN, 0x9A74F2, UTILITY_WORDS, 2));
-        register(context, lookup, OPAL, gem(GemAspect.DWARVES, 0x8FD3F0, DEFENSE_WORDS, 2, 0xE58FC4, 0x8FD3F0, 0xFFFAF0));
+        register(context, lookup, HADORITE, gem(GemAspect.MEN, 0x9A74F2, DEFENSE_WORDS, 2));
+        register(context, lookup, OPAL, gem(GemAspect.DWARVES, 0x8FD3F0, UTILITY_WORDS, 2, 0xFC8870, 0x54D4F0, 0x4EDE92, 0xFFFDF7));
         register(context, lookup, ONYX, gem(GemAspect.MORGUL, 0x6E6E78, ATTACK_WORDS, 2));
         register(context, lookup, MOONSTONE, gem(GemAspect.ELVES, 0xA6CDF8, SPEED_WORDS, 2));
     }

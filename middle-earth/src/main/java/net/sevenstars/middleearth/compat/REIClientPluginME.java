@@ -21,7 +21,6 @@ import net.sevenstars.middleearth.features.artisan.compat.ArtisanTableDisplay;
 import net.sevenstars.middleearth.features.smithing.compat.AlloyingCategory;
 import net.sevenstars.middleearth.features.smithing.compat.AlloyingDisplay;
 import net.sevenstars.middleearth.features.artisan.gui.ArtisanTableScreen;
-import net.sevenstars.middleearth.features.smithing.gui.forge.ForgeAlloyingScreen;
 import net.sevenstars.middleearth.gui.structuremanager.bedtag.BedTagScreen;
 import net.sevenstars.middleearth.gui.structuremanager.structuremarker.StructureMarkerScreen;
 import net.sevenstars.middleearth.features.smithing.recipe.AlloyingRecipe;
@@ -35,7 +34,8 @@ public class REIClientPluginME implements REIClientPlugin {
         registry.add(new ArtisanTableCategory());
         registry.add(new AlloyingCategory());
         registry.addWorkstations(REICommonPluginME.ARTISAN_TABLE_CATEGORY, EntryStacks.of(ArtisanBlocks.ARTISAN_TABLE));
-        registry.addWorkstations(REICommonPluginME.FORGE_CATEGORY, EntryStacks.of(SmithingBlocks.FORGE));
+        registry.addWorkstations(REICommonPluginME.FORGE_CATEGORY, EntryStacks.of(SmithingBlocks.FOUNDRY), EntryStacks.of(SmithingBlocks.DWARVEN_FOUNDRY),
+                EntryStacks.of(SmithingBlocks.ELVEN_FOUNDRY), EntryStacks.of(SmithingBlocks.ORCISH_FOUNDRY));
     }
 
     @Override
@@ -63,6 +63,5 @@ public class REIClientPluginME implements REIClientPlugin {
             }
         });
         registry.registerClickArea(screen -> new Rectangle(75, 30, 20, 30), ArtisanTableScreen.class, REICommonPluginME.ARTISAN_TABLE_CATEGORY);
-        registry.registerClickArea(screen -> new Rectangle(75, 30, 20, 30), ForgeAlloyingScreen.class, REICommonPluginME.FORGE_CATEGORY);
     }
 }

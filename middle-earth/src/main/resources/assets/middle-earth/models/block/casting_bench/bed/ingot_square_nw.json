@@ -1,0 +1,31 @@
+{
+ "textures": {
+  "bed": "middle-earth:block/casting_bench/bed/ingot_square_nw",
+  "particle": "#bed"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    11,
+    1
+   ],
+   "to": [
+    16,
+    11,
+    16
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1,
+      1,
+      16,
+      16
+     ],
+     "texture": "#bed"
+    }
+   }
+  }
+ ]
+}

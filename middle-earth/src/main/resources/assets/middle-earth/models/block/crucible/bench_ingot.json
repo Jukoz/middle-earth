@@ -1,0 +1,83 @@
+{
+  "textures": {
+    "foundry": "middle-earth:block/foundry",
+    "particle": "middle-earth:block/foundry"
+  },
+  "elements": [
+    {
+      "name": "bench 1",
+      "from": [
+        -8,
+        0,
+        0
+      ],
+      "to": [
+        8,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.14286,
+            2.66667,
+            13.42857,
+            4.5
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            0.1429,
+            1,
+            2.4286,
+            2.83333
+          ],
+          "texture": "#foundry"
+        },
+        "south": {
+          "uv": [
+            8.85714,
+            2.66667,
+            11.14286,
+            4.5
+          ],
+          "texture": "#foundry"
+        },
+        "down": {
+          "uv": [
+            0.1429,
+            0.16667,
+            2.4286,
+            2.83333
+          ],
+          "texture": "#foundry"
+        }
+      }
+    },
+    {
+      "name": "bench 2",
+      "from": [
+        -8,
+        11,
+        0
+      ],
+      "to": [
+        8,
+        11.01,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.85714,
+            0,
+            7.14286,
+            2.66667
+          ],
+          "texture": "#foundry"
+        }
+      }
+    }
+  ]
+}

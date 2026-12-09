@@ -198,6 +198,10 @@ public class HelpingGenerator {
                 SimpleBlockModel.blocks.add(set.tin_ore());
                 MineablePickaxe.blocks.add(set.tin_ore());
             }
+            if(set.zinc_ore() != null){
+                SimpleBlockModel.blocks.add(set.zinc_ore());
+                MineablePickaxe.blocks.add(set.zinc_ore());
+            }
             if(set.lead_ore() != null){
                 SimpleBlockModel.blocks.add(set.lead_ore());
                 MineablePickaxe.blocks.add(set.lead_ore());

@@ -16,7 +16,7 @@ public enum RefineryTheme implements StringIdentifiable {
     BLACK_SPEECH("black_speech", "morgul", "ashenstone_brickwork", "ashenstone_brickwork", "burzum_bars", "ashenstone_table", "burzum_steel_block"),
     KHUZDUL("khuzdul", "khazad", "izheraban_brickwork", "izheraban_brickwork", "treated_steel_bars", "izheraban_table", "khazad_steel_block"),
     SINDARIN("sindarin", "edhel", "galonn_tiles", "dolomite_brick", "treated_steel_bars", "galonn_table", "edhel_steel_block"),
-    ADUNAIC("adunaic", "edain", "calcite_brickwork", "calcite_brickwork", "treated_steel_bars", "calcite_table", "steel_block");
+    ADUNAIC("adunaic", "edain", "andesite_brickwork", "andesite_brickwork", "treated_steel_bars", "andesite_table", "steel_block");
 
     public static final Codec<RefineryTheme> CODEC = StringIdentifiable.createCodec(RefineryTheme::values);
 
@@ -38,6 +38,16 @@ public enum RefineryTheme implements StringIdentifiable {
         this.steel = steel;
     }
 
+    /** Whose make a Refinery of this theme is, for race-gated alloys (the Edain one counts as standard). */
+    public net.sevenstars.middleearth.features.smithing.block.SmithingStyle style() {
+        return switch (this) {
+            case BLACK_SPEECH -> net.sevenstars.middleearth.features.smithing.block.SmithingStyle.ORCISH;
+            case KHUZDUL -> net.sevenstars.middleearth.features.smithing.block.SmithingStyle.DWARVEN;
+            case SINDARIN -> net.sevenstars.middleearth.features.smithing.block.SmithingStyle.ELVEN;
+            case ADUNAIC -> net.sevenstars.middleearth.features.smithing.block.SmithingStyle.STANDARD;
+        };
+    }
+
     @Override
     public String asString() {
         return id;
@@ -55,7 +65,6 @@ public enum RefineryTheme implements StringIdentifiable {
         return block(base);
     }
 
-    /** The crucible's slabs; Sindarin tops its galonn base with dolomite brick. */
     public Block slab() {
         return block(slabFamily + "_slab");
     }

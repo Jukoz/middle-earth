@@ -1,0 +1,57 @@
+{
+ "textures": {
+  "particle": "#stone"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    0
+   ],
+   "to": [
+    14,
+    10,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      0,
+      14,
+      10
+     ],
+     "texture": "#stone"
+    },
+    "south": {
+     "uv": [
+      2,
+      6,
+      14,
+      16
+     ],
+     "texture": "#stone"
+    },
+    "up": {
+     "uv": [
+      2,
+      0,
+      14,
+      2
+     ],
+     "texture": "#stone"
+    },
+    "down": {
+     "uv": [
+      2,
+      14,
+      14,
+      16
+     ],
+     "texture": "#stone"
+    }
+   }
+  }
+ ]
+}

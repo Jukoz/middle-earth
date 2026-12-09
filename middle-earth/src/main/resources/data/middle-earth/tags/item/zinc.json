@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "middle-earth:zinc_ingot",
+    "middle-earth:raw_zinc",
+    "middle-earth:zinc_ore",
+    "middle-earth:deepslate_zinc_ore",
+    "middle-earth:ashen_zinc_ore",
+    "middle-earth:khagalaban_zinc_ore",
+    "middle-earth:calcite_zinc_ore",
+    "middle-earth:limestone_zinc_ore",
+    "middle-earth:nurgon_zinc_ore"
+  ]
+}

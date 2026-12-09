@@ -2,7 +2,7 @@
   "parent": "middle-earth:lapidary/ruby/thorough",
   "display": {
     "icon": {
-      "id": "middle-earth:brilliant_cut_gem",
+      "id": "middle-earth:hexagon_cut_gem",
       "components": {
         "middle-earth:gem_type": "middle-earth:ruby"
       }

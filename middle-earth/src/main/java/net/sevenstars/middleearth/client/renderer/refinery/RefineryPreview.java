@@ -64,7 +64,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.sevenstars.middleearth.client.renderer.handheld.SetDownPieceRenderer;
 import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.gui.refinery.RefineryCrucibleScreen;
 import net.sevenstars.middleearth.gui.refinery.RefineryFuelboxScreen;
 
 /**
@@ -111,14 +110,11 @@ public final class RefineryPreview {
         BlockEntityRendererFactories.register(BlockEntityRegistryME.REFINERY_HEARTH, RefineryRenderer::new);
         EntityRendererRegistry.register(EntitiesME.SET_DOWN_PIECE,
             SetDownPieceRenderer::new);
-        // bars, the elven arch and the fire have see-through texels
         DecorativeBlockRegistryME.REFINERY_PARTS.forEach(part -> BlockRenderLayerMap.putBlock(part, BlockRenderLayer.CUTOUT));
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.REFINERY_HEARTH, BlockRenderLayer.CUTOUT);
         ParticleFactoryRegistry.getInstance().register(ParticleTypeRegistryME.MOLTEN_SPARK, MoltenSparkParticle.Factory::new);
         HandledScreens.register(ScreenHandlerRegistryME.REFINERY_FUELBOX_SCREEN_HANDLER,
             RefineryFuelboxScreen::new);
-        HandledScreens.register(ScreenHandlerRegistryME.REFINERY_CRUCIBLE_SCREEN_HANDLER,
-            RefineryCrucibleScreen::new);
     }
 
     private static void toggle(BlockPos pos) {
@@ -182,9 +178,7 @@ public final class RefineryPreview {
             } else if (ghost.wanted.isOf(SmithingBlocks.BELLOWS)) {
                 renderBellows(client, matrices, consumers, ghost.wanted, x, y, z);
             } else {
-                // also for blocks whose own renderer draws their model (the pot), so the world skips it
                 matrices.push();
-                // a hair larger than a block, so a ghost over a wrong block still shows through it
                 matrices.translate(x + 0.5, y + 0.5, z + 0.5);
                 matrices.scale(1.002F, 1.002F, 1.002F);
                 matrices.translate(-0.5, -0.5, -0.5);

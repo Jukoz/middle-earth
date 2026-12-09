@@ -12,7 +12,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.features.inscription.gui.InscriptionTableScreenHandler;
 import net.sevenstars.middleearth.gui.lapidarytable.LapidaryScreenHandler;
-import net.sevenstars.middleearth.gui.refinery.RefineryCrucibleScreenHandler;
 import net.sevenstars.middleearth.gui.refinery.RefineryFuelboxScreenHandler;
 import net.sevenstars.middleearth.gui.rings.RingLoreTomeScreenHandler;
 import net.sevenstars.middleearth.gui.rings.RingLoreTomeSource;
@@ -35,9 +34,6 @@ public class ScreenHandlerRegistryME {
     public static final ScreenHandlerType<RefineryFuelboxScreenHandler> REFINERY_FUELBOX_SCREEN_HANDLER
             = new ScreenHandlerType<>(RefineryFuelboxScreenHandler::new, FeatureFlags.VANILLA_FEATURES);
 
-    public static final ScreenHandlerType<RefineryCrucibleScreenHandler> REFINERY_CRUCIBLE_SCREEN_HANDLER
-            = new ScreenHandlerType<>(RefineryCrucibleScreenHandler::new, FeatureFlags.VANILLA_FEATURES);
-
     public static final ScreenHandlerType<BedTagScreenHandler> BED_TAG_SCREEN_HANDLER
             = new ExtendedScreenHandlerType<>(BedTagScreenHandler::new, BedTagScreenData.PACKET_CODEC);
 
@@ -48,7 +44,6 @@ public class ScreenHandlerRegistryME {
         register("lapidary_table", LAPIDARY_SCREEN_HANDLER);
         register("ring_lore_tome", RING_LORE_TOME_SCREEN_HANDLER);
         register("refinery_fuelbox", REFINERY_FUELBOX_SCREEN_HANDLER);
-        register("refinery_crucible", REFINERY_CRUCIBLE_SCREEN_HANDLER);
         register("cave_troll", CAVE_TROLL_SCREEN_HANDLER);
         register("structure_marker", STRUCTURE_MARKER_SCREEN_HANDLER);
         register("bed_tag", BED_TAG_SCREEN_HANDLER);

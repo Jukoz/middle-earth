@@ -11,6 +11,7 @@ public class Doors {
         {
             add(BlockRegistryME.AGED_WOOD_DOOR);
             add(BlockRegistryME.BRONZE_DOOR);
+            add(BlockRegistryME.BRASS_DOOR);
             add(BlockRegistryME.CRUDE_DOOR);
             add(BlockRegistryME.TREATED_STEEL_DOOR);
         }

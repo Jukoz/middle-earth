@@ -74,12 +74,20 @@ public class ToolItemsME {
 
     public static final Item BRONZE_PICKAXE = registerItemHandheld("bronze_pickaxe",
             Item::new, new Item.Settings().pickaxe(ToolMaterialsME.BRONZE, 0.5f, -2.8f));
+    public static final Item BRASS_PICKAXE = registerItemHandheld("brass_pickaxe",
+            Item::new, new Item.Settings().pickaxe(ToolMaterialsME.BRASS, 0.5f, -2.8f));
     public static final Item BRONZE_AXE = registerItemHandheld("bronze_axe",
             (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BRONZE, settings), new Item.Settings());
+    public static final Item BRASS_AXE = registerItemHandheld("brass_axe",
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BRASS, settings), new Item.Settings());
     public static final Item BRONZE_SHOVEL = registerItemHandheld("bronze_shovel",
             (settings) -> new ShovelItem(ToolMaterialsME.BRONZE, 1.5f, -3.0f, settings), new Item.Settings());
+    public static final Item BRASS_SHOVEL = registerItemHandheld("brass_shovel",
+            (settings) -> new ShovelItem(ToolMaterialsME.BRASS, 1.5f, -3.0f, settings), new Item.Settings());
     public static final Item BRONZE_HOE = registerItemHandheld("bronze_hoe",
             (settings) -> new HoeItem(ToolMaterialsME.BRONZE, -2.0f, -1.0f, settings), new Item.Settings());
+    public static final Item BRASS_HOE = registerItemHandheld("brass_hoe",
+            (settings) -> new HoeItem(ToolMaterialsME.BRASS, -2.0f, -1.0f, settings), new Item.Settings());
 
     public static final Item CRUDE_PICKAXE = registerItemHandheld("crude_pickaxe",
             Item::new, new Item.Settings().pickaxe(ToolMaterialsME.CRUDE, 0.5f, -2.8f));
@@ -151,29 +159,18 @@ public class ToolItemsME {
             (settings) -> new PipeItem(settings, 5), new Item.Settings().maxCount(1));
 
     public static final Item RING = registerItem(new RingItem(new Item.Settings().registryKey(BlockRegistryME.keyOfItem("ring"))), "ring");
-    // smithing tongs wear like the smithing hammer of their metal (iron has no hammer: between bronze and steel)
-    public static final Item COPPER_SMITHING_TONGS = tongs("copper_smithing_tongs", 32);
-    public static final Item IRON_SMITHING_TONGS = tongs("iron_smithing_tongs", 192);
-    public static final Item BRONZE_SMITHING_TONGS = tongs("bronze_smithing_tongs", 128);
-    public static final Item STEEL_SMITHING_TONGS = tongs("steel_smithing_tongs", 256);
-    public static final Item NOBLE_SMITHING_TONGS = tongs("noble_smithing_tongs", 512);
-    public static final Item DWARVEN_SMITHING_TONGS = tongs("dwarven_smithing_tongs", 256);
-    public static final Item DWARVEN_NOBLE_SMITHING_TONGS = tongs("dwarven_noble_smithing_tongs", 512);
-    public static final Item ELVEN_SMITHING_TONGS = tongs("elven_smithing_tongs", 256);
-    public static final Item ELVEN_NOBLE_SMITHING_TONGS = tongs("elven_noble_smithing_tongs", 512);
-    public static final Item ORCISH_SMITHING_TONGS = tongs("orcish_smithing_tongs", 256);
-    public static final Item ORCISH_ELITE_SMITHING_TONGS = tongs("orcish_elite_smithing_tongs", 512);
-    public static final Item MITHRIL_SMITHING_TONGS = tongs("mithril_smithing_tongs",
-            new Item.Settings().component(DataComponentTypes.UNBREAKABLE, Unit.INSTANCE));
+    // copper tongs wear like the copper smithing hammer; steel tongs never wear and are the only ones that grip rings
+    public static final Item COPPER_SMITHING_TONGS = tongs("copper_smithing_tongs", "Copper Smithing Tongs",
+            new Item.Settings().maxDamage(ToolMaterialsME.COPPER_HAMMER.durability()));
+    public static final Item STEEL_SMITHING_TONGS = tongs("steel_smithing_tongs", "Steel Smithing Tongs",
+            new Item.Settings().maxCount(1));
 
-    private static Item tongs(String name, int durability) {
-        return tongs(name, new Item.Settings().maxDamage(durability));
-    }
-
-    private static Item tongs(String name, Item.Settings settings) {
+    private static Item tongs(String name, String title, Item.Settings settings) {
         Item item = new RefineryTongsItem(settings.registryKey(BlockRegistryME.keyOfItem(name)));
         ItemGroupsME.TOOLS_CONTENTS.add(item.getDefaultStack());
-        return registerItem(item, name);
+        TranslationEntries.manualEntries.put("item." + MiddleEarth.MOD_ID + "." + name, title);
+        RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.ITEM, name));
+        return Registry.register(Registries.ITEM, BlockRegistryME.keyOfItem(name), item);
     }
 
     static {
@@ -185,9 +182,9 @@ public class ToolItemsME {
         ItemStack heated = ring(RingMetalRegistry.GOLD, 87, -60);
         heated.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
         ItemGroupsME.TOOLS_CONTENTS.add(heated);
-        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.COPPER, 64, -40, GemTypeRegistry.BERYL, GemCut.ROUND, 55));
-        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.GOLD, 87, -60, GemTypeRegistry.RUBY, GemCut.BRIOLETTE, 81));
-        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.MITHRIL, 95, 85, GemTypeRegistry.SAPPHIRE, GemCut.BRILLIANT, 94));
+        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.COPPER, 64, -40, GemTypeRegistry.BERYL, GemCut.RADIANT, 55));
+        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.GOLD, 87, -60, GemTypeRegistry.RUBY, GemCut.PEAR, 81));
+        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.MITHRIL, 95, 85, GemTypeRegistry.SAPPHIRE, GemCut.HEXAGON, 94));
         ItemGroupsME.TOOLS_CONTENTS.add(inscribedRing(RingMetalRegistry.SILVER, 83, 70, RingThemeRegistry.SINDARIN,
                 List.of(new RingForgingDataComponent.Inscribed(RingWordRegistry.SIGHT, 1)), List.of()));
         ItemGroupsME.TOOLS_CONTENTS.add(inscribedRing(RingMetalRegistry.COPPER, 64, -25, RingThemeRegistry.KHUZDUL,

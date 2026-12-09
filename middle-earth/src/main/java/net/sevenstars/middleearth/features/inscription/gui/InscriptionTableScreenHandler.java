@@ -37,6 +37,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionEnchantInfoPacket;
 import net.sevenstars.middleearth.features.inscription.recipe.InscriptionRecipe;
@@ -47,8 +48,14 @@ import net.sevenstars.middleearth.utils.ItemTagsME;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class InscriptionTableScreenHandler extends ScreenHandler {
+    /** Unaligned catalysts: no words of their own (only the common ones) and gone after one use. */
+    private static final Set<Item> SINGLE_USE_CATALYSTS = Set.of(Items.LAPIS_LAZULI, Items.DIAMOND, Items.EMERALD,
+            Items.AMETHYST_SHARD, Items.QUARTZ, ResourceItemsME.CITRINE_SHARD, ResourceItemsME.RED_AGATE_SHARD,
+            ResourceItemsME.QUARTZ_SHARD);
+
     private final ScreenHandlerContext context;
     private final World world;
     public List<RecipeEntry<InscriptionRecipe>> outputRecipes;
@@ -336,7 +343,7 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         }
 
         if(stackCatalyst.get(DataComponentTypes.MAX_DAMAGE) == null){
-            if (stackCatalyst.isOf(Items.LAPIS_LAZULI)) this.input.setStack(0, ItemStack.EMPTY);
+            if (SINGLE_USE_CATALYSTS.contains(stackCatalyst.getItem())) this.input.setStack(0, ItemStack.EMPTY);
             stackCatalyst.set(DataComponentTypes.MAX_DAMAGE, 2);
             stackCatalyst.setDamage(stackCatalyst.getDamage() + 1);
         } else {
@@ -379,9 +386,9 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
                 }
             }
             int cost = levelCost + k;
-            // Cut gems: -1 level per tier above 1, never below 1 (raw gems count as tier 1).
+            // Cut gems: -1 per level above 1 (T1/T2/T3 = levels 1/3/5), never below 1 (raw gems count as level 1).
             if (this.input.getStack(0).getItem() instanceof CutGemItem cutGem && cost > 0) {
-                cost = Math.max(1, cost - (cutGem.getCut().tier() - 1));
+                cost = Math.max(1, cost - (cutGem.getCut().level() - 1));
             }
             this.levelCost.set(cost);
         }

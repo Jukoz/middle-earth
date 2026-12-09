@@ -54,7 +54,6 @@ public class RefineryHearthBlock extends BlockWithEntity {
     public static final BooleanProperty FORMED = BooleanProperty.of("formed");
     public static final EnumProperty<RefineryTheme> THEME = EnumProperty.of("theme", RefineryTheme.class);
 
-    /** Set by the client entrypoint to toggle the ghost preview; does nothing on a dedicated server. */
     public static Consumer<BlockPos> previewToggle = pos -> {
     };
 
@@ -89,7 +88,6 @@ public class RefineryHearthBlock extends BlockWithEntity {
         return state.rotate(mirror.getRotation(state.get(FACING)));
     }
 
-    // formed, the Hearth is the centre cell of the model and takes that cell's shape
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return state.get(FORMED) ? RefineryPartBlock.solid(state.get(THEME), 0, state.get(FACING)) : VoxelShapes.fullCube();

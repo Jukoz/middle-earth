@@ -4,17 +4,17 @@ import net.minecraft.text.TextColor;
 import net.minecraft.util.math.MathHelper;
 import net.sevenstars.middleearth.MiddleEarth;
 
-/** The nine polarity bands, from Hallowed (+100) to Doom-Wrought (-100). */
+/** The nine polarity bands, from Hallowed (+100) to Corrupted (-100). */
 public enum RingPolarity {
     HALLOWED("hallowed", 76, 100, 0xFFF4C2),
-    PRESERVING("preserving", 51, 75, 0xE6E9A6),
+    EXALTED("exalted", 51, 75, 0xE6E9A6),
     STEADFAST("steadfast", 26, 50, 0xBFE3B4),
-    UNCLOUDED("unclouded", 6, 25, 0xB4D7E3),
-    UNBOUND("unbound", -5, 5, 0xC8C8C8),
-    WEARY("weary", -25, -6, 0xB4A6C8),
-    ENSNARING("ensnaring", -50, -26, 0x9C7AB4),
-    WRAITH_BINDING("wraith_binding", -75, -51, 0x8A4E8A),
-    DOOM_WROUGHT("doom_wrought", -100, -76, 0xA0282C);
+    FAIR("fair", 6, 25, 0xB4D7E3),
+    NEUTRAL("neutral", -5, 5, 0xC8C8C8),
+    WAYWARD("wayward", -25, -6, 0xB4A6C8),
+    TAINTED("tainted", -50, -26, 0x9C7AB4),
+    SHADOWED("shadowed", -75, -51, 0x8A4E8A),
+    CORRUPTED("corrupted", -100, -76, 0xA0282C);
 
     public static final int MIN = -100;
     public static final int MAX = 100;
@@ -38,7 +38,7 @@ public enum RingPolarity {
                 return band;
             }
         }
-        return UNBOUND;
+        return NEUTRAL;
     }
 
     public String id() {

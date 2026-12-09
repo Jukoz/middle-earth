@@ -102,7 +102,7 @@ public class LapidaryScreen extends HandledScreen<LapidaryScreenHandler> {
             new ItemStack(Items.CANDLE), Text.translatable("gui.middle-earth.lapidary.mode.reading"),
             () -> setMode(false)));
         facetingButton = add(new IconButton(modeX, y + LapidaryScreenHandler.INVENTORY_Y + 22, 20,
-            ResourceItemsME.cutGem(GemCut.BRILLIANT, GemTypeRegistry.RUBY),
+            ResourceItemsME.cutGem(GemCut.HEXAGON, GemTypeRegistry.RUBY),
             Text.translatable("gui.middle-earth.lapidary.mode.faceting"), () -> setMode(true)));
         faceting.init(x, y);
         updateModeButtons();

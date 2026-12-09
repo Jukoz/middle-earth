@@ -8,9 +8,7 @@ import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeverBlock;
 import net.minecraft.block.SlabBlock;
-import net.minecraft.block.enums.BlockFace;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
@@ -27,12 +25,12 @@ import net.minecraft.world.BlockView;
 
 /**
  * The Metallurgic Refinery build, relative to its Hearth. "Front" is the Hearth's facing (towards whoever placed it),
- * "right" is the side the gray pot's mouth opens to. Shared by the server check and the client's ghost preview.
+ * "right" is the side the Crucible's mouth opens to. Shared by the server check and the client's ghost preview.
  */
 public final class RefineryLayout {
     public enum Kind {
-        HEARTH, BASE, BARS, GRAY_POT, HORSESHOE, MOUTH, POUR_LEVER, TOP_SLAB, SIDE_SLAB, CHIMNEY,
-        CAULDRON, TABLE, PLATE, BELLOWS
+        HEARTH, BASE, BARS, CRUCIBLE, HORSESHOE, MOUTH, CORNER_SLAB, TOP_SLAB, SIDE_SLAB, CHIMNEY,
+        CAULDRON, TABLE, PLATE, BELLOWS, HOOD
     }
 
     /** One cell: {@code right}, {@code up} and {@code front} blocks away from the Hearth, and its name. */
@@ -49,12 +47,12 @@ public final class RefineryLayout {
         part(Kind.BASE, 1, 0, 0, RefineryCell.BASE_RIGHT), part(Kind.BASE, -1, 0, 1, RefineryCell.BASE_FRONT_LEFT),
         part(Kind.BASE, 1, 0, 1, RefineryCell.BASE_FRONT_RIGHT),
         part(Kind.BARS, 0, 0, 1, RefineryCell.BARS),
-        part(Kind.GRAY_POT, 0, 1, 0, RefineryCell.POT),
+        part(Kind.CRUCIBLE, 0, 1, 0, RefineryCell.POT),
         part(Kind.HORSESHOE, -1, 1, -1, RefineryCell.WALL_BACK_LEFT), part(Kind.HORSESHOE, 0, 1, -1, RefineryCell.WALL_BACK),
         part(Kind.HORSESHOE, -1, 1, 0, RefineryCell.WALL_LEFT), part(Kind.HORSESHOE, -1, 1, 1, RefineryCell.WALL_FRONT_LEFT),
         part(Kind.HORSESHOE, 0, 1, 1, RefineryCell.WALL_FRONT),
         part(Kind.MOUTH, 1, 1, 0, RefineryCell.MOUTH),
-        part(Kind.POUR_LEVER, 1, 1, 1, RefineryCell.POUR_LEVER),
+        part(Kind.CORNER_SLAB, 1, 1, 1, RefineryCell.CORNER_FRONT), part(Kind.CORNER_SLAB, 1, 1, -1, RefineryCell.CORNER_BACK),
         part(Kind.TOP_SLAB, 0, 2, 0, RefineryCell.ROOF),
         part(Kind.SIDE_SLAB, -1, 2, -1, RefineryCell.ROOF_BACK_LEFT), part(Kind.SIDE_SLAB, 0, 2, -1, RefineryCell.ROOF_BACK),
         part(Kind.SIDE_SLAB, -1, 2, 0, RefineryCell.ROOF_LEFT), part(Kind.SIDE_SLAB, -1, 2, 1, RefineryCell.ROOF_FRONT_LEFT),
@@ -63,9 +61,10 @@ public final class RefineryLayout {
         part(Kind.CAULDRON, 0, 0, -2, RefineryCell.BASIN),
         part(Kind.TABLE, 2, 0, 0, RefineryCell.PEDESTAL),
         part(Kind.PLATE, 2, 1, 0, RefineryCell.MOULD),
-        part(Kind.BELLOWS, 1, 0, 2, RefineryCell.BELLOWS));
+        part(Kind.BELLOWS, 1, 0, 2, RefineryCell.BELLOWS),
+        part(Kind.HOOD, 1, 2, -1, RefineryCell.HOOD_BACK), part(Kind.HOOD, 1, 2, 0, RefineryCell.HOOD),
+        part(Kind.HOOD, 1, 2, 1, RefineryCell.HOOD_FRONT));
 
-    /** The base cells that decide the theme. */
     private static final List<Part> BASE = PARTS.stream().filter(p -> p.kind == Kind.BASE).toList();
 
     private RefineryLayout() {
@@ -123,7 +122,7 @@ public final class RefineryLayout {
         return best;
     }
 
-    /** Cells still wrong, in build order. With no theme yet every theme-stone cell counts as missing. */
+    /** Cells still wrong, in build order. */
     public static List<Part> missing(World world, BlockPos hearth, Direction front, @Nullable RefineryTheme theme) {
         List<Part> missing = new ArrayList<>();
         for (Part part : PARTS) {
@@ -139,10 +138,11 @@ public final class RefineryLayout {
             case HEARTH -> state.getBlock() instanceof RefineryHearthBlock;
             case BASE, HORSESHOE -> theme != null && state.isOf(theme.base());
             case BARS -> theme != null && state.isOf(theme.bars());
-            case GRAY_POT -> state.isOf(DecorativeBlockRegistryME.GRAY_POT);
+            case CRUCIBLE -> state.isOf(SmithingBlocks.CRUCIBLE);
             case MOUTH -> clear(state);
-            case POUR_LEVER -> lever(state, right(front));
+            case CORNER_SLAB -> theme != null && state.isOf(theme.verticalSlab()) && !state.get(VerticalSlabBlock.DOUBLE);
             case TOP_SLAB -> theme != null && state.isOf(theme.slab()) && state.get(SlabBlock.TYPE) == SlabType.TOP;
+            case HOOD -> theme != null && state.isOf(theme.slab()) && state.get(SlabBlock.TYPE) == SlabType.BOTTOM;
             case SIDE_SLAB -> theme != null && state.isOf(theme.verticalSlab()) && !state.get(VerticalSlabBlock.DOUBLE);
             case CHIMNEY -> state.isOf(DecorativeBlockRegistryME.CHIMNEY);
             case CAULDRON -> state.isOf(Blocks.WATER_CAULDRON);
@@ -152,13 +152,8 @@ public final class RefineryLayout {
         };
     }
 
-    /** The mouth counts as clear when empty or only lit by a beam lamp's light block. */
     public static boolean clear(BlockState state) {
         return state.isAir() || state.getBlock() instanceof BeamLightBlock;
-    }
-
-    private static boolean lever(BlockState state, Direction out) {
-        return state.isOf(Blocks.LEVER) && state.get(LeverBlock.FACE) == BlockFace.WALL && state.get(LeverBlock.FACING) == out;
     }
 
     /** The block a missing cell wants (for its name and the preview outline); null for the mouth, which must stay empty. */
@@ -168,16 +163,15 @@ public final class RefineryLayout {
             case HEARTH, MOUTH -> null;
             case BASE, HORSESHOE -> shown.base().getDefaultState();
             case BARS -> shown.bars().getDefaultState();
-            case GRAY_POT -> DecorativeBlockRegistryME.GRAY_POT.getDefaultState();
-            case POUR_LEVER -> Blocks.LEVER.getDefaultState().with(LeverBlock.FACE, BlockFace.WALL)
-                .with(LeverBlock.FACING, right(front));
+            case CRUCIBLE -> SmithingBlocks.CRUCIBLE.getDefaultState();
+            case CORNER_SLAB -> sideSlab(shown, part, front);
             case TOP_SLAB -> shown.slab().getDefaultState().with(SlabBlock.TYPE, SlabType.TOP);
+            case HOOD -> shown.slab().getDefaultState().with(SlabBlock.TYPE, SlabType.BOTTOM);
             case SIDE_SLAB -> sideSlab(shown, part, front);
             case CHIMNEY -> DecorativeBlockRegistryME.CHIMNEY.getDefaultState();
             case CAULDRON -> Blocks.WATER_CAULDRON.getDefaultState();
             case TABLE -> shown.table().getDefaultState();
             case PLATE -> CookingBlocks.CERAMIC_PLATE.getDefaultState();
-            // the bellows blows along its facing: back toward the base block it stands in front of
             case BELLOWS -> SmithingBlocks.BELLOWS.getDefaultState().with(Properties.HORIZONTAL_FACING, front.getOpposite());
         };
     }
@@ -188,7 +182,8 @@ public final class RefineryLayout {
         if (!state.contains(VerticalSlabBlock.FACING)) {
             return state;
         }
-        Direction facing = part.front < 0 ? front.getOpposite() : part.front > 0 ? front : right(front).getOpposite();
+        Direction facing = part.kind == Kind.CORNER_SLAB ? right(front) : part.front < 0 ? front.getOpposite() : part.front > 0 ? front
+            : right(front).getOpposite();
         return state.with(VerticalSlabBlock.FACING, facing);
     }
 
@@ -205,7 +200,7 @@ public final class RefineryLayout {
         throw new IllegalArgumentException(kind.name());
     }
 
-    /** Facing a bellows placed at {@code pos} should take to blow at its base block, if it stands in the bellows spot of an unformed refinery. */
+    /** Facing a bellows placed at {@code pos} should take to blow at its base block. */
     public static @Nullable Direction bellowsFacing(BlockView world, BlockPos pos) {
         int cell = index(Kind.BELLOWS);
         for (Direction front : Direction.Type.HORIZONTAL) {
@@ -223,8 +218,6 @@ public final class RefineryLayout {
         return cell.offset(right(front), -part.right).down(part.up).offset(front, -part.front);
     }
 
-    // The model is drawn facing south in pixels, its Hearth cell at x16..32, z16..32: +x is "right", +z is "front".
-
     /** A point given in model pixels, placed in the world for a Hearth at {@code hearth} facing {@code front}. */
     public static Vec3d toWorld(BlockPos hearth, Direction front, double x, double y, double z) {
         Direction right = right(front);
@@ -240,7 +233,6 @@ public final class RefineryLayout {
             24 + 16 * (dx * front.getOffsetX() + dz * front.getOffsetZ()));
     }
 
-    /** True when a model-pixel point lies in a generated box (x1, y1, z1, x2, y2, z2), grown by {@code grow} pixels. */
     public static boolean inside(Vec3d p, float[] box, double grow) {
         return p.x >= box[0] - grow && p.x <= box[3] + grow && p.y >= box[1] - grow && p.y <= box[4] + grow
             && p.z >= box[2] - grow && p.z <= box[5] + grow;

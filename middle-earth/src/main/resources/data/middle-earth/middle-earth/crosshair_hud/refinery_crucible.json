@@ -1,0 +1,16 @@
+{
+  "blocks": [
+    "middle-earth:morgul_refinery_part",
+    "middle-earth:khazad_refinery_part",
+    "middle-earth:edhel_refinery_part",
+    "middle-earth:edain_refinery_part"
+  ],
+  "properties": {
+    "part": "pot"
+  },
+  "held_items": [
+    "middle-earth:copper_smithing_tongs",
+    "middle-earth:steel_smithing_tongs"
+  ],
+  "source": "middle-earth:refinery_pot"
+}

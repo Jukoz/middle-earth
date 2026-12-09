@@ -39,10 +39,11 @@ public class InscriptionWordBank {
         wordBank.put(ResourceItemsME.RAW_SAPPHIRE, "flame");
         wordBank.put(ResourceItemsME.RAW_SAPPHIRE, "sturdy");
 
-        wordBank.put(Items.EMERALD, "broad");
-        wordBank.put(Items.EMERALD, "careful");
-        wordBank.put(Items.EMERALD, "long");
-        wordBank.put(Items.EMERALD, "gifted");
+        // emerald is unaligned like lapis now; beryl carries the utility words
+        wordBank.put(ResourceItemsME.RAW_BERYL, "broad");
+        wordBank.put(ResourceItemsME.RAW_BERYL, "careful");
+        wordBank.put(ResourceItemsME.RAW_BERYL, "long");
+        wordBank.put(ResourceItemsME.RAW_BERYL, "gifted");
 
         wordBank.put(ResourceItemsME.RAW_ADAMANT, "swift");
 

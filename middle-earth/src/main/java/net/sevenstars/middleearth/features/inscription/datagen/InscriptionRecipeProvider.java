@@ -244,6 +244,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("blessing")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_respiration_1")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -254,6 +258,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("blessing")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_respiration_2")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -264,6 +272,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("blessing")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_respiration_3")));
                 //endregion
 
@@ -461,6 +473,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("edge")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_looting_1")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -471,6 +487,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("edge")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_looting_2")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -481,6 +501,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("edge")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_looting_3")));
                 //endregion
 
@@ -545,6 +569,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("cutter")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_sweeping_edge_1")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -555,6 +583,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("cutter")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_sweeping_edge_2")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -565,6 +597,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("cutter")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_sweeping_edge_3")));
                 //endregion
 
@@ -643,6 +679,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("point")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_piercing_1")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -652,6 +692,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("point")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_piercing_2")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -661,6 +705,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("point")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_piercing_3")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -670,6 +718,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("point")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_piercing_4")));
 
                 //endregion
@@ -759,6 +811,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("collector")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_fortune_1")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -769,6 +825,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("collector")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_fortune_2")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -779,6 +839,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("collector")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_fortune_3")));
                 //endregion
 
@@ -790,6 +854,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("collector")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_silk_touch")));
                 //endregion
 
@@ -877,6 +945,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("core")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_aule_blessing_1")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -886,6 +958,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("core")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_aule_blessing_2")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -895,6 +971,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("core")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_aule_blessing_3")));
                 //endregion
 
@@ -1011,6 +1091,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("collector")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_hewing_1")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -1020,6 +1104,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("collector")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_hewing_2")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -1029,6 +1117,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("collector")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_hewing_3")));
                 //endregion
 
@@ -1040,6 +1132,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("cutter")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_tree_feller_1")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -1049,6 +1145,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("cutter")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_tree_feller_2")));
 
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
@@ -1058,6 +1158,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("cutter")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_tree_feller_3")));
                 //endregion
 
@@ -1069,6 +1173,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("traveller")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_high_step")));
                 //endregion
 
@@ -1080,6 +1188,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("collector")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_miner_reach")));
                 //endregion
 
@@ -1161,6 +1273,10 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .addWord("edge")
                         .criterion(hasItem(Items.EMERALD),
                                 conditionsFromItem(Items.EMERALD))
+                        .criterion(hasItem(ResourceItemsME.RAW_BERYL),
+                                conditionsFromItem(ResourceItemsME.RAW_BERYL))
+                        .criterion(hasItem(ResourceItemsME.RAW_OPAL),
+                                conditionsFromItem(ResourceItemsME.RAW_OPAL))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_vantage")));
                 //endregion
             }

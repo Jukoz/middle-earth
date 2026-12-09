@@ -74,6 +74,19 @@ public class RefineryCrucible extends SimpleInventory {
         return null;
     }
 
+    public static List<MetalTypes> oreMetals() {
+        return SOURCES.stream().map(Source::metal).toList();
+    }
+
+    public static @Nullable Item raw(MetalTypes metal) {
+        for (Source source : SOURCES) {
+            if (source.metal == metal) {
+                return source.raw;
+            }
+        }
+        return null;
+    }
+
     public static @Nullable MetalTypes ore(ItemStack stack) {
         for (Source source : SOURCES) {
             if (!stack.isEmpty() && (stack.isOf(source.raw) || stack.isIn(source.ores))) {
@@ -132,7 +145,7 @@ public class RefineryCrucible extends SimpleInventory {
         return items;
     }
 
-    /** True when every piece in the metal slots is an ingot of the same ring metal, or there are none: the ring mould shows. */
+    /** True when every piece in the metal slots is an ingot of the same ring metal, or there are none. */
     public boolean ringMould() {
         MetalTypes metal = null;
         for (ItemStack stack : metalsExcept(-1)) {
@@ -197,7 +210,7 @@ public class RefineryCrucible extends SimpleInventory {
     }
 
     /** An alloy ingredient takes the piece itself, or a raw piece or ore block in place of its metal's ingot. */
-    private static boolean matches(Ingredient input, ItemStack stack) {
+    static boolean matches(Ingredient input, ItemStack stack) {
         if (input.test(stack)) {
             return true;
         }
@@ -212,6 +225,15 @@ public class RefineryCrucible extends SimpleInventory {
             }
         }
         return false;
+    }
+
+    public boolean metalsFull() {
+        return metalsExcept(-1).size() == METALS;
+    }
+
+    public @Nullable MetalTypes ringLoad() {
+        List<ItemStack> items = metalsExcept(-1);
+        return items.size() == METALS ? same(items, RefineryCrucible::ringIngot) : null;
     }
 
     /** What a full load makes; null until all four metal slots hold a valid load (and always null on the client). */
@@ -268,10 +290,7 @@ public class RefineryCrucible extends SimpleInventory {
         return 1;
     }
 
-    /**
-     * The empty slot one {@code stack} would go into, or -1. A catalyst that is also an alloy ingredient (ash) goes with
-     * the metal only when the metal already there is heading for that alloy.
-     */
+    /** The empty slot one {@code stack} would go into, or -1. */
     public int slotFor(ItemStack stack) {
         boolean catalyst = isCatalyst(stack);
         boolean toMetal = !catalyst || !metalsExcept(-1).isEmpty() && alloys != null;

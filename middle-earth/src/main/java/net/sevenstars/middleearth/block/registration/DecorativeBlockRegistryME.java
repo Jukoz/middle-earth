@@ -58,6 +58,8 @@ import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
 import net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock;
 import net.sevenstars.middleearth.block.special.refinery.RefineryTheme;
+import net.sevenstars.middleearth.block.special.optics.CrystalMirrorBlock;
+import net.sevenstars.middleearth.block.special.optics.LightConcentratorBlock;
 import net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlock;
 
 public class DecorativeBlockRegistryME {
@@ -141,7 +143,11 @@ public class DecorativeBlockRegistryME {
             CandleHeapBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).nonOpaque().luminance(createLightLevelFromLitBlockState(10)));
     public static final Block SMALL_BRONZE_CHANDELIER = registerBlockWithItem("small_bronze_chandelier",
             SmallChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
+    public static final Block SMALL_BRASS_CHANDELIER = registerBlockWithItem("small_brass_chandelier",
+            SmallChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
     public static final Block BRONZE_CHANDELIER = registerBlockWithItem("bronze_chandelier",
+            ChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
+    public static final Block BRASS_CHANDELIER = registerBlockWithItem("brass_chandelier",
             ChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
     public static final Block SMALL_CHANDELIER = registerBlockWithItem("small_chandelier",
             SmallChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
@@ -593,7 +599,11 @@ public class DecorativeBlockRegistryME {
 
     public static final Block BRONZE_CHAIN = registerBlockWithItem("bronze_chain",
             ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
+    public static final Block BRASS_CHAIN = registerBlockWithItem("brass_chain",
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
     public static final Block BRONZE_BROAD_CHAIN = registerBlockWithItem("bronze_broad_chain",
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
+    public static final Block BRASS_BROAD_CHAIN = registerBlockWithItem("brass_broad_chain",
             ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
     public static final Block CRUDE_CHAIN = registerBlockWithItem("crude_chain",
             ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.oxidized()));
@@ -755,6 +765,12 @@ public class DecorativeBlockRegistryME {
             settings -> new BeamLampBlock(BeamLampKind.MIRDAIN, settings),
             AbstractBlock.Settings.create().luminance(state -> state.get(Properties.LIT) ? BeamLampKind.GLOW : 0)
                     .strength(1.0f).nonOpaque().sounds(BlockSoundGroup.LANTERN).pistonBehavior(PistonBehavior.DESTROY));
+
+    /** From the assets repo's crystal and light set; placeable, no behaviour yet. */
+    public static final Block CRYSTAL_MIRROR = registerBlockWithItem("crystal_mirror", CrystalMirrorBlock::new,
+            AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).strength(1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block LIGHT_CONCENTRATOR = registerBlockWithItem("light_concentrator", LightConcentratorBlock::new,
+            AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).strength(1.5f).nonOpaque());
 
     public static final Block REINFORCED_SCAFFOLDING = registerBlock("reinforced_scaffolding",
             ReinforcedScaffoldingBlock::new, AbstractBlock.Settings.copy(Blocks.SCAFFOLDING).mapColor(MapColor.SPRUCE_BROWN)

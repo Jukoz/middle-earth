@@ -48,14 +48,18 @@ public class SimpleBlockModel {
             //METALS
             add(BlockRegistryME.RAW_MITHRIL_BLOCK);
             add(BlockRegistryME.MITHRIL_BLOCK);
+            add(BlockRegistryME.THIKIL_MAHALUL_BLOCK);
             add(BlockRegistryME.RAW_TIN_BLOCK);
+            add(BlockRegistryME.RAW_ZINC_BLOCK);
             add(BlockRegistryME.TIN_BLOCK);
+            add(BlockRegistryME.ZINC_BLOCK);
             add(BlockRegistryME.RAW_LEAD_BLOCK);
             add(BlockRegistryME.LEAD_BLOCK);
             add(BlockRegistryME.RAW_SILVER_BLOCK);
             add(BlockRegistryME.SILVER_BLOCK);
 
             add(BlockRegistryME.BRONZE_BLOCK);
+            add(BlockRegistryME.BRASS_BLOCK);
             add(BlockRegistryME.CRUDE_BLOCK);
             add(BlockRegistryME.STEEL_BLOCK);
             add(BlockRegistryME.KHAZAD_STEEL_BLOCK);

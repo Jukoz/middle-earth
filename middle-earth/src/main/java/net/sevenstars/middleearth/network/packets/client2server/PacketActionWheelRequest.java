@@ -33,7 +33,7 @@ public class PacketActionWheelRequest extends ClientToServerPacket<PacketActionW
     public void process(ServerPacketContext context) {
         context.player().getEntityWorld().getServer().execute(() -> {
             if (ActionWheels.allowRequest(context.player(), false)) {
-                ActionWheels.open(context.player(), target, true);
+                ActionWheels.open(context.player(), target);
             }
         });
     }

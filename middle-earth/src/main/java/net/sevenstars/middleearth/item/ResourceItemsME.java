@@ -66,6 +66,7 @@ public class ResourceItemsME {
     public static final Item PLAYER_BOOK = registerItem("player_book",
             PlayerBookItem::new, new Item.Settings().maxCount(1));
 
+
     public static final Item REINFORCED_BARREL = registerItem("reinforced_barrel",
             (settings) -> {
                 return new BoatItem(EntitiesME.REINFORCED_BARREL, settings);
@@ -73,9 +74,15 @@ public class ResourceItemsME {
 
     public static final Item RAW_TIN = registerItem("raw_tin",
             Item::new, new Item.Settings());
+    public static final Item RAW_ZINC = registerItem("raw_zinc",
+            Item::new, new Item.Settings());
     public static final Item TIN_INGOT = registerItem("tin_ingot",
             Item::new, new Item.Settings());
+    public static final Item ZINC_INGOT = registerItem("zinc_ingot",
+            Item::new, new Item.Settings());
     public static final Item TIN_NUGGET = registerItem("tin_nugget",
+            Item::new, new Item.Settings());
+    public static final Item ZINC_NUGGET = registerItem("zinc_nugget",
             Item::new, new Item.Settings());
 
     public static final Item RAW_LEAD = registerItem("raw_lead",
@@ -94,7 +101,11 @@ public class ResourceItemsME {
 
     public static final Item BRONZE_INGOT = registerItem("bronze_ingot",
             Item::new, new Item.Settings());
+    public static final Item BRASS_INGOT = registerItem("brass_ingot",
+            Item::new, new Item.Settings());
     public static final Item BRONZE_NUGGET = registerItem("bronze_nugget",
+            Item::new, new Item.Settings());
+    public static final Item BRASS_NUGGET = registerItem("brass_nugget",
             Item::new, new Item.Settings());
 
     public static final Item CRUDE_INGOT = registerItem("crude_ingot",
@@ -129,6 +140,12 @@ public class ResourceItemsME {
     public static final Item MITHRIL_NUGGET = registerItem("mithril_nugget",
             Item::new, new Item.Settings().fireproof());
 
+    // Thikil-Mahalul, the Dwarven mithril alloy (3 mithril + 1 Khazad steel in the Foundry)
+    public static final Item THIKIL_MAHALUL_INGOT = registerItem("thikil_mahalul_ingot",
+            SmithingMaterialItem::new, new Item.Settings().fireproof());
+    public static final Item THIKIL_MAHALUL_NUGGET = registerItem("thikil_mahalul_nugget",
+            Item::new, new Item.Settings().fireproof());
+
     // Gems: one raw gem per gem type (replaces the old adamant/ruby/sapphire items, aliased), and one cut gem
     // item per cut whose gem type is a component on the stack.
     public static final Item RAW_ADAMANT = registerRawGem(GemTypeRegistry.ADAMANT);
@@ -152,7 +169,8 @@ public class ResourceItemsME {
             GEM_NOTES.put(grade, registerHiddenItem(grade.notesId(),
                     settings -> new GemNotesItem(settings, grade), new Item.Settings().maxCount(16)));
         }
-        List.of(RAW_ADAMANT, RAW_RUBY, RAW_SAPPHIRE, RAW_BERYL, RAW_HADORITE, RAW_OPAL, RAW_ONYX, RAW_MOONSTONE)
+        List.of(RAW_ADAMANT, RAW_RUBY, RAW_SAPPHIRE, RAW_BERYL,
+                        RAW_HADORITE, RAW_OPAL, RAW_ONYX, RAW_MOONSTONE)
                 .forEach(item -> RAW_GEMS.put(item.getComponents().get(DataComponentTypesME.GEM_TYPE), item));
         for (GemCut cut : GemCut.values()) {
             CUT_GEMS.put(cut, (CutGemItem) registerItem(cut.id() + "_cut_gem",
@@ -246,6 +264,9 @@ public class ResourceItemsME {
             Item::new, new Item.Settings().maxCount(16));
     public static final Item LARGE_ROD = registerItem("large_rod",
             Item::new, new Item.Settings().maxCount(16));
+    // only made on the anvil, so kept out of the creative tab
+    public static final Item UNFINISHED_PIECE = ItemRegistrar.register("unfinished_piece",
+            net.sevenstars.middleearth.features.smithing.item.UnfinishedPieceItem::new, new Item.Settings().maxCount(1), null);
 
     public static final Item PICKAXE_HEAD = registerItem("pickaxe_head",
             SmithingMaterialItem::new, new Item.Settings().maxCount(16));

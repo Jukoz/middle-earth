@@ -1,0 +1,7 @@
+{
+  "trim_material": "middle-earth:zinc",
+  "ingot": "middle-earth:zinc_ingot",
+  "nugget": "middle-earth:zinc_nugget",
+  "raw": "middle-earth:raw_zinc",
+  "soft": false
+}

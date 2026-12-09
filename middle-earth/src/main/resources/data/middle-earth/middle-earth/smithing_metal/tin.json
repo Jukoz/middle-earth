@@ -1,0 +1,7 @@
+{
+  "trim_material": "middle-earth:tin",
+  "ingot": "middle-earth:tin_ingot",
+  "nugget": "middle-earth:tin_nugget",
+  "raw": "middle-earth:raw_tin",
+  "soft": true
+}

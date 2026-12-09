@@ -9,7 +9,6 @@ public class CustomWorldGeneration {
         RulePoolElement.register();
         CaveBiomesME.init();
         FeatureRegistryME.init();
-        RulePoolElement.register();
         TreeGenerationME.generateTrees();
     }
 
