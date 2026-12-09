@@ -55,6 +55,7 @@
     "ToolItemMixin",
     "TrunkPlacerTypeInvoker",
     "world.BlockItemPlaceMixin",
+    "world.FellowshipEffectMixin",
     "world.ItemEntityPickupMixin",
     "world.ItemStackCraftMixin",
     "world.StructureStartPlaceMixin"
@@ -66,6 +67,7 @@
     "client.AtmosphericFogModifierMixin",
     "client.ClientWorldMixin",
     "client.CreateWorldScreenMixin",
+    "client.world.FellowshipLabelMixin",
     "client.BipedEntityModelMixin",
     "client.BipedEntityRendererMixin",
     "client.BipedEntityRenderStateMixin",

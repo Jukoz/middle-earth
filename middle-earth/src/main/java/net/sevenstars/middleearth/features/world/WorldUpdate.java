@@ -6,6 +6,8 @@ import net.sevenstars.middleearth.features.npcs.pathing.PathQueue;
 import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.world.economy.ItemValues;
 import net.sevenstars.middleearth.features.world.event.WorldEventSources;
+import net.sevenstars.middleearth.features.world.fellowship.FellowshipCommands;
+import net.sevenstars.middleearth.features.world.fellowship.Fellowships;
 import net.sevenstars.middleearth.features.world.performance.CommandWorldPerformance;
 import net.sevenstars.middleearth.features.world.performance.Performance;
 import net.sevenstars.middleearth.features.world.performance.WorldProfiler;
@@ -22,7 +24,7 @@ import net.sevenstars.middleearth.features.world.settlement.SettlementDays;
 import net.sevenstars.middleearth.features.world.settlement.SettlementTicks;
 import net.sevenstars.middleearth.features.world.settlement.Settlements;
 
-/** The World Update feature: registers its data, saves, player data, events, performance tools and settlements and prices. */
+/** The World Update feature: registers its data, saves, player data, events, performance tools, settlements and prices, and fellowships. */
 public class WorldUpdate implements Feature {
     @Override
     public void register() {
@@ -42,6 +44,8 @@ public class WorldUpdate implements Feature {
         CommandRegistrationCallback.EVENT.register(CommandSettlement::register);
         ItemValues.register();
         CommandRegistrationCallback.EVENT.register(CommandPrices::register);
+        Fellowships.register();
+        CommandRegistrationCallback.EVENT.register(FellowshipCommands::register);
 
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             WorldDataValidator.validateAndLog(server.getRegistryManager());

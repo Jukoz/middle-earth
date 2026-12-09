@@ -8,6 +8,7 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -15,6 +16,8 @@ import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.event.KeyInputHandler;
+import net.sevenstars.middleearth.features.world.fellowship.FellowshipSyncPayload;
+import net.sevenstars.middleearth.features.world.fellowship.client.ClientFellowship;
 import net.sevenstars.middleearth.gui.utils.widgets.CustomWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.backgrounds.BackgroundContainerWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.backgrounds.types.BackgroundContainerTypes;
@@ -157,6 +160,7 @@ public class MapScreen extends Screen {
         drawMapOverlayToggleButton(context);
         drawRecenterButton(context);
         drawZoomButtons(context);
+        drawFellowship(context);
         drawPlayer(context);
     }
 
@@ -176,7 +180,25 @@ public class MapScreen extends Screen {
         drawMapOverlayToggleButton(context);
         drawRecenterButton(context);
         drawZoomButtons(context);
+        drawFellowship(context);
         drawPlayer(context);
+    }
+
+    // Fellowship members in this world as small dots, kept inside the map like the player marker
+    private void drawFellowship(DrawContext context) {
+        if (client == null || client.world == null || client.player == null)
+            return;
+        int margin = (isFullscreen) ? 0 : MARGIN;
+        for (FellowshipSyncPayload.Entry entry : ClientFellowship.members()) {
+            if (!entry.online() || entry.id().equals(client.player.getUuid()) || !client.world.getRegistryKey().getValue().equals(entry.world()))
+                continue;
+            PlayerEntity loaded = client.world.getPlayerByUuid(entry.id());
+            Vector2d point = mapWidget.getMapPointFromWorldCoordinate(new Vector2d(loaded != null ? loaded.getX() : entry.x(), loaded != null ? loaded.getZ() : entry.z()));
+            int x = (int) Math.max(startX + margin + 3, Math.min(endX - 3 - ((isFullscreen) ? NORMAL_BUTTON_SIZE.x : MARGIN), point.x));
+            int y = (int) Math.max(startY + margin + 3, Math.min(endY - 3 - margin, point.y));
+            context.fill(x - 2, y - 2, x + 2, y + 2, 0xFF202020);
+            context.fill(x - 1, y - 1, x + 1, y + 1, 0xFF60E0FF);
+        }
     }
 
     private void drawPlayer(DrawContext context) {

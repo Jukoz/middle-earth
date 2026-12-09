@@ -1225,6 +1225,7 @@ public class TranslationEntries {
             put(of(LangCategory.CONFIG, "server.comment.enchant"), "Enchants configurations");
             put(of(LangCategory.CONFIG, "server.description.enchant.line_1"), "What is the maximum level a sharpness can have in an anvil output");
             put(of(LangCategory.CONFIG, "server.description.enchant.line_2"), "What is the maximum level a power can have in an anvil output");
+            putAll(WorldTranslations.ENTRIES);
         }
     };
 
