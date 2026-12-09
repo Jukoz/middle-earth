@@ -1,5 +1,8 @@
 package net.sevenstars.middleearth.registries;
 
+import net.sevenstars.middleearth.features.smithing.heat.HeatSource;
+import net.sevenstars.middleearth.features.smithing.metal.SmithingMetal;
+
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
@@ -39,6 +42,7 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 
 import net.sevenstars.middleearth.wheel.ActionWheel;
+import net.sevenstars.middleearth.wheel.CrosshairHud;
 
 public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<Race>> RACE = RegistryKey.ofRegistry(MiddleEarth.id("race"));
@@ -65,6 +69,9 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<SpiderVariant>> SPIDER_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("spider_variants"));
     public static final RegistryKey<Registry<GreatHornVariant>> GREAT_HORN_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("great_horn_variants"));
     public static final RegistryKey<Registry<ActionWheel>> ACTION_WHEEL = RegistryKey.ofRegistry(MiddleEarth.id("action_wheel"));
+    public static final RegistryKey<Registry<CrosshairHud>> CROSSHAIR_HUD = RegistryKey.ofRegistry(MiddleEarth.id("crosshair_hud"));
+    public static final RegistryKey<Registry<HeatSource>> HEAT_SOURCE = RegistryKey.ofRegistry(MiddleEarth.id("heat_source"));
+    public static final RegistryKey<Registry<SmithingMetal>> SMITHING_METAL = RegistryKey.ofRegistry(MiddleEarth.id("smithing_metal"));
 
     public static void register() {
         MiddleEarth.LOGGER.logDebugMsg("Registering Dynamic Entries for " + MiddleEarth.MOD_ID);
@@ -92,6 +99,10 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         DynamicRegistries.registerSynced(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC);
         // server only: players get resolved wheels in a packet
         DynamicRegistries.register(ACTION_WHEEL, ActionWheel.CODEC);
+        DynamicRegistries.register(CROSSHAIR_HUD, CrosshairHud.CODEC);
+        // synced: both sides must agree when tongs start holding a piece in a fire
+        DynamicRegistries.registerSynced(HEAT_SOURCE, HeatSource.CODEC);
+        DynamicRegistries.registerSynced(SMITHING_METAL, SmithingMetal.CODEC);
 
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             StructureFeaturesRegistry.clearLive();

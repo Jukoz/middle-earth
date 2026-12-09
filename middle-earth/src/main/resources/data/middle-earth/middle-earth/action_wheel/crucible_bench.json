@@ -1,0 +1,17 @@
+{
+  "blocks": [
+    "middle-earth:foundry",
+    "middle-earth:dwarven_foundry",
+    "middle-earth:elven_foundry",
+    "middle-earth:orcish_foundry"
+  ],
+  "condition": {
+    "type": "middle-earth:foundry_section",
+    "section": "bench"
+  },
+  "priority": 1,
+  "title": "wheel.middle-earth.crucible.mould_title",
+  "source": {
+    "type": "middle-earth:crucible_moulds"
+  }
+}

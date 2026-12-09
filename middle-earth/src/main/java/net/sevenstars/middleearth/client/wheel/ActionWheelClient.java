@@ -21,6 +21,8 @@ import org.lwjgl.glfw.GLFW;
 @Environment(EnvType.CLIENT)
 public final class ActionWheelClient {
     public static KeyBinding wheelKey;
+    // set after a request is sent or the wheel closes; held-key repeats are ignored until the key goes up
+    private static boolean waitForRelease;
 
     private ActionWheelClient() {
     }
@@ -32,11 +34,19 @@ public final class ActionWheelClient {
     }
 
     private static void tick(MinecraftClient client) {
+        if (waitForRelease && !keyDown(client)) {
+            waitForRelease = false;
+        }
         while (wheelKey.wasPressed()) {
-            if (client.player != null && client.currentScreen == null) {
+            if (!waitForRelease && client.player != null && client.currentScreen == null) {
                 ClientPlayNetworking.send(new PacketActionWheelRequest(target(client)));
+                waitForRelease = true;
             }
         }
+    }
+
+    static void waitForRelease() {
+        waitForRelease = true;
     }
 
     private static WheelTarget target(MinecraftClient client) {
@@ -50,9 +60,13 @@ public final class ActionWheelClient {
         return WheelTarget.held();
     }
 
-    /** Whether the wheel key is held right now (key bindings don't update while a screen is open). */
+    /** Whether the wheel key is down right now (key bindings don't update while a screen is open). */
     static boolean keyDown(MinecraftClient client) {
-        InputUtil.Key key = KeyBindingHelper.getBoundKeyOf(wheelKey);
+        return keyDown(client, wheelKey);
+    }
+
+    static boolean keyDown(MinecraftClient client, KeyBinding binding) {
+        InputUtil.Key key = KeyBindingHelper.getBoundKeyOf(binding);
         long window = client.getWindow().getHandle();
         if (key.getCategory() == InputUtil.Type.MOUSE) {
             return GLFW.glfwGetMouseButton(window, key.getCode()) == GLFW.GLFW_PRESS;

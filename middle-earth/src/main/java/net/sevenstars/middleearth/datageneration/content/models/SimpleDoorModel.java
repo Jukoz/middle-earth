@@ -13,6 +13,7 @@ public class SimpleDoorModel {
         {
             add(new Door(BlockRegistryME.AGED_WOOD_DOOR, BlockRegistryME.AGED_WOOD_DOOR));
             add(new Door(BlockRegistryME.BRONZE_BLOCK, BlockRegistryME.BRONZE_DOOR));
+            add(new Door(BlockRegistryME.BRASS_BLOCK, BlockRegistryME.BRASS_DOOR));
             add(new Door(BlockRegistryME.CRUDE_BLOCK, BlockRegistryME.CRUDE_DOOR));
             add(new Door(BlockRegistryME.STEEL_BLOCK, BlockRegistryME.TREATED_STEEL_DOOR));
         }

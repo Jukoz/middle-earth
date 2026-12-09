@@ -1,0 +1,11 @@
+{
+  "blocks": [
+    "minecraft:magma_block"
+  ],
+  "max_heat": 60,
+  "seconds_to_max": 10,
+  "particle": {
+    "type": "minecraft:smoke"
+  },
+  "sound": "minecraft:block.lava.ambient"
+}

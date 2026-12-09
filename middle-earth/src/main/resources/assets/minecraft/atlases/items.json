@@ -40,16 +40,19 @@
         "diamond_darker": "trims/color_palettes/diamond_darker",
         "netherite_darker": "trims/color_palettes/netherite_darker",
         "jade": "middle-earth:trims/color_palettes/jade",
+        "zinc": "middle-earth:trims/color_palettes/zinc",
         "tin": "middle-earth:trims/color_palettes/tin",
         "lead": "middle-earth:trims/color_palettes/lead",
         "silver": "middle-earth:trims/color_palettes/silver",
+        "brass": "middle-earth:trims/color_palettes/brass",
         "bronze": "middle-earth:trims/color_palettes/bronze",
         "steel": "middle-earth:trims/color_palettes/steel",
         "crude": "middle-earth:trims/color_palettes/crude",
         "burzum_steel": "middle-earth:trims/color_palettes/burzum_steel",
         "edhel_steel": "middle-earth:trims/color_palettes/edhel_steel",
         "khazad_steel": "middle-earth:trims/color_palettes/khazad_steel",
-        "mithril": "middle-earth:trims/color_palettes/mithril"
+        "mithril": "middle-earth:trims/color_palettes/mithril",
+        "thikil_mahalul": "middle-earth:trims/color_palettes/thikil_mahalul"
       }
     },
     {
@@ -63,9 +66,11 @@
       "palette_key": "trims/color_palettes/trim_palette",
       "permutations": {
         "jade": "middle-earth:trims/color_palettes/jade",
+        "zinc": "middle-earth:trims/color_palettes/zinc",
         "tin": "middle-earth:trims/color_palettes/tin",
         "lead": "middle-earth:trims/color_palettes/lead",
         "silver": "middle-earth:trims/color_palettes/silver",
+        "brass": "middle-earth:trims/color_palettes/brass",
         "bronze": "middle-earth:trims/color_palettes/bronze",
         "steel": "middle-earth:trims/color_palettes/steel",
         "slag": "middle-earth:trims/color_palettes/crude",
@@ -73,6 +78,56 @@
         "edhel_steel": "middle-earth:trims/color_palettes/edhel_steel",
         "khazad_steel": "middle-earth:trims/color_palettes/khazad_steel",
         "mithril": "middle-earth:trims/color_palettes/mithril"
+      }
+    },
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "middle-earth:item/armor_plate_hot",
+        "middle-earth:item/axe_head_hot",
+        "middle-earth:item/blade_hot",
+        "middle-earth:item/brass_nugget_hot",
+        "middle-earth:item/bronze_nugget_hot",
+        "middle-earth:item/burzum_steel_nugget_hot",
+        "middle-earth:item/crude_ingot_hot",
+        "middle-earth:item/crude_nugget_hot",
+        "middle-earth:item/cube_ingot_hot",
+        "middle-earth:item/edhel_steel_nugget_hot",
+        "middle-earth:item/gold_nugget_hot",
+        "middle-earth:item/helmet_plate_hot",
+        "middle-earth:item/hoe_head_hot",
+        "middle-earth:item/ingot_hot",
+        "middle-earth:item/iron_nugget_hot",
+        "middle-earth:item/khazad_steel_nugget_hot",
+        "middle-earth:item/large_rod_hot",
+        "middle-earth:item/lead_nugget_hot",
+        "middle-earth:item/long_blade_hot",
+        "middle-earth:item/mail_hot",
+        "middle-earth:item/mail_ring_hot",
+        "middle-earth:item/medium_ingot_hot",
+        "middle-earth:item/mithril_nugget_hot",
+        "middle-earth:item/pickaxe_head_hot",
+        "middle-earth:item/rod_hot",
+        "middle-earth:item/scale_hot",
+        "middle-earth:item/scale_mail_hot",
+        "middle-earth:item/shield_border_hot",
+        "middle-earth:item/shield_plate_hot",
+        "middle-earth:item/short_blade_hot",
+        "middle-earth:item/shovel_head_hot",
+        "middle-earth:item/silver_nugget_hot",
+        "middle-earth:item/small_ingot_hot",
+        "middle-earth:item/steel_nugget_hot",
+        "middle-earth:item/sword_hilt_hot",
+        "middle-earth:item/tall_ingot_hot",
+        "middle-earth:item/tall_small_ingot_hot",
+        "middle-earth:item/thick_ingot_hot",
+        "middle-earth:item/thikil_mahalul_nugget_hot",
+        "middle-earth:item/zinc_nugget_hot",
+        "middle-earth:item/tin_nugget_hot"
+      ],
+      "palette_key": "middle-earth:heat_palettes/key",
+      "permutations": {
+        "white_hot": "middle-earth:heat_palettes/white_hot"
       }
     }
   ]

@@ -45,7 +45,9 @@ public class MineablePickaxe {
             add(BlockRegistryME.BURZUM_SPIKES);
 
             add(DecorativeBlockRegistryME.BRONZE_CHAIN);
+            add(DecorativeBlockRegistryME.BRASS_CHAIN);
             add(DecorativeBlockRegistryME.BRONZE_BROAD_CHAIN);
+            add(DecorativeBlockRegistryME.BRASS_BROAD_CHAIN);
             add(DecorativeBlockRegistryME.CRUDE_CHAIN);
             add(DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN);
             add(DecorativeBlockRegistryME.SPIKY_CHAIN);
@@ -55,14 +57,18 @@ public class MineablePickaxe {
 
             add(BlockRegistryME.RAW_MITHRIL_BLOCK);
             add(BlockRegistryME.MITHRIL_BLOCK);
+            add(BlockRegistryME.THIKIL_MAHALUL_BLOCK);
             add(BlockRegistryME.RAW_TIN_BLOCK);
+            add(BlockRegistryME.RAW_ZINC_BLOCK);
             add(BlockRegistryME.TIN_BLOCK);
+            add(BlockRegistryME.ZINC_BLOCK);
             add(BlockRegistryME.RAW_LEAD_BLOCK);
             add(BlockRegistryME.LEAD_BLOCK);
             add(BlockRegistryME.RAW_SILVER_BLOCK);
             add(BlockRegistryME.SILVER_BLOCK);
 
             add(BlockRegistryME.BRONZE_BLOCK);
+            add(BlockRegistryME.BRASS_BLOCK);
             add(BlockRegistryME.CRUDE_BLOCK);
             add(BlockRegistryME.STEEL_BLOCK);
             add(BlockRegistryME.KHAZAD_STEEL_BLOCK);
@@ -92,19 +98,32 @@ public class MineablePickaxe {
             add(DecorativeBlockRegistryME.ORCISH_WALL_SCONCE);
 
             add(BlockRegistryME.BRONZE_DOOR);
+            add(BlockRegistryME.BRASS_DOOR);
             add(BlockRegistryME.CRUDE_DOOR);
             add(BlockRegistryME.TREATED_STEEL_DOOR);
             add(BlockRegistryME.BRONZE_TRAPDOOR);
+            add(BlockRegistryME.BRASS_TRAPDOOR);
             add(BlockRegistryME.CRUDE_TRAPDOOR);
             add(BlockRegistryME.TREATED_STEEL_TRAPDOOR);
 
             add(BlockRegistryME.BRONZE_BARS);
+            add(BlockRegistryME.BRASS_BARS);
             add(BlockRegistryME.CRUDE_BARS);
             add(BlockRegistryME.TREATED_STEEL_BARS);
             add(BlockRegistryME.BURZUM_BARS);
             add(BlockRegistryME.GILDED_BARS);
 
             add(SmithingBlocks.FORGE);
+            add(SmithingBlocks.DWARVEN_FORGE);
+            add(SmithingBlocks.ELVEN_FORGE);
+            add(SmithingBlocks.ORCISH_FORGE);
+            add(SmithingBlocks.CRUCIBLE);
+            add(SmithingBlocks.FOUNDRY);
+            add(SmithingBlocks.DWARVEN_FOUNDRY);
+            add(SmithingBlocks.ELVEN_FOUNDRY);
+            add(SmithingBlocks.ORCISH_FOUNDRY);
+            add(SmithingBlocks.COAL_FORGE);
+            add(SmithingBlocks.CASTING_BENCH);
 
             add(SmithingBlocks.STONE_ANVIL);
             add(SmithingBlocks.TREATED_ANVIL);

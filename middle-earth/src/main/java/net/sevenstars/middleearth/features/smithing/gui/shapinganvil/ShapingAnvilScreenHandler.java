@@ -24,6 +24,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.smithing.network.AnvilIndexPacket;
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
 import net.sevenstars.middleearth.features.smithing.recipe.AnvilShapingRecipe;
+import net.sevenstars.middleearth.features.smithing.block.shapingAnvil.ShapingAnvilBlockEntity;
 
 import java.util.List;
 
@@ -68,6 +69,11 @@ public class ShapingAnvilScreenHandler extends ScreenHandler {
         this.addProperty(recipesSize).set(0);
 
         this.addSlot(new ShapingAnvilSlot(inventory, 0, 136, 33){
+            @Override
+            public int getMaxItemCount(ItemStack stack) {
+                return ShapingAnvilBlockEntity.stacksCold(world, stack) ? ShapingAnvilBlockEntity.MAX_COLD_STACK : 1;
+            }
+
             @Override
             public void markDirty() {
                 super.markDirty();

@@ -33,6 +33,7 @@ import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.items.PipeItem;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
 import net.sevenstars.middleearth.item.items.weapons.CustomLongswordWeaponItem;
+import net.sevenstars.middleearth.features.smithing.client.HeatItemModel;
 import net.sevenstars.middleearth.features.smithing.item.HotComponentProperty;
 import net.sevenstars.middleearth.item.items.weapons.SneakAttackProperty;
 import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
@@ -45,6 +46,7 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 
 import static net.minecraft.client.data.ItemModelGenerator.createModelWithInHandVariant;
+import net.sevenstars.middleearth.features.smithing.client.ShapingTargetItemModel;
 
 public class ItemModelProvider extends FabricModelProvider {
 
@@ -76,7 +78,9 @@ public class ItemModelProvider extends FabricModelProvider {
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("jade"), SmithingTrimMaterialsME.JADE),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("lead"), SmithingTrimMaterialsME.LEAD),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("tin"), SmithingTrimMaterialsME.TIN),
+            new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("zinc"), SmithingTrimMaterialsME.ZINC),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("bronze"), SmithingTrimMaterialsME.BRONZE),
+            new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("brass"), SmithingTrimMaterialsME.BRASS),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("crude"), SmithingTrimMaterialsME.CRUDE),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("silver"), SmithingTrimMaterialsME.SILVER),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("steel"), SmithingTrimMaterialsME.STEEL),
@@ -154,6 +158,10 @@ public class ItemModelProvider extends FabricModelProvider {
 
         registerPalettedItem(ResourceItemsME.ROD, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.LARGE_ROD, itemModelGenerator);
+        // drawn as the part it is becoming; a piece with no target shows as a plain iron ingot
+        itemModelGenerator.output.accept(ResourceItemsME.UNFINISHED_PIECE, new ShapingTargetItemModel.Unbaked(
+                ItemModels.basic(Models.GENERATED.upload(ResourceItemsME.UNFINISHED_PIECE,
+                        TextureMap.layer0(Identifier.ofVanilla("item/iron_ingot")), itemModelGenerator.modelCollector))));
 
         registerPalettedItem(ResourceItemsME.PICKAXE_HEAD, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.AXE_HEAD, itemModelGenerator);
@@ -389,41 +397,45 @@ public class ItemModelProvider extends FabricModelProvider {
         Models.GENERATED.upload(identifierItem, TextureMap.layer0(identifier2), itemModelGenerator.modelCollector);
         unbaked2 = ItemModels.basic(identifierItem);
 
-        ItemModel.Unbaked unbakedHotItem = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_hot", Models.GENERATED));
+        Identifier hotModel = itemModelGenerator.registerSubModel(item, "_hot", Models.GENERATED);
 
-        itemModelGenerator.output.accept(item, ItemModels.condition(new HotComponentProperty(), unbakedHotItem, ItemModels.select(new TrimMaterialProperty(), unbaked2, list)));
+        itemModelGenerator.output.accept(item, new HeatItemModel.Unbaked(ItemModels.select(new TrimMaterialProperty(), unbaked2, list), hotModel));
     }
 
     public final void registerHotIngotsItem(Item item, ItemModelGenerator itemModelGenerator) {
         ItemModel.Unbaked unbakedItem = ItemModels.basic(itemModelGenerator.upload(item, Models.GENERATED));
         String idPath = "ingot_hot";
-        if(item == ResourceItemsME.BRONZE_INGOT) {
+        if(item == ResourceItemsME.BRONZE_INGOT || item == ResourceItemsME.BRASS_INGOT) {
             idPath = "medium_ingot_hot";
-        } else if(item == ResourceItemsME.TIN_INGOT) {
+        } else if(item == ResourceItemsME.TIN_INGOT || item == ResourceItemsME.ZINC_INGOT) {
             idPath = "cube_ingot_hot";
         } else if(item == ResourceItemsME.LEAD_INGOT) {
             idPath = "tall_small_ingot_hot";
         } else if(item == ResourceItemsME.EDHEL_STEEL_INGOT || item == ResourceItemsME.MITHRIL_INGOT) {
             idPath = "small_ingot_hot";
-        } else if(item == ResourceItemsME.KHAZAD_STEEL_INGOT) {
+        } else if(item == ResourceItemsME.KHAZAD_STEEL_INGOT || item == ResourceItemsME.THIKIL_MAHALUL_INGOT) {
             idPath = "tall_ingot_hot";
         } else if(item == ResourceItemsME.BURZUM_STEEL_INGOT) {
             idPath = "thick_ingot_hot";
+        } else if(item == ResourceItemsME.CRUDE_INGOT) {
+            idPath = "crude_ingot_hot";
         }
 
         Identifier textureId = MiddleEarth.idFilePath( "item", idPath);
-        ItemModel.Unbaked unbakedHotItem = ItemModels.basic(Models.GENERATED.upload(ModelIds.getItemSubModelId(item, "_hot"),
-                TextureMap.layer0(textureId), itemModelGenerator.modelCollector));
+        Identifier hotModel = Models.GENERATED.upload(ModelIds.getItemSubModelId(item, "_hot"),
+                TextureMap.layer0(textureId), itemModelGenerator.modelCollector);
 
-        itemModelGenerator.output.accept(item, ItemModels.condition(new HotComponentProperty(), unbakedHotItem, unbakedItem));
+        itemModelGenerator.output.accept(item, new HeatItemModel.Unbaked(unbakedItem, hotModel));
     }
 
     public final void registerHotNuggetItem(Item item, ItemModelGenerator itemModelGenerator) {
         ItemModel.Unbaked unbakedItem = ItemModels.basic(itemModelGenerator.upload(item, Models.GENERATED));
-        ItemModel.Unbaked unbakedHotItem = ItemModels.basic(Models.GENERATED.upload(ModelIds.getItemSubModelId(item, "_hot"),
-                TextureMap.layer0(MiddleEarth.idFilePath( "item", "nugget_hot")), itemModelGenerator.modelCollector));
+        // each metal's nugget has its own outline, so each has its own hot texture
+        Identifier textureId = MiddleEarth.idFilePath("item", Registries.ITEM.getId(item).getPath() + "_hot");
+        Identifier hotModel = Models.GENERATED.upload(ModelIds.getItemSubModelId(item, "_hot"),
+                TextureMap.layer0(textureId), itemModelGenerator.modelCollector);
 
-        itemModelGenerator.output.accept(item, ItemModels.condition(new HotComponentProperty(), unbakedHotItem, unbakedItem));
+        itemModelGenerator.output.accept(item, new HeatItemModel.Unbaked(unbakedItem, hotModel));
     }
 
     public final void registerHotItem(Item item, ItemModelGenerator itemModelGenerator) {

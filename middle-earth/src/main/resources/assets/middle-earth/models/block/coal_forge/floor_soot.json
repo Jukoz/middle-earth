@@ -1,0 +1,31 @@
+{
+ "textures": {
+  "t": "middle-earth:block/coal_forge/floor_soot",
+  "particle": "middle-earth:block/coal_forge/floor_soot"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    7.02,
+    2
+   ],
+   "to": [
+    14,
+    7.02,
+    14
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

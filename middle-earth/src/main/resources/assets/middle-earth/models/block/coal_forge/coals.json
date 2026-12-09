@@ -1,0 +1,31 @@
+{
+ "textures": {
+  "t": "middle-earth:block/coal_forge/coal_bed",
+  "particle": "middle-earth:block/coal_forge/coal_bed"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    7.5,
+    2
+   ],
+   "to": [
+    14,
+    7.5,
+    14
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

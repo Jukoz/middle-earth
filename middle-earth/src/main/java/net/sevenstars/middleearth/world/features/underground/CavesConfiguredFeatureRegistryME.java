@@ -108,6 +108,7 @@ public class CavesConfiguredFeatureRegistryME {
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_COAL = registerKey("ore_coal");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_COPPER = registerKey("ore_copper");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_TIN = registerKey("ore_tin");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_ZINC = registerKey("ore_zinc");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_LAPIS = registerKey("ore_lapis");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_LEAD = registerKey("ore_lead");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_QUARTZITE = registerKey("ore_quartzite");
@@ -310,6 +311,23 @@ public class CavesConfiguredFeatureRegistryME {
             net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(deepslateTest, OreStoneSetRegistryME.DEEPSLATE.tin_ore().getDefaultState()),
             net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(slateTest, OreStoneSetRegistryME.SLATE.tin_ore().getDefaultState()),
             net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(nurgonTest, OreStoneSetRegistryME.NURGON.tin_ore().getDefaultState()));
+    static List<net.minecraft.world.gen.feature.OreFeatureConfig.Target> zincList = List.of(
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(stoneTest, OreStoneSetRegistryME.STONE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(blueTuffTest, OreStoneSetRegistryME.KHAGALABAN.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(dolomiteTest, OreStoneSetRegistryME.STONE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(hematiteTest, OreStoneSetRegistryME.IRONSTONE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(galonnTest, OreStoneSetRegistryME.LIMESTONE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(greenTuffTest, OreStoneSetRegistryME.STONE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(izherAbanTest, OreStoneSetRegistryME.LIMESTONE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(ashenStoneTest, OreStoneSetRegistryME.ASHEN.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(calciteTest, OreStoneSetRegistryME.CALCITE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(dioriteTest, OreStoneSetRegistryME.CALCITE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(ironStoneTest, OreStoneSetRegistryME.IRONSTONE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(gonluinTest, OreStoneSetRegistryME.KHAGALABAN.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(limestoneTest, OreStoneSetRegistryME.LIMESTONE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(deepslateTest, OreStoneSetRegistryME.DEEPSLATE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(slateTest, OreStoneSetRegistryME.SLATE.zinc_ore().getDefaultState()),
+            net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(nurgonTest, OreStoneSetRegistryME.NURGON.zinc_ore().getDefaultState()));
     static List<net.minecraft.world.gen.feature.OreFeatureConfig.Target> lapisList = List.of(net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(deepslateTest, Blocks.DEEPSLATE_LAPIS_ORE.getDefaultState()));
     static List<net.minecraft.world.gen.feature.OreFeatureConfig.Target> leadList = List.of(
             net.minecraft.world.gen.feature.OreFeatureConfig.createTarget(deepslateTest, OreStoneSetRegistryME.DEEPSLATE.lead_ore().getDefaultState()),
@@ -483,6 +501,7 @@ public class CavesConfiguredFeatureRegistryME {
         ConfiguredFeatures.register(featureRegisterable, ORE_COAL, Feature.ORE, new net.minecraft.world.gen.feature.OreFeatureConfig(coalList, 17, 0.25f));
         ConfiguredFeatures.register(featureRegisterable, ORE_COPPER, Feature.ORE, new net.minecraft.world.gen.feature.OreFeatureConfig(copperList, 15, 0.25f));
         ConfiguredFeatures.register(featureRegisterable, ORE_TIN, Feature.ORE, new net.minecraft.world.gen.feature.OreFeatureConfig(tinList, 12, 0.25f));
+        ConfiguredFeatures.register(featureRegisterable, ORE_ZINC, Feature.ORE, new net.minecraft.world.gen.feature.OreFeatureConfig(zincList, 12, 0.25f));
         ConfiguredFeatures.register(featureRegisterable, ORE_LAPIS, Feature.ORE, new net.minecraft.world.gen.feature.OreFeatureConfig(lapisList, 6, 0.3f));
         ConfiguredFeatures.register(featureRegisterable, ORE_LEAD, Feature.ORE, new net.minecraft.world.gen.feature.OreFeatureConfig(leadList, 12, 0.3f));
         ConfiguredFeatures.register(featureRegisterable, ORE_QUARTZITE, Feature.ORE, new net.minecraft.world.gen.feature.OreFeatureConfig(quartziteList, 21, 0.4f));

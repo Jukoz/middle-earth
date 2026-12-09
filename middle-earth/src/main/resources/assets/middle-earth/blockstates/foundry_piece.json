@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "piece=lid,style=standard": {
+      "model": "middle-earth:block/crucible/piece_lid"
+    },
+    "piece=lid,style=dwarven": {
+      "model": "middle-earth:block/crucible/dwarven/piece_lid"
+    },
+    "piece=lid,style=elven": {
+      "model": "middle-earth:block/crucible/elven/piece_lid"
+    },
+    "piece=lid,style=orcish": {
+      "model": "middle-earth:block/crucible/orcish/piece_lid"
+    },
+    "piece=pot,style=standard": {
+      "model": "middle-earth:block/crucible/piece_pot"
+    },
+    "piece=pot,style=dwarven": {
+      "model": "middle-earth:block/crucible/dwarven/piece_pot"
+    },
+    "piece=pot,style=elven": {
+      "model": "middle-earth:block/crucible/elven/piece_pot"
+    },
+    "piece=pot,style=orcish": {
+      "model": "middle-earth:block/crucible/orcish/piece_pot"
+    },
+    "piece=gear,style=standard": {
+      "model": "middle-earth:block/crucible/piece_gear"
+    },
+    "piece=gear,style=dwarven": {
+      "model": "middle-earth:block/crucible/dwarven/piece_gear"
+    },
+    "piece=gear,style=elven": {
+      "model": "middle-earth:block/crucible/elven/piece_gear"
+    },
+    "piece=gear,style=orcish": {
+      "model": "middle-earth:block/crucible/orcish/piece_gear"
+    },
+    "piece=crank,style=standard": {
+      "model": "middle-earth:block/crucible/piece_crank"
+    },
+    "piece=crank,style=dwarven": {
+      "model": "middle-earth:block/crucible/dwarven/piece_crank"
+    },
+    "piece=crank,style=elven": {
+      "model": "middle-earth:block/crucible/elven/piece_crank"
+    },
+    "piece=crank,style=orcish": {
+      "model": "middle-earth:block/crucible/orcish/piece_crank"
+    }
+  }
+}

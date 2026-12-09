@@ -51,6 +51,7 @@ import net.sevenstars.middleearth.world.map.MiddleEarthMapGeneration;
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 
 import net.sevenstars.middleearth.wheel.ActionWheels;
+import net.sevenstars.middleearth.wheel.CrosshairHuds;
 
 public class MiddleEarth implements ModInitializer {
 	public static final String MOD_ID = "middle-earth";
@@ -153,11 +154,23 @@ public class MiddleEarth implements ModInitializer {
 		CustomWorldGeneration.generateModWorldGen();
 		LootModifiers.modifyLootTables();
 		RefineryTongsItem.registerEvents();
+		net.sevenstars.middleearth.features.smithing.block.shapingAnvil.AnvilClicks.register();
+		net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleClicks.register();
+		net.sevenstars.middleearth.features.smithing.block.castingbench.CastingBenchClicks.register();
+		net.sevenstars.middleearth.features.smithing.heat.Cooling.register();
+		net.sevenstars.middleearth.features.smithing.block.shapingAnvil.AnvilGrip.register();
+		net.sevenstars.middleearth.features.smithing.block.forge.ForgeHold.register();
+		net.sevenstars.middleearth.features.smithing.block.forge.ForgeClicks.register();
+		net.sevenstars.middleearth.features.smithing.block.OilCauldron.register();
 		InscriptionWordBank.addWordsToBank();
 
 		// Dynamic Data
         DynamicRegistriesME.register();
         ActionWheels.register();
+        CrosshairHuds.register();
+        net.sevenstars.middleearth.features.smithing.block.shapingAnvil.AnvilWheels.register();
+        net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleWheels.register();
+        net.sevenstars.middleearth.features.smithing.block.castingbench.CastingBenchWheels.register();
 		RegistriesME.registerRegistryAliases();
 
 		try {

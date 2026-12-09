@@ -116,7 +116,7 @@ public class TranslationEntries {
             put(of(LangCategory.ADVANCEMENTS, "smithing.inscription_table.description"), "Improve a piece of equipment like the smiths of yore");
             put(of(LangCategory.ADVANCEMENTS, "smithing.chisel.title"), "Chiseled Figure");
             put(of(LangCategory.ADVANCEMENTS, "smithing.chisel.description"), "Create an Inscribing Chisel");
-            put("message.middle-earth.smithing.too_hot", "Too hot to touch: take it with tongs");
+            put("message.middle-earth.smithing.too_hot", "Too Hot: Take it with tongs");
             put(of(LangCategory.ADVANCEMENTS, "smithing.smithing_hammer.title"), "Hammer Time");
             put(of(LangCategory.ADVANCEMENTS, "smithing.smithing_hammer.description"), "Create a Smithing Hammer");
             put(of(LangCategory.ADVANCEMENTS, "smithing.bronze_ingot.title"), "Bronze Age");
@@ -347,7 +347,6 @@ public class TranslationEntries {
             put(of(LangCategory.SOUNDS, "cave_troll_step"), "Cave Troll steps");
             put(of(LangCategory.SOUNDS, "troll_slam"), "Troll slams");
 
-            put(of(LangCategory.SCREEN, "forge"), "Forge");
             put(of(LangCategory.SCREEN, "structure_manager"), "Structure Manager");
             put(of(LangCategory.SCREEN, "structure_marker"), "Structure Marker");
             put(of(LangCategory.SCREEN, "bed_tag"), "Bed Tag");
@@ -445,26 +444,18 @@ public class TranslationEntries {
             put(of(LangCategory.TOOLTIP, "mount_armor_addon_top"), "Top Armor Addon, Enabled");
             put(of(LangCategory.TOOLTIP, "mount_armor_addon_side"), "Side Armor Addon, Enabled");
 
-            put(of(LangCategory.TOOLTIP, "forge_output_mode_await"), "Select a cast");
-            put(of(LangCategory.TOOLTIP, "forge_output_mode0"), "Not enough Metal.");
-            put(of(LangCategory.TOOLTIP, "forge_output_mode1"), "1 Nugget");
-            put(of(LangCategory.TOOLTIP, "forge_output_mode2"), "1 Ingot");
-            put(of(LangCategory.TOOLTIP, "forge_output_mode3"), "2 Ingots");
-            put(of(LangCategory.TOOLTIP, "forge_output_mode5"), "3 Ingots");
-
             put(of(LangCategory.TOOLTIP, "anvil_hammer"), "Left click the anvil with a");
             put(of(LangCategory.TOOLTIP, "anvil_hammer_2"), "Smithing Hammer to shape the metal.");
 
-            put(of(LangCategory.TOOLTIP, "forge_mode_switch_alloying"), "Click to switch to Heating Mode");
-            put(of(LangCategory.TOOLTIP, "forge_mode_switch_heating"), "Click to switch to Alloying Mode");
-            put(of(LangCategory.TOOLTIP, "ingots_number"), "Ingots");
-            put(of(LangCategory.TOOLTIP, "nuggets_number"), "Nuggets");
 
             put(of(LangCategory.TOOLTIP, "temp_1"), "Warm");
             put(of(LangCategory.TOOLTIP, "temp_2"), "Hot");
             put(of(LangCategory.TOOLTIP, "temp_3"), "Very Hot");
             put(of(LangCategory.TOOLTIP, "temp_4"), "Searing Hot");
             put(of(LangCategory.TOOLTIP, "temp_5"), "Blazing Hot");
+            put(of(LangCategory.TOOLTIP, "shaping_progress"), "Shaped: %s%%");
+            put(of(LangCategory.TOOLTIP, "quench_to_finish"), "Quench to finish");
+            put(of(LangCategory.TOOLTIP, "soft_metal"), "Soft Metal: Can be hammered cold");
 
             put(of(LangCategory.TOOLTIP, "biome"), "Biome");
 
@@ -476,9 +467,11 @@ public class TranslationEntries {
             put(of(LangCategory.TRIM_MATERIAL, "netherite"), "Netherite");
             put(of(LangCategory.TRIM_MATERIAL, "jade"), "Jade");
             put(of(LangCategory.TRIM_MATERIAL, "tin"), "Tin");
+            put(of(LangCategory.TRIM_MATERIAL, "zinc"), "Zinc");
             put(of(LangCategory.TRIM_MATERIAL, "lead"), "Lead");
             put(of(LangCategory.TRIM_MATERIAL, "silver"), "Silver");
             put(of(LangCategory.TRIM_MATERIAL, "bronze"), "Bronze");
+            put(of(LangCategory.TRIM_MATERIAL, "brass"), "Brass");
             put(of(LangCategory.TRIM_MATERIAL, "steel"), "Steel");
             put(of(LangCategory.TRIM_MATERIAL, "crude"), "Crude");
             put(of(LangCategory.TRIM_MATERIAL, "burzum_steel"), "Búrzum-Steel");
@@ -486,6 +479,7 @@ public class TranslationEntries {
             put(of(LangCategory.TRIM_MATERIAL, "khazad_steel"), "Khazâd-Steel");
             put(of(LangCategory.TRIM_MATERIAL, "morgul_steel"), "Morgul Steel");
             put(of(LangCategory.TRIM_MATERIAL, "mithril"), "Mithril");
+            put(of(LangCategory.TRIM_MATERIAL, "thikil_mahalul"), "Thikil-Mahalul");
 
             put(of(LangCategory.FACTION, "example.fallback"), "Example...");
             put(of(LangCategory.FACTION, "misty_mountains_goblins.fallback"), "Misty Mts. Goblins");
@@ -876,17 +870,16 @@ public class TranslationEntries {
 
             put(of(LangCategory.SCREEN, "playerbook.smithing_desc"), "Better equipment will be essential for survival in the dangerous wilds of the world.\n\n " +
                     "Smithing allows you to create new deadly weapons, more complex armour, and efficient tools to delve more deeply.");
-            put(of(LangCategory.SCREEN, "playerbook.smithing_desc_right"), "To work metals with more finesse than crafting, you’ll need a Forge.\n\n " +
-                    "You can craft it with any cobbled stones, a furnace and bricks.\n To get clay for bricks, either find a lush cave or convert mud to clay");
+            put(of(LangCategory.SCREEN, "playerbook.smithing_desc_right"), "To work harder metals and alloys you'll need a Foundry to heat it and melt it and a source of heat, such as a Forge, to reheat items that go cold from working them.\n\n A Forge is a furnace walled in bricks on cobbled stone. A Foundry takes an iron chain, bricks, a cauldron, a furnace and smooth stone. For a smaller fire, ring a block of coal with any cobbled stone or brickwork to make a Forge Hearth. To get clay for bricks, either find a lush cave or convert mud to clay.");
             put(of(LangCategory.SCREEN, "playerbook.copper_alloys"), "Copper Alloys");
             put(of(LangCategory.SCREEN, "playerbook.smithing_copper_alloys_smithing_desc"), "Bronze and Crude are simple alloys, harder and more durable than stone and copper.\n\n " +
                     "Copper alloy tools will enable you to mine deeper than before, entering the Nurgon layer of the world and exploiting the riches found there.\n" +
-                    "Make sure to toggle the forge to alloying mode.");
+                    "Load copper and tin into a Foundry's crucible, then crank the lid down to melt them together.");
             put(of(LangCategory.SCREEN, "playerbook.smithing_copper_alloys_smithing_desc_right"), "");
             put(of(LangCategory.SCREEN, "playerbook.casting"), "Casting");
             put(of(LangCategory.SCREEN, "playerbook.smithing_casting_desc"), "All molten metals can be cast into Nuggets, Ingots, Rods, Plates, and Large Rods. " +
                     "Different casted parts will require different amounts of molten metal to create.\n\n " +
-                    "A forge’s crucible can hold up to 16 ingots-worth of molten liquid metal");
+                    "Pick a mould on the Foundry's casting bench, then crank to pour your molten metal. The crucible holds 64 ingots' worth of metal; take the cast piece out with tongs.");
             put(of(LangCategory.SCREEN, "playerbook.smithing_casting_desc_right"), "");
             put(of(LangCategory.SCREEN, "playerbook.shaping_anvil"), "Shaping Anvil");
             put(of(LangCategory.SCREEN, "playerbook.smithing_shaping_anvil_desc"), "Smithing Anvils are a handy solution to tackle the next step in smithing.\n " +
@@ -895,10 +888,10 @@ public class TranslationEntries {
             put(of(LangCategory.SCREEN, "playerbook.smithing_shaping_anvil_1_desc"), "Now you have all the tools needed for an amateur smith. Put a Hot Large Metal Rod onto the stone anvil.\n\n " +
                     "Next, shape it into a Pickaxe Head. Using the Smithing Hammer, hit the large rod at a stable tempo.");
             put(of(LangCategory.SCREEN, "playerbook.smithing_shaping_anvil_1_desc_right"), "Casted parts can only be worked into new shapes on the smithing anvil while they are hot, " +
-                    "and will also cool down over time while on the anvil.\n\n You can reheat cooled parts in a low-heat forge without resetting their progress.");
+                    "and will also cool down over time while on the anvil.\n\n You can reheat cooled parts in a Forge or Forge Hearth, either set down in it or held in it with tongs, without losing their progress.");
             put(of(LangCategory.SCREEN, "playerbook.quenching"), "Quenching");
             put(of(LangCategory.SCREEN, "playerbook.smithing_quenching_desc"), "Once the large rod is fully shaped into the pickaxe head, it must be cool to the touch before being worked further. " +
-                    "You must quench it in a filled Cauldron; cooling it instantly.");
+                    "Quench it in a filled Cauldron. Cauldrons filled with Water will require refilling but an Oil filled Cauldron will last for many quenches. You can obtain Oil by obtaining resin from a Tapper on most trees.");
             put(of(LangCategory.SCREEN, "playerbook.smithing_quenching_desc_right"), "Both the cauldron and bucket can be crafted using Tin, which can be found in caves near the surface.");
             put(of(LangCategory.SCREEN, "playerbook.artisan_table"), "Artisan Table");
             put(of(LangCategory.SCREEN, "playerbook.smithing_artisan_table_desc"), "The Artisan Table is the workstation of choice for armourers, blacksmiths and craftspeople across many realms, " +
@@ -970,9 +963,110 @@ public class TranslationEntries {
 
             put(of(LangCategory.KEY, "category." + MiddleEarth.MOD_ID, "me"), "Middle-earth");
             put(of(LangCategory.KEY, "hood_state_toggle"), "Toggle Worn Hood state");
-            put(of(LangCategory.KEY, "action_wheel"), "Action Wheel (hold)");
-            put("wheel.middle-earth.select_option", "Select an option...");
+            put(of(LangCategory.KEY, "action_wheel"), "Action Wheel");
+            put("wheel.middle-earth.select_option", "Choose an option...");
             put("wheel.middle-earth.back", "Back");
+            put("wheel.middle-earth.anvil.select_shape", "Choose a shape...");
+            put("wheel.middle-earth.anvil.count", "%s × %s");
+            put("hud.middle-earth.anvil.choose", "Choose a shape (%s)");
+            put("hud.middle-earth.anvil.strike", "Strike to begin");
+            put("hud.middle-earth.anvil.needs_heat", "Too Cold: Reheat it");
+            put("message.middle-earth.anvil.choose_shape", "Choose a shape first (%s)");
+            put("message.middle-earth.anvil.needs_heat", "Too Cold: Reheat it");
+            put("message.middle-earth.anvil.full", "Anvil full");
+            put("message.middle-earth.anvil.in_use", "Someone else is holding this piece");
+            put("message.middle-earth.anvil.grip_one", "Tongs hold one piece");
+            put("message.middle-earth.anvil.quench", "Quench to finish");
+            put("hud.middle-earth.anvil.quench", "Quench to finish");
+            put("hud.middle-earth.anvil.quench_cold", "Too Cold: Reheat, then quench");
+            put("container.middle-earth.fuelbox", "Fuelbox");
+            put("message.middle-earth.crucible.busy", "The crucible is still moving");
+            put("message.middle-earth.crucible.no_pot", "No crucible: set one in with Locking Crucible Tongs");
+            put("message.middle-earth.crucible.no_room", "No room to stand and pour from here");
+            put("message.middle-earth.crucible.has_pot", "There is a crucible in already");
+            put("message.middle-earth.crucible.lid_up", "Raising the lid");
+            put("message.middle-earth.crucible.empty", "Empty: Add ingredients first");
+            put("message.middle-earth.crucible.no_recipe", "These don't melt together");
+            put("message.middle-earth.crucible.melting", "Nothing molten yet");
+            put("message.middle-earth.crucible.too_little", "Too little molten metal for this mould");
+            put("message.middle-earth.crucible.cold", "Cold: Add fuel");
+            put("message.middle-earth.crucible.no_mould", "This metal can't be cast in that mould");
+            put("message.middle-earth.crucible.wrong_metal", "Mould holds another cast: Take it out");
+            put("message.middle-earth.crucible.mould_full", "Mould full: Take the cast out");
+            put("message.middle-earth.crucible.fuel_full", "Fuelbox full");
+            put("wheel.middle-earth.crucible.title", "Foundry");
+            put("wheel.middle-earth.crucible.recipe", "%s (%s)");
+            put("wheel.middle-earth.crucible.load_1", "Load 1");
+            put("wheel.middle-earth.crucible.load_5", "Load 5");
+            put("wheel.middle-earth.crucible.load_all", "Load all");
+            put("wheel.middle-earth.crucible.empty", "Empty Crucible");
+            put("wheel.middle-earth.crucible_vessel.title", "Crucible");
+            put("wheel.middle-earth.crucible_vessel.empty_unmelted", "Empty unmelted");
+            put("wheel.middle-earth.crucible.melt", "Melt");
+            put("wheel.middle-earth.crucible.melt_title", "Choose a metal to melt...");
+            put("wheel.middle-earth.crucible.alloy", "Alloy");
+            put("wheel.middle-earth.crucible.alloy_title", "Choose an alloy...");
+            put("hud.middle-earth.crucible.burning", "Burning");
+            put("hud.middle-earth.crucible.unlit", "Unlit");
+            put("hud.middle-earth.crucible.empty", "Empty: Add ingredients");
+            put("hud.middle-earth.crucible.no_pot", "No crucible: set one in with tongs");
+            put("hud.middle-earth.crucible.melting", "Melting");
+            put("hud.middle-earth.crucible.pour", "Molten (%s ingots): Pour into the %s");
+            put("hud.middle-earth.crucible.nothing_to_pour", "Nothing Molten");
+            put("wheel.middle-earth.crucible.mould_title", "Choose a mould...");
+            put("wheel.middle-earth.crucible.mould.nugget", "Nugget Mould");
+            put("wheel.middle-earth.crucible.mould.ingot", "Ingot Mould");
+            put("wheel.middle-earth.crucible.mould.rod", "Rod Mould");
+            put("wheel.middle-earth.crucible.mould.armor_plate", "Armor Plate Mould");
+            put("wheel.middle-earth.crucible.mould.large_rod", "Large Rod Mould");
+            put("hud.middle-earth.crucible.molten", "Molten (%s ingots)");
+            put("message.middle-earth.forge.crucible_in", "A crucible fills the hearth");
+            put("message.middle-earth.forge.clear_for_crucible", "Clear the hearth to set a crucible in it");
+            put("hud.middle-earth.crucible.cooled", "Cooled (%s ingots): Reheat to pour");
+            put("hud.middle-earth.crucible.unmelted", "Unmelted: Melt in a Foundry or Large Forge");
+            put("hud.middle-earth.crucible.vessel_empty", "Empty Crucible");
+            put("hud.middle-earth.crucible.no_recipe", "No Recipe: These don't melt together");
+            put("hud.middle-earth.crucible.no_fuel", "No Fuel: Add fuel");
+            put("container.middle-earth.forge", "Forge");
+            put("container.middle-earth.dwarven_forge", "Dwarven Forge");
+            put("container.middle-earth.elven_forge", "Elven Forge");
+            put("container.middle-earth.orcish_forge", "Orcish Forge");
+            put("container.middle-earth.coal_forge", "Forge Hearth");
+            put("container.middle-earth.large_forge", "Large Forge");
+            put("container.middle-earth.large_coal_forge", "Large Forge Hearth");
+            put("container.middle-earth.foundry_hearth", "Foundry Hearth");
+            put("container.middle-earth.dwarven_foundry_hearth", "Dwarven Foundry Hearth");
+            put("container.middle-earth.elven_foundry_hearth", "Elven Foundry Hearth");
+            put("container.middle-earth.orcish_foundry_hearth", "Orcish Foundry Hearth");
+            put("tooltip.middle-earth.coal_forge.join", "Two of the same stone side by side make a Large Forge Hearth");
+            put("hud.middle-earth.forge.heating", "Heating");
+            put("hud.middle-earth.forge.no_fuel", "No Fuel: Add fuel");
+            put("hud.middle-earth.forge.burning", "Burning");
+            put("message.middle-earth.forge.full", "No room");
+            put("message.middle-earth.forge.fuel_full", "Fuelbox full");
+            put(of(LangCategory.BLOCK, "coal_forge"), "Forge Hearth");
+            put("hud.middle-earth.crucible.take", "%s: Take the cast with tongs");
+            put(of(LangCategory.BLOCK, "crucible"), "Crucible");
+            put(of(LangCategory.BLOCK, "casting_bench"), "Casting Bench");
+            put(of(LangCategory.BLOCK, "large_forge"), "Large Forge");
+            put("message.middle-earth.large_forge.no_room", "No room: The Large Forge needs 3 wide, 3 high and 2 deep");
+            put("message.middle-earth.casting_bench.full", "The moulds still hold a cast");
+            put("message.middle-earth.casting_bench.liquid", "The metal is still liquid");
+            put("message.middle-earth.casting_bench.no_metal", "The crucible is empty");
+            put("message.middle-earth.crucible.other_metal", "That crucible holds another metal");
+            put("message.middle-earth.crucible.vessel_full", "That crucible is full");
+            put("message.middle-earth.casting_bench.cold", "The metal has set in the crucible: Melt it again");
+            put("message.middle-earth.casting_bench.short", "Not enough metal: These moulds take %s ingots");
+            put("message.middle-earth.casting_bench.no_mould", "That metal can't be cast in this mould");
+            put("hud.middle-earth.casting_bench.mould", "%s (%s benches): Pour %s ingots");
+            put("hud.middle-earth.casting_bench.take", "%s: Take the cast");
+            put("hud.middle-earth.casting_bench.take_hot", "%s, hot: Take the cast with tongs");
+            put(of(LangCategory.BLOCK, "foundry"), "Foundry");
+            put(of(LangCategory.BLOCK, "dwarven_foundry"), "Dwarven Foundry");
+            put(of(LangCategory.BLOCK, "elven_foundry"), "Elven Foundry");
+            put(of(LangCategory.BLOCK, "orcish_foundry"), "Orcish Foundry");
+            put(of(LangCategory.BLOCK, "foundry_piece"), "Foundry Piece");
+            put("item.middle-earth.unfinished_piece.of", "Unfinished %s");
             put(of(LangCategory.KEY, "cancel_bounds"), "Cancel Builder's Tool Bounds");
             put(of(LangCategory.KEY, "map_teleport"), "Map Teleport");
             put(of(LangCategory.KEY, "map_fullscreen_toggle"), "Toggle Map Fullscreen");
@@ -1005,6 +1099,7 @@ public class TranslationEntries {
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "silver_ores"), "Silver Ores");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "thatchy"), "Thatch");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "tin"), "Tin");
+            put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "zinc"), "Zinc");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "tin_ores"), "Tin Ores");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "warg_food"), "Warg Food");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "worm"), "Worm");

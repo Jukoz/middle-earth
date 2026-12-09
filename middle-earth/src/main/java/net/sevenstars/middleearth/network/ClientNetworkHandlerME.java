@@ -24,5 +24,6 @@ public class ClientNetworkHandlerME extends ClientNetworkHandlerAPI {
         ClientPlayNetworking.registerGlobalReceiver(PacketOpenActionWheel.ID, wrapClientHandler(connection, PacketOpenActionWheel::process));
         ClientPlayNetworking.registerGlobalReceiver(PacketConfigAction.ID, wrapClientHandler(connection, PacketConfigAction::process));
         ClientPlayNetworking.registerGlobalReceiver(PacketJigsawFits.ID, wrapClientHandler(connection, PacketJigsawFits::process));
+        ClientPlayNetworking.registerGlobalReceiver(PacketCrosshairHud.ID, wrapClientHandler(connection, PacketCrosshairHud::process));
     }
 }

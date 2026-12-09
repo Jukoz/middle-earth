@@ -129,6 +129,7 @@ public class SimpleItemModel {
             add(ResourceItemsME.ASH);
 
             add(ResourceItemsME.RAW_TIN);
+            add(ResourceItemsME.RAW_ZINC);
             add(ResourceItemsME.RAW_LEAD);
             add(ResourceItemsME.RAW_SILVER);
             add(ResourceItemsME.RAW_MITHRIL);
@@ -144,7 +145,9 @@ public class SimpleItemModel {
             add(DecorativeBlockRegistryME.CANDLESTICK.asItem());
             add(DecorativeBlockRegistryME.CERAMIC_LAMP.asItem());
             add(DecorativeBlockRegistryME.SMALL_BRONZE_CHANDELIER.asItem());
+            add(DecorativeBlockRegistryME.SMALL_BRASS_CHANDELIER.asItem());
             add(DecorativeBlockRegistryME.BRONZE_CHANDELIER.asItem());
+            add(DecorativeBlockRegistryME.BRASS_CHANDELIER.asItem());
             add(DecorativeBlockRegistryME.SMALL_CHANDELIER.asItem());
             add(DecorativeBlockRegistryME.CHANDELIER.asItem());
 

@@ -1,0 +1,442 @@
+{
+  "variants": {
+    "cell=0,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=0,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=0,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=0,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=0,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=0,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=0,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=0,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=1,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=1,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=1,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=1,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=1,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=1,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=1,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=1,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=2,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=2,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=2,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=2,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=2,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=2,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=2,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=2,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=3,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=3,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=3,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=3,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=3,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=3,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=3,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=3,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=4,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=4,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=4,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=4,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=4,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=4,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=4,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=4,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=5,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=5,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=5,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=5,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=5,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=5,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=5,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=5,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=6,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=6,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=6,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=6,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=6,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=6,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=6,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=6,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=7,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=7,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=7,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=7,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=7,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=7,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=7,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=7,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=8,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge"
+    },
+    "cell=8,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_lit"
+    },
+    "cell=8,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge",
+      "y": 90
+    },
+    "cell=8,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_lit",
+      "y": 90
+    },
+    "cell=8,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge",
+      "y": 180
+    },
+    "cell=8,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_lit",
+      "y": 180
+    },
+    "cell=8,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge",
+      "y": 270
+    },
+    "cell=8,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_lit",
+      "y": 270
+    },
+    "cell=9,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=9,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=9,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=9,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=9,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=9,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=9,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=9,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=10,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=10,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=10,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=10,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=10,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=10,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=10,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=10,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=11,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=11,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=11,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=11,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=11,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=11,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=11,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=11,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=12,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=12,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=12,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=12,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=12,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=12,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=12,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=12,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=13,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=13,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=13,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=13,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=13,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=13,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=13,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=13,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=14,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=14,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=14,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=14,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=14,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=14,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=14,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=14,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=15,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=15,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=15,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=15,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=15,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=15,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=15,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=15,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=16,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=16,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=16,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=16,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=16,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=16,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=16,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=16,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=17,facing=north,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=17,facing=north,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=17,facing=east,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=17,facing=east,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=17,facing=south,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=17,facing=south,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=17,facing=west,lit=false": {
+      "model": "middle-earth:block/large_forge_cell"
+    },
+    "cell=17,facing=west,lit=true": {
+      "model": "middle-earth:block/large_forge_cell"
+    }
+  }
+}

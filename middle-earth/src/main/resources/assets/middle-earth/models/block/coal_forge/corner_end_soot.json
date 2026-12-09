@@ -1,0 +1,79 @@
+{
+ "textures": {
+  "w": "middle-earth:block/coal_forge/wall_soot",
+  "r": "middle-earth:block/coal_forge/rim_soot",
+  "particle": "middle-earth:block/coal_forge/wall_soot"
+ },
+ "elements": [
+  {
+   "from": [
+    2.02,
+    7,
+    0
+   ],
+   "to": [
+    2.02,
+    10,
+    2
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      14,
+      6,
+      16,
+      9
+     ],
+     "texture": "#w"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    7,
+    2.02
+   ],
+   "to": [
+    2,
+    10,
+    2.02
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      6,
+      2,
+      9
+     ],
+     "texture": "#w"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    10.02,
+    0
+   ],
+   "to": [
+    2,
+    10.02,
+    2
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      6,
+      0,
+      8,
+      2
+     ],
+     "texture": "#r",
+     "rotation": 270
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "trim_material": "minecraft:iron",
+  "ingot": "minecraft:iron_ingot",
+  "nugget": "minecraft:iron_nugget",
+  "raw": "minecraft:raw_iron",
+  "soft": false
+}

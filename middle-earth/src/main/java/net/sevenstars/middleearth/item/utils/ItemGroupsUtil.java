@@ -121,6 +121,8 @@ public class ItemGroupsUtil {
             SmithingTrimMaterialsME.TIN,
             ArmorTrimMaterials.COPPER,
             SmithingTrimMaterialsME.BRONZE,
+            SmithingTrimMaterialsME.BRASS,
+            SmithingTrimMaterialsME.ZINC,
             SmithingTrimMaterialsME.CRUDE,
             ArmorTrimMaterials.IRON,
             SmithingTrimMaterialsME.SILVER,
@@ -130,7 +132,8 @@ public class ItemGroupsUtil {
             SmithingTrimMaterialsME.EDHEL_STEEL,
             SmithingTrimMaterialsME.KHAZAD_STEEL,
             SmithingTrimMaterialsME.BURZUM_STEEL,
-            SmithingTrimMaterialsME.MITHRIL
+            SmithingTrimMaterialsME.MITHRIL,
+            SmithingTrimMaterialsME.THIKIL_MAHALUL
     );
 
     public static Collection<ItemStack> addFactionBanners(RegistryWrapper.WrapperLookup lookup) {

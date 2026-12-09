@@ -29,6 +29,8 @@ public class AnvilShapingRecipeJsonBuilder implements CraftingRecipeJsonBuilder 
     private Ingredient input;
     private final Item output;
     private final int amount;
+    private int count = 1;
+    private int outputCount = 1;
     private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
     private String group;
 
@@ -58,12 +60,23 @@ public class AnvilShapingRecipeJsonBuilder implements CraftingRecipeJsonBuilder 
         Advancement.Builder builder = exporter.getAdvancementBuilder().criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeKey)).rewards(AdvancementRewards.Builder.recipe(recipeKey)).criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
         Objects.requireNonNull(builder);
         this.criteria.forEach(builder::criterion);
-        AnvilShapingRecipe anvilShapingRecipe = new AnvilShapingRecipe(this.input, new ItemStack(this.output), this.amount);
+        AnvilShapingRecipe anvilShapingRecipe = new AnvilShapingRecipe(this.input, new ItemStack(this.output, this.outputCount), this.amount, this.count);
         exporter.accept(recipeKey, anvilShapingRecipe, builder.build(recipeKey.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
     }
 
     public static AnvilShapingRecipeJsonBuilder createAnvilShapingRecipe(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, Item output, int amount) {
         return new AnvilShapingRecipeJsonBuilder(registryLookup, category, output, amount);
+    }
+
+    /** Pieces that must be stacked on the anvil, exactly. */
+    public AnvilShapingRecipeJsonBuilder count(int count) {
+        this.count = count;
+        return this;
+    }
+
+    public AnvilShapingRecipeJsonBuilder outputCount(int outputCount) {
+        this.outputCount = outputCount;
+        return this;
     }
 
     public AnvilShapingRecipeJsonBuilder input(TagKey<Item> tag) {

@@ -1,0 +1,25 @@
+{
+  "blocks": [
+    "middle-earth:foundry",
+    "middle-earth:dwarven_foundry",
+    "middle-earth:elven_foundry",
+    "middle-earth:orcish_foundry"
+  ],
+  "title": "wheel.middle-earth.crucible.title",
+  "source": {
+    "type": "middle-earth:crucible_recipes"
+  },
+  "options": [
+    {
+      "id": "empty",
+      "icon": "minecraft:bucket",
+      "label": "wheel.middle-earth.crucible.empty",
+      "condition": {
+        "type": "middle-earth:crucible_has_contents"
+      },
+      "action": {
+        "type": "middle-earth:crucible_empty"
+      }
+    }
+  ]
+}

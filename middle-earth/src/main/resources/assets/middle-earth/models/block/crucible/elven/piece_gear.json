@@ -1,0 +1,86 @@
+{
+  "textures": {
+    "foundry": "middle-earth:block/elven_foundry",
+    "particle": "middle-earth:block/elven_foundry"
+  },
+  "elements": [
+    {
+      "name": "gear 1",
+      "from": [
+        5,
+        5,
+        17
+      ],
+      "to": [
+        11,
+        11,
+        18
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          17.5
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            5.57143,
+            0,
+            6.42857,
+            1
+          ],
+          "texture": "#foundry"
+        },
+        "north": {
+          "uv": [
+            6.42857,
+            0,
+            5.57143,
+            1
+          ],
+          "texture": "#foundry"
+        },
+        "up": {
+          "uv": [
+            5.57143,
+            0,
+            6.42857,
+            0.16667
+          ],
+          "texture": "#foundry"
+        },
+        "down": {
+          "uv": [
+            5.57143,
+            0.83333,
+            6.42857,
+            1
+          ],
+          "texture": "#foundry"
+        },
+        "west": {
+          "uv": [
+            5.57143,
+            0,
+            5.71429,
+            1
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            6.28571,
+            0,
+            6.42857,
+            1
+          ],
+          "texture": "#foundry"
+        }
+      }
+    }
+  ]
+}

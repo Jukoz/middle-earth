@@ -1,0 +1,6 @@
+{
+  "trim_material": "middle-earth:brass",
+  "ingot": "middle-earth:brass_ingot",
+  "nugget": "middle-earth:brass_nugget",
+  "soft": true
+}

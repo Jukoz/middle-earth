@@ -23,6 +23,7 @@ public class ItemTagsME {
     public static TagKey<Item> BONE_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("bone_tool_materials"));
     public static TagKey<Item> COPPER_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("copper_tool_materials"));
     public static TagKey<Item> BRONZE_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("bronze_tool_materials"));
+    public static TagKey<Item> BRASS_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("brass_tool_materials"));
     public static TagKey<Item> CRUDE_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("crude_tool_materials"));
     public static TagKey<Item> STEEL_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("steel_tool_materials"));
     public static TagKey<Item> KHAZAD_STEEL_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("khazad_steel_tool_materials"));

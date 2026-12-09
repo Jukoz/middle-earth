@@ -1,0 +1,35 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "middle-earth:item/crucible_tongs"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:has_component",
+      "component": "middle-earth:crucible_load",
+      "on_true": {
+        "type": "minecraft:special",
+        "base": "middle-earth:item/crucible_tongs_held",
+        "model": {
+          "type": "middle-earth:crucible_tongs"
+        }
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/crucible_tongs_held_open"
+      }
+    }
+  }
+}

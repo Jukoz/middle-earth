@@ -20,7 +20,9 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.collection.DefaultedList;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -33,6 +35,7 @@ public class AlloyRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
     private String group;
     private final int xp;
+    private final List<String> peoples = new ArrayList<>();
 
     private final RegistryEntryLookup<Item> registryLookup;
 
@@ -62,7 +65,7 @@ public class AlloyRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
         Objects.requireNonNull(builder);
         this.criteria.forEach(builder::criterion);
         AlloyingRecipe alloyRecipeJsonBuilder = new AlloyingRecipe((String)Objects.requireNonNullElse(this.group, ""),
-                CraftingRecipeJsonBuilder.toCraftingCategory(this.category), this.metalOutput, this.inputs, this.metalAmount, this.xp);
+                CraftingRecipeJsonBuilder.toCraftingCategory(this.category), this.metalOutput, this.inputs, this.metalAmount, this.xp, this.peoples);
         exporter.accept(recipeKey, alloyRecipeJsonBuilder, builder.build(recipeKey.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
     }
 
@@ -76,6 +79,12 @@ public class AlloyRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 
     public static AlloyRecipeJsonBuilder createAlloyRecipe(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, String output, int amount, int xp) {
         return new AlloyRecipeJsonBuilder(registryLookup, category, output, amount, xp);
+    }
+
+    /** Only Foundries and Refineries of these styles make it. */
+    public AlloyRecipeJsonBuilder peoples(net.sevenstars.middleearth.features.smithing.block.SmithingStyle... styles) {
+        for (var style : styles) this.peoples.add(style.asString());
+        return this;
     }
 
     public AlloyRecipeJsonBuilder input(TagKey<Item> tag) {

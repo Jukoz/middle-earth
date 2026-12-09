@@ -29,6 +29,11 @@ public enum MetalTypes implements StringIdentifiable {
     NETHERITE(13, "netherite", Items.NETHERITE_INGOT, null, true, 6445145),
 
     CHICKEN_NUGGY(14, "chicken_nugget", ResourceItemsME.THERAPOD_NUGGET, ResourceItemsME.PTEROSAUR_NUGGET, false, 11242339),
+
+    THIKIL_MAHALUL(15, "thikil_mahalul", ResourceItemsME.THIKIL_MAHALUL_INGOT, ResourceItemsME.THIKIL_MAHALUL_NUGGET, false, 13423322),
+
+    ZINC(16, "zinc", ResourceItemsME.ZINC_INGOT, ResourceItemsME.ZINC_NUGGET, false, 8425116),
+    BRASS(17, "brass", ResourceItemsME.BRASS_INGOT, ResourceItemsME.BRASS_NUGGET, false, 13146686),
     ;
 
     public static MetalTypes fromValue(String name) {

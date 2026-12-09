@@ -69,10 +69,19 @@ public class WeaponItemsME {
 
     public static final Item BRONZE_SWORD = registerItemWithModel("bronze_sword",
             (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BRONZE, settings), new Item.Settings(), true);
+    public static final Item BRASS_SWORD = registerItemWithModel("brass_sword",
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BRASS, settings), new Item.Settings(), true);
     public static final Item BRONZE_DAGGER = registerItemWithModel("bronze_dagger",
             (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BRONZE, settings), new Item.Settings(), false);
+    public static final Item BRASS_DAGGER = registerItemWithModel("brass_dagger",
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BRASS, settings), new Item.Settings(), false);
     public static final Item BRONZE_SPEAR = registerItemWithSpearModel("bronze_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.BRONZE, settings.spear(ToolMaterialsME.BRONZE,
+                    0.85F, 0.82F, 0.65F, 4.0F,
+                    9.0F, 8.25F, 5.1F, 12.5F, 4.6F)),
+            new Item.Settings());
+    public static final Item BRASS_SPEAR = registerItemWithSpearModel("brass_spear",
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.BRASS, settings.spear(ToolMaterialsME.BRASS,
                     0.85F, 0.82F, 0.65F, 4.0F,
                     9.0F, 8.25F, 5.1F, 12.5F, 4.6F)),
             new Item.Settings());

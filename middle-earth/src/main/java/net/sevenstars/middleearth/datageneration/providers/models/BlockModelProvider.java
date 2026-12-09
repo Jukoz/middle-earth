@@ -807,6 +807,7 @@ public class BlockModelProvider extends FabricModelProvider {
         registerPaneModel(blockStateModelGenerator, BlockRegistryME.WAXED_OXIDIZED_COPPER_BARS);
 
         registerPaneModel(blockStateModelGenerator, BlockRegistryME.BRONZE_BARS);
+        registerPaneModel(blockStateModelGenerator, BlockRegistryME.BRASS_BARS);
         registerPaneModel(blockStateModelGenerator, BlockRegistryME.CRUDE_BARS);
         registerPaneModel(blockStateModelGenerator, BlockRegistryME.TREATED_STEEL_BARS);
         registerPaneModel(blockStateModelGenerator, BlockRegistryME.BURZUM_BARS);

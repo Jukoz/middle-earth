@@ -1,0 +1,6 @@
+{
+ "parent": "middle-earth:block/casting_bench/template_rim",
+ "textures": {
+  "stone": "middle-earth:block/mixed_stones_brickwork"
+ }
+}

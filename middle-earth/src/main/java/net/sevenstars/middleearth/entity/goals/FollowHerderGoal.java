@@ -8,7 +8,6 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.AbstractDonkeyEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -117,7 +116,6 @@ public class FollowHerderGoal extends Goal {
     private static boolean isOwned(MobEntity animal) {
         return animal instanceof TameableEntity tameable && tameable.isTamed()
                 || animal instanceof AbstractHorseEntity horse && horse.isTame()
-                || animal instanceof AbstractDonkeyEntity donkey && donkey.hasChest()
                 || !animal.getEquippedStack(EquipmentSlot.SADDLE).isEmpty();
     }
 
