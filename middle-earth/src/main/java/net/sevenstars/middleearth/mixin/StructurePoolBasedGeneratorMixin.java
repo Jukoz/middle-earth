@@ -7,7 +7,7 @@ import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.shape.VoxelShape;
-import net.sevenstars.middleearth.world.gen.structure.JigsawFreeSpace;
+import net.sevenstars.middleearth.features.generation.gen.structure.JigsawFreeSpace;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

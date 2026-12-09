@@ -16,7 +16,7 @@ import net.sevenstars.middleearth.resources.datas.rings.RingTheme;
 import net.sevenstars.middleearth.resources.datas.rings.RingWord;
 import net.sevenstars.middleearth.resources.datas.rings.RingWordRarity;
 import net.sevenstars.middleearth.resources.datas.rings.RingWordSources;
-import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
+import net.sevenstars.middleearth.features.generation.biomes.BiomeKeyRegistryME;
 
 import java.util.List;
 import java.util.Map;
