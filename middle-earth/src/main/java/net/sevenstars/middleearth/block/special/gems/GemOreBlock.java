@@ -22,7 +22,7 @@ import java.util.Optional;
 import net.sevenstars.middleearth.client.particle.GemSparks;
 import net.sevenstars.middleearth.resources.datas.gems.GemType;
 
-/** A gem hidden in rock: looks and mines like its host stone, with only a coloured glint as a tell. */
+/** A gem in rock: mines like its host stone, shows its gem specks over it and glints in the light. */
 public class GemOreBlock extends ExperienceDroppingBlock implements BeamLitBlock {
     public static final MapCodec<GemOreBlock> CODEC = createCodec(GemOreBlock::new);
     public static final EnumProperty<GemKind> GEM = EnumProperty.of("gem", GemKind.class);

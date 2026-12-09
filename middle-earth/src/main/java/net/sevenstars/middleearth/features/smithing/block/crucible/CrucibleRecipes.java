@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.features.smithing.SmithingRecipes;
+import net.sevenstars.middleearth.features.smithing.block.SmithingStyle;
 import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.sevenstars.middleearth.features.smithing.recipe.AlloyingRecipe;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
@@ -36,6 +37,11 @@ public final class CrucibleRecipes {
 
     public static Collection<RecipeEntry<AlloyingRecipe>> all(ServerWorld world) {
         return world.getRecipeManager().getAllOfType(SmithingRecipes.FORGE);
+    }
+
+    /** The recipes a Foundry of this style may make (null: a crucible in a forge hearth, ungated recipes only). */
+    public static List<RecipeEntry<AlloyingRecipe>> all(ServerWorld world, @Nullable SmithingStyle style) {
+        return all(world).stream().filter(entry -> entry.value().allows(style)).toList();
     }
 
     public static @Nullable MetalTypes metal(AlloyingRecipe recipe) {
@@ -60,10 +66,10 @@ public final class CrucibleRecipes {
     }
 
     /** The recipe the slots' items make exactly, the richest one if several do. */
-    public static @Nullable RecipeEntry<AlloyingRecipe> match(ServerWorld world, List<ItemStack> items) {
+    public static @Nullable RecipeEntry<AlloyingRecipe> match(ServerWorld world, List<ItemStack> items, @Nullable SmithingStyle style) {
         if (items.isEmpty()) return null;
         RecipeEntry<AlloyingRecipe> best = null;
-        for (RecipeEntry<AlloyingRecipe> entry : all(world)) {
+        for (RecipeEntry<AlloyingRecipe> entry : all(world, style)) {
             AlloyingRecipe recipe = entry.value();
             if (recipe.inputs.size() == items.size() && assignable(items, recipe.inputs)
                 && (best == null || recipe.amount > best.value().amount)) {
@@ -74,8 +80,8 @@ public final class CrucibleRecipes {
     }
 
     /** Whether the items (one per filled slot) can still grow into a recipe, making the metal already molten if any. */
-    public static boolean canGrow(ServerWorld world, List<ItemStack> items, MetalTypes molten) {
-        for (RecipeEntry<AlloyingRecipe> entry : all(world)) {
+    public static boolean canGrow(ServerWorld world, List<ItemStack> items, MetalTypes molten, @Nullable SmithingStyle style) {
+        for (RecipeEntry<AlloyingRecipe> entry : all(world, style)) {
             AlloyingRecipe recipe = entry.value();
             if ((molten == MetalTypes.EMPTY || metal(recipe) == molten) && assignable(items, recipe.inputs)) return true;
         }
@@ -83,9 +89,9 @@ public final class CrucibleRecipes {
     }
 
     /** The most metal (mB) one item makes in any recipe these items can still grow into, making {@code molten} if set; 0 if none. */
-    public static int perItem(ServerWorld world, List<ItemStack> items, MetalTypes molten) {
+    public static int perItem(ServerWorld world, List<ItemStack> items, MetalTypes molten, @Nullable SmithingStyle style) {
         int best = 0;
-        for (RecipeEntry<AlloyingRecipe> entry : all(world)) {
+        for (RecipeEntry<AlloyingRecipe> entry : all(world, style)) {
             AlloyingRecipe recipe = entry.value();
             if ((molten == MetalTypes.EMPTY || metal(recipe) == molten) && assignable(items, recipe.inputs)) {
                 best = Math.max(best, recipe.amount / recipe.inputs.size());

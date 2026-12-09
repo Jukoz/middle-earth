@@ -131,6 +131,8 @@ public class ItemGroupsUtil {
             SmithingTrimMaterialsME.TIN,
             ArmorTrimMaterials.COPPER,
             SmithingTrimMaterialsME.BRONZE,
+            SmithingTrimMaterialsME.BRASS,
+            SmithingTrimMaterialsME.ZINC,
             SmithingTrimMaterialsME.CRUDE,
             ArmorTrimMaterials.IRON,
             SmithingTrimMaterialsME.SILVER,

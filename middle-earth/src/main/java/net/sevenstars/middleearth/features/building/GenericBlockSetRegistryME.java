@@ -413,6 +413,9 @@ public class GenericBlockSetRegistryME {
     public static GenericBlockSetBuilder CUT_BRONZE = registerBlockSet(new GenericBlockSetBuilder(
             "cut_bronze", 3.0F, 6.0F, MapColor.ORANGE, NoteBlockInstrument.BASEDRUM, BlockSoundGroup.COPPER, true,
             ItemGroupsME.MISC_BLOCKS_CONTENTS));
+    public static GenericBlockSetBuilder CUT_BRASS = registerBlockSet(new GenericBlockSetBuilder(
+            "cut_brass", 3.0F, 6.0F, MapColor.ORANGE, NoteBlockInstrument.BASEDRUM, BlockSoundGroup.COPPER, true,
+            ItemGroupsME.MISC_BLOCKS_CONTENTS));
     public static GenericBlockSetBuilder CUT_CRUDE_PLATES = registerBlockSet(new GenericBlockSetBuilder(
             "cut_crude_plates", 3.0F, 6.0F, MapColor.DIRT_BROWN, NoteBlockInstrument.BASEDRUM, BlockSoundGroup.COPPER, true,
             ItemGroupsME.MISC_BLOCKS_CONTENTS));

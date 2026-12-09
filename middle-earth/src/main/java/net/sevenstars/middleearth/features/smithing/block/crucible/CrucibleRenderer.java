@@ -391,16 +391,21 @@ public class CrucibleRenderer implements BlockEntityRenderer<CrucibleBlockEntity
 
     /** The pot's glow faces with its foot at {@code potY} px, each showing its FoundryGlow tile; the Refinery draws its pot with these too. */
     public static void potFaces(VertexConsumer buffer, MatrixStack.Entry entry, float potY) {
+        potFaces(buffer, entry, potY, false);
+    }
+
+    /** As potFaces; aligned puts one glow texel on each pot pixel across the sides, for a pot seen up close out of the Foundry. */
+    public static void potFaces(VertexConsumer buffer, MatrixStack.Entry entry, float potY, boolean aligned) {
         for (float[] f : FoundryGlowTables.POT_FACES) {
             float x0 = f[1], y0 = f[2] + potY, z0 = f[3], x1 = f[4], y1 = f[5] + potY, z1 = f[6];
             float vt = 16 - f[5], vb = 16 - f[2], o = 0.01F;
             switch ((int) f[0]) {
                 case 0 -> top(buffer, entry, FoundryGlow.POT_DOWN, x0, z0, x1, z1, y0 - o, 0, 16, 16, 15);
                 case 1 -> top(buffer, entry, FoundryGlow.POT_UP, x0, z0, x1, z1, y1 + o, x0, z0, x1, z1);
-                case 2 -> alongX(buffer, entry, FoundryGlow.POT_N, z0 - o, x0, x1, y0, y1, 16, vt, 0, vb);
-                case 3 -> alongX(buffer, entry, FoundryGlow.POT_S, z1 + o, x0, x1, y0, y1, 0, vt, 16, vb);
-                case 4 -> alongZ(buffer, entry, FoundryGlow.POT_W, x0 - o, z0, z1, y0, y1, 0, vt, 16, vb);
-                default -> alongZ(buffer, entry, FoundryGlow.POT_E, x1 + o, z0, z1, y0, y1, 16, vt, 0, vb);
+                case 2 -> alongX(buffer, entry, FoundryGlow.POT_N, z0 - o, x0, x1, y0, y1, aligned ? 16 - x0 : 16, vt, aligned ? 16 - x1 : 0, vb);
+                case 3 -> alongX(buffer, entry, FoundryGlow.POT_S, z1 + o, x0, x1, y0, y1, aligned ? x0 : 0, vt, aligned ? x1 : 16, vb);
+                case 4 -> alongZ(buffer, entry, FoundryGlow.POT_W, x0 - o, z0, z1, y0, y1, aligned ? z0 : 0, vt, aligned ? z1 : 16, vb);
+                default -> alongZ(buffer, entry, FoundryGlow.POT_E, x1 + o, z0, z1, y0, y1, aligned ? 16 - z0 : 16, vt, aligned ? 16 - z1 : 0, vb);
             }
         }
     }

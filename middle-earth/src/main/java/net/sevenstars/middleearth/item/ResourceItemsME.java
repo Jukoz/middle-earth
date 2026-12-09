@@ -66,6 +66,7 @@ public class ResourceItemsME {
     public static final Item PLAYER_BOOK = registerItem("player_book",
             PlayerBookItem::new, new Item.Settings().maxCount(1));
 
+
     public static final Item REINFORCED_BARREL = registerItem("reinforced_barrel",
             (settings) -> {
                 return new BoatItem(EntitiesME.REINFORCED_BARREL, settings);
@@ -73,9 +74,15 @@ public class ResourceItemsME {
 
     public static final Item RAW_TIN = registerItem("raw_tin",
             Item::new, new Item.Settings());
+    public static final Item RAW_ZINC = registerItem("raw_zinc",
+            Item::new, new Item.Settings());
     public static final Item TIN_INGOT = registerItem("tin_ingot",
             Item::new, new Item.Settings());
+    public static final Item ZINC_INGOT = registerItem("zinc_ingot",
+            Item::new, new Item.Settings());
     public static final Item TIN_NUGGET = registerItem("tin_nugget",
+            Item::new, new Item.Settings());
+    public static final Item ZINC_NUGGET = registerItem("zinc_nugget",
             Item::new, new Item.Settings());
 
     public static final Item RAW_LEAD = registerItem("raw_lead",
@@ -94,7 +101,11 @@ public class ResourceItemsME {
 
     public static final Item BRONZE_INGOT = registerItem("bronze_ingot",
             Item::new, new Item.Settings());
+    public static final Item BRASS_INGOT = registerItem("brass_ingot",
+            Item::new, new Item.Settings());
     public static final Item BRONZE_NUGGET = registerItem("bronze_nugget",
+            Item::new, new Item.Settings());
+    public static final Item BRASS_NUGGET = registerItem("brass_nugget",
             Item::new, new Item.Settings());
 
     public static final Item CRUDE_INGOT = registerItem("crude_ingot",
@@ -141,10 +152,6 @@ public class ResourceItemsME {
     public static final Item RAW_RUBY = registerRawGem(GemTypeRegistry.RUBY);
     public static final Item RAW_SAPPHIRE = registerRawGem(GemTypeRegistry.SAPPHIRE);
     public static final Item RAW_BERYL = registerRawGem(GemTypeRegistry.BERYL);
-    public static final Item RAW_TOPAZ = registerRawGem(GemTypeRegistry.TOPAZ);
-    public static final Item RAW_SPINEL = registerRawGem(GemTypeRegistry.SPINEL);
-    public static final Item RAW_AQUAMARINE = registerRawGem(GemTypeRegistry.AQUAMARINE);
-    public static final Item RAW_TOURMALINE = registerRawGem(GemTypeRegistry.TOURMALINE);
     public static final Item RAW_HADORITE = registerRawGem(GemTypeRegistry.HADORITE);
     public static final Item RAW_OPAL = registerRawGem(GemTypeRegistry.OPAL);
     public static final Item RAW_ONYX = registerRawGem(GemTypeRegistry.ONYX);
@@ -162,7 +169,7 @@ public class ResourceItemsME {
             GEM_NOTES.put(grade, registerHiddenItem(grade.notesId(),
                     settings -> new GemNotesItem(settings, grade), new Item.Settings().maxCount(16)));
         }
-        List.of(RAW_ADAMANT, RAW_RUBY, RAW_SAPPHIRE, RAW_BERYL, RAW_TOPAZ, RAW_SPINEL, RAW_AQUAMARINE, RAW_TOURMALINE,
+        List.of(RAW_ADAMANT, RAW_RUBY, RAW_SAPPHIRE, RAW_BERYL,
                         RAW_HADORITE, RAW_OPAL, RAW_ONYX, RAW_MOONSTONE)
                 .forEach(item -> RAW_GEMS.put(item.getComponents().get(DataComponentTypesME.GEM_TYPE), item));
         for (GemCut cut : GemCut.values()) {
@@ -184,10 +191,6 @@ public class ResourceItemsME {
     public static final Item RUBY_GLASS = registerLapidary("ruby_glass", Item::new, new Item.Settings());
     public static final Item SAPPHIRE_GLASS = registerLapidary("sapphire_glass", Item::new, new Item.Settings());
     public static final Item BERYL_GLASS = registerLapidary("beryl_glass", Item::new, new Item.Settings());
-    public static final Item TOPAZ_GLASS = registerLapidary("topaz_glass", Item::new, new Item.Settings());
-    public static final Item SPINEL_GLASS = registerLapidary("spinel_glass", Item::new, new Item.Settings());
-    public static final Item AQUAMARINE_GLASS = registerLapidary("aquamarine_glass", Item::new, new Item.Settings());
-    public static final Item TOURMALINE_GLASS = registerLapidary("tourmaline_glass", Item::new, new Item.Settings());
 
     public static final Item REFINED_FOCUSING_LENSES = registerLapidary("refined_focusing_lenses", Item::new, part(Rarity.UNCOMMON));
     public static final Item ENHANCED_GRINDING_WHEEL = registerLapidary("enhanced_grinding_wheel", Item::new, part(Rarity.UNCOMMON));

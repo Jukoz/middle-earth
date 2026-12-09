@@ -235,7 +235,8 @@ public final class CrucibleWheels {
     // every metal an alloying recipe makes, the molten metal's only while some is left
     private static List<MetalTypes> alloyMetals(ServerWorld world, CrucibleBlockEntity crucible) {
         MetalTypes molten = crucible.storage() > 0 ? crucible.metal() : MetalTypes.EMPTY;
-        return CrucibleRecipes.all(world).stream().map(RecipeEntry::value).filter(r -> !melt(r)).map(CrucibleRecipes::metal)
+        // alloys this Foundry's people can't make are left off the wheel
+        return CrucibleRecipes.all(world, crucible.style()).stream().map(RecipeEntry::value).filter(r -> !melt(r)).map(CrucibleRecipes::metal)
             .filter(m -> m != null && (molten == MetalTypes.EMPTY || m == molten)).distinct().sorted().toList();
     }
 
@@ -281,7 +282,7 @@ public final class CrucibleWheels {
         }
         MetalTypes molten = crucible.storage() > 0 ? crucible.metal() : MetalTypes.EMPTY;
         java.util.Set<MetalTypes> alloyed = alloyed(world);
-        for (RecipeEntry<AlloyingRecipe> entry : CrucibleRecipes.all(world)) {
+        for (RecipeEntry<AlloyingRecipe> entry : CrucibleRecipes.all(world, crucible.style())) {
             AlloyingRecipe recipe = entry.value();
             MetalTypes metal = CrucibleRecipes.metal(recipe);
             if (metal == null || molten != MetalTypes.EMPTY && metal != molten) continue;

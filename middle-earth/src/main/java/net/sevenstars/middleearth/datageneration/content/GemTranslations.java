@@ -19,7 +19,7 @@ public class GemTranslations {
     }
 
     static {
-        for (String gem : new String[]{"adamant", "ruby", "sapphire", "beryl", "topaz", "spinel", "aquamarine", "tourmaline", "hadorite", "opal", "onyx", "moonstone"}) {
+        for (String gem : new String[]{"adamant", "ruby", "sapphire", "beryl", "hadorite", "opal", "onyx", "moonstone"}) {
             put("gem_type." + ID + "." + gem, Character.toUpperCase(gem.charAt(0)) + gem.substring(1));
         }
         put("gem_aspect." + ID + ".attack", "Attack");
@@ -39,22 +39,15 @@ public class GemTranslations {
         put("tooltip." + ID + ".cut_gem.tier", "Tier %s");
         put("tooltip." + ID + ".cut_gem.charges", "Charges: %s / %s");
 
-        put("gem_cut." + ID + ".round", "Round");
         put("gem_cut." + ID + ".sphere", "Sphere");
-        put("gem_cut." + ID + ".oval", "Oval");
         put("gem_cut." + ID + ".hexagon", "Hexagon");
         put("gem_cut." + ID + ".octagon", "Octagon");
         put("gem_cut." + ID + ".pentagon", "Pentagon");
-        put("gem_cut." + ID + ".rhombus", "Rhombus");
         put("gem_cut." + ID + ".pear", "Pear");
-        put("gem_cut." + ID + ".tapered", "Tapered");
-        put("gem_cut." + ID + ".pointed_lozenge", "Pointed Lozenge");
         put("gem_cut." + ID + ".emerald", "Emerald");
         put("gem_cut." + ID + ".asscher", "Asscher");
         put("gem_cut." + ID + ".marquis", "Marquis");
-        put("gem_cut." + ID + ".brilliant", "Brilliant");
         put("gem_cut." + ID + ".radiant", "Radiant");
-        put("gem_cut." + ID + ".briolette", "Briolette");
     }
 
     static {
@@ -89,18 +82,6 @@ public class GemTranslations {
         put("gem_info.middle-earth.beryl.host", "Host rock: Gold ore");
         put("gem_info.middle-earth.beryl.depth", "Depth: In the Núrgon and Medgon, down among the roots of the mountains.");
         put("gem_info.middle-earth.beryl.region", "Region: All of Middle-earth");
-        put("gem_info.middle-earth.topaz.host", "Host rock: Tin ore");
-        put("gem_info.middle-earth.topaz.depth", "Depth: Where the tin lodes run deepest, down into the Núrgon.");
-        put("gem_info.middle-earth.topaz.region", "Region: All of Middle-earth");
-        put("gem_info.middle-earth.spinel.host", "Host rock: Copper ore in limestone and calcite");
-        put("gem_info.middle-earth.spinel.depth", "Depth: Above the deepslate, where copper runs through pale carbonate stone.");
-        put("gem_info.middle-earth.spinel.region", "Region: Wherever limestone or calcite lies");
-        put("gem_info.middle-earth.aquamarine.host", "Host rock: Tin ore");
-        put("gem_info.middle-earth.aquamarine.depth", "Depth: In the tin lodes of the deepslate, above where topaz is found.");
-        put("gem_info.middle-earth.aquamarine.region", "Region: All of Middle-earth");
-        put("gem_info.middle-earth.tourmaline.host", "Host rock: Copper or tin ore in slate");
-        put("gem_info.middle-earth.tourmaline.depth", "Depth: Above the deepslate, in veins through the slate.");
-        put("gem_info.middle-earth.tourmaline.region", "Region: Wherever slate lies");
         put("gem_info.middle-earth.hadorite.host", "Host rock: Lead ore");
         put("gem_info.middle-earth.hadorite.depth", "Depth: In the upper Núrgon, within the first of the deep delvings.");
         put("gem_info.middle-earth.hadorite.region", "Region: The lands of Men: Gondor, Rohan, Dale, the Vales of Anduin, Rhovanion and old Arnor");
@@ -136,7 +117,7 @@ public class GemTranslations {
         put("tooltip.middle-earth.cut_gem.quality_value", "Quality value: %s%%");
         put("gui.middle-earth.lapidary.faceting.place_gem", "Place a studied raw gem or a cut gem to facet it.");
         put("gui.middle-earth.lapidary.faceting.unstudied", "Study this gem with Refraction Reading before cutting it.");
-        put("gui.middle-earth.lapidary.faceting.final", "A tier 5 gem cannot be cut any further.");
+        put("gui.middle-earth.lapidary.faceting.final", "A tier 3 gem cannot be cut any further.");
         put("gui.middle-earth.lapidary.faceting.choose", "Pick a tier %s cut");
         put("gui.middle-earth.lapidary.faceting.cut", "Cut");
         put("gui.middle-earth.lapidary.faceting.grind", "Grind Facet");

@@ -95,7 +95,9 @@ public class ItemModelProvider extends FabricModelProvider {
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("jade"), SmithingTrimMaterialsME.JADE),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("lead"), SmithingTrimMaterialsME.LEAD),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("tin"), SmithingTrimMaterialsME.TIN),
+            new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("zinc"), SmithingTrimMaterialsME.ZINC),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("bronze"), SmithingTrimMaterialsME.BRONZE),
+            new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("brass"), SmithingTrimMaterialsME.BRASS),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("crude"), SmithingTrimMaterialsME.CRUDE),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("silver"), SmithingTrimMaterialsME.SILVER),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.of("steel"), SmithingTrimMaterialsME.STEEL),
@@ -413,7 +415,6 @@ public class ItemModelProvider extends FabricModelProvider {
     /** Which of Sind's three raw shapes each gem uses. */
     private static final Map<String, Integer> RAW_GEM_SHAPES = Map.ofEntries(
             Map.entry("adamant", 1), Map.entry("ruby", 1), Map.entry("sapphire", 1), Map.entry("beryl", 2),
-            Map.entry("topaz", 1), Map.entry("spinel", 1), Map.entry("aquamarine", 2), Map.entry("tourmaline", 3),
             Map.entry("hadorite", 2), Map.entry("opal", 2), Map.entry("onyx", 3), Map.entry("moonstone", 3));
 
     private void registerGems(ItemModelGenerator itemModelGenerator) {
@@ -576,9 +577,9 @@ public class ItemModelProvider extends FabricModelProvider {
     public final void registerHotIngotsItem(Item item, ItemModelGenerator itemModelGenerator) {
         ItemModel.Unbaked unbakedItem = ItemModels.basic(itemModelGenerator.upload(item, Models.GENERATED));
         String idPath = "ingot_hot";
-        if(item == ResourceItemsME.BRONZE_INGOT) {
+        if(item == ResourceItemsME.BRONZE_INGOT || item == ResourceItemsME.BRASS_INGOT) {
             idPath = "medium_ingot_hot";
-        } else if(item == ResourceItemsME.TIN_INGOT) {
+        } else if(item == ResourceItemsME.TIN_INGOT || item == ResourceItemsME.ZINC_INGOT) {
             idPath = "cube_ingot_hot";
         } else if(item == ResourceItemsME.LEAD_INGOT) {
             idPath = "tall_small_ingot_hot";

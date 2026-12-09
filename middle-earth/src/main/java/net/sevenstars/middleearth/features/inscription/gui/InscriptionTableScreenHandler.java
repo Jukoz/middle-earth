@@ -386,9 +386,9 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
                 }
             }
             int cost = levelCost + k;
-            // Cut gems: -1 level per tier above 1, never below 1 (raw gems count as tier 1).
+            // Cut gems: -1 per level above 1 (T1/T2/T3 = levels 1/3/5), never below 1 (raw gems count as level 1).
             if (this.input.getStack(0).getItem() instanceof CutGemItem cutGem && cost > 0) {
-                cost = Math.max(1, cost - (cutGem.getCut().tier() - 1));
+                cost = Math.max(1, cost - (cutGem.getCut().level() - 1));
             }
             this.levelCost.set(cost);
         }

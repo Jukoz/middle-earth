@@ -162,6 +162,9 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
         ItemStack bronzeArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
         bronzeArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
                 Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BRONZE.getName()))), getPattern()));
+        ItemStack brassArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
+        brassArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
+                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BRASS.getName()))), getPattern()));
         ItemStack crudeArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
         crudeArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
                 Identifier.of(MiddleEarth.MOD_ID, MetalTypes.CRUDE.getName()))), getPattern()));
@@ -561,8 +564,8 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                         .input(Items.LEATHER)
                         .input(Items.LEATHER)
                         .input(Items.LEATHER)
-                        .input(ResourceItemsME.BRONZE_NUGGET)
-                        .input(ResourceItemsME.BRONZE_NUGGET)
+                        .input(ResourceItemsME.BRASS_NUGGET)
+                        .input(ResourceItemsME.BRASS_NUGGET)
                         .criterion(hasItem(Items.LEATHER),
                                 conditionsFromItem(Items.LEATHER))
                         .offerTo(exporter);
@@ -609,42 +612,42 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                 //T3
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ROHIRRIC_MILITIA_HELMET.getDefaultStack(), "helmet", DispositionType.GOOD, XP_T3)
                         .input(Items.LEATHER)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
                         .input(Items.LEATHER)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(ironArmorPlate.getItem()), ironArmorPlate.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(ironArmorPlate.getItem()), ironArmorPlate.getComponentChanges()))
-                        .criterion(hasItem(bronzeArmorPlate.getItem()),
-                                conditionsFromItem(bronzeArmorPlate.getItem()))
+                        .criterion(hasItem(brassArmorPlate.getItem()),
+                                conditionsFromItem(brassArmorPlate.getItem()))
                         .offerTo(exporter);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ROHIRRIC_BRACED_MILITIA_HELMET.getDefaultStack(), "helmet", DispositionType.GOOD, XP_T3)
                         .input(Items.LEATHER)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(ironArmorPlate.getItem()), ironArmorPlate.getComponentChanges()))
                         .input(Items.LEATHER)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
                         .criterion(hasItem(ironArmorPlate.getItem()),
                                 conditionsFromItem(ironArmorPlate.getItem()))
                         .offerTo(exporter);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ROHIRRIC_REINFORCED_MILITIA_HELMET.getDefaultStack(), "helmet", DispositionType.GOOD, XP_T3)
                         .input(Items.LEATHER)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
                         .input(Items.LEATHER)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(ironArmorPlate.getItem()), ironArmorPlate.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(ironArmorPlate.getItem()), ironArmorPlate.getComponentChanges()))
-                        .criterion(hasItem(bronzeArmorPlate.getItem()),
-                                conditionsFromItem(bronzeArmorPlate.getItem()))
+                        .criterion(hasItem(brassArmorPlate.getItem()),
+                                conditionsFromItem(brassArmorPlate.getItem()))
                         .offerTo(exporter);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ROHIRRIC_ORNAMENTED_MILITIA_HELMET.getDefaultStack(), "helmet", DispositionType.GOOD, XP_T3)
                         .input(Items.LEATHER)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
                         .input(Items.LEATHER)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
-                        .criterion(hasItem(bronzeArmorPlate.getItem()),
-                                conditionsFromItem(bronzeArmorPlate.getItem()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
+                        .criterion(hasItem(brassArmorPlate.getItem()),
+                                conditionsFromItem(brassArmorPlate.getItem()))
                         .offerTo(exporter);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_VEST.getDefaultStack(), "chestplate", DispositionType.GOOD, XP_T3)
@@ -701,8 +704,8 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(steelScaleMail.getItem()), steelScaleMail.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(steelHelmetPlate.getItem()), steelHelmetPlate.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(steelScaleMail.getItem()), steelScaleMail.getComponentChanges()))
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
                         .criterion(hasItem(steelHelmetPlate.getItem()),
                                 conditionsFromItem(steelHelmetPlate.getItem()))
                         .offerTo(exporter);
@@ -711,8 +714,8 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(steelArmorPlate.getItem()), steelArmorPlate.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(steelHelmetPlate.getItem()), steelHelmetPlate.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(steelArmorPlate.getItem()), steelArmorPlate.getComponentChanges()))
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
                         .criterion(hasItem(steelHelmetPlate.getItem()),
                                 conditionsFromItem(steelHelmetPlate.getItem()))
                         .offerTo(exporter);
@@ -731,8 +734,8 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                         .offerTo(exporter);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ROHIRRIC_ORNAMENTED_SCALE_HAUBERK.getDefaultStack(), "chestplate", DispositionType.GOOD, XP_T4)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(brassArmorPlate.getItem()), brassArmorPlate.getComponentChanges()))
                         .input(ResourceItemsME.FABRIC)
                         .input(EquipmentItemsME.ROHIRRIC_SCALE_HAUBERK)
                         .input(ResourceItemsME.FABRIC)
@@ -809,7 +812,7 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                 //CAPES
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ROHIRRIC_CAPE.getDefaultStack(), "back_attachment", DispositionType.GOOD)
                         .input(ResourceItemsME.FABRIC)
-                        .input(ResourceItemsME.BRONZE_NUGGET)
+                        .input(ResourceItemsME.BRASS_NUGGET)
                         .input(ResourceItemsME.FABRIC)
                         .input(Items.GREEN_DYE)
                         .input(ResourceItemsME.FABRIC)
@@ -823,7 +826,7 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ROHIRRIC_ROYAL_GUARD_CAPE.getDefaultStack(), "back_attachment", DispositionType.GOOD)
                         .input(ResourceItemsME.FABRIC)
-                        .input(ResourceItemsME.BRONZE_NUGGET)
+                        .input(ResourceItemsME.BRASS_NUGGET)
                         .input(ResourceItemsME.FABRIC)
                         .input(Items.YELLOW_DYE)
                         .input(ResourceItemsME.FABRIC)
@@ -851,7 +854,7 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.HORSE_LORD_CAPE.getDefaultStack(), "back_attachment", DispositionType.GOOD)
                         .input(ResourceItemsME.FABRIC)
-                        .input(ResourceItemsME.BRONZE_NUGGET)
+                        .input(ResourceItemsME.BRASS_NUGGET)
                         .input(ResourceItemsME.FABRIC)
                         .input(Items.BLUE_DYE)
                         .input(ResourceItemsME.FABRIC)
@@ -1554,11 +1557,11 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.WOODLAND_REALM_GILDED_SCALE_HAUBERK.getDefaultStack(), "chestplate", DispositionType.GOOD, XP_T4)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
-                        .input(ResourceItemsME.FABRIC)
+                        .input(Items.GOLD_NUGGET)
                         .input(EquipmentItemsME.BRONZED_ELVEN_MAIL_HAUBERK)
-                        .input(ResourceItemsME.FABRIC)
+                        .input(Items.GOLD_NUGGET)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
-                        .input(ResourceItemsME.FABRIC)
+                        .input(Items.GOLD_NUGGET)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelChainmail.getItem()), edhelSteelChainmail.getComponentChanges()))
                         .criterion(hasItem(EquipmentItemsME.LORIEN_MAIL_HAUBERK),
                                 conditionsFromItem(EquipmentItemsME.LORIEN_MAIL_HAUBERK))
@@ -1567,8 +1570,8 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
-                        .input(ResourceItemsME.FABRIC)
-                        .input(ResourceItemsME.FABRIC)
+                        .input(Items.GOLD_NUGGET)
+                        .input(Items.GOLD_NUGGET)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
                         .criterion(hasItem(edhelSteelScaleMail.getItem()),
@@ -2141,32 +2144,32 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                         .offerTo(exporter);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.EREBOR_GATEWARDEN_HELMET.getDefaultStack(), "helmet", DispositionType.GOOD, XP_T5)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(goldArmorPlate.getItem()), goldArmorPlate.getComponentChanges()))
                         .input(EquipmentItemsME.EREBOR_PLATE_HELMET)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
-                        .input(ResourceItemsME.BRONZE_INGOT)
-                        .input(ResourceItemsME.BRONZE_INGOT)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(goldArmorPlate.getItem()), goldArmorPlate.getComponentChanges()))
+                        .input(Items.GOLD_INGOT)
+                        .input(Items.GOLD_INGOT)
                         .criterion(hasItem(EquipmentItemsME.EREBOR_PLATE_HELMET),
                                 conditionsFromItem(EquipmentItemsME.EREBOR_PLATE_HELMET))
                         .offerTo(exporter);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.EREBOR_GATEWARDEN_CHESTPLATE.getDefaultStack(), "chestplate", DispositionType.GOOD, XP_T5)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(goldArmorPlate.getItem()), goldArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(goldArmorPlate.getItem()), goldArmorPlate.getComponentChanges()))
                         .input(ResourceItemsME.FABRIC)
                         .input(EquipmentItemsME.EREBOR_PLATE_CHESTPLATE)
                         .input(ResourceItemsME.FABRIC)
-                        .input(ResourceItemsME.BRONZE_INGOT)
+                        .input(Items.GOLD_INGOT)
                         .input(Items.BLUE_DYE)
-                        .input(ResourceItemsME.BRONZE_INGOT)
+                        .input(Items.GOLD_INGOT)
                         .criterion(hasItem(EquipmentItemsME.EREBOR_PLATE_CHESTPLATE),
                                 conditionsFromItem(EquipmentItemsME.EREBOR_PLATE_CHESTPLATE))
                         .offerTo(exporter);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.EREBOR_GATEWARDEN_LEGGINGS.getDefaultStack(), "leggings", DispositionType.GOOD, XP_T5)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(goldArmorPlate.getItem()), goldArmorPlate.getComponentChanges()))
                         .input(EquipmentItemsME.EREBOR_PLATE_LEGGINGS)
-                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(bronzeArmorPlate.getItem()), bronzeArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(goldArmorPlate.getItem()), goldArmorPlate.getComponentChanges()))
                         .input(ResourceItemsME.FABRIC)
                         .input(ResourceItemsME.FABRIC)
                         .input(ResourceItemsME.FABRIC)

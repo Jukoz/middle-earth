@@ -191,6 +191,9 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             if (set.tin_ore() != null) {
                 addDrop(set.tin_ore(), oreDrops(set.tin_ore(), ResourceItemsME.RAW_TIN));
             }
+            if (set.zinc_ore() != null) {
+                addDrop(set.zinc_ore(), oreDrops(set.zinc_ore(), ResourceItemsME.RAW_ZINC));
+            }
             if (set.lead_ore() != null) {
                 addDrop(set.lead_ore(), oreDrops(set.lead_ore(), ResourceItemsME.RAW_LEAD));
             }

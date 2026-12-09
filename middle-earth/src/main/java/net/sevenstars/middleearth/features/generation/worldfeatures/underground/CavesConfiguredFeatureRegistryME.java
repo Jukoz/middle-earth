@@ -119,6 +119,7 @@ public class CavesConfiguredFeatureRegistryME {
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_COAL = registerKey("ore_coal");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_COPPER = registerKey("ore_copper");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_TIN = registerKey("ore_tin");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_ZINC = registerKey("ore_zinc");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_LAPIS = registerKey("ore_lapis");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_LEAD = registerKey("ore_lead");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ORE_QUARTZITE = registerKey("ore_quartzite");
@@ -321,6 +322,23 @@ public class CavesConfiguredFeatureRegistryME {
             OreFeatureConfig.createTarget(deepslateTest, OreStoneSetRegistryME.DEEPSLATE.tin_ore().getDefaultState()),
             OreFeatureConfig.createTarget(slateTest, OreStoneSetRegistryME.SLATE.tin_ore().getDefaultState()),
             OreFeatureConfig.createTarget(nurgonTest, OreStoneSetRegistryME.NURGON.tin_ore().getDefaultState()));
+    static List<OreFeatureConfig.Target> zincList = List.of(
+            OreFeatureConfig.createTarget(stoneTest, OreStoneSetRegistryME.STONE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(blueTuffTest, OreStoneSetRegistryME.KHAGALABAN.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(dolomiteTest, OreStoneSetRegistryME.STONE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(hematiteTest, OreStoneSetRegistryME.IRONSTONE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(galonnTest, OreStoneSetRegistryME.LIMESTONE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(greenTuffTest, OreStoneSetRegistryME.STONE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(izherAbanTest, OreStoneSetRegistryME.LIMESTONE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(ashenStoneTest, OreStoneSetRegistryME.ASHEN.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(calciteTest, OreStoneSetRegistryME.CALCITE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(dioriteTest, OreStoneSetRegistryME.CALCITE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(ironStoneTest, OreStoneSetRegistryME.IRONSTONE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(gonluinTest, OreStoneSetRegistryME.KHAGALABAN.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(limestoneTest, OreStoneSetRegistryME.LIMESTONE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(deepslateTest, OreStoneSetRegistryME.DEEPSLATE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(slateTest, OreStoneSetRegistryME.SLATE.zinc_ore().getDefaultState()),
+            OreFeatureConfig.createTarget(nurgonTest, OreStoneSetRegistryME.NURGON.zinc_ore().getDefaultState()));
     static List<OreFeatureConfig.Target> lapisList = List.of(OreFeatureConfig.createTarget(deepslateTest, Blocks.DEEPSLATE_LAPIS_ORE.getDefaultState()));
     static List<OreFeatureConfig.Target> leadList = List.of(
             OreFeatureConfig.createTarget(deepslateTest, OreStoneSetRegistryME.DEEPSLATE.lead_ore().getDefaultState()),
@@ -495,6 +513,7 @@ public class CavesConfiguredFeatureRegistryME {
         ConfiguredFeatures.register(featureRegisterable, ORE_COAL, FeatureRegistryME.FAST_ORE, new OreFeatureConfig(coalList, 17, 0.25f));
         ConfiguredFeatures.register(featureRegisterable, ORE_COPPER, FeatureRegistryME.FAST_ORE, new OreFeatureConfig(copperList, 15, 0.25f));
         ConfiguredFeatures.register(featureRegisterable, ORE_TIN, FeatureRegistryME.FAST_ORE, new OreFeatureConfig(tinList, 12, 0.25f));
+        ConfiguredFeatures.register(featureRegisterable, ORE_ZINC, FeatureRegistryME.FAST_ORE, new OreFeatureConfig(zincList, 12, 0.25f));
         ConfiguredFeatures.register(featureRegisterable, ORE_LAPIS, FeatureRegistryME.FAST_ORE, new OreFeatureConfig(lapisList, 6, 0.3f));
         ConfiguredFeatures.register(featureRegisterable, ORE_LEAD, FeatureRegistryME.FAST_ORE, new OreFeatureConfig(leadList, 12, 0.3f));
         ConfiguredFeatures.register(featureRegisterable, ORE_QUARTZITE, FeatureRegistryME.FAST_ORE, new OreFeatureConfig(quartziteList, 21, 0.4f));

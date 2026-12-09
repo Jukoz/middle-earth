@@ -20,31 +20,12 @@
   {
    "when": {
     "stone": "cobbled_andesite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_andesite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_andesite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_andesite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_andesite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_andesite/join",
-    "y": 90
    }
   },
   {
@@ -61,71 +42,12 @@
   {
    "when": {
     "stone": "cobbled_andesite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_andesite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_andesite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_andesite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_andesite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_andesite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_andesite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_andesite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_andesite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_andesite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_andesite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_andesite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_andesite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_andesite/corner",
-    "y": 270
    }
   },
   {
@@ -148,31 +70,12 @@
   {
    "when": {
     "stone": "cobbled_ashenstone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ashenstone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ashenstone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_ashenstone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ashenstone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ashenstone/join",
-    "y": 90
    }
   },
   {
@@ -189,71 +92,12 @@
   {
    "when": {
     "stone": "cobbled_ashenstone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ashenstone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ashenstone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_ashenstone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ashenstone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ashenstone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ashenstone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ashenstone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ashenstone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ashenstone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ashenstone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ashenstone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ashenstone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ashenstone/corner",
-    "y": 270
    }
   },
   {
@@ -276,31 +120,12 @@
   {
    "when": {
     "stone": "cobbled_basalt",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_basalt/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_basalt",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_basalt/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_basalt",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_basalt/join",
-    "y": 90
    }
   },
   {
@@ -317,71 +142,12 @@
   {
    "when": {
     "stone": "cobbled_basalt",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_basalt/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_basalt",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_basalt/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_basalt",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_basalt/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_basalt",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_basalt/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_basalt",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_basalt/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_basalt",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_basalt/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_basalt",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_basalt/corner",
-    "y": 270
    }
   },
   {
@@ -404,31 +170,12 @@
   {
    "when": {
     "stone": "cobbled_blackstone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blackstone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blackstone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_blackstone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blackstone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blackstone/join",
-    "y": 90
    }
   },
   {
@@ -445,71 +192,12 @@
   {
    "when": {
     "stone": "cobbled_blackstone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blackstone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blackstone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_blackstone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blackstone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blackstone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blackstone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blackstone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blackstone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blackstone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blackstone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blackstone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blackstone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blackstone/corner",
-    "y": 270
    }
   },
   {
@@ -532,31 +220,12 @@
   {
    "when": {
     "stone": "cobbled_blue_tuff",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blue_tuff",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blue_tuff",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/join",
-    "y": 90
    }
   },
   {
@@ -573,71 +242,12 @@
   {
    "when": {
     "stone": "cobbled_blue_tuff",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blue_tuff",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blue_tuff",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blue_tuff",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blue_tuff",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blue_tuff",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_blue_tuff",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/corner",
-    "y": 270
    }
   },
   {
@@ -660,31 +270,12 @@
   {
    "when": {
     "stone": "cobbled_calcite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_calcite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_calcite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_calcite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_calcite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_calcite/join",
-    "y": 90
    }
   },
   {
@@ -701,71 +292,12 @@
   {
    "when": {
     "stone": "cobbled_calcite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_calcite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_calcite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_calcite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_calcite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_calcite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_calcite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_calcite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_calcite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_calcite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_calcite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_calcite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_calcite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_calcite/corner",
-    "y": 270
    }
   },
   {
@@ -788,31 +320,12 @@
   {
    "when": {
     "stone": "cobbled_deepslate",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_deepslate/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_deepslate",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_deepslate/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_deepslate",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_deepslate/join",
-    "y": 90
    }
   },
   {
@@ -829,71 +342,12 @@
   {
    "when": {
     "stone": "cobbled_deepslate",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_deepslate/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_deepslate",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_deepslate/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_deepslate",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_deepslate/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_deepslate",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_deepslate/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_deepslate",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_deepslate/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_deepslate",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_deepslate/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_deepslate",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_deepslate/corner",
-    "y": 270
    }
   },
   {
@@ -916,31 +370,12 @@
   {
    "when": {
     "stone": "cobbled_diorite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_diorite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_diorite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_diorite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_diorite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_diorite/join",
-    "y": 90
    }
   },
   {
@@ -957,71 +392,12 @@
   {
    "when": {
     "stone": "cobbled_diorite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_diorite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_diorite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_diorite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_diorite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_diorite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_diorite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_diorite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_diorite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_diorite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_diorite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_diorite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_diorite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_diorite/corner",
-    "y": 270
    }
   },
   {
@@ -1044,31 +420,12 @@
   {
    "when": {
     "stone": "cobbled_dolomite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_dolomite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_dolomite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_dolomite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_dolomite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_dolomite/join",
-    "y": 90
    }
   },
   {
@@ -1085,71 +442,12 @@
   {
    "when": {
     "stone": "cobbled_dolomite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_dolomite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_dolomite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_dolomite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_dolomite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_dolomite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_dolomite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_dolomite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_dolomite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_dolomite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_dolomite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_dolomite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_dolomite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_dolomite/corner",
-    "y": 270
    }
   },
   {
@@ -1172,31 +470,12 @@
   {
    "when": {
     "stone": "cobbled_gabbro",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gabbro/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gabbro",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_gabbro/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gabbro",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gabbro/join",
-    "y": 90
    }
   },
   {
@@ -1213,71 +492,12 @@
   {
    "when": {
     "stone": "cobbled_gabbro",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gabbro/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gabbro",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_gabbro/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gabbro",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gabbro/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gabbro",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gabbro/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gabbro",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gabbro/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gabbro",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gabbro/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gabbro",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gabbro/corner",
-    "y": 270
    }
   },
   {
@@ -1300,31 +520,12 @@
   {
    "when": {
     "stone": "cobbled_galonn",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_galonn/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_galonn",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_galonn/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_galonn",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_galonn/join",
-    "y": 90
    }
   },
   {
@@ -1341,71 +542,12 @@
   {
    "when": {
     "stone": "cobbled_galonn",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_galonn/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_galonn",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_galonn/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_galonn",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_galonn/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_galonn",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_galonn/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_galonn",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_galonn/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_galonn",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_galonn/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_galonn",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_galonn/corner",
-    "y": 270
    }
   },
   {
@@ -1428,31 +570,12 @@
   {
    "when": {
     "stone": "cobbled_gneiss",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gneiss/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gneiss",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_gneiss/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gneiss",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gneiss/join",
-    "y": 90
    }
   },
   {
@@ -1469,71 +592,12 @@
   {
    "when": {
     "stone": "cobbled_gneiss",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gneiss/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gneiss",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_gneiss/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gneiss",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gneiss/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gneiss",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gneiss/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gneiss",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gneiss/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gneiss",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gneiss/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_gneiss",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_gneiss/corner",
-    "y": 270
    }
   },
   {
@@ -1556,31 +620,12 @@
   {
    "when": {
     "stone": "cobbled_granite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_granite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_granite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_granite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_granite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_granite/join",
-    "y": 90
    }
   },
   {
@@ -1597,71 +642,12 @@
   {
    "when": {
     "stone": "cobbled_granite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_granite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_granite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_granite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_granite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_granite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_granite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_granite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_granite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_granite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_granite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_granite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_granite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_granite/corner",
-    "y": 270
    }
   },
   {
@@ -1684,31 +670,12 @@
   {
    "when": {
     "stone": "cobbled_hematite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_hematite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_hematite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_hematite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_hematite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_hematite/join",
-    "y": 90
    }
   },
   {
@@ -1725,71 +692,12 @@
   {
    "when": {
     "stone": "cobbled_hematite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_hematite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_hematite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_hematite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_hematite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_hematite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_hematite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_hematite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_hematite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_hematite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_hematite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_hematite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_hematite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_hematite/corner",
-    "y": 270
    }
   },
   {
@@ -1812,31 +720,12 @@
   {
    "when": {
     "stone": "cobbled_ironstone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ironstone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ironstone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_ironstone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ironstone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ironstone/join",
-    "y": 90
    }
   },
   {
@@ -1853,71 +742,12 @@
   {
    "when": {
     "stone": "cobbled_ironstone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ironstone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ironstone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_ironstone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ironstone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ironstone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ironstone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ironstone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ironstone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ironstone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ironstone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ironstone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_ironstone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_ironstone/corner",
-    "y": 270
    }
   },
   {
@@ -1940,31 +770,12 @@
   {
    "when": {
     "stone": "cobbled_izheraban",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_izheraban/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_izheraban",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_izheraban/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_izheraban",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_izheraban/join",
-    "y": 90
    }
   },
   {
@@ -1981,71 +792,12 @@
   {
    "when": {
     "stone": "cobbled_izheraban",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_izheraban/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_izheraban",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_izheraban/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_izheraban",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_izheraban/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_izheraban",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_izheraban/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_izheraban",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_izheraban/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_izheraban",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_izheraban/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_izheraban",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_izheraban/corner",
-    "y": 270
    }
   },
   {
@@ -2068,31 +820,12 @@
   {
    "when": {
     "stone": "cobbled_jadeite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_jadeite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_jadeite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_jadeite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_jadeite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_jadeite/join",
-    "y": 90
    }
   },
   {
@@ -2109,71 +842,12 @@
   {
    "when": {
     "stone": "cobbled_jadeite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_jadeite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_jadeite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_jadeite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_jadeite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_jadeite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_jadeite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_jadeite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_jadeite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_jadeite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_jadeite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_jadeite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_jadeite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_jadeite/corner",
-    "y": 270
    }
   },
   {
@@ -2196,31 +870,12 @@
   {
    "when": {
     "stone": "cobbled_khagalaban",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_khagalaban/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_khagalaban",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_khagalaban/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_khagalaban",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_khagalaban/join",
-    "y": 90
    }
   },
   {
@@ -2237,71 +892,12 @@
   {
    "when": {
     "stone": "cobbled_khagalaban",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_khagalaban/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_khagalaban",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_khagalaban/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_khagalaban",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_khagalaban/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_khagalaban",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_khagalaban/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_khagalaban",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_khagalaban/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_khagalaban",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_khagalaban/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_khagalaban",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_khagalaban/corner",
-    "y": 270
    }
   },
   {
@@ -2324,31 +920,12 @@
   {
    "when": {
     "stone": "cobbled_limestone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_limestone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_limestone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_limestone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_limestone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_limestone/join",
-    "y": 90
    }
   },
   {
@@ -2365,71 +942,12 @@
   {
    "when": {
     "stone": "cobbled_limestone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_limestone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_limestone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_limestone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_limestone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_limestone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_limestone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_limestone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_limestone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_limestone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_limestone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_limestone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_limestone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_limestone/corner",
-    "y": 270
    }
   },
   {
@@ -2452,31 +970,12 @@
   {
    "when": {
     "stone": "cobbled_medgon",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_medgon/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_medgon",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_medgon/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_medgon",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_medgon/join",
-    "y": 90
    }
   },
   {
@@ -2493,71 +992,12 @@
   {
    "when": {
     "stone": "cobbled_medgon",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_medgon/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_medgon",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_medgon/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_medgon",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_medgon/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_medgon",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_medgon/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_medgon",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_medgon/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_medgon",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_medgon/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_medgon",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_medgon/corner",
-    "y": 270
    }
   },
   {
@@ -2580,31 +1020,12 @@
   {
    "when": {
     "stone": "cobbled_nurgon",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_nurgon/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_nurgon",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_nurgon/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_nurgon",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_nurgon/join",
-    "y": 90
    }
   },
   {
@@ -2621,71 +1042,12 @@
   {
    "when": {
     "stone": "cobbled_nurgon",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_nurgon/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_nurgon",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_nurgon/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_nurgon",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_nurgon/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_nurgon",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_nurgon/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_nurgon",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_nurgon/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_nurgon",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_nurgon/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_nurgon",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_nurgon/corner",
-    "y": 270
    }
   },
   {
@@ -2708,31 +1070,12 @@
   {
    "when": {
     "stone": "cobbled_pumice",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_pumice/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_pumice",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_pumice/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_pumice",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_pumice/join",
-    "y": 90
    }
   },
   {
@@ -2749,71 +1092,12 @@
   {
    "when": {
     "stone": "cobbled_pumice",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_pumice/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_pumice",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_pumice/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_pumice",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_pumice/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_pumice",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_pumice/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_pumice",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_pumice/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_pumice",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_pumice/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_pumice",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_pumice/corner",
-    "y": 270
    }
   },
   {
@@ -2836,31 +1120,12 @@
   {
    "when": {
     "stone": "cobbled_quartzite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_quartzite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_quartzite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_quartzite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_quartzite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_quartzite/join",
-    "y": 90
    }
   },
   {
@@ -2877,71 +1142,12 @@
   {
    "when": {
     "stone": "cobbled_quartzite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_quartzite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_quartzite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_quartzite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_quartzite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_quartzite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_quartzite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_quartzite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_quartzite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_quartzite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_quartzite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_quartzite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_quartzite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_quartzite/corner",
-    "y": 270
    }
   },
   {
@@ -2964,31 +1170,12 @@
   {
    "when": {
     "stone": "cobbled_schist",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_schist/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_schist",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_schist/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_schist",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_schist/join",
-    "y": 90
    }
   },
   {
@@ -3005,71 +1192,12 @@
   {
    "when": {
     "stone": "cobbled_schist",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_schist/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_schist",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_schist/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_schist",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_schist/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_schist",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_schist/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_schist",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_schist/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_schist",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_schist/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_schist",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_schist/corner",
-    "y": 270
    }
   },
   {
@@ -3092,31 +1220,12 @@
   {
    "when": {
     "stone": "cobbled_slate",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_slate/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_slate",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_slate/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_slate",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_slate/join",
-    "y": 90
    }
   },
   {
@@ -3133,71 +1242,12 @@
   {
    "when": {
     "stone": "cobbled_slate",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_slate/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_slate",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_slate/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_slate",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_slate/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_slate",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_slate/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_slate",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_slate/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_slate",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_slate/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_slate",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_slate/corner",
-    "y": 270
    }
   },
   {
@@ -3220,31 +1270,12 @@
   {
    "when": {
     "stone": "cobbled_tuff",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_tuff/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_tuff",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_tuff/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_tuff",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_tuff/join",
-    "y": 90
    }
   },
   {
@@ -3261,71 +1292,12 @@
   {
    "when": {
     "stone": "cobbled_tuff",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_tuff/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_tuff",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_tuff/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_tuff",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_tuff/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_tuff",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_tuff/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_tuff",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_tuff/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_tuff",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_tuff/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_tuff",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_tuff/corner",
-    "y": 270
    }
   },
   {
@@ -3348,31 +1320,12 @@
   {
    "when": {
     "stone": "cobbled_zigilaban",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_zigilaban/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_zigilaban",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_zigilaban/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_zigilaban",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_zigilaban/join",
-    "y": 90
    }
   },
   {
@@ -3389,71 +1342,12 @@
   {
    "when": {
     "stone": "cobbled_zigilaban",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_zigilaban/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_zigilaban",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/cobbled_zigilaban/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_zigilaban",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_zigilaban/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_zigilaban",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_zigilaban/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_zigilaban",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_zigilaban/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_zigilaban",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_zigilaban/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "cobbled_zigilaban",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/cobbled_zigilaban/corner",
-    "y": 270
    }
   },
   {
@@ -3476,31 +1370,12 @@
   {
    "when": {
     "stone": "andesite_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/andesite_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "andesite_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/andesite_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "andesite_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/andesite_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -3517,71 +1392,12 @@
   {
    "when": {
     "stone": "andesite_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/andesite_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "andesite_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/andesite_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "andesite_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/andesite_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "andesite_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/andesite_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "andesite_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/andesite_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "andesite_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/andesite_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "andesite_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/andesite_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -3604,31 +1420,12 @@
   {
    "when": {
     "stone": "ashenstone_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ashenstone_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "ashenstone_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/ashenstone_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "ashenstone_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ashenstone_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -3645,71 +1442,12 @@
   {
    "when": {
     "stone": "ashenstone_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ashenstone_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "ashenstone_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/ashenstone_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "ashenstone_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ashenstone_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "ashenstone_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ashenstone_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "ashenstone_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ashenstone_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "ashenstone_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ashenstone_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "ashenstone_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ashenstone_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -3732,31 +1470,12 @@
   {
    "when": {
     "stone": "basalt_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/basalt_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "basalt_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/basalt_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "basalt_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/basalt_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -3773,71 +1492,12 @@
   {
    "when": {
     "stone": "basalt_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/basalt_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "basalt_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/basalt_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "basalt_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/basalt_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "basalt_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/basalt_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "basalt_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/basalt_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "basalt_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/basalt_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "basalt_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/basalt_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -3860,31 +1520,12 @@
   {
    "when": {
     "stone": "blackstone_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blackstone_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "blackstone_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/blackstone_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "blackstone_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blackstone_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -3901,71 +1542,12 @@
   {
    "when": {
     "stone": "blackstone_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blackstone_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "blackstone_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/blackstone_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "blackstone_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blackstone_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "blackstone_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blackstone_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "blackstone_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blackstone_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "blackstone_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blackstone_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "blackstone_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blackstone_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -3988,31 +1570,12 @@
   {
    "when": {
     "stone": "blue_tuff_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "blue_tuff_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "blue_tuff_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -4029,71 +1592,12 @@
   {
    "when": {
     "stone": "blue_tuff_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "blue_tuff_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "blue_tuff_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "blue_tuff_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "blue_tuff_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "blue_tuff_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "blue_tuff_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -4116,31 +1620,12 @@
   {
    "when": {
     "stone": "calcite_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/calcite_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "calcite_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/calcite_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "calcite_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/calcite_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -4157,71 +1642,12 @@
   {
    "when": {
     "stone": "calcite_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/calcite_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "calcite_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/calcite_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "calcite_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/calcite_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "calcite_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/calcite_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "calcite_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/calcite_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "calcite_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/calcite_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "calcite_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/calcite_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -4244,31 +1670,12 @@
   {
    "when": {
     "stone": "deepslate_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/deepslate_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "deepslate_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/deepslate_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "deepslate_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/deepslate_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -4285,71 +1692,12 @@
   {
    "when": {
     "stone": "deepslate_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/deepslate_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "deepslate_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/deepslate_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "deepslate_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/deepslate_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "deepslate_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/deepslate_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "deepslate_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/deepslate_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "deepslate_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/deepslate_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "deepslate_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/deepslate_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -4372,31 +1720,12 @@
   {
    "when": {
     "stone": "diorite_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/diorite_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "diorite_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/diorite_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "diorite_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/diorite_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -4413,71 +1742,12 @@
   {
    "when": {
     "stone": "diorite_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/diorite_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "diorite_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/diorite_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "diorite_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/diorite_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "diorite_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/diorite_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "diorite_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/diorite_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "diorite_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/diorite_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "diorite_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/diorite_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -4500,31 +1770,12 @@
   {
    "when": {
     "stone": "dolomite_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/dolomite_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "dolomite_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/dolomite_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "dolomite_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/dolomite_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -4541,71 +1792,12 @@
   {
    "when": {
     "stone": "dolomite_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/dolomite_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "dolomite_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/dolomite_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "dolomite_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/dolomite_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "dolomite_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/dolomite_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "dolomite_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/dolomite_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "dolomite_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/dolomite_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "dolomite_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/dolomite_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -4628,31 +1820,12 @@
   {
    "when": {
     "stone": "gabbro_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gabbro_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "gabbro_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/gabbro_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "gabbro_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gabbro_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -4669,71 +1842,12 @@
   {
    "when": {
     "stone": "gabbro_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gabbro_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "gabbro_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/gabbro_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "gabbro_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gabbro_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "gabbro_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gabbro_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "gabbro_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gabbro_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "gabbro_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gabbro_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "gabbro_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gabbro_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -4756,31 +1870,12 @@
   {
    "when": {
     "stone": "galonn_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/galonn_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "galonn_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/galonn_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "galonn_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/galonn_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -4797,71 +1892,12 @@
   {
    "when": {
     "stone": "galonn_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/galonn_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "galonn_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/galonn_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "galonn_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/galonn_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "galonn_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/galonn_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "galonn_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/galonn_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "galonn_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/galonn_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "galonn_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/galonn_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -4884,31 +1920,12 @@
   {
    "when": {
     "stone": "gneiss_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gneiss_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "gneiss_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/gneiss_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "gneiss_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gneiss_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -4925,71 +1942,12 @@
   {
    "when": {
     "stone": "gneiss_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gneiss_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "gneiss_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/gneiss_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "gneiss_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gneiss_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "gneiss_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gneiss_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "gneiss_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gneiss_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "gneiss_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gneiss_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "gneiss_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/gneiss_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -5012,31 +1970,12 @@
   {
    "when": {
     "stone": "granite_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/granite_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "granite_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/granite_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "granite_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/granite_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -5053,71 +1992,12 @@
   {
    "when": {
     "stone": "granite_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/granite_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "granite_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/granite_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "granite_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/granite_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "granite_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/granite_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "granite_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/granite_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "granite_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/granite_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "granite_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/granite_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -5140,31 +2020,12 @@
   {
    "when": {
     "stone": "hematite_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/hematite_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "hematite_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/hematite_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "hematite_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/hematite_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -5181,71 +2042,12 @@
   {
    "when": {
     "stone": "hematite_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/hematite_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "hematite_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/hematite_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "hematite_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/hematite_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "hematite_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/hematite_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "hematite_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/hematite_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "hematite_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/hematite_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "hematite_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/hematite_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -5268,31 +2070,12 @@
   {
    "when": {
     "stone": "ironstone_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ironstone_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "ironstone_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/ironstone_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "ironstone_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ironstone_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -5309,71 +2092,12 @@
   {
    "when": {
     "stone": "ironstone_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ironstone_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "ironstone_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/ironstone_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "ironstone_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ironstone_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "ironstone_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ironstone_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "ironstone_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ironstone_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "ironstone_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ironstone_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "ironstone_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/ironstone_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -5396,31 +2120,12 @@
   {
    "when": {
     "stone": "izheraban_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/izheraban_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "izheraban_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/izheraban_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "izheraban_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/izheraban_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -5437,71 +2142,12 @@
   {
    "when": {
     "stone": "izheraban_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/izheraban_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "izheraban_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/izheraban_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "izheraban_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/izheraban_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "izheraban_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/izheraban_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "izheraban_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/izheraban_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "izheraban_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/izheraban_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "izheraban_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/izheraban_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -5524,31 +2170,12 @@
   {
    "when": {
     "stone": "khagalaban_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/khagalaban_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "khagalaban_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/khagalaban_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "khagalaban_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/khagalaban_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -5565,71 +2192,12 @@
   {
    "when": {
     "stone": "khagalaban_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/khagalaban_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "khagalaban_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/khagalaban_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "khagalaban_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/khagalaban_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "khagalaban_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/khagalaban_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "khagalaban_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/khagalaban_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "khagalaban_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/khagalaban_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "khagalaban_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/khagalaban_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -5652,31 +2220,12 @@
   {
    "when": {
     "stone": "limestone_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/limestone_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "limestone_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/limestone_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "limestone_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/limestone_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -5693,71 +2242,12 @@
   {
    "when": {
     "stone": "limestone_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/limestone_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "limestone_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/limestone_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "limestone_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/limestone_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "limestone_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/limestone_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "limestone_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/limestone_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "limestone_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/limestone_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "limestone_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/limestone_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -5780,31 +2270,12 @@
   {
    "when": {
     "stone": "medgon_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/medgon_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "medgon_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/medgon_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "medgon_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/medgon_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -5821,71 +2292,12 @@
   {
    "when": {
     "stone": "medgon_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/medgon_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "medgon_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/medgon_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "medgon_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/medgon_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "medgon_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/medgon_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "medgon_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/medgon_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "medgon_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/medgon_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "medgon_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/medgon_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -5908,31 +2320,12 @@
   {
    "when": {
     "stone": "mixed_stones_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "mixed_stones_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "mixed_stones_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -5949,71 +2342,12 @@
   {
    "when": {
     "stone": "mixed_stones_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "mixed_stones_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "mixed_stones_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "mixed_stones_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "mixed_stones_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "mixed_stones_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "mixed_stones_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -6036,31 +2370,12 @@
   {
    "when": {
     "stone": "nurgon_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/nurgon_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "nurgon_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/nurgon_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "nurgon_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/nurgon_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -6077,71 +2392,12 @@
   {
    "when": {
     "stone": "nurgon_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/nurgon_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "nurgon_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/nurgon_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "nurgon_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/nurgon_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "nurgon_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/nurgon_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "nurgon_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/nurgon_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "nurgon_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/nurgon_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "nurgon_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/nurgon_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -6164,31 +2420,12 @@
   {
    "when": {
     "stone": "pumice_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/pumice_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "pumice_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/pumice_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "pumice_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/pumice_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -6205,71 +2442,12 @@
   {
    "when": {
     "stone": "pumice_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/pumice_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "pumice_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/pumice_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "pumice_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/pumice_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "pumice_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/pumice_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "pumice_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/pumice_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "pumice_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/pumice_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "pumice_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/pumice_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -6292,31 +2470,12 @@
   {
    "when": {
     "stone": "slate_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/slate_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "slate_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/slate_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "slate_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/slate_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -6333,71 +2492,12 @@
   {
    "when": {
     "stone": "slate_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/slate_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "slate_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/slate_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "slate_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/slate_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "slate_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/slate_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "slate_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/slate_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "slate_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/slate_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "slate_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/slate_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -6420,31 +2520,12 @@
   {
    "when": {
     "stone": "stone_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/stone_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "stone_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/stone_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "stone_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/stone_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -6461,71 +2542,12 @@
   {
    "when": {
     "stone": "stone_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/stone_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "stone_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/stone_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "stone_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/stone_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "stone_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/stone_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "stone_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/stone_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "stone_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/stone_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "stone_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/stone_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -6548,31 +2570,12 @@
   {
    "when": {
     "stone": "tan_clay_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tan_clay_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "tan_clay_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/tan_clay_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "tan_clay_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tan_clay_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -6589,71 +2592,12 @@
   {
    "when": {
     "stone": "tan_clay_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tan_clay_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "tan_clay_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/tan_clay_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "tan_clay_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tan_clay_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "tan_clay_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tan_clay_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "tan_clay_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tan_clay_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "tan_clay_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tan_clay_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "tan_clay_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tan_clay_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -6676,31 +2620,12 @@
   {
    "when": {
     "stone": "tuff_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tuff_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "tuff_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/tuff_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "tuff_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tuff_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -6717,71 +2642,12 @@
   {
    "when": {
     "stone": "tuff_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tuff_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "tuff_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/tuff_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "tuff_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tuff_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "tuff_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tuff_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "tuff_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tuff_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "tuff_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tuff_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "tuff_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/tuff_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -6804,31 +2670,12 @@
   {
    "when": {
     "stone": "zigilaban_brickwork",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/zigilaban_brickwork/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "zigilaban_brickwork",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/zigilaban_brickwork/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "zigilaban_brickwork",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/zigilaban_brickwork/join",
-    "y": 90
    }
   },
   {
@@ -6845,71 +2692,12 @@
   {
    "when": {
     "stone": "zigilaban_brickwork",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/zigilaban_brickwork/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "zigilaban_brickwork",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/zigilaban_brickwork/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "zigilaban_brickwork",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/zigilaban_brickwork/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "zigilaban_brickwork",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/zigilaban_brickwork/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "zigilaban_brickwork",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/zigilaban_brickwork/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "zigilaban_brickwork",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/zigilaban_brickwork/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "zigilaban_brickwork",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/zigilaban_brickwork/corner",
-    "y": 270
    }
   },
   {
@@ -6932,31 +2720,12 @@
   {
    "when": {
     "stone": "smooth_stone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_stone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_stone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_stone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_stone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_stone/join",
-    "y": 90
    }
   },
   {
@@ -6973,71 +2742,12 @@
   {
    "when": {
     "stone": "smooth_stone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_stone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_stone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_stone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_stone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_stone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_stone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_stone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_stone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_stone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_stone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_stone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_stone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_stone/corner",
-    "y": 270
    }
   },
   {
@@ -7060,31 +2770,12 @@
   {
    "when": {
     "stone": "smooth_andesite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_andesite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_andesite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_andesite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_andesite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_andesite/join",
-    "y": 90
    }
   },
   {
@@ -7101,71 +2792,12 @@
   {
    "when": {
     "stone": "smooth_andesite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_andesite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_andesite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_andesite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_andesite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_andesite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_andesite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_andesite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_andesite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_andesite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_andesite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_andesite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_andesite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_andesite/corner",
-    "y": 270
    }
   },
   {
@@ -7188,31 +2820,12 @@
   {
    "when": {
     "stone": "smooth_ashenstone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ashenstone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ashenstone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_ashenstone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ashenstone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ashenstone/join",
-    "y": 90
    }
   },
   {
@@ -7229,71 +2842,12 @@
   {
    "when": {
     "stone": "smooth_ashenstone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ashenstone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ashenstone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_ashenstone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ashenstone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ashenstone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ashenstone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ashenstone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ashenstone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ashenstone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ashenstone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ashenstone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ashenstone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ashenstone/corner",
-    "y": 270
    }
   },
   {
@@ -7316,31 +2870,12 @@
   {
    "when": {
     "stone": "smooth_blackstone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blackstone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blackstone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_blackstone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blackstone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blackstone/join",
-    "y": 90
    }
   },
   {
@@ -7357,71 +2892,12 @@
   {
    "when": {
     "stone": "smooth_blackstone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blackstone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blackstone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_blackstone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blackstone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blackstone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blackstone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blackstone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blackstone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blackstone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blackstone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blackstone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blackstone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blackstone/corner",
-    "y": 270
    }
   },
   {
@@ -7444,31 +2920,12 @@
   {
    "when": {
     "stone": "smooth_blue_tuff",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blue_tuff/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blue_tuff",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_blue_tuff/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blue_tuff",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blue_tuff/join",
-    "y": 90
    }
   },
   {
@@ -7485,71 +2942,12 @@
   {
    "when": {
     "stone": "smooth_blue_tuff",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blue_tuff/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blue_tuff",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_blue_tuff/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blue_tuff",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blue_tuff/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blue_tuff",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blue_tuff/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blue_tuff",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blue_tuff/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blue_tuff",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blue_tuff/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_blue_tuff",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_blue_tuff/corner",
-    "y": 270
    }
   },
   {
@@ -7572,31 +2970,12 @@
   {
    "when": {
     "stone": "smooth_calcite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_calcite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_calcite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_calcite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_calcite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_calcite/join",
-    "y": 90
    }
   },
   {
@@ -7613,71 +2992,12 @@
   {
    "when": {
     "stone": "smooth_calcite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_calcite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_calcite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_calcite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_calcite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_calcite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_calcite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_calcite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_calcite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_calcite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_calcite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_calcite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_calcite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_calcite/corner",
-    "y": 270
    }
   },
   {
@@ -7700,31 +3020,12 @@
   {
    "when": {
     "stone": "smooth_deepslate",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_deepslate/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_deepslate",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_deepslate/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_deepslate",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_deepslate/join",
-    "y": 90
    }
   },
   {
@@ -7741,71 +3042,12 @@
   {
    "when": {
     "stone": "smooth_deepslate",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_deepslate/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_deepslate",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_deepslate/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_deepslate",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_deepslate/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_deepslate",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_deepslate/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_deepslate",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_deepslate/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_deepslate",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_deepslate/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_deepslate",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_deepslate/corner",
-    "y": 270
    }
   },
   {
@@ -7828,31 +3070,12 @@
   {
    "when": {
     "stone": "smooth_diorite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_diorite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_diorite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_diorite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_diorite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_diorite/join",
-    "y": 90
    }
   },
   {
@@ -7869,71 +3092,12 @@
   {
    "when": {
     "stone": "smooth_diorite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_diorite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_diorite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_diorite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_diorite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_diorite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_diorite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_diorite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_diorite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_diorite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_diorite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_diorite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_diorite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_diorite/corner",
-    "y": 270
    }
   },
   {
@@ -7956,31 +3120,12 @@
   {
    "when": {
     "stone": "smooth_dolomite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dolomite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dolomite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_dolomite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dolomite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dolomite/join",
-    "y": 90
    }
   },
   {
@@ -7997,71 +3142,12 @@
   {
    "when": {
     "stone": "smooth_dolomite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dolomite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dolomite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_dolomite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dolomite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dolomite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dolomite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dolomite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dolomite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dolomite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dolomite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dolomite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dolomite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dolomite/corner",
-    "y": 270
    }
   },
   {
@@ -8084,31 +3170,12 @@
   {
    "when": {
     "stone": "smooth_dripstone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dripstone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dripstone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_dripstone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dripstone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dripstone/join",
-    "y": 90
    }
   },
   {
@@ -8125,71 +3192,12 @@
   {
    "when": {
     "stone": "smooth_dripstone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dripstone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dripstone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_dripstone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dripstone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dripstone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dripstone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dripstone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dripstone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dripstone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dripstone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dripstone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_dripstone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_dripstone/corner",
-    "y": 270
    }
   },
   {
@@ -8212,31 +3220,12 @@
   {
    "when": {
     "stone": "smooth_gabbro",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gabbro/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gabbro",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_gabbro/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gabbro",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gabbro/join",
-    "y": 90
    }
   },
   {
@@ -8253,71 +3242,12 @@
   {
    "when": {
     "stone": "smooth_gabbro",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gabbro/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gabbro",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_gabbro/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gabbro",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gabbro/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gabbro",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gabbro/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gabbro",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gabbro/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gabbro",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gabbro/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gabbro",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gabbro/corner",
-    "y": 270
    }
   },
   {
@@ -8340,31 +3270,12 @@
   {
    "when": {
     "stone": "smooth_galonn",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_galonn/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_galonn",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_galonn/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_galonn",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_galonn/join",
-    "y": 90
    }
   },
   {
@@ -8381,71 +3292,12 @@
   {
    "when": {
     "stone": "smooth_galonn",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_galonn/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_galonn",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_galonn/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_galonn",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_galonn/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_galonn",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_galonn/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_galonn",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_galonn/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_galonn",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_galonn/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_galonn",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_galonn/corner",
-    "y": 270
    }
   },
   {
@@ -8468,31 +3320,12 @@
   {
    "when": {
     "stone": "smooth_gneiss",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gneiss/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gneiss",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_gneiss/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gneiss",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gneiss/join",
-    "y": 90
    }
   },
   {
@@ -8509,71 +3342,12 @@
   {
    "when": {
     "stone": "smooth_gneiss",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gneiss/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gneiss",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_gneiss/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gneiss",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gneiss/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gneiss",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gneiss/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gneiss",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gneiss/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gneiss",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gneiss/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_gneiss",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_gneiss/corner",
-    "y": 270
    }
   },
   {
@@ -8596,31 +3370,12 @@
   {
    "when": {
     "stone": "smooth_granite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_granite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_granite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_granite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_granite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_granite/join",
-    "y": 90
    }
   },
   {
@@ -8637,71 +3392,12 @@
   {
    "when": {
     "stone": "smooth_granite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_granite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_granite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_granite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_granite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_granite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_granite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_granite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_granite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_granite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_granite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_granite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_granite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_granite/corner",
-    "y": 270
    }
   },
   {
@@ -8724,31 +3420,12 @@
   {
    "when": {
     "stone": "smooth_green_tuff",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_green_tuff/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_green_tuff",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_green_tuff/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_green_tuff",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_green_tuff/join",
-    "y": 90
    }
   },
   {
@@ -8765,71 +3442,12 @@
   {
    "when": {
     "stone": "smooth_green_tuff",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_green_tuff/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_green_tuff",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_green_tuff/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_green_tuff",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_green_tuff/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_green_tuff",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_green_tuff/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_green_tuff",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_green_tuff/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_green_tuff",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_green_tuff/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_green_tuff",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_green_tuff/corner",
-    "y": 270
    }
   },
   {
@@ -8852,31 +3470,12 @@
   {
    "when": {
     "stone": "smooth_hematite",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_hematite/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_hematite",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_hematite/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_hematite",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_hematite/join",
-    "y": 90
    }
   },
   {
@@ -8893,71 +3492,12 @@
   {
    "when": {
     "stone": "smooth_hematite",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_hematite/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_hematite",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_hematite/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_hematite",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_hematite/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_hematite",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_hematite/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_hematite",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_hematite/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_hematite",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_hematite/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_hematite",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_hematite/corner",
-    "y": 270
    }
   },
   {
@@ -8980,31 +3520,12 @@
   {
    "when": {
     "stone": "smooth_ironstone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ironstone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ironstone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_ironstone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ironstone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ironstone/join",
-    "y": 90
    }
   },
   {
@@ -9021,71 +3542,12 @@
   {
    "when": {
     "stone": "smooth_ironstone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ironstone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ironstone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_ironstone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ironstone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ironstone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ironstone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ironstone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ironstone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ironstone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ironstone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ironstone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_ironstone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_ironstone/corner",
-    "y": 270
    }
   },
   {
@@ -9108,31 +3570,12 @@
   {
    "when": {
     "stone": "smooth_izheraban",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_izheraban/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_izheraban",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_izheraban/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_izheraban",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_izheraban/join",
-    "y": 90
    }
   },
   {
@@ -9149,71 +3592,12 @@
   {
    "when": {
     "stone": "smooth_izheraban",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_izheraban/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_izheraban",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_izheraban/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_izheraban",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_izheraban/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_izheraban",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_izheraban/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_izheraban",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_izheraban/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_izheraban",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_izheraban/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_izheraban",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_izheraban/corner",
-    "y": 270
    }
   },
   {
@@ -9236,31 +3620,12 @@
   {
    "when": {
     "stone": "smooth_khagalaban",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_khagalaban/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_khagalaban",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_khagalaban/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_khagalaban",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_khagalaban/join",
-    "y": 90
    }
   },
   {
@@ -9277,71 +3642,12 @@
   {
    "when": {
     "stone": "smooth_khagalaban",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_khagalaban/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_khagalaban",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_khagalaban/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_khagalaban",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_khagalaban/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_khagalaban",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_khagalaban/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_khagalaban",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_khagalaban/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_khagalaban",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_khagalaban/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_khagalaban",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_khagalaban/corner",
-    "y": 270
    }
   },
   {
@@ -9364,31 +3670,12 @@
   {
    "when": {
     "stone": "smooth_limestone",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_limestone/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_limestone",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_limestone/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_limestone",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_limestone/join",
-    "y": 90
    }
   },
   {
@@ -9405,71 +3692,12 @@
   {
    "when": {
     "stone": "smooth_limestone",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_limestone/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_limestone",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_limestone/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_limestone",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_limestone/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_limestone",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_limestone/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_limestone",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_limestone/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_limestone",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_limestone/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_limestone",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_limestone/corner",
-    "y": 270
    }
   },
   {
@@ -9492,31 +3720,12 @@
   {
    "when": {
     "stone": "smooth_medgon",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_medgon/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_medgon",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_medgon/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_medgon",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_medgon/join",
-    "y": 90
    }
   },
   {
@@ -9533,71 +3742,12 @@
   {
    "when": {
     "stone": "smooth_medgon",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_medgon/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_medgon",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_medgon/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_medgon",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_medgon/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_medgon",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_medgon/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_medgon",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_medgon/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_medgon",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_medgon/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_medgon",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_medgon/corner",
-    "y": 270
    }
   },
   {
@@ -9620,31 +3770,12 @@
   {
    "when": {
     "stone": "smooth_nurgon",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_nurgon/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_nurgon",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_nurgon/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_nurgon",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_nurgon/join",
-    "y": 90
    }
   },
   {
@@ -9661,71 +3792,12 @@
   {
    "when": {
     "stone": "smooth_nurgon",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_nurgon/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_nurgon",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_nurgon/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_nurgon",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_nurgon/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_nurgon",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_nurgon/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_nurgon",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_nurgon/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_nurgon",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_nurgon/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_nurgon",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_nurgon/corner",
-    "y": 270
    }
   },
   {
@@ -9748,31 +3820,12 @@
   {
    "when": {
     "stone": "smooth_pumice",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_pumice/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_pumice",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_pumice/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_pumice",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_pumice/join",
-    "y": 90
    }
   },
   {
@@ -9789,71 +3842,12 @@
   {
    "when": {
     "stone": "smooth_pumice",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_pumice/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_pumice",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_pumice/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_pumice",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_pumice/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_pumice",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_pumice/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_pumice",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_pumice/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_pumice",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_pumice/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_pumice",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_pumice/corner",
-    "y": 270
    }
   },
   {
@@ -9876,31 +3870,12 @@
   {
    "when": {
     "stone": "smooth_slate",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_slate/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_slate",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_slate/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_slate",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_slate/join",
-    "y": 90
    }
   },
   {
@@ -9917,71 +3892,12 @@
   {
    "when": {
     "stone": "smooth_slate",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_slate/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_slate",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_slate/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_slate",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_slate/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_slate",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_slate/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_slate",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_slate/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_slate",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_slate/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_slate",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_slate/corner",
-    "y": 270
    }
   },
   {
@@ -10004,31 +3920,12 @@
   {
    "when": {
     "stone": "smooth_travertine",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_travertine/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_travertine",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_travertine/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_travertine",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_travertine/join",
-    "y": 90
    }
   },
   {
@@ -10045,71 +3942,12 @@
   {
    "when": {
     "stone": "smooth_travertine",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_travertine/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_travertine",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_travertine/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_travertine",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_travertine/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_travertine",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_travertine/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_travertine",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_travertine/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_travertine",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_travertine/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_travertine",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_travertine/corner",
-    "y": 270
    }
   },
   {
@@ -10132,31 +3970,12 @@
   {
    "when": {
     "stone": "smooth_tuff",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_tuff/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_tuff",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_tuff/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_tuff",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_tuff/join",
-    "y": 90
    }
   },
   {
@@ -10173,71 +3992,12 @@
   {
    "when": {
     "stone": "smooth_tuff",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_tuff/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_tuff",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_tuff/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_tuff",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_tuff/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_tuff",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_tuff/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_tuff",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_tuff/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_tuff",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_tuff/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_tuff",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_tuff/corner",
-    "y": 270
    }
   },
   {
@@ -10260,31 +4020,12 @@
   {
    "when": {
     "stone": "smooth_zigilaban",
-    "shape": "pair_south|square_sw|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_zigilaban/join"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_zigilaban",
     "shape": "single|pair_east|pair_north|pair_south|square_ne|square_se"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_zigilaban/rim",
     "y": 90,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_zigilaban",
-    "shape": "pair_west|square_nw|square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_zigilaban/join",
-    "y": 90
    }
   },
   {
@@ -10301,71 +4042,12 @@
   {
    "when": {
     "stone": "smooth_zigilaban",
-    "shape": "pair_north|square_nw|square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_zigilaban/join",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_zigilaban",
     "shape": "single|pair_west|pair_north|pair_south|square_nw|square_sw"
    },
    "apply": {
     "model": "middle-earth:block/casting_bench/smooth_zigilaban/rim",
     "y": 270,
     "uvlock": true
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_zigilaban",
-    "shape": "pair_east|square_ne|square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_zigilaban/join",
-    "y": 270
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_zigilaban",
-    "shape": "square_se"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_zigilaban/corner"
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_zigilaban",
-    "shape": "square_sw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_zigilaban/corner",
-    "y": 90
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_zigilaban",
-    "shape": "square_nw"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_zigilaban/corner",
-    "y": 180
-   }
-  },
-  {
-   "when": {
-    "stone": "smooth_zigilaban",
-    "shape": "square_ne"
-   },
-   "apply": {
-    "model": "middle-earth:block/casting_bench/smooth_zigilaban/corner",
-    "y": 270
    }
   },
   {

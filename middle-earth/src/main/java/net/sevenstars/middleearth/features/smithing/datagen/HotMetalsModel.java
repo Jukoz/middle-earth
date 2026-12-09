@@ -22,9 +22,11 @@ public class HotMetalsModel {
             add(Items.IRON_INGOT);
             add(Items.GOLD_INGOT);
             add(ResourceItemsME.TIN_INGOT);
+            add(ResourceItemsME.ZINC_INGOT);
             add(ResourceItemsME.LEAD_INGOT);
             add(ResourceItemsME.SILVER_INGOT);
             add(ResourceItemsME.BRONZE_INGOT);
+            add(ResourceItemsME.BRASS_INGOT);
             add(ResourceItemsME.CRUDE_INGOT);
             add(ResourceItemsME.STEEL_INGOT);
             add(ResourceItemsME.KHAZAD_STEEL_INGOT);
@@ -41,8 +43,10 @@ public class HotMetalsModel {
             add(Items.IRON_NUGGET);
             add(Items.GOLD_NUGGET);
             add(ResourceItemsME.BRONZE_NUGGET);
+            add(ResourceItemsME.BRASS_NUGGET);
             add(ResourceItemsME.CRUDE_NUGGET);
             add(ResourceItemsME.TIN_NUGGET);
+            add(ResourceItemsME.ZINC_NUGGET);
             add(ResourceItemsME.LEAD_NUGGET);
             add(ResourceItemsME.STEEL_NUGGET);
             add(ResourceItemsME.SILVER_NUGGET);

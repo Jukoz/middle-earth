@@ -205,26 +205,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:raw_topaz",
-          "weight": 8
-        },
-        {
-          "type": "minecraft:item",
-          "name": "middle-earth:raw_spinel",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
-          "name": "middle-earth:raw_aquamarine",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
-          "name": "middle-earth:raw_tourmaline",
-          "weight": 4
-        },
-        {
-          "type": "minecraft:item",
           "name": "middle-earth:raw_opal",
           "weight": 4
         },

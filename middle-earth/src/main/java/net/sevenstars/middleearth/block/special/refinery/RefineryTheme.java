@@ -38,6 +38,16 @@ public enum RefineryTheme implements StringIdentifiable {
         this.steel = steel;
     }
 
+    /** Whose make a Refinery of this theme is, for race-gated alloys (the Edain one counts as standard). */
+    public net.sevenstars.middleearth.features.smithing.block.SmithingStyle style() {
+        return switch (this) {
+            case BLACK_SPEECH -> net.sevenstars.middleearth.features.smithing.block.SmithingStyle.ORCISH;
+            case KHUZDUL -> net.sevenstars.middleearth.features.smithing.block.SmithingStyle.DWARVEN;
+            case SINDARIN -> net.sevenstars.middleearth.features.smithing.block.SmithingStyle.ELVEN;
+            case ADUNAIC -> net.sevenstars.middleearth.features.smithing.block.SmithingStyle.STANDARD;
+        };
+    }
+
     @Override
     public String asString() {
         return id;

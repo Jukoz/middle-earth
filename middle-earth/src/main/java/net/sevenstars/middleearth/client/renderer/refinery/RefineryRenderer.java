@@ -249,7 +249,7 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
             float stoke = pumped >= 0 && pumped <= RefineryHearthBlockEntity.PUMP_TICKS * 3 ? 0.2F * (1 - pumped / (RefineryHearthBlockEntity.PUMP_TICKS * 3)) : 0;
             state.chamberGlow = Math.max(state.chamberGlow, Math.min(1, 0.25F + 0.35F * (state.potHeat - 0.35F) + stoke) * flames(now));
         }
-        potGlow(hearth, state, melt);
+        potGlow(hearth, state, melt, poured);
         state.seam = 0;
         if (melt != null && !state.pouring && state.lidDy <= SUNK + LID_ON + 0.5F) {
             lidOnCues(state, (float) melt.heatStage(), now);
@@ -330,8 +330,8 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
         state.light.put("glow_ingot", FULL_BRIGHT);
     }
 
-    /** The Foundry's pot glow at this pot's heat, depth in the coals, tip and metal level. */
-    private static void potGlow(RefineryHearthBlockEntity hearth, State state, @Nullable RefineryMelt melt) {
+    /** The Foundry's pot glow at this pot's heat, depth in the coals, tip, metal level and stream, as the Foundry feeds its own pot. */
+    private static void potGlow(RefineryHearthBlockEntity hearth, State state, @Nullable RefineryMelt melt, float poured) {
         GLOWS.entrySet().removeIf(e -> {
             boolean gone = e.getKey().isRemoved() || e.getKey().getWorld() != MinecraftClient.getInstance().world;
             if (gone) e.getValue().close();
@@ -342,10 +342,18 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
             return;
         }
         float up = MathHelper.clamp((state.potDy - SUNK) / (RAISED - SUNK), 0, 1);
-        float metal = state.potMetal && melt != null ? Math.min(1, melt.storage() / FULL_POT) : 0;
+        float metal = state.potMetal && melt != null ? Math.min(1, melt.storage() / FULL_POT) : 0, stream = 0;
+        if (state.pouring) {
+            // the level drains through the stream and the lip glows with it, cooling after as the Foundry's does
+            float run = RefineryHearthBlockEntity.STREAM_END - RefineryHearthBlockEntity.STREAM_START;
+            metal = (melt != null ? Math.min(1, melt.storage() / FULL_POT) : 1)
+                * (1 - MathHelper.clamp((poured - RefineryHearthBlockEntity.STREAM_START) / run, 0, 1));
+            stream = poured < RefineryHearthBlockEntity.STREAM_START ? 0 : poured < RefineryHearthBlockEntity.STREAM_END ? 1
+                : (float) Math.exp(-(poured - RefineryHearthBlockEntity.STREAM_END) * 0.64F / 3);
+        }
         state.potGlow = GLOWS.computeIfAbsent(hearth, h -> new FoundryGlow(SmithingStyle.STANDARD));
         // the Foundry's heat runs 0..1; its coal tile's colour mixes overrun past 1
-        state.potGlow.update(new FoundryGlow.Params(Math.min(1, state.potHeat), up, 0, state.tip, metal, 0, 0, 0, NO_BENCH));
+        state.potGlow.update(new FoundryGlow.Params(Math.min(1, state.potHeat), up, 0, state.tip, metal, 0, stream, 0, NO_BENCH));
     }
 
     /** Where the pot and lid are: at rest the pot sits a quarter sunk with the lid stored under the roof. */

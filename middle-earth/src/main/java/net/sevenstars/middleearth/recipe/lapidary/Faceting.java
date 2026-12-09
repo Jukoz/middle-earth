@@ -20,6 +20,7 @@ import java.util.List;
 public final class Faceting {
     public static final float FACET_SECONDS = 6.0F;
 
+    // indexed by the old 5-tier level (cut tiers 1-3 play at levels 1, 3, 5)
     private static final int[] FACETS_BY_TIER = {3, 4, 5, 6, 8};
     private static final double[] ZONE_MAX_HALF = {0.17, 0.145, 0.13, 0.115, 0.10};
     private static final double[] ZONE_MIN_HALF = {0.17, 0.066, 0.059, 0.052, 0.045};
@@ -50,7 +51,7 @@ public final class Faceting {
             return stack.contains(DataComponentTypesME.STUDY_GRADE) ? 1 : 0;
         }
         if (stack.getItem() instanceof CutGemItem cutGem) {
-            return cutGem.getCut().tier() < 5 ? cutGem.getCut().tier() + 1 : 0;
+            return cutGem.getCut().tier() < 3 ? cutGem.getCut().tier() + 1 : 0;
         }
         return 0;
     }
@@ -60,7 +61,7 @@ public final class Faceting {
     }
 
     public static int facets(int tier) {
-        return FACETS_BY_TIER[MathHelper.clamp(tier, 1, 5) - 1];
+        return FACETS_BY_TIER[MathHelper.clamp(tier, 1, 3) * 2 - 2];
     }
 
     public static int quality(ItemStack stack) {
@@ -76,7 +77,7 @@ public final class Faceting {
 
     /** Zone centre and half-width at a time: the cut's sweep pattern plus wander and a breathing width, eased by grade and eyewear. */
     public static Zone zone(GemCut cut, int facet, @Nullable StudyGrade grade, double eyewearEase, double seconds) {
-        int tier = cut.tier() - 1;
+        int tier = cut.level() - 1;
         double ease = (grade == null ? 0 : GRADE_EASE[grade.ordinal()]) + eyewearEase;
         double maxHalf = ZONE_MAX_HALF[tier] * (1 + ease);
         double minHalf = ZONE_MIN_HALF[tier] * (1 + ease);

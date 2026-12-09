@@ -467,9 +467,11 @@ public class TranslationEntries {
             put(of(LangCategory.TRIM_MATERIAL, "netherite"), "Netherite");
             put(of(LangCategory.TRIM_MATERIAL, "jade"), "Jade");
             put(of(LangCategory.TRIM_MATERIAL, "tin"), "Tin");
+            put(of(LangCategory.TRIM_MATERIAL, "zinc"), "Zinc");
             put(of(LangCategory.TRIM_MATERIAL, "lead"), "Lead");
             put(of(LangCategory.TRIM_MATERIAL, "silver"), "Silver");
             put(of(LangCategory.TRIM_MATERIAL, "bronze"), "Bronze");
+            put(of(LangCategory.TRIM_MATERIAL, "brass"), "Brass");
             put(of(LangCategory.TRIM_MATERIAL, "steel"), "Steel");
             put(of(LangCategory.TRIM_MATERIAL, "crude"), "Crude");
             put(of(LangCategory.TRIM_MATERIAL, "burzum_steel"), "Búrzum-Steel");
@@ -1150,6 +1152,7 @@ public class TranslationEntries {
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "silver_ores"), "Silver Ores");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "thatchy"), "Thatch");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "tin"), "Tin");
+            put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "zinc"), "Zinc");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "tin_ores"), "Tin Ores");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "warg_food"), "Warg Food");
             put(of(LangCategory.TAG, "item." + MiddleEarth.MOD_ID, "worm"), "Worm");

@@ -71,11 +71,7 @@ public final class LapidaryRecipeLayouts {
             gemGlass(LapidaryTools.RELIC, ResourceItemsME.ADAMANT_GLASS, BlockRegistryME.ADAMANT_BLOCK),
             gemGlass(LapidaryTools.RELIC, ResourceItemsME.RUBY_GLASS, BlockRegistryME.RUBY_BLOCK),
             gemGlass(LapidaryTools.RELIC, ResourceItemsME.SAPPHIRE_GLASS, BlockRegistryME.SAPPHIRE_BLOCK),
-            gemGlass(LapidaryTools.RELIC, ResourceItemsME.BERYL_GLASS, BlockRegistryME.BERYL_BLOCK),
-            gemGlass(LapidaryTools.RELIC, ResourceItemsME.TOPAZ_GLASS, BlockRegistryME.TOPAZ_BLOCK),
-            gemGlass(LapidaryTools.RELIC, ResourceItemsME.SPINEL_GLASS, BlockRegistryME.SPINEL_BLOCK),
-            gemGlass(LapidaryTools.RELIC, ResourceItemsME.AQUAMARINE_GLASS, BlockRegistryME.AQUAMARINE_BLOCK),
-            gemGlass(LapidaryTools.RELIC, ResourceItemsME.TOURMALINE_GLASS, BlockRegistryME.TOURMALINE_BLOCK));
+            gemGlass(LapidaryTools.RELIC, ResourceItemsME.BERYL_GLASS, BlockRegistryME.BERYL_BLOCK));
     }
 
     private static Layout gemGlass(LapidaryTools tools, Item glass, ItemConvertible crystal) {

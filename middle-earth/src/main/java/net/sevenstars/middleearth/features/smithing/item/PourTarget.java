@@ -97,7 +97,7 @@ public final class PourTarget {
     // whatever the target's unmelted load melts into must be the poured metal
     private static boolean inputsMake(ServerWorld world, CrucibleLoad in, CrucibleLoad held) {
         if (in.inputs().isEmpty()) return true;
-        RecipeEntry<AlloyingRecipe> entry = CrucibleRecipes.match(world, in.inputs());
+        RecipeEntry<AlloyingRecipe> entry = CrucibleRecipes.match(world, in.inputs(), null);
         MetalTypes out = entry == null ? null : CrucibleRecipes.metal(entry.value());
         return out == null || out.getName().equals(held.metal());
     }
@@ -111,7 +111,7 @@ public final class PourTarget {
             items += stack.getCount();
         }
         MetalTypes metal = MetalTypes.fromValue(held.metal());
-        int per = items == 0 ? 0 : CrucibleRecipes.perItem(world, kinds, metal == null ? MetalTypes.EMPTY : metal);
+        int per = items == 0 ? 0 : CrucibleRecipes.perItem(world, kinds, metal == null ? MetalTypes.EMPTY : metal, null);
         if (items > 0 && per <= 0) per = 144;
         return CrucibleLoad.FULL - in.storage() - items * per;
     }

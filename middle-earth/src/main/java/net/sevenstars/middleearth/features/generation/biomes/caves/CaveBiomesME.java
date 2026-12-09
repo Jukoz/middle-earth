@@ -490,6 +490,7 @@ public class CaveBiomesME {
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_COPPER);
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_COPPER_UPPER);
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_TIN);
+        undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_ZINC);
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_LAPIS);
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_LEAD);
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_IRON);

@@ -74,12 +74,20 @@ public class ToolItemsME {
 
     public static final Item BRONZE_PICKAXE = registerItemHandheld("bronze_pickaxe",
             Item::new, new Item.Settings().pickaxe(ToolMaterialsME.BRONZE, 0.5f, -2.8f));
+    public static final Item BRASS_PICKAXE = registerItemHandheld("brass_pickaxe",
+            Item::new, new Item.Settings().pickaxe(ToolMaterialsME.BRASS, 0.5f, -2.8f));
     public static final Item BRONZE_AXE = registerItemHandheld("bronze_axe",
             (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BRONZE, settings), new Item.Settings());
+    public static final Item BRASS_AXE = registerItemHandheld("brass_axe",
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BRASS, settings), new Item.Settings());
     public static final Item BRONZE_SHOVEL = registerItemHandheld("bronze_shovel",
             (settings) -> new ShovelItem(ToolMaterialsME.BRONZE, 1.5f, -3.0f, settings), new Item.Settings());
+    public static final Item BRASS_SHOVEL = registerItemHandheld("brass_shovel",
+            (settings) -> new ShovelItem(ToolMaterialsME.BRASS, 1.5f, -3.0f, settings), new Item.Settings());
     public static final Item BRONZE_HOE = registerItemHandheld("bronze_hoe",
             (settings) -> new HoeItem(ToolMaterialsME.BRONZE, -2.0f, -1.0f, settings), new Item.Settings());
+    public static final Item BRASS_HOE = registerItemHandheld("brass_hoe",
+            (settings) -> new HoeItem(ToolMaterialsME.BRASS, -2.0f, -1.0f, settings), new Item.Settings());
 
     public static final Item CRUDE_PICKAXE = registerItemHandheld("crude_pickaxe",
             Item::new, new Item.Settings().pickaxe(ToolMaterialsME.CRUDE, 0.5f, -2.8f));
@@ -174,9 +182,9 @@ public class ToolItemsME {
         ItemStack heated = ring(RingMetalRegistry.GOLD, 87, -60);
         heated.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
         ItemGroupsME.TOOLS_CONTENTS.add(heated);
-        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.COPPER, 64, -40, GemTypeRegistry.BERYL, GemCut.ROUND, 55));
-        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.GOLD, 87, -60, GemTypeRegistry.RUBY, GemCut.BRIOLETTE, 81));
-        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.MITHRIL, 95, 85, GemTypeRegistry.SAPPHIRE, GemCut.BRILLIANT, 94));
+        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.COPPER, 64, -40, GemTypeRegistry.BERYL, GemCut.RADIANT, 55));
+        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.GOLD, 87, -60, GemTypeRegistry.RUBY, GemCut.PEAR, 81));
+        ItemGroupsME.TOOLS_CONTENTS.add(gemRing(RingMetalRegistry.MITHRIL, 95, 85, GemTypeRegistry.SAPPHIRE, GemCut.HEXAGON, 94));
         ItemGroupsME.TOOLS_CONTENTS.add(inscribedRing(RingMetalRegistry.SILVER, 83, 70, RingThemeRegistry.SINDARIN,
                 List.of(new RingForgingDataComponent.Inscribed(RingWordRegistry.SIGHT, 1)), List.of()));
         ItemGroupsME.TOOLS_CONTENTS.add(inscribedRing(RingMetalRegistry.COPPER, 64, -25, RingThemeRegistry.KHUZDUL,

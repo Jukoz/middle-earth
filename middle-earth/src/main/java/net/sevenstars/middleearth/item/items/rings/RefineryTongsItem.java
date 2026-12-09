@@ -48,9 +48,9 @@ import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponen
 
 /**
  * Smith's tongs: the safe way to move hot metal. The held piece lives in the container component. Using the tongs
- * (in either hand, so the hammer can stay in the main hand) holds the piece in a fire; anvils, forges and the Foundry
- * have their own clicks (AnvilClicks, ForgeClicks, CrucibleClicks). Sneak-use quenches the held piece in a water or
- * oil cauldron, or lets it go into the inventory. Bare hands that grab a hot piece get burnt.
+ * (in either hand, so the hammer can stay in the main hand) lifts a hot piece off a shaping anvil, out of the forge
+ * or out of the refinery's mould, and sets the held piece onto an empty anvil, into a free forge input, or quenches it
+ * in a water cauldron; sneak-use lets the piece go into the inventory. Bare hands that grab a hot piece get burnt.
  */
 public class RefineryTongsItem extends Item {
     // when each player last flinched from a hot pot; a second reach within FLINCH_BURN_TICKS burns. Server thread only.

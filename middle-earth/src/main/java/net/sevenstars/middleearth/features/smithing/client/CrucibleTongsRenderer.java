@@ -114,7 +114,7 @@ public class CrucibleTongsRenderer implements SpecialModelRenderer<CrucibleTongs
         if (held.glow != null) {
             FoundryGlow glow = held.glow;
             queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.beaconBeam(glow.id, true),
-                (entry, buffer) -> CrucibleRenderer.potFaces(buffer, entry, 0));
+                (entry, buffer) -> CrucibleRenderer.potFaces(buffer, entry, 0, true));
         }
         if (held.metal > 0) {
             Sprite molten = sprites.getSprite(held.heat > 0 ? MOLTEN : COOLED);
@@ -198,13 +198,13 @@ public class CrucibleTongsRenderer implements SpecialModelRenderer<CrucibleTongs
         return stack;
     }
 
-    // the Foundry's pot glow for this heat and fill as it shows sitting in the coals, its whole body lit, no lid
+    // the Foundry's pot glow for this heat and fill as it shows raised out of the coals for a pour
     public static @Nullable FoundryGlow glow(float heat, float fill) {
         if (heat <= 0) return null;
         int h = Math.max(1, Math.round(heat * 32)), f = Math.round(fill * 16);
         return GLOWS.computeIfAbsent(h * 32 + f, k -> {
             FoundryGlow glow = new FoundryGlow(SmithingStyle.STANDARD);
-            glow.update(new FoundryGlow.Params(h / 32F, 0, 1, 0, f / 16F, 0, 0, 0, NO_BENCH));
+            glow.update(new FoundryGlow.Params(h / 32F, 1, 1, 0, f / 16F, 0, 0, 0, NO_BENCH));
             return glow;
         });
     }

@@ -179,7 +179,7 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             AlloyingRecipe recipe = entry.value();
             MetalTypes metal = RefineryCrucible.metal(recipe.getAlloyResult());
             if (recipe.inputs.size() > 1 && metal != null && metal != MetalTypes.CHICKEN_NUGGY && metal != MetalTypes.EMPTY
-                && !meltDown(recipe, metal)) {
+                && !meltDown(recipe, metal) && recipe.allows(theme == null ? null : theme.style())) {
                 found.add(entry);
             }
         }

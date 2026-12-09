@@ -54,6 +54,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Kings Guard", "King's Guard");
         specialNames.put("Weaver Sting", "Weaver's Sting");
         specialNames.put("Coal Forge", "Forge Hearth");
+        specialNames.put("Crucible Tongs", "Locking Crucible Tongs");
     }
 
     @Override

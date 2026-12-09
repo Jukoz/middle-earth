@@ -985,6 +985,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                 createDaggerRecipe(exporter, Items.STICK, Items.DIAMOND, WeaponItemsME.DIAMOND_DAGGER);
 
                 createToolSetRecipes(exporter, Items.STICK, ResourceItemsME.BRONZE_INGOT, ToolItemsME.BRONZE_PICKAXE, ToolItemsME.BRONZE_AXE, ToolItemsME.BRONZE_SHOVEL, ToolItemsME.BRONZE_HOE);
+                createToolSetRecipes(exporter, Items.STICK, ResourceItemsME.BRASS_INGOT, ToolItemsME.BRASS_PICKAXE, ToolItemsME.BRASS_AXE, ToolItemsME.BRASS_SHOVEL, ToolItemsME.BRASS_HOE);
 
                 createToolSetRecipes(exporter, Items.STICK, ResourceItemsME.CRUDE_INGOT, ToolItemsME.CRUDE_PICKAXE, ToolItemsME.CRUDE_AXE, ToolItemsME.CRUDE_SHOVEL, ToolItemsME.CRUDE_HOE);
 
@@ -1054,12 +1055,14 @@ public class RecipeProvider extends FabricRecipeProvider {
                 createBucketRecipe(exporter, Items.IRON_INGOT, Items.BUCKET);
 
                 createMetalsRecipe(exporter, ResourceItemsME.TIN_NUGGET, ResourceItemsME.TIN_INGOT, BlockRegistryME.TIN_BLOCK);
+                createMetalsRecipe(exporter, ResourceItemsME.ZINC_NUGGET, ResourceItemsME.ZINC_INGOT, BlockRegistryME.ZINC_BLOCK);
                 createMetalsRecipe(exporter, ResourceItemsME.LEAD_NUGGET, ResourceItemsME.LEAD_INGOT, BlockRegistryME.LEAD_BLOCK);
                 createMetalsRecipe(exporter, ResourceItemsME.SILVER_NUGGET, ResourceItemsME.SILVER_INGOT, BlockRegistryME.SILVER_BLOCK);
                 createMetalsRecipe(exporter, ResourceItemsME.MITHRIL_NUGGET, ResourceItemsME.MITHRIL_INGOT, BlockRegistryME.MITHRIL_BLOCK);
                 createMetalsRecipe(exporter, ResourceItemsME.THIKIL_MAHALUL_NUGGET, ResourceItemsME.THIKIL_MAHALUL_INGOT, BlockRegistryME.THIKIL_MAHALUL_BLOCK);
 
                 createMetalsRecipe(exporter, ResourceItemsME.BRONZE_NUGGET, ResourceItemsME.BRONZE_INGOT, BlockRegistryME.BRONZE_BLOCK);
+                createMetalsRecipe(exporter, ResourceItemsME.BRASS_NUGGET, ResourceItemsME.BRASS_INGOT, BlockRegistryME.BRASS_BLOCK);
                 createMetalsRecipe(exporter, ResourceItemsME.CRUDE_NUGGET, ResourceItemsME.CRUDE_INGOT, BlockRegistryME.CRUDE_BLOCK);
                 createMetalsRecipe(exporter, ResourceItemsME.BURZUM_STEEL_NUGGET, ResourceItemsME.BURZUM_STEEL_INGOT, BlockRegistryME.BURZUM_STEEL_BLOCK);
                 createMetalsRecipe(exporter, ResourceItemsME.STEEL_NUGGET, ResourceItemsME.STEEL_INGOT, BlockRegistryME.STEEL_BLOCK);
@@ -1090,29 +1093,8 @@ public class RecipeProvider extends FabricRecipeProvider {
                                 conditionsFromItem(BlockRegistryME.BERYL_BLOCK))
                         .offerTo(exporter);
 
-                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.MISC, ResourceItemsME.RAW_TOPAZ, 9)
-                        .input(BlockRegistryME.TOPAZ_BLOCK)
-                        .criterion(hasItem(BlockRegistryME.TOPAZ_BLOCK),
-                                conditionsFromItem(BlockRegistryME.TOPAZ_BLOCK))
-                        .offerTo(exporter);
 
-                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.MISC, ResourceItemsME.RAW_SPINEL, 9)
-                        .input(BlockRegistryME.SPINEL_BLOCK)
-                        .criterion(hasItem(BlockRegistryME.SPINEL_BLOCK),
-                                conditionsFromItem(BlockRegistryME.SPINEL_BLOCK))
-                        .offerTo(exporter);
 
-                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.MISC, ResourceItemsME.RAW_AQUAMARINE, 9)
-                        .input(BlockRegistryME.AQUAMARINE_BLOCK)
-                        .criterion(hasItem(BlockRegistryME.AQUAMARINE_BLOCK),
-                                conditionsFromItem(BlockRegistryME.AQUAMARINE_BLOCK))
-                        .offerTo(exporter);
-
-                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.MISC, ResourceItemsME.RAW_TOURMALINE, 9)
-                        .input(BlockRegistryME.TOURMALINE_BLOCK)
-                        .criterion(hasItem(BlockRegistryME.TOURMALINE_BLOCK),
-                                conditionsFromItem(BlockRegistryME.TOURMALINE_BLOCK))
-                        .offerTo(exporter);
 
                 ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.MISC, ResourceItemsME.RAW_HADORITE, 9)
                         .input(BlockRegistryME.HADORITE_BLOCK)
@@ -1173,6 +1155,14 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(Items.COPPER_INGOT),
                                 conditionsFromItem(Items.COPPER_INGOT))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "bronze" + "_from_alloying")));
+                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, "brass", INGOT_LIQUID_VALUE * 4,  4)
+                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
+                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
+                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
+                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "zinc")))
+                        .criterion(hasItem(Items.COPPER_INGOT),
+                                conditionsFromItem(Items.COPPER_INGOT))
+                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "brass" + "_from_alloying")));
 
                 AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, "crude", INGOT_LIQUID_VALUE * 3, 3)
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
@@ -1207,6 +1197,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "mithril")))
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "mithril")))
                         .input(ResourceItemsME.KHAZAD_STEEL_INGOT)
+                        .peoples(net.sevenstars.middleearth.features.smithing.block.SmithingStyle.DWARVEN)
                         .criterion(hasItem(ResourceItemsME.MITHRIL_INGOT),
                                 conditionsFromItem(ResourceItemsME.MITHRIL_INGOT))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "thikil_mahalul" + "_from_alloying_tags")));
@@ -1253,8 +1244,10 @@ public class RecipeProvider extends FabricRecipeProvider {
 
                 createMeltBulkRecipeTag(exporter, TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")), "copper");
                 createMeltBulkRecipeTag(exporter, TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "tin")), "tin");
+                createMeltBulkRecipeTag(exporter, TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "zinc")), "zinc");
 
                 createMeltBulkRecipe(exporter, ResourceItemsME.BRONZE_INGOT, "bronze");
+                createMeltBulkRecipe(exporter, ResourceItemsME.BRASS_INGOT, "brass");
                 createMeltBulkRecipe(exporter, ResourceItemsME.CRUDE_INGOT, "crude");
 
                 createMeltBulkRecipeTag(exporter, TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "lead")), "lead");
@@ -1337,6 +1330,13 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ResourceItemsME.BRONZE_INGOT),
                                 conditionsFromItem(ResourceItemsME.BRONZE_INGOT))
                         .offerTo(exporter);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, BlockRegistryME.BRASS_BARS, 16)
+                        .pattern("SSS")
+                        .pattern("SSS")
+                        .input('S', ResourceItemsME.BRASS_INGOT)
+                        .criterion(hasItem(ResourceItemsME.BRASS_INGOT),
+                                conditionsFromItem(ResourceItemsME.BRASS_INGOT))
+                        .offerTo(exporter);
                 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, BlockRegistryME.CRUDE_BARS, 16)
                         .pattern("SSS")
@@ -1389,6 +1389,14 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ResourceItemsME.BRONZE_INGOT),
                                 conditionsFromItem(ResourceItemsME.BRONZE_INGOT))
                         .offerTo(exporter);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, BlockRegistryME.BRASS_TRAPDOOR, 2)
+                        .pattern("NSN")
+                        .pattern("NSN")
+                        .input('S', ResourceItemsME.BRASS_INGOT)
+                        .input('N', ResourceItemsME.BRASS_NUGGET)
+                        .criterion(hasItem(ResourceItemsME.BRASS_INGOT),
+                                conditionsFromItem(ResourceItemsME.BRASS_INGOT))
+                        .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, BlockRegistryME.CRUDE_TRAPDOOR, 2)
                         .pattern("NSN")
@@ -1424,6 +1432,14 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('S', ResourceItemsME.BRONZE_INGOT)
                         .criterion(hasItem(ResourceItemsME.BRONZE_INGOT),
                                 conditionsFromItem(ResourceItemsME.BRONZE_INGOT))
+                        .offerTo(exporter);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, BlockRegistryME.BRASS_DOOR, 3)
+                        .pattern("SS")
+                        .pattern("SS")
+                        .pattern("SS")
+                        .input('S', ResourceItemsME.BRASS_INGOT)
+                        .criterion(hasItem(ResourceItemsME.BRASS_INGOT),
+                                conditionsFromItem(ResourceItemsME.BRASS_INGOT))
                         .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, BlockRegistryME.CRUDE_DOOR, 3)
@@ -1722,6 +1738,15 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(Items.CANDLE),
                                 conditionsFromItem(Items.CANDLE))
                         .offerTo(exporter);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.SMALL_BRASS_CHANDELIER, 1)
+                        .pattern(" N ")
+                        .pattern("CNC")
+                        .pattern("N N")
+                        .input('C', TagKey.of(RegistryKeys.ITEM, Identifier.of("candles")))
+                        .input('N', ResourceItemsME.BRASS_NUGGET)
+                        .criterion(hasItem(Items.CANDLE),
+                                conditionsFromItem(Items.CANDLE))
+                        .offerTo(exporter);
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.BRONZE_CHANDELIER, 1)
                         .pattern(" N ")
                         .pattern("CHC")
@@ -1729,6 +1754,16 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('C', TagKey.of(RegistryKeys.ITEM, Identifier.of("candles")))
                         .input('H', DecorativeBlockRegistryME.SMALL_BRONZE_CHANDELIER)
                         .input('N', ResourceItemsME.BRONZE_NUGGET)
+                        .criterion(hasItem(Items.CANDLE),
+                                conditionsFromItem(Items.CANDLE))
+                        .offerTo(exporter);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.BRASS_CHANDELIER, 1)
+                        .pattern(" N ")
+                        .pattern("CHC")
+                        .pattern("N N")
+                        .input('C', TagKey.of(RegistryKeys.ITEM, Identifier.of("candles")))
+                        .input('H', DecorativeBlockRegistryME.SMALL_BRASS_CHANDELIER)
+                        .input('N', ResourceItemsME.BRASS_NUGGET)
                         .criterion(hasItem(Items.CANDLE),
                                 conditionsFromItem(Items.CANDLE))
                         .offerTo(exporter);
@@ -1904,6 +1939,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .offerTo(exporter);
 
                 offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, GenericBlockSetRegistryME.CUT_BRONZE.blockSet.base(), BlockRegistryME.BRONZE_BLOCK, 4);
+                offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, GenericBlockSetRegistryME.CUT_BRASS.blockSet.base(), BlockRegistryME.BRASS_BLOCK, 4);
                 offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, GenericBlockSetRegistryME.CUT_CRUDE_PLATES.blockSet.base(), BlockRegistryME.CRUDE_BLOCK, 4);
                 offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, GenericBlockSetRegistryME.CUT_LEAD.blockSet.base(), BlockRegistryME.LEAD_BLOCK, 4);
                 offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, GenericBlockSetRegistryME.CUT_SILVER.blockSet.base(), BlockRegistryME.SILVER_BLOCK, 4);
@@ -2493,6 +2529,15 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(ResourceItemsME.BRONZE_INGOT),
                                 conditionsFromItem(ResourceItemsME.STEEL_INGOT))
                         .offerTo(exporter);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.BRASS_CHAIN, 4)
+                        .pattern("N")
+                        .pattern("I")
+                        .pattern("N")
+                        .input('N', ResourceItemsME.BRASS_NUGGET)
+                        .input('I', ResourceItemsME.BRASS_INGOT)
+                        .criterion(hasItem(ResourceItemsME.BRASS_INGOT),
+                                conditionsFromItem(ResourceItemsME.STEEL_INGOT))
+                        .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.BRONZE_BROAD_CHAIN, 8)
                         .pattern("NN")
@@ -2501,6 +2546,15 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('N', ResourceItemsME.BRONZE_NUGGET)
                         .input('I', ResourceItemsME.BRONZE_INGOT)
                         .criterion(hasItem(ResourceItemsME.BRONZE_INGOT),
+                                conditionsFromItem(ResourceItemsME.STEEL_INGOT))
+                        .offerTo(exporter);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.BRASS_BROAD_CHAIN, 8)
+                        .pattern("NN")
+                        .pattern("II")
+                        .pattern("NN")
+                        .input('N', ResourceItemsME.BRASS_NUGGET)
+                        .input('I', ResourceItemsME.BRASS_INGOT)
+                        .criterion(hasItem(ResourceItemsME.BRASS_INGOT),
                                 conditionsFromItem(ResourceItemsME.STEEL_INGOT))
                         .offerTo(exporter);
 

@@ -76,6 +76,8 @@ public class SmithingItems {
             (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.COPPER_HAMMER, -3.5f), new Item.Settings().enchantable(8));
     public static final Item BRONZE_SMITHING_HAMMER = registerHammer("bronze_smithing_hammer",
             (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.BRONZE_HAMMER, -3.35f), new Item.Settings().enchantable(10));
+    public static final Item BRASS_SMITHING_HAMMER = registerHammer("brass_smithing_hammer",
+            (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.BRASS_HAMMER, -3.35f), new Item.Settings().enchantable(10));
     public static final Item CRUDE_SMITHING_HAMMER = registerHammer("crude_smithing_hammer",
             (settings) -> new SmithingHammerItem(settings, ToolMaterialsME.CRUDE_HAMMER, -3.35f), new Item.Settings().enchantable(10));
 

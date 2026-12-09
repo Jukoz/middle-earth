@@ -25,10 +25,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.world.gen.placementmodifier.BiomePlacementModifier;
+import net.minecraft.world.gen.placementmodifier.RarityFilterPlacementModifier;
 
-/** Where each gem hides: host ore, depth band, gems per chunk and region. */
+/** Where each gem hides: host ore, depth band, gems per chunk, 1-in-N chunks that get any, and region. */
 public class GemOreFeatureRegistryME {
-    private record Placement(GemKind gem, int minY, int maxY, int minPerChunk, int maxPerChunk, String region, List<String> hosts) {
+    private record Placement(GemKind gem, int minY, int maxY, int minPerChunk, int maxPerChunk, int rarity, String region, List<String> hosts) {
     }
 
     private static final List<String> COAL_HOSTS = List.of("middle-earth:ashen_coal_ore", "minecraft:coal_ore",
@@ -44,26 +45,17 @@ public class GemOreFeatureRegistryME {
     private static final Map<String, Placement> PLACEMENTS = new LinkedHashMap<>();
 
     static {
-        add("adamant", new Placement(GemKind.ADAMANT, -64, -48, 0, 1, null, List.of("minecraft:magma_block")));
-        add("ruby", new Placement(GemKind.RUBY, -50, -25, 2, 3, null,
+        add("adamant", new Placement(GemKind.ADAMANT, -64, -48, 1, 1, 5, null, List.of("minecraft:magma_block")));
+        add("ruby", new Placement(GemKind.RUBY, -50, -25, 1, 2, 2, null,
                 List.of("middle-earth:nurgon_silver_ore", "middle-earth:medgon_silver_ore")));
-        add("sapphire", new Placement(GemKind.SAPPHIRE, -32, -1, 2, 3, null, List.of("middle-earth:nurgon_iron_ore")));
-        add("beryl", new Placement(GemKind.BERYL, -48, -16, 2, 3, null,
+        add("sapphire", new Placement(GemKind.SAPPHIRE, -32, -1, 1, 2, 2, null, List.of("middle-earth:nurgon_iron_ore")));
+        add("beryl", new Placement(GemKind.BERYL, -48, -16, 1, 2, 2, null,
                 List.of("middle-earth:nurgon_gold_ore", "middle-earth:medgon_gold_ore")));
-        add("topaz", new Placement(GemKind.TOPAZ, -20, 8, 2, 3, null, TIN_HOSTS));
-        // spinel grows in marble: copper lodes in the carbonate stones above the deepslate
-        add("spinel", new Placement(GemKind.SPINEL, 32, 96, 1, 2, null,
-                List.of("middle-earth:limestone_copper_ore", "middle-earth:calcite_copper_ore")));
-        // aquamarine shares the pegmatite tin with topaz, higher up
-        add("aquamarine", new Placement(GemKind.AQUAMARINE, 10, 38, 1, 2, null, TIN_HOSTS));
-        // tourmaline keeps to the schist-like slate
-        add("tourmaline", new Placement(GemKind.TOURMALINE, 32, 96, 1, 2, null,
-                List.of("middle-earth:slate_copper_ore", "middle-earth:slate_tin_ore")));
-        add("hadorite", new Placement(GemKind.HADORITE, -24, -1, 1, 2, "men", List.of("middle-earth:nurgon_lead_ore")));
-        add("opal", new Placement(GemKind.OPAL, -64, -32, 1, 2, "dwarves", List.of("middle-earth:medgon_iron_ore")));
-        add("onyx", new Placement(GemKind.ONYX, 42, 59, 1, 2, "morgul", COAL_HOSTS));
-        add("onyx_north", new Placement(GemKind.ONYX, 44, 57, 1, 2, "morgul_north", COAL_HOSTS));
-        add("moonstone", new Placement(GemKind.MOONSTONE, 40, 64, 1, 2, "elves", List.of("middle-earth:tin_ore",
+        add("hadorite", new Placement(GemKind.HADORITE, -24, -1, 1, 1, 3, "men", List.of("middle-earth:nurgon_lead_ore")));
+        add("opal", new Placement(GemKind.OPAL, -64, -32, 1, 1, 3, "dwarves", List.of("middle-earth:medgon_iron_ore")));
+        add("onyx", new Placement(GemKind.ONYX, 42, 59, 1, 1, 3, "morgul", COAL_HOSTS));
+        add("onyx_north", new Placement(GemKind.ONYX, 44, 57, 1, 1, 3, "morgul_north", COAL_HOSTS));
+        add("moonstone", new Placement(GemKind.MOONSTONE, 40, 64, 1, 1, 3, "elves", List.of("middle-earth:tin_ore",
                 "middle-earth:limestone_tin_ore", "middle-earth:calcite_tin_ore", "middle-earth:chalk_tin_ore",
                 "middle-earth:travertine_tin_ore", "middle-earth:slate_tin_ore", "middle-earth:gabbro_tin_ore",
                 "middle-earth:khagalaban_tin_ore", "middle-earth:ironstone_tin_ore")));
@@ -100,7 +92,7 @@ public class GemOreFeatureRegistryME {
         RegistryEntryLookup<ConfiguredFeature<?, ?>> lookup = context.getRegistryLookup(RegistryKeys.CONFIGURED_FEATURE);
         PLACEMENTS.keySet().forEach(name ->
                 PlacedFeatures.register(context, PLACED.get(name), lookup.getOrThrow(CONFIGURED.get(name)),
-                        List.of(BiomePlacementModifier.of())));
+                        List.of(RarityFilterPlacementModifier.of(PLACEMENTS.get(name).rarity()), BiomePlacementModifier.of())));
     }
 
     public static void addTo(GenerationSettings.LookupBackedBuilder generationSettings) {

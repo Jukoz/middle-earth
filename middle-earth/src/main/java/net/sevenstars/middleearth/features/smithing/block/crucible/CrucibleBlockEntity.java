@@ -130,13 +130,18 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
         return out;
     }
 
+    /** Whose make this Foundry is; it decides which gated alloys it can make. */
+    public SmithingStyle style() {
+        return getCachedState().getBlock() instanceof CrucibleBlock block ? block.style : SmithingStyle.STANDARD;
+    }
+
     public boolean hasInputs() {
         return !inputs().isEmpty();
     }
 
     public @Nullable RecipeEntry<AlloyingRecipe> recipe(ServerWorld world) {
         if (recipeStale) {
-            recipe = CrucibleRecipes.match(world, inputs());
+            recipe = CrucibleRecipes.match(world, inputs(), style());
             recipeStale = false;
         }
         return recipe;
@@ -482,14 +487,14 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
             items += in.getCount();
         }
         if (slotOf(item) < 0) slots.add(item.copyWithCount(1));
-        int per = CrucibleRecipes.perItem(world, slots, storage > 0 ? metal : MetalTypes.EMPTY);
+        int per = CrucibleRecipes.perItem(world, slots, storage > 0 ? metal : MetalTypes.EMPTY, style());
         return per <= 0 ? 0 : (MAX_STORAGE - storage) / per - items;
     }
 
     private boolean canAdd(ServerWorld world, ItemStack item) {
         List<ItemStack> grown = new ArrayList<>(inputs());
         grown.add(item.copyWithCount(1));
-        return CrucibleRecipes.canGrow(world, grown, storage > 0 ? metal : MetalTypes.EMPTY);
+        return CrucibleRecipes.canGrow(world, grown, storage > 0 ? metal : MetalTypes.EMPTY, style());
     }
 
     private int freeSlot() {
@@ -533,7 +538,7 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
         int loaded = 0;
         for (ItemStack in : now) loaded += in.getCount();
         for (ItemStack item : items) kinds.add(item.copyWithCount(1));
-        int per = CrucibleRecipes.perItem(world, kinds, storage > 0 ? metal : MetalTypes.EMPTY);
+        int per = CrucibleRecipes.perItem(world, kinds, storage > 0 ? metal : MetalTypes.EMPTY, style());
         int room = per <= 0 ? 0 : ((MAX_STORAGE - storage) / per - loaded) / items.size();
         int n = Math.min(Math.min(rounds, room), Math.min(fit, CrucibleWheels.rounds(player, items)));
         if (n <= 0) return 0;

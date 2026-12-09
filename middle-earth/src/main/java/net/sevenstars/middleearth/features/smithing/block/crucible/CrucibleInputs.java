@@ -50,7 +50,7 @@ public final class CrucibleInputs {
     /** The recipe its inputs make, if what it makes fits with what is molten. */
     public static @Nullable RecipeEntry<AlloyingRecipe> meltable(ServerWorld world, CrucibleLoad load) {
         if (load.inputs().isEmpty()) return null;
-        RecipeEntry<AlloyingRecipe> entry = CrucibleRecipes.match(world, load.inputs());
+        RecipeEntry<AlloyingRecipe> entry = CrucibleRecipes.match(world, load.inputs(), null);
         if (entry == null) return null;
         MetalTypes out = CrucibleRecipes.metal(entry.value()), molten = molten(load);
         boolean fits = out != null && load.storage() + entry.value().amount <= CrucibleBlockEntity.MAX_STORAGE
@@ -85,14 +85,14 @@ public final class CrucibleInputs {
             items += in.getCount();
         }
         if (slotOf(slots, item) < 0) kinds.add(item.copyWithCount(1));
-        int per = CrucibleRecipes.perItem(world, kinds, molten);
+        int per = CrucibleRecipes.perItem(world, kinds, molten, null);
         return per <= 0 ? 0 : (CrucibleBlockEntity.MAX_STORAGE - storage) / per - items;
     }
 
     private static boolean canAdd(ServerWorld world, List<ItemStack> slots, ItemStack item, MetalTypes molten) {
         List<ItemStack> grown = new ArrayList<>(slots);
         grown.add(item.copyWithCount(1));
-        return CrucibleRecipes.canGrow(world, grown, molten);
+        return CrucibleRecipes.canGrow(world, grown, molten, null);
     }
 
     private static int slotOf(List<ItemStack> slots, ItemStack item) {

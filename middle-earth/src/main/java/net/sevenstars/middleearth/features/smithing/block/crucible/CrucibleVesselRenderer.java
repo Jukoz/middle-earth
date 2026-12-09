@@ -133,7 +133,7 @@ public class CrucibleVesselRenderer implements BlockEntityRenderer<CrucibleVesse
         if (look.glow() != null) {
             FoundryGlow glow = look.glow();
             queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.beaconBeam(glow.id, true),
-                (entry, buffer) -> CrucibleRenderer.potFaces(buffer, entry, 0));
+                (entry, buffer) -> CrucibleRenderer.potFaces(buffer, entry, 0, true));
         }
         matrices.pop();
     }
