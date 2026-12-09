@@ -66,6 +66,7 @@
     "client.StructureBlockScreenMixin",
     "client.AbstractClientPlayerEntityMixin",
     "client.AtmosphericFogModifierMixin",
+    "client.CloudRendererMixin",
     "client.ClientWorldMixin",
     "client.CreateWorldScreenMixin",
     "client.world.FellowshipLabelMixin",

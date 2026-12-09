@@ -6,6 +6,7 @@ import net.sevenstars.middleearth.features.Features;
 import net.sevenstars.middleearth.features.building.GenericBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
+import net.sevenstars.middleearth.features.generation.Generation;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
 import net.sevenstars.api.enums.LangCategory;
@@ -40,13 +41,6 @@ import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.api.utils.IdentifierUtil;
 import net.sevenstars.middleearth.utils.LootModifiers;
 import net.sevenstars.middleearth.utils.resources.FileUtils;
-import net.sevenstars.middleearth.world.StartInMiddleEarth;
-import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
-import net.sevenstars.middleearth.world.biomes.surface.MapBasedBiomePool;
-import net.sevenstars.middleearth.world.biomes.surface.MapBiomeData;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
-import net.sevenstars.middleearth.world.gen.CustomWorldGeneration;
-import net.sevenstars.middleearth.world.map.MiddleEarthMapGeneration;
 import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock;
 import net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock;
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
@@ -86,8 +80,6 @@ public class MiddleEarth implements ModInitializer {
 		ServerNetworkHandlerME.register(new ConnectionToClient());
 		Npcs.register();
 		EventRegistryME.register();
-		StartInMiddleEarth.register();
-
 		// register on server start
 		// *** FABRIC EVENT ***
 		ServerLifecycleEvents.SERVER_STARTING.register(
@@ -155,12 +147,8 @@ public class MiddleEarth implements ModInitializer {
 		ParticleTypeRegistryME.registerParticleTypes();
 		StatusEffectRegistryME.registerStatusEffects();
 
-		DimensionRegistryME.register();
-		MapBiomeData.loadBiomes();
-		BiomeKeyRegistryME.registerModBiomes();
-		MapBasedBiomePool.loadBiomes();
+		Generation.register();
 
-		CustomWorldGeneration.generateModWorldGen();
 		LootModifiers.modifyLootTables();
 		GemKnowledge.register();
 		RingKnowledge.register();
@@ -191,12 +179,6 @@ public class MiddleEarth implements ModInitializer {
         net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleWheels.register();
         net.sevenstars.middleearth.features.smithing.block.castingbench.CastingBenchWheels.register();
 		RegistriesME.registerRegistryAliases();
-
-		try {
-			new MiddleEarthMapGeneration();
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
 	}
 
 	// Logger

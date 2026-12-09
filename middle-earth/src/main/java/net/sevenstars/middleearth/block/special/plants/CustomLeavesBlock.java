@@ -24,7 +24,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
-import net.sevenstars.middleearth.world.features.tree.parts.TreeParts;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts;
 
 import java.util.ArrayList;
 import java.util.HashSet;

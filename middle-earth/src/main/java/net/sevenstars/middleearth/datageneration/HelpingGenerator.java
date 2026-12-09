@@ -17,7 +17,7 @@ import net.sevenstars.middleearth.features.building.sets.builders.StoneBlockSetB
 import net.sevenstars.middleearth.features.building.sets.builders.WoodBlockSetBuilder;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.BlockDrops;
 import net.sevenstars.middleearth.datageneration.content.models.*;
-import net.sevenstars.middleearth.world.features.tree.parts.BranchBlock;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.BranchBlock;
 import net.sevenstars.middleearth.datageneration.content.tags.*;
 
 import java.util.Objects;

@@ -14,9 +14,9 @@ import net.sevenstars.middleearth.block.special.*;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.TransparentVerticalSlab;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
-import net.sevenstars.middleearth.world.features.tree.parts.TreePartBlocks;
-import net.sevenstars.middleearth.world.features.tree.parts.BranchBlock;
-import net.sevenstars.middleearth.world.features.tree.parts.TreeParts;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreePartBlocks;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.BranchBlock;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts;
 
 import java.util.List;
 import java.util.Objects;

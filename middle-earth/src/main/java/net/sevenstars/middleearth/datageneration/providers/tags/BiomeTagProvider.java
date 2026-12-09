@@ -7,9 +7,9 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
-import net.sevenstars.middleearth.world.features.tree.procedural.TreeAltitude;
-import net.sevenstars.middleearth.world.biomes.BiomeTagsME;
+import net.sevenstars.middleearth.features.generation.biomes.BiomeKeyRegistryME;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.procedural.TreeAltitude;
+import net.sevenstars.middleearth.features.generation.biomes.BiomeTagsME;
 import net.sevenstars.middleearth.datageneration.content.tags.BiomeType;
 import net.sevenstars.middleearth.datageneration.content.tags.BiomeTypes;
 

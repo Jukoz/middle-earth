@@ -2,7 +2,7 @@ package net.sevenstars.middleearth.mixin;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ChunkRegion;
-import net.sevenstars.middleearth.world.chunkgen.StructureShield;
+import net.sevenstars.middleearth.features.generation.chunkgen.StructureShield;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

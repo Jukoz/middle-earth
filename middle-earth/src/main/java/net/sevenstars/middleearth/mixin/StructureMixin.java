@@ -3,7 +3,7 @@ package net.sevenstars.middleearth.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.gen.structure.Structure;
-import net.sevenstars.middleearth.world.gen.structure.StructureWater;
+import net.sevenstars.middleearth.features.generation.gen.structure.StructureWater;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 

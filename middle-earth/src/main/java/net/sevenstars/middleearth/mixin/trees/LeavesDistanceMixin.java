@@ -2,7 +2,7 @@ package net.sevenstars.middleearth.mixin.trees;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
-import net.sevenstars.middleearth.world.features.tree.parts.TreeParts;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

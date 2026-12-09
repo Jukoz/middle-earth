@@ -43,7 +43,7 @@ import net.sevenstars.middleearth.features.building.block.verticalSlabs.Vertical
 import net.sevenstars.middleearth.datageneration.content.ModelsME;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.datageneration.content.tags.LeavesSets;
-import net.sevenstars.middleearth.world.features.tree.parts.BranchBlock;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.BranchBlock;
 
 import java.util.Objects;
 
@@ -863,6 +863,8 @@ public class BlockModelProvider extends FabricModelProvider {
         registerPointedBlock(blockStateModelGenerator, BlockRegistryME.POINTED_GALONN);
         registerPointedBlock(blockStateModelGenerator, BlockRegistryME.POINTED_LIMESTONE);
         registerPointedBlock(blockStateModelGenerator, BlockRegistryME.POINTED_IZHERABAN);
+        registerPointedBlock(blockStateModelGenerator, BlockRegistryME.POINTED_CALCITE);
+        registerPointedBlock(blockStateModelGenerator, BlockRegistryME.POINTED_BASALT);
 
         registerHangingMoss(blockStateModelGenerator, NatureBlockRegistryME.WILLOW_VINES);
 

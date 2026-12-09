@@ -1,7 +1,8 @@
 package net.sevenstars.middleearth.event;
 
-import net.sevenstars.middleearth.world.features.tree.procedural.TreeAgeing;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.procedural.TreeAgeing;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -35,12 +36,12 @@ import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
-import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
-import net.sevenstars.middleearth.world.features.tree.parts.TreeParts;
+import net.sevenstars.middleearth.features.generation.chunkgen.map.MiddleEarthHeightMap;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts;
 import java.util.ArrayList;
 import java.util.List;
-import net.sevenstars.middleearth.world.StartInMiddleEarth;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.features.generation.StartInMiddleEarth;
+import net.sevenstars.middleearth.features.generation.dimension.DimensionRegistryME;
 
 import java.util.Objects;
 
@@ -49,6 +50,8 @@ public class EventRegistryME {
 
     public static void register(){
         TreeAgeing.register();
+        // before the spawn chunks generate; set on join, they got seed 0
+        ServerWorldEvents.LOAD.register((server, world) -> MiddleEarthHeightMap.setSeed(world.getSeed()));
 
         // The client passes so the attack packet still reaches the server, which swaps the rider's hit for the troll's
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
@@ -64,7 +67,6 @@ public class EventRegistryME {
 
         ServerPlayConnectionEvents.JOIN.register((serverPlayNetworkHandler, packetSender, minecraftServer) -> {
             ServerPlayerEntity player = serverPlayNetworkHandler.getPlayer();
-            MiddleEarthHeightMap.setSeed(player.getEntityWorld().getSeed());
 
             StartInMiddleEarth.onJoin(player);
 

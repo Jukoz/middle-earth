@@ -114,8 +114,8 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             }
         }
 
-        for (Block part : net.sevenstars.middleearth.world.features.tree.parts.TreeParts.parts()) {
-            addDrop(part, treePartDrops(part, net.sevenstars.middleearth.world.features.tree.parts.TreeParts.logForPart(part)));
+        for (Block part : net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts.parts()) {
+            addDrop(part, treePartDrops(part, net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts.logForPart(part)));
         }
 
         for (LeavesDrops.LeavesDrop drop : LeavesDrops.blocks) {
@@ -285,7 +285,7 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
 
     // Generated tree pieces drop one log of their wood; the same block placed by a player drops itself
     public LootTable.Builder treePartDrops(Block part, Block log) {
-        net.minecraft.state.property.BooleanProperty treePart = net.sevenstars.middleearth.world.features.tree.parts.TreeParts.TREE_PART;
+        net.minecraft.state.property.BooleanProperty treePart = net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts.TREE_PART;
         ItemEntry.Builder<?> self = ItemEntry.builder(part);
         if (part instanceof SlabBlock) {
             self.apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)).conditionally(BlockStatePropertyLootCondition.builder(part)
