@@ -58,7 +58,6 @@ import net.sevenstars.middleearth.client.renderer.handheld.RoundShieldModelRende
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.datageneration.content.tags.Crops;
 import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.entity.EntityModelsME;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntityRenderer;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatRenderer;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollRenderer;
@@ -122,7 +121,6 @@ public class MiddleEarthClient implements ClientModInitializer {
         clientResourceLoader.addReloaderOrdering(ResourceReloaderKeys.Client.LANGUAGES, configReloaderId);
         TrollRiderCamera.register();
 
-        EntityModelsME.getModels();
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("sneak_attack"), SneakAttackProperty.CODEC);
 
         // Entities
@@ -153,7 +151,6 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesME.SMOKE_RING_PROJECTILE, SmokeRingProjectileRenderer::new);
         EntityRendererRegistry.register(EntitiesME.WEB, FlyingItemEntityRenderer::new);
 
-        // TODO hand: NPC entity renderer
         EntityRendererRegistry.register(EntitiesME.SEAT_ENTITY, SeatRenderer::new);
         //HandledScreens.register(ModScreenHandlers.CROCKPOT_SCREEN_HANDLER, CrockpotScreen::new);
         // TODO hand: structure marker and bed tag screens

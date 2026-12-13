@@ -135,7 +135,7 @@ public class ItemGroupsME {
                 for (ItemStack item : SPAWN_EGGS_CONTENTS) {
                     entries.add(item);
                 };
-                // TODO hand: NPC spawn eggs
+                ItemGroupsUtil.addNpcEggs(entries, displayContext.lookup());
             })
             .build();
 

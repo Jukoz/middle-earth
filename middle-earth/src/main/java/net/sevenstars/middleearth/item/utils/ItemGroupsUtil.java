@@ -14,13 +14,20 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
+import net.sevenstars.middleearth.features.npcs.NpcItems;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 
 public class ItemGroupsUtil {
-    // TODO hand: NPC spawn eggs (random egg plus one per class) for the spawn egg group
+    public static void addNpcEggs(ItemGroup.Entries entries, RegistryWrapper.WrapperLookup lookup) {
+        entries.add(NpcItems.randomNpcEgg());
+        lookup.getOrThrow(DynamicRegistriesME.NPC_CLASS).streamEntries()
+                .sorted(Comparator.comparing(entry -> entry.registryKey().getValue()))
+                .forEach(entry -> entries.add(NpcItems.npcEgg(entry)));
+    }
 
     private static ItemStack addTrim(Item partItem, RegistryWrapper.WrapperLookup wrapper, RegistryKey<ArmorTrimMaterial> reference) {
         ItemStack item = partItem.getDefaultStack();

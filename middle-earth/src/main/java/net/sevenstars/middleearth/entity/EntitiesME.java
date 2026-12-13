@@ -37,8 +37,6 @@ import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.Supplier;
 public class EntitiesME {
-    // TODO hand: NPC entity type
-
     // Mounts
     public static final EntityType<WargEntity> WARG = register("warg", EntityType.Builder.create(WargEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 1.4f));
     public static final EntityType<BroadhoofGoatEntity> BROADHOOF_GOAT = register("broadhoof_goat", EntityType.Builder.create(BroadhoofGoatEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 1.4f));
@@ -102,7 +100,7 @@ public class EntitiesME {
         return RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(MiddleEarth.MOD_ID, id));
     }
 
-    private static <T extends Entity> EntityType<T> register(String id, EntityType.Builder<T> type) {
+    public static <T extends Entity> EntityType<T> register(String id, EntityType.Builder<T> type) {
         return register(keyOf(id), type);
     }
 

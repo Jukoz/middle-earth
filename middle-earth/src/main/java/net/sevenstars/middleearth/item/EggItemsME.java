@@ -24,35 +24,35 @@ public class EggItemsME {
 
 
     public static final Item BROADHOOF_GOAT_SPAWN_EGG = registerItem("broadhoof_goat_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.BROADHOOF_GOAT)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.BROADHOOF_GOAT)), new Item.Settings(), true);
 
     public static final Item GREAT_HORN_SPAWN_EGG = registerItem("great_horn_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.GREAT_HORN)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.GREAT_HORN)), new Item.Settings(), true);
 
     public static final Item WARG_SPAWN_EGG = registerItem("warg_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.WARG)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.WARG)), new Item.Settings(), true);
 
     public static final Item STONE_TROLL_SPAWN_EGG = registerItem("stone_troll_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.STONE_TROLL)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.STONE_TROLL)), new Item.Settings(), true);
 
     public static final Item SNOW_TROLL_SPAWN_EGG = registerItem("snow_troll_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SNOW_TROLL)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SNOW_TROLL)), new Item.Settings(), true);
     public static final Item CAVE_TROLL_SPAWN_EGG = registerItem("cave_troll_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.CAVE_TROLL)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.CAVE_TROLL)), new Item.Settings(), true);
 
     public static final Item SHELOBITE_LARVA_SPAWN_EGG = registerItem("shelobite_larva_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SHELOBITE_LARVA)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SHELOBITE_LARVA)), new Item.Settings(), true);
     public static final Item SHELOBITE_SCUTTLER_SPAWN_EGG = registerItem("shelobite_scuttler_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SHELOBITE_SCUTTLER)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SHELOBITE_SCUTTLER)), new Item.Settings(), true);
     public static final Item SHELOBITE_SPAWN_SPAWN_EGG = registerItem("spawn_of_shelob_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SPAWN_OF_SHELOB)), new Item.Settings());
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SPAWN_OF_SHELOB)), new Item.Settings(), true);
 
-    // TODO hand: NPC spawn egg
-
-    private static Item registerItem(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
+    private static Item registerItem(String name, Function<Item.Settings, Item> factory, Item.Settings settings, boolean listed) {
         Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name)));
-        ItemGroupsME.SPAWN_EGGS_CONTENTS.add(item.getDefaultStack());
-        RegistrationLists.SIMPLE_ITEM_MODELS.add(item);
+        if(listed) {
+            ItemGroupsME.SPAWN_EGGS_CONTENTS.add(item.getDefaultStack());
+            RegistrationLists.SIMPLE_ITEM_MODELS.add(item);
+        }
         TranslationEntries.itemEntries.add(item);
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.ITEM, name));
         return Registry.register(Registries.ITEM, Identifier.of(MiddleEarth.MOD_ID, name), item);

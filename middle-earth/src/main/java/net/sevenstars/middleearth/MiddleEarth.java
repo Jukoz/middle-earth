@@ -127,7 +127,6 @@ public class MiddleEarth implements ModInitializer {
 
 
 		EntitiesME.registerModEntities();
-		// TODO hand: NpcSensors.register()
 
 		// Entity AI
 		SensorsME.registerModSensors();
@@ -187,11 +186,6 @@ public class MiddleEarth implements ModInitializer {
 	public static Identifier appendSuffix(Identifier base, String suffix) {
 		String id = base.toString();
 		return Identifier.of(id + suffix);
-	}
-	public static Identifier appendPrefix(Identifier base, Identifier prefixId) {
-		if(base == null)
-			return null;
-		return base.withPrefixedPath(String.format("%s/", prefixId.getPath()));
 	}
 
 	// Translation Keys

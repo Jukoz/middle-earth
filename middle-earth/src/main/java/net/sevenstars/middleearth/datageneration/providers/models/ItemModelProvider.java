@@ -23,30 +23,38 @@ import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterials;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.datageneration.content.CustomItemModels;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.item.items.PipeItem;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
 import net.sevenstars.middleearth.item.items.weapons.CustomLongswordWeaponItem;
 import net.sevenstars.middleearth.features.smithing.item.HotComponentProperty;
 import net.sevenstars.middleearth.item.items.weapons.SneakAttackProperty;
 import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
+import net.sevenstars.middleearth.features.npcs.NpcItems;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
 import static net.minecraft.client.data.ItemModelGenerator.createModelWithInHandVariant;
 
 public class ItemModelProvider extends FabricModelProvider {
 
-    public ItemModelProvider(FabricDataOutput output) {
+    private final CompletableFuture<RegistryWrapper.WrapperLookup> registries;
+
+    public ItemModelProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registries) {
         super(output);
+        this.registries = registries;
     }
 
     @Override
@@ -174,7 +182,17 @@ public class ItemModelProvider extends FabricModelProvider {
         registerPalettedItem(ResourceItemsME.SHIELD_BORDER, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.SHIELD_PLATE, itemModelGenerator);
 
-        // TODO hand: NPC spawn egg model (random egg plus one per class)
+        List<SelectItemModel.SwitchCase> eggs = new ArrayList<>();
+        registries.join().getOrThrow(DynamicRegistriesME.NPC_CLASS).streamKeys().map(NpcItems::modelName).sorted().forEach(name -> eggs.add(eggCase(itemModelGenerator, name)));
+        eggs.add(eggCase(itemModelGenerator, NpcItems.RANDOM_NPC_EGG));
+        ItemModel.Unbaked fallbackEgg = ItemModels.basic(itemModelGenerator.upload(NpcItems.NPC_SPAWN_EGG, Models.GENERATED));
+        itemModelGenerator.output.accept(NpcItems.NPC_SPAWN_EGG,
+                new SelectItemModel.Unbaked(new SelectItemModel.UnbakedSwitch(new CustomModelDataStringProperty(0), eggs), Optional.of(fallbackEgg)));
+    }
+
+    private SelectItemModel.SwitchCase eggCase(ItemModelGenerator itemModelGenerator, String name) {
+        Identifier id = MiddleEarth.id("item/" + name);
+        return ItemModels.switchCase(name, ItemModels.basic(Models.GENERATED.upload(id, TextureMap.layer0(id), itemModelGenerator.modelCollector)));
     }
 
     public final void registerDaggerItemModels(ItemModelGenerator itemModelGenerator, Item item) {
