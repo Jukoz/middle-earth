@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.component.type.BannerPatternsComponent;
+import net.minecraft.entity.EntityType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.RegistryByteBuf;
@@ -12,6 +13,8 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -25,6 +28,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
 import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
@@ -49,7 +53,8 @@ public class Faction {
             NbtCompound.CODEC.optionalFieldOf("spawns").forGetter(Faction::getSpawnDataNbt),
             Codec.list(Codec.STRING, 0, 5).optionalFieldOf("command_join").forGetter(Faction::getJoinCommands),
             Codec.list(Codec.STRING, 0, 5).optionalFieldOf("command_leave").forGetter(Faction::getLeaveCommands),
-            Codec.list(InitialDiplomacy.CODEC).fieldOf("initial_diplomacy").forGetter(Faction::getInitialDiplomaciesNbtList)
+            Codec.list(InitialDiplomacy.CODEC).fieldOf("initial_diplomacy").forGetter(Faction::getInitialDiplomaciesNbtList),
+            TagKey.codec(RegistryKeys.ENTITY_TYPE).optionalFieldOf("friendly_creatures").forGetter(faction -> faction.friendlyCreatures)
     ).apply(instance, Faction::new));
 
     public static final PacketCodec<ByteBuf, Faction> PACKET_CODEC = PacketCodecs.codec(CODEC);
@@ -65,7 +70,8 @@ public class Faction {
     private final Identifier parentFactionId;
     private final BannerData bannerData;
     private final SpawnDataHandler spawnDataHandler;
-    private final List<InitialDiplomacy> initialDiplomacies;
+    private List<InitialDiplomacy> initialDiplomacies;
+    private final Optional<TagKey<EntityType<?>>> friendlyCreatures;
 
     private List<Identifier> subFactions = null;
     private List<String> joinCommands;
@@ -74,8 +80,10 @@ public class Faction {
 
     public Faction(String id, Integer factionSelectionOrderIndex, Boolean joinable, String disposition, String factionType,
                    Optional<Identifier> parentFaction, Optional<List<Identifier>> newSubFactions,
-                   Optional<NbtCompound> bannerDataNbt, Optional<NbtCompound> spawnsNbt, Optional<List<String>> joinCommands, Optional<List<String>> leaveCommands, List<InitialDiplomacy> initialDiplomaciesNbt) {
+                   Optional<NbtCompound> bannerDataNbt, Optional<NbtCompound> spawnsNbt, Optional<List<String>> joinCommands, Optional<List<String>> leaveCommands, List<InitialDiplomacy> initialDiplomaciesNbt,
+                   Optional<TagKey<EntityType<?>>> friendlyCreatures) {
         this.id = MiddleEarth.ofId(id);
+        this.friendlyCreatures = friendlyCreatures;
 
         this.factionSelectionOrderIndex = factionSelectionOrderIndex; // TODO : Validation, rework this part in the future
 
@@ -93,8 +101,6 @@ public class Faction {
             this.subFactions.addAll(newSubFactions.get());
         }
 
-        // TODO hand: faction NPC class pools per rank are read from the "npcs" field here
-
         this.bannerData = (bannerDataNbt.isEmpty()) ? null : new BannerData(bannerDataNbt);
         this.spawnDataHandler = new SpawnDataHandler(spawnsNbt);
 
@@ -111,7 +117,7 @@ public class Faction {
     public Faction(RegistryKey<Faction> faction, Boolean joinable, DispositionType dispositionType, FactionType factionType, Identifier parentFactionId,
                    List<Identifier> subFactions, BannerData bannerData, SpawnDataHandler spawnDataHandler,
                    List<String> joinCommand, List<String> leaveCommand,
-                   List<InitialDiplomacy> initialDiplomacies)
+                   Optional<TagKey<EntityType<?>>> friendlyCreatures)
     {
         this.id = faction.getValue();
 
@@ -128,7 +134,8 @@ public class Faction {
             this.factionSelectionOrderIndex = initialIndex;
             FactionSelectionOrderIndexPerDisposition.put(dispositionType, List.of(initialIndex));
         }
-        this.initialDiplomacies = initialDiplomacies;
+        this.initialDiplomacies = List.of();
+        this.friendlyCreatures = friendlyCreatures;
 
         this.translatableKey = "faction.".concat(this.id.toTranslationKey());
         this.joinable = joinable;
@@ -219,6 +226,10 @@ public class Faction {
 
     private List<InitialDiplomacy> getInitialDiplomaciesNbtList() {
         return initialDiplomacies;
+    }
+
+    public void setInitialDiplomacies(List<InitialDiplomacy> initialDiplomacies) {
+        this.initialDiplomacies = initialDiplomacies;
     }
 
     public Optional<List<String>> getJoinCommands() {
@@ -339,12 +350,11 @@ public class Faction {
         return bannerData.getBannerPatternComponents(bannerPatternLookup);
     }
 
-    public boolean isHostileToward(Identifier playerFaction) {
-        for(InitialDiplomacy diplomacy : initialDiplomacies){
-            if(playerFaction == null || diplomacy.isHostileToward(playerFaction)){
-                return true;
-            }
-        }
-        return false;
+    public boolean isFriendlyTo(EntityType<?> type) {
+        return friendlyCreatures.map(type::isIn).orElse(false);
+    }
+
+    public AffinityLevel affinityToward(Identifier faction) {
+        return initialDiplomacies.stream().filter(diplomacy -> diplomacy.isAbout(faction)).findFirst().map(InitialDiplomacy::getAffinity).orElse(AffinityLevel.NEUTRAL);
     }
 }

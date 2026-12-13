@@ -18,7 +18,7 @@ import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
 import net.sevenstars.middleearth.network.packets.client2server.*;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
+import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
@@ -53,9 +53,9 @@ public class OnboardingFactionScreenController {
     private SpawnData selectedSpawn;
     private Race selectedRace;
     private List<SearchBarResult> searchBarResults;
-    private List<AttributePoolElement> playerAttributes;
+    private List<AttributeRoll> playerAttributes;
 
-    public OnboardingFactionScreenController(World world, float delay, List<AttributePoolElement> playerAttributes) {
+    public OnboardingFactionScreenController(World world, float delay, List<AttributeRoll> playerAttributes) {
         screen = new OnboardingFactionScreen(this);
         this.world = world;
         this.currentDelay = delay;

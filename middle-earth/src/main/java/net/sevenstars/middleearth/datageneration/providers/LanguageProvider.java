@@ -8,6 +8,9 @@ import net.minecraft.registry.RegistryWrapper;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
+import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -57,14 +60,6 @@ public class LanguageProvider extends FabricLanguageProvider {
             translateBlock(translationBuilder, block);
         });
 
-        TranslationEntries.spawnEggEntries.forEach(spawnEgg -> {
-            var path = spawnEgg.getPath();
-            if(!path.contains("_spawn_egg"))
-                path += "_spawn_egg";
-
-            translationBuilder.add("item." + MiddleEarth.MOD_ID + "." + path, generateName(path));
-        });
-
         TranslationEntries.itemEntries.forEach(item -> {
             translationBuilder.add(item, generateName(Registries.ITEM.getId(item).getPath()));
         });
@@ -99,6 +94,16 @@ public class LanguageProvider extends FabricLanguageProvider {
 
         TranslationEntries.factionEntries.forEach(faction -> {
             createTranslation(translationBuilder, "faction", faction);
+        });
+
+        // The faction fills the %s
+        wrapperLookup.getOrThrow(DynamicRegistriesME.NPC_JOB).streamKeys().forEach(job -> {
+            String path = job.getValue().getPath();
+            translationBuilder.add(NpcJob.nameKey(job), "%s " + generateName(path));
+        });
+
+        wrapperLookup.getOrThrow(DynamicRegistriesME.NPC_CLASS).streamKeys().forEach(npcClass -> {
+            createNpcDataTranslation(translationBuilder, NpcClass.nameKey(npcClass), npcClass.getValue().getPath());
         });
 
         TranslationEntries.raceEntries.forEach(race -> {
@@ -136,7 +141,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(prefix + "." + MiddleEarth.MOD_ID + "." + suffix, generateName(suffixSplit));
     }
 
-    public void createNpcDataTranslation(TranslationBuilder translationBuilder, String prefix, String suffix) {
+    public void createNpcDataTranslation(TranslationBuilder translationBuilder, String key, String suffix) {
         StringBuilder generatedName = new StringBuilder();
         if (suffix.contains(".")){
             String [] sub = suffix.split("\\.");
@@ -155,7 +160,7 @@ public class LanguageProvider extends FabricLanguageProvider {
             }
         }
 
-        translationBuilder.add(prefix + "." + MiddleEarth.MOD_ID + "." + suffix, generatedName.toString());
+        translationBuilder.add(key, generatedName.toString());
     }
 
     public void createBannerTranslation(TranslationBuilder translationBuilder, String prefix, String suffix){

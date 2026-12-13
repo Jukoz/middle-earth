@@ -7,11 +7,14 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.datageneration.content.loot_tables.ForageDrops;
 import net.sevenstars.middleearth.datageneration.content.tags.BiomeType;
 import net.sevenstars.middleearth.datageneration.content.tags.BiomeTypes;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public class BiomeTagProvider extends FabricTagProvider<Biome> {
@@ -36,5 +39,14 @@ public class BiomeTagProvider extends FabricTagProvider<Biome> {
                 builder(type.tag).add(biome);
             }
         }
+
+        Set<RegistryKey<Biome>> inRealm = new HashSet<>();
+        ForageDrops.REALM_BIOMES.forEach((realm, realmBiomes) -> {
+            for (RegistryKey<Biome> biome : realmBiomes) {
+                if (!biomes.contains(biome)) throw new IllegalStateException("Forage realm declared for unregistered biome " + biome.getValue());
+                if (!inRealm.add(biome)) throw new IllegalStateException("Biome in two forage realms: " + biome.getValue());
+                builder(realm).add(biome);
+            }
+        });
     }
 }

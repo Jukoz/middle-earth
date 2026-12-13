@@ -37,7 +37,6 @@ public class CharacterClothesRegistryME {
     }
 
     public record Extra(){
-        public final static Identifier EMPTY                                            = MiddleEarth.id("empty");
         public final static Identifier SCARF_BROWN                                      = MiddleEarth.id("scarf_brown");
         public final static Identifier SCARF_DARK_BROWN                                 = MiddleEarth.id("scarf_dark_brown");
         public final static Identifier SCARF_NIGHTSHADE                                 = MiddleEarth.id("scarf_nightshade");

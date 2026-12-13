@@ -4,5 +4,9 @@ public enum AffinityLevel {
     HOSTILE,
     NEUTRAL,
     FRIENDLY,
-    ALLY
+    ALLY;
+
+    public boolean isFriendly() {
+        return this == FRIENDLY || this == ALLY;
+    }
 }
