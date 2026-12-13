@@ -11,7 +11,7 @@
         "processors": "middle-earth:randomize_wlr_road"
       }
     },
-    {
+	{
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -20,7 +20,7 @@
         "processors": "middle-earth:randomize_wlr_road"
       }
     },
-    {
+	{
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -29,7 +29,7 @@
         "processors": "middle-earth:randomize_wlr_road"
       }
     },
-    {
+	{
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -38,7 +38,7 @@
         "processors": "middle-earth:randomize_wlr_road"
       }
     },
-    {
+	{
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -47,7 +47,7 @@
         "processors": "middle-earth:randomize_wlr_road"
       }
     },
-    {
+	{
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -56,7 +56,7 @@
         "processors": "middle-earth:randomize_wlr_road"
       }
     },
-    {
+	{
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -65,7 +65,7 @@
         "processors": "middle-earth:randomize_wlr_road"
       }
     },
-    {
+	{
       "weight": 1,
       "element": {
         "element_type": "middle-earth:rule_pool_element",
@@ -76,7 +76,7 @@
         "max_count": 1
       }
     },
-    {
+	{
       "weight": 2,
       "element": {
         "element_type": "middle-earth:rule_pool_element",
