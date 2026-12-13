@@ -35,9 +35,13 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
+import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
+import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
@@ -46,6 +50,7 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.features.npcs.pathing.Openable;
+import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
@@ -64,6 +69,7 @@ public class NpcEntity extends PathAwareEntity {
     private static final TrackedData<Optional<NpcTextureData>> TEXTURES = DataTracker.registerData(NpcEntity.class, NpcTrackedData.NPC_TEXTURE_DATA);
     private static final String IDENTITY_KEY = "Identity";
     private static final String TEXTURES_KEY = "Textures";
+    private static final String HOUSEHOLD_KEY = "Household";
     private static final String WILD_HOME_KEY = "WildHome";
 
     // Tall races stay narrow enough for ladders and doors
@@ -72,6 +78,7 @@ public class NpcEntity extends PathAwareEntity {
     private static final int STROLL_LENGTH = 32;
 
     private final NpcParty party = new NpcParty();
+    private NpcHousehold household = NpcHousehold.EMPTY;
     // Where it was born wild, null for an NPC from an egg, a summon or a household
     private @Nullable BlockPos wildHome;
     public NpcEntity(EntityType<NpcEntity> type, World world) {
@@ -91,6 +98,9 @@ public class NpcEntity extends PathAwareEntity {
         // Out of fire and the like. Nobody runs from a blow by this goal
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
         goalSelector.add(4, new OpenGoal(this));
+        goalSelector.add(5, new RestGoal(this));
+        goalSelector.add(6, new GoHomeGoal(this));
+        goalSelector.add(6, new WorkGoal(this));
         goalSelector.add(7, new WanderAroundFarGoal(this, 0.6) {
             // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
             @Override
@@ -119,8 +129,16 @@ public class NpcEntity extends PathAwareEntity {
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
     }
 
+    // Everything is set before it enters the world. With a bed it is a resident, and its home is set. A resident never rides
+    public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcHousehold household, BlockPos pos) {
+        return NpcEntityTypes.NPC.spawn(world, npc -> {
+            npc.setUp(npcClass, job, household.bed().isEmpty());
+            npc.setHousehold(household);
+        }, pos, SpawnReason.EVENT, true, false);
+    }
+
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
-        return NpcEntityTypes.NPC.spawn(world, npc -> npc.setUp(npcClass, Optional.empty(), true), pos, SpawnReason.EVENT, true, false);
+        return spawn(world, npcClass, Optional.empty(), NpcHousehold.EMPTY, pos);
     }
 
     // Anchored where it was born, or at the anchor of the leader it comes with, whose party it joins. Both are set before setUp, which spawns the mount and its passengers
@@ -137,12 +155,32 @@ public class NpcEntity extends PathAwareEntity {
         return party;
     }
 
+    public NpcHousehold household() {
+        return household;
+    }
+
     public boolean isWild() {
         return wildHome != null;
     }
 
+    // It belongs to a bed
+    public boolean isResident() {
+        return household.bed().isPresent();
+    }
+
+    // No longer a resident: wild where it stands, so it loiters there and goes like any wild NPC. The next setHome anchors it there
+    public void leave() {
+        household = NpcHousehold.EMPTY;
+        wildHome = getBlockPos();
+    }
+
     public @Nullable BlockPos wildHome() {
         return wildHome;
+    }
+
+    public void setHousehold(NpcHousehold household) {
+        this.household = household;
+        NpcSchedule.setHome(this);
     }
 
     public Optional<NpcIdentity> getIdentity() {
@@ -203,6 +241,7 @@ public class NpcEntity extends PathAwareEntity {
         super.writeCustomData(view);
         getIdentity().ifPresent(identity -> view.put(IDENTITY_KEY, NpcIdentity.CODEC, identity));
         getTextures().ifPresent(textures -> view.put(TEXTURES_KEY, NpcTextureData.CODEC, textures));
+        view.put(HOUSEHOLD_KEY, NpcHousehold.CODEC, household);
         if(wildHome != null)
             view.put(WILD_HOME_KEY, BlockPos.CODEC, wildHome);
         party.write(view);
@@ -213,6 +252,7 @@ public class NpcEntity extends PathAwareEntity {
         super.readCustomData(view);
         view.read(IDENTITY_KEY, NpcIdentity.CODEC).ifPresent(identity -> dataTracker.set(IDENTITY, Optional.of(identity)));
         view.read(TEXTURES_KEY, NpcTextureData.CODEC).ifPresent(textures -> dataTracker.set(TEXTURES, Optional.of(textures)));
+        household = view.read(HOUSEHOLD_KEY, NpcHousehold.CODEC).orElse(NpcHousehold.EMPTY);
         wildHome = view.read(WILD_HOME_KEY, BlockPos.CODEC).orElse(null);
         party.read(view);
     }
@@ -232,6 +272,16 @@ public class NpcEntity extends PathAwareEntity {
         super.tickMovement();
     }
 
+    @Override
+    protected void mobTick(ServerWorld world) {
+        super.mobTick(world);
+        // Once a second, staggered
+        if((age + getId()) % 20 == 0) {
+            Residents.check(world, this);
+            NpcSchedule.setHome(this);
+        }
+    }
+
     // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders
     @Override
     public boolean isClimbing() {
@@ -239,12 +289,17 @@ public class NpcEntity extends PathAwareEntity {
         return super.isClimbing() || Openable.of(state, getEntityWorld().getBlockState(getBlockPos().down())) == Openable.HATCH && state.get(Properties.OPEN);
     }
 
-    // A bare summon has no class yet
+    // A bare summon has no class yet. A resident's is gone from the data: the bed is due at once and rolls the next one from its own nest
     @Override
     public void tick() {
         super.tick();
-        if(getIdentity().isEmpty() && getEntityWorld() instanceof ServerWorld)
-            setUp(randomClass(), Optional.empty(), true);
+        if(getIdentity().isEmpty() && getEntityWorld() instanceof ServerWorld world) {
+            if(isResident()) {
+                Residents.vacate(world, this, world.getTime());
+                discard();
+            } else
+                setUp(randomClass(), Optional.empty(), true);
+        }
     }
 
     @Override
@@ -304,9 +359,31 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void onRemoval(ServerWorld world, RemovalReason reason) {
         super.onRemoval(world, reason);
+        // A discard does not wake a sleeper, and the bed would stay taken
+        if(isSleeping())
+            wakeUp();
         // Only the rider takes its mount, which is tame and would otherwise stay for good. A passenger on its back leaves it
         if(reason == RemovalReason.DISCARDED && isWild() && getVehicle() instanceof MobEntity mount && mount.getControllingPassenger() == this)
             mount.discard();
+    }
+
+    // Beside the bed where there is room now, not vanilla's pick of a crate top
+    @Override
+    public void wakeUp() {
+        BlockPos bed = getSleepingPosition().orElse(null);
+        Direction facing = getSleepingDirection();
+        super.wakeUp();
+        if(bed != null && facing != null)
+            Residents.standBeside(getEntityWorld(), bed, facing).ifPresent(stand -> setPosition(Vec3d.ofBottomCenter(stand)));
+    }
+
+    // The bed's next resident is due after the delay when this one dies, is discarded or leaves the world. Unloading with its chunk changes nothing.
+    // A dimension change reaches neither onRemoval nor death, so it is caught here
+    @Override
+    public void onRemove(RemovalReason reason) {
+        super.onRemove(reason);
+        if((reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION) && getEntityWorld() instanceof ServerWorld world)
+            Residents.vacate(world, this, world.getTime() + household.respawnDelay());
     }
 
     @Override

@@ -13,7 +13,6 @@ import net.sevenstars.middleearth.features.cooking.block.plate.PlateBlockEntity;
 import net.sevenstars.middleearth.features.storage.block.reinforcedChest.ReinforcedChestBlockEntity;
 import net.sevenstars.middleearth.features.storage.block.sack.SackBlockEntity;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlockEntity;
-import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlockEntity;
 import net.sevenstars.middleearth.features.storage.block.wood_pile.WoodPileBlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.registry.Registries;
@@ -22,14 +21,6 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 public class BlockEntityRegistryME {
-    public static BlockEntityType<StructureManagerBlockEntity> STRUCTURE_MANAGER = register("structure_manager", StructureManagerBlockEntity::new,
-            DecorativeBlockRegistryME.STRUCTURE_MANAGER,
-            DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER);
-    public static BlockEntityType<StructureManagerBlockEntity> ORC_STRUCTURE_MANAGER = register("orc_structure_manager", StructureManagerBlockEntity::new,
-            DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER);
-    // TODO hand: structure marker block entity
-
-
     public static BlockEntityType<OldSkullBlockEntity> OLD_SKULL = register("old_skull", OldSkullBlockEntity::new, DecorativeBlockRegistryME.OLD_SKULL);
 
 

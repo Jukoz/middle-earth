@@ -1,0 +1,98 @@
+package net.sevenstars.middleearth.features.npcs.ai;
+
+import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.util.math.BlockPos;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumSet;
+
+// Vanilla's GoToWalkTargetGoal hops to random spots toward the home point and rarely finds the way to another floor
+public class GoHomeGoal extends Goal {
+    private static final double SPEED = 0.6;
+    // Ticks before trying again after a way home that does not reach, doubled after each such try up to the cap
+    private static final int RETRY = 40;
+    private static final int MAX_RETRY = 400;
+    // Ticks after such a try before a change to the blocks nearby brings another
+    private static final int CHANGE_GAP = 60;
+
+    private final NpcEntity npc;
+    // The home the walk under way is for, and whether its path reaches it
+    private @Nullable BlockPos walkingTo;
+    private boolean reaching;
+    // The home it last failed to reach, null after a walk that reached; when it failed, and the wait before the next try
+    private @Nullable BlockPos failedFor;
+    private long failedAt;
+    private int wait;
+
+    public GoHomeGoal(NpcEntity npc) {
+        this.npc = npc;
+        setControls(EnumSet.of(Control.MOVE));
+    }
+
+    // Not every time it is asked: a home with no way to it costs a search
+    @Override
+    public boolean canStart() {
+        return npc.getRandom().nextInt(10) == 0 && !npc.isInPositionTargetRange() && mayTry(npc.getPositionTarget());
+    }
+
+    // A home further than its radius from the one it failed for is a new place; the same one is tried after the wait, or sooner when a block changes near it
+    private boolean mayTry(BlockPos home) {
+        if(failedFor == null || moved(failedFor, home))
+            return true;
+        long since = npc.getEntityWorld().getTime() - failedAt;
+        return since >= wait || since >= CHANGE_GAP && npc.getNavigation() instanceof NpcNavigation navigation && navigation.changedNearby() > failedAt;
+    }
+
+    private boolean moved(BlockPos from, BlockPos to) {
+        double radius = npc.getPositionTargetRange();
+        return from.getSquaredDistance(to) > radius * radius;
+    }
+
+    @Override
+    public boolean shouldContinue() {
+        return !npc.getNavigation().isIdle() && !npc.isInPositionTargetRange();
+    }
+
+    @Override
+    public void start() {
+        BlockPos home = npc.getPositionTarget();
+        // Vanilla moves a solid target, a station block, up to the first free cell above it, which can be the loft or the roof
+        skipRetarget(true);
+        Path path = npc.getNavigation().findPathTo(home, 1);
+        // No path at all is a walker that is not at a valid position, in the air: not a way that does not reach
+        if(path != null) {
+            walkingTo = home;
+            reaching = path.reachesTarget();
+        }
+        npc.getNavigation().startMovingAlong(path, SPEED);
+    }
+
+    // A walk has failed when it ended with the navigation idle and the walker still out of range. One cut off by another goal, or for a home that has since moved, is neither.
+    // One that was on a path to the home and was dropped by vanilla's stuck check was held up, by a crowd or a slow climb: it fails, but its wait does not grow
+    @Override
+    public void stop() {
+        skipRetarget(false);
+        if(walkingTo == null)
+            return;
+        BlockPos home = walkingTo;
+        walkingTo = null;
+        if(npc.isInPositionTargetRange())
+            failedFor = null;
+        else if(npc.getNavigation().isIdle() && !moved(home, npc.getPositionTarget())) {
+            boolean heldUp = reaching && npc.getNavigation().getCurrentPath() == null;
+            wait = !heldUp && failedFor != null && !moved(failedFor, home) ? Math.min(wait * 2, MAX_RETRY) : RETRY;
+            failedFor = home;
+            failedAt = npc.getEntityWorld().getTime();
+        }
+    }
+
+    // On the mount's navigation while riding, which is what getNavigation gives
+    private void skipRetarget(boolean skip) {
+        if(npc.getNavigation() instanceof MobNavigation navigation)
+            navigation.setSkipRetarget(skip);
+    }
+}

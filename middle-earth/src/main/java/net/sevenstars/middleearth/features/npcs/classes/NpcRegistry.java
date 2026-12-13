@@ -5,6 +5,7 @@ import net.minecraft.registry.Registerable;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.classes.pools.BrigandNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.DalishNpcClassPool;
 import net.sevenstars.middleearth.features.npcs.classes.pools.EreborNpcClassPool;
@@ -65,6 +66,7 @@ public class NpcRegistry {
             require(textures, npcClass.texture(), key, "texture");
             npcClass.mount().ifPresent(mount -> mount.passengers().forEach(passenger -> require(classes, passenger.npcClass(), key, "mount passenger")));
         }
+        NpcSchedule.checkTimeline(registries.getOrThrow(RegistryKeys.TIMELINE));
     }
 
     private static <T> void require(Registry<T> registry, RegistryKey<T> wanted, RegistryKey<NpcClass> npcClass, String field) {

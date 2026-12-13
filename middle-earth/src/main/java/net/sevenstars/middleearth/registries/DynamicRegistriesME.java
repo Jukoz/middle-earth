@@ -15,6 +15,8 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
+import net.sevenstars.middleearth.features.npcs.settlement.Place;
+import net.sevenstars.middleearth.features.npcs.settlement.PlaceRegistry;
 import net.sevenstars.middleearth.registries.content.biomevents.BiomeEventRegistry;
 import net.sevenstars.middleearth.registries.content.greathornvariants.GreatHornVariantRegistry;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
@@ -33,6 +35,7 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<Faction>> FACTION = RegistryKey.ofRegistry(MiddleEarth.id("faction"));
     public static final RegistryKey<Registry<NpcClass>> NPC_CLASS = RegistryKey.ofRegistry(MiddleEarth.id("npc_type"));
     public static final RegistryKey<Registry<NpcJob>> NPC_JOB = RegistryKey.ofRegistry(MiddleEarth.id("npc_role"));
+    public static final RegistryKey<Registry<Place>> PLACE = RegistryKey.ofRegistry(MiddleEarth.id("place"));
     public static final RegistryKey<Registry<BiomeEventData>> BIOME_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("biome_event"));
     public static final RegistryKey<Registry<BiomeEventData>> STRUCTURE_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("structure_event"));
 
@@ -58,6 +61,7 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
                 new Entry<>(FACTION, Faction.CODEC, FactionRegistry::bootstrap),
                 new Entry<>(NPC_CLASS, NpcClass.CODEC, NpcRegistry::bootstrap),
                 new Entry<>(NPC_JOB, NpcJob.CODEC, NpcJobs::bootstrap),
+                new Entry<>(PLACE, Place.CODEC, PlaceRegistry::bootstrap),
                 new Entry<>(BIOME_EVENT, BiomeEventData.CODEC, BiomeEventRegistry::bootstrap),
                 new Entry<>(STRUCTURE_EVENT, BiomeEventData.CODEC, BiomeEventRegistry::bootstrapStructureEvents),
                 new Entry<>(TEXTURE_PRESETS, TexturePresetDataPool.CODEC, TexturePresetsRegistry::bootstrap),

@@ -15,6 +15,7 @@ import net.sevenstars.middleearth.datageneration.providers.ForageLootTableProvid
 import net.sevenstars.middleearth.datageneration.providers.DataWorldGenerator;
 import net.sevenstars.middleearth.datageneration.providers.EnchantmentProvider;
 import net.sevenstars.middleearth.datageneration.providers.LanguageProvider;
+import net.sevenstars.middleearth.features.npcs.datagen.NestCheck;
 import net.sevenstars.middleearth.datageneration.providers.models.BlockModelProvider;
 import net.sevenstars.middleearth.datageneration.providers.models.ItemModelProvider;
 import net.sevenstars.middleearth.datageneration.providers.recipes.*;
@@ -69,6 +70,7 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         pack.addProvider(ArtisanTableGenericArmorRecipeProvider::new);
         pack.addProvider(DataWorldGenerator::new);
         pack.addProvider(LanguageProvider::new);
+        pack.addProvider(NestCheck::new);
         pack.addProvider(EnchantmentProvider::new);
     }
 

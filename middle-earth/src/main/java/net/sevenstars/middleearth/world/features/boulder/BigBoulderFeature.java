@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import com.mojang.serialization.Codec;
-import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -146,7 +145,7 @@ public class BigBoulderFeature extends Feature<BigBoulderFeatureConfig> {
         CANNOT_PLACE_ON_BLOCKS = ImmutableList.of(Blocks.LAVA, Blocks.BEDROCK, Blocks.WATER, StoneBlockSetRegistryME.NURGON_SET.cobblestoneBlocks.base(),
                 StoneBlockSetRegistryME.MEDGON_SET.smoothBlocks.base(), Blocks.CHEST, Blocks.SPAWNER);
         CANNOT_REPLACE_BLOCKS = ImmutableList.of(Blocks.BEDROCK, StoneBlockSetRegistryME.NURGON_SET.cobblestoneBlocks.base(),
-                StoneBlockSetRegistryME.MEDGON_SET.smoothBlocks.base(), Blocks.CHEST, Blocks.BARREL, Blocks.SPAWNER, DecorativeBlockRegistryME.STRUCTURE_MANAGER,
-                DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER, StorageBlocks.THIN_BARREL, StorageBlocks.SMALL_CRATE);
+                StoneBlockSetRegistryME.MEDGON_SET.smoothBlocks.base(), Blocks.CHEST, Blocks.BARREL, Blocks.SPAWNER,
+                StorageBlocks.THIN_BARREL, StorageBlocks.SMALL_CRATE);
     }
 }
