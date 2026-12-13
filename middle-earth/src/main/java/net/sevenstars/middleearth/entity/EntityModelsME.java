@@ -5,21 +5,14 @@ import net.sevenstars.middleearth.features.storage.block.coffers.CofferModels;
 import com.google.common.collect.ImmutableMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.sevenstars.middleearth.features.smithing.block.bellows.BellowsBlockEntityRenderer;
 import net.sevenstars.middleearth.features.storage.block.reinforcedChest.ReinforcedChestEntityRenderer;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlockEntityRenderer;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntityModel;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.NpcEntityModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.ear.EarModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.feet.FeetModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.hair.HairModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.nose.NoseModel;
 import net.sevenstars.middleearth.entity.spider.EnwebbedModel;
 import net.sevenstars.middleearth.entity.spider.larva.ShelobiteLarvaModel;
 import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerModel;
-import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobModel;
@@ -31,12 +24,7 @@ public class EntityModelsME {
     public static Map<EntityModelLayer, TexturedModelData> getModels() {
         ImmutableMap.Builder<EntityModelLayer, TexturedModelData> builder = ImmutableMap.builder();
 
-        builder.put(EntityModelLayersME.NPC, NpcEntityModel.getTexturedModelData(Dilation.NONE));
-        builder.put(EntityModelLayersME.NPC_ENTITY_HAIR, HairModel.getTexturedModelData());
-        builder.put(EntityModelLayersME.NPC_ENTITY_EAR, EarModel.getTexturedModelData());
-        builder.put(EntityModelLayersME.NPC_ENTITY_NOSE, NoseModel.getTexturedModelData());
-        builder.put(EntityModelLayersME.NPC_ENTITY_FEET, FeetModel.getTexturedModelData());
-
+        // TODO hand: NPC model layers
         builder.put(EntityModelLayersME.SNOW_TROLL, SnowTrollModel.getTexturedModelData());
         builder.put(EntityModelLayersME.SHELOBITE_LARVA, ShelobiteLarvaModel.getTexturedModelData());
         builder.put(EntityModelLayersME.SHELOBITE_SCUTTLER, ShelobiteScuttlerModel.getTexturedModelData());

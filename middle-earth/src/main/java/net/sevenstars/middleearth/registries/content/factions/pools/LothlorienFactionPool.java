@@ -13,11 +13,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.LorienNpcTypePool;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class LothlorienFactionPool {
@@ -25,26 +22,6 @@ public class LothlorienFactionPool {
 
     static {
         LOTHLORIEN = new Faction(FactionRegistry.LOTHLORIEN, true, DispositionType.GOOD, FactionType.FACTION, null, null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                            LorienNpcTypePool.SENTINEL
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            LorienNpcTypePool.RANGER
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            LorienNpcTypePool.WARRIOR
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            LorienNpcTypePool.KNIGHT
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            LorienNpcTypePool.GUARD
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            LorienNpcTypePool.LORD
-                    ));
-                }},
                 new BannerData(DyeColor.WHITE, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.YELLOW),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT, DyeColor.YELLOW),

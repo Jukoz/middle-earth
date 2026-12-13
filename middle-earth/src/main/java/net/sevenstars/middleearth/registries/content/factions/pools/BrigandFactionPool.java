@@ -8,11 +8,8 @@ import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.BrigandNpcTypePool;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class BrigandFactionPool {
@@ -20,27 +17,6 @@ public class BrigandFactionPool {
 
     static {
         BRIGAND = new Faction(FactionRegistry.BRIGAND, false, DispositionType.NEUTRAL, FactionType.FACTION, null,null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                            BrigandNpcTypePool.THUG
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            BrigandNpcTypePool.THUG,
-                            BrigandNpcTypePool.THIEF
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            BrigandNpcTypePool.MERCENARY
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            BrigandNpcTypePool.CHIEFTAIN
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            BrigandNpcTypePool.CHIEFTAIN
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            BrigandNpcTypePool.CHIEFTAIN
-                    ));
-                }},
                 new BannerData(DyeColor.BLACK, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT_UP, DyeColor.GRAY),
                         new BannerData.BannerPatternWithColor(BannerPatterns.CROSS, DyeColor.RED),

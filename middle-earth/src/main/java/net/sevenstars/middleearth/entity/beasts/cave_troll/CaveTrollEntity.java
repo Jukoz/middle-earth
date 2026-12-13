@@ -66,7 +66,6 @@ import net.minecraft.world.WorldAccess;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.entity.spider.Pouncer;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
@@ -482,15 +481,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         }
 
         return super.getSaddledSpeed(controllingPlayer);
-    }
-
-    @Override
-    protected float getNpcSaddledSpeed(NpcEntity controllingNpc) {
-        if(!this.isSitting()) {
-            return controllingNpc.isSprinting() ? ((float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) * 1.25f) : ((float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) * 0.2f);
-        }
-
-        return super.getNpcSaddledSpeed(controllingNpc);
     }
 
     @Override
@@ -916,7 +906,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     }
 
     public static boolean shouldTarget(LivingEntity target) {
-        return target instanceof NpcEntity || target instanceof PlayerEntity || target instanceof Pouncer;
+        return target instanceof PlayerEntity || target instanceof Pouncer;
     }
 
     @Override

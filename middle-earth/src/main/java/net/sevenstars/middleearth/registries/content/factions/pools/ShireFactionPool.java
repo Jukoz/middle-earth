@@ -13,11 +13,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.ShireNpcTypePool;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class ShireFactionPool {
@@ -25,26 +22,6 @@ public class ShireFactionPool {
 
     static {
         SHIRE = new Faction(FactionRegistry.SHIRE, true, DispositionType.GOOD, FactionType.FACTION, null,null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                        ShireNpcTypePool.PEASANT
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            ShireNpcTypePool.MILITIA
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            ShireNpcTypePool.SHIRRIFF
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            ShireNpcTypePool.SHIRRIFF
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            ShireNpcTypePool.SHIRRIFF
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            ShireNpcTypePool.SHIRRIFF
-                    ));
-                }},
                 new BannerData(DyeColor.WHITE, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.LIME),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT, DyeColor.LIME),

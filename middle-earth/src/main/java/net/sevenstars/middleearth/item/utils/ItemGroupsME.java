@@ -11,7 +11,6 @@ import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.sevenstars.middleearth.item.*;
-import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -136,13 +135,7 @@ public class ItemGroupsME {
                 for (ItemStack item : SPAWN_EGGS_CONTENTS) {
                     entries.add(item);
                 };
-                displayContext.lookup().getOptional(DynamicRegistriesME.NPC_TYPE)
-                        .ifPresent(registryWrapper -> ItemGroupsUtil.addNpcEggs(
-                                entries,
-                                registryWrapper,
-                                registryEntry -> true,
-                                displayContext.lookup(),
-                                ItemGroup.StackVisibility.PARENT_AND_SEARCH_TABS));
+                // TODO hand: NPC spawn eggs
             })
             .build();
 

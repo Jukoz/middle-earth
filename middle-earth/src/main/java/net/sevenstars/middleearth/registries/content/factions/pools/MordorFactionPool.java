@@ -13,11 +13,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.MordorNpcTypePool;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class MordorFactionPool {
@@ -25,28 +22,6 @@ public class MordorFactionPool {
 
     static {
         MORDOR = new Faction(FactionRegistry.MORDOR, true, DispositionType.EVIL, FactionType.FACTION, null,null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                            MordorNpcTypePool.SNAGA
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            MordorNpcTypePool.MILITIA
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            MordorNpcTypePool.WARRIOR
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            MordorNpcTypePool.WARRIOR,
-                            MordorNpcTypePool.VETERAN
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            MordorNpcTypePool.VETERAN
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            MordorNpcTypePool.CAPTAIN,
-                            MordorNpcTypePool.BLACK_NUMENOREAN
-                    ));
-                }},
                 new BannerData(DyeColor.BLACK, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.GRAY),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT, DyeColor.BLACK),

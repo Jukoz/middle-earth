@@ -21,7 +21,6 @@ import net.sevenstars.middleearth.entity.beasts.trolls.petrified.PetrifiedTrollE
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.warg.WargEntity;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.entity.projectile.WebbedEntity;
 import net.sevenstars.middleearth.entity.projectile.boulder.BoulderEntity;
 import net.sevenstars.middleearth.entity.projectile.pebble.PebbleEntity;
@@ -38,8 +37,7 @@ import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.Supplier;
 public class EntitiesME {
-    // Npc
-    public static final EntityType<NpcEntity> NPC = register("npc", EntityType.Builder.create(NpcEntity::new, SpawnGroup.MONSTER).dimensions(0.8f, 1.8f));
+    // TODO hand: NPC entity type
 
     // Mounts
     public static final EntityType<WargEntity> WARG = register("warg", EntityType.Builder.create(WargEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 1.4f));
@@ -130,7 +128,6 @@ public class EntitiesME {
 
         FabricDefaultAttributeRegistry.register(SNOW_TROLL, SnowTrollEntity.setAttributes());
 
-        FabricDefaultAttributeRegistry.register(NPC, NpcEntity.setAttributes());
         registerSpawnRestrictions();
     }
 
@@ -143,7 +140,6 @@ public class EntitiesME {
         SpawnRestriction.register(SPAWN_OF_SHELOB, onGroundLocation, heightmapType, SpawnOfShelobEntity::canSpawn);
 
         SpawnRestriction.register(CAVE_TROLL, onGroundLocation, heightmapType, CaveTrollEntity::canSpawn);
-        SpawnRestriction.register(NPC, onGroundLocation, heightmapType, NpcEntity::canSpawn);
     }
 
     static {

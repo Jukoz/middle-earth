@@ -9,7 +9,6 @@ import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -33,7 +32,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 
@@ -197,9 +195,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     @Override
     public boolean isInvulnerableTo(ServerWorld world, DamageSource source) {
-        if (source.isOf(DamageTypes.IN_WALL) && this.hasPassengers() && getControllingPassenger() instanceof NpcEntity) {
-            return true;
-        }
+        // TODO hand: immune to in-wall damage when an NPC rides
         return super.isInvulnerableTo(world, source);
     }
     // endregion
@@ -517,10 +513,6 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         return this.isSitting() ? 0 : super.getSaddledSpeed(controllingPlayer);
     }
 
-    protected float getNpcSaddledSpeed(NpcEntity controllingNpc) {
-        return this.isSitting() ? 0 : (float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
-    }
-
     // endregion
 
     // region Tick Management
@@ -584,15 +576,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
             --this.attackTicksLeft;
         }
 
-        if (this.getControllingPassenger() instanceof NpcEntity npc && this.isAlive()) {
-            Vec3d movementInput = new Vec3d(this.sidewaysSpeed, this.upwardSpeed, this.forwardSpeed);
-            if (this.canMoveVoluntarily()) {
-                this.setMovementSpeed(this.getNpcSaddledSpeed(npc));
-                this.travel(movementInput);
-            } else {
-                this.setVelocity(Vec3d.ZERO);
-            }
-        }
+        // TODO hand: drive the mount from an NPC rider (saddled speed, travel)
     }
 
     // endregion

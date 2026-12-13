@@ -5,7 +5,6 @@ import net.minecraft.util.DyeColor;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.utils.BannerPatternsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.GundabadNpcTypePool;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
@@ -14,10 +13,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class HobgoblinTribesFactionPool {
@@ -27,29 +24,9 @@ public class HobgoblinTribesFactionPool {
     static {
         HOBGOBLIN_TRIBES = new Faction(FactionRegistry.HOBGOBLIN_TRIBES, true, DispositionType.EVIL, FactionType.FACTION, null,
                 List.of(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD.getValue()),
-                null, null, null, List.of(), List.of(), List.of());
+                null, null, List.of(), List.of(), List.of());
 
         GUNDABAD = new Faction(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD, true, DispositionType.EVIL, FactionType.SUBFACTION, HOBGOBLIN_TRIBES.getId(),null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                            GundabadNpcTypePool.GOBLIN
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            GundabadNpcTypePool.MILITIA
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            GundabadNpcTypePool.SCOUT
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            GundabadNpcTypePool.WARRIOR
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            GundabadNpcTypePool.VETERAN
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            GundabadNpcTypePool.LEADER
-                    ));
-                }},
                 new BannerData(DyeColor.WHITE, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.BROWN),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT, DyeColor.BLACK),

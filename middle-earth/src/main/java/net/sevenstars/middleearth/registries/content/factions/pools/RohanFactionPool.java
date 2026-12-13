@@ -13,11 +13,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.RohirricNpcTypePool;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class RohanFactionPool {
@@ -26,28 +23,6 @@ public class RohanFactionPool {
 
     static {
         ROHAN = new Faction(FactionRegistry.ROHAN, true, DispositionType.GOOD, FactionType.FACTION, null,null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                        RohirricNpcTypePool.MILITIA
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                        RohirricNpcTypePool.MILITIA
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                        RohirricNpcTypePool.SOLDIER
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                        RohirricNpcTypePool.KNIGHT
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                        RohirricNpcTypePool.KNIGHT,
-                        RohirricNpcTypePool.ROYAL_GUARD
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                        RohirricNpcTypePool.HORSE_LORD,
-                        RohirricNpcTypePool.EORLING_MARSHAL
-                    ));
-                }},
                 new BannerData(DyeColor.WHITE, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.GREEN),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT, DyeColor.LIME),

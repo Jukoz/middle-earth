@@ -27,7 +27,6 @@ import net.sevenstars.middleearth.gui.render.states.BannerResultWithScaleGuiElem
 import net.sevenstars.middleearth.gui.utils.CycledSelectionButtonType;
 import net.sevenstars.middleearth.gui.utils.widgets.CycledSelectionWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.CustomWidget;
-import net.sevenstars.middleearth.gui.utils.widgets.PlayableNpcPreviewWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.SearchBarWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.map.FactionSelectionMapWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.text.TextBlockWidget;
@@ -46,11 +45,9 @@ public class OnboardingFactionScreen extends Screen {
     public class OnboardingFactionScreenElements {
         //region [Event Senders]
         public SearchBarWidget searchBarWidget;
-        public PlayableNpcPreviewWidget npcPreviewWidget;
         public CycledSelectionWidget dispositionSelectionWidget;
         public CycledSelectionWidget factionSelectionWidget;
         public CycledSelectionWidget subfactionSelectionWidget;
-        public ButtonWidget npcRandomizerButton;
         public FactionSelectionMapWidget mapWidget;
         public ButtonWidget mapZoomInButton;
         public ButtonWidget mapZoomOutButton;
@@ -142,8 +139,7 @@ public class OnboardingFactionScreen extends Screen {
         elements.searchBarWidget.getAllButtons().forEach(this::addDrawableChild);
         addDrawableChild(elements.searchBarWidget.getScreenClickButton());
 
-        elements.npcPreviewWidget = new PlayableNpcPreviewWidget();
-        elements.npcPreviewWidget.getButtons().forEach(this::addDrawableChild);
+        // TODO hand: NPC preview widget goes here
 
         // Disposition
         elements.dispositionSelectionWidget = new CycledSelectionWidget(
@@ -168,11 +164,6 @@ public class OnboardingFactionScreen extends Screen {
                 null,
                 CycledSelectionButtonType.NORMAL);
         elements.subfactionSelectionWidget.getButtons().forEach(this::addDrawableChild);
-
-        // PlayerFactionPayload Randomizer
-        elements.npcRandomizerButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.faction_randomizer"),
-                x -> this.controller.randomizeNpc()).build();
-        addDrawableChild(elements.npcRandomizerButton);
 
         // Map Widget
         elements.mapFocusButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.focus_current"), this::mapFocusToggle).build(); // TODO
@@ -411,18 +402,7 @@ public class OnboardingFactionScreen extends Screen {
         this.elements.subfactionSelectionWidget.drawAnchored(context, startX, startY, false, textRenderer);
         startY += this.elements.subfactionSelectionWidget.TOTAL_HEIGHT + 2;
 
-        startX -= this.elements.subfactionSelectionWidget.TOTAL_WIDTH / 2;
-        startY = this.elements.informationPanel.startY + this.elements.informationPanel.height - CycledSelectionWidget.TOTAL_HEIGHT;
-
-        this.elements.npcRandomizerButton.setDimensions(52, 18);
-        this.elements.npcRandomizerButton.setPosition(startX - (this.elements.npcRandomizerButton.getWidth() / 2), startY);
-
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
-                this.elements.npcRandomizerButton.getX(), this.elements.npcRandomizerButton.getY(), 103, this.elements.npcRandomizerButton.isFocused() || this.elements.npcRandomizerButton.isMouseOver(mouseX, mouseY) ? 92 : 74,
-                this.elements.npcRandomizerButton.getWidth(), this.elements.npcRandomizerButton.getHeight(), 256, 256);
-
-
-        this.elements.npcPreviewWidget.drawCenteredAnchoredBottom(context, startX, startY - 6);
+        // TODO hand: NPC randomizer button and preview widget are drawn here
     }
     //endregion
 
@@ -464,7 +444,6 @@ public class OnboardingFactionScreen extends Screen {
         double mouseX = click.x();
         double mouseY = click.y();
         int button = click.button();
-        this.elements.npcPreviewWidget.mouseReleased(mouseX, mouseY, button);
         this.elements.mapWidget.mouseReleased(mouseX, mouseY, button);
         this.elements.searchBarWidget.mouseReleased(mouseX, mouseY, button);
         return super.mouseReleased(click);
@@ -475,7 +454,6 @@ public class OnboardingFactionScreen extends Screen {
         int keyCode = input.key();
         int scanCode = input.scancode();
         int modifiers = input.modifiers();
-        this.elements.npcPreviewWidget.keyReleased(keyCode, scanCode, modifiers);
         this.elements.mapWidget.keyReleased(keyCode, scanCode, modifiers);
         this.elements.searchBarWidget.keyReleased(keyCode, scanCode, modifiers);
         if(keyCode == 340 && modifiers == 0) {

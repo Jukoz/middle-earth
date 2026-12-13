@@ -13,11 +13,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.DalishNpcTypePool;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class DaleFactionPool {
@@ -26,28 +23,6 @@ public class DaleFactionPool {
 
     static {
         DALE = new Faction(FactionRegistry.DALE, true, DispositionType.GOOD, FactionType.FACTION, null,null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                        DalishNpcTypePool.PEASANT
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                        DalishNpcTypePool.MILITIA
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                        DalishNpcTypePool.SOLDIER,
-                        DalishNpcTypePool.ARCHER
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                        DalishNpcTypePool.KNIGHT,
-                        DalishNpcTypePool.ELITE_ARCHER
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                        DalishNpcTypePool.VETERAN
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                        DalishNpcTypePool.SERGEANT
-                    ));
-                }},
                 new BannerData(DyeColor.WHITE, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.BLUE),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT, DyeColor.BLUE),

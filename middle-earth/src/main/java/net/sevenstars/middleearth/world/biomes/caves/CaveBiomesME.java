@@ -11,7 +11,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeEffects;
 import net.minecraft.world.biome.GenerationSettings;
 import net.minecraft.world.biome.SpawnSettings;
 import net.minecraft.world.gen.GenerationStep;
@@ -428,7 +427,7 @@ public class CaveBiomesME {
     public static Biome createBiome(BiomeColorsDTO biomeColors, SpawnSettings.Builder spawnSettings, GenerationSettings.LookupBackedBuilder generationSettings, float temperature, boolean precipitation) {
         CaveBiomeFeaturesME.addBats(spawnSettings);
 
-        CaveBiomeFeaturesME.addSparseNpc(spawnSettings);
+        // TODO hand: NPC spawns in caves
         CaveBiomeFeaturesME.addCaveTroll(spawnSettings);
         CaveBiomeFeaturesME.addSpiders(spawnSettings);
 

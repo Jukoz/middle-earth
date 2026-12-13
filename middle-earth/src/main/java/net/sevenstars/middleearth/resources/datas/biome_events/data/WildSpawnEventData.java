@@ -4,50 +4,20 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EntityType;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
-import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
-import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
 
-import java.util.HashMap;
-import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 public class WildSpawnEventData {
-    private final static WildSpawnEventData EXAMPLE = new WildSpawnEventData(NpcRegistry.BRIGAND_THUG)
-            .withWeight(2)
-            // Can have at most 10 other npcs around 32 blocks
-            .withSameEntity(10, 32)
-            // Can have at most 1 npcs of the same type around 64 blocks
-            .withSameNpcType(1, 64)
-            // Cannot spawn if there's a structure manager block in a radius of 64 blocks
-            .structureManagerRadiusAvoidance(64)
-            // Set limits of light levels for spawns
-            .lightShouldBeBetween(0, 8)
-            // Set world height thresholds
-            .shouldSpawnBetween(0, -54)
-            // Set environmental conditions
-            .requireSky()
-            .requireNight()
-            .requireUnderground()
-            // Discard chance 0.0 - 1.0
-            .withDiscardChance(0.25);
-
     public static class Fields {
         public static final String ENTITY_TYPE = "entity_type";
-        public static final String NPC_TYPE = "npc_type";
         public static final String WEIGHT = "weight";
 
         public static final String SAME_ENTITY_LIMITATION = "same_entity_limitation";
-        public static final String SAME_NPC_TYPE_LIMITATION = "same_npc_type_limitation";
         public static final String STRUCTURE_MANAGER_AVOIDANCE_DISTANCE = "structure_manager_avoidance_distance";
 
         public static final String LIGHT_LEVEL_MAXIMUM = "light_level_maximum";
@@ -67,11 +37,9 @@ public class WildSpawnEventData {
 
     public static final Codec<WildSpawnEventData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf(Fields.ENTITY_TYPE).forGetter(WildSpawnEventData::getEntityType),
-            Identifier.CODEC.optionalFieldOf(Fields.NPC_TYPE).forGetter(WildSpawnEventData::getOptionalNpcType),
             Codec.INT.optionalFieldOf(Fields.WEIGHT).forGetter(WildSpawnEventData::getOptionalWeight),
 
             EntityLimitationData.CODEC.optionalFieldOf(Fields.SAME_ENTITY_LIMITATION).forGetter(WildSpawnEventData::getSameEntityLimitation),
-            EntityLimitationData.CODEC.optionalFieldOf(Fields.SAME_NPC_TYPE_LIMITATION).forGetter(WildSpawnEventData::getSameNpcTypeLimitation),
             Codec.INT.optionalFieldOf(Fields.STRUCTURE_MANAGER_AVOIDANCE_DISTANCE).forGetter(WildSpawnEventData::getStructureManagerRadiusAvoidance),
 
             Codec.INT.optionalFieldOf(Fields.WORLD_HEIGHT_MAXIMUM).forGetter(WildSpawnEventData::getShouldSpawnBelow),
@@ -92,10 +60,8 @@ public class WildSpawnEventData {
     ).apply(instance, WildSpawnEventData::new));
 
     private final Identifier entityType;
-    private Identifier npcType = null;
     private Integer weight = null;
     private EntityLimitationData sameEntityLimitation = null;
-    private EntityLimitationData sameNpcTypeLimitation = null;
     private Integer structureManagerRadiusAvoidance = null;
     private Integer shouldSpawnBelow = null;
     private Integer shouldSpawnAbove = null;
@@ -111,10 +77,8 @@ public class WildSpawnEventData {
 
     private WildSpawnEventData(
             Identifier entityType, 
-            Optional<Identifier> npcType,
             Optional<Integer> weight,
             Optional<EntityLimitationData> sameEntityLimitation,
-            Optional<EntityLimitationData> sameNpcTypeLimitation,
             Optional<Integer> structureManagerRadiusAvoidance,
             Optional<Integer> shouldSpawnBelow,
             Optional<Integer> shouldSpawnAbove,
@@ -127,10 +91,8 @@ public class WildSpawnEventData {
             Optional<Double> discardChance,
             Optional<BroadcastData> broadcastData) {
         this.entityType = entityType;
-        this.npcType = npcType.orElse(null);
         this.weight = weight.orElse(null);
         this.sameEntityLimitation = sameEntityLimitation.orElse(null);
-        this.sameNpcTypeLimitation = sameNpcTypeLimitation.orElse(null);
         this.structureManagerRadiusAvoidance = structureManagerRadiusAvoidance.orElse(null);
         this.shouldSpawnBelow = shouldSpawnBelow.orElse(null);
         this.shouldSpawnAbove = shouldSpawnAbove.orElse(null);
@@ -148,25 +110,10 @@ public class WildSpawnEventData {
         this.entityType = Registries.ENTITY_TYPE.getId(entityType);
     }
 
-    public WildSpawnEventData(RegistryKey<NpcType> npcType){
-        this.entityType = Registries.ENTITY_TYPE.getId(EntitiesME.NPC);
-        this.npcType = npcType.getValue();
-        this.sameEntityLimitation = new EntityLimitationData();
-        this.sameEntityLimitation.withEntitySurfaceOnly();
-        this.requireSky = true;
-    }
+    // TODO hand: constructor for an NPC class spawn (entity type, class key, surface-only limit, sky)
 
     public Identifier getEntityType() {
         return entityType;
-    }
-
-    public Identifier getNpcType(Identifier defaultNpcType) {
-        return npcType == null ? defaultNpcType : npcType;
-    }
-
-    private Optional<Identifier> getOptionalNpcType() {
-        return npcType == null ? Optional.empty() : Optional.of(npcType);
-
     }
 
     public Integer getWeight(int defaultValue) {
@@ -184,9 +131,6 @@ public class WildSpawnEventData {
 
     public Optional<EntityLimitationData> getSameEntityLimitation() {
         return Optional.ofNullable(this.sameEntityLimitation);
-    }
-    public Optional<EntityLimitationData> getSameNpcTypeLimitation() {
-        return Optional.ofNullable(this.sameNpcTypeLimitation);
     }
 
     // #Region [Same Entity]
@@ -243,61 +187,6 @@ public class WildSpawnEventData {
         return this;
     }
     // #endregion
-
-    // #Region [Same NPC]
-    public Optional<Integer> getSameNpcTypeLimitDistance() {
-        EntityLimitationData data = getSameNpcTypeLimitation().orElse(null);
-        if(data == null) return Optional.empty();
-        return data.getEntityLimitDistance();
-    }
-    public WildSpawnEventData withSameNpcTypeLimitDistance(int newDistance) {
-        EntityLimitationData data = getSameNpcTypeLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntityLimitDistance(newDistance);
-        this.sameNpcTypeLimitation = data;
-        return this;
-    }
-    public Optional<Integer> getSameNpcTypeLimitAmount() {
-        EntityLimitationData data = getSameNpcTypeLimitation().orElse(null);
-        if(data == null) return Optional.empty();
-        return data.getEntityLimitAmount();
-    }
-    public WildSpawnEventData withSameNpcTypeLimitAmount(int newLimitAmount) {
-        EntityLimitationData data = getSameNpcTypeLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntityLimitAmount(newLimitAmount);
-        this.sameNpcTypeLimitation = data;
-        return this;
-    }
-    public WildSpawnEventData withSameNpcType(int maxAmount, int distance) {
-        EntityLimitationData data = getSameNpcTypeLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntityLimitAmount(maxAmount);
-        data.withEntityLimitDistance(distance);
-        this.sameNpcTypeLimitation = data;
-        return this;
-    }
-    public Optional<Boolean> getSameNpcTypeSurfaceOnly() {
-        EntityLimitationData data = getSameNpcTypeLimitation().orElse(null);
-        if(data == null) return Optional.empty();
-        return data.getEntitySurfaceOnly();
-    }
-    public WildSpawnEventData withNpcTypeSurfaceOnly() {
-        EntityLimitationData data = getSameNpcTypeLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntitySurfaceOnly();
-        this.sameNpcTypeLimitation = data;
-        return this;
-    }
-    public WildSpawnEventData withoutNpcTypeSurfaceOnly() {
-        EntityLimitationData data = getSameNpcTypeLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withoutEntitySurfaceOnly();
-        this.sameNpcTypeLimitation = data;
-        return this;
-    }
-    // #endregion
-
 
     public Optional<Integer> getStructureManagerRadiusAvoidance() {
         return Optional.ofNullable(structureManagerRadiusAvoidance);

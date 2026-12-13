@@ -7,7 +7,6 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.content.races.RacePools;
-import net.sevenstars.middleearth.resources.datas.structure_manager_datas.StructureManagerData;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,10 +35,7 @@ public class TranslationEntries {
     };
     public static List<String> factionEntries = new ArrayList<>() {
     };
-    public static List<String> npcTypeEntries = new ArrayList<>() {
-    };
-    public static List<StructureManagerData> structureManagerEntries = new ArrayList<>() {
-    };
+    // TODO hand: NPC class and structure manager data lang entries
     public static List<String> spawnEntries = new ArrayList<>() {
     };
 

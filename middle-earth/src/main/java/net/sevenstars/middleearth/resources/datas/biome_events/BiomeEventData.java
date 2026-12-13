@@ -3,23 +3,15 @@ package net.sevenstars.middleearth.resources.datas.biome_events;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EntityType;
-import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
 import net.sevenstars.api.utils.IdentifierUtil;
-import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
-import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.SpawnEventDataUtil;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
-import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -71,29 +63,7 @@ public class BiomeEventData {
         return shouldSpawnDefaultWhenUnmet;
     }
 
-    public ContextualizedBiomeData findNpcData(World world, NpcEntity entity) {
-        List<WildSpawnEventData> weightedData = new ArrayList<>();
-        DynamicRegistryManager manager = world.getRegistryManager();
-
-        for(WildSpawnEventData data : getWildSpawnEventDatas()){
-            if(SpawnEventDataUtil.isConsideredForSpawning(data, Registries.ENTITY_TYPE.getId(EntitiesME.NPC), world, entity.getBlockPos()))
-            {
-                int weightAmount = data.getWeight(1);
-                for(int i = 0; i < weightAmount; i ++){
-                    weightedData.add(data);
-                }
-            }
-        }
-        if(weightedData.isEmpty())
-            return null;
-
-        WildSpawnEventData spawningData = weightedData.get(Random.create().nextInt(weightedData.size()));
-        Registry<NpcType> npcDataRegistry = manager.getOrThrow(DynamicRegistriesME.NPC_TYPE);
-        Identifier npcId = spawningData.getNpcType(null);
-        NpcType foundNpcType = (npcId != null) ? npcDataRegistry.get(npcId) : null;
-
-        return new ContextualizedBiomeData(foundNpcType);
-    }
+    // TODO hand: pick an NPC class for a spawning NPC entity from the weighted wild spawns
 
     public boolean canSpawn(EntityType<?> type, ServerWorld world, BlockPos pos, Random random) {
         ChunkPos chunkPos = world.getChunk(pos).getPos();
@@ -141,10 +111,5 @@ public class BiomeEventData {
             disabledChunkSpawningCache = new HashMap<>();
         disabledChunkSpawningCache.remove(chunkPos);
         disabledChunkSpawningCache.put(chunkPos, world.getTime() + 20 * 5);
-    }
-
-
-    public record ContextualizedBiomeData(NpcType npcType){
-
     }
 }

@@ -14,7 +14,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.goals.ChargeAttackGoal;
 import net.sevenstars.middleearth.entity.goals.TargetPlayerGoal;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 
 public class SnowTrollEntity extends TrollEntity {
     public SnowTrollEntity(EntityType<? extends SnowTrollEntity> entityType, World world) {
@@ -44,7 +43,7 @@ public class SnowTrollEntity extends TrollEntity {
         this.targetSelector.add(1, new RevengeGoal(this, new Class[0]));
         this.targetSelector.add(2, new TargetPlayerGoal(this));
         this.targetSelector.add(3, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.add(4, new ActiveTargetGoal<>(this, NpcEntity.class, true));
+        // TODO hand: target NPCs
         this.targetSelector.add(5, new ActiveTargetGoal<>(this, AnimalEntity.class, true));
     }
 

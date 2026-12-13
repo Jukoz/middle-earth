@@ -5,11 +5,9 @@ import net.minecraft.util.DyeColor;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.utils.BannerPatternsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.WoodlandRealmNpcTypePool;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
@@ -17,7 +15,6 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class WoodlandRealmFactionPool {
@@ -25,26 +22,6 @@ public class WoodlandRealmFactionPool {
 
     static {
         WOODLAND_REALM = new Faction(FactionRegistry.WOODLAND_REALM, true, DispositionType.GOOD, FactionType.FACTION, null, null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                            WoodlandRealmNpcTypePool.RANGER
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            WoodlandRealmNpcTypePool.RANGER
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            WoodlandRealmNpcTypePool.WARRIOR
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            WoodlandRealmNpcTypePool.RANGER
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            WoodlandRealmNpcTypePool.RANGER
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            WoodlandRealmNpcTypePool.COMMANDER
-                    ));
-                }},
                 new BannerData(DyeColor.WHITE, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.GREEN),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT_UP, DyeColor.GRAY),

@@ -7,8 +7,6 @@ import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -29,15 +27,9 @@ import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
 import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
-import net.sevenstars.middleearth.resources.datas.npc_types.NpcTypeLookup;
-import net.sevenstars.middleearth.resources.datas.npc_types.data.WeightedGearData;
-import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
 
 import java.util.*;
 
@@ -53,7 +45,6 @@ public class Faction {
             Codec.STRING.fieldOf("faction_type").forGetter(Faction::getFactionTypeString),
             Identifier.CODEC.optionalFieldOf("parent_faction").forGetter(Faction::getParentFactionIdentifier),
             Codec.list(Identifier.CODEC).optionalFieldOf("subfaction").forGetter(Faction::getSubfactionIds),
-            NbtCompound.CODEC.optionalFieldOf("npcs").forGetter(Faction::getNpcValues),
             NbtCompound.CODEC.optionalFieldOf("banner").forGetter(Faction::getBannerNbt),
             NbtCompound.CODEC.optionalFieldOf("spawns").forGetter(Faction::getSpawnDataNbt),
             Codec.list(Codec.STRING, 0, 5).optionalFieldOf("command_join").forGetter(Faction::getJoinCommands),
@@ -72,7 +63,6 @@ public class Faction {
     private final DispositionType dispositionType;
     private final FactionType factionType;
     private final Identifier parentFactionId;
-    private final HashMap<NpcRank, List<Identifier>> npcDatasByRank;
     private final BannerData bannerData;
     private final SpawnDataHandler spawnDataHandler;
     private final List<InitialDiplomacy> initialDiplomacies;
@@ -80,12 +70,10 @@ public class Faction {
     private List<Identifier> subFactions = null;
     private List<String> joinCommands;
     private List<String> leaveCommands;
-    private List<Race> races = null;
     private List<Text> descriptions = null;
-    private Text raceList = null;
 
     public Faction(String id, Integer factionSelectionOrderIndex, Boolean joinable, String disposition, String factionType,
-                   Optional<Identifier> parentFaction, Optional<List<Identifier>> newSubFactions, Optional<NbtCompound> npcs,
+                   Optional<Identifier> parentFaction, Optional<List<Identifier>> newSubFactions,
                    Optional<NbtCompound> bannerDataNbt, Optional<NbtCompound> spawnsNbt, Optional<List<String>> joinCommands, Optional<List<String>> leaveCommands, List<InitialDiplomacy> initialDiplomaciesNbt) {
         this.id = MiddleEarth.ofId(id);
 
@@ -105,25 +93,7 @@ public class Faction {
             this.subFactions.addAll(newSubFactions.get());
         }
 
-        this.npcDatasByRank = new HashMap<>();
-        if(npcs.isPresent()){
-            NbtList list = npcs.get().getList("ranks").get();
-            for(int i = 0; i < list.size(); i++){
-                NbtCompound rankCompound = list.getCompound(i).get();
-                String rankName = rankCompound.getString("rank").get().toUpperCase();
-                try{
-                    NpcRank rank = NpcRank.valueOf(rankName);
-                    NbtList npcDataList = rankCompound.getList("pool").get();
-                    List<Identifier> dataList = new ArrayList<>();
-                    for(int j = 0; j < npcDataList.size(); j++){
-                        dataList.add(MiddleEarth.ofId(npcDataList.getString(j).get()));
-                    }
-                    this.npcDatasByRank.put(rank, dataList);
-                } catch (Exception ignored){
-
-                }
-            }
-        }
+        // TODO hand: faction NPC class pools per rank are read from the "npcs" field here
 
         this.bannerData = (bannerDataNbt.isEmpty()) ? null : new BannerData(bannerDataNbt);
         this.spawnDataHandler = new SpawnDataHandler(spawnsNbt);
@@ -133,14 +103,13 @@ public class Faction {
         this.leaveCommands = new ArrayList<>();
         leaveCommands.ifPresent(nbtCompound -> this.leaveCommands.addAll(nbtCompound));
 
-        this.raceList = null;
         this.descriptions = null;
 
         verifyData();
     }
 
     public Faction(RegistryKey<Faction> faction, Boolean joinable, DispositionType dispositionType, FactionType factionType, Identifier parentFactionId,
-                   List<Identifier> subFactions, HashMap<NpcRank, List<NpcType>> npcDatas, BannerData bannerData, SpawnDataHandler spawnDataHandler,
+                   List<Identifier> subFactions, BannerData bannerData, SpawnDataHandler spawnDataHandler,
                    List<String> joinCommand, List<String> leaveCommand,
                    List<InitialDiplomacy> initialDiplomacies)
     {
@@ -167,23 +136,10 @@ public class Faction {
         this.factionType = factionType;
         this.parentFactionId = parentFactionId;
         this.subFactions = subFactions;
-        if(npcDatas == null || npcDatas.isEmpty()){
-            this.npcDatasByRank = null;
-        } else{
-            this.npcDatasByRank = new HashMap<>();
-            for(NpcRank rank : npcDatas.keySet()){
-                List<Identifier> listOfIdentifiers = new ArrayList<>();
-                for(NpcType data : npcDatas.get(rank)){
-                    listOfIdentifiers.add(data.getId());
-                }
-                this.npcDatasByRank.put(rank, listOfIdentifiers);
-            }
-        }
         this.bannerData = bannerData;;
         this.spawnDataHandler = spawnDataHandler;
         this.joinCommands = joinCommand;
         this.leaveCommands = leaveCommand;
-        this.raceList = null;
         this.descriptions = null;
 
         verifyData();
@@ -199,17 +155,6 @@ public class Faction {
 
         // Need these data for a functional faction
         if((this.factionType == FactionType.SUBFACTION) || (this.factionType == FactionType.FACTION) && (subFactions == null || subFactions.isEmpty())){
-            if(this.npcDatasByRank == null || this.npcDatasByRank.isEmpty()){
-                //throw new RuntimeException("PlayerFactionPayload [%s] is missing their npc data, make sure they have at least 1 available npc data per rank.".formatted(id));
-            } else {
-                if(!npcDatasByRank.containsKey(NpcRank.MILITIA)
-                        || !npcDatasByRank.containsKey(NpcRank.SOLDIER)
-                        || !npcDatasByRank.containsKey(NpcRank.KNIGHT)
-                        || !npcDatasByRank.containsKey(NpcRank.VETERAN)
-                        || !npcDatasByRank.containsKey(NpcRank.LEADER)) {
-                    //throw new RuntimeException("PlayerFactionPayload [%s] is missing their npc data, make sure they have at least 1 npc data per rank.".formatted(id));
-                }
-            }
             if(this.bannerData == null){
                 //throw new RuntimeException("PlayerFactionPayload [%s] is missing their banner data, make sure they have one.".formatted(id));
             }
@@ -276,25 +221,6 @@ public class Faction {
         return initialDiplomacies;
     }
 
-    public Optional<NbtCompound> getNpcValues() {
-        if(this.npcDatasByRank == null || this.npcDatasByRank.isEmpty())
-            return Optional.empty();
-        NbtCompound nbtCompound = new NbtCompound();
-        NbtList ranks = new NbtList();
-        for(NpcRank rank : this.npcDatasByRank.keySet()){
-            NbtCompound rankNbt = new NbtCompound();
-            rankNbt.putString("rank", rank.toString().toUpperCase());
-            NbtList identifiers = new NbtList();
-            for(Identifier npcDataIdentifier : this.npcDatasByRank.get(rank).stream().toList()) {
-                identifiers.add(NbtString.of(npcDataIdentifier.toString()));
-            }
-            rankNbt.put("pool", identifiers);
-            ranks.add(rankNbt);
-        }
-        nbtCompound.put("ranks", ranks);
-        return Optional.of(nbtCompound);
-    }
-
     public Optional<List<String>> getJoinCommands() {
         if(this.joinCommands == null)
             return Optional.empty();
@@ -310,39 +236,6 @@ public class Faction {
     @Override
     public String toString() {
         return id.toString();
-    }
-
-    public NpcType getRandomGear(World world, NpcRank npcRank, Race race) {
-        if(!this.npcDatasByRank.containsKey(npcRank))
-            return null;
-        List<NpcType> npcTypeList = NpcTypeLookup.getAllNpcTypesFromRace(world, getNpcPoolFromRank(npcRank), race.getId());
-        if(npcTypeList.isEmpty())
-            return null;
-        Random random = new Random();
-        return npcTypeList.get(random.nextInt(0, npcTypeList.size()));
-    }
-
-    public WeightedGearData getPreviewGear(World world, Race selectedRace){
-        if(selectedRace == null)
-            return WeightedGearData.Create();
-
-        List<Identifier> identifiersToUse = new ArrayList<>();
-        identifiersToUse.addAll(getNpcPoolFromRank(NpcRank.MILITIA));
-        identifiersToUse.addAll(getNpcPoolFromRank(NpcRank.SOLDIER));
-        identifiersToUse.addAll(getNpcPoolFromRank(NpcRank.KNIGHT));
-        identifiersToUse.addAll(getNpcPoolFromRank(NpcRank.VETERAN));
-        identifiersToUse.addAll(getNpcPoolFromRank(NpcRank.LEADER));
-
-        List<NpcType> npcTypeList = NpcTypeLookup.getAllNpcTypesFromRace(world, identifiersToUse, selectedRace.getId());
-        if(npcTypeList.isEmpty())
-            return WeightedGearData.Create();
-        Random random = new Random();
-        NpcType foundNpcType = npcTypeList.get(random.nextInt(0, npcTypeList.size()));
-        return foundNpcType.getGear();
-    }
-
-    private List<Identifier> getNpcPoolFromRank(NpcRank npcRank) {
-        return this.npcDatasByRank.get(npcRank);
     }
 
     public DyeColor getBaseBannerColor(){
@@ -362,10 +255,6 @@ public class Faction {
 
     public List<Identifier> getSubFactions(){
         return subFactions;
-    }
-
-    public HashMap<NpcRank, List<Identifier>> getAllNpcDatas(){
-        return npcDatasByRank;
     }
 
     public Faction getSubfaction(World world, int index){
@@ -415,21 +304,6 @@ public class Faction {
         return world.getRegistryManager().getOrThrow(DynamicRegistriesME.FACTION).get(id);
     }
 
-    public List<Race> getRaces(World world) {
-        if(races != null) return races;
-
-        List<Identifier> allRaceIds = new ArrayList<>();
-        for(NpcRank rank : this.npcDatasByRank.keySet()){
-            List<NpcType> datas = NpcTypeLookup.getAllNpcTypes(world, this.npcDatasByRank.get(rank));
-            for(NpcType data : datas){
-                if(data != null)
-                    allRaceIds.add(data.getRace());
-            }
-        }
-        races = RaceLookup.getAllRaces(world, allRaceIds);
-        return races;
-    }
-
     public boolean isJoinable() {
         return joinable;
     }
@@ -453,21 +327,6 @@ public class Faction {
         return descriptions;
     }
 
-    public Text getRaceListText(World world) {
-        if(raceList == null){
-            StringBuilder raceListStringBuilder = new StringBuilder();
-            if(races == null)
-                races = getRaces(world);
-            for(Race race : races){
-                raceListStringBuilder.append(race.getFullName().getString());
-                if(race != races.getLast())
-                    raceListStringBuilder.append(", ");
-            }
-            raceList = Text.literal(raceListStringBuilder.toString());
-        }
-        return raceList;
-    }
-
     public int getSpawnAmount(){
         if(spawnDataHandler == null || spawnDataHandler.getSpawnList() == null)
             return 0;
@@ -478,17 +337,6 @@ public class Faction {
         if(bannerData == null)
             return null;
         return bannerData.getBannerPatternComponents(bannerPatternLookup);
-    }
-
-    public Identifier getRandomNpcDataIdentifier() {
-        List<Identifier> allNpcIds = new ArrayList<>();
-        for (List<Identifier> npcIds : this.npcDatasByRank.values())
-            allNpcIds.addAll(npcIds);
-        if(allNpcIds.size() == 0)
-            return null;
-
-        Random random = new Random();
-        return allNpcIds.get(random.nextInt(allNpcIds.size()));
     }
 
     public boolean isHostileToward(Identifier playerFaction) {

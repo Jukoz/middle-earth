@@ -133,10 +133,6 @@ public class SpawnSettingsBuilderME {
         builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntitiesWT.DEER, 1, 4));
     }
 
-    public static void addNpcs(SpawnSettings.Builder spawnSettings) {
-        spawnSettings.spawn(SpawnGroup.MONSTER, 3, new SpawnSettings.SpawnEntry(EntitiesME.NPC, 1, 1));
-    }
-
     public static void addGreatHorn(SpawnSettings.Builder builder) {
         builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntitiesME.GREAT_HORN, 1, 2));
     }

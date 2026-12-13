@@ -13,11 +13,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.EreborNpcTypePool;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class LongbeardsFactionPool {
@@ -27,32 +24,9 @@ public class LongbeardsFactionPool {
     static {
         LONGBEARDS = new Faction(FactionRegistry.LONGBEARDS, true, DispositionType.GOOD, FactionType.FACTION, null,
                 List.of(FactionRegistry.LONGBEARDS_EREBOR.getValue()),
-                null, null, null, List.of(), List.of(), List.of());
+                null, null, List.of(), List.of(), List.of());
 
         EREBOR = new Faction(FactionRegistry.LONGBEARDS_EREBOR, true, DispositionType.GOOD, FactionType.SUBFACTION, LONGBEARDS.getId(),null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                            EreborNpcTypePool.PEASANT,
-                            EreborNpcTypePool.MINER
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            EreborNpcTypePool.MILITIA
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            EreborNpcTypePool.SOLDIER,
-                            EreborNpcTypePool.ARCHER
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            EreborNpcTypePool.ELITE
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            EreborNpcTypePool.VETERAN,
-                            EreborNpcTypePool.GATEWARDEN
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            EreborNpcTypePool.LEADER
-                    ));
-                }},
                 new BannerData(DyeColor.WHITE, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.BLUE),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT_UP, DyeColor.GRAY),

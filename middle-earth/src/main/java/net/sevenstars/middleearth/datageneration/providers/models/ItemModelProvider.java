@@ -27,7 +27,6 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.datageneration.content.CustomItemModels;
 import net.sevenstars.middleearth.datageneration.content.models.*;
-import net.sevenstars.middleearth.item.EggItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.items.PipeItem;
@@ -36,12 +35,10 @@ import net.sevenstars.middleearth.item.items.weapons.CustomLongswordWeaponItem;
 import net.sevenstars.middleearth.features.smithing.item.HotComponentProperty;
 import net.sevenstars.middleearth.item.items.weapons.SneakAttackProperty;
 import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
-import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 
 import static net.minecraft.client.data.ItemModelGenerator.createModelWithInHandVariant;
@@ -177,34 +174,7 @@ public class ItemModelProvider extends FabricModelProvider {
         registerPalettedItem(ResourceItemsME.SHIELD_BORDER, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.SHIELD_PLATE, itemModelGenerator);
 
-        List<SelectItemModel.SwitchCase> models = new ArrayList<>(List.of());
-
-        NpcRegistry.allNpcTypes.forEach(npcDataRegistryKey -> {
-            String id = npcDataRegistryKey.getValue().getPath().replaceAll("npc_data.middle-earth.", "").replaceAll("\\.", "_") + "_spawn_egg";
-
-            var item = ItemModels.switchCase(id,
-                    ItemModels.basic(Models.GENERATED.upload(MiddleEarth.id("item/" + id),
-                            TextureMap.layer0(MiddleEarth.id( "item/" + id)),
-                            itemModelGenerator.modelCollector
-                    )));
-
-            if(!models.contains(item))
-                models.add(item);
-        });
-        ItemModel.Unbaked fallbackModel = ItemModels.basic(itemModelGenerator.upload(EggItemsME.NPC_SPAWN_EGG, Models.GENERATED));
-
-        String randomNpcEggId = "npc_random_spawn_egg";
-        var randomNpcEgg = ItemModels.switchCase(randomNpcEggId,
-            ItemModels.basic(Models.GENERATED.upload(MiddleEarth.idFilePath( "item", randomNpcEggId),
-                    TextureMap.layer0(MiddleEarth.idFilePath( "item", randomNpcEggId)),
-                    itemModelGenerator.modelCollector
-            )));
-
-        if(!models.contains(randomNpcEgg))
-            models.add(randomNpcEgg);
-
-        itemModelGenerator.output.accept(EggItemsME.NPC_SPAWN_EGG,
-                new SelectItemModel.Unbaked(new SelectItemModel.UnbakedSwitch(new CustomModelDataStringProperty(0), models), Optional.of(fallbackModel)));
+        // TODO hand: NPC spawn egg model (random egg plus one per class)
     }
 
     public final void registerDaggerItemModels(ItemModelGenerator itemModelGenerator, Item item) {

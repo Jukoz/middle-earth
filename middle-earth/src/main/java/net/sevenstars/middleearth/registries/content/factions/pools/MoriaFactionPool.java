@@ -4,7 +4,6 @@ import net.minecraft.util.DyeColor;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.utils.BannerPatternsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.MoriaNpcTypePool;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
@@ -13,10 +12,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class MoriaFactionPool {
@@ -24,27 +21,6 @@ public class MoriaFactionPool {
 
     static {
         MORIA = new Faction(FactionRegistry.MORIA, true, DispositionType.EVIL, FactionType.FACTION, null,null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                            MoriaNpcTypePool.GOBLIN
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            MoriaNpcTypePool.MILITIA,
-                            MoriaNpcTypePool.SCOUT
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            MoriaNpcTypePool.WARRIOR
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            MoriaNpcTypePool.RIDER
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            MoriaNpcTypePool.VETERAN
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            MoriaNpcTypePool.CHIEF
-                    ));
-                }},
                 new BannerData(DyeColor.BLACK, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.BLACK),
                         new BannerData.BannerPatternWithColor(BannerPatternsME.SCREECHING_SKULL, DyeColor.RED)

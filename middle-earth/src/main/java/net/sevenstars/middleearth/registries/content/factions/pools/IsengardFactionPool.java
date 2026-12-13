@@ -13,11 +13,8 @@ import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
-import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.IsengardNpcTypePool;
 import org.joml.Vector2d;
 
-import java.util.HashMap;
 import java.util.List;
 
 public class IsengardFactionPool {
@@ -26,28 +23,6 @@ public class IsengardFactionPool {
 
     static {
         ISENGARD = new Faction(FactionRegistry.ISENGARD, true, DispositionType.EVIL, FactionType.FACTION, null,null,
-                new HashMap<>(){{
-                    put(NpcRank.CIVILIAN, List.of(
-                            IsengardNpcTypePool.SNAGA
-                    ));
-                    put(NpcRank.MILITIA, List.of(
-                            IsengardNpcTypePool.WARRIOR
-                    ));
-                    put(NpcRank.SOLDIER, List.of(
-                            IsengardNpcTypePool.URUK_HAI_SOLDIER,
-                            IsengardNpcTypePool.URUK_HAI_SCOUT
-                    ));
-                    put(NpcRank.KNIGHT, List.of(
-                            IsengardNpcTypePool.URUK_HAI_BERSERKER,
-                            IsengardNpcTypePool.ORTHANC_GUARD
-                    ));
-                    put(NpcRank.VETERAN, List.of(
-                            IsengardNpcTypePool.URUK_HAI_VETERAN
-                    ));
-                    put(NpcRank.LEADER, List.of(
-                            IsengardNpcTypePool.URUK_HAI_LEADER
-                    ));
-                }},
                 new BannerData(DyeColor.WHITE, List.of(
                         new BannerData.BannerPatternWithColor(BannerPatternsME.CLOTH, DyeColor.GRAY),
                         new BannerData.BannerPatternWithColor(BannerPatterns.GRADIENT, DyeColor.BLACK),

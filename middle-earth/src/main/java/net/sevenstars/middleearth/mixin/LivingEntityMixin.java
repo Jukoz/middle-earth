@@ -9,11 +9,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -23,7 +21,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.network.packets.server2client.PacketLivingEntityData;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
@@ -121,29 +118,7 @@ public abstract class LivingEntityMixin extends Entity {
         return level;
     }
 
-    @Inject(at = @At("HEAD"), method = "drop")
-    protected void drop(ServerWorld world, DamageSource damageSource, CallbackInfo callbackInfo) {
-        if(getControllingPassenger() != null && getControllingPassenger() instanceof NpcEntity){
-            this.equipment.clear();
-        }
-    }
-
-    @Inject(method = "getMovementSpeed()F", at = @At("RETURN"), cancellable = true)
-    private void getMovementSpeed(CallbackInfoReturnable<Float> cir) {
-        if(getControllingPassenger() != null && getControllingPassenger() instanceof NpcEntity npcEntity){
-            float currentValue = cir.getReturnValue();
-            float modifier = 1f;
-            float fightingModifier = 1f;
-            if(getControllingPassenger().getVehicle() instanceof HorseEntity){
-                currentValue = 0.5f;
-                fightingModifier = 2f;
-            }
-            if(npcEntity.isFighting()){
-                cir.setReturnValue(Math.max(currentValue * fightingModifier, 0.5f));
-            }
-            cir.setReturnValue(Math.max(currentValue * modifier, 0.25f));
-        }
-    }
+    // TODO hand: clear equipment on drop and mounted movement speed when an NPC rides
     @WrapOperation(method = "applyClimbingSpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/BlockState;isOf(Lnet/minecraft/block/Block;)Z", ordinal = 0))
     private boolean ScaffoldingDescendLogic(BlockState state, Block block, Operation<Boolean> original) {
         return original.call(state, block)
