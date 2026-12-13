@@ -23,6 +23,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
@@ -33,6 +34,8 @@ import net.minecraft.world.explosion.Explosion;
 import net.sevenstars.middleearth.MiddleEarth;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 
 public class LargeDoorBlock extends Block {
@@ -79,7 +82,7 @@ public class LargeDoorBlock extends Block {
     }
 
     //Get the origin of the door based on the state and pos
-    private BlockPos getOrigin(BlockPos pos, BlockState state){
+    public BlockPos getOrigin(BlockPos pos, BlockState state){
         BlockPos blockPos;
         int part = state.get(getPart());
 
@@ -107,32 +110,14 @@ public class LargeDoorBlock extends Block {
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction direction = ctx.getHorizontalPlayerFacing();
-        BlockPos blockPos = ctx.getBlockPos();
-        BlockPos blockPos1 = ctx.getBlockPos();
-        World world = ctx.getWorld();
-        boolean canPlace = true;
-
+        BlockState placed = this.getDefaultState().with(HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing()).with(OPEN, false).with(getPart(), 0).with(HINGE, this.getHinge(ctx));
         //Check space for placement
-        for (int j = 0; j < doorWidth; j++){
-            for (int k = 0; k < doorHeight; k++) {
-                if(!world.getBlockState(blockPos).canReplace(ctx)){
-                    canPlace = false;
-                }
-                blockPos = blockPos.up();
-            }
-            if(getHinge(ctx) == DoorHinge.LEFT) {
-                blockPos = blockPos1.offset(direction.rotateYClockwise(), j + 1);
-            }else{
-                blockPos = blockPos1.offset(direction.rotateYCounterclockwise(), j + 1);
+        for(BlockPos cell : leafCells(ctx.getBlockPos(), placed, false)) {
+            if(!ctx.getWorld().getBlockState(cell).canReplace(ctx)) {
+                return null;
             }
         }
-
-        if(canPlace){
-            return this.getDefaultState().with(HORIZONTAL_FACING, direction).with(OPEN, false).with(getPart(), 0).with(HINGE, this.getHinge(ctx));
-        } else{
-            return null;
-        }
+        return placed;
     }
 
     private DoorHinge getHinge(ItemPlacementContext ctx) {
@@ -161,42 +146,20 @@ public class LargeDoorBlock extends Block {
 
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
         if (!world.isClient()){
-            BlockPos blockPos = pos;
             //Places all additional blocks after placement is checked
-            for (int i = 0; i < doorWidth; i++){
-                int partIndex = doorHeight * i;
-                for (int j = 0; j < doorHeight; j++) {
-                    world.setBlockState(blockPos, (BlockState)state.with(getPart(), partIndex), 3);
-                    blockPos = blockPos.up();
-                    partIndex++;
-                }
-                if(state.get(HINGE) == DoorHinge.LEFT) {
-                    blockPos = pos.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), i + 1);
-                }else {
-                    blockPos = pos.offset((Direction) state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), i + 1);
-                }
+            List<BlockPos> cells = leafCells(pos, state, false);
+            for (int part = 0; part < cells.size(); part++) {
+                world.setBlockState(cells.get(part), state.with(getPart(), part), 3);
             }
         }
     }
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        BlockPos blockPos = getOrigin(pos, state);
-        BlockPos blockPos1 = blockPos;
-
         //Breaks all blocks based on origin
-        for (int j = 0; j < doorWidth; j++){
-            for (int k = 0; k < doorHeight; k++) {
-                world.breakBlock(blockPos, j == 0 && k == 0 && !player.isCreative());
-                blockPos = blockPos.up();
-            }
-            if(state.get(OPEN)){
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), j + 1);
-            } else if(state.get(HINGE) == DoorHinge.LEFT) {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), j + 1);
-            }else {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), j + 1);
-            }
+        List<BlockPos> cells = leafCells(getOrigin(pos, state), state, state.get(OPEN));
+        for (int part = 0; part < cells.size(); part++) {
+            world.breakBlock(cells.get(part), part == 0 && !player.isCreative());
         }
 
         return super.onBreak(world, pos, state, player);
@@ -204,48 +167,33 @@ public class LargeDoorBlock extends Block {
 
     @Override
     protected void onExploded(BlockState state, ServerWorld world, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> stackMerger) {
-        BlockPos blockPos = getOrigin(pos, state);
-        BlockPos blockPos1 = blockPos;
-
         //Breaks all blocks based on origin
-        for (int j = 0; j < doorWidth; j++){
-            for (int k = 0; k < doorHeight; k++) {
-                world.breakBlock(blockPos, j == 0 && k == 0);
-                blockPos = blockPos.up();
-            }
-            if(state.get(OPEN)){
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), j + 1);
-            } else if(state.get(HINGE) == DoorHinge.LEFT) {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), j + 1);
-            }else {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), j + 1);
-            }
+        List<BlockPos> cells = leafCells(getOrigin(pos, state), state, state.get(OPEN));
+        for (int part = 0; part < cells.size(); part++) {
+            world.breakBlock(cells.get(part), part == 0);
         }
 
         super.onExploded(state, world, pos, explosion, stackMerger);
     }
 
-    //Check space for door opening/closing
-    private boolean canToggle(BlockPos origin, BlockState state, World world) {
-        BlockPos blockPos = origin;
-        BlockPos blockPos1 = blockPos;
-        for (int j = 0; j < doorWidth; j++){
-            for (int k = 0; k < doorHeight; k++) {
-                if(j != 0){
-                    if(!world.getBlockState(blockPos).isReplaceable()){
-                        return false;
-                    }
-                }
-                blockPos = blockPos.up();
+    //The cells the leaves fill from the origin, a column at a time and bottom to top, so a cell's index is its part. Open leaves swing out along the facing, shut ones lie along the hinge side
+    private List<BlockPos> leafCells(BlockPos origin, BlockState state, boolean open) {
+        Direction facing = state.get(HORIZONTAL_FACING);
+        Direction along = open ? facing : state.get(HINGE) == DoorHinge.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise();
+        List<BlockPos> cells = new ArrayList<>();
+        for (int column = 0; column < doorWidth; column++) {
+            for (int row = 0; row < doorHeight; row++) {
+                cells.add(origin.offset(along, column).up(row));
             }
-            if(state.get(OPEN)){
-                if(state.get(HINGE) == DoorHinge.LEFT) {
-                    blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), j + 1);
-                } else {
-                    blockPos = blockPos1.offset((Direction) state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), j + 1);
-                }
-            } else {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), j + 1);
+        }
+        return cells;
+    }
+
+    //Check space for door opening/closing: the first column is the door's own, so only the cells the leaves swing into count
+    private boolean canToggle(BlockPos origin, BlockState state, World world) {
+        for (BlockPos cell : leafCells(origin, state, !state.get(OPEN)).subList(doorHeight, doorWidth * doorHeight)) {
+            if(!world.getBlockState(cell).isReplaceable()){
+                return false;
             }
         }
         return true;
@@ -253,60 +201,40 @@ public class LargeDoorBlock extends Block {
 
     //Door opening
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        BlockPos blockPos = getOrigin(pos, state);
-        BlockPos blockPos1 = blockPos;
-
-        if(canToggle(blockPos,state,world)){
-            //Remove blocks
-            for (int j = 0; j < doorWidth; j++){
-                for (int k = 0; k < doorHeight; k++) {
-                    world.setBlockState(blockPos, (BlockState)Blocks.AIR.getDefaultState(), 3);
-                    blockPos = blockPos.up();
-                }
-                if(state.get(OPEN)) {
-                    blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), j + 1);
-                }else {
-                    if (state.get(HINGE) == DoorHinge.LEFT) {
-                        blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), j + 1);
-                    }else{
-                        blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), j + 1);
-                    }
-                }
-            }
-
-            blockPos = blockPos1;
-
-            //Place Blocks
-            for (int i = 0; i < doorWidth; i++){
-                int partIndex = doorHeight * i;
-                for (int j = 0; j < doorHeight; j++) {
-                    if(state.get(OPEN)){
-                        world.setBlockState(blockPos, state.with(OPEN, false).with(getPart(), partIndex), 3);
-                    } else {
-                        world.setBlockState(blockPos, state.with(OPEN, true).with(getPart(), partIndex), 3);
-                    }
-                    blockPos = blockPos.up();
-                    partIndex++;
-                }
-                if(!state.get(OPEN)){
-                    blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), i + 1);
-                }else{
-                    if(state.get(HINGE) == DoorHinge.LEFT){
-                        blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), i + 1);
-
-                    } else {
-                        blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), i + 1);
-
-                    }
-                }
-            }
-            this.playOpenCloseSound(player, world, pos, (Boolean)state.get(OPEN));
-            world.emitGameEvent(player, this.isOpen(state) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-        } else {
+        if(!setOpen(player, world, state, pos, !state.get(OPEN))) {
             player.sendMessage(Text.translatable("alert.%s.large_door.blocked".formatted(MiddleEarth.MOD_ID)), true);
         }
 
         return ActionResult.SUCCESS;
+    }
+
+    // False when it is already so, or when there is no room for the leaves to swing
+    public boolean setOpen(@Nullable Entity entity, World world, BlockState state, BlockPos pos, boolean open) {
+        BlockPos origin = getOrigin(pos, state);
+
+        if(state.get(OPEN) != open && canToggle(origin,state,world)){
+            //Remove blocks
+            for (BlockPos cell : leafCells(origin, state, !open)) {
+                world.setBlockState(cell, Blocks.AIR.getDefaultState(), 3);
+            }
+
+            //Place Blocks
+            List<BlockPos> cells = leafCells(origin, state, open);
+            for (int part = 0; part < cells.size(); part++) {
+                world.setBlockState(cells.get(part), state.with(OPEN, open).with(getPart(), part), 3);
+            }
+            this.playOpenCloseSound(entity, world, pos, (Boolean)state.get(OPEN));
+            world.emitGameEvent(entity, this.isOpen(state) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+            return true;
+        }
+
+        return false;
+    }
+
+    // The cells the leaves fill when shut
+    public Box getShutBox(BlockPos origin, BlockState state) {
+        List<BlockPos> cells = leafCells(origin, state, false);
+        return new Box(cells.getFirst()).union(new Box(cells.getLast()));
     }
 
     private void playOpenCloseSound(@Nullable Entity entity, World world, BlockPos pos, boolean open) {

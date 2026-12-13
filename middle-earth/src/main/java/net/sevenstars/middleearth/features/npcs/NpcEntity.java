@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
@@ -13,6 +14,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
+import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -28,17 +30,22 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
+import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
@@ -69,6 +76,12 @@ public class NpcEntity extends PathAwareEntity {
     private @Nullable BlockPos wildHome;
     public NpcEntity(EntityType<NpcEntity> type, World world) {
         super(type, world);
+        moveControl = new NpcMoveControl(this);
+    }
+
+    @Override
+    protected EntityNavigation createNavigation(World world) {
+        return new NpcNavigation(this, world);
     }
 
     @Override
@@ -77,6 +90,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(0, new SwimGoal(this));
         // Out of fire and the like. Nobody runs from a blow by this goal
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
+        goalSelector.add(4, new OpenGoal(this));
         goalSelector.add(7, new WanderAroundFarGoal(this, 0.6) {
             // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
             @Override
@@ -216,6 +230,13 @@ public class NpcEntity extends PathAwareEntity {
     public void tickMovement() {
         tickHandSwing();
         super.tickMovement();
+    }
+
+    // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders
+    @Override
+    public boolean isClimbing() {
+        BlockState state = getBlockStateAtPos();
+        return super.isClimbing() || Openable.of(state, getEntityWorld().getBlockState(getBlockPos().down())) == Openable.HATCH && state.get(Properties.OPEN);
     }
 
     // A bare summon has no class yet
