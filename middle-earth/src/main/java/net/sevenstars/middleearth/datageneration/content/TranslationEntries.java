@@ -622,6 +622,16 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "race.set.target.fail"), "Failed to set race to %s");
 
             put(of(LangCategory.COMMAND, "race.get.success"), "Your race is %s");
+
+            put(of(LangCategory.COMMAND, "npc_tag.not_bed"), "There is no bed at %s");
+            put(of(LangCategory.COMMAND, "npc_tag.untagged"), "The bed at %s has no tag. Give it a place and nest with set first");
+            put(of(LangCategory.COMMAND, "npc_tag.not_marker"), "There is no structure marker at %s");
+            put(of(LangCategory.COMMAND, "npc_tag.unknown"), "Nothing is registered as %s");
+            put(of(LangCategory.COMMAND, "npc_tag.no_nest"), "%s has no nest %s");
+            put(of(LangCategory.COMMAND, "npc_tag.no_link"), "The bed has no link to %s");
+            put(of(LangCategory.COMMAND, "npc_tag.show"), "Bed %s: %s %s, job %s, class %s, watch %s, links %s");
+            put(of(LangCategory.COMMAND, "npc_tag.cleared"), "Removed the tag from the bed at %s");
+            put(of(LangCategory.COMMAND, "npc_tag.marker"), "The marker at %s is now %s");
             put(of(LangCategory.COMMAND, "race.get.fail"), "You don't have a race");
             put(of(LangCategory.COMMAND, "race.get.target.success"), "%s race is %s");
             put(of(LangCategory.COMMAND, "race.get.target.fail"), "%s don't have a race");

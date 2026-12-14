@@ -38,6 +38,16 @@ public record BedTag(RegistryKey<Place> place, String word, Optional<RegistryKey
         }));
     }
 
+    // The link offset that resolves back to this position
+    public static BlockPos offset(BlockPos bed, Direction facing, BlockPos target) {
+        return target.subtract(bed).rotate(switch(facing) {
+            case EAST -> BlockRotation.COUNTERCLOCKWISE_90;
+            case SOUTH -> BlockRotation.CLOCKWISE_180;
+            case WEST -> BlockRotation.CLOCKWISE_90;
+            default -> BlockRotation.NONE;
+        });
+    }
+
     public enum Watch implements StringIdentifiable {
         FIRST("first"),
         SECOND("second");

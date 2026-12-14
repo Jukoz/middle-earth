@@ -25,6 +25,11 @@ public class MarkerBlockEntity extends BlockEntity {
         return kind;
     }
 
+    public void setKind(MarkerKind kind) {
+        this.kind = Optional.of(kind);
+        markDirty();
+    }
+
     @Override
     protected void readData(ReadView view) {
         super.readData(view);
