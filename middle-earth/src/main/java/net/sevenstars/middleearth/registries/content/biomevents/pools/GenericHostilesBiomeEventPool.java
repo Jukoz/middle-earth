@@ -29,8 +29,7 @@ public class GenericHostilesBiomeEventPool {
                     .withDiscardChance(0.35)
                     .shouldSpawnAbove(0)
                     .withSameEntity(15, 128)
-                    .withoutEntitySurfaceOnly()
-                    .structureManagerRadiusAvoidance(64),
+                    .withoutEntitySurfaceOnly(),
                 // Lower Levels (Medium Difficulty)
                 //Creatures
                 new WildSpawnEventData(EntitiesME.CAVE_TROLL)

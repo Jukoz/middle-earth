@@ -2,6 +2,8 @@ package net.sevenstars.middleearth.features.npcs;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -9,13 +11,18 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.ai.TargetPredicate;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -24,6 +31,8 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -38,9 +47,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
+import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
+import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
+import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
+import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
@@ -53,6 +67,7 @@ import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
+import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.races.Race;
@@ -77,10 +92,17 @@ public class NpcEntity extends PathAwareEntity {
     // Blocks a stroll's search may cover: half the navigation's, since a way longer than this is a detour to another floor
     private static final int STROLL_LENGTH = 32;
 
+    private final NpcAlarm alarm = new NpcAlarm();
     private final NpcParty party = new NpcParty();
     private NpcHousehold household = NpcHousehold.EMPTY;
     // Where it was born wild, null for an NPC from an egg, a summon or a household
     private @Nullable BlockPos wildHome;
+    // Stood against from then on
+    private @Nullable LivingEntity cornered;
+    private Race.Intelligence band = Race.Intelligence.RASH;
+
+    public enum Stance { FIGHT, FLEE, STAND }
+
     public NpcEntity(EntityType<NpcEntity> type, World world) {
         super(type, world);
         moveControl = new NpcMoveControl(this);
@@ -97,6 +119,19 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(0, new SwimGoal(this));
         // Out of fire and the like. Nobody runs from a blow by this goal
         goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
+        // A commoner flees an enemy; an archer never strikes with its bow or crossbow; a cornered commoner stands its ground
+        goalSelector.add(2, new FleeGoal(this));
+        goalSelector.add(3, new RangedGoal(this));
+        // The off-hand shield goes up against a shooter and down within reach, beside the melee goal
+        goalSelector.add(4, new ShieldGoal(this));
+        // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
+        goalSelector.add(4, new MeleeAttackGoal(this, 1.0, false) {
+            @Override
+            public boolean canStart() {
+                return stance() == Stance.FIGHT && super.canStart();
+            }
+        });
+        goalSelector.add(4, new StandGoal(this));
         goalSelector.add(4, new OpenGoal(this));
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this));
@@ -119,6 +154,29 @@ public class NpcEntity extends PathAwareEntity {
         });
         goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
         goalSelector.add(8, new LookAroundGoal(this));
+        targetSelector.add(1, new RevengeGoal(this) {
+            // Vanilla also wants the attacker inside the home radius, which would tie a fighter to its post
+            @Override
+            protected boolean canTrack(@Nullable LivingEntity target, TargetPredicate predicate) {
+                return target != null && predicate.test(getServerWorld(mob), mob, target);
+            }
+        });
+        targetSelector.add(2, new ThreatGoal(this));
+        // Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper wakes only to a blow or a call
+        targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, true, (target, world) -> NpcSchedule.inSight(this, target)) {
+            @Override
+            public boolean canStart() {
+                return isFighter() && !isSleeping() && super.canStart();
+            }
+
+            // Kept when something else clears it, and for as long out of sight, as vanilla's revenge goal does: the safe way round can hide the enemy
+            @Override
+            public void start() {
+                super.start();
+                target = targetEntity;
+                maxTimeWithoutVisibility = 300;
+            }
+        });
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {
@@ -149,6 +207,10 @@ public class NpcEntity extends PathAwareEntity {
                 npc.party.follow(leader);
             npc.setUp(npcClass, Optional.empty(), true);
         }, pos, SpawnReason.EVENT, true, false);
+    }
+
+    public NpcAlarm alarm() {
+        return alarm;
     }
 
     public NpcParty party() {
@@ -326,6 +388,89 @@ public class NpcEntity extends PathAwareEntity {
         return getIdentity().filter(identity -> !identity.routine().timid()).isPresent();
     }
 
+    // A commoner fights only a neutral that struck it
+    public Stance stance() {
+        LivingEntity target = getTarget();
+        if(isFighter() || target != null && !NpcRelations.isEnemy(this, target))
+            return Stance.FIGHT;
+        return target != null && target == cornered ? Stance.STAND : Stance.FLEE;
+    }
+
+    public void corner() {
+        cornered = getTarget();
+        judgeRisk();
+    }
+
+    // Calls the site's fighters whichever goal took the enemy; the home point is kept as the chase ring's centre with the first target and set again with the last
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        boolean fighting = getTarget() != null;
+        super.setTarget(target);
+        judgeRisk();
+        if(fighting != (target != null))
+            NpcSchedule.setHome(this);
+        if(target != null && getEntityWorld() instanceof ServerWorld world)
+            alarm.call(world, this, target);
+    }
+
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        return NpcSchedule.withinReach(this, target) && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+    }
+
+    // What it will walk into, set with the target so that the path maker's calls per node are a field read: its race's band
+    // only while it fights, careful while it flees or stands, and with no target, or no class yet, rash
+    private void judgeRisk() {
+        band = getTarget() == null ? Race.Intelligence.RASH
+                : stance() == Stance.FIGHT ? getRace().map(Race::getIntelligence).orElse(Race.Intelligence.RASH)
+                : Race.Intelligence.CAREFUL;
+    }
+
+    @Override
+    public int getSafeFallDistance() {
+        return switch(band) {
+            case RECKLESS -> getEntityWorld().getHeight();
+            case RASH -> super.getSafeFallDistance();
+            case CAREFUL -> getSafeFallDistance(0);
+        };
+    }
+
+    @Override
+    public float getPathfindingPenalty(PathNodeType type) {
+        return switch(band) {
+            case RECKLESS -> type == PathNodeType.LAVA ? 0 : super.getPathfindingPenalty(type);
+            case RASH -> super.getPathfindingPenalty(type);
+            case CAREFUL -> type == PathNodeType.DAMAGE_FIRE ? -1 : super.getPathfindingPenalty(type);
+        };
+    }
+
+    // Arrows are never short. Vanilla loads a crossbow only from this, and a mob has no quiver to look in
+    @Override
+    public ItemStack getProjectileType(ItemStack weapon) {
+        return weapon.getItem() instanceof RangedWeaponItem ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
+    }
+
+    // A weapon's minimum reach, a spear's, is for a player's jab: a mob walks right up to its enemy and could never strike.
+    // The main hand's, not the item in use: a raised shield in the off hand does not shorten it
+    @Override
+    public boolean isInAttackRange(LivingEntity entity) {
+        AttackRangeComponent range = getMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
+        return range == null ? super.isInAttackRange(entity) : getAttackBox(range.getEffectiveMaxRange(this)).intersects(entity.getBoundingBox());
+    }
+
+    @Override
+    protected boolean isInSameTeam(Entity other) {
+        return NpcRelations.regards(this, other).isFriendly();
+    }
+
+    // Vanilla forgets the attacker after 5 seconds, a grudge lasts longer. Friends are forgiven
+    @Override
+    public void setAttacker(@Nullable LivingEntity attacker) {
+        super.setAttacker(attacker);
+        if(attacker != null && getEntityWorld() instanceof ServerWorld world && !NpcRelations.regards(this, attacker).isFriendly())
+            alarm.bearGrudge(attacker, world.getTime());
+    }
+
     @Override
     public ItemStack getPickBlockStack() {
         return getIdentity().map(identity -> NpcItems.npcEgg(identity.npcClass())).orElse(ItemStack.EMPTY);
@@ -334,6 +479,23 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected int getExperienceToDrop(ServerWorld world) {
         return getIdentity().map(identity -> identity.npcClass().value().experience().get(random)).orElse(0);
+    }
+
+    // Only a player who is an enemy or has no faction is paid for the kill
+    @Override
+    protected void drop(ServerWorld world, DamageSource source) {
+        if(source.getAttacker() instanceof PlayerEntity player && NpcRelations.rewards(this, player))
+            super.drop(world, source);
+    }
+
+    // An axe's blow knocks a blocking shield down for its seconds, as vanilla does for a player alone
+    @Override
+    protected void takeShieldHit(ServerWorld world, LivingEntity attacker) {
+        super.takeShieldHit(world, attacker);
+        ItemStack shield = getBlockingItem();
+        float seconds = attacker.getWeaponDisableBlockingForSeconds();
+        if(shield != null && seconds > 0)
+            shield.get(DataComponentTypes.BLOCKS_ATTACKS).applyShieldCooldown(world, this, seconds, shield);
     }
 
     // The class's id names its table: middle-earth:dale.peasant rolls middle-earth:entities/dale.peasant

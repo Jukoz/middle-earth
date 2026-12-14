@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -14,6 +15,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.NpcEntity.Stance;
 import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
@@ -30,6 +32,13 @@ public class NpcSchedule {
     private static final int STATION_RADIUS = 2;
     // Ticks at one link before the next
     private static final int WORK_SPELL = 600;
+    // Blocks round its home point in which a fighter takes on an enemy in view. At a post, where it stands in its own range, a smaller ring
+    private static final int SIGHT_RADIUS = 32;
+    private static final int POST_SIGHT_RADIUS = 16;
+    // Blocks from its home point that a fighter follows an enemy to, then gives up and walks home
+    private static final int CHASE_RADIUS = 64;
+    // Blocks from a fighter within which an enemy is fought wherever the fighter stands
+    private static final int DEFENCE = 4;
 
     public static final EnvironmentAttribute<Activity> DAY = track("npc_day");
     public static final EnvironmentAttribute<Activity> WATCH = track("npc_watch");
@@ -110,6 +119,17 @@ public class NpcSchedule {
 
     // Work is at a link, the links in turn; anything else is at the bed. In a fight the point it fought from stays, the centre of the ring its chase is held to
     public static void setHome(NpcEntity npc) {
+        if(npc.getTarget() != null) {
+            // A commoner that flees hops to spots round itself, which an anchor would corner. A fighter keeps the point it fought from; one with no home has the point it was born or left at, or none
+            BlockPos home = null;
+            if(npc.stance() == Stance.FIGHT)
+                home = !npc.isResident() ? npc.wildHome() : npc.hasPositionTarget() ? npc.getPositionTarget() : npc.household().bed().get();
+            if(home == null)
+                npc.clearPositionTarget();
+            else
+                npc.setPositionTarget(home, CHASE_RADIUS);
+            return;
+        }
         Optional<Activity> activity = activity(npc);
         if(activity.isEmpty()) {
             // Not a resident: a wild NPC loiters round where it was born or left. An egg or a summon keeps the home it was given
@@ -127,5 +147,25 @@ public class NpcSchedule {
         } else if(npc.getIdentity().get().routine().confined() || activity.get() == Activity.REST && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
+    }
+
+    // Inside the ring round its home point, or with none
+    private static boolean inRing(NpcEntity npc, BlockPos pos, int radius) {
+        return !npc.hasPositionTarget() || npc.getPositionTarget().isWithinDistance(pos, radius);
+    }
+
+    // Holding one of its links: the ring round a bed at rest is as wide as a link's, so the radius alone does not say
+    private static boolean atLink(NpcEntity npc) {
+        return npc.getPositionTargetRange() == STATION_RADIUS && npc.household().links().contains(npc.getPositionTarget());
+    }
+
+    // An enemy a fighter may take on sight: in view inside the ring round its home point
+    public static boolean inSight(NpcEntity npc, LivingEntity target) {
+        return inRing(npc, target.getBlockPos(), atLink(npc) ? POST_SIGHT_RADIUS : SIGHT_RADIUS);
+    }
+
+    // An enemy it may take or keep: a commoner's threat is about itself, and a fighter fights on while it is inside its chase ring, or the enemy is at its heels
+    public static boolean withinReach(NpcEntity npc, LivingEntity target) {
+        return inRing(npc, npc.getBlockPos(), CHASE_RADIUS) || !npc.isFighter() || npc.squaredDistanceTo(target) <= DEFENCE * DEFENCE;
     }
 }

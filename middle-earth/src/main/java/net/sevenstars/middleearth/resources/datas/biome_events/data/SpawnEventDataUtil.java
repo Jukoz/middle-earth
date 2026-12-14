@@ -6,7 +6,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.sevenstars.api.utils.IdentifierUtil;
@@ -21,7 +20,7 @@ public class SpawnEventDataUtil {
     }
 
     // Conditions
-    static boolean meetEntityThresholdRequirements(WildSpawnEventData data, World world, BlockPos pos) {
+    public static boolean meetEntityThresholdRequirements(WildSpawnEventData data, World world, BlockPos pos) {
         EntityType<?> targetEntityType = Registries.ENTITY_TYPE.get(data.getEntityType());
         int sameEntityDistance = data.getSameEntityLimitDistance().orElse(256);
         int sameEntityAmount = data.getSameEntityLimitAmount().orElse(10);
@@ -29,7 +28,6 @@ public class SpawnEventDataUtil {
 
         Box searchBox = Box.of(pos.toCenterPos(), sameEntityDistance, sameEntityDistance, sameEntityDistance);
 
-        // TODO hand: same-NPC-class limit goes here
         int[] counts = new int[1];
         world.getOtherEntities(null, searchBox, entity -> {
             // Same entity type limit
@@ -102,36 +100,15 @@ public class SpawnEventDataUtil {
         return !requireNight || world.isNight();
     }
 
-    private static boolean meetMinimumSpaceRequirement(WildSpawnEventData data, World world, BlockPos blockPos) {
-        Vec3i size = data.getMinimumSpaceCubeSize().orElse(null);
-        if(size == null)
-            return true;
-        BlockPos max = blockPos.add(size.getX() - 1, size.getY() - 1, size.getZ() - 1);
-        for (BlockPos pos : BlockPos.iterate(blockPos, max)) {
-            if (!world.getBlockState(pos).isSolidBlock(world, pos)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public static boolean isConsideredForSpawning(WildSpawnEventData data, Identifier id, World world, BlockPos blockPos) {
-        if(!data.getEntityType().equals(id))
-            return false;
+    // Everything but the scan for the same entity, which a beast row is bounded by and wild folk are not
+    public static boolean meetsConditions(WildSpawnEventData data, World world, BlockPos blockPos) {
         if(!meetLightLevelRequirement(data, world, blockPos))
             return false;
         if(!meetWorldHeightRequirement(data, blockPos))
             return false;
-        if(!meetMinimumSpaceRequirement(data, world, blockPos))
-            return false;
         if(!meetEnvironmentRequirements(data, world, blockPos))
             return false;
-        if(!meetNightTimeRequirement(data, world))
-            return false;
-        if(!meetEntityThresholdRequirements(data, world, blockPos))
-            return false;
-        // TODO hand: structure manager clearance check
-        return true;
+        return meetNightTimeRequirement(data, world);
     }
 
 }

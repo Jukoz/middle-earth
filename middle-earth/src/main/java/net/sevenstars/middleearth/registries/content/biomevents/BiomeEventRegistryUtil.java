@@ -3,8 +3,6 @@ package net.sevenstars.middleearth.registries.content.biomevents;
 import net.minecraft.registry.*;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.structure.Structure;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.content.biomevents.pools.GenericHostilesBiomeEventPool;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
@@ -54,9 +52,5 @@ public class BiomeEventRegistryUtil {
         BiomeEventRegistryUtil.removeBiomeEntry(registryKey.getValue());
         // [LANG datagen]
         // None
-    }
-
-    public static RegistryKey<Structure> register(String name) {
-        return RegistryKey.of(RegistryKeys.STRUCTURE, Identifier.of(MiddleEarth.MOD_ID, name));
     }
 }

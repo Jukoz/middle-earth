@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.registries.content.biomevents;
 
 import net.minecraft.registry.*;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.structure.Structure;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.content.biomevents.pools.*;
@@ -11,7 +10,6 @@ import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
 
 public class BiomeEventRegistry {
     private static final RegistryKey<Registry<BiomeEventData>> BIOME_EVENT_KEY = DynamicRegistriesME.BIOME_EVENT;
-    private static final RegistryKey<Registry<BiomeEventData>> STRUCTURE_EVENT_KEY = DynamicRegistriesME.STRUCTURE_EVENT;
 
     public final static RegistryKey<BiomeEventData> DEFAULT = DynamicRegistriesME.of(BIOME_EVENT_KEY, MiddleEarth.id("default"));
 
@@ -32,13 +30,6 @@ public class BiomeEventRegistry {
     public final static RegistryKey<BiomeEventData> MITHRIL_CAVE = DynamicRegistriesME.of(BIOME_EVENT_KEY, BiomeKeyRegistryME.MITHRIL_CAVE.getValue());
     public final static RegistryKey<BiomeEventData> DRY_CAVE = DynamicRegistriesME.of(BIOME_EVENT_KEY, BiomeKeyRegistryME.DRY_CAVE.getValue());
     public final static RegistryKey<BiomeEventData> ICE_CAVE = DynamicRegistriesME.of(BIOME_EVENT_KEY, BiomeKeyRegistryME.ICE_CAVE.getValue());
-    // endregion
-
-    // region STRUCTURES
-    public final static RegistryKey<Structure> WLR_HALL_STRUCTURE = register("woodland_realm_hall");
-    public final static RegistryKey<BiomeEventData> WOODLAND_REALM_HALL = DynamicRegistriesME.of(STRUCTURE_EVENT_KEY, WLR_HALL_STRUCTURE.getValue());
-    public final static RegistryKey<Structure> LONGBEARDS_HALL_STRUCTURE = register("longbeards_hall");
-    public final static RegistryKey<BiomeEventData> LONGBEARDS_HALL = DynamicRegistriesME.of(STRUCTURE_EVENT_KEY, LONGBEARDS_HALL_STRUCTURE.getValue());
     // endregion
 
     // region BRIGDANDS //
@@ -158,13 +149,6 @@ public class BiomeEventRegistry {
 
     public final static RegistryKey<BiomeEventData> SHIRE               = of(BiomeKeyRegistryME.SHIRE);
     public final static RegistryKey<BiomeEventData> SHIRE_EDGE          = of(BiomeKeyRegistryME.SHIRE_EDGE);
-
-    public static void bootstrapStructureEvents(Registerable<BiomeEventData> context) {
-        RegistryEntryLookup<BiomeEventData> registryEntryLookup = context.getRegistryLookup(STRUCTURE_EVENT_KEY);
-
-        register(context, registryEntryLookup, WOODLAND_REALM_HALL, WoodlandRealmBiomeEventPool.HALL);
-        register(context, registryEntryLookup, LONGBEARDS_HALL, LongbeardsBiomeEventPool.DEFAULT);
-    }
 
     public static void bootstrap(Registerable<BiomeEventData> context) {
         RegistryEntryLookup<BiomeEventData> registryEntryLookup = context.getRegistryLookup(BIOME_EVENT_KEY);
@@ -293,9 +277,5 @@ public class BiomeEventRegistry {
 
     public static RegistryKey<BiomeEventData> of(RegistryKey<Biome> key) {
         return BiomeEventRegistryUtil.of(key);
-    }
-
-    public static RegistryKey<Structure> register(String name) {
-        return BiomeEventRegistryUtil.register(name);
     }
 }

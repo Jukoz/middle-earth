@@ -427,7 +427,6 @@ public class CaveBiomesME {
     public static Biome createBiome(BiomeColorsDTO biomeColors, SpawnSettings.Builder spawnSettings, GenerationSettings.LookupBackedBuilder generationSettings, float temperature, boolean precipitation) {
         CaveBiomeFeaturesME.addBats(spawnSettings);
 
-        // TODO hand: NPC spawns in caves
         CaveBiomeFeaturesME.addCaveTroll(spawnSettings);
         CaveBiomeFeaturesME.addSpiders(spawnSettings);
 

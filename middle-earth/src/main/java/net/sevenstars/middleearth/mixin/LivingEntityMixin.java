@@ -23,7 +23,6 @@ import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.network.packets.server2client.PacketLivingEntityData;
-import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,7 +30,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
@@ -45,9 +43,6 @@ public abstract class LivingEntityMixin extends Entity {
     @Shadow public abstract boolean hasStatusEffect(RegistryEntry<StatusEffect> effect);
 
     @Shadow public abstract @NotNull ItemStack getWeaponStack();
-
-    @Shadow
-    protected abstract float getMovementSpeed(float slipperiness);
 
     public LivingEntityMixin(EntityType<?> type, World world) {
         super(type, world);
@@ -118,18 +113,9 @@ public abstract class LivingEntityMixin extends Entity {
         return level;
     }
 
-    // TODO hand: clear equipment on drop and mounted movement speed when an NPC rides
     @WrapOperation(method = "applyClimbingSpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/BlockState;isOf(Lnet/minecraft/block/Block;)Z", ordinal = 0))
     private boolean ScaffoldingDescendLogic(BlockState state, Block block, Operation<Boolean> original) {
         return original.call(state, block)
                 || block == Blocks.SCAFFOLDING && state.isOf(DecorativeBlockRegistryME.REINFORCED_SCAFFOLDING);
-    }
-
-    @Inject(method = "remove", at = @At("TAIL"))
-    private void onRemove(Entity.RemovalReason reason, CallbackInfo ci) {
-        if (!(((Entity)this) instanceof LivingEntity livingEntity)) {
-            return;
-        }
-        BiomeEventDataLookup.removeEntity(livingEntity.getType(), livingEntity.getUuid());
     }
 }

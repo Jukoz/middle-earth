@@ -33,8 +33,6 @@ public class ServerConfigME {
     public static int SHARPNESS_MAX_LEVEL;
     /** Amount of levels that a power enchant can have in Middle-earth**/
     public static int POWER_MAX_LEVEL;
-    /** Global Mob Cap**/
-    public static int GLOBAL_MOB_CAP;
 
     public static void registerConfigs() {
         configs = new ConfigProvider();
@@ -70,8 +68,6 @@ public class ServerConfigME {
         configs.addKeyValuePair(new Pair<>("enableReturnToOverworld", true), "boolean");
         configs.addDescription(translate("description.world.line_3"));
         configs.addKeyValuePair(new Pair<>("enableProceduralStructures", true), "boolean");
-        configs.addDescription(translate("description.world.line_4"));
-        configs.addKeyValuePair(new Pair<>("globalMobCap", 50), "int");
         configs.addLineJump();
 
         // PlayerFactionPayload configurations
@@ -112,7 +108,6 @@ public class ServerConfigME {
         ENABLE_SPAWN_OVERRIDE = CONFIG.getOrDefault("enableSpawnOverride", true);
         ENABLE_RETURN_TO_OVERWORLD = CONFIG.getOrDefault("enableReturnToOverworld", true);
         ENABLE_PROCEDURAL_STRUCTURES = CONFIG.getOrDefault("enableProceduralStructures", true);
-        GLOBAL_MOB_CAP = CONFIG.getOrDefault("globalMobCap", 50);
 
         // PlayerFactionPayload configurations
         ENABLE_FACTION_RESET = CONFIG.getOrDefault("enableFactionReset", true);

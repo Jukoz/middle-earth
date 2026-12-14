@@ -37,7 +37,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<NpcJob>> NPC_JOB = RegistryKey.ofRegistry(MiddleEarth.id("npc_role"));
     public static final RegistryKey<Registry<Place>> PLACE = RegistryKey.ofRegistry(MiddleEarth.id("place"));
     public static final RegistryKey<Registry<BiomeEventData>> BIOME_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("biome_event"));
-    public static final RegistryKey<Registry<BiomeEventData>> STRUCTURE_EVENT = RegistryKey.ofRegistry(MiddleEarth.id("structure_event"));
 
     public static final RegistryKey<Registry<TexturePresetDataPool>> TEXTURE_PRESETS = RegistryKey.ofRegistry(MiddleEarth.id( "texture_presets"));
 
@@ -63,7 +62,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
                 new Entry<>(NPC_JOB, NpcJob.CODEC, NpcJobs::bootstrap),
                 new Entry<>(PLACE, Place.CODEC, PlaceRegistry::bootstrap),
                 new Entry<>(BIOME_EVENT, BiomeEventData.CODEC, BiomeEventRegistry::bootstrap),
-                new Entry<>(STRUCTURE_EVENT, BiomeEventData.CODEC, BiomeEventRegistry::bootstrapStructureEvents),
                 new Entry<>(TEXTURE_PRESETS, TexturePresetDataPool.CODEC, TexturePresetsRegistry::bootstrap),
                 new Entry<>(SPIDER_VARIANTS, SpiderVariant.CODEC, SpiderVariantRegistry::bootstrap),
                 new Entry<>(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC, GreatHornVariantRegistry::bootstrap)
