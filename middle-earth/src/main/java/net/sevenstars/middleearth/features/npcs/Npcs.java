@@ -7,6 +7,7 @@ import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.features.npcs.settlement.TagCommands;
+import net.sevenstars.middleearth.features.npcs.settlement.TagWand;
 import net.sevenstars.middleearth.features.npcs.wild.WildFolk;
 
 public class Npcs implements Feature {
@@ -16,6 +17,7 @@ public class Npcs implements Feature {
         FabricDefaultAttributeRegistry.register(NpcEntityTypes.NPC, NpcEntity.setAttributes());
         Residents.register();
         CommandRegistrationCallback.EVENT.register(TagCommands::register);
+        TagWand.register();
         WildFolk.register();
         // The schedule's tracks must exist before the server reads the timeline
         Feature.load(NpcSchedule.class);

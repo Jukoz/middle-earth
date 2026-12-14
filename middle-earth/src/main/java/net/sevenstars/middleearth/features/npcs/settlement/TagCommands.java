@@ -1,18 +1,15 @@
 package net.sevenstars.middleearth.features.npcs.settlement;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.block.BedBlock;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.enums.BedPart;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.BlockPosArgumentType;
@@ -22,16 +19,17 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -40,7 +38,7 @@ import java.util.function.UnaryOperator;
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
-// Tags beds and markers in a world, to save into a template with a structure block
+// The typed form of the tagging wand: tag beds and markers in a world, to save into a template with a structure block. The rules are in BedTags
 public class TagCommands {
     private static final String POS = "pos";
     private static final String PLACE = "place";
@@ -48,76 +46,65 @@ public class TagCommands {
     private static final String JOB = "job";
     private static final String CLASS = "class";
     private static final String TARGET = "target";
+    private static final String RADIUS = "radius";
+    private static final int CHECK_RADIUS = 64;
+    private static final int CHECK_LINES = 20;
 
-    private static final DynamicCommandExceptionType NOT_BED = new DynamicCommandExceptionType(pos -> Text.translatable(key("not_bed"), pos));
-    private static final DynamicCommandExceptionType UNTAGGED = new DynamicCommandExceptionType(pos -> Text.translatable(key("untagged"), pos));
-    private static final DynamicCommandExceptionType NOT_MARKER = new DynamicCommandExceptionType(pos -> Text.translatable(key("not_marker"), pos));
-    private static final DynamicCommandExceptionType UNKNOWN = new DynamicCommandExceptionType(id -> Text.translatable(key("unknown"), id));
-    private static final Dynamic2CommandExceptionType NO_NEST = new Dynamic2CommandExceptionType((place, nest) -> Text.translatable(key("no_nest"), place, nest));
-    private static final DynamicCommandExceptionType NO_LINK = new DynamicCommandExceptionType(pos -> Text.translatable(key("no_link"), pos));
+    private static final DynamicCommandExceptionType NOT_MARKER = new DynamicCommandExceptionType(pos -> Text.translatable(BedTags.key("not_marker"), pos));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess access, CommandManager.RegistrationEnvironment environment) {
-        LiteralArgumentBuilder<ServerCommandSource> watch = literal("watch").then(literal("none").executes(context -> edit(context, tag -> withWatch(tag, Optional.empty()))));
+        LiteralArgumentBuilder<ServerCommandSource> watch = literal("watch").then(literal("none").executes(context -> edit(context, tag -> tag.withWatch(Optional.empty()))));
         for(BedTag.Watch value : BedTag.Watch.values())
-            watch.then(literal(value.asString()).executes(context -> edit(context, tag -> withWatch(tag, Optional.of(value)))));
+            watch.then(literal(value.asString()).executes(context -> edit(context, tag -> tag.withWatch(Optional.of(value)))));
         var markerPos = argument(POS, BlockPosArgumentType.blockPos());
         for(MarkerKind kind : MarkerKind.values())
             markerPos.then(literal(kind.asString()).executes(context -> marker(context, kind)));
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
                 .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
-                .then(literal("bedtag").then(argument(POS, BlockPosArgumentType.blockPos())
-                        .then(literal("show").executes(TagCommands::show))
-                        .then(literal("clear").executes(TagCommands::clear))
-                        .then(literal("set").then(argument(PLACE, RegistryKeyArgumentType.registryKey(DynamicRegistriesME.PLACE))
-                                .then(argument(NEST, StringArgumentType.word()).suggests(TagCommands::nests).executes(TagCommands::set))))
-                        .then(literal("job")
-                                .then(literal("none").executes(context -> edit(context, tag -> withJob(tag, Optional.empty()))))
-                                .then(argument(JOB, RegistryKeyArgumentType.registryKey(DynamicRegistriesME.NPC_JOB))
-                                        .executes(context -> edit(context, withJob(existing(context, JOB, DynamicRegistriesME.NPC_JOB))))))
-                        .then(literal("class")
-                                .then(literal("none").executes(context -> edit(context, tag -> withClass(tag, Optional.empty()))))
-                                .then(argument(CLASS, RegistryKeyArgumentType.registryKey(DynamicRegistriesME.NPC_CLASS))
-                                        .executes(context -> edit(context, withClass(existing(context, CLASS, DynamicRegistriesME.NPC_CLASS))))))
-                        .then(watch)
-                        .then(literal("link")
-                                .then(literal("add").then(argument(TARGET, BlockPosArgumentType.blockPos()).executes(context -> link(context, true))))
-                                .then(literal("remove").then(argument(TARGET, BlockPosArgumentType.blockPos()).executes(context -> link(context, false))))
-                                .then(literal("clear").executes(context -> edit(context, tag -> withLinks(tag, List.of())))))))
+                .then(literal("bedtag")
+                        .then(literal("check").executes(context -> check(context, CHECK_RADIUS))
+                                .then(argument(RADIUS, IntegerArgumentType.integer(1, 256)).executes(context -> check(context, IntegerArgumentType.getInteger(context, RADIUS)))))
+                        .then(argument(POS, BlockPosArgumentType.blockPos())
+                                .then(literal("show").executes(TagCommands::show))
+                                .then(literal("clear").executes(TagCommands::clear))
+                                .then(literal("set").then(argument(PLACE, RegistryKeyArgumentType.registryKey(DynamicRegistriesME.PLACE))
+                                        .then(argument(NEST, StringArgumentType.word()).suggests(TagCommands::nests).executes(TagCommands::set))))
+                                .then(literal("job")
+                                        .then(literal("none").executes(context -> edit(context, tag -> tag.withJob(Optional.empty()))))
+                                        .then(argument(JOB, RegistryKeyArgumentType.registryKey(DynamicRegistriesME.NPC_JOB)).executes(context -> {
+                                            var job = existing(context, JOB, DynamicRegistriesME.NPC_JOB);
+                                            return edit(context, tag -> tag.withJob(Optional.of(job)));
+                                        })))
+                                .then(literal("class")
+                                        .then(literal("none").executes(context -> edit(context, tag -> tag.withClass(Optional.empty()))))
+                                        .then(argument(CLASS, RegistryKeyArgumentType.registryKey(DynamicRegistriesME.NPC_CLASS)).executes(TagCommands::setClass)))
+                                .then(watch)
+                                .then(literal("link")
+                                        .then(literal("add").then(argument(TARGET, BlockPosArgumentType.blockPos()).executes(context -> link(context, true))))
+                                        .then(literal("remove").then(argument(TARGET, BlockPosArgumentType.blockPos()).executes(context -> link(context, false))))
+                                        .then(literal("clear").executes(context -> edit(context, tag -> tag.withLinks(List.of())))))))
                 .then(literal("marker").then(markerPos)));
     }
 
-    private static String key(String name) {
-        return "command.%s.npc_tag.%s".formatted(MiddleEarth.MOD_ID, name);
-    }
-
-    // The head half, which holds the tag, of the bed at or next to the position
-    private static BlockPos head(ServerWorld world, BlockPos pos) throws CommandSyntaxException {
-        BlockState state = world.getBlockState(pos);
-        if(!(state.getBlock() instanceof BedBlock))
-            throw NOT_BED.create(pos.toShortString());
-        return state.get(BedBlock.PART) == BedPart.HEAD ? pos : pos.offset(state.get(BedBlock.FACING));
-    }
-
     private static BlockEntity bed(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-        ServerWorld world = context.getSource().getWorld();
-        BlockPos head = head(world, BlockPosArgumentType.getLoadedBlockPos(context, POS));
-        BlockEntity blockEntity = world.getBlockEntity(head);
-        if(blockEntity == null)
-            throw NOT_BED.create(head.toShortString());
-        return blockEntity;
+        return BedTags.bedAt(context.getSource().getWorld(), BlockPosArgumentType.getLoadedBlockPos(context, POS));
     }
 
+    // A bare name such as smith reads as minecraft:smith; every one of these is the mod's
     private static <T> RegistryKey<T> existing(CommandContext<ServerCommandSource> context, String name, RegistryKey<Registry<T>> registry) throws CommandSyntaxException {
-        RegistryKey<T> key = RegistryKeyArgumentType.getKey(context, name, registry, UNKNOWN);
-        if(!context.getSource().getRegistryManager().getOrThrow(registry).contains(key))
-            throw UNKNOWN.create(key.getValue().toString());
+        RegistryKey<T> key = RegistryKeyArgumentType.getKey(context, name, registry, BedTags.UNKNOWN);
+        var entries = context.getSource().getRegistryManager().getOrThrow(registry);
+        if(!entries.contains(key) && key.getValue().getNamespace().equals(Identifier.DEFAULT_NAMESPACE))
+            key = RegistryKey.of(registry, MiddleEarth.id(key.getValue().getPath()));
+        if(!entries.contains(key))
+            throw BedTags.UNKNOWN.create(key.getValue().toString());
         return key;
     }
 
     private static CompletableFuture<Suggestions> nests(CommandContext<ServerCommandSource> context, SuggestionsBuilder builder) {
         try {
-            RegistryKey<Place> place = RegistryKeyArgumentType.getKey(context, PLACE, DynamicRegistriesME.PLACE, UNKNOWN);
+            RegistryKey<Place> place = existing(context, PLACE, DynamicRegistriesME.PLACE);
             context.getSource().getRegistryManager().getOrThrow(DynamicRegistriesME.PLACE).getOptionalValue(place)
                     .ifPresent(value -> CommandSource.suggestMatching(value.nests().keySet(), builder));
         } catch(CommandSyntaxException ignored) {
@@ -125,70 +112,48 @@ public class TagCommands {
         return builder.buildFuture();
     }
 
-    // Place and nest, keeping the rest of a tag the bed already has. A newly tagged bed is queued, so it gets its resident
-    private static int set(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-        RegistryKey<Place> place = existing(context, PLACE, DynamicRegistriesME.PLACE);
-        String nest = StringArgumentType.getString(context, NEST);
-        if(!context.getSource().getRegistryManager().getOrThrow(DynamicRegistriesME.PLACE).getValueOrThrow(place).nests().containsKey(nest))
-            throw NO_NEST.create(place.getValue().toString(), nest);
-        BlockEntity bed = bed(context);
-        BedTag old = bed.getAttached(Residents.BED_TAG);
-        BedTag tag = old == null ? new BedTag(place, nest, Optional.empty(), Optional.empty(), List.of(), Optional.empty())
-                : new BedTag(place, nest, old.job(), old.npcClass(), old.links(), old.watch());
-        save(context, bed, tag);
-        if(old == null)
-            Residents.load(bed, context.getSource().getWorld());
+    private static int reply(CommandContext<ServerCommandSource> context, BlockEntity bed, BedTag tag) {
+        context.getSource().sendFeedback(() -> BedTags.describe(bed, tag), true);
         return 1;
+    }
+
+    private static int set(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        BlockEntity bed = bed(context);
+        return reply(context, bed, BedTags.place(context.getSource().getWorld(), bed, existing(context, PLACE, DynamicRegistriesME.PLACE), StringArgumentType.getString(context, NEST)));
     }
 
     private static int edit(CommandContext<ServerCommandSource> context, UnaryOperator<BedTag> change) throws CommandSyntaxException {
         BlockEntity bed = bed(context);
-        BedTag tag = bed.getAttached(Residents.BED_TAG);
-        if(tag == null)
-            throw UNTAGGED.create(bed.getPos().toShortString());
-        save(context, bed, change.apply(tag));
-        return 1;
+        return reply(context, bed, BedTags.edit(bed, change));
     }
 
-    private static void save(CommandContext<ServerCommandSource> context, BlockEntity bed, BedTag tag) {
-        bed.setAttached(Residents.BED_TAG, tag);
-        bed.markDirty();
-        context.getSource().sendFeedback(() -> describe(bed, tag), true);
+    // A class none of the place's nests can roll is allowed, as an override, but said
+    private static int setClass(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        RegistryKey<NpcClass> npcClass = existing(context, CLASS, DynamicRegistriesME.NPC_CLASS);
+        BlockEntity bed = bed(context);
+        BedTag tag = BedTags.edit(bed, old -> old.withClass(Optional.of(npcClass)));
+        if(!BedTags.rolls(context.getSource().getRegistryManager(), tag.place(), npcClass))
+            context.getSource().sendFeedback(() -> Text.translatable(BedTags.key("foreign_class"), BedTags.pretty(npcClass), BedTags.pretty(tag.place())).formatted(Formatting.GOLD), false);
+        return reply(context, bed, tag);
+    }
+
+    private static int link(CommandContext<ServerCommandSource> context, boolean add) throws CommandSyntaxException {
+        BlockEntity bed = bed(context);
+        return reply(context, bed, BedTags.link(bed, BlockPosArgumentType.getBlockPos(context, TARGET), add));
     }
 
     private static int show(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         BlockEntity bed = bed(context);
-        BedTag tag = bed.getAttached(Residents.BED_TAG);
-        if(tag == null)
-            throw UNTAGGED.create(bed.getPos().toShortString());
-        context.getSource().sendFeedback(() -> describe(bed, tag), false);
+        BedTag tag = BedTags.tagOrThrow(bed);
+        context.getSource().sendFeedback(() -> BedTags.describe(bed, tag), false);
         return 1;
     }
 
     private static int clear(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         BlockEntity bed = bed(context);
-        bed.removeAttached(Residents.BED_TAG);
-        bed.markDirty();
-        context.getSource().sendFeedback(() -> Text.translatable(key("cleared"), bed.getPos().toShortString()), true);
+        BedTags.clear(bed);
+        context.getSource().sendFeedback(() -> Text.translatable(BedTags.key("cleared"), bed.getPos().toShortString()), true);
         return 1;
-    }
-
-    private static int link(CommandContext<ServerCommandSource> context, boolean add) throws CommandSyntaxException {
-        BlockEntity bed = bed(context);
-        Direction facing = bed.getCachedState().get(BedBlock.FACING);
-        BlockPos target = BlockPosArgumentType.getBlockPos(context, TARGET);
-        BlockPos offset = BedTag.offset(bed.getPos(), facing, target);
-        BedTag tag = bed.getAttached(Residents.BED_TAG);
-        if(tag != null && !add && !tag.links().contains(offset))
-            throw NO_LINK.create(target.toShortString());
-        return edit(context, old -> {
-            List<BlockPos> links = new ArrayList<>(old.links());
-            if(add && !links.contains(offset))
-                links.add(offset);
-            else if(!add)
-                links.remove(offset);
-            return withLinks(old, links);
-        });
     }
 
     private static int marker(CommandContext<ServerCommandSource> context, MarkerKind kind) throws CommandSyntaxException {
@@ -196,39 +161,32 @@ public class TagCommands {
         if(!(context.getSource().getWorld().getBlockEntity(pos) instanceof MarkerBlockEntity marker))
             throw NOT_MARKER.create(pos.toShortString());
         marker.setKind(kind);
-        context.getSource().sendFeedback(() -> Text.translatable(key("marker"), pos.toShortString(), kind.asString()), true);
+        context.getSource().sendFeedback(() -> Text.translatable(BedTags.key("marker"), pos.toShortString(), kind.asString()), true);
         return 1;
     }
 
-    private static Text describe(BlockEntity bed, BedTag tag) {
-        Direction facing = bed.getCachedState().get(BedBlock.FACING);
-        String links = tag.links().stream().map(offset -> BedTag.resolve(bed.getPos(), facing, offset).toShortString()).toList().toString();
-        return Text.translatable(key("show"), bed.getPos().toShortString(), tag.place().getValue().toString(), tag.word(),
-                tag.job().map(job -> job.getValue().toString()).orElse("-"), tag.npcClass().map(npcClass -> npcClass.getValue().toString()).orElse("-"),
-                tag.watch().map(BedTag.Watch::asString).orElse("-"), links);
+    // Beds near the caller that nobody will live in, and job beds with nowhere to work. Each line puts a teleport in the chat box
+    private static int check(CommandContext<ServerCommandSource> context, int radius) {
+        ServerWorld world = context.getSource().getWorld();
+        List<BlockEntity> beds = BedTags.bedHeads(world, BlockPos.ofFloored(context.getSource().getPosition()), radius);
+        List<Text> found = beds.stream().flatMap(bed -> problem(world, bed).stream()).toList();
+        context.getSource().sendFeedback(() -> found.isEmpty() ? Text.translatable(BedTags.key("check_none"), beds.size(), radius).formatted(Formatting.GREEN)
+                : Text.translatable(BedTags.key("check"), found.size(), beds.size(), radius), false);
+        found.stream().limit(CHECK_LINES).forEach(line -> context.getSource().sendFeedback(() -> line, false));
+        if(found.size() > CHECK_LINES)
+            context.getSource().sendFeedback(() -> Text.translatable(BedTags.key("check_more"), found.size() - CHECK_LINES), false);
+        return found.size();
     }
 
-    private static UnaryOperator<BedTag> withJob(RegistryKey<NpcJob> job) {
-        return tag -> withJob(tag, Optional.of(job));
-    }
-
-    private static BedTag withJob(BedTag tag, Optional<RegistryKey<NpcJob>> job) {
-        return new BedTag(tag.place(), tag.word(), job, tag.npcClass(), tag.links(), tag.watch());
-    }
-
-    private static UnaryOperator<BedTag> withClass(RegistryKey<NpcClass> npcClass) {
-        return tag -> withClass(tag, Optional.of(npcClass));
-    }
-
-    private static BedTag withClass(BedTag tag, Optional<RegistryKey<NpcClass>> npcClass) {
-        return new BedTag(tag.place(), tag.word(), tag.job(), npcClass, tag.links(), tag.watch());
-    }
-
-    private static BedTag withWatch(BedTag tag, Optional<BedTag.Watch> watch) {
-        return new BedTag(tag.place(), tag.word(), tag.job(), tag.npcClass(), tag.links(), watch);
-    }
-
-    private static BedTag withLinks(BedTag tag, List<BlockPos> links) {
-        return new BedTag(tag.place(), tag.word(), tag.job(), tag.npcClass(), List.copyOf(links), tag.watch());
+    private static Optional<Text> problem(ServerWorld world, BlockEntity bed) {
+        Optional<BedTag> tag = BedTags.tag(bed);
+        if(tag.isPresent() && !BedTags.needsLinks(world.getRegistryManager(), tag.get()))
+            return Optional.empty();
+        BlockPos pos = bed.getPos();
+        String teleport = "/tp @s %d %d %d".formatted(pos.getX(), pos.getY() + 1, pos.getZ());
+        Text what = tag.isEmpty() ? Text.translatable(BedTags.key("check_untagged")).formatted(Formatting.RED)
+                : Text.translatable(BedTags.key("check_no_links"), BedTags.summary(tag.get())).formatted(Formatting.GOLD);
+        return Optional.of(Text.literal(pos.toShortString() + "  ").formatted(Formatting.AQUA).append(what)
+                .styled(style -> style.withClickEvent(new ClickEvent.SuggestCommand(teleport)).withHoverEvent(new HoverEvent.ShowText(Text.literal(teleport)))));
     }
 }

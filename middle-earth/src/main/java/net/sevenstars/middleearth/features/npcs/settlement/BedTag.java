@@ -28,6 +28,31 @@ public record BedTag(RegistryKey<Place> place, String word, Optional<RegistryKey
             Watch.CODEC.optionalFieldOf("watch").forGetter(BedTag::watch)
     ).apply(instance, BedTag::new));
 
+    public BedTag withPlace(RegistryKey<Place> place, String word) {
+        return new BedTag(place, word, job, npcClass, links, watch);
+    }
+
+    public BedTag withJob(Optional<RegistryKey<NpcJob>> job) {
+        return new BedTag(place, word, job, npcClass, links, watch);
+    }
+
+    public BedTag withClass(Optional<RegistryKey<NpcClass>> npcClass) {
+        return new BedTag(place, word, job, npcClass, links, watch);
+    }
+
+    public BedTag withWatch(Optional<Watch> watch) {
+        return new BedTag(place, word, job, npcClass, links, watch);
+    }
+
+    public BedTag withLinks(List<BlockPos> links) {
+        return new BedTag(place, word, job, npcClass, List.copyOf(links), watch);
+    }
+
+    // The links where they are, for a bed head at this position pointing this way
+    public List<BlockPos> links(BlockPos bed, Direction facing) {
+        return links.stream().map(offset -> resolve(bed, facing, offset)).toList();
+    }
+
     // Where a link offset lands for a bed whose head points this way
     public static BlockPos resolve(BlockPos bed, Direction facing, BlockPos offset) {
         return bed.add(offset.rotate(switch(facing) {

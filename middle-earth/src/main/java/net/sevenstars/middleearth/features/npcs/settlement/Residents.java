@@ -175,6 +175,17 @@ public class Residents {
     }
 
     // Nobody is due for a bed that is gone or no longer tagged
+    // The bed lost its tag, so its resident goes: at once when it is loaded, otherwise it no longer holds the bed and leaves at its next check
+    public static void release(ServerWorld world, BlockPos bed) {
+        Either<UUID, Long> entry = record(world).get(bed);
+        forget(world, bed);
+        if(entry != null)
+            entry.ifLeft(resident -> {
+                if(world.getEntity(resident) instanceof NpcEntity npc)
+                    npc.discard();
+            });
+    }
+
     private static void forget(ServerWorld world, BlockPos bed) {
         writes(world).remove(bed);
     }
@@ -196,7 +207,7 @@ public class Residents {
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
-        NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links().stream().map(offset -> BedTag.resolve(bed, facing, offset)).toList(), refuge, nest.respawnDelay(), tag.watch());
+        NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links(bed, facing), refuge, nest.respawnDelay(), tag.watch());
         NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, household, stand);
         if(npc == null)
             return;

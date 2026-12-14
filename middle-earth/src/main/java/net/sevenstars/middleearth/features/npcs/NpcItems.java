@@ -11,6 +11,8 @@ import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.registration.ItemRegistrar;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.features.npcs.settlement.TagWandItem;
+import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.FactionDataComponent;
 import net.sevenstars.middleearth.item.dataComponents.RaceDataComponent;
@@ -21,6 +23,10 @@ public class NpcItems {
     // A class egg carries its class as a component, the plain egg picks one
     public static final Item NPC_SPAWN_EGG = ItemRegistrar.register("npc_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(NpcEntityTypes.NPC)), new Item.Settings(), null);
+
+    // For builders tagging beds in a template. It glints so it is not taken for a stick
+    public static final Item TAG_WAND = ItemRegistrar.register("bed_tag_wand", TagWandItem::new,
+            new Item.Settings().maxCount(1).component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true), ItemGroupsME.TOOLS_CONTENTS);
 
     public static final String RANDOM_NPC_EGG = "npc_random_spawn_egg";
     public static final String RANDOM_NPC_EGG_KEY = MiddleEarth.id(RANDOM_NPC_EGG).toTranslationKey("item");
