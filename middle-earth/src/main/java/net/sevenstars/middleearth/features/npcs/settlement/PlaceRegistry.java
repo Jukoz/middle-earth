@@ -17,22 +17,22 @@ import net.sevenstars.middleearth.features.npcs.classes.pools.WoodlandRealmNpcCl
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 public class PlaceRegistry {
-    public static final RegistryKey<Place> BRIGAND_DUNGEON = key("brigand_dungeon_pool");
-    public static final RegistryKey<Place> DALE_VILLAGE = key("dale_village_pool");
-    public static final RegistryKey<Place> DALE_KEEP = key("dale_keep_pool");
-    public static final RegistryKey<Place> EREBOR_GENERIC = key("erebor_generic_pool");
-    public static final RegistryKey<Place> GONDOR_VILLAGE = key("gondor_village_pool");
-    public static final RegistryKey<Place> GONDOR_LORD = key("gondor_lord_pool");
-    public static final RegistryKey<Place> GUNDABAD_CAMP = key("gundabad_camp_pool");
-    public static final RegistryKey<Place> ISENGARD_CAMP = key("isengard_camp_pool");
-    public static final RegistryKey<Place> LOTHLORIEN_HAMLET = key("lothlorien_hamlet_pool");
-    public static final RegistryKey<Place> MORDOR_CAMP = key("mordor_camp_pool");
-    public static final RegistryKey<Place> MORIA_HALL = key("moria_hall_pool");
-    public static final RegistryKey<Place> ROHAN_VILLAGE = key("rohan_village_pool");
-    public static final RegistryKey<Place> ROHAN_MILITARY = key("rohan_military_pool");
-    public static final RegistryKey<Place> SHIRE_VILLAGE = key("shire_village_pool");
-    public static final RegistryKey<Place> WOODLAND_REALM_HAMLET = key("woodland_realm_hamlet_pool");
-    public static final RegistryKey<Place> WOODLAND_REALM_HALL = key("woodland_realm_hall_pool");
+    public static final RegistryKey<Place> BRIGAND_DUNGEON = key("brigand_dungeon");
+    public static final RegistryKey<Place> DALE_VILLAGE = key("dale_village");
+    public static final RegistryKey<Place> DALE_KEEP = key("dale_keep");
+    public static final RegistryKey<Place> EREBOR_GENERIC = key("erebor_generic");
+    public static final RegistryKey<Place> GONDOR_VILLAGE = key("gondor_village");
+    public static final RegistryKey<Place> GONDOR_LORD = key("gondor_lord");
+    public static final RegistryKey<Place> GUNDABAD_CAMP = key("gundabad_camp");
+    public static final RegistryKey<Place> ISENGARD_CAMP = key("isengard_camp");
+    public static final RegistryKey<Place> LOTHLORIEN_HAMLET = key("lothlorien_hamlet");
+    public static final RegistryKey<Place> MORDOR_CAMP = key("mordor_camp");
+    public static final RegistryKey<Place> MORIA_HALL = key("moria_hall");
+    public static final RegistryKey<Place> ROHAN_VILLAGE = key("rohan_village");
+    public static final RegistryKey<Place> ROHAN_MILITARY = key("rohan_military");
+    public static final RegistryKey<Place> SHIRE_VILLAGE = key("shire_village");
+    public static final RegistryKey<Place> WOODLAND_REALM_HAMLET = key("woodland_realm_hamlet");
+    public static final RegistryKey<Place> WOODLAND_REALM_HALL = key("woodland_realm_hall");
 
     // A nest says who lives in a bed, never what they do: the job is on the bed. Folk may roll militia, workers are the plain worker class
     public static void bootstrap(Registerable<Place> context) {
