@@ -34,6 +34,7 @@
     "ShearItemMixin",
     "ShovelItemAccessor",
     "SpawnHelperMixin",
+    "StructureMixin",
     "StructurePoolBasedGeneratorMixin",
     "StructurePoolGeneratorMixin",
     "ToolComponentMixin",
