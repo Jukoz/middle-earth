@@ -8,7 +8,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
-import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTexturePattern;
+import net.sevenstars.middleearth.features.npcs.texturepresets.CharacterTexturePattern;
 
 import java.util.Optional;
 

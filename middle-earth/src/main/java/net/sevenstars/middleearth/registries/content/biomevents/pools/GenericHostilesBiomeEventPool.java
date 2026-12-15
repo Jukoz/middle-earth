@@ -2,7 +2,7 @@ package net.sevenstars.middleearth.registries.content.biomevents.pools;
 
 import net.minecraft.util.math.Vec3i;
 import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.types.NpcRegistry;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
 

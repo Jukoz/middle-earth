@@ -7,7 +7,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.ai.brain.sensor.CaveTrollAttackablesSensor;
-import net.sevenstars.middleearth.entity.ai.brain.sensor.NpcAttackablesSensor;
+import net.sevenstars.middleearth.features.npcs.ai.sensor.NpcAttackablesSensor;
 
 import java.util.function.Supplier;
 

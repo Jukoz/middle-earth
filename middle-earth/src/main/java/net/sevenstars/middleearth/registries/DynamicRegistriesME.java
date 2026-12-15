@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.registries;
 
+import net.sevenstars.middleearth.features.npcs.datagen.NpcProvider;
+import net.sevenstars.middleearth.features.npcs.datagen.TexturePresetsProvider;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
@@ -16,19 +18,19 @@ import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornVariant;
 import net.sevenstars.middleearth.entity.spider.SpiderVariant;
 import net.sevenstars.middleearth.registries.content.biomevents.BiomeEventRegistry;
 import net.sevenstars.middleearth.registries.content.greathornvariants.GreatHornVariantRegistry;
-import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
-import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.types.NpcRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
 import net.sevenstars.middleearth.registries.content.spidervariants.SpiderVariantRegistry;
 import net.sevenstars.middleearth.registries.content.structuremanagerdatas.StructureManagerDataRegistry;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
-import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
-import net.sevenstars.middleearth.resources.datas.texture_presets.TexturePresetDataPool;
+import net.sevenstars.middleearth.features.npcs.types.NpcType;
+import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTextureMaterial;
-import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTexturePattern;
+import net.sevenstars.middleearth.features.npcs.texturepresets.CharacterTextureMaterial;
+import net.sevenstars.middleearth.features.npcs.texturepresets.CharacterTexturePattern;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.StructureManagerData;
 
 public class DynamicRegistriesME extends DynamicRegistriesAPI {

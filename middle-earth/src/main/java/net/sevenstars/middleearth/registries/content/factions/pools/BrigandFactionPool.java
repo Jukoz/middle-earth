@@ -9,7 +9,7 @@ import net.sevenstars.middleearth.resources.datas.common.FactionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
 import net.sevenstars.middleearth.resources.datas.common.NpcRank;
-import net.sevenstars.middleearth.registries.content.npctypes.pools.BrigandNpcTypePool;
+import net.sevenstars.middleearth.features.npcs.types.pools.BrigandNpcTypePool;
 import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy;
 
 import java.util.HashMap;
