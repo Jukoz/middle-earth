@@ -4,12 +4,14 @@ import net.minecraft.client.render.DrawStyle;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import net.minecraft.world.debug.gizmo.TextGizmo;
 
 // Colours are 0xAARRGGBB. Call it from a world render event
 public class DebugDraw {
-    private static final double BOX_MARGIN = 0.02;
     private static final double DASH_LENGTH = 0.4;
     private static final float LINE_WIDTH = 2.5f;
     private static final float TEXT_SCALE = 16f;
@@ -30,8 +32,11 @@ public class DebugDraw {
             line(from.add(step.multiply(start)), from.add(step.multiply(Math.min(start + DASH_LENGTH, length))), color);
     }
 
-    public static void box(BlockPos pos, int color) {
-        box(new Box(pos).expand(BOX_MARGIN), color);
+    public static void block(BlockView world, BlockPos pos, int color) {
+        VoxelShape shape = world.getBlockState(pos).getOutlineShape(world, pos);
+        if(shape.isEmpty())
+            shape = VoxelShapes.fullCube();
+        shape.offset(pos).forEachEdge((x1, y1, z1, x2, y2, z2) -> line(new Vec3d(x1, y1, z1), new Vec3d(x2, y2, z2), color));
     }
 
     public static void box(Box box, int color) {

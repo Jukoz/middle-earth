@@ -18,6 +18,7 @@ public class Npcs implements Feature {
         Residents.register();
         CommandRegistrationCallback.EVENT.register(TagCommands::register);
         TagWand.register();
+        NpcDebugSync.register();
         WildFolk.register();
         // The schedule's tracks must exist before the server reads the timeline
         Feature.load(NpcSchedule.class);

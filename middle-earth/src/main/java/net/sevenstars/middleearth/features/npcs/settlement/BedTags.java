@@ -155,6 +155,11 @@ public class BedTags {
         return tag.links().isEmpty() && !stations(registries, tag).isEmpty();
     }
 
+    // False when the place was renamed or removed after the bed was tagged
+    public static boolean placeExists(RegistryWrapper.WrapperLookup registries, BedTag tag) {
+        return registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).isPresent();
+    }
+
     public static boolean rolls(RegistryWrapper.WrapperLookup registries, RegistryKey<Place> place, RegistryKey<NpcClass> npcClass) {
         return registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(place).map(found -> found.value().rolls(npcClass)).orElse(false);
     }

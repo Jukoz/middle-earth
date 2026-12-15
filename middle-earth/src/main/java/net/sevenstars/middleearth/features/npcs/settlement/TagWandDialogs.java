@@ -63,10 +63,9 @@ public class TagWandDialogs {
 
     // The selected bed: what it is, and a button for each thing to change
     public static Optional<Dialog> dialogFor(ServerPlayerEntity player, ServerWorld world) {
-        Optional<BlockPos> selected = TagWand.selected(player);
-        if(selected.isEmpty() || world.getBlockEntity(selected.get()) == null)
+        BlockEntity bed = TagWand.selected(player).map(world::getBlockEntity).orElse(null);
+        if(bed == null)
             return Optional.empty();
-        BlockEntity bed = world.getBlockEntity(selected.get());
         TagWand.Session session = TagWand.session(player);
         Optional<BedTag> tag = BedTags.tag(bed);
         List<Text> body = new ArrayList<>();
@@ -79,13 +78,16 @@ public class TagWandDialogs {
         } else {
             BedTag value = tag.get();
             List<String> links = BedTags.links(bed, value).stream().map(BlockPos::toShortString).toList();
-            body.add(Text.literal(BedTags.summary(value)).formatted(Formatting.GREEN));
-            body.add(nestHint(value.word()).copy().formatted(Formatting.GRAY));
+            if(BedTags.placeExists(world.getRegistryManager(), value)) {
+                body.add(Text.literal(BedTags.summary(value)).formatted(Formatting.GREEN));
+                body.add(nestHint(value.word()).copy().formatted(Formatting.GRAY));
+            } else
+                body.add(Text.translatable(key("body_unknown_place"), value.place().getValue().toString()).formatted(Formatting.RED));
             body.add(Text.translatable(key("body_links"), links.isEmpty() ? Text.translatable(key("none")) : Text.literal(String.join("  |  ", links))));
             if(BedTags.needsLinks(world.getRegistryManager(), value))
                 body.add(Text.translatable(key("body_no_links"), BedTags.pretty(value.job().get())).formatted(Formatting.GOLD));
             value.npcClass().ifPresent(npcClass -> body.add(Text.translatable(key("body_class"), BedTags.pretty(npcClass)).formatted(Formatting.GRAY)));
-            buttons.add(button(Text.translatable(key("button_place"), BedTags.pretty(value.place())), WandAction.PICK_PLACE));
+            buttons.add(button(Text.translatable(key("button_place"), BedTags.pretty(session.placing.orElse(value.place()))), WandAction.PICK_PLACE));
             buttons.add(button(Text.translatable(key("button_nest"), value.word()), Optional.of(nestHint(value.word())), WandAction.PICK_NEST, "", DialogButtonData.DEFAULT_WIDTH));
             buttons.add(button(Text.translatable(key("button_job"), value.job().map(BedTags::pretty).orElse(NONE)), WandAction.PICK_JOB));
             buttons.add(button(Text.translatable(key("button_watch"), value.watch().map(BedTag.Watch::asString).orElse(NONE)), Optional.of(Text.translatable(key("watch_hint"))),
@@ -95,7 +97,7 @@ public class TagWandDialogs {
         if(session.stamp.isPresent())
             buttons.add(button(Text.translatable(key("button_forget")), Optional.of(Text.translatable(key("forget_hint"))), WandAction.FORGET, "", DialogButtonData.DEFAULT_WIDTH));
         DialogActionButtonData done = new DialogActionButtonData(new DialogButtonData(Text.translatable(key("done")), DialogButtonData.DEFAULT_WIDTH), Optional.empty());
-        return Optional.of(dialog(Text.translatable(key("title"), selected.get().toShortString()), body, buttons, 2, done));
+        return Optional.of(dialog(Text.translatable(key("title"), bed.getPos().toShortString()), body, buttons, 2, done));
     }
 
     // One button per choice, the current one marked; Back returns to the bed
@@ -108,9 +110,11 @@ public class TagWandDialogs {
         player.openDialog(RegistryEntry.of(dialog(Text.translatable(key(title)), List.of(), buttons, 3, button(Text.translatable(key("back")), WandAction.MENU))));
     }
 
+    // Vanilla disconnects the player over a dialog with no buttons, so an empty one gets an exit button
     private static Dialog dialog(Text title, List<Text> body, List<DialogActionButtonData> buttons, int columns, DialogActionButtonData exit) {
         List<DialogBody> lines = body.stream().<DialogBody>map(line -> new PlainMessageDialogBody(line, PlainMessageDialogBody.DEFAULT_WIDTH)).toList();
-        return new MultiActionDialog(new DialogCommonData(title, Optional.empty(), true, false, AfterAction.CLOSE, lines, List.of()), buttons, Optional.of(exit), columns);
+        DialogCommonData common = new DialogCommonData(title, Optional.empty(), true, false, AfterAction.CLOSE, lines, List.of());
+        return buttons.isEmpty() ? new MultiActionDialog(common, List.of(exit), Optional.empty(), 1) : new MultiActionDialog(common, buttons, Optional.of(exit), columns);
     }
 
     private static DialogActionButtonData button(Text label, WandAction action) {
@@ -150,25 +154,25 @@ public class TagWandDialogs {
 
     private static void act(ServerPlayerEntity player, ServerWorld world, WandAction action, String value) throws CommandSyntaxException {
         TagWand.Session session = TagWand.session(player);
-        BlockEntity bed = BedTags.bedAt(world, TagWand.selected(player).orElseThrow(TagWand.NO_SELECTION::create));
+        BlockEntity bed = TagWand.selectedBed(player);
         Optional<BedTag> tag = BedTags.tag(bed);
         var places = world.getRegistryManager().getOrThrow(DynamicRegistriesME.PLACE);
+        // The place just picked, or the bed's if it still exists
+        Optional<RegistryKey<Place>> place = session.placing.or(() -> tag.map(BedTag::place)).filter(places::contains);
         switch(action) {
             case MENU -> open(player, world);
             case PICK_PLACE -> {
                 List<RegistryKey<Place>> keys = sorted(places);
                 picker(player, "pick_place", keys.stream().map(key -> key.getValue().toString()).toList(),
-                        session.placing.or(() -> tag.map(BedTag::place)).map(key -> key.getValue().toString()), WandAction.PLACE,
+                        place.map(key -> key.getValue().toString()), WandAction.PLACE,
                         keys.stream().<Text>map(key -> Text.literal(BedTags.pretty(key))).toList(), keys.stream().<Optional<Text>>map(key -> Optional.empty()).toList());
             }
             case PICK_NEST -> {
-                // The place just picked, else the bed's
-                Optional<RegistryKey<Place>> place = session.placing.or(() -> tag.map(BedTag::place));
                 if(place.isEmpty()) {
                     act(player, world, WandAction.PICK_PLACE, "");
                     return;
                 }
-                List<String> nests = places.getOptionalValue(place.get()).map(found -> found.nests().keySet().stream().sorted().toList()).orElse(List.of());
+                List<String> nests = places.getValueOrThrow(place.get()).nests().keySet().stream().sorted().toList();
                 Optional<String> current = session.placing.isEmpty() ? tag.map(BedTag::word) : Optional.empty();
                 picker(player, "pick_nest", nests, current, WandAction.NEST, nests.stream().<Text>map(Text::literal).toList(), nests.stream().map(nest -> Optional.of(nestHint(nest))).toList());
             }
@@ -199,7 +203,6 @@ public class TagWandDialogs {
                 }
             }
             case NEST -> {
-                Optional<RegistryKey<Place>> place = session.placing.or(() -> tag.map(BedTag::place));
                 if(place.isEmpty()) {
                     act(player, world, WandAction.PICK_PLACE, "");
                     return;
@@ -235,7 +238,7 @@ public class TagWandDialogs {
 
     // The bed's tag was set from the dialog: it becomes the stamp, and a class override its new place never rolls goes, and the builder is told
     private static void changed(ServerPlayerEntity player, ServerWorld world, BlockEntity bed, BedTag tag) throws CommandSyntaxException {
-        TagWand.session(player).stamp = Optional.of(TagWand.Stamp.of(tag));
+        TagWand.session(player).stamp = TagWand.Stamp.of(world, tag);
         if(tag.npcClass().isPresent() && !BedTags.rolls(world.getRegistryManager(), tag.place(), tag.npcClass().get())) {
             BedTags.edit(bed, old -> old.withClass(Optional.empty()));
             TagWand.say(player, Text.translatable(key("class_dropped"), BedTags.pretty(tag.npcClass().get())).formatted(Formatting.GOLD));

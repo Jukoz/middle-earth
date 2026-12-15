@@ -44,9 +44,11 @@ public class NpcTranslations {
         builder.add(of("npc_tag.wand.status_stamp"), "Stamp: %s");
         builder.add(of("npc_tag.wand.status_no_stamp"), "No stamp");
         builder.add(of("npc_tag.wand.untagged_short"), "untagged");
+        builder.add(of("npc_tag.wand.selection_far"), "The selected bed is too far away to edit. Go back to it, or click another");
         builder.add(of("npc_tag.wand.title"), "Bed %s");
         builder.add(of("npc_tag.wand.body_untagged"), "Untagged. Pick a place, then a nest");
         builder.add(of("npc_tag.wand.body_links"), "Links: %s");
+        builder.add(of("npc_tag.wand.body_unknown_place"), "This bed names a place that no longer exists (%s). Pick its place again");
         builder.add(of("npc_tag.wand.none"), "none");
         builder.add(of("npc_tag.wand.button_place"), "Place: %s");
         builder.add(of("npc_tag.wand.button_nest"), "Nest: %s");

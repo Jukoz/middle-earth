@@ -20,6 +20,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcItems;
 import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
@@ -39,12 +40,14 @@ public class TagWand {
     // A click's message stays this long before the status line takes the action bar back
     private static final int MESSAGE_TICKS = 60;
 
-    static final SimpleCommandExceptionType NO_SELECTION = new SimpleCommandExceptionType(Text.translatable(key("select_first")));
+    private static final SimpleCommandExceptionType NO_SELECTION = new SimpleCommandExceptionType(Text.translatable(key("select_first")));
+    private static final SimpleCommandExceptionType SELECTION_FAR = new SimpleCommandExceptionType(Text.translatable(key("selection_far")));
 
     // What an untagged bed gets on a click. A watch is per bed, so it is never stamped
     record Stamp(RegistryKey<Place> place, String nest, Optional<RegistryKey<NpcJob>> job) {
-        static Stamp of(BedTag tag) {
-            return new Stamp(tag.place(), tag.word(), tag.job());
+        // Empty when the tag's place is gone
+        static Optional<Stamp> of(ServerWorld world, BedTag tag) {
+            return BedTags.placeExists(world.getRegistryManager(), tag) ? Optional.of(new Stamp(tag.place(), tag.word(), tag.job())) : Optional.empty();
         }
 
         String summary() {
@@ -54,8 +57,7 @@ public class TagWand {
 
     // Per player and not saved. Placing is a place picked for the selected bed whose nest is still to be picked
     static class Session {
-        RegistryKey<World> world;
-        BlockPos bed;
+        Optional<GlobalPos> bed = Optional.empty();
         Optional<Stamp> stamp = Optional.empty();
         Optional<RegistryKey<Place>> placing = Optional.empty();
         long quietUntil;
@@ -68,21 +70,30 @@ public class TagWand {
         UseItemCallback.EVENT.register(TagWand::useInAir);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SESSIONS.remove(handler.getPlayer().getUuid()));
         ServerTickEvents.END_SERVER_TICK.register(TagWand::status);
-        TagLabels.register();
     }
 
     public static boolean holding(PlayerEntity player) {
         return player.getMainHandStack().isOf(NpcItems.TAG_WAND) || player.getOffHandStack().isOf(NpcItems.TAG_WAND);
     }
 
+    public static boolean wielding(PlayerEntity player) {
+        return holding(player) && player.isCreativeLevelTwoOp();
+    }
+
     static Session session(PlayerEntity player) {
         return SESSIONS.computeIfAbsent(player.getUuid(), uuid -> new Session());
     }
 
-    // The selected bed, when it is in this world
-    static Optional<BlockPos> selected(ServerPlayerEntity player) {
-        Session session = SESSIONS.get(player.getUuid());
-        return session == null || session.bed == null || !session.world.equals(player.getEntityWorld().getRegistryKey()) ? Optional.empty() : Optional.of(session.bed);
+    // Empty when the bed isn't loaded or is in another world
+    public static Optional<BlockPos> selected(ServerPlayerEntity player) {
+        World world = player.getEntityWorld();
+        return session(player).bed.filter(bed -> bed.dimension().equals(world.getRegistryKey())).map(GlobalPos::pos).filter(world::isPosLoaded);
+    }
+
+    static BlockEntity selectedBed(ServerPlayerEntity player) throws CommandSyntaxException {
+        if(session(player).bed.isEmpty())
+            throw NO_SELECTION.create();
+        return BedTags.bedAt(player.getEntityWorld(), selected(player).orElseThrow(SELECTION_FAR::create));
     }
 
     static String key(String name) {
@@ -130,8 +141,7 @@ public class TagWand {
         BlockEntity bed = BedTags.bedAt(world, pos);
         Session session = session(player);
         boolean wasSelected = selected(player).filter(bed.getPos()::equals).isPresent();
-        session.world = world.getRegistryKey();
-        session.bed = bed.getPos();
+        session.bed = Optional.of(GlobalPos.create(world.getRegistryKey(), bed.getPos()));
         session.placing = Optional.empty();
         String at = bed.getPos().toShortString();
         if(player.isSneaking()) {
@@ -147,22 +157,18 @@ public class TagWand {
             say(player, Text.translatable(key("stamped"), at, BedTags.summary(stamped)).formatted(Formatting.GREEN));
         } else if(tag.isPresent() && !wasSelected) {
             // A tagged bed becomes the stamp, so the next beds can be given the same
-            session.stamp = Optional.of(Stamp.of(tag.get()));
+            session.stamp = Stamp.of(world, tag.get());
             say(player, Text.translatable(key("selected"), at, BedTags.summary(tag.get())));
         } else
             TagWandDialogs.open(player, world);
     }
 
     private static void clickLink(ServerPlayerEntity player, ServerWorld world, BlockPos target) throws CommandSyntaxException {
-        Optional<BlockPos> selected = selected(player);
-        if(selected.isEmpty()) {
-            say(player, Text.translatable(key("select_first")));
-            return;
-        }
-        BlockEntity bed = BedTags.bedAt(world, selected.get());
+        BlockEntity bed = selectedBed(player);
+        String at = bed.getPos().toShortString();
         BedTag tag = BedTags.tag(bed).orElse(null);
         if(tag == null) {
-            say(player, Text.translatable(key("link_untagged"), selected.get().toShortString()).formatted(Formatting.RED));
+            say(player, Text.translatable(key("link_untagged"), at).formatted(Formatting.RED));
             return;
         }
         boolean added = BedTags.toggleLink(bed, target);
@@ -173,7 +179,7 @@ public class TagWand {
             say(player, Text.translatable(key("odd_link"), block, BedTags.pretty(tag.job().get()),
                     String.join(", ", stations.stream().map(StationKind::asString).toList())).formatted(Formatting.GOLD));
         else
-            say(player, Text.translatable(key(added ? "linked" : "unlinked"), block, target.toShortString(), selected.get().toShortString())
+            say(player, Text.translatable(key(added ? "linked" : "unlinked"), block, target.toShortString(), at)
                     .formatted(added ? Formatting.GREEN : Formatting.YELLOW));
     }
 
@@ -182,7 +188,7 @@ public class TagWand {
         if(server.getTicks() % STATUS_EVERY != 0)
             return;
         for(ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            if(!holding(player) || !player.isCreativeLevelTwoOp())
+            if(!wielding(player))
                 continue;
             Session session = session(player);
             if(player.getEntityWorld().getTime() < session.quietUntil)
