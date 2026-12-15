@@ -39,6 +39,7 @@ public class CloakCapeModel extends ChestplateAddonModel {
             degree = Math.max(0.0F, degree);
             degree = Math.min(MAX_ANGLE_CLOAK, degree);
 
+            if(renderStateAccess.getVelocity() == null) return;
             double result = renderStateAccess.getVelocity().dotProduct(currentVelocity);
 
             if(result > 0) {
