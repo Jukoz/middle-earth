@@ -1,34 +1,30 @@
 package net.sevenstars.middleearth.block.registration;
 
+import net.sevenstars.middleearth.features.storage.block.CrateBlock;
+import net.sevenstars.middleearth.features.storage.block.ThinBarrelBlock;
+
+import net.sevenstars.middleearth.common.registration.BlockRegistrar;
 import net.minecraft.block.piston.PistonBehavior;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.*;
 import net.sevenstars.middleearth.block.special.artefact.arkenstone.ArkenstoneBlock;
 import net.sevenstars.middleearth.block.special.artefact.arkenstone.ArkenstoneWallBlock;
-import net.sevenstars.middleearth.block.special.artisantable.ArtisanTable;
+import net.sevenstars.middleearth.features.artisan.block.ArtisanTable;
 import net.sevenstars.middleearth.block.special.beds.CustomBedBlock;
-import net.sevenstars.middleearth.block.special.bellows.BellowsBlock;
 import net.sevenstars.middleearth.block.special.candles.*;
-import net.sevenstars.middleearth.block.special.coffers.*;
 import net.sevenstars.middleearth.block.special.curtains.CurtainsBlock;
 import net.sevenstars.middleearth.block.special.curtains.SmallCurtainsBlock;
 import net.sevenstars.middleearth.block.special.doors.*;
 import net.sevenstars.middleearth.block.special.fireBlocks.*;
 import net.sevenstars.middleearth.block.special.fire_of_orthanc.FireOfOrthancBlock;
-import net.sevenstars.middleearth.block.special.forge.ForgeBlock;
-import net.sevenstars.middleearth.block.special.inscriptiontable.InscriptionTableblock;
-import net.sevenstars.middleearth.block.special.plate.PlateBlock;
+import net.sevenstars.middleearth.features.inscription.block.InscriptionTableblock;
+import net.sevenstars.middleearth.features.cooking.block.plate.PlateBlock;
 import net.sevenstars.middleearth.block.special.pots.AmphoraBlock;
 import net.sevenstars.middleearth.block.special.pots.FatPotBlock;
 import net.sevenstars.middleearth.block.special.pots.JarBlock;
 import net.sevenstars.middleearth.block.special.pots.JugBlock;
-import net.sevenstars.middleearth.block.special.reinforcedChest.ReinforcedChestBlock;
-import net.sevenstars.middleearth.block.special.sack.SackBlock;
-import net.sevenstars.middleearth.block.special.shapingAnvil.dwarvenTreatedAnvil.DwarvenShapingAnvilBlock;
-import net.sevenstars.middleearth.block.special.shapingAnvil.elvenTreatedAnvil.ElvenTreatedAnvilblock;
-import net.sevenstars.middleearth.block.special.shapingAnvil.orcishTreatedAnvil.OrcishTreatedAnvilblock;
-import net.sevenstars.middleearth.block.special.shapingAnvil.stoneanvil.StoneAnvilBlock;
-import net.sevenstars.middleearth.block.special.shapingAnvil.treatedAnvil.TreatedAnvilblock;
+import net.sevenstars.middleearth.features.storage.block.reinforcedChest.ReinforcedChestBlock;
+import net.sevenstars.middleearth.features.storage.block.sack.SackBlock;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlock;
 import net.sevenstars.middleearth.block.special.statues.FlipStatueBlock;
 import net.sevenstars.middleearth.block.special.statues.StatueBlock;
@@ -38,12 +34,13 @@ import net.sevenstars.middleearth.block.special.toggeable_lights.*;
 import net.sevenstars.middleearth.block.special.torches.METorchBlock;
 import net.sevenstars.middleearth.block.special.torches.MEWallTorchBlock;
 import net.sevenstars.middleearth.block.special.torches.OrcSconceBlock;
-import net.sevenstars.middleearth.block.special.wood_pile.WoodPileBlock;
+import net.sevenstars.middleearth.features.storage.block.wood_pile.WoodPileBlock;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.minecraft.block.*;
 import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.sound.BlockSoundGroup;
@@ -57,64 +54,40 @@ import java.util.function.ToIntFunction;
 public class DecorativeBlockRegistryME {
 
     public static final Block SILVER_LANTERN = registerBlock("silver_lantern",
-            SilverLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            SilverLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
     public static final Block WALL_SILVER_LANTERN = registerBlock("silver_lantern_wall",
-            WallSilverLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            WallSilverLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
     public static final Block LEAD_LANTERN = registerBlock("lead_lantern",
-            LeadLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            LeadLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
     public static final Block WALL_LEAD_LANTERN = registerBlock("lead_lantern_wall",
-            WallLeadLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            WallLeadLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
     public static final Block CRUDE_LANTERN = registerBlock("crude_lantern",
-            CrudeLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).nonOpaque());
+            CrudeLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
     public static final Block WALL_CRUDE_LANTERN = registerBlock("crude_lantern_wall",
-            WallCrudeLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            WallCrudeLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
     public static final Block ELVEN_LANTERN = registerBlock("elven_lantern",
-            ElvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            ElvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
     public static final Block WALL_ELVEN_LANTERN = registerBlock("elven_lantern_wall",
-            WallElvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            WallElvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
     public static final Block DWARVEN_LANTERN = registerBlock("dwarven_lantern",
-            DwarvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).nonOpaque());
+            DwarvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
     public static final Block WALL_DWARVEN_LANTERN = registerBlock("dwarven_lantern_wall",
-            WallDwarvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            WallDwarvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
     
     public static final Block CRYSTAL_LAMP = registerBlock("crystal_lamp",
-            CrystalLampBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).nonOpaque());
+            CrystalLampBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
     public static final Block WALL_CRYSTAL_LAMP = registerBlock("crystal_lamp_wall",
-            WallCrystalLampBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            WallCrystalLampBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
     public static final Block TREATED_STEEL_LANTERN = registerBlock("treated_steel_lantern",
-            ShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).nonOpaque());
+            ShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
     public static final Block WALL_TREATED_STEEL_LANTERN = registerBlock("treated_steel_lantern_wall",
-            WallShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f));
+            WallShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
-    public static final Block FORGE = registerBlock("forge",
-            ForgeBlock::new, AbstractBlock.Settings.copy(Blocks.BRICKS).luminance(createLightLevelFromLitBlockState(15)).strength(1.65f).requiresTool());
-
-    public static final Block STONE_ANVIL = registerBlock("stone_anvil",
-            StoneAnvilBlock::new, AbstractBlock.Settings.copy(Blocks.STONE).requiresTool().nonOpaque());
-
-    public static final Block TREATED_ANVIL = registerBlock("treated_anvil",
-            TreatedAnvilblock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(1.65f).requiresTool().nonOpaque());
-    public static final Block DWARVEN_TREATED_ANVIL = registerBlock("dwarven_treated_anvil",
-            DwarvenShapingAnvilBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(1.65f).requiresTool().nonOpaque());
-    public static final Block ELVEN_TREATED_ANVIL = registerBlock("elven_treated_anvil",
-            ElvenTreatedAnvilblock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(1.65f).requiresTool().nonOpaque());
-    public static final Block ORCISH_TREATED_ANVIL = registerBlock("orcish_treated_anvil",
-            OrcishTreatedAnvilblock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(1.65f).requiresTool().nonOpaque());
-
-    public static final Block BELLOWS = registerBlock("bellows",
-            BellowsBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
-
-    public static final Block ARTISAN_TABLE = registerBlock("artisan_table",
-            ArtisanTable::new, AbstractBlock.Settings.copy(Blocks.SMITHING_TABLE).nonOpaque());
-    public static final Block ORCISH_ARTISAN_TABLE = registerBlock("orcish_artisan_table",
-            ArtisanTable::new, AbstractBlock.Settings.copy(Blocks.SMITHING_TABLE).nonOpaque());
-    public static final Block INSCRIPTION_TABLE = registerBlock("inscription_table",
-            InscriptionTableblock::new, AbstractBlock.Settings.copy(Blocks.SMITHING_TABLE).nonOpaque());
 
     public static final Block STRUCTURE_MANAGER = registerBlock("structure_manager",
             StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
@@ -131,43 +104,6 @@ public class DecorativeBlockRegistryME {
             TrialSpawnerBlock::new, AbstractBlock.Settings.copy(Blocks.TRIAL_SPAWNER));
     public static final Block SPIDER_VAULT = registerBlock("spider_vault",
             VaultBlock::new, AbstractBlock.Settings.copy(Blocks.VAULT).nonOpaque());
-
-    public static final Block SMALL_CRATE = registerBlock("small_crate",
-            CrateBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block THIN_BARREL = registerBlock("thin_barrel",
-            ThinBarrelBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block LARCH_COFFER = registerBlock("larch_coffer",
-            LarchCofferBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
-                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block PINE_COFFER = registerBlock("pine_coffer",
-            PineCofferBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
-                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block SPRUCE_COFFER = registerBlock("spruce_coffer",
-            SpruceCofferBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.SPRUCE_BROWN)
-                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block FIR_COFFER = registerBlock("fir_coffer",
-            FirCofferBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
-                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block BEECH_COFFER = registerBlock("beech_coffer",
-            BeechCofferBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
-                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block CHESTNUT_COFFER = registerBlock("chestnut_coffer",
-            ChestnutCofferBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
-                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block OAK_COFFER = registerBlock("oak_coffer",
-            OakCofferBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
-                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block WILLOW_COFFER = registerBlock("willow_coffer",
-            WillowCofferBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
-                    .instrument(NoteBlockInstrument.BASS).strength(2.0f, 3.0F).sounds(BlockSoundGroup.WOOD).nonOpaque());
-    public static final Block REINFORCED_CHEST = registerBlock("reinforced_chest",
-            ReinforcedChestBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).instrument(NoteBlockInstrument.BASS).strength(5.0f).sounds(BlockSoundGroup.WOOD).nonOpaque().requiresTool());
-
-    public static final Block SACK = registerBlock("sack",
-            SackBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_WHITE).sounds(BlockSoundGroup.WOOL).nonOpaque());
-
-    public static final Block WOOD_PILE = registerBlock("wood_pile",
-            WoodPileBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).strength(1.0f).nonOpaque());
 
     public static final Block OLD_SKULL = registerBlockWithItem("old_skull",
             OldSkullBlock::new, AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).nonOpaque().sounds(BlockSoundGroup.BONE));
@@ -233,12 +169,6 @@ public class DecorativeBlockRegistryME {
     public static final Block TORCH_OF_ORTHANC = registerBlock("torch_of_orthanc",
             (settings) -> new TorchOfOrthancBlock(settings, ParticleTypes.FLAME), AbstractBlock.Settings.copy(Blocks.TORCH).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
 
-    public static final Block CERAMIC_PLATE = registerBlockWithItem("ceramic_plate",
-            PlateBlock::new, AbstractBlock.Settings.copy(Blocks.STONE_PRESSURE_PLATE).breakInstantly());
-    public static final Block ROTTEN_PLATE = registerBlockWithItem("rotten_plate",
-            PlateBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PRESSURE_PLATE).breakInstantly());
-    public static final Block SILVER_PLATE = registerBlockWithItem("silver_plate",
-            PlateBlock::new, AbstractBlock.Settings.copy(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE).breakInstantly());
     public static final Block TAPPER = registerBlock("tapper",
             TapperBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD).breakInstantly().nonOpaque());
 
@@ -644,15 +574,15 @@ public class DecorativeBlockRegistryME {
             ChainBlock::new, AbstractBlock.Settings.copy(Blocks.WHITE_WOOL).noCollision());
 
     public static final Block BRONZE_CHAIN = registerBlockWithItem("bronze_chain",
-            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.CHAIN));
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
     public static final Block BRONZE_BROAD_CHAIN = registerBlockWithItem("bronze_broad_chain",
-            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.CHAIN));
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
     public static final Block CRUDE_CHAIN = registerBlockWithItem("crude_chain",
-            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.CHAIN));
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.oxidized()));
     public static final Block CRUDE_BROAD_CHAIN = registerBlockWithItem("crude_broad_chain",
-            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.CHAIN));
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.oxidized()));
     public static final Block SPIKY_CHAIN = registerBlockWithItem("spiky_chain",
-            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.CHAIN));
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_CHAIN));
 
     public static final Block CHIMNEY = registerBlockWithItem("chimney",
             ChimneyBlock::new, AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).requiresTool());
@@ -700,69 +630,72 @@ public class DecorativeBlockRegistryME {
             ThickLadderBlock::new, AbstractBlock.Settings.copy(Blocks.WHITE_WOOL).sounds(BlockSoundGroup.WOOL).burnable());
 
     public static final Block TALL_BLACK_PINE_DOOR = registerBlock("tall_black_pine_door",
-            LargeDoor3x1::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS));
+            LargeDoor3x1::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).pistonBehavior(PistonBehavior.BLOCK));
     public static final Block TALL_FIR_DOOR = registerBlock("tall_fir_door",
-            LargeDoor3x1::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS));
+            LargeDoor3x1::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block OAK_STABLE_DOOR = registerBlock("oak_stable_door",
-            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block REINFORCED_BLACK_PINE_DOOR = registerBlock("reinforced_black_pine_door",
-            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block REINFORCED_SPRUCE_DOOR = registerBlock("reinforced_spruce_door",
-            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block SIMPLE_LARCH_GATE = registerBlock("simple_larch_gate",
-            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block RICKETY_SIMPLE_LARCH_DOOR = registerBlock("rickety_simple_larch_door",
-            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block SPRUCE_STABLE_DOOR = registerBlock("spruce_stable_door",
-            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block LARGE_STURDY_DOOR = registerBlock("large_sturdy_door",
-            LargeDoor5x3::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor5x3::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block LARGE_BEECH_FENCE_GATE = registerBlock("large_beech_fence_gate",
-            LargeDoor1x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor1x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block LARCH_HOBBIT_DOOR = registerBlock("larch_hobbit_door",
-            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block SPRUCE_HOBBIT_DOOR = registerBlock("spruce_hobbit_door",
-            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block BLUE_HOBBIT_DOOR = registerBlock("blue_hobbit_door",
-            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block GREEN_HOBBIT_DOOR = registerBlock("green_hobbit_door",
-            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block LIGHT_BLUE_HOBBIT_DOOR = registerBlock("light_blue_hobbit_door",
-            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block RED_HOBBIT_DOOR = registerBlock("red_hobbit_door",
-            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block YELLOW_HOBBIT_DOOR = registerBlock("yellow_hobbit_door",
-            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor2x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block GREAT_GONDORIAN_GATE = registerBlock("great_gondorian_gate",
-            LargeDoor10x5::new, AbstractBlock.Settings.copy(Blocks.IRON_DOOR).nonOpaque());
+            LargeDoor10x5::new, AbstractBlock.Settings.copy(Blocks.IRON_DOOR).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block GREAT_DWARVEN_GATE = registerBlock("great_dwarven_gate",
-            LargeDoor5x2::new, AbstractBlock.Settings.copy(Blocks.IRON_DOOR).nonOpaque());
+            LargeDoor5x2::new, AbstractBlock.Settings.copy(Blocks.IRON_DOOR).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block HIDDEN_DWARVEN_DOOR = registerBlock("hidden_dwarven_door",
-            LargeThickDoor3x2::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque());
+            LargeThickDoor3x2::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block VARNISHED_DWARVEN_DOOR = registerBlock("varnished_dwarven_door",
-            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.IRON_DOOR).nonOpaque());
+            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.IRON_DOOR).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
     public static final Block RUINED_DWARVEN_DOOR = registerBlock("ruined_dwarven_door",
-            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
+            LargeDoor4x2::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block GREAT_ELVEN_GATE = registerBlock("great_elven_gate",
-            LargeDoor6x2::new, AbstractBlock.Settings.copy(Blocks.OAK_DOOR).nonOpaque());
+            LargeDoor6x2::new, AbstractBlock.Settings.copy(Blocks.OAK_DOOR).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block GREAT_ORCISH_GATE = registerBlock("great_orcish_gate",
-            LargeDoor10x4::new, AbstractBlock.Settings.copy(Blocks.IRON_DOOR).nonOpaque());
+            LargeDoor10x4::new, AbstractBlock.Settings.copy(Blocks.IRON_DOOR).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block FANCY_BED = registerBlockWithItem("fancy_bed",
-            (settings) -> new CustomBedBlock(DyeColor.BLACK, settings), AbstractBlock.Settings.copy(Blocks.BLACK_BED));
+            (settings) -> new CustomBedBlock(DyeColor.BLACK, settings), AbstractBlock.Settings.copy(Blocks.BLACK_BED),
+            new Item.Settings().maxCount(1));
     public static final Block FUR_BED = registerBlockWithItem("fur_bed",
-            (settings) -> new CustomBedBlock(DyeColor.BLACK, settings), AbstractBlock.Settings.copy(Blocks.BLACK_BED));
+            (settings) -> new CustomBedBlock(DyeColor.BLACK, settings), AbstractBlock.Settings.copy(Blocks.BLACK_BED),
+            new Item.Settings().maxCount(1));
     public static final Block STRAW_BED = registerBlockWithItem("straw_bed",
-            (settings) -> new CustomBedBlock(DyeColor.BLACK, settings), AbstractBlock.Settings.copy(Blocks.BLACK_BED));
+            (settings) -> new CustomBedBlock(DyeColor.BLACK, settings), AbstractBlock.Settings.copy(Blocks.BLACK_BED),
+            new Item.Settings().maxCount(1));
 
     public static final Block ARKENSTONE = registerBlock("arkenstone",
             ArkenstoneBlock::new, AbstractBlock.Settings.copy(Blocks.AMETHYST_BLOCK).luminance((state -> 7)).nonOpaque().requiresTool());
@@ -774,18 +707,15 @@ public class DecorativeBlockRegistryME {
                     .sounds(BlockSoundGroup.WOOD).allowsSpawning(Blocks::never).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never));
 
     public static Block registerBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
-        Block block = (Block)factory.apply(settings.registryKey(BlockRegistryME.keyOfBlock(name)));
-        RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.BLOCK, name));
-        return Registry.register(Registries.BLOCK, BlockRegistryME.keyOfBlock(name), block);
+        return BlockRegistrar.register(name, factory, settings);
     }
 
     public static Block registerBlockWithItem(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
-        Block block = (Block)factory.apply(settings.registryKey(BlockRegistryME.keyOfBlock(name)));
-        BlockRegistryME.registerBlockItem(name, block);
-        ItemGroupsME.DECORATIVES_BLOCKS_CONTENT.add(block.asItem().getDefaultStack());
-        TranslationEntries.blockEntries.add(block);
-        RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.BLOCK, name));
-        return Registry.register(Registries.BLOCK, BlockRegistryME.keyOfBlock(name), block);
+        return registerBlockWithItem(name, factory, settings, new Item.Settings());
+    }
+
+    public static Block registerBlockWithItem(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings, Item.Settings itemSettings) {
+        return BlockRegistrar.registerWithItem(name, factory, settings, itemSettings, ItemGroupsME.DECORATIVES_BLOCKS_CONTENT);
     }
 
     private static ToIntFunction<BlockState> createLightLevelFromLitBlockState(int litLevel) {

@@ -159,7 +159,7 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
     public void respawnAllEntities() {
         if(structureNestList == null)
             return;
-        if(world == null || world.isClient)
+        if(world == null || world.isClient())
             return;
         for(var nest : structureNestList.getManagers()){
             nest.forceRespawn(managerData, (ServerWorld) world, pos);
@@ -167,6 +167,7 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
     }
 
     public boolean subscribeNest(BlockPos nestPos, Identifier managerId, Identifier nestId, int spawnRadius) {
+        refreshManagerData();
         if(!enabled || managerId == null || structureManagerIdentifier == null || managerData == null || managerId.compareTo(this.structureManagerIdentifier) != 0)
             return false;
 
@@ -177,9 +178,9 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
     }
 
     public static void triggerDeathSignal(BlockPos pos, LivingEntity entity) {
-        if(entity.getWorld().isClient)
+        if(entity.getEntityWorld().isClient())
             return;
-        StructureManagerBlockEntity blockEntity = (StructureManagerBlockEntity) entity.getWorld().getBlockEntity(pos);
+        StructureManagerBlockEntity blockEntity = (StructureManagerBlockEntity) entity.getEntityWorld().getBlockEntity(pos);
         if(blockEntity != null && !blockEntity.isRemoved()){
             blockEntity.structureNestList.computeDeath(entity);
             blockEntity.world.markDirty(pos);
@@ -187,12 +188,12 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
     }
 
     private void tickEvent(World world, BlockPos blockPos, BlockState blockState) {
-        if(!world.isClient && worldWasSet){
+        if(!world.isClient() && worldWasSet){
             tryToInitializeManager(world);
             this.worldWasSet = false;
         }
 
-        if (!world.isClient && !this.registered) {
+        if (!world.isClient() && !this.registered) {
             StructureManagerService.register(this);
             this.registered = true;
         }
@@ -201,6 +202,7 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
             return;
 
         ServerWorld serverWorld = (ServerWorld) world;
+        refreshManagerData();
         if(structureNestList == null)
             return;
 
@@ -222,8 +224,14 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
             wellnessChecked = true;
     }
 
+    // The pool data is looked up, not saved, so a manager loaded from disk has to fetch it again
+    private void refreshManagerData() {
+        if(managerData == null && enabled && structureManagerIdentifier != null && world != null && !world.isClient())
+            managerData = StructureManagerService.getStructureManagerData(world, structureManagerIdentifier);
+    }
+
     private void tryToInitializeManager(World world){
-        if(world.isClient)
+        if(world.isClient())
             return;
         if(!toInitialize || enabled)
             return;

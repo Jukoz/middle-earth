@@ -1,5 +1,18 @@
 package net.sevenstars.middleearth.datageneration.providers.models;
 
+import net.sevenstars.middleearth.features.building.GenericBlockSetRegistryME;
+import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
+
+import net.sevenstars.middleearth.features.farming.FarmingBlocks;
+
+import net.sevenstars.middleearth.features.farming.block.crop.BellpepperCropBlock;
+import net.sevenstars.middleearth.features.farming.block.crop.CucumberCropBlock;
+import net.sevenstars.middleearth.features.farming.block.crop.FlaxCropBlock;
+import net.sevenstars.middleearth.features.farming.block.crop.GarlicCropBlock;
+import net.sevenstars.middleearth.features.farming.block.crop.LeekCropBlock;
+import net.sevenstars.middleearth.features.farming.block.crop.LettuceCropBlock;
+import net.sevenstars.middleearth.features.farming.block.crop.OnionCropBlock;
+
 import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.block.Block;
@@ -24,10 +37,9 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import net.sevenstars.middleearth.block.special.RocksBlock;
-import net.sevenstars.middleearth.block.special.crop.*;
 import net.sevenstars.middleearth.block.special.doors.*;
-import net.sevenstars.middleearth.block.special.verticalSlabs.VerticalSlabBlock;
-import net.sevenstars.middleearth.block.special.verticalSlabs.VerticalSlabShape;
+import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
+import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabShape;
 import net.sevenstars.middleearth.datageneration.content.ModelsME;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.datageneration.content.tags.LeavesSets;
@@ -645,6 +657,10 @@ public class BlockModelProvider extends FabricModelProvider {
             registerWoodChairModelBlockStates(blockStateModelGenerator, chair.base());
         }
 
+        for(Block sack : SackModel.sacks){
+            registerSack(blockStateModelGenerator,sack);
+        }
+
 
         for (SimpleVerticalSlabModel.VerticalSlab verticalSlab : SimpleVerticalSlabModel.vanillaVerticalSlabs) {
             String id = String.valueOf(Registries.BLOCK.getId(verticalSlab.block()));
@@ -712,19 +728,18 @@ public class BlockModelProvider extends FabricModelProvider {
             baseTextureId = baseTextureId.replaceAll("_wood", "_log").replaceAll("_hyphae", "_stem").replaceAll("treated_log", "treated_wood").replaceAll("aged_log", "aged_wood");
             registerVanillaVerticalSlabModelBlockStates(blockStateModelGenerator, verticalSlab.verticalSlab(), verticalSlab.block(), baseTextureId);
         }
-
         SimpleTopWaterModel.topWaterBlocks.forEach(block -> {
             registerTopWaterblock(blockStateModelGenerator, block);
         });
 
         // Crops
-        blockStateModelGenerator.registerCrop(NatureBlockRegistryME.BELL_PEPPER_CROP, BellpepperCropBlock.AGE, 0, 1, 2, 3, 4);
-        blockStateModelGenerator.registerCrop(NatureBlockRegistryME.CUCUMBER_CROP, CucumberCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(NatureBlockRegistryME.FLAX_CROP, FlaxCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(NatureBlockRegistryME.GARLIC_CROP, GarlicCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(NatureBlockRegistryME.LEEK_CROP, LeekCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(NatureBlockRegistryME.LETTUCE_CROP, LettuceCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(NatureBlockRegistryME.ONION_CROP, OnionCropBlock.AGE, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.BELL_PEPPER_CROP, BellpepperCropBlock.AGE, 0, 1, 2, 3, 4);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.CUCUMBER_CROP, CucumberCropBlock.AGE, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.FLAX_CROP, FlaxCropBlock.AGE, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.GARLIC_CROP, GarlicCropBlock.AGE, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.LEEK_CROP, LeekCropBlock.AGE, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.LETTUCE_CROP, LettuceCropBlock.AGE, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.ONION_CROP, OnionCropBlock.AGE, 0, 1, 2, 3);
 
         //CLUSTERS
         blockStateModelGenerator.registerAmethyst(BlockRegistryME.GLOWSTONE_CLUSTER);
@@ -1549,6 +1564,24 @@ public class BlockModelProvider extends FabricModelProvider {
             TextureMap textureMap = TextureMap.crop(TextureMap.getSubId(block, string));
             return createWeightedVariant(ModelsME.CROP_VINE.upload(block, string, textureMap, blockStateModelGenerator.modelCollector));
         })));
+    }
+
+    public final void registerSack(BlockStateModelGenerator blockStateModelGenerator, Block block){
+        Identifier texture = Identifier.of(MiddleEarth.MOD_ID, "block/" + Registries.BLOCK.getId(block).getPath());
+        WeightedVariant weightedVariant = createWeightedVariant(ModelsME.SACK_BLOCK.upload(block,
+                new TextureMap().put(TextureKey.ALL, texture).put(TextureKey.PARTICLE, texture), blockStateModelGenerator.modelCollector));
+
+        Identifier textureOpen = Identifier.of(MiddleEarth.MOD_ID, "block/" + Registries.BLOCK.getId(block).getPath()+"_open");
+        WeightedVariant weightedVariantOpen = createWeightedVariant(ModelsME.SACK_BLOCK_OPEN.upload(block, "_open",
+                new TextureMap().put(TextureKey.ALL, textureOpen).put(TextureKey.PARTICLE, textureOpen), blockStateModelGenerator.modelCollector));
+
+        blockStateModelGenerator.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block).with(
+                BlockStateVariantMap.models(Properties.OPEN)
+                        .register(false,weightedVariant)
+                        .register(true,weightedVariantOpen)
+        ));
+
+        //blockStateModelGenerator.registerParentedItemModel(block, ModelIds.getBlockModelId(block));
     }
 
     public static TextureMap paneAndTopForEdgeCustom(Block block, Block top) {

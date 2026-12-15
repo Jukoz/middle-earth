@@ -1,12 +1,17 @@
 package net.sevenstars.middleearth;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.sevenstars.middleearth.common.feature.Feature;
+import net.sevenstars.middleearth.features.Features;
+import net.sevenstars.middleearth.features.building.GenericBlockSetRegistryME;
+import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
+import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
 import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.api.utils.ModLogger;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
-import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.entity.EntitiesME;
@@ -25,7 +30,7 @@ import net.sevenstars.api.network.connections.ConnectionToClient;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.recipe.RecipeSerializerRegistryME;
 import net.sevenstars.middleearth.recipe.RecipesME;
-import net.sevenstars.middleearth.recipe.inscription.InscriptionWordBank;
+import net.sevenstars.middleearth.features.inscription.recipe.InscriptionWordBank;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.RegistriesME;
 import net.sevenstars.middleearth.sound.SoundsME;
@@ -33,6 +38,7 @@ import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.api.utils.IdentifierUtil;
 import net.sevenstars.middleearth.utils.LootModifiers;
 import net.sevenstars.middleearth.utils.resources.FileUtils;
+import net.sevenstars.middleearth.world.StartInMiddleEarth;
 import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
 import net.sevenstars.middleearth.world.biomes.surface.MapBasedBiomePool;
 import net.sevenstars.middleearth.world.biomes.surface.MapBiomeData;
@@ -53,13 +59,24 @@ public class MiddleEarth implements ModInitializer {
 	public void onInitialize() {
 		new FileUtils(getClass().getClassLoader());
 
+		// Load order is creative tab order, so these four go first, in this order
+		BlockRegistryME.registerModBlocks();
+		DecorativeBlockRegistryME.registerModBlocks();
+		StoneBlockSetRegistryME.registerModBlockSets();
+		DecorativeItemsME.registerModItems();
+
 		LOGGER.logInfoMsg("");
 		LOGGER.logInfoMsg("================ MiddleEarth ================");
 
 		ServerNetworkHandlerME.register(new ConnectionToClient());
 		EventRegistryME.register();
-		ServerConfigME.registerConfigs();
-		ClientConfigME.registerConfigs();
+		StartInMiddleEarth.register();
+
+		// register on server start
+		// *** FABRIC EVENT ***
+		ServerLifecycleEvents.SERVER_STARTING.register(
+				server -> ServerConfigME.registerConfigs()
+		);
 
 		RecipesME.registerRecipes();
 		DataComponentTypesME.registerModComponentTypes();
@@ -84,6 +101,7 @@ public class MiddleEarth implements ModInitializer {
 		NatureBlockItemsME.registerModItems();
 		BlockRegistryME.registerModBlocks();
 		DecorativeBlockRegistryME.registerModBlocks();
+		Features.ALL.forEach(Feature::register);
 		NatureBlockRegistryME.registerModBlocks();
 		GenericBlockSetRegistryME.registerModBlockSets();
 
@@ -93,8 +111,10 @@ public class MiddleEarth implements ModInitializer {
 		RegistriesME.registerToolTipAppenders();
 		RegistriesME.registerFlammableBlocks();
 		RegistriesME.registerTillableBlocks();
+		RegistriesME.registerShovelPaths();
 		RegistriesME.registerAgingCopperBlocks();
 		RegistriesME.registerComposterBlocks();
+		RegistriesME.registerBedPointsOfInterest();
 		RegistriesME.registerCauldronBehaviour();
 		RegistriesME.registerLandPathNodeTypesBlocks();
 

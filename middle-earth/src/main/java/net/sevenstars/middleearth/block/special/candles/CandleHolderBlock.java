@@ -86,16 +86,15 @@ public class CandleHolderBlock extends Block {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        Hand hand = player.getActiveHand();
-        if (!world.isClient && player.getAbilities().allowModifyWorld) {
-            ItemStack itemStack = player.getStackInHand(hand);
-            if(player.isInCreativeMode() && itemStack == ItemStack.EMPTY){
+        if (!world.isClient() && player.getAbilities().allowModifyWorld) {
+            ItemStack itemStack = player.getMainHandStack();
+            if(player.isInCreativeMode() && itemStack.isEmpty()){
                 world.setBlockState(pos, state.cycle(LIT));
                 return ActionResult.SUCCESS;
             }
             if (state.get(LIT) && itemStack.isIn(ItemTags.SHOVELS)) {
                 extinguish(null, state, world, pos);
-            } else if (!state.get(LIT) && itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH)) {
+            } else if (!state.get(LIT) && (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH))) {
                 setLit(world, state, pos, true);
             }
         }
@@ -144,7 +143,7 @@ public class CandleHolderBlock extends Block {
     }
 
     public void onProjectileHit(World world, BlockState state, BlockHitResult hit, ProjectileEntity projectile) {
-        if (!world.isClient && projectile.isOnFire() && !state.get(LIT)) {
+        if (!world.isClient() && projectile.isOnFire() && !state.get(LIT)) {
             world.setBlockState(hit.getBlockPos(), state.with(LIT, true), STATE_TO_LUMINANCE.applyAsInt(state));
         }
     }

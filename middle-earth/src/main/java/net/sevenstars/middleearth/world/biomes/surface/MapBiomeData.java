@@ -197,11 +197,11 @@ public class MapBiomeData {
                 new BiomeColorsDTO(BiomeAmbianceME.CLEAR, 4293787, 338483, 5533992, 3567922)));
         // FANUIDHOL
         addBiome(new BiomeData(BiomeKeyRegistryME.FANUIDHOL_BASE, BiomeDataConfigsME.fanuidhol, BiomeDataConfigsME.mistyMountainsLayers,
-                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND, defaultWater, defaultWaterFog, 7777673, 7316862)));
+                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND, defaultWater, defaultWaterFog, 7777673, 7316862), CaveType.MISTIES));
         addBiome(new BiomeData(BiomeKeyRegistryME.FANUIDHOL, BiomeDataConfigsME.fanuidhol, BiomeDataConfigsME.mistyMountainsLayers,
-                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND, defaultWater, defaultWaterFog, 7777673, 7316862)));
+                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND, defaultWater, defaultWaterFog, 7777673, 7316862), CaveType.MISTIES));
         addBiome(new BiomeData(BiomeKeyRegistryME.FANUIDHOL_PEAKS, BiomeDataConfigsME.fanuidholPeaks, BiomeDataConfigsME.mistyMountainsLayers,
-                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND.withParticles(Particles.SNOW), defaultWater, defaultWaterFog, 7777673, 7316862)));
+                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND.withParticles(Particles.SNOW), defaultWater, defaultWaterFog, 7777673, 7316862), CaveType.MISTIES));
         // FORODWAITH
         addBiome(new BiomeData(BiomeKeyRegistryME.FORODWAITH, BiomeDataConfigsME.forodwaith, BiomeDataConfigsME.frozenLayers,
                 new BiomeColorsDTO(BiomeAmbianceME.FROZEN.withFog(0.0f, 0.5f).withParticles(Particles.SNOW_HEAVY), 3823818, 66852, 3494723, 4478280), CaveType.FOROD));
@@ -384,9 +384,9 @@ public class MapBiomeData {
         addBiome(new BiomeData(BiomeKeyRegistryME.MISTY_MOUNTAINS_BASE, BiomeDataConfigsME.mistyMountainsBase, BiomeDataConfigsME.mistyMountainsLayers,
                 new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND, defaultWater, defaultWaterFog, 7777673, 7316862), CaveType.MISTIES));
         addBiome(new BiomeData(BiomeKeyRegistryME.MISTY_MOUNTAINS, BiomeDataConfigsME.mistyMountains, BiomeDataConfigsME.mistyMountainsLayers,
-                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND.withFog(-0.1f, 0.2f), defaultWater, defaultWaterFog, 7777673, 7316862), CaveType.MISTIES));
+                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND.withWeatherFog(-0.1f, 0.2f, 0.45f, 1.0f), defaultWater, defaultWaterFog, 7777673, 7316862), CaveType.MISTIES));
         addBiome(new BiomeData(BiomeKeyRegistryME.MISTY_MOUNTAINS_PEAKS, BiomeDataConfigsME.mistiesPeaks, BiomeDataConfigsME.mistyMountainsLayers,
-                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND.withFog(-0.1f, 0.2f).withParticles(Particles.SNOW), defaultWater, defaultWaterFog, 7777673, 7316862), CaveType.MISTIES));
+                new BiomeColorsDTO(BiomeAmbianceME.HIGHLAND.withWeatherFog(-0.1f, 0.2f, 0.45f, 1.0f).withParticles(Particles.SNOW), defaultWater, defaultWaterFog, 7777673, 7316862), CaveType.MISTIES));
         // MORDOR
         addBiome(new BiomeData(BiomeKeyRegistryME.MORDOR, BiomeDataConfigsME.mordor, BiomeDataConfigsME.ashenStoneLayers,
                 new BiomeColorsDTO(BiomeAmbianceME.ASH, 6450777, 1513734, 3550502, 2695966), CaveType.ASHEN));

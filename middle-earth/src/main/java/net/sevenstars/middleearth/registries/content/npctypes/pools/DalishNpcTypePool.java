@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.registries.content.npctypes.pools;
 
+import net.sevenstars.middleearth.features.smithing.SmithingItems;
+
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
@@ -61,7 +63,7 @@ public class DalishNpcTypePool {
                         .add(EquipmentSlot.MAINHAND, GearSlotPool.create()
                                 .add(WeightedItemData.create(Items.FISHING_ROD))
                                 .add(WeightedItemData.create(Items.IRON_HOE))
-                                .add(WeightedItemData.create(ToolItemsME.SMITHING_HAMMER))
+                                .add(WeightedItemData.create(SmithingItems.SMITHING_HAMMER))
                                 .add(WeightedItemData.create(ToolItemsME.BRONZE_AXE))
                                 .add(WeightedItemData.create().withWeight(4))
                         )
@@ -99,7 +101,7 @@ public class DalishNpcTypePool {
                         .add(EquipmentSlot.FEET, GearSlotPool.create(WeightedItemData.create(EquipmentItemsME.DALISH_BOOTS)))
                         .add(EquipmentSlot.MAINHAND, GearSlotPool.create()
                                 .add(WeightedItemData.create(Items.IRON_SWORD))
-                                .add(WeightedItemData.create(WeaponItemsME.IRON_SPEAR))
+                                .add(WeightedItemData.create(Items.IRON_SPEAR))
                         )
                         .add(EquipmentSlot.OFFHAND, GearSlotPool.create()
                                 .add(WeightedItemData.create(WeaponItemsME.ROUND_SHIELD))
@@ -129,7 +131,7 @@ public class DalishNpcTypePool {
                         .add(EquipmentSlot.MAINHAND, GearSlotPool.create()
                                 .add(WeightedItemData.create(WeaponItemsME.DALISH_SWORD))
                                 .add(WeightedItemData.create(WeaponItemsME.DALISH_AXE))
-                                .add(WeightedItemData.create(WeaponItemsME.IRON_SPEAR))
+                                .add(WeightedItemData.create(Items.IRON_SPEAR))
                                 .add(WeightedItemData.create(WeaponItemsME.DALISH_SPEAR))
                         )
                         .add(EquipmentSlot.OFFHAND, GearSlotPool.create()

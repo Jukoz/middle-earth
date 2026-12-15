@@ -8,7 +8,6 @@
     "AnvilScreenHandlerMixin",
     "BannerPatternRegisterMixin",
     "BeehiveBlockMixin",
-    "BlockEntityTypeMixin",
     "BlockMixin",
     "CarvedPumpkinBlockMixin",
     "ChunkGenerationStepMixin",
@@ -23,6 +22,7 @@
     "FoliagePlacerTypeInvoker",
     "GrassBlockMixin",
     "LivingEntityMixin",
+    "MobEntityMixin",
     "PigEntityMixin",
     "PlayerEntityMixin",
     "PotionEntityMixin",
@@ -32,8 +32,10 @@
     "ServerPlayNetworkHandlerMixin",
     "ServerWorldMixin",
     "ShearItemMixin",
-    "ShovelItemMixin",
+    "ShovelItemAccessor",
     "SpawnHelperMixin",
+    "StructurePoolBasedGeneratorMixin",
+    "StructurePoolGeneratorMixin",
     "ToolComponentMixin",
     "ToolItemMixin",
     "TrunkPlacerTypeInvoker"
@@ -43,12 +45,16 @@
     "client.AbstractClientPlayerEntityMixin",
     "client.AtmosphericFogModifierMixin",
     "client.ClientWorldMixin",
+    "client.CreateWorldScreenMixin",
     "client.BipedEntityModelMixin",
     "client.BipedEntityRendererMixin",
     "client.BipedEntityRenderStateMixin",
+    "client.CameraMixin",
+    "client.ClientPlayerEntityMixin",
     "client.GuiRendererMixin",
     "client.HeldItemRendererMixin",
     "client.InGameHudMixin",
+    "client.JumpBarMixin",
     "client.LivingEntityRendererMixin",
     "client.LivingEntityRenderStateMixin",
     "client.MinecraftClientMixin",
@@ -56,6 +62,8 @@
     "client.PlayerEntityRendererMixin"
   ],
   "server": [
+    "AbstractPropertiesHandlerAccessor",
+    "ServerMainMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -61,97 +61,97 @@ public class TranslationEntries {
             put(of(LangCategory.ITEM_GROUP, "resource_items"), "Middle-earth Resources");
             put(of(LangCategory.ITEM_GROUP, "spawn_egg_items"), "Middle-earth Spawn Eggs");
 
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.root.title"), "Long expected journey");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.root.description"), "Enter Middle-earth!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_dale.title"), "The Kingdom of Dale");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_dale.description"), "Enter the realm of Dale");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_gondor.title"), "The South-kingdom");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_gondor.description"), "Enter the last Kingdom of Númenor's legacy");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_gundabad.title"), "The Three Peaks");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_gundabad.description"), "Gundabad, the awakening mountain of Durin the Deathless, now infested by orcs.");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_lothlorien.title"), "The Golden Trees");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_lothlorien.description"), "Enter Lothlórien");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_lonely_mountain.title"), "Erebor");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_lonely_mountain.description"), "The capital of the dwarves");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_mirkwood.title"), "Stay on the path!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_mirkwood.description"), "Enter the forest of Mirkwood");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_dol_guldur.title"), "Necromancer's Hill");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_dol_guldur.description"), "Enter Dol Guldur");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_woodland_realm.title"), "Elvenking's Halls");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_woodland_realm.description"), "Enter The Woodland Realm");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_misty_mountains.title"), "Far over...");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_misty_mountains.description"), "Enter the Misty Mountains");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_mordor.title"), "One does not simply...");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_mordor.description"), "Walk into Mordor");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_nan_curunir.title"), "The valley of the Wizard");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_nan_curunir.description"), "Enter the valley of Nan Curunír");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_rohan.title"), "Riddermark");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_rohan.description"), "Enter the Kingdom of the Rohirrim");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_shire.title"), "The quiet countryside");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.enter_shire.description"), "Enter the Shire");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.brigand_dungeon.title"), "Shirriff, open up!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.brigand_dungeon.description"), "Raid the thieves in their dungeon!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.spider_burrows.title"), "Sticky lair");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.spider_burrows.description"), "Climb down to the Spider Burrows");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.kill_spawn_of_shelob.title"), "Attercop?");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.kill_spawn_of_shelob.description"), "Kill a spawn of Shelob!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.arkenstone.title"), "Heart of the Mountain");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.arkenstone.description"), "Find the Arkenstone, the jewel of the Lonely Mountain!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.lembas.title"), "Elvish Bread");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.lembas.description"), "One bite is enough to fill the stomach of a grown man!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.strawberry.title"), "Do you remember?");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.strawberry.description"), "The taste of strawberries");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.mithril.title"), "As light as feathers");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.mithril.description"), "Mine some Mithril!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.tin.title"), "Fool's Iron");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "middle_earth.tin.description"), "Tin again! Maybe I can find iron deeper");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.root.title"), "Long expected journey");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.root.description"), "Enter Middle-earth!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_dale.title"), "The Kingdom of Dale");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_dale.description"), "Enter the realm of Dale");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_gondor.title"), "The South-kingdom");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_gondor.description"), "Enter the last Kingdom of Númenor's legacy");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_gundabad.title"), "The Three Peaks");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_gundabad.description"), "Gundabad, the awakening mountain of Durin the Deathless, now infested by orcs.");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_lothlorien.title"), "The Golden Trees");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_lothlorien.description"), "Enter Lothlórien");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_lonely_mountain.title"), "Erebor");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_lonely_mountain.description"), "The capital of the dwarves");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_mirkwood.title"), "Stay on the path!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_mirkwood.description"), "Enter the forest of Mirkwood");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_dol_guldur.title"), "Necromancer's Hill");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_dol_guldur.description"), "Enter Dol Guldur");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_woodland_realm.title"), "Elvenking's Halls");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_woodland_realm.description"), "Enter The Woodland Realm");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_misty_mountains.title"), "Far over...");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_misty_mountains.description"), "Enter the Misty Mountains");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_mordor.title"), "One does not simply...");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_mordor.description"), "Walk into Mordor");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_nan_curunir.title"), "The valley of the Wizard");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_nan_curunir.description"), "Enter the valley of Nan Curunír");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_rohan.title"), "Riddermark");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_rohan.description"), "Enter the Kingdom of the Rohirrim");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_shire.title"), "The quiet countryside");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.enter_shire.description"), "Enter the Shire");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.brigand_dungeon.title"), "Shirriff, open up!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.brigand_dungeon.description"), "Raid the thieves in their dungeon!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.spider_burrows.title"), "Sticky lair");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.spider_burrows.description"), "Climb down to the Spider Burrows");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.kill_spawn_of_shelob.title"), "Attercop?");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.kill_spawn_of_shelob.description"), "Kill a spawn of Shelob!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.arkenstone.title"), "Heart of the Mountain");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.arkenstone.description"), "Find the Arkenstone, the jewel of the Lonely Mountain!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.lembas.title"), "Elvish Bread");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.lembas.description"), "One bite is enough to fill the stomach of a grown man!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.strawberry.title"), "Do you remember?");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.strawberry.description"), "The taste of strawberries");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.mithril.title"), "As light as feathers");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.mithril.description"), "Mine some Mithril!");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.tin.title"), "Fool's Iron");
+            put(of(LangCategory.ADVANCEMENTS, "middle_earth.tin.description"), "Tin again! Maybe I can find iron deeper");
 
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.root.title"), "Smithing");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.root.description"), "All begins with the Forge!");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.bellows.title"), "Not Hot Enough?");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.bellows.description"), "Craft bellows to heat up your forge");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.artisan_table.title"), "Artisan Work");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.artisan_table.description"), "Craft the artisan table");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.inscription_table.title"), "Inspired Smithing");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.inscription_table.description"), "Improve a piece of equipment like the smiths of yore");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.chisel.title"), "Chiseled Figure");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.chisel.description"), "Create an Inscribing Chisel");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.smithing_hammer.title"), "Hammer Time");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.smithing_hammer.description"), "Create a Smithing Hammer");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.bronze_ingot.title"), "Bronze Age");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.bronze_ingot.description"), "A bit of tin and some copper");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.crude_ingot.title"), "Orcish Handiwork");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.crude_ingot.description"), "Forge the cruel and wicked crude metal");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.khazad_steel.title"), "Dwarven Mastery");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.khazad_steel.description"), "Forge the renowned Khazâd-Steel");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.dwarven_treated_anvil.title"), "Song of the Mountain Halls");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.dwarven_treated_anvil.description"), "Craft a Dwarven anvil to create Dwarven items");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.edhel_steel.title"), "Firstborn Artistry");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.edhel_steel.description"), "Forge the delightful Edhel-Steel");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.elven_treated_anvil.title"), "Ballad of Fëanor");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.elven_treated_anvil.description"), "Craft an Elven anvil to create Elven items");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.steel.title"), "Mannish Smithing");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.steel.description"), "Forge the popular steel of middle-men");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.sturdy_storage.title"), "Sturdy Storage");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.sturdy_storage.description"), "Craft the reinforced chest");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.tin_cauldron.title"), "Quenching the fire");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.tin_cauldron.description"), "Craft a tin cauldron to cool down your smithing work");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.treated_anvil.title"), "Forged in Fire");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.treated_anvil.description"), "Craft a basic anvil to being smithing");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.burzum_steel.title"), "Wicked Metalwork");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.burzum_steel.description"), "Forge the mighty Búrzum-Steel");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.orcish_treated_anvil.title"), "Touched by Shadow");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.orcish_treated_anvil.description"), "Craft an Orcish anvil to create Orcish items");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.orcish_sconce.title"), "Cruel Fire");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.orcish_sconce.description"), "Craft an orcish sconce");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.crystal_lamp.title"), "Light of Khazad-dûm");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.crystal_lamp.description"), "Craft a crystal lamp");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.dwarven_lantern.title"), "A light in the dark");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.dwarven_lantern.description"), "Craft a dwarven lantern");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.elven_lantern.title"), "Light of the Elves");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.elven_lantern.description"), "Light your way like the Quendi");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.hot_ones.title"), "Hot Ones");
-            put(ofRaw(LangCategory.ADVANCEMENTS, "smithing.hot_ones.description"), "Eat a spicy chicken nugget");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.root.title"), "Smithing");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.root.description"), "All begins with the Forge!");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.bellows.title"), "Not Hot Enough?");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.bellows.description"), "Craft bellows to heat up your forge");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.artisan_table.title"), "Artisan Work");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.artisan_table.description"), "Craft the artisan table");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.inscription_table.title"), "Inspired Smithing");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.inscription_table.description"), "Improve a piece of equipment like the smiths of yore");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.chisel.title"), "Chiseled Figure");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.chisel.description"), "Create an Inscribing Chisel");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.smithing_hammer.title"), "Hammer Time");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.smithing_hammer.description"), "Create a Smithing Hammer");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.bronze_ingot.title"), "Bronze Age");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.bronze_ingot.description"), "A bit of tin and some copper");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.crude_ingot.title"), "Orcish Handiwork");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.crude_ingot.description"), "Forge the cruel and wicked crude metal");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.khazad_steel.title"), "Dwarven Mastery");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.khazad_steel.description"), "Forge the renowned Khazâd-Steel");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.dwarven_treated_anvil.title"), "Song of the Mountain Halls");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.dwarven_treated_anvil.description"), "Craft a Dwarven anvil to create Dwarven items");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.edhel_steel.title"), "Firstborn Artistry");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.edhel_steel.description"), "Forge the delightful Edhel-Steel");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.elven_treated_anvil.title"), "Ballad of Fëanor");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.elven_treated_anvil.description"), "Craft an Elven anvil to create Elven items");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.steel.title"), "Mannish Smithing");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.steel.description"), "Forge the popular steel of middle-men");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.sturdy_storage.title"), "Sturdy Storage");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.sturdy_storage.description"), "Craft the reinforced chest");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.tin_cauldron.title"), "Quenching the fire");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.tin_cauldron.description"), "Craft a tin cauldron to cool down your smithing work");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.treated_anvil.title"), "Forged in Fire");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.treated_anvil.description"), "Craft a basic anvil to begin smithing");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.burzum_steel.title"), "Wicked Metalwork");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.burzum_steel.description"), "Forge the mighty Búrzum-Steel");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.orcish_treated_anvil.title"), "Touched by Shadow");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.orcish_treated_anvil.description"), "Craft an Orcish anvil to create Orcish items");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.orcish_sconce.title"), "Cruel Fire");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.orcish_sconce.description"), "Craft an orcish sconce");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.crystal_lamp.title"), "Light of Khazad-dûm");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.crystal_lamp.description"), "Craft a crystal lamp");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.dwarven_lantern.title"), "A light in the dark");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.dwarven_lantern.description"), "Craft a dwarven lantern");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.elven_lantern.title"), "Light of the Elves");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.elven_lantern.description"), "Light your way like the Quendi");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.hot_ones.title"), "Hot Ones");
+            put(of(LangCategory.ADVANCEMENTS, "smithing.hot_ones.description"), "Eat a spicy chicken nugget");
 
             put(of(LangCategory.EFFECT, "hallucination"), "Hallucination");
             put(of(LangCategory.EFFECT, "enshrouded"), "Enshrouded");
@@ -202,7 +202,7 @@ public class TranslationEntries {
             put(of(LangCategory.BLOCK, "potted_cave_amanita"), "Potted Cave Amanita");
             put(of(LangCategory.BLOCK, "potted_deep_firecap"), "Potted Deep Firecap");
             put(of(LangCategory.BLOCK, "potted_ghostshroom"), "Potted Ghostshroom");
-            put(of(LangCategory.BLOCK, "potted_morsel"), "Potted Morsel");
+            put(of(LangCategory.BLOCK, "potted_morsel"), "Potted Morel");
             put(of(LangCategory.BLOCK, "potted_sky_firecap"), "Potted Sky Firecap");
             put(of(LangCategory.BLOCK, "potted_trumpet_shroom"), "Potted Trumpet Shroom");
             put(of(LangCategory.BLOCK, "potted_tubeshroom"), "Potted Tubeshroom");
@@ -269,7 +269,7 @@ public class TranslationEntries {
             put(of(LangCategory.BLOCK, "reinforced_spruce_door"), "Reinforced Spruce Door");
             put(of(LangCategory.BLOCK, "reinforced_black_pine_door"), "Reinforced Black Pine Door");
             put(of(LangCategory.BLOCK, "simple_larch_gate"), "Simple Larch Gate");
-            put(of(LangCategory.BLOCK, "rickety_simple_larch_door"), "Rickety Simple Larch Door");
+            put(of(LangCategory.BLOCK, "rickety_simple_larch_door"), "Rickety Simple Larch Gate");
             put(of(LangCategory.BLOCK, "spruce_stable_door"), "Spruce Stable Door");
 
             put(of(LangCategory.BLOCK, "large_sturdy_door"), "Large Sturdy Door");
@@ -313,31 +313,37 @@ public class TranslationEntries {
             put(of(LangCategory.ITEM, "oak_leaf.desc"), "Oak Leaf");
             put(of(LangCategory.ITEM, "antlers.desc"), "Lost Antlers");
             put(of(LangCategory.ITEM, "dragon_banner_pattern.desc"), "A great Dragon");
-            put(of(LangCategory.ITEM, "pipeweed_banner_pattern.desc"), "A delicacy from the shire");
+            put(of(LangCategory.ITEM, "pipeweed_banner_pattern.desc"), "A delicacy from the Shire");
             put(of(LangCategory.ITEM, "snail_banner_pattern.desc"), "The Slimy Overlord");
             put(of(LangCategory.ITEM, "spider_banner_pattern.desc"), "Spider of Mirkwood");
 
             put("middle-earth.music.menu.swept_away", "Swept Away");
 
-             put(of(LangCategory.SOUNDS, "bellows_push"), "Bellows blowing");
-             put(of(LangCategory.SOUNDS, "chisel_hit"), "Chisel hits");
-             put(of(LangCategory.SOUNDS, "chisel_enchant"), "Chisel enchants");
-             put(of(LangCategory.SOUNDS, "nazgul_fade"), "Nazgûl fading");
-             put(of(LangCategory.SOUNDS, "nazgul_scream"), "Nazgûl screaming");
-             put(of(LangCategory.SOUNDS, "pipe_refill"), "Pipe refills");
-             put(of(LangCategory.SOUNDS, "pipe_exhale"), "Pipe exhales");
-             put(of(LangCategory.SOUNDS, "pipe_ignite"), "Pipe ignites");
-             put(of(LangCategory.SOUNDS, "orc_drum"), "Orc drums");
-             put(of(LangCategory.SOUNDS, "great_horn_idle"), "Great Horn grunts");
-             put(of(LangCategory.SOUNDS, "great_horn_hurt"), "Great Horn hurts");
-             put(of(LangCategory.SOUNDS, "great_horn_call"), "Great Horn bugles");
-             put(of(LangCategory.SOUNDS, "great_horn_death"), "Great Horn dies");
+            put(of(LangCategory.SOUNDS, "bellows_push"), "Bellows blowing");
+            // NOTE: SoundsME registers the three chisel hits separately,
+            //        so the whole family has to be declared, not a single "chisel_hit"
+            put(of(LangCategory.SOUNDS, "chisel_hit_first"), "Chisel hits");
+            put(of(LangCategory.SOUNDS, "chisel_hit_second"), "Chisel hits");
+            put(of(LangCategory.SOUNDS, "chisel_hit_third"), "Chisel hits");
+            put(of(LangCategory.SOUNDS, "chisel_enchant"), "Chisel enchants");
+            put(of(LangCategory.SOUNDS, "nazgul_fade"), "Nazgûl fading");
+            put(of(LangCategory.SOUNDS, "nazgul_scream"), "Nazgûl screaming");
+            put(of(LangCategory.SOUNDS, "pipe_refill"), "Pipe refills");
+            put(of(LangCategory.SOUNDS, "pipe_exhale"), "Pipe exhales");
+            put(of(LangCategory.SOUNDS, "pipe_ignite"), "Pipe ignites");
+            put(of(LangCategory.SOUNDS, "pipe_cough"), "Pipe coughs");
+            put(of(LangCategory.SOUNDS, "orc_drum"), "Orc drums");
+            put(of(LangCategory.SOUNDS, "great_horn_idle"), "Great Horn grunts");
+            put(of(LangCategory.SOUNDS, "great_horn_hurt"), "Great Horn hurts");
+            put(of(LangCategory.SOUNDS, "great_horn_call"), "Great Horn bugles");
+            put(of(LangCategory.SOUNDS, "great_horn_death"), "Great Horn dies");
 
             put(of(LangCategory.SOUNDS, "cave_troll_death"), "Cave Troll dies");
             put(of(LangCategory.SOUNDS, "cave_troll_hurt"), "Cave Troll hurts");
             put(of(LangCategory.SOUNDS, "cave_troll_idle"), "Cave Troll grunts");
             put(of(LangCategory.SOUNDS, "cave_troll_roar"), "Cave Troll roars");
             put(of(LangCategory.SOUNDS, "cave_troll_step"), "Cave Troll steps");
+            put(of(LangCategory.SOUNDS, "troll_slam"), "Troll slams");
 
             put(of(LangCategory.SCREEN, "forge"), "Forge");
             put(of(LangCategory.SCREEN, "structure_manager"), "Structure Manager");
@@ -345,6 +351,7 @@ public class TranslationEntries {
             put(of(LangCategory.CONTAINER, "inscription_table"), "Inscription Table");
             put(of(LangCategory.CONTAINER, "small_crate"), "Small Crate");
             put(of(LangCategory.CONTAINER, "thin_barrel"), "Thin Barrel");
+            put(of(LangCategory.CONTAINER, "wood_pile"), "Wood Pile");
             put(of(LangCategory.SCREEN, "larch_coffer"), "Larch Coffer");
             put(of(LangCategory.SCREEN, "pine_coffer"), "Pine Coffer");
             put(of(LangCategory.SCREEN, "spruce_coffer"), "Spruce Coffer");
@@ -542,7 +549,7 @@ public class TranslationEntries {
             put(of(LangCategory.TOOLTIP, "helmet_of_helm_hammerhand_lore_1"), "sign of great power.");
 
             put(of(LangCategory.DESCRIPTION, "gondor.description_0"), "A last bastion for the Men of the West, the Kings of Gondor long stood watch over the neighbouring darkness. Though their line is broken, the stalwart Gondorians stand strong and fight to keep Mordor at bay.");
-            put(of(LangCategory.DESCRIPTION, "mordor.description_0"), "In the land of Mordor, where the shadows lie. An arid wasteland of ash and dust lay around Mount Doom. The Black Legions await the orders of The Dark Lord in Barad-dûr with it's watchful Great Eye. The Nazgûls are seeking the One Ring and ready for the upcoming war");
+            put(of(LangCategory.DESCRIPTION, "mordor.description_0"), "In the land of Mordor, where the shadows lie. An arid wasteland of ash and dust lay around Mount Doom. The Black Legions await the orders of The Dark Lord in Barad-dûr with its watchful Great Eye. The Nazgûl are seeking the One Ring and ready for the upcoming war");
             put(of(LangCategory.DESCRIPTION, "longbeards.erebor.description_0"), "Erebor, or the Lonely Mountain, is the Dwarven kingdom of Durin’s Folk. Reclaimed from Smaug by Thorin Oakenshield, it is now a prosperous center of wealth and craftsmanship, ruled by King Dáin Ironfoot. It forms a crucial alliance with the neighboring kingdom of Dale.");
             put(of(LangCategory.DESCRIPTION, "longbeards.description_0"), "The Longbeards, descended from Durin the Deathless, are the most noble of the Dwarven clans. Renowned for their mastery of stone and metal, their realms include Erebor and Khazad-dûm. They are most loyal to their kin and traditions.");
             put(of(LangCategory.DESCRIPTION, "dale.description_0"), "Dale is a flourishing kingdom of Men located near Erebor, rebuilt after its destruction by Smaug. Known for skilled archers and trade, it is ruled by Bard's descendants and maintains close ties with the Dwarves of Erebor.");
@@ -569,43 +576,46 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "open_target.onboarding.success"), "Successfully opened the onboarding screen for %s.");
             put(of(LangCategory.COMMAND, "open_target.onboarding.error"), "Impossible to open the onboarding screen for %s, their faction is already chosen.");
             put(of(LangCategory.COMMAND, "open.onboarding.error"), "Impossible to open the onboarding screen, you already have your chosen faction.");
+            put("generator." + MiddleEarth.MOD_ID + ".middle_earth", "Middle-earth");
+            put("gamerule." + MiddleEarth.MOD_ID + ".start_in_middle_earth", "Start in Middle-earth");
+            put("gamerule." + MiddleEarth.MOD_ID + ".start_in_middle_earth.description", "Players without a faction choose one when they join and are sent to its spawn in Middle-earth.");
 
             put(of(LangCategory.COMMAND, "get.faction.success"), "Your initial faction is %s");
             put(of(LangCategory.COMMAND, "get.faction.no_faction"), "You have no initial faction");
             put(of(LangCategory.COMMAND, "get.player.faction.success"), "%s initial faction is %s");
-            put(of(LangCategory.COMMAND, "get.player.faction.no_faction"), "%s have no initial faction");
+            put(of(LangCategory.COMMAND, "get.player.faction.no_faction"), "%s has no initial faction");
 
             put(of(LangCategory.COMMAND, "get.spawn.overworld.success"), "Your overworld spawn is [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "get.spawn.overworld.no_spawn"), "You have no overworld spawn assigned, default is at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "get.player.spawn.overworld.success"), "%s overworld spawn is [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.player.spawn.overworld.no_spawn"), "%s have no overworld spawn assigned, default is at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "get.player.spawn.overworld.no_spawn"), "%s has no overworld spawn assigned, default is at [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "get.spawn.middle_earth.success"), "Your Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "get.spawn.middle_earth.no_spawn"), "No Middle-earth spawn assigned");
             put(of(LangCategory.COMMAND, "get.player.spawn.middle_earth.success"), "%s Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.player.spawn.middle_earth.no_spawn"), "%s have no Middle-earth spawn assigned");
+            put(of(LangCategory.COMMAND, "get.player.spawn.middle_earth.no_spawn"), "%s has no Middle-earth spawn assigned");
 
             put(of(LangCategory.COMMAND, "set.spawn.overworld.success"), "Your new Overworld return spawn is at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "set.player.spawn.overworld.success"), "%s new Overworld return spawn is at [%s, %s, %s](xyz)");
 
-            put(of(LangCategory.COMMAND, "set.spawn.middle_earth.success"), "Your Middle-earth spawn have been set to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "set.spawn.middle_earth.success"), "Your Middle-earth spawn has been set to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "set.spawn.middle_earth.no_faction"), "You cannot assign yourself a Middle-earth spawn without having joined an initial faction");
             put(of(LangCategory.COMMAND, "set.spawn.middle_earth.no_spawn_found"), "Couldn't find the spawn <%s>");
-            put(of(LangCategory.COMMAND, "set.player.spawn.middle_earth.success"), "%s Middle-earth spawn have been set to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "set.player.spawn.middle_earth.success"), "%s Middle-earth spawn has been set to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "set.player.spawn.middle_earth.no_faction"), "You cannot assign a Middle-earth spawn to %s when they have not joined an initial faction");
 
             put(of(LangCategory.COMMAND, "reset.spawn.overworld.success"), "Your Overworld return spawn is reset to [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "reset.player.spawn.overworld.success"), "%s Overworld return spawn is reset to [%s, %s, %s](xyz)");
 
-            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.success"), "Your Middle-earth spawn have been reset to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.success"), "Your Middle-earth spawn has been reset to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_faction"), "You cannot reset your Middle-earth spawn when you have not joined an initial faction");
-            put(of(LangCategory.COMMAND, "reset.player.spawn.middle_earth.success"), "%s Middle-earth spawn have been reset to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "reset.player.spawn.middle_earth.success"), "%s Middle-earth spawn has been reset to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "reset.player.spawn.middle_earth.no_faction"), "You cannot reset the Middle-earth spawn of %s when they have not joined an initial faction");
 
             put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.success"), "You got teleported to your Middle-earth spawn <%s>");
             put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.no_spawn"), "You have no Middle-earth spawn assigned");
             put(of(LangCategory.COMMAND, "teleport.player.spawn.middle_earth.success"), "%s got teleported to their Middle-earth spawn <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.middle_earth.no_spawn"), "%s have no Middle-earth spawn assigned");
+            put(of(LangCategory.COMMAND, "teleport.player.spawn.middle_earth.no_spawn"), "%s has no Middle-earth spawn assigned");
 
             put(of(LangCategory.COMMAND, "teleport.spawn.overworld.success"), "You got teleported to your Overworld return spawn");
             put(of(LangCategory.COMMAND, "teleport.spawn.overworld.error"), "There was an error while teleporting you to the Overworld return spawn");
@@ -644,6 +654,9 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "back_attachment.wrong_item"), "Wrong Item type. Take a Middle-earth Mod chestplate in your main hand to apply a Back Attachment.");
             put(of(LangCategory.COMMAND, "helmet_attachment.wrong_item"), "Wrong Item type. Take a Middle-earth Mod helmet in your main hand to apply a Helmet Attachment.");
 
+            put(of(LangCategory.COMMAND, "locate_biome.not_in_middle_earth"), "This only works in Middle-earth.");
+            put(of(LangCategory.COMMAND, "locate_biome.not_on_map"), "%s is not on the Middle-earth map (it comes from height, water or caves). Use /locate biome instead.");
+
             put(of(LangCategory.ALERT, "large_door.blocked"), "Something seems to prevent the door from moving.");
 
             put(of(LangCategory.ALERT, "hood_down"), "Hood down.");
@@ -655,7 +668,7 @@ public class TranslationEntries {
             put(of(LangCategory.EVENT, "join.faction.success"), "You have joined %s");
             put(of(LangCategory.EVENT, "leave.faction.success"), "You have left %s");
 
-            put(of(LangCategory.EXCEPTION, "no_faction.target"), "%s have no faction");
+            put(of(LangCategory.EXCEPTION, "no_faction.target"), "%s has no faction");
             put(of(LangCategory.EXCEPTION, "no_faction.source"), "You have no faction");
             put(of(LangCategory.EXCEPTION, "faction_identifier"), "%s is not a valid faction identifier");
             put(of(LangCategory.EXCEPTION, "spawn_identifier"), "%s is not a valid spawn identifier");
@@ -821,8 +834,10 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "search.toggle_button"), "Search Bar Toggle");
             put(of(LangCategory.UI, "search.screen_click_button"), "Screen Click Button");
 
+            put(of(LangCategory.UI, "selection.none"), "None");
 
-            put(of(LangCategory.KEY, "category", MiddleEarth.MOD_ID), "Middle-earth");
+
+            put(of(LangCategory.KEY, "category." + MiddleEarth.MOD_ID, "me"), "Middle-earth");
             put(of(LangCategory.KEY, "hood_state_toggle"), "Toggle Worn Hood state");
             put(of(LangCategory.KEY, "map_teleport"), "Map Teleport");
             put(of(LangCategory.KEY, "map_fullscreen_toggle"), "Toggle Map Fullscreen");
@@ -891,6 +906,44 @@ public class TranslationEntries {
             put("attribute.modifiers." + RacePools.RaceAttributes.TOTAL_DAMAGE_MODIFIER.getPath(), "Add Total Damage Multiplied");
             put("attribute.modifiers.creative_mode_block_range", "Creative Mode Block Range");
             put("attribute.modifiers.creative_mode_entity_range", "Creative Mode Entity Range");
+
+            // TODO: make config translatable keys auto-generate
+            // pairs
+
+            // client config
+            put(of(LangCategory.CONFIG, "client.section.title"), "Client Configs");
+            put(of(LangCategory.CONFIG, "client.comment.title.line_1"), "This file stores client configuration options for the Middle-earth mod.");
+            put(of(LangCategory.CONFIG, "client.comment.gui"), "GUI configurations");
+            put(of(LangCategory.CONFIG, "client.description.gui.line_1"), "Should you see the map overlay button in the middle-earth map gui?");
+            put(of(LangCategory.CONFIG, "client.comment.npc"), "NPC simplified model");
+            put(of(LangCategory.CONFIG, "client.description.npc.line_1"), "Should you see the experimental npc visuals, or use the simplified version.");
+            put(of(LangCategory.CONFIG, "client.comment.lod"), "LOD distance for NPCs");
+            put(of(LangCategory.CONFIG, "client.description.lod.line_1"), "Distance of rendering armor on NPCs");
+            put(of(LangCategory.CONFIG, "client.description.lod.line_2"), "Distance of rendering NPCs features (long hair, ears, etc.)");
+            put(of(LangCategory.CONFIG, "client.comment.glint"), "Glint config");
+            put(of(LangCategory.CONFIG, "client.description.glint.line_1"), "Should glint be disabled in middle-earth");
+
+            // server config / common config
+            put(of(LangCategory.CONFIG, "server.section.title"), "Server Configs");
+            put(of(LangCategory.CONFIG, "server.comment.title.line_1"), "This file stores server/host configuration options for the Middle-earth mod.");
+            put(of(LangCategory.CONFIG, "server.comment.world"), "World configurations");
+            put(of(LangCategory.CONFIG, "server.description.world.line_1"), "Should players respawn at their selected spawn location in Middle-earth if they die without having a bed assigned?");
+            put(of(LangCategory.CONFIG, "server.description.world.line_2"), "Should players be able to return to the overworld by reusing the starlight phial?");
+            put(of(LangCategory.CONFIG, "server.description.world.line_3"), "Should procedural structures (such as Orthanc) generate in Middle-earth?");
+            put(of(LangCategory.CONFIG, "server.description.world.line_4"), "Maximum amount of non-persistent entity per type in Middle-earth");
+            put(of(LangCategory.CONFIG, "server.comment.player"), "PlayerFactionData configurations");
+            put(of(LangCategory.CONFIG, "server.description.player.line_1"), "Should players be allowed to change factions when they use the starlight phial?");
+            put(of(LangCategory.CONFIG, "server.description.player.line_2"), "Should players keep their race when returning to the Overworld");
+            put(of(LangCategory.CONFIG, "server.description.player.line_3"), "Amount of time before teleporting");
+            put(of(LangCategory.CONFIG, "server.comment.mount"), "Mount configurations");
+            put(of(LangCategory.CONFIG, "server.description.mount.line_1"), "Should players and NPCs be allowed to ride broadhoof goats?");
+            put(of(LangCategory.CONFIG, "server.comment.food"), "Food configurations");
+            put(of(LangCategory.CONFIG, "server.description.food.line_1"), "Should players be allowed to craft golden apples and golden carrots in Middle-earth?");
+            put(of(LangCategory.CONFIG, "server.comment.golem"), "Golem configurations");
+            put(of(LangCategory.CONFIG, "server.description.golem.line_1"), "Should players be allowed to place golems with block patterns in Middle-earth?");
+            put(of(LangCategory.CONFIG, "server.comment.enchant"), "Enchants configurations");
+            put(of(LangCategory.CONFIG, "server.description.enchant.line_1"), "What is the maximum level a sharpness can have in an anvil output");
+            put(of(LangCategory.CONFIG, "server.description.enchant.line_2"), "What is the maximum level a power can have in an anvil output");
         }
     };
 
