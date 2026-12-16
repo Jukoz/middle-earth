@@ -18,6 +18,7 @@ import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -44,6 +45,7 @@ public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     private static final int LOST_RADIUS = 96;
+    private static final double CARPET = 1 / 16.0;
 
     // On the bed's head half, vanilla and mod beds alike. Here so that register() creates it before any chunk or template is read:
     // an attachment of an unknown type is dropped from the block entity for good
@@ -215,16 +217,26 @@ public class Residents {
         set(world, bed, Either.left(npc.getUuid()));
     }
 
-    // Vanilla takes the top of a crate or a coffer beside the bed for a floor to wake on: the first free cell round either half with a full block under it
+    // Vanilla wakes sleepers on top of crates. Take the first free floor beside the bed, and a closed-in one only if there is nothing else
     public static Optional<BlockPos> standBeside(World world, BlockPos bed, Direction facing) {
+        BlockPos nook = null;
         for(BlockPos half : new BlockPos[]{bed, bed.offset(facing.getOpposite())}) {
             for(Direction side : Direction.Type.HORIZONTAL) {
                 BlockPos pos = half.offset(side);
-                if(world.getBlockState(pos).getCollisionShape(world, pos).isEmpty() && world.getBlockState(pos.up()).getCollisionShape(world, pos.up()).isEmpty()
-                        && world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP))
+                if(!isFreeFloor(world, pos))
+                    continue;
+                if(Direction.Type.HORIZONTAL.stream().anyMatch(next -> isFreeFloor(world, pos.offset(next))))
                     return Optional.of(pos);
+                if(nook == null)
+                    nook = pos;
             }
         }
-        return Optional.empty();
+        return Optional.ofNullable(nook);
+    }
+
+    private static boolean isFreeFloor(World world, BlockPos pos) {
+        VoxelShape own = world.getBlockState(pos).getCollisionShape(world, pos);
+        return (own.isEmpty() || own.getMax(Direction.Axis.Y) <= CARPET) && world.getBlockState(pos.up()).getCollisionShape(world, pos.up()).isEmpty()
+                && world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP);
     }
 }
