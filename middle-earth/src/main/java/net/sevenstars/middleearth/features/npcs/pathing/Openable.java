@@ -12,9 +12,12 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlock;
 import org.jetbrains.annotations.Nullable;
 
 // What an NPC may open, for the path rules and the open goal alike. All four kinds are open or shut by Properties.OPEN
@@ -41,6 +44,11 @@ public enum Openable {
         boolean hatch = state.getBlock() instanceof TrapdoorBlock trapdoor && trapdoor.getBlockSetType().canOpenByHand()
                 && below.isIn(BlockTags.CLIMBABLE) && below.contains(Properties.HORIZONTAL_FACING) && below.get(Properties.HORIZONTAL_FACING) == state.get(TrapdoorBlock.FACING);
         return hatch ? HATCH : null;
+    }
+
+    // Prisoners open nothing, and no npc opens a door an off-limits marker faces
+    public boolean mayOpen(NpcEntity npc, BlockView world, BlockPos pos, BlockState state) {
+        return !npc.isPrisoner() && !MarkerBlock.isOffLimits(world, shutBox(anchor(pos, state), state));
     }
 
     // The cell the thing is opened and shut at: a large door's origin, else where it stands

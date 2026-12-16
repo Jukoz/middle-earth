@@ -16,6 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 
 // Vanilla has no ladders, walks across fields as if they were road, and does not know a gate, a large door or a hatch can be opened
@@ -226,7 +227,15 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
 
     private boolean isPassable(int x, int y, int z) {
         BlockState state = stateAt(x, y, z);
-        return isClimbable(x, y, z) || state.getCollisionShape(context.getWorld(), probe).isEmpty() || Openable.of(state, stateAt(x, y - 1, z)) == Openable.HATCH;
+        return isClimbable(x, y, z) || state.getCollisionShape(context.getWorld(), probe).isEmpty()
+                || Openable.of(state, stateAt(x, y - 1, z)) == Openable.HATCH && !isLocked(x, y, z);
+    }
+
+    // Shut, and this npc may not open it
+    private boolean isLocked(int x, int y, int z) {
+        BlockState state = stateAt(x, y, z);
+        Openable kind = Openable.of(state, stateAt(x, y - 1, z));
+        return kind != null && !state.get(Properties.OPEN) && !kind.mayOpen((NpcEntity) entity, context.getWorld(), new BlockPos(x, y, z), state);
     }
 
     // A gate or a large door is walkable where there is a floor under it, not a gate or fence; most gates in Dale hang in the air
@@ -249,6 +258,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     @Override
     public PathNodeType getNodeType(PathContext context, int x, int y, int z, MobEntity mob) {
         PathNodeType type = super.getNodeType(context, x, y, z, mob);
+        if(type == PathNodeType.WALKABLE_DOOR && isLocked(x, y, z))
+            return PathNodeType.BLOCKED;
         if(type == PathNodeType.WALKABLE_DOOR && Openable.of(context.getBlockState(probe.set(x, y, z))) == Openable.LARGE_DOOR
                 && Openable.of(context.getBlockState(probe.set(x, y - 1, z))) == Openable.LARGE_DOOR)
             return PathNodeType.BLOCKED;

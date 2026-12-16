@@ -18,6 +18,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
@@ -25,6 +26,8 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+
+import java.util.Optional;
 
 // Says what blocks cannot, such as where a guard stands. Invisible, no collision and replaceable like a light block,
 // and only outlined for a player holding it
@@ -35,6 +38,19 @@ public class MarkerBlock extends BlockWithEntity implements Waterloggable {
     public MarkerBlock(Settings settings) {
         super(settings);
         setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(WATERLOGGED, false));
+    }
+
+    // The box has to be whole cells
+    public static boolean isOffLimits(BlockView world, Box cells) {
+        for(BlockPos cell : BlockPos.iterate(BlockPos.ofFloored(cells.getMinPos()), BlockPos.ofFloored(cells.getMaxPos()).add(-1, -1, -1)))
+            for(Direction side : Direction.Type.HORIZONTAL) {
+                BlockPos beside = cell.offset(side);
+                BlockState state = world.getBlockState(beside);
+                if(state.getBlock() instanceof MarkerBlock && state.get(FACING) == side.getOpposite()
+                        && world.getBlockEntity(beside) instanceof MarkerBlockEntity marker && marker.kind().equals(Optional.of(MarkerKind.OFF_LIMITS)))
+                    return true;
+            }
+        return false;
     }
 
     @Override

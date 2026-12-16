@@ -63,7 +63,7 @@ public class OpenGoal extends Goal {
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(at);
         Openable kind = Openable.of(state, world.getBlockState(at.down()));
-        if(kind == null || state.get(Properties.OPEN))
+        if(kind == null || state.get(Properties.OPEN) || !kind.mayOpen(npc, world, at, state))
             return false;
         // A hatch is opened to climb up through it or to step down onto the ladder under it, not to walk across
         return kind != Openable.HATCH || index > 0 && path.getNodePos(index - 1).equals(at.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(at.down());
