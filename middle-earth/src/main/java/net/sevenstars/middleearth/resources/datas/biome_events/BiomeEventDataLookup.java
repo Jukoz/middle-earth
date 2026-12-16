@@ -22,8 +22,7 @@ public class BiomeEventDataLookup {
         return data(world, biome).map(data -> data.canSpawn(type, world, pos, random)).orElse(true);
     }
 
-    // No scan for the row's own type: the spawner counts its own
-    public static Optional<WildSpawnEventData> pick(ServerWorld world, RegistryEntry<Biome> biome, BlockPos pos, EntityType<?> type, Random random) {
-        return data(world, biome).flatMap(data -> data.pick(type, false, world, pos, random));
+    public static Optional<WildSpawnEventData> pickWildFolk(ServerWorld world, RegistryEntry<Biome> biome, BlockPos pos, Random random) {
+        return data(world, biome).flatMap(data -> data.pickWildFolk(world, pos, random));
     }
 }
