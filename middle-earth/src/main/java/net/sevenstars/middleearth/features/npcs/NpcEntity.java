@@ -425,10 +425,10 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     // What it will walk into, set with the target so that the path maker's calls per node are a field read: its race's band
-    // only while it fights, careful while it flees or stands, and with no target, or no class yet, rash
+    // only while it fights, careful while it flees or stands, and with no target rash
     private void judgeRisk() {
         band = getTarget() == null ? Race.Intelligence.RASH
-                : stance() == Stance.FIGHT ? getRace().map(Race::getIntelligence).orElse(Race.Intelligence.RASH)
+                : stance() == Stance.FIGHT ? getRace().getIntelligence()
                 : Race.Intelligence.CAREFUL;
     }
 

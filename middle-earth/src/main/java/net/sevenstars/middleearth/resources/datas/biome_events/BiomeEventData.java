@@ -15,6 +15,7 @@ import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEve
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public class BiomeEventData {
     public static class Fields {
@@ -60,22 +61,23 @@ public class BiomeEventData {
         return shouldSpawnDefaultWhenUnmet;
     }
 
-    // A row of the given type whose conditions hold, picked by weight. A scan also bounds it by the count of its own type
-    public Optional<WildSpawnEventData> pick(EntityType<?> type, boolean scan, ServerWorld world, BlockPos pos, Random random) {
-        Identifier id = Registries.ENTITY_TYPE.getId(type);
-        List<WildSpawnEventData> rows = new ArrayList<>();
-        for(WildSpawnEventData data : getWildSpawnEventDatas())
-            if(data.getEntityType().equals(id) && SpawnEventDataUtil.meetsConditions(data, world, pos) && (!scan || SpawnEventDataUtil.meetEntityThresholdRequirements(data, world, pos)))
-                rows.add(data);
-        return Weighting.getRandom(random, rows, row -> row.getWeight(1)).filter(row -> !row.isDiscarded(random));
+    // A row for an NPC whose conditions hold. No scan for its own kind: the spawner counts its own
+    public Optional<WildSpawnEventData> pickWildFolk(ServerWorld world, BlockPos pos, Random random) {
+        return pick(data -> data.getNpcClass() != null, world, pos, random);
     }
 
     public boolean canSpawn(EntityType<?> type, ServerWorld world, BlockPos pos, Random random) {
         Identifier id = Registries.ENTITY_TYPE.getId(type);
-        if(getWildSpawnEventDatas().stream().noneMatch(data -> data.getEntityType().equals(id)))
+        if(getWildSpawnEventDatas().stream().noneMatch(data -> id.equals(data.getEntityType())))
             return true;
-        Optional<WildSpawnEventData> row = pick(type, true, world, pos, random);
+        Optional<WildSpawnEventData> row = pick(data -> id.equals(data.getEntityType()) && SpawnEventDataUtil.meetEntityThresholdRequirements(data, world, pos), world, pos, random);
         row.ifPresent(data -> data.broadcastMessage(world, pos));
         return row.isPresent();
+    }
+
+    // By weight, of the rows whose conditions hold
+    private Optional<WildSpawnEventData> pick(Predicate<WildSpawnEventData> wanted, ServerWorld world, BlockPos pos, Random random) {
+        List<WildSpawnEventData> rows = getWildSpawnEventDatas().stream().filter(data -> SpawnEventDataUtil.meetsConditions(data, world, pos)).filter(wanted).toList();
+        return Weighting.getRandom(random, rows, row -> row.getWeight(1)).filter(row -> !row.isDiscarded(random));
     }
 }
