@@ -7,7 +7,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
-import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import org.jetbrains.annotations.Nullable;
 
 public class HotComponentProperty implements BooleanProperty {

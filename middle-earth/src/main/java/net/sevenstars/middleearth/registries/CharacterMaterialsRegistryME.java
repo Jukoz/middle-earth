@@ -6,7 +6,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
-import net.sevenstars.middleearth.resources.datas.texture_presets.CharacterTextureMaterial;
+import net.sevenstars.middleearth.features.npcs.texturepresets.CharacterTextureMaterial;
 
 /**
  * Middle-earth mod npc texture materials registry<br>
