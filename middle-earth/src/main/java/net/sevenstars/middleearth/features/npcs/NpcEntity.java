@@ -132,7 +132,7 @@ public class NpcEntity extends PathAwareEntity {
 
     // Everything is set before it enters the world. With a bed it is a resident, and its home is set. A resident never rides
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcHousehold household, BlockPos pos) {
-        return NpcEntityTypes.NPC.spawn(world, npc -> {
+        return npcClass.value().entityType().spawn(world, npc -> {
             npc.setUp(npcClass, job, household.bed().isEmpty());
             npc.setHousehold(household);
         }, pos, SpawnReason.EVENT, true, false);
