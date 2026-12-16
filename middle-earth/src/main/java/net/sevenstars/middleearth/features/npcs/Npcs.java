@@ -9,7 +9,7 @@ public class Npcs implements Feature {
     @Override
     public void register() {
         Feature.load(NpcComponents.class, NpcTrackedData.class, NpcEntityTypes.class, NpcItems.class);
-        FabricDefaultAttributeRegistry.register(NpcEntityTypes.NPC, NpcEntity.setAttributes());
+        NpcEntityTypes.ALL.forEach(type -> FabricDefaultAttributeRegistry.register(type, NpcEntity.setAttributes()));
         ServerLifecycleEvents.SERVER_STARTED.register(server -> NpcRegistry.validate(server.getRegistryManager()));
     }
 }

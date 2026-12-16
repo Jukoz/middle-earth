@@ -2,12 +2,15 @@ package net.sevenstars.middleearth.features.npcs.classes;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
@@ -67,6 +70,10 @@ public record NpcClass(
 
     public NpcClass {
         attributes = List.copyOf(attributes);
+    }
+
+    public EntityType<NpcEntity> entityType() {
+        return NpcEntityTypes.of(race);
     }
 
     public static Builder builder(RegistryKey<Race> race, RegistryKey<TexturePresetDataPool> texture) {
