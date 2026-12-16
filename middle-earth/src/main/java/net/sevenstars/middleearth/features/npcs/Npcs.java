@@ -11,7 +11,7 @@ public class Npcs implements Feature {
     @Override
     public void register() {
         Feature.load(NpcBlocks.class, NpcBlockEntities.class, NpcComponents.class, NpcTrackedData.class, NpcEntityTypes.class, NpcItems.class);
-        FabricDefaultAttributeRegistry.register(NpcEntityTypes.NPC, NpcEntity.setAttributes());
+        NpcEntityTypes.ALL.forEach(type -> FabricDefaultAttributeRegistry.register(type, NpcEntity.setAttributes()));
         Residents.register();
         WildFolk.register();
         // The schedule's tracks must exist before the server reads the timeline

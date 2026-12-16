@@ -69,7 +69,7 @@ public class WildFolk {
         BlockPos spot = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         if(!standable(world, spot) || world.isPlayerInRange(x + 0.5, spot.getY(), z + 0.5, MIN_DISTANCE))
             return;
-        Optional<WildSpawnEventData> pick = BiomeEventDataLookup.pick(world, world.getBiome(spot), spot, NpcEntityTypes.NPC, random);
+        Optional<WildSpawnEventData> pick = BiomeEventDataLookup.pickWildFolk(world, world.getBiome(spot), spot, random);
         if(pick.isEmpty() || !world.getEntitiesByClass(NpcEntity.class, around(world, spot, RESIDENT_MARGIN), NpcEntity::isResident).isEmpty())
             return;
 
@@ -105,11 +105,11 @@ public class WildFolk {
         return 1 + npcClass.value().mount().map(mount -> mount.passengers().size()).orElse(0);
     }
 
-    // Solid ground to stand on and room for an NPC
+    // Solid ground to stand on and room for an NPC, which is the same for every race
     private static boolean standable(ServerWorld world, BlockPos pos) {
         return SpawnUtil.canSpawn(pos, world, SpawnReason.EVENT)
-                && SpawnHelper.isClearForSpawn(world, pos, world.getBlockState(pos), world.getFluidState(pos), NpcEntityTypes.NPC)
-                && SpawnHelper.isClearForSpawn(world, pos.up(), world.getBlockState(pos.up()), world.getFluidState(pos.up()), NpcEntityTypes.NPC);
+                && SpawnHelper.isClearForSpawn(world, pos, world.getBlockState(pos), world.getFluidState(pos), NpcEntityTypes.HUMAN)
+                && SpawnHelper.isClearForSpawn(world, pos.up(), world.getBlockState(pos.up()), world.getFluidState(pos.up()), NpcEntityTypes.HUMAN);
     }
 
     private static Box around(ServerWorld world, BlockPos center, int reach) {
