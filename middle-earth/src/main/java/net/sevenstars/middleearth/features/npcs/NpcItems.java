@@ -4,7 +4,6 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
@@ -20,7 +19,7 @@ import java.util.List;
 public class NpcItems {
     // A class egg carries its class as a component, the plain egg picks one
     public static final Item NPC_SPAWN_EGG = ItemRegistrar.register("npc_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(NpcEntityTypes.NPC)), new Item.Settings(), null);
+            NpcSpawnEggItem::new, new Item.Settings(), null);
 
     public static final String RANDOM_NPC_EGG = "npc_random_spawn_egg";
     public static final String RANDOM_NPC_EGG_KEY = MiddleEarth.id(RANDOM_NPC_EGG).toTranslationKey("item");

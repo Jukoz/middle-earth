@@ -34,6 +34,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -143,7 +144,7 @@ public class NpcEntity extends PathAwareEntity {
 
     // Anchored where it was born, or at the anchor of the leader it comes with, whose party it joins. Both are set before setUp, which spawns the mount and its passengers
     public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
-        return NpcEntityTypes.NPC.spawn(world, npc -> {
+        return npcClass.value().entityType().spawn(world, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
             if(leader != null)
                 npc.party.follow(leader);
@@ -200,7 +201,7 @@ public class NpcEntity extends PathAwareEntity {
         dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category, job)));
         dataTracker.set(TEXTURES, Optional.of(NpcTextureData.roll(textures.roll(category, random), random)));
 
-        List<AttributeRoll> rolls = new ArrayList<>(getRace().orElseThrow().npcAttributes(category));
+        List<AttributeRoll> rolls = new ArrayList<>(getRace().npcAttributes(category));
         rolls.addAll(npcClass.attributes());
         AttributeRoll.apply(rolls, this);
 
@@ -217,8 +218,8 @@ public class NpcEntity extends PathAwareEntity {
         return getIdentity().flatMap(NpcIdentity::job).filter(job -> job.matchesKey(NpcJobs.PRISONER)).isPresent();
     }
 
-    public Optional<Race> getRace() {
-        return getIdentity().map(identity -> getRegistryManager().getOrThrow(DynamicRegistriesME.RACE).getOrThrow(identity.npcClass().value().race()).value());
+    public Race getRace() {
+        return getRegistryManager().getOrThrow(DynamicRegistriesME.RACE).getOrThrow(RegistryKey.of(DynamicRegistriesME.RACE, EntityType.getId(getType()))).value();
     }
 
     public Optional<Faction> getFaction() {
@@ -226,7 +227,11 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     private RegistryEntry<NpcClass> randomClass() {
-        return getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).getRandom(random).orElseThrow();
+        return Util.getRandom(getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).streamEntries().filter(this::isOfRace).toList(), random);
+    }
+
+    private boolean isOfRace(RegistryEntry<NpcClass> npcClass) {
+        return npcClass.value().entityType() == getType();
     }
 
     @Override
@@ -250,7 +255,8 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        view.read(IDENTITY_KEY, NpcIdentity.CODEC).ifPresent(identity -> dataTracker.set(IDENTITY, Optional.of(identity)));
+        // One of another race, from a summon or an edit, is dropped and rolled again
+        view.read(IDENTITY_KEY, NpcIdentity.CODEC).filter(identity -> isOfRace(identity.npcClass())).ifPresent(identity -> dataTracker.set(IDENTITY, Optional.of(identity)));
         view.read(TEXTURES_KEY, NpcTextureData.CODEC).ifPresent(textures -> dataTracker.set(TEXTURES, Optional.of(textures)));
         household = view.read(HOUSEHOLD_KEY, NpcHousehold.CODEC).orElse(NpcHousehold.EMPTY);
         wildHome = view.read(WILD_HOME_KEY, BlockPos.CODEC).orElse(null);
