@@ -1,5 +1,12 @@
 package net.sevenstars.middleearth.resources.datas.biome_events;
 
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.Registry;
+import net.minecraft.world.biome.SpawnSettings;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
@@ -9,8 +16,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
+import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -24,41 +32,36 @@ import java.util.*;
 public class BiomeEventDataLookup {
     public static HashMap<EntityType<?>, Set<UUID>> entities = new HashMap<>();
 
-    public static BiomeEventData.ContextualizedBiomeData findNpcDataForBiome(World world, RegistryEntry<Biome> biome, NpcEntity entity) {
-        Identifier biomeEventId = Identifier.of(biome.getIdAsString());
-        BiomeEventData eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).get(biomeEventId);
-        if(eventData != null){
-            var foundNpcData = eventData.findNpcData(world, entity);
-            if(foundNpcData == null && eventData.getSpawnDefaultWhenUnmet()){
-                eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).get(BiomeEventRegistry.DEFAULT);
-                foundNpcData = eventData.findNpcData(world, entity);
-            }
-            return foundNpcData;
-        }
-        else {
-            eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).get(BiomeEventRegistry.DEFAULT);
-            if(eventData != null)
-                return eventData.findNpcData(world, entity);
-        }
-        return null;
+    // Structures first, then the biome
+    private static List<BiomeEventData> eventsAt(ServerWorld world, BlockPos pos) {
+        Registry<Structure> structures = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
+        List<BiomeEventData> events = new ArrayList<>();
+        for(StructureStart start : world.getStructureAccessor().getStructureStarts(new ChunkPos(pos), structure -> true))
+            addEvents(events, world.getRegistryManager().getOrThrow(DynamicRegistriesME.STRUCTURE_EVENT), structures.getId(start.getStructure()));
+        addEvents(events, world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT), Identifier.of(world.getBiome(pos).getIdAsString()));
+        return events;
     }
 
-    public static BiomeEventData.ContextualizedBiomeData findNpcDataForStructure(World world, Identifier structure, NpcEntity entity) {
-        BiomeEventData eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.STRUCTURE_EVENT).get(structure);
-        if(eventData != null){
-            var foundNpcData = eventData.findNpcData(world, entity);
-            if(foundNpcData == null && eventData.getSpawnDefaultWhenUnmet()){
-                eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.STRUCTURE_EVENT).get(BiomeEventRegistry.DEFAULT);
-                foundNpcData = eventData.findNpcData(world, entity);
-            }
-            return foundNpcData;
+    private static void addEvents(List<BiomeEventData> events, Registry<BiomeEventData> registry, Identifier id) {
+        BiomeEventData data = registry.get(id);
+        if(data != null)
+            events.add(data);
+        BiomeEventData fallback = registry.get(BiomeEventRegistry.DEFAULT.getValue());
+        if(fallback != null && (data == null || data.getSpawnDefaultWhenUnmet()))
+            events.add(fallback);
+    }
+
+    public static BiomeEventData.ContextualizedBiomeData findNpcData(ServerWorld world, NpcEntity entity) {
+        return eventsAt(world, entity.getBlockPos()).stream().map(data -> data.findNpcData(world, entity)).filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    public static WeightedPool<SpawnSettings.SpawnEntry> withNpcs(WeightedPool<SpawnSettings.SpawnEntry> monsters, ServerWorld world, BlockPos pos) {
+        for(BiomeEventData data : eventsAt(world, pos)){
+            List<WildSpawnEventData> rows = data.npcRowsAt(world, pos);
+            if(!rows.isEmpty())
+                return data.withNpcs(monsters, rows, world);
         }
-        else {
-            eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.STRUCTURE_EVENT).get(BiomeEventRegistry.DEFAULT);
-            if(eventData != null)
-                return eventData.findNpcData(world, entity);
-        }
-        return null;
+        return monsters;
     }
 
     public static boolean canEntitySpawn(ServerWorld world, RegistryEntry<Biome> biome, BlockPos pos, EntityType<?> type, Random random) {
@@ -80,7 +83,9 @@ public class BiomeEventDataLookup {
     }
 
     public static boolean canSpawn(EntityType<?> type) {
-        return entities.getOrDefault(type, Collections.emptySet()).size() < ServerConfigME.GLOBAL_MOB_CAP;
+        // NPCs of every race share one cap
+        List<? extends EntityType<?>> counted = NpcEntityTypes.ALL.contains(type) ? NpcEntityTypes.ALL : List.of(type);
+        return counted.stream().mapToInt(each -> entities.getOrDefault(each, Collections.emptySet()).size()).sum() < ServerConfigME.GLOBAL_MOB_CAP;
     }
 
     public static void addEntity(LivingEntity entity){

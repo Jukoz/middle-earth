@@ -13,6 +13,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.sevenstars.middleearth.features.npcs.types.NpcTypeLookup;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.initializer.NpcEntityInitializerClient;
@@ -122,9 +123,7 @@ public class PlayableNpcPreviewWidget extends CustomWidget {
         if(world != null)
             haveBeenInitialized = true;
 
-        NpcEntity npcEntity = new NpcEntityBuilder(world, null)
-                .withNpcType(npcDataIdentifier)
-                .forceBuild();
+        NpcEntity npcEntity = new NpcEntityBuilder(world, NpcTypeLookup.getNpcType(world, npcDataIdentifier), null).forceBuild();
         npcEntity.prepare();
         npcEntity.setAiDisabled(deactivatedAI);
 

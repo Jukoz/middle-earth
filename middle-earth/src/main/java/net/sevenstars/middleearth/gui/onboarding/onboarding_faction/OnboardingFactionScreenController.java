@@ -15,8 +15,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.initializer.NpcEntityBuilder;
+import net.sevenstars.middleearth.features.npcs.types.NpcTypeLookup;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
@@ -376,8 +377,7 @@ public class OnboardingFactionScreenController {
         }
 
         selectedRace = currentFaction.getRaces(world).get(index);
-        currentNpcEntity = new NpcEntity(EntitiesME.NPC, world);
-        currentNpcEntity.prepareNpcIdentifier(currentFaction.getRandomNpcDataIdentifier());
+        currentNpcEntity = new NpcEntityBuilder(world, NpcTypeLookup.getNpcType(world, currentFaction.getRandomNpcDataIdentifier()), null).build();
         currentNpcEntity.prepare();
 
         updateNpcPreview();

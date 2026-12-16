@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnReason;
@@ -9,6 +11,7 @@ import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.biome.SpawnSettings;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
 import net.sevenstars.middleearth.utils.SpawnUtil;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,5 +29,10 @@ public class SpawnHelperMixin {
         if (world.getRegistryKey().equals(DimensionRegistryME.ME_DIMENSION_KEY) && !SpawnUtil.canCreatureSpawn(type, world, SpawnReason.NATURAL, pos, world.getRandom())) {
             cir.setReturnValue(false);
         }
+    }
+
+    @ModifyReturnValue(method = "getSpawnEntries", at = @At("RETURN"))
+    private static WeightedPool<SpawnSettings.SpawnEntry> addNpcs(WeightedPool<SpawnSettings.SpawnEntry> original, ServerWorld world, StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, SpawnGroup group, BlockPos pos) {
+        return group == SpawnGroup.MONSTER ? BiomeEventDataLookup.withNpcs(original, world, pos) : original;
     }
 }

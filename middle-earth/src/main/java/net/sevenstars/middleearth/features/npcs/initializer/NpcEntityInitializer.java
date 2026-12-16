@@ -1,15 +1,9 @@
 package net.sevenstars.middleearth.features.npcs.initializer;
 
 import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.structure.Structure;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -17,7 +11,6 @@ import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
 import net.sevenstars.middleearth.features.npcs.types.NpcType;
 
-import java.util.List;
 import java.util.Optional;
 
 public class NpcEntityInitializer {
@@ -31,7 +24,7 @@ public class NpcEntityInitializer {
         {
             BiomeEventData.ContextualizedBiomeData contextualizedBiomeData = null;
             try{
-                contextualizedBiomeData = findContextualizedNpcData(serverWorld, npcEntity);
+                contextualizedBiomeData = BiomeEventDataLookup.findNpcData(serverWorld, npcEntity);
                 if(contextualizedBiomeData == null)
                 {
                     npcEntity.discard();
@@ -50,24 +43,6 @@ public class NpcEntityInitializer {
         npcEntity.prepare();
         NpcGenerator.generateCharacterTextures(serverWorld, npcEntity);
         npcEntity.updateTargetGoals();
-    }
-
-    private static BiomeEventData.ContextualizedBiomeData findContextualizedNpcData(ServerWorld world, NpcEntity npcEntity)  {
-        BlockPos blockPos = npcEntity.getBlockPos();
-        RegistryEntry<Biome> biome = world.getBiome(blockPos);
-        Registry<Structure> structureRegistry = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
-        List<StructureStart> structureStarts = world.getStructureAccessor().getStructureStarts(world.getChunk(blockPos).getPos(), s -> true);
-
-        for (StructureStart structureStart : structureStarts) {
-            Structure structure = structureStart.getStructure();
-            Identifier structureId = structureRegistry.getId(structure);
-            BiomeEventData.ContextualizedBiomeData contextualizedBiomeData = BiomeEventDataLookup.findNpcDataForStructure(world, structureId, npcEntity);
-            if(contextualizedBiomeData != null){
-                return contextualizedBiomeData;
-            }
-        }
-
-        return BiomeEventDataLookup.findNpcDataForBiome(world, biome, npcEntity);
     }
 
     public static boolean shouldInitialize(ServerWorld serverWorld, NpcEntity npcEntity){

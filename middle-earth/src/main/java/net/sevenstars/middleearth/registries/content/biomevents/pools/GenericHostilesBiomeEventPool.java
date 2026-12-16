@@ -144,7 +144,7 @@ public class GenericHostilesBiomeEventPool {
                     .lightShouldBeBetween(0, 7)
                     .requireUnderground()
                     .withoutEntitySurfaceOnly()
-                ));
+                )).withNpcWeight(4);
 
         EMPTY = new BiomeEventData(false, List.of());
     }

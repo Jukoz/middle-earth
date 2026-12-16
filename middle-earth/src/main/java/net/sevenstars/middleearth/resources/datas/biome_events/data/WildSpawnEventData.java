@@ -1,7 +1,9 @@
 package net.sevenstars.middleearth.resources.datas.biome_events.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.world.World;
 import net.minecraft.entity.EntityType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
@@ -12,7 +14,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
-import net.sevenstars.middleearth.entity.EntitiesME;
+import net.sevenstars.middleearth.features.npcs.types.NpcTypeLookup;
 import net.sevenstars.middleearth.features.npcs.types.NpcRegistry;
 import net.sevenstars.middleearth.features.npcs.types.NpcType;
 
@@ -65,8 +67,8 @@ public class WildSpawnEventData {
         public static final String BROADCAST = "broadcast";
     }
 
-    public static final Codec<WildSpawnEventData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Identifier.CODEC.fieldOf(Fields.ENTITY_TYPE).forGetter(WildSpawnEventData::getEntityType),
+    public static final Codec<WildSpawnEventData> CODEC = RecordCodecBuilder.<WildSpawnEventData>create(instance -> instance.group(
+            Identifier.CODEC.optionalFieldOf(Fields.ENTITY_TYPE).forGetter(data -> Optional.ofNullable(data.entityType)),
             Identifier.CODEC.optionalFieldOf(Fields.NPC_TYPE).forGetter(WildSpawnEventData::getOptionalNpcType),
             Codec.INT.optionalFieldOf(Fields.WEIGHT).forGetter(WildSpawnEventData::getOptionalWeight),
 
@@ -89,9 +91,10 @@ public class WildSpawnEventData {
             Codec.DOUBLE.optionalFieldOf(Fields.DISCARD_CHANCE).forGetter(WildSpawnEventData::getDiscardChances),
 
             BroadcastData.CODEC.optionalFieldOf(Fields.BROADCAST).forGetter(WildSpawnEventData::getBroadcast)
-    ).apply(instance, WildSpawnEventData::new));
+    ).apply(instance, WildSpawnEventData::new)).validate(WildSpawnEventData::validate);
 
-    private final Identifier entityType;
+    // Null on a row for an NPC
+    private Identifier entityType = null;
     private Identifier npcType = null;
     private Integer weight = null;
     private EntityLimitationData sameEntityLimitation = null;
@@ -109,8 +112,12 @@ public class WildSpawnEventData {
     private BroadcastData broadcastData = null;
 
 
+    private static DataResult<WildSpawnEventData> validate(WildSpawnEventData data) {
+        return (data.entityType == null) != (data.npcType == null) ? DataResult.success(data) : DataResult.error(() -> "name either an entity type or an NPC type");
+    }
+
     private WildSpawnEventData(
-            Identifier entityType, 
+            Optional<Identifier> entityType,
             Optional<Identifier> npcType,
             Optional<Integer> weight,
             Optional<EntityLimitationData> sameEntityLimitation,
@@ -126,7 +133,7 @@ public class WildSpawnEventData {
             Optional<Boolean> requireNight,
             Optional<Double> discardChance,
             Optional<BroadcastData> broadcastData) {
-        this.entityType = entityType;
+        this.entityType = entityType.orElse(null);
         this.npcType = npcType.orElse(null);
         this.weight = weight.orElse(null);
         this.sameEntityLimitation = sameEntityLimitation.orElse(null);
@@ -149,15 +156,17 @@ public class WildSpawnEventData {
     }
 
     public WildSpawnEventData(RegistryKey<NpcType> npcType){
-        this.entityType = Registries.ENTITY_TYPE.getId(EntitiesME.NPC);
         this.npcType = npcType.getValue();
         this.sameEntityLimitation = new EntityLimitationData();
         this.sameEntityLimitation.withEntitySurfaceOnly();
         this.requireSky = true;
     }
 
-    public Identifier getEntityType() {
-        return entityType;
+    public boolean isFor(EntityType<?> type, World world) {
+        if(npcType == null)
+            return Registries.ENTITY_TYPE.getId(type).equals(entityType);
+        NpcType npc = NpcTypeLookup.getNpcType(world, npcType);
+        return npc != null && npc.getEntityType() == type;
     }
 
     public Identifier getNpcType(Identifier defaultNpcType) {

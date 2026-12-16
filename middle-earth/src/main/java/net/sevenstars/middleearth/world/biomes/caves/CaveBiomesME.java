@@ -428,7 +428,6 @@ public class CaveBiomesME {
     public static Biome createBiome(BiomeColorsDTO biomeColors, SpawnSettings.Builder spawnSettings, GenerationSettings.LookupBackedBuilder generationSettings, float temperature, boolean precipitation) {
         CaveBiomeFeaturesME.addBats(spawnSettings);
 
-        CaveBiomeFeaturesME.addSparseNpc(spawnSettings);
         CaveBiomeFeaturesME.addCaveTroll(spawnSettings);
         CaveBiomeFeaturesME.addSpiders(spawnSettings);
 

@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.item;
 
+import net.sevenstars.middleearth.features.npcs.NpcSpawnEggItem;
 import net.sevenstars.middleearth.common.registration.RegistrationLists;
 import net.minecraft.item.Item;
 import net.minecraft.item.SpawnEggItem;
@@ -49,7 +50,7 @@ public class EggItemsME {
 
     // Npcs
     public static final Item NPC_SPAWN_EGG = registerSpecialEgg("npc_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.NPC)), new Item.Settings());
+            NpcSpawnEggItem::new, new Item.Settings());
 
     private static Item registerItem(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
         Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name)));

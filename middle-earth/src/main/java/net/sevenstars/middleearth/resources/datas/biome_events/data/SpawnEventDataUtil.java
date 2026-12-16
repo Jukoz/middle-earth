@@ -1,8 +1,5 @@
 package net.sevenstars.middleearth.resources.datas.biome_events.data;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -12,7 +9,6 @@ import net.minecraft.world.World;
 import net.sevenstars.api.utils.IdentifierUtil;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.structureManager.features.StructureManagerService;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 
 import java.util.HashMap;
@@ -30,22 +26,15 @@ public class SpawnEventDataUtil {
         return IdentifierUtil.compareId(entityId, npcTypeToCompare);
     }
 
-    static boolean compareEntitiesByType(LivingEntity entity, Identifier entityType) {
-        if(entity == null)
-            return false;
-        return IdentifierUtil.compareId(Registries.ENTITY_TYPE.getId(entity.getType()), entityType);
-    }
-
     // Conditions
     static boolean meetEntityThresholdRequirements(WildSpawnEventData data, World world, BlockPos pos) {
-        EntityType<?> targetEntityType = Registries.ENTITY_TYPE.get(data.getEntityType());
         int sameEntityDistance = data.getSameEntityLimitDistance().orElse(256);
         int sameEntityAmount = data.getSameEntityLimitAmount().orElse(10);
         boolean sameEntitySurfaceOnly = data.getSameEntitySurfaceOnly().orElse(false);
 
         Box searchBox = Box.of(pos.toCenterPos(), sameEntityDistance, sameEntityDistance, sameEntityDistance);
 
-        boolean hasNpcTypeLimit = targetEntityType == EntitiesME.NPC && data.getNpcType(null) != null;
+        boolean hasNpcTypeLimit = data.getNpcType(null) != null;
         int sameNpcTypeAmount = data.getSameNpcTypeLimitAmount().orElse(5);
         int sameNpcTypeDistance = data.getSameNpcTypeLimitDistance().orElse(128);
         boolean sameNpcTypeSurfaceOnly = data.getSameNpcTypeSurfaceOnly().orElse(false);
@@ -53,9 +42,9 @@ public class SpawnEventDataUtil {
 
         int[] counts = new int[2]; // [0] = entity count, [1] = npc type count
         world.getOtherEntities(null, searchBox, entity -> {
-            // Same entity type limit
+            // Same entity type limit, NPCs of every race together
             boolean isSurface = isSurface(world, entity.getBlockPos());
-            if (entity.getType() == targetEntityType) {
+            if (hasNpcTypeLimit ? entity instanceof NpcEntity : data.isFor(entity.getType(), world)) {
                 if(sameEntitySurfaceOnly && !isSurface)
                     return false;
                 counts[0]++;
@@ -153,9 +142,12 @@ public class SpawnEventDataUtil {
         return true;
     }
 
-    public static boolean isConsideredForSpawning(WildSpawnEventData data, Identifier id, World world, BlockPos blockPos) {
-        if(!data.getEntityType().equals(id))
-            return false;
+    public static boolean isConsideredForSpawning(WildSpawnEventData data, World world, BlockPos blockPos) {
+        return meetsPlaceConditions(data, world, blockPos) && meetEntityThresholdRequirements(data, world, blockPos);
+    }
+
+    // Everything but the count of entities around, which is slow
+    public static boolean meetsPlaceConditions(WildSpawnEventData data, World world, BlockPos blockPos) {
         if(!meetLightLevelRequirement(data, world, blockPos))
             return false;
         if(!meetWorldHeightRequirement(data, blockPos))
@@ -165,8 +157,6 @@ public class SpawnEventDataUtil {
         if(!meetEnvironmentRequirements(data, world, blockPos))
             return false;
         if(!meetNightTimeRequirement(data, world))
-            return false;
-        if(!meetEntityThresholdRequirements(data, world, blockPos))
             return false;
         if(!meetsStructureManagerClearance(data, world, blockPos))
             return false;

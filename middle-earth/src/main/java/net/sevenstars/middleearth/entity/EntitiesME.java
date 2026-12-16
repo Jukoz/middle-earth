@@ -10,6 +10,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
+import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.fire_of_orthanc.FireOfOrthancEntity;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
@@ -39,7 +40,6 @@ import net.sevenstars.middleearth.registries.RegistryAliasesME;
 import java.util.function.Supplier;
 public class EntitiesME {
     // Npc
-    public static final EntityType<NpcEntity> NPC = register("npc", EntityType.Builder.create(NpcEntity::new, SpawnGroup.MONSTER).dimensions(0.8f, 1.8f));
 
     // Mounts
     public static final EntityType<WargEntity> WARG = register("warg", EntityType.Builder.create(WargEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 1.4f));
@@ -104,7 +104,7 @@ public class EntitiesME {
         return RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(MiddleEarth.MOD_ID, id));
     }
 
-    private static <T extends Entity> EntityType<T> register(String id, EntityType.Builder<T> type) {
+    public static <T extends Entity> EntityType<T> register(String id, EntityType.Builder<T> type) {
         return register(keyOf(id), type);
     }
 
@@ -130,7 +130,7 @@ public class EntitiesME {
 
         FabricDefaultAttributeRegistry.register(SNOW_TROLL, SnowTrollEntity.setAttributes());
 
-        FabricDefaultAttributeRegistry.register(NPC, NpcEntity.setAttributes());
+        NpcEntityTypes.ALL.forEach(type -> FabricDefaultAttributeRegistry.register(type, NpcEntity.setAttributes()));
         registerSpawnRestrictions();
     }
 
@@ -143,7 +143,7 @@ public class EntitiesME {
         SpawnRestriction.register(SPAWN_OF_SHELOB, onGroundLocation, heightmapType, SpawnOfShelobEntity::canSpawn);
 
         SpawnRestriction.register(CAVE_TROLL, onGroundLocation, heightmapType, CaveTrollEntity::canSpawn);
-        SpawnRestriction.register(NPC, onGroundLocation, heightmapType, NpcEntity::canSpawn);
+        NpcEntityTypes.ALL.forEach(type -> SpawnRestriction.register(type, onGroundLocation, heightmapType, NpcEntity::canSpawn));
     }
 
     static {

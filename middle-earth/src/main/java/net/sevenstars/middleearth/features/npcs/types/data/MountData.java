@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.npcs.types.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
@@ -14,7 +15,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.entity.EntitiesME;
+import net.sevenstars.middleearth.features.npcs.types.NpcTypeLookup;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.types.NpcType;
@@ -32,26 +33,31 @@ public class MountData {
         public static final String PASSENGER_SLOTS = "passenger_slots";
     }
 
-    public static final Codec<MountData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Identifier.CODEC.fieldOf(Fields.ENTITY_TYPE).forGetter(MountData::getEntityType),
+    public static final Codec<MountData> CODEC = RecordCodecBuilder.<MountData>create(instance -> instance.group(
+            Identifier.CODEC.optionalFieldOf(Fields.ENTITY_TYPE).forGetter(data -> Optional.ofNullable(data.entityType)),
             Identifier.CODEC.optionalFieldOf(Fields.NPC_TYPE).forGetter(MountData::getOptionalNpcType),
             ItemStack.CODEC.optionalFieldOf(Fields.ARMOR).forGetter(MountData::getOptionalArmor),
             MountPassengerSlotData.CODEC.listOf().fieldOf(Fields.PASSENGER_SLOTS).forGetter(MountData::getPassengerSlots)
-    ).apply(instance, MountData::new));
+    ).apply(instance, MountData::new)).validate(MountData::validate);
 
 
+    // Null when the mount is an NPC
     private Identifier entityType;
     private Identifier npcType;
     private ItemStack armor;
     private List<MountPassengerSlotData> passengerSlots;
 
+    private static DataResult<MountData> validate(MountData data) {
+        return (data.entityType == null) != (data.npcType == null) ? DataResult.success(data) : DataResult.error(() -> "name either an entity type or an NPC type");
+    }
+
     private MountData(
-            Identifier entityType,
+            Optional<Identifier> entityType,
             Optional<Identifier> npcType,
             Optional<ItemStack> armor,
             List<MountPassengerSlotData> passengerSlots
     ) {
-        this.entityType = entityType;
+        this.entityType = entityType.orElse(null);
         this.npcType = npcType.orElse(null);
         this.armor = armor.orElse(null);
         this.passengerSlots = passengerSlots;
@@ -63,7 +69,6 @@ public class MountData {
     }
 
     public MountData(RegistryKey<NpcType> npcType){
-        this.entityType = Registries.ENTITY_TYPE.getId(EntitiesME.NPC);
         this.npcType = npcType.getValue();
     }
 
@@ -84,9 +89,6 @@ public class MountData {
         return this;
     }
 
-    private Identifier getEntityType() {
-        return entityType;
-    }
     private Optional<Identifier> getOptionalNpcType() {
         return Optional.ofNullable(npcType);
     }
@@ -107,9 +109,9 @@ public class MountData {
     }
 
     public void createEntity(ServerWorld world, LivingEntity owner) {
-        if(this.entityType == null || owner.hasVehicle() || owner.hasPassengers())
+        if((this.entityType == null && this.npcType == null) || owner.hasVehicle() || owner.hasPassengers())
             return;
-        EntityType<?> type = Registries.ENTITY_TYPE.get(this.entityType);
+        EntityType<?> type = this.npcType != null ? NpcTypeLookup.getNpcType(world, this.npcType).getEntityType() : Registries.ENTITY_TYPE.get(this.entityType);
         var notLiving = type.create(world, SpawnReason.JOCKEY);
         if(notLiving == null)
             return;

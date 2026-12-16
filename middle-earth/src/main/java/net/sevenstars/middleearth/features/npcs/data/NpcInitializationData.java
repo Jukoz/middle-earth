@@ -6,7 +6,6 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
@@ -77,17 +76,16 @@ public class NpcInitializationData {
 
         if(isRandom != null && isRandom){
             Registry<NpcType> registry = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_TYPE);
-            List<RegistryKey<NpcType>> entryList =  registry.streamKeys().toList();
-            Random random = new Random();
-            RegistryKey<NpcType> randomKey = entryList.get(random.nextInt(entryList.size()));
-            this.type = randomKey.getValue();
+            List<NpcType> npcTypes = registry.stream().filter(npcType -> npcType.getEntityType() == entity.getType()).toList();
+            this.type = npcTypes.get(new Random().nextInt(npcTypes.size())).getId();
             this.isRandom = false;
         }
 
         if(type != null){
             Registry<NpcType> registry = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_TYPE);
             NpcType npcType = registry.get(type);
-            if(npcType == null)
+            // An NPC cannot become another race than its entity
+            if(npcType == null || npcType.getEntityType() != entity.getType())
                 return false;
             RegistryEntry<NpcType> entry = registry.getEntry(npcType);
             this.type = null;

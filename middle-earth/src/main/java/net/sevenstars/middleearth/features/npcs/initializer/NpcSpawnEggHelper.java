@@ -13,7 +13,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.data.NpcInitializationData;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
@@ -59,7 +58,7 @@ public class NpcSpawnEggHelper {
                 .getOrThrow();
         compoundData.put(NpcEntity.KeyStrings.INITIALIZATION_DATA, element);
 
-        itemStack.set(DataComponentTypes.ENTITY_DATA, TypedEntityData.create(EntitiesME.NPC, compoundData));
+        itemStack.set(DataComponentTypes.ENTITY_DATA, TypedEntityData.create(npcType.getEntityType(), compoundData));
         itemStack.set(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(npcType.getFactionIdentifier()));
         itemStack.set(DataComponentTypesME.RACE_DATA, new RaceDataComponent(npcType.getRace()));
         itemStack.set(DataComponentTypes.ITEM_NAME, Text.translatable(itemId.toTranslationKey("item")));

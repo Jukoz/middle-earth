@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.npcs.types.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -10,7 +11,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.entity.EntitiesME;
+import net.sevenstars.middleearth.features.npcs.types.NpcTypeLookup;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.types.NpcType;
 
@@ -26,26 +27,31 @@ public class MountPassengerData {
         public static final String DISCARD_CHANCE = "discard_chance";
     }
 
-    public static final Codec<MountPassengerData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Identifier.CODEC.fieldOf(MountPassengerData.Fields.ENTITY_TYPE).forGetter(MountPassengerData::getEntityType),
+    public static final Codec<MountPassengerData> CODEC = RecordCodecBuilder.<MountPassengerData>create(instance -> instance.group(
+            Identifier.CODEC.optionalFieldOf(MountPassengerData.Fields.ENTITY_TYPE).forGetter(data -> Optional.ofNullable(data.entityType)),
             Identifier.CODEC.optionalFieldOf(MountPassengerData.Fields.NPC_TYPE).forGetter(MountPassengerData::getOptionalNpcType),
             Codec.INT.optionalFieldOf(MountPassengerData.Fields.WEIGHT).forGetter(MountPassengerData::getOptionalWeight),
             Codec.DOUBLE.optionalFieldOf(MountPassengerData.Fields.DISCARD_CHANCE).forGetter(MountPassengerData::getDiscardChances)
-    ).apply(instance, MountPassengerData::new));
+    ).apply(instance, MountPassengerData::new)).validate(MountPassengerData::validate);
 
-    private final Identifier entityType;
+    // Null when the passenger is an NPC
+    private Identifier entityType = null;
     private Identifier npcType = null;
     private Integer weight = null;
     private Double discardChance = null;
 
     private List<MountPassengerSlotData> passengerSlots;
 
+    private static DataResult<MountPassengerData> validate(MountPassengerData data) {
+        return (data.entityType == null) != (data.npcType == null) ? DataResult.success(data) : DataResult.error(() -> "name either an entity type or an NPC type");
+    }
+
     private MountPassengerData(
-            Identifier entityType,
+            Optional<Identifier> entityType,
             Optional<Identifier> npcType,
             Optional<Integer> weight,
             Optional<Double> discardChance) {
-        this.entityType = entityType;
+        this.entityType = entityType.orElse(null);
         this.npcType = npcType.orElse(null);
         this.weight = weight.orElse(null);
         this.discardChance = discardChance.orElse(null);
@@ -56,12 +62,7 @@ public class MountPassengerData {
     }
 
     public MountPassengerData(RegistryKey<NpcType> npcType){
-        this.entityType = Registries.ENTITY_TYPE.getId(EntitiesME.NPC);
         this.npcType = npcType.getValue();
-    }
-
-    public Identifier getEntityType() {
-        return entityType;
     }
 
     public Identifier getNpcType(Identifier defaultNpcType) {
@@ -103,7 +104,7 @@ public class MountPassengerData {
     }
 
     public LivingEntity createEntity(ServerWorld serverWorld, LivingEntity owner) {
-        EntityType<?> type = Registries.ENTITY_TYPE.get(this.entityType);
+        EntityType<?> type = this.npcType != null ? NpcTypeLookup.getNpcType(serverWorld, this.npcType).getEntityType() : Registries.ENTITY_TYPE.get(this.entityType);
         var notLiving = type.create(serverWorld, SpawnReason.NATURAL);
         if(notLiving == null)
             return null;

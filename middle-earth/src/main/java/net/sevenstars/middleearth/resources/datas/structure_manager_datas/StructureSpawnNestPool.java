@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.resources.datas.structure_manager_datas;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EntityType;
 import net.minecraft.registry.RegistryKey;
@@ -14,15 +15,16 @@ import java.util.Random;
 
 /// StructureSpawnNestPool is a list of npcs with spawn parameters such as weight, category, etc.
 public class StructureSpawnNestPool {
-    public static final Codec<StructureSpawnNestPool> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            EntityType.CODEC.fieldOf("entity_type").forGetter(StructureSpawnNestPool::getEntityType),
+    public static final Codec<StructureSpawnNestPool> CODEC = RecordCodecBuilder.<StructureSpawnNestPool>create(instance -> instance.group(
+            EntityType.CODEC.optionalFieldOf("entity_type").forGetter(pool -> Optional.ofNullable(pool.entityType)),
             Codec.INT.fieldOf("weight").forGetter(StructureSpawnNestPool::getWeight),
             Codec.INT.fieldOf("amount").forGetter(StructureSpawnNestPool::getAmount),
             RegistryKey.createCodec(DynamicRegistriesME.FACTION).optionalFieldOf("faction_key").forGetter(StructureSpawnNestPool::getFaction),
             Identifier.CODEC.optionalFieldOf("npc_identifier").forGetter(StructureSpawnNestPool::getNpcIdentifier),
             Codec.INT.optionalFieldOf("max_amount").forGetter(StructureSpawnNestPool::getMaxAmount)
-        ).apply(instance, StructureSpawnNestPool::new));
+        ).apply(instance, StructureSpawnNestPool::new)).validate(StructureSpawnNestPool::validate);
 
+    // Null on a pool of NPCs
     private final EntityType<?> entityType;
     private int weight;
     private int amount;
@@ -30,8 +32,12 @@ public class StructureSpawnNestPool {
     private Optional<Identifier> npcIdentifier;
     private Optional<Integer> maxAmount;
 
-    private StructureSpawnNestPool(EntityType entityType, int weight, int amount, Optional<RegistryKey<Faction>> factionKey, Optional<Identifier> npcIdentifier, Optional<Integer> maxAmount) {
-        this.entityType = entityType;
+    private static DataResult<StructureSpawnNestPool> validate(StructureSpawnNestPool data) {
+        return (data.entityType == null) != (data.npcIdentifier.orElse(null) == null) ? DataResult.success(data) : DataResult.error(() -> "name either an entity type or an NPC type");
+    }
+
+    private StructureSpawnNestPool(Optional<EntityType<?>> entityType, int weight, int amount, Optional<RegistryKey<Faction>> factionKey, Optional<Identifier> npcIdentifier, Optional<Integer> maxAmount) {
+        this.entityType = entityType.orElse(null);
         this.weight = weight;
         this.amount = amount;
         this.factionKey = factionKey;
@@ -48,6 +54,12 @@ public class StructureSpawnNestPool {
         return this.maxAmount;
     }
 
+    public StructureSpawnNestPool(RegistryKey<Faction> faction, RegistryKey<NpcType> npc, int weight){
+        this((EntityType<?>) null, weight);
+        this.factionKey = Optional.of(faction);
+        this.npcIdentifier = Optional.of(npc.getValue());
+    }
+
     public StructureSpawnNestPool(EntityType<?> entityType, int weight){
         this.entityType = entityType;
         this.weight = weight;
@@ -57,11 +69,6 @@ public class StructureSpawnNestPool {
         this.maxAmount = Optional.empty();
     }
 
-    public StructureSpawnNestPool SetNpcData(RegistryKey<Faction> factionKey, RegistryKey<NpcType> npc){
-        this.factionKey = Optional.of(factionKey);
-        this.npcIdentifier = Optional.of(npc.getValue());
-        return this;
-    }
     public StructureSpawnNestPool SetFixAmount(int amount){
         this.maxAmount = Optional.empty();
         this.amount = amount;

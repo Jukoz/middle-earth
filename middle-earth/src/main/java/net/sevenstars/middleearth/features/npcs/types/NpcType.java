@@ -2,11 +2,13 @@ package net.sevenstars.middleearth.features.npcs.types;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 import net.sevenstars.api.dtos.WeightedPool;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -47,6 +49,7 @@ public class NpcType {
 
     private final Identifier id;
     private final Identifier raceId;
+    private final EntityType<NpcEntity> entityType;
     private final Identifier factionId;
     private final Identifier npcTextureKey;
     private final CombatArchetypeData combatArchetypeData;
@@ -58,6 +61,7 @@ public class NpcType {
     public NpcType(Identifier id, Identifier raceId, Identifier factionId, Identifier npcTextureKey, NbtCompound gearDatas, NbtCompound npcAttributes, NbtCompound combatArchetypeData, Optional<MountData> mount, Optional<LootData> lootData) {
         this.id = id;
         this.raceId = raceId;
+        this.entityType = NpcEntityTypes.of(raceId);
         this.factionId = factionId;
         this.npcTextureKey = npcTextureKey;
 
@@ -87,6 +91,7 @@ public class NpcType {
     public NpcType(Identifier id, RegistryKey<Race> race, RegistryKey<Faction> faction, RegistryKey<TexturePresetDataPool> npcTextureKey, List<WeightedGearData> weightedGearData, HashMap<EntityCategories, AttributePool> npcAttributePools, CombatArchetypeData combatArchetypeData, MountData mount, LootData lootData) {
         this.id = id;
         this.raceId = race.getValue();
+        this.entityType = NpcEntityTypes.of(raceId);
         this.factionId = faction.getValue();
         this.npcTextureKey = npcTextureKey.getValue();
         this.gearDatas = new WeightedPool<>(weightedGearData);
@@ -102,6 +107,9 @@ public class NpcType {
 
     public Identifier getRace() {
         return raceId;
+    }
+    public EntityType<NpcEntity> getEntityType() {
+        return entityType;
     }
     public Identifier getFactionIdentifier() {
         return factionId;

@@ -9,19 +9,12 @@ import net.minecraft.item.equipment.trim.ArmorTrim;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterials;
 import net.minecraft.item.equipment.trim.ArmorTrimPattern;
-import net.minecraft.entity.TypedEntityData;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.*;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.data.NpcInitializationData;
 import net.sevenstars.middleearth.features.npcs.initializer.NpcSpawnEggHelper;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.item.EggItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -42,21 +35,6 @@ public class ItemGroupsUtil {
 
         ItemStack randomNpcSpawnEgg = new ItemStack(EggItemsME.NPC_SPAWN_EGG);
 
-        NbtCompound compoundData = new NbtCompound();
-
-        NpcInitializationData npcInitializationData = new NpcInitializationData(null, true);
-
-        RegistryOps<NbtElement> ops = RegistryOps.of(
-                NbtOps.INSTANCE,
-                lookup
-        );
-
-        NbtElement element = NpcInitializationData.CODEC
-                .encodeStart(ops, npcInitializationData)
-                .getOrThrow();
-        compoundData.put(NpcEntity.KeyStrings.INITIALIZATION_DATA, element);
-
-        randomNpcSpawnEgg.set(DataComponentTypes.ENTITY_DATA, TypedEntityData.create(EntitiesME.NPC, compoundData));
         randomNpcSpawnEgg.set(DataComponentTypes.ITEM_NAME, Text.translatable(randomSpawnEggId.toTranslationKey("item")));
         randomNpcSpawnEgg.set(DataComponentTypes.CUSTOM_MODEL_DATA, new CustomModelDataComponent(
                 List.of(),

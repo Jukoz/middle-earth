@@ -132,6 +132,9 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
     @Nullable
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, EntityData entityData) {
         this.saveSpawnReason(spawnReason);
+        // The random egg names no type
+        if((spawnReason == SpawnReason.SPAWN_ITEM_USE || spawnReason == SpawnReason.DISPENSER) && getNpcType() == null)
+            this.saveNpcInitializationData(new NpcInitializationData(null, true));
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
@@ -286,6 +289,8 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
     public void readCustomData(ReadView view) {
         super.readCustomData(view);
         NpcData foundNpcData = view.read(KeyStrings.DATA, NpcData.CODEC).orElse(new NpcData());
+        if(foundNpcData.getNpcType() != null && foundNpcData.getNpcType().getEntityType() != getType())
+            foundNpcData = new NpcData();
         NpcInitializationData foundNpcInitializationData = view.read(KeyStrings.INITIALIZATION_DATA, NpcInitializationData.CODEC).orElse(new NpcInitializationData());
         NpcTextureData foundNpcTextureData = view.read(KeyStrings.TEXTURE_DATA, NpcTextureData.CODEC).orElse(new NpcTextureData());
         boolean isFighting = view.read(KeyStrings.IS_FIGHTING, Codec.BOOL).orElse(false);

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.block.entity.BlockEntityType;
+import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.config.ServerConfigME;
@@ -156,7 +157,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesME.SMOKE_RING_PROJECTILE, SmokeRingProjectileRenderer::new);
         EntityRendererRegistry.register(EntitiesME.WEB, FlyingItemEntityRenderer::new);
 
-        EntityRendererRegistry.register(EntitiesME.NPC, NpcEntityRenderer::new);
+        NpcEntityTypes.ALL.forEach(type -> EntityRendererRegistry.register(type, NpcEntityRenderer::new));
 
 
         EntityRendererRegistry.register(EntitiesME.SEAT_ENTITY, SeatRenderer::new);

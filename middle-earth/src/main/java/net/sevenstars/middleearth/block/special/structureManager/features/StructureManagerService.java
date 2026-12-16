@@ -9,8 +9,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.types.NpcTypeLookup;
 import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlockEntity;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.initializer.NpcEntityBuilder;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.StructureManagerData;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.StructureManagerDataLookup;
@@ -46,11 +46,8 @@ public class StructureManagerService {
             chosenBlockPos = pos;
 
         LivingEntity entity;
-        if(pool.getEntityType() == EntitiesME.NPC){
-
-            entity = new NpcEntityBuilder(world, chosenBlockPos)
-                    .withNpcType(pool.getNpcIdentifier().get())
-                    .build();
+        if(pool.getNpcIdentifier().isPresent()){
+            entity = new NpcEntityBuilder(world, NpcTypeLookup.getNpcType(world, pool.getNpcIdentifier().get()), chosenBlockPos).build();
         } else {
             entity = (LivingEntity) pool.getEntityType().create(world, SpawnReason.STRUCTURE);
             if(entity instanceof MobEntity mob)
