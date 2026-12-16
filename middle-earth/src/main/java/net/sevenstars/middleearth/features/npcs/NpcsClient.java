@@ -12,7 +12,7 @@ public class NpcsClient implements ClientFeature {
     public void registerClient() {
         // The part model layers register as the class loads, which must be before models bake
         Feature.load(NpcPartModels.class);
-        EntityRendererRegistry.register(NpcEntityTypes.NPC, NpcEntityRenderer::new);
+        NpcEntityTypes.ALL.forEach(type -> EntityRendererRegistry.register(type, NpcEntityRenderer::new));
         NpcDebugLines.register();
     }
 }

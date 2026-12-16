@@ -4,7 +4,6 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
@@ -22,7 +21,7 @@ import java.util.List;
 public class NpcItems {
     // A class egg carries its class as a component, the plain egg picks one
     public static final Item NPC_SPAWN_EGG = ItemRegistrar.register("npc_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(NpcEntityTypes.NPC)), new Item.Settings(), null);
+            NpcSpawnEggItem::new, new Item.Settings(), null);
 
     // For builders tagging beds in a template. It glints so it is not taken for a stick
     public static final Item TAG_WAND = ItemRegistrar.register("bed_tag_wand", TagWandItem::new,

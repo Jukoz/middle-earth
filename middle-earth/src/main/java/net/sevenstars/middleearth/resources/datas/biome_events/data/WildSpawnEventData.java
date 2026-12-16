@@ -11,7 +11,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 
 import java.util.List;
 import java.util.Optional;
@@ -49,7 +48,7 @@ public class WildSpawnEventData {
     }
 
     public static final Codec<WildSpawnEventData> CODEC = RecordCodecBuilder.<WildSpawnEventData>create(instance -> instance.group(
-            Identifier.CODEC.fieldOf(Fields.ENTITY_TYPE).forGetter(WildSpawnEventData::getEntityType),
+            Identifier.CODEC.optionalFieldOf(Fields.ENTITY_TYPE).forGetter(data -> Optional.ofNullable(data.entityType)),
             NpcClass.KEY_CODEC.optionalFieldOf(Fields.NPC_CLASS).forGetter(data -> Optional.ofNullable(data.npcClass)),
             PartyMember.CODEC.listOf().optionalFieldOf(Fields.PARTY, List.of()).forGetter(data -> data.party),
             Codec.INT.optionalFieldOf(Fields.WEIGHT).forGetter(WildSpawnEventData::getOptionalWeight),
@@ -71,7 +70,8 @@ public class WildSpawnEventData {
             BroadcastData.CODEC.optionalFieldOf(Fields.BROADCAST).forGetter(WildSpawnEventData::getBroadcast)
     ).apply(instance, WildSpawnEventData::new)).validate(WildSpawnEventData::validate);
 
-    private final Identifier entityType;
+    // Null on a row for an NPC
+    private Identifier entityType = null;
     private RegistryKey<NpcClass> npcClass = null;
     private List<PartyMember> party = List.of();
     private Integer weight = null;
@@ -88,7 +88,7 @@ public class WildSpawnEventData {
 
 
     private WildSpawnEventData(
-            Identifier entityType,
+            Optional<Identifier> entityType,
             Optional<RegistryKey<NpcClass>> npcClass,
             List<PartyMember> party,
             Optional<Integer> weight,
@@ -102,7 +102,7 @@ public class WildSpawnEventData {
             Optional<Boolean> requireNight,
             Optional<Double> discardChance,
             Optional<BroadcastData> broadcastData) {
-        this.entityType = entityType;
+        this.entityType = entityType.orElse(null);
         this.npcClass = npcClass.orElse(null);
         this.party = List.copyOf(party);
         this.weight = weight.orElse(null);
@@ -123,16 +123,15 @@ public class WildSpawnEventData {
     }
 
     public WildSpawnEventData(RegistryKey<NpcClass> npcClass, List<PartyMember> party) {
-        this.entityType = Registries.ENTITY_TYPE.getId(NpcEntityTypes.NPC);
         this.npcClass = npcClass;
         this.party = List.copyOf(party);
     }
 
-    // An NPC row names the class that leads, a beast row names none. Wild folk are only placed on the surface
+    // An NPC row names the class that leads, a beast row its type. Wild folk are only placed on the surface
     private DataResult<WildSpawnEventData> validate() {
-        boolean npc = entityType.equals(Registries.ENTITY_TYPE.getId(NpcEntityTypes.NPC));
-        if(npc != (npcClass != null))
-            return DataResult.error(() -> "only a row for an NPC names a class, and it must: " + entityType);
+        boolean npc = npcClass != null;
+        if(npc == (entityType != null))
+            return DataResult.error(() -> "a row names either an NPC class or an entity type: " + npcClass + ", " + entityType);
         if(!npc && !party.isEmpty())
             return DataResult.error(() -> "only a row for an NPC has a party: " + entityType);
         if(npc && Boolean.TRUE.equals(requireUnderground))
