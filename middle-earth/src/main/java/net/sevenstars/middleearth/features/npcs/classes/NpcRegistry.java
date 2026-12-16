@@ -62,6 +62,8 @@ public class NpcRegistry {
             RegistryKey<NpcClass> key = entry.getKey();
             NpcClass npcClass = entry.getValue();
             require(races, npcClass.race(), key, "race");
+            // Throws for a race with no entity type
+            npcClass.entityType();
             require(factions, npcClass.faction(), key, "faction");
             require(textures, npcClass.texture(), key, "texture");
             npcClass.mount().ifPresent(mount -> mount.passengers().forEach(passenger -> require(classes, passenger.npcClass(), key, "mount passenger")));
