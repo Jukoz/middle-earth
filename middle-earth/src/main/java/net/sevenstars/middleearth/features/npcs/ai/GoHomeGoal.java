@@ -26,6 +26,8 @@ public class GoHomeGoal extends Goal {
     // The home it last failed to reach, null after a walk that reached; when it failed, and the wait before the next try
     private @Nullable BlockPos failedFor;
     private long failedAt;
+    // Squared distance from home where that walk ended
+    private double failedDistance;
     private int wait;
 
     public GoHomeGoal(NpcEntity npc) {
@@ -72,6 +74,7 @@ public class GoHomeGoal extends Goal {
     }
 
     // A walk has failed when it ended with the navigation idle and the walker still out of range. One cut off by another goal, or for a home that has since moved, is neither.
+    // A long way takes several walks, so ending nearer home than last time resets the wait
     // One that was on a path to the home and was dropped by vanilla's stuck check was held up, by a crowd or a slow climb: it fails, but its wait does not grow
     @Override
     public void stop() {
@@ -84,8 +87,11 @@ public class GoHomeGoal extends Goal {
             failedFor = null;
         else if(npc.getNavigation().isIdle() && !moved(home, npc.getPositionTarget())) {
             boolean heldUp = reaching && npc.getNavigation().getCurrentPath() == null;
-            wait = !heldUp && failedFor != null && !moved(failedFor, home) ? Math.min(wait * 2, MAX_RETRY) : RETRY;
+            double distance = npc.getBlockPos().getSquaredDistance(home);
+            boolean nearer = distance < failedDistance;
+            wait = !heldUp && !nearer && failedFor != null && !moved(failedFor, home) ? Math.min(wait * 2, MAX_RETRY) : RETRY;
             failedFor = home;
+            failedDistance = distance;
             failedAt = npc.getEntityWorld().getTime();
         }
     }

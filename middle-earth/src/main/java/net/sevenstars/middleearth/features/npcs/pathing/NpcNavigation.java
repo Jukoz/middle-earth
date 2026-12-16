@@ -4,13 +4,12 @@ import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class NpcNavigation extends MobNavigation {
-    // Round a house to its door or loft is longer than the default follow range
-    private static final float FOLLOW_RANGE = 64;
-    // Node budget is range * 16 * multiplier, 1024 * 2
-    private static final float RANGE_MULTIPLIER = 2;
+    // At 64 vanilla refused a 49 block path around a house. The search still stops after range * 16 nodes
+    private static final float FOLLOW_RANGE = 128;
     // Blocks from the walker or its home point within which a block change may open or close its way
     private static final int NEARBY = 16;
 
@@ -20,7 +19,6 @@ public class NpcNavigation extends MobNavigation {
     public NpcNavigation(MobEntity mob, World world) {
         super(mob, world);
         setMaxFollowRange(FOLLOW_RANGE);
-        setRangeMultiplier(RANGE_MULTIPLIER);
         setCanOpenDoors(true);
     }
 
@@ -45,6 +43,35 @@ public class NpcNavigation extends MobNavigation {
         if(nearby)
             changedNearby = world.getTime();
         return replan;
+    }
+
+    // Vanilla can't search in mid-air and drops the path, so wait until it lands. tick() retries
+    @Override
+    public void recalculatePath() {
+        if(isAtValidPosition())
+            super.recalculatePath();
+        else
+            inRecalculationCooldown = true;
+    }
+
+    // Vanilla counts a node as reached from the cell before it or from a block below
+    // The last node has to be entered, or the npc stops just short of its station or slides back down a ladder
+    @Override
+    protected void continueFollowingPath() {
+        BlockPos node = currentPath.getCurrentNodePos();
+        boolean inside = entity.getBlockX() == node.getX() && entity.getBlockZ() == node.getZ() && !(entity.isClimbing() && entity.getBlockY() < node.getY());
+        if(currentPath.getCurrentNodeIndex() == currentPath.getLength() - 1 && !inside)
+            checkTimeouts(getPos());
+        else
+            super.continueFollowingPath();
+    }
+
+    // Vanilla never resets this timer between nodes, so slow npcs lost any path over about 30 blocks
+    @Override
+    protected void checkTimeouts(Vec3d pos) {
+        if(currentPath != null && !currentPath.isFinished() && !currentPath.getCurrentNodePos().equals(lastNodePosition))
+            currentNodeMs = 0;
+        super.checkTimeouts(pos);
     }
 
     @Override

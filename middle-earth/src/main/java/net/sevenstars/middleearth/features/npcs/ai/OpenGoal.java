@@ -8,6 +8,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.pathing.Openable;
@@ -99,8 +100,17 @@ public class OpenGoal extends Goal {
         boolean inside = area != null && area.contains(npc.getEntityPos());
         if(inside)
             opening = opening.beenIn();
-        if(area == null || !inside && (opening.been() || npc.getNavigation().isIdle() || isGone() || waitsAtAnother()))
+        if(area == null || !inside && (opening.been() || npc.getNavigation().isIdle() || isGone() && !leadsThrough(area) || waitsAtAnother()))
             shut(area, false);
+    }
+
+    // The path around an open door can lead away before it comes back through
+    private boolean leadsThrough(Box area) {
+        Path path = npc.getNavigation().getCurrentPath();
+        for(int i = path.getCurrentNodeIndex(); i < path.getLength(); i++)
+            if(area.contains(Vec3d.ofBottomCenter(path.getNodePos(i))))
+                return true;
+        return false;
     }
 
     private boolean waitsAtAnother() {

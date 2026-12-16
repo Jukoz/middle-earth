@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.npcs;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttackRangeComponent;
@@ -23,6 +24,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -90,7 +92,7 @@ public class NpcEntity extends PathAwareEntity {
 
     // Tall races stay narrow enough for ladders and doors
     private static final float MAXIMUM_WIDTH = 0.6f;
-    // Blocks a stroll's search may cover: half the navigation's, since a way longer than this is a detour to another floor
+    // Longest path for a stroll, in blocks. Anything longer is a detour to another floor
     private static final int STROLL_LENGTH = 32;
 
     private final NpcAlarm alarm = new NpcAlarm();
@@ -145,12 +147,38 @@ public class NpcEntity extends PathAwareEntity {
                 return target == null || isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
             }
 
-            // Vanilla walks a path that stops short as far as it goes, which climbs a ladder toward a cell it cannot reach and slides back
+            // Most spots indoors are out of reach, so walk part of the way instead
             @Override
             public void start() {
-                Path path = getNavigation().findPathTo(BlockPos.ofFloored(targetX, targetY, targetZ), 1, STROLL_LENGTH);
+                Path path = findStroll(BlockPos.ofFloored(targetX, targetY, targetZ));
+                BlockPos end = path == null ? null : strollEnd(path);
+                path = end == null ? null : findStroll(end);
                 if(path != null && path.reachesTarget())
                     getNavigation().startMovingAlong(path, speed);
+            }
+
+            // Stops before a drop it can't climb back up, and before leaving its home radius
+            private BlockPos strollEnd(Path path) {
+                BlockPos end = null;
+                boolean inRing = isInPositionTargetRange();
+                for(int i = 1; i < path.getLength(); i++) {
+                    PathNode node = path.getNode(i);
+                    if(path.getNode(i - 1).y - node.y > 1 || inRing && !isInPositionTargetRange(node.getBlockPos()))
+                        break;
+                    if(isStrollEnd(node) || path.reachesTarget() && node == path.getEnd())
+                        end = node.getBlockPos();
+                }
+                return end;
+            }
+
+            // Vanilla's checks plus a full floor, so a stroll never ends on a ladder
+            private boolean isStrollEnd(PathNode end) {
+                BlockPos floor = end.getBlockPos().down();
+                return end.penalty == 0 && isInPositionTargetRange(end.getBlockPos()) && getEntityWorld().getBlockState(floor).isSideSolidFullSquare(getEntityWorld(), floor, Direction.UP);
+            }
+
+            private Path findStroll(BlockPos spot) {
+                return getNavigation().findPathTo(spot, 1, STROLL_LENGTH);
             }
         });
         goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
@@ -371,6 +399,14 @@ public class NpcEntity extends PathAwareEntity {
         }
     }
 
+    // Vanilla's current is stronger than an npc's walk at any depth, so ignore it in water one block deep
+    @Override
+    public boolean isPushedByFluids() {
+        World world = getEntityWorld();
+        BlockPos feet = getBlockPos();
+        return super.isPushedByFluids() && (world.getBlockState(feet.down()).isOf(Blocks.WATER) || !world.getFluidState(feet.up()).isEmpty());
+    }
+
     @Override
     protected EntityDimensions getBaseDimensions(EntityPose pose) {
         EntityDimensions base = super.getBaseDimensions(pose);
@@ -446,9 +482,16 @@ public class NpcEntity extends PathAwareEntity {
     public float getPathfindingPenalty(PathNodeType type) {
         return switch(band) {
             case RECKLESS -> type == PathNodeType.LAVA ? 0 : super.getPathfindingPenalty(type);
-            case RASH -> super.getPathfindingPenalty(type);
+            // Vanilla only makes fire costly, so calm npcs walked through campfires
+            case RASH -> type == PathNodeType.DAMAGE_FIRE && getTarget() == null && !isBurnt() ? -1 : super.getPathfindingPenalty(type);
             case CAREFUL -> type == PathNodeType.DAMAGE_FIRE ? -1 : super.getPathfindingPenalty(type);
         };
+    }
+
+    // An npc that is already burning has to be able to walk out
+    private boolean isBurnt() {
+        DamageSource source = getRecentDamageSource();
+        return source != null && source.isIn(DamageTypeTags.IS_FIRE);
     }
 
     // Arrows are never short. Vanilla loads a crossbow only from this, and a mob has no quiver to look in
@@ -582,6 +625,17 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     public boolean canUsePortals(boolean allowVehicles) {
         return false;
+    }
+
+    // Two npcs that meet on a stair or ladder push each other to a stop, so walking npcs don't collide
+    private boolean isPassing() {
+        return getTarget() == null && !getNavigation().isIdle();
+    }
+
+    @Override
+    public void pushAwayFrom(Entity entity) {
+        if(!isPassing() || !(entity instanceof NpcEntity other) || !other.isPassing())
+            super.pushAwayFrom(entity);
     }
 
     // Boats and minecarts pick up passengers with the plain call. A forced call, as Mount makes, skips this

@@ -12,7 +12,9 @@ import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
@@ -45,7 +47,9 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 next.penalty = Math.max(next.penalty, OPENABLE_PENALTY);
         }
         if(isLadderCell(node.x, node.y, node.z)) {
-            if(isLadderCell(node.x, node.y + 1, node.z) && hasTop(node.x, node.y + 1, node.z))
+            // Only from rungs or a hatch, not from the open cell above the top rung
+            boolean onRungs = !stateAt(node.x, node.y, node.z).getCollisionShape(context.getWorld(), probe).isEmpty();
+            if(onRungs && isLadderCell(node.x, node.y + 1, node.z) && hasTop(node.x, node.y + 1, node.z))
                 count = addStep(node, successors, count, node.x, node.y + 1, node.z);
             if(isLadderCell(node.x, node.y - 1, node.z))
                 count = addStep(node, successors, count, node.x, node.y - 1, node.z);
@@ -97,16 +101,24 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         PathNode above = getStart(feet.up());
         if(above.penalty >= 0 && Math.abs(floorAt(feet.getX(), feet.getY() + 1, feet.getZ()) - entity.getY()) < 0.01)
             return above;
-        // Pushed on to a sill, the feet cell is blocked: start from a clear floor beside it or one down
+        // The npc's own cell can be blocked, on a sill or a bucket. Start from a clear floor beside it that it has the headroom to step onto
         for(Direction side : Direction.Type.HORIZONTAL) {
             BlockPos level = feet.offset(side);
             for(int down = 0; down <= 1; down++) {
                 PathNode beside = getStart(level.down(down));
-                if(beside.type == PathNodeType.WALKABLE && !crossesFace(middle, getNode(level)))
+                if(beside.type == PathNodeType.WALKABLE && stepsOffTo(beside, side))
                     return beside;
             }
         }
         return middle;
+    }
+
+    // Checks the way at the height the npc stands now, since a lantern or ladder can hang there
+    private boolean stepsOffTo(PathNode beside, Direction side) {
+        double rise = Math.clamp(floorAt(beside.x, beside.y, beside.z) - entity.getY(), 0, entity.getStepHeight());
+        double way = Vec3d.ofBottomCenter(beside.getBlockPos()).subtract(entity.getEntityPos()).getComponentAlongAxis(side.getAxis());
+        Box body = entity.getBoundingBox().offset(0, rise, 0).contract(EDGE);
+        return context.getWorld().isBlockSpaceEmpty(entity, side.getAxis() == Direction.Axis.X ? body.stretch(way, 0, 0) : body.stretch(0, 0, way));
     }
 
     // A ladder hung in the air is no way up or down: the column has to end on a floor
@@ -147,7 +159,21 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         double fromFloor = floorAt(from.x, from.y, from.z);
         double toFloor = floorAt(to.x, to.y, to.z);
         PathNode low = fromFloor < toFloor ? from : to;
-        return fromFloor == toFloor || from.x == to.x && from.z == to.z || headFits(context, low.x, low.y, low.z, entity, Math.max(fromFloor, toFloor));
+        return fromFloor == toFloor || from.x == to.x && from.z == to.z || headFits(context, low.x, low.y, low.z, entity, Math.max(fromFloor, toFloor))
+                || risesInside(low == from ? to : from, low, Math.min(fromFloor, toFloor));
+    }
+
+    // On stairs that face away the step up is far enough in that a narrow npc clears the lower cell's ceiling first
+    private boolean risesInside(PathNode high, PathNode low, double lowFloor) {
+        double tread = lowFloor - (high.y - 1);
+        if(tread >= 1 || tread + entity.getStepHeight() < 1)
+            return false;
+        VoxelShape stairs = stateAt(high.x, high.y - 1, high.z).getCollisionShape(context.getWorld(), probe);
+        double width = entity.getWidth();
+        int dx = high.x - low.x;
+        int dz = high.z - low.z;
+        VoxelShape front = VoxelShapes.cuboid(dx < 0 ? 1 - width : 0, tread, dz < 0 ? 1 - width : 0, dx > 0 ? width : 1, 1, dz > 0 ? width : 1);
+        return !VoxelShapes.matchesAnywhere(stairs, front, BooleanBiFunction.AND);
     }
 
     // Where feet stand in a cell: the floor under it, and what lies in it up to a step. A bucket, in the middle of its cell and just over a step, is hopped on to; vanilla plans the cell as bare floor and the walker would push against it. A door's leaf is at the side. Over a gap that piece is the floor itself, resting on its own cell's bottom, a board over a pit included
@@ -163,11 +189,11 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return (world.getBlockState(under).getCollisionShape(world, under).isEmpty() ? cell.getY() : floor) + top;
     }
 
-    // A diagonal step cuts across the two cells beside it, so the walk through one of them has to be open
+    // A diagonal step cuts through both cells beside it, and a door or trapdoor in either one blocks it
     private boolean isCornerOpen(PathNode from, PathNode to) {
         PathNode east = getNode(to.x, from.y, from.z);
         PathNode south = getNode(from.x, from.y, to.z);
-        return isLevel(from, to) && (isOpenVia(from, east, to) || isOpenVia(from, south, to));
+        return isLevel(from, to) && isOpenVia(from, east, to) && isOpenVia(from, south, to);
     }
 
     private boolean isOpenVia(PathNode from, PathNode corner, PathNode to) {
@@ -191,23 +217,26 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     private boolean crossesFace(PathNode from, PathNode to, Direction move) {
-        return covers(from, move) || covers(to, move.getOpposite());
+        // On a drop, the cell above the landing can hold a railing
+        return covers(from, move) || covers(to, move.getOpposite())
+                || to.y < from.y && covers(to.x, from.y, to.z, floorAt(from.x, from.y, from.z) - from.y, move.getOpposite());
     }
 
     // Whether a block's own shape stands across that side of its cell anywhere up the walker's height, from a step up, leaving no room to walk past; a shut door or hatch is walked through to open it
     // Measured from the floor, not the node: on a bed the node is the cell above
     private boolean covers(PathNode node, Direction face) {
-        if(node.type == PathNodeType.WALKABLE_DOOR)
-            return false;
+        return node.type != PathNodeType.WALKABLE_DOOR && covers(node.x, node.y, node.z, floorAt(node.x, node.y, node.z) - node.y, face);
+    }
+
+    private boolean covers(int x, int y, int z, double rise, Direction face) {
         Direction.Axis across = face.rotateYClockwise().getAxis();
-        double rise = floorAt(node.x, node.y, node.z) - node.y;
         for(int up = 0; up < rise + entity.getHeight(); up++) {
-            if(isShutHatch(node.x, node.y + up, node.z))
+            if(isShutHatch(x, y + up, z))
                 continue;
-            BlockState state = stateAt(node.x, node.y + up, node.z);
+            BlockState state = stateAt(x, y + up, z);
             // A door's upper half turns after its lower one, and the path is planned again in between
             if(state.getBlock() instanceof DoorBlock && state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
-                state = stateAt(node.x, node.y + up - 1, node.z);
+                state = stateAt(x, y + up - 1, z);
             VoxelShape side = state.getCollisionShape(context.getWorld(), probe).getFace(face);
             if(side.getMin(Direction.Axis.Y) + up < rise + entity.getHeight() && side.getMax(Direction.Axis.Y) + up > rise + entity.getStepHeight() && side.getMax(across) - side.getMin(across) > 1 - entity.getWidth())
                 return true;
@@ -258,6 +287,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     @Override
     public PathNodeType getNodeType(PathContext context, int x, int y, int z, MobEntity mob) {
         PathNodeType type = super.getNodeType(context, x, y, z, mob);
+        if(type == PathNodeType.BLOCKED)
+            type = onLowFloor(context, x, y, z, mob);
         if(type == PathNodeType.WALKABLE_DOOR && isLocked(x, y, z))
             return PathNodeType.BLOCKED;
         if(type == PathNodeType.WALKABLE_DOOR && Openable.of(context.getBlockState(probe.set(x, y, z))) == Openable.LARGE_DOOR
@@ -272,6 +303,19 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             return PathNodeType.OPEN;
         // Vanilla walks through any furniture short of a whole cube
         return type == PathNodeType.WALKABLE && (inColumn(own, mob.getWidth(), 1 - EDGE, 1) || !headFits(context, x, y, z, mob, floorY(context.getWorld(), probe.set(x, y, z), mob.getStepHeight()))) ? PathNodeType.BLOCKED : type;
+    }
+
+    // On a bed or slab the feet are below the node, so vanilla asks for too much headroom. Check only the node's own cell here, headFits checks the rest
+    private PathNodeType onLowFloor(PathContext context, int x, int y, int z, MobEntity mob) {
+        VoxelShape below = context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe);
+        if(below.isEmpty() || below.getMax(Direction.Axis.Y) >= 1)
+            return PathNodeType.BLOCKED;
+        int cells = entityBlockYSize;
+        entityBlockYSize = 1;
+        PathNodeType type = super.getNodeType(context, x, y, z, mob);
+        entityBlockYSize = cells;
+        // Furniture is walked in its own cell, not the one above
+        return type == PathNodeType.OPEN ? PathNodeType.BLOCKED : type;
     }
 
     // Something under the middle, with its top under the walker's body
@@ -319,11 +363,19 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return here || hasLanding(x, y, z);
     }
 
-    // A ladder is only climbed to somewhere to stand at its top, or a walker left there climbs off the end of it
+    // Only climb to somewhere to stand, or the npc climbs off the end. The floor can be part of the way up
     private boolean hasTop(int x, int y, int z) {
-        while(isClimbable(x, y, z))
+        while(isLadderCell(x, y, z)) {
+            if(hasLanding(x, y, z))
+                return true;
             y++;
-        return isLadderCell(x, y, z);
+        }
+        return false;
+    }
+
+    // Passable, or only blocked at the side, like an open trapdoor
+    private boolean hasRoom(int x, int y, int z) {
+        return isPassable(x, y, z) || !coversMiddle(stateAt(x, y, z).getCollisionShape(context.getWorld(), probe), entity.getWidth());
     }
 
     private boolean hasLanding(int x, int y, int z) {
@@ -332,7 +384,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             int nextZ = z + side.getOffsetZ();
             for(int up = 0; up <= 1; up++) {
                 int floor = y + up - 1;
-                if(isPassable(nextX, floor + 1, nextZ) && isPassable(nextX, floor + 2, nextZ) && !isPassable(nextX, floor, nextZ))
+                if(hasRoom(nextX, floor + 1, nextZ) && hasRoom(nextX, floor + 2, nextZ) && !hasRoom(nextX, floor, nextZ))
                     return true;
             }
         }
