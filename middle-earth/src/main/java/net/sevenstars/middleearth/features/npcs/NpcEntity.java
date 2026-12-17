@@ -109,6 +109,7 @@ public class NpcEntity extends PathAwareEntity {
     // Stood against from then on
     private @Nullable LivingEntity cornered;
     private Race.Intelligence band = Race.Intelligence.RASH;
+    private boolean takesStairs;
 
     public enum Stance { FIGHT, FLEE, STAND }
 
@@ -437,11 +438,16 @@ public class NpcEntity extends PathAwareEntity {
                 : Race.Intelligence.CAREFUL;
     }
 
+    // While a path is planned that goes down no drop of more than a block
+    public void setTakesStairs(boolean takesStairs) {
+        this.takesStairs = takesStairs;
+    }
+
     @Override
     public int getSafeFallDistance() {
         return switch(band) {
             case RECKLESS -> getEntityWorld().getHeight();
-            case RASH -> super.getSafeFallDistance();
+            case RASH -> takesStairs ? 1 : super.getSafeFallDistance();
             case CAREFUL -> getSafeFallDistance(0);
         };
     }
