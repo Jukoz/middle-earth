@@ -187,10 +187,11 @@ public class Residents {
         set(world, bed, Either.left(npc.getUuid()));
     }
 
-    // Vanilla wakes sleepers on top of crates. Take the first free floor beside the bed, and a closed-in one only if there is nothing else
+    // Vanilla wakes sleepers on top of crates or behind a wall. Take the first free floor beside the bed, or below it for an upper bunk, and a closed-in one only if there is nothing else
     public static Optional<BlockPos> standBeside(World world, BlockPos bed, Direction facing) {
         BlockPos nook = null;
-        for(BlockPos half : new BlockPos[]{bed, bed.offset(facing.getOpposite())}) {
+        BlockPos foot = bed.offset(facing.getOpposite());
+        for(BlockPos half : new BlockPos[]{bed, foot, bed.down(), foot.down()}) {
             for(Direction side : Direction.Type.HORIZONTAL) {
                 BlockPos pos = half.offset(side);
                 if(!isFreeFloor(world, pos))
