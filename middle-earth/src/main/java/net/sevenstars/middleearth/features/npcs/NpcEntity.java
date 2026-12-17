@@ -244,8 +244,7 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     public void setUp(RegistryEntry<NpcClass> entry, Optional<RegistryEntry<NpcJob>> job, boolean mounted) {
-        ServerWorld world = (ServerWorld) getEntityWorld();
-        DynamicRegistryManager registries = world.getRegistryManager();
+        DynamicRegistryManager registries = getRegistryManager();
         NpcClass npcClass = entry.value();
         TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
         EntityCategories category = textures.randomCategory(random);
@@ -261,7 +260,7 @@ public class NpcEntity extends PathAwareEntity {
             gear = gear.replacedBy(job.get().value().gear());
         gear.equip(this);
         setHealth(getMaxHealth());
-        if(mounted)
+        if(mounted && getEntityWorld() instanceof ServerWorld world)
             npcClass.mount().ifPresent(mount -> mount.spawn(world, this));
     }
 
@@ -346,16 +345,16 @@ public class NpcEntity extends PathAwareEntity {
         return super.isClimbing() || Openable.of(state, getEntityWorld().getBlockState(getBlockPos().down())) == Openable.HATCH && state.get(Properties.OPEN);
     }
 
-    // A bare summon has no class yet; a resident's is gone from the data, so its bed is due and rolls the next one
+    // From a summon or a spawner, with a class or bare. A resident's class is gone from the data, so its bed is due and rolls the next one
     @Override
     public void tick() {
         super.tick();
-        if(getIdentity().isEmpty() && getEntityWorld() instanceof ServerWorld world) {
+        if((getIdentity().isEmpty() || getTextures().isEmpty()) && getEntityWorld() instanceof ServerWorld world) {
             if(isResident()) {
                 Residents.vacate(world, this, world.getTime());
                 discard();
             } else
-                setUp(randomClass(), Optional.empty(), true);
+                setUp(getIdentity().map(NpcIdentity::npcClass).orElseGet(this::randomClass), getIdentity().flatMap(NpcIdentity::job), true);
         }
     }
 
