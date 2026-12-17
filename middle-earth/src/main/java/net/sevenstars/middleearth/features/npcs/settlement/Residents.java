@@ -58,20 +58,12 @@ public class Residents {
     }
 
     public static final Codec<Map<BlockPos, Either<UUID, Long>>> CODEC = Row.CODEC.listOf().xmap(
-            rows -> rows.stream().collect(Collectors.toUnmodifiableMap(Row::bed, Row::entry)),
+            rows -> rows.stream().collect(Collectors.toMap(Row::bed, Row::entry, (first, second) -> second, HashMap::new)),
             map -> map.entrySet().stream().map(row -> new Row(row.getKey(), row.getValue())).toList());
-    // Replaced when written, in-place edits are not saved
     private static final AttachmentType<Map<BlockPos, Either<UUID, Long>>> RECORD = AttachmentRegistry.createPersistent(MiddleEarth.id("residents"), CODEC);
 
-    // Not saved. A zero makes the first tick after a world load find the real earliest
-    private static class Pending {
-        final Set<BlockPos> queued = new LinkedHashSet<>();
-        long earliest;
-        // The record as this tick's writes have left it, set as the saved one once at the tick's end. Null when nothing was written
-        Map<BlockPos, Either<UUID, Long>> writes;
-    }
-
-    private static final AttachmentType<Pending> PENDING = AttachmentRegistry.create(MiddleEarth.id("residents_pending"), builder -> builder.initializer(Pending::new));
+    // Beds to look at, not saved
+    private static final AttachmentType<Set<BlockPos>> PENDING = AttachmentRegistry.create(MiddleEarth.id("residents_pending"), builder -> builder.initializer(LinkedHashSet::new));
 
     public static void register() {
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register(Residents::load);
@@ -79,33 +71,17 @@ public class Residents {
     }
 
     public static Map<BlockPos, Either<UUID, Long>> record(ServerWorld world) {
-        Map<BlockPos, Either<UUID, Long>> writes = world.getAttachedOrCreate(PENDING).writes;
-        return writes == null ? world.getAttachedOrElse(RECORD, Map.of()) : writes;
-    }
-
-    // The first write of a tick copies the saved record; the rest of the tick's writes change that copy
-    private static Map<BlockPos, Either<UUID, Long>> writes(ServerWorld world) {
-        Pending pending = world.getAttachedOrCreate(PENDING);
-        if(pending.writes == null)
-            pending.writes = new HashMap<>(world.getAttachedOrElse(RECORD, Map.of()));
-        return pending.writes;
+        return world.getAttachedOrElse(RECORD, Map.of());
     }
 
     // The chunk is still being set up and a placed template has not given the bed its tag yet, so a bed is only queued
     public static void load(BlockEntity blockEntity, ServerWorld world) {
         if(blockEntity.getCachedState().getBlock() instanceof BedBlock)
-            world.getAttachedOrCreate(PENDING).queued.add(blockEntity.getPos());
-    }
-
-    // Read by the test that an overdue bed in an unloaded chunk does not keep the tick walking
-    public static long earliest(ServerWorld world) {
-        return world.getAttachedOrCreate(PENDING).earliest;
+            world.getAttachedOrCreate(PENDING).add(blockEntity.getPos());
     }
 
     public static void set(ServerWorld world, BlockPos bed, Either<UUID, Long> entry) {
-        writes(world).put(bed, entry);
-        Pending pending = world.getAttachedOrCreate(PENDING);
-        entry.ifRight(due -> pending.earliest = Math.min(pending.earliest, due));
+        world.getAttachedOrCreate(RECORD, HashMap::new).put(bed, entry);
     }
 
     // The slot is free for the next one at that game time, if this resident holds it: it died, left the world or gave the slot up
@@ -144,22 +120,18 @@ public class Residents {
     }
 
     private static void tick(ServerWorld world) {
-        Pending pending = world.getAttachedOrCreate(PENDING);
+        Set<BlockPos> queued = world.getAttachedOrCreate(PENDING);
         long now = world.getTime();
-        if(now >= pending.earliest) {
-            pending.earliest = Long.MAX_VALUE;
-            // A due bed that is not loaded waits for its load event
+        // A due bed that is not loaded waits for its load event
+        if(now % 20 == 0)
             record(world).forEach((bed, entry) -> entry.ifRight(due -> {
-                if(due > now)
-                    pending.earliest = Math.min(pending.earliest, due);
-                else if(world.isPosLoaded(bed))
-                    pending.queued.add(bed);
+                if(due <= now && world.isPosLoaded(bed))
+                    queued.add(bed);
             }));
-        }
-        for(BlockPos bed : List.copyOf(pending.queued)) {
+        for(BlockPos bed : List.copyOf(queued)) {
             if(!world.isPosLoaded(bed))
                 continue;
-            pending.queued.remove(bed);
+            queued.remove(bed);
             Either<UUID, Long> entry = record(world).get(bed);
             BlockEntity blockEntity = world.getBlockEntity(bed);
             BedTag tag = blockEntity == null ? null : blockEntity.getAttached(BED_TAG);
@@ -169,13 +141,8 @@ public class Residents {
             else if(tag == null && entry != null && entry.right().isPresent())
                 forget(world, bed);
         }
-        if(pending.writes != null) {
-            world.setAttached(RECORD, pending.writes);
-            pending.writes = null;
-        }
     }
 
-    // Nobody is due for a bed that is gone or no longer tagged
     // The bed lost its tag, so its resident goes: at once when it is loaded, otherwise it no longer holds the bed and leaves at its next check
     public static void release(ServerWorld world, BlockPos bed) {
         Either<UUID, Long> entry = record(world).get(bed);
@@ -187,8 +154,9 @@ public class Residents {
             });
     }
 
+    // Nobody is due for a bed that is gone or no longer tagged
     private static void forget(ServerWorld world, BlockPos bed) {
-        writes(world).remove(bed);
+        world.getAttachedOrCreate(RECORD, HashMap::new).remove(bed);
     }
 
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {
@@ -200,6 +168,7 @@ public class Residents {
         Optional<RegistryEntry<NpcJob>> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
         if(npcClass.isEmpty() || job.isEmpty() && tag.job().isPresent()) {
             LOG.warn("Bed {} names something the data does not have: {}", bed.toShortString(), tag);
+            forget(world, bed);
             return;
         }
         // Beside the bed, as a waking sleeper: half the shipped beds have no headroom above them
