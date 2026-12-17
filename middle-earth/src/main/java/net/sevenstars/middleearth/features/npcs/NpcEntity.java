@@ -249,7 +249,7 @@ public class NpcEntity extends PathAwareEntity {
         NpcClass npcClass = entry.value();
         TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
         EntityCategories category = textures.randomCategory(random);
-        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, category, job)));
+        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, job)));
         dataTracker.set(TEXTURES, Optional.of(NpcTextureData.roll(textures.roll(category, random), random)));
 
         List<AttributeRoll> rolls = new ArrayList<>(getRace().npcAttributes(category));
