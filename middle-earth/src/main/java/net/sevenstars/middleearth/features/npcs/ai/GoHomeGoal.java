@@ -70,8 +70,6 @@ public class GoHomeGoal extends Goal {
             walkingTo = home;
             reaching = path.reachesTarget();
         }
-        // Vanilla keeps a finished path when the new one has the same nodes, and a walker one step short would never set off
-        npc.getNavigation().stop();
         npc.getNavigation().startMovingAlong(path, SPEED);
     }
 

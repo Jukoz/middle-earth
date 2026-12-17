@@ -283,20 +283,18 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return floor ? PathNodeType.WALKABLE_DOOR : type;
     }
 
-    // The upper cells of a large door are headroom for a walker in the door's bottom cell, not somewhere to stand
     @Override
     public PathNodeType getNodeType(PathContext context, int x, int y, int z, MobEntity mob) {
         PathNodeType type = super.getNodeType(context, x, y, z, mob);
         if(type == PathNodeType.BLOCKED)
             type = onLowFloor(context, x, y, z, mob);
-        if(type == PathNodeType.WALKABLE_DOOR && isLocked(x, y, z))
-            return PathNodeType.BLOCKED;
-        if(type == PathNodeType.WALKABLE_DOOR && Openable.of(context.getBlockState(probe.set(x, y, z))) == Openable.LARGE_DOOR
-                && Openable.of(context.getBlockState(probe.set(x, y - 1, z))) == Openable.LARGE_DOOR)
-            return PathNodeType.BLOCKED;
-        // Vanilla's type is for the whole body, so a gate hung over a bench makes a door of the bench
-        if(type == PathNodeType.WALKABLE_DOOR && Openable.of(context.getBlockState(probe.set(x, y, z))) == null)
-            return PathNodeType.BLOCKED;
+        if(type == PathNodeType.WALKABLE_DOOR) {
+            Openable own = Openable.of(context.getBlockState(probe.set(x, y, z)));
+            // Vanilla's type is for the whole body: with no door of its own the cell has one at head height, a gate hung over a bench
+            // The upper cells of a large door are headroom for a walker in its bottom cell, not somewhere to stand
+            if(own == null || isLocked(x, y, z) || own == Openable.LARGE_DOOR && Openable.of(context.getBlockState(probe.set(x, y - 1, z))) == Openable.LARGE_DOOR)
+                return PathNodeType.BLOCKED;
+        }
         if(type != PathNodeType.DANGER_TRAPDOOR && type != PathNodeType.WALKABLE)
             return type;
         VoxelShape own = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);

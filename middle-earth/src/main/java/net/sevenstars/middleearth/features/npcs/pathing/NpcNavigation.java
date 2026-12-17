@@ -1,11 +1,13 @@
 package net.sevenstars.middleearth.features.npcs.pathing;
 
 import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public class NpcNavigation extends MobNavigation {
     // At 64 vanilla refused a 49 block path around a house
@@ -26,6 +28,14 @@ public class NpcNavigation extends MobNavigation {
     protected PathNodeNavigator createPathNodeNavigator(int range) {
         nodeMaker = new NpcPathNodeMaker();
         return new PathNodeNavigator(nodeMaker, range);
+    }
+
+    // Vanilla keeps a finished path when the new one has the same nodes, and a walker one step short would never set off
+    @Override
+    public boolean startMovingAlong(@Nullable Path path, double speed) {
+        if(isIdle())
+            stop();
+        return super.startMovingAlong(path, speed);
     }
 
     public long changedNearby() {
