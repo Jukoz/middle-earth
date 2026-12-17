@@ -100,14 +100,18 @@ public class TagWandDialogs {
         return Optional.of(dialog(Text.translatable(key("title"), bed.getPos().toShortString()), body, buttons, 2, done));
     }
 
-    // One button per choice, the current one marked; Back returns to the bed
-    private static void picker(ServerPlayerEntity player, String title, List<String> values, Optional<String> current, WandAction action, List<Text> labels, List<Optional<Text>> tooltips) {
-        List<DialogActionButtonData> buttons = new ArrayList<>();
-        for(int i = 0; i < values.size(); i++) {
-            Text label = current.filter(values.get(i)::equals).isPresent() ? Text.literal("> ").append(labels.get(i)).formatted(Formatting.GOLD) : labels.get(i);
-            buttons.add(button(label, tooltips.get(i), action, values.get(i), PICKER_WIDTH));
-        }
-        player.openDialog(RegistryEntry.of(dialog(Text.translatable(key(title)), List.of(), buttons, 3, button(Text.translatable(key("back")), WandAction.MENU))));
+    // Back returns to the bed
+    private static void picker(ServerPlayerEntity player, String title, List<DialogActionButtonData> choices) {
+        player.openDialog(RegistryEntry.of(dialog(Text.translatable(key(title)), List.of(), choices, 3, button(Text.translatable(key("back")), WandAction.MENU))));
+    }
+
+    private static DialogActionButtonData choice(WandAction action, String value, Text label, boolean current) {
+        return choice(action, value, label, Optional.empty(), current);
+    }
+
+    // The current choice is marked
+    private static DialogActionButtonData choice(WandAction action, String value, Text label, Optional<Text> tooltip, boolean current) {
+        return button(current ? Text.literal("> ").append(label).formatted(Formatting.GOLD) : label, tooltip, action, value, PICKER_WIDTH);
     }
 
     // Vanilla disconnects the player over a dialog with no buttons, so an empty one gets an exit button
@@ -163,9 +167,7 @@ public class TagWandDialogs {
             case MENU -> open(player, world);
             case PICK_PLACE -> {
                 List<RegistryKey<Place>> keys = sorted(places);
-                picker(player, "pick_place", keys.stream().map(key -> key.getValue().toString()).toList(),
-                        place.map(key -> key.getValue().toString()), WandAction.PLACE,
-                        keys.stream().<Text>map(key -> Text.literal(BedTags.pretty(key))).toList(), keys.stream().<Optional<Text>>map(key -> Optional.empty()).toList());
+                picker(player, "pick_place", keys.stream().map(key -> choice(WandAction.PLACE, key.getValue().toString(), Text.literal(BedTags.pretty(key)), place.filter(key::equals).isPresent())).toList());
             }
             case PICK_NEST -> {
                 if(place.isEmpty()) {
@@ -174,7 +176,7 @@ public class TagWandDialogs {
                 }
                 List<String> nests = places.getValueOrThrow(place.get()).nests().keySet().stream().sorted().toList();
                 Optional<String> current = session.placing.isEmpty() ? tag.map(BedTag::word) : Optional.empty();
-                picker(player, "pick_nest", nests, current, WandAction.NEST, nests.stream().<Text>map(Text::literal).toList(), nests.stream().map(nest -> Optional.of(nestHint(nest))).toList());
+                picker(player, "pick_nest", nests.stream().map(nest -> choice(WandAction.NEST, nest, Text.literal(nest), Optional.of(nestHint(nest)), current.filter(nest::equals).isPresent())).toList());
             }
             case PICK_JOB -> {
                 if(tag.isEmpty()) {
@@ -182,14 +184,10 @@ public class TagWandDialogs {
                     return;
                 }
                 List<RegistryKey<NpcJob>> jobs = sorted(world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_JOB));
-                List<String> values = new ArrayList<>(List.of(NONE));
-                List<Text> labels = new ArrayList<>(List.of(Text.literal(NONE)));
-                jobs.forEach(job -> {
-                    values.add(job.getValue().toString());
-                    labels.add(Text.literal(BedTags.pretty(job)));
-                });
-                picker(player, "pick_job", values, Optional.of(tag.get().job().map(job -> job.getValue().toString()).orElse(NONE)), WandAction.JOB,
-                        labels, values.stream().<Optional<Text>>map(job -> Optional.empty()).toList());
+                Optional<RegistryKey<NpcJob>> current = tag.get().job();
+                List<DialogActionButtonData> choices = new ArrayList<>(List.of(choice(WandAction.JOB, NONE, Text.literal(NONE), current.isEmpty())));
+                jobs.forEach(job -> choices.add(choice(WandAction.JOB, job.getValue().toString(), Text.literal(BedTags.pretty(job)), current.filter(job::equals).isPresent())));
+                picker(player, "pick_job", choices);
             }
             case PLACE -> {
                 RegistryKey<Place> picked = RegistryKey.of(DynamicRegistriesME.PLACE, Identifier.of(value));
