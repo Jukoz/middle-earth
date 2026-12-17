@@ -141,8 +141,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 return count;
         }
         node.type = PathNodeType.WALKABLE;
-        if(isShutHatch(x, y, z))
-            node.penalty = Math.max(node.penalty, OPENABLE_PENALTY);
+        // Vanilla may have marked the rung blocked, as the end of too deep a drop
+        node.penalty = Math.max(node.penalty, isShutHatch(x, y, z) ? OPENABLE_PENALTY : 0);
         if(!canPassBetween(from, node))
             return count;
         successors[count] = node;
