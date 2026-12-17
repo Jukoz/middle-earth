@@ -13,7 +13,6 @@ import net.minecraft.world.attribute.timeline.TimelineEntry;
 import net.minecraft.world.attribute.timeline.TrackEvaluator;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity.Stance;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
@@ -116,7 +115,7 @@ public class NpcSchedule {
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
 
-    // Work is at a link, anything else round the bed, close to it at rest or in the rain. In a fight the point it fought from stays as the chase ring's centre
+    // Work is at a link, anything else round the bed, close to it at rest, or while it stands in the rain and until it is under a roof. In a fight the point it fought from stays as the chase ring's centre
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
             // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter keeps the point it fought from, else where it was born or left, else none
@@ -139,7 +138,7 @@ public class NpcSchedule {
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
-        boolean staysIn = activity == Activity.REST || activity == Activity.IDLE && rainsOn(npc, home);
+        boolean staysIn = activity == Activity.REST || activity == Activity.IDLE && npc.getEntityWorld().hasRain(npc.getBlockPos());
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
@@ -147,12 +146,6 @@ public class NpcSchedule {
         } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
-    }
-
-    // Whatever roof is over it: not for those underground, nor where no rain falls
-    private static boolean rainsOn(NpcEntity npc, BlockPos bed) {
-        World world = npc.getEntityWorld();
-        return world.isRaining() && world.getBiome(bed).value().hasPrecipitation() && npc.household().refuge().filter(Refuge::underground).isEmpty();
     }
 
     // Inside the ring round its home point, or with none

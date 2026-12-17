@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs.ai;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -24,6 +25,13 @@ public class StrollGoal extends WanderAroundFarGoal {
         return target == null || mob.isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
     }
 
+    // Over when its home has moved, as at the start of work: it would walk past its station and out again
+    @Override
+    public boolean shouldContinue() {
+        BlockPos end = mob.getNavigation().getTargetPos();
+        return super.shouldContinue() && end != null && mob.isInPositionTargetRange(end);
+    }
+
     // Most spots indoors are out of reach, so walk part of the way instead
     @Override
     public void start() {
@@ -34,13 +42,13 @@ public class StrollGoal extends WanderAroundFarGoal {
             mob.getNavigation().startMovingAlong(path, speed);
     }
 
-    // Stops before a drop it can't climb back up, and before leaving its home radius
+    // Stops before a drop with no ladder back up, and before leaving its home radius
     private @Nullable BlockPos strollEnd(Path path) {
         BlockPos end = null;
         boolean inRing = mob.isInPositionTargetRange();
         for(int i = 1; i < path.getLength(); i++) {
-            PathNode node = path.getNode(i);
-            if(path.getNode(i - 1).y - node.y > 1 || inRing && !mob.isInPositionTargetRange(node.getBlockPos()))
+            PathNode node = path.getNode(i), from = path.getNode(i - 1);
+            if(from.y - node.y > 1 && !mob.getEntityWorld().getBlockState(new BlockPos(from.x, node.y, from.z)).isIn(BlockTags.CLIMBABLE) || inRing && !mob.isInPositionTargetRange(node.getBlockPos()))
                 break;
             if(isStrollEnd(node) || path.reachesTarget() && node == path.getEnd())
                 end = node.getBlockPos();
@@ -48,10 +56,10 @@ public class StrollGoal extends WanderAroundFarGoal {
         return end;
     }
 
-    // Vanilla's checks plus a full floor, so a stroll never ends on a ladder
+    // Vanilla's checks plus a full floor, so a stroll never ends on a ladder, and out of the rain
     private boolean isStrollEnd(PathNode end) {
         BlockPos floor = end.getBlockPos().down();
-        return end.penalty == 0 && mob.isInPositionTargetRange(end.getBlockPos()) && mob.getEntityWorld().getBlockState(floor).isSideSolidFullSquare(mob.getEntityWorld(), floor, Direction.UP);
+        return end.penalty == 0 && !mob.getEntityWorld().hasRain(end.getBlockPos()) && mob.isInPositionTargetRange(end.getBlockPos()) && mob.getEntityWorld().getBlockState(floor).isSideSolidFullSquare(mob.getEntityWorld(), floor, Direction.UP);
     }
 
     private @Nullable Path findStroll(BlockPos spot) {
