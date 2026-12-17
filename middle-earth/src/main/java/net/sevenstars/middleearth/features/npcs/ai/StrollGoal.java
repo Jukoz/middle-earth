@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
@@ -7,6 +8,7 @@ import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,24 +44,33 @@ public class StrollGoal extends WanderAroundFarGoal {
             mob.getNavigation().startMovingAlong(path, speed);
     }
 
-    // Stops before a drop with no ladder back up, and before leaving its home radius
+    // Stops before a drop with no way back up, before leaving its home radius, and before walking out into the rain
     private @Nullable BlockPos strollEnd(Path path) {
         BlockPos end = null;
+        World world = mob.getEntityWorld();
         boolean inRing = mob.isInPositionTargetRange();
+        boolean dry = !mob.isTouchingWaterOrRain();
         for(int i = 1; i < path.getLength(); i++) {
             PathNode node = path.getNode(i), from = path.getNode(i - 1);
-            if(from.y - node.y > 1 && !mob.getEntityWorld().getBlockState(new BlockPos(from.x, node.y, from.z)).isIn(BlockTags.CLIMBABLE) || inRing && !mob.isInPositionTargetRange(node.getBlockPos()))
+            BlockPos pos = node.getBlockPos();
+            if(from.y - node.y > 1 && !isLadder(new BlockPos(from.x, node.y, from.z)) || inRing && !mob.isInPositionTargetRange(pos) || dry && world.hasRain(pos))
                 break;
             if(isStrollEnd(node) || path.reachesTarget() && node == path.getEnd())
-                end = node.getBlockPos();
+                end = pos;
         }
         return end;
     }
 
-    // Vanilla's checks plus a full floor, so a stroll never ends on a ladder, and out of the rain
+    // Vines hold nobody up
+    private boolean isLadder(BlockPos pos) {
+        BlockState state = mob.getEntityWorld().getBlockState(pos);
+        return state.isIn(BlockTags.CLIMBABLE) && !state.getCollisionShape(mob.getEntityWorld(), pos).isEmpty();
+    }
+
+    // Vanilla's checks plus a full floor, so a stroll never ends on a ladder
     private boolean isStrollEnd(PathNode end) {
         BlockPos floor = end.getBlockPos().down();
-        return end.penalty == 0 && !mob.getEntityWorld().hasRain(end.getBlockPos()) && mob.isInPositionTargetRange(end.getBlockPos()) && mob.getEntityWorld().getBlockState(floor).isSideSolidFullSquare(mob.getEntityWorld(), floor, Direction.UP);
+        return end.penalty == 0 && mob.isInPositionTargetRange(end.getBlockPos()) && mob.getEntityWorld().getBlockState(floor).isSideSolidFullSquare(mob.getEntityWorld(), floor, Direction.UP);
     }
 
     private @Nullable Path findStroll(BlockPos spot) {
