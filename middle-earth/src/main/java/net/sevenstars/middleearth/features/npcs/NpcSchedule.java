@@ -117,7 +117,7 @@ public class NpcSchedule {
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
 
-    // Work is at a link, the links in turn; anything else is at the bed. In a fight the point it fought from stays, the centre of the ring its chase is held to
+    // Work is at a link, the links in turn; anything else is round the bed, close to it at rest or idle in the rain. In a fight the point it fought from stays, the centre of the ring its chase is held to
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
             // A commoner that flees hops to spots round itself, which an anchor would corner. A fighter keeps the point it fought from; one with no home has the point it was born or left at, or none
@@ -140,11 +140,12 @@ public class NpcSchedule {
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
-        // A bed that is broken or replaced is not gone to: at rest it wanders round where it was, as it does when idle
+        boolean staysIn = activity.get() == Activity.REST || activity.get() == Activity.IDLE && npc.getEntityWorld().isRaining();
+        // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
             radius = STATION_RADIUS;
-        } else if(npc.getIdentity().get().routine().confined() || activity.get() == Activity.REST && Residents.tagged(npc.getEntityWorld(), home))
+        } else if(npc.getIdentity().get().routine().confined() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
     }
