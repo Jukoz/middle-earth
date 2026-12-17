@@ -105,7 +105,7 @@ public class NpcDebugSync {
         if(tagged.isEmpty())
             return new Spot(bed.getPos(), prefix + "untagged", BAD, List.of());
         BedTag tag = tagged.get();
-        String label = prefix + tag.word() + tag.job().map(job -> " / " + BedTags.pretty(job)).orElse("");
+        String label = prefix + tag.nest() + tag.job().map(job -> " / " + BedTags.pretty(job)).orElse("");
         if(!BedTags.placeExists(world.getRegistryManager(), tag))
             return new Spot(bed.getPos(), label + ", place is gone", BAD, BedTags.links(bed, tag));
         boolean idle = BedTags.needsLinks(world.getRegistryManager(), tag);

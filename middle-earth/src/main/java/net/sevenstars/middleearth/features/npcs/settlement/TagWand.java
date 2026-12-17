@@ -47,7 +47,7 @@ public class TagWand {
     record Stamp(RegistryKey<Place> place, String nest, Optional<RegistryKey<NpcJob>> job) {
         // Empty when the tag's place is gone
         static Optional<Stamp> of(ServerWorld world, BedTag tag) {
-            return BedTags.placeExists(world.getRegistryManager(), tag) ? Optional.of(new Stamp(tag.place(), tag.word(), tag.job())) : Optional.empty();
+            return BedTags.placeExists(world.getRegistryManager(), tag) ? Optional.of(new Stamp(tag.place(), tag.nest(), tag.job())) : Optional.empty();
         }
 
         String summary() {

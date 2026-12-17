@@ -162,7 +162,7 @@ public class Residents {
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {
         DynamicRegistryManager registries = world.getRegistryManager();
         Place place = registries.getOrThrow(DynamicRegistriesME.PLACE).get(tag.place());
-        Nest nest = place == null ? null : place.nests().get(tag.word());
+        Nest nest = place == null ? null : place.nests().get(tag.nest());
         Optional<RegistryEntry.Reference<NpcClass>> npcClass = nest == null ? Optional.empty()
                 : registries.getOrThrow(DynamicRegistriesME.NPC_CLASS).getOptional(tag.npcClass().orElseGet(() -> nest.entries().get(world.random)));
         Optional<RegistryEntry<NpcJob>> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);

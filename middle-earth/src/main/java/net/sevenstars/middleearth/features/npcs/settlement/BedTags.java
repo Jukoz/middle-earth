@@ -179,7 +179,7 @@ public class BedTags {
 
     // Short enough for the action bar: worker / smith (dale village)
     public static String summary(BedTag tag) {
-        return tag.word() + tag.job().map(job -> " / " + pretty(job)).orElse("") + " (" + pretty(tag.place()) + ")";
+        return tag.nest() + tag.job().map(job -> " / " + pretty(job)).orElse("") + " (" + pretty(tag.place()) + ")";
     }
 
     // An id as a builder reads it: stables_master is stables master

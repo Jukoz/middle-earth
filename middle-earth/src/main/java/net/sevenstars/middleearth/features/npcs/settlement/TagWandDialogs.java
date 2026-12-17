@@ -80,7 +80,7 @@ public class TagWandDialogs {
             List<String> links = BedTags.links(bed, value).stream().map(BlockPos::toShortString).toList();
             if(BedTags.placeExists(world.getRegistryManager(), value)) {
                 body.add(Text.literal(BedTags.summary(value)).formatted(Formatting.GREEN));
-                body.add(nestHint(value.word()).copy().formatted(Formatting.GRAY));
+                body.add(nestHint(value.nest()).copy().formatted(Formatting.GRAY));
             } else
                 body.add(Text.translatable(key("body_unknown_place"), value.place().getValue().toString()).formatted(Formatting.RED));
             body.add(Text.translatable(key("body_links"), links.isEmpty() ? Text.translatable(key("none")) : Text.literal(String.join("  |  ", links))));
@@ -88,7 +88,7 @@ public class TagWandDialogs {
                 body.add(Text.translatable(key("body_no_links"), BedTags.pretty(value.job().get())).formatted(Formatting.GOLD));
             value.npcClass().ifPresent(npcClass -> body.add(Text.translatable(key("body_class"), BedTags.pretty(npcClass)).formatted(Formatting.GRAY)));
             buttons.add(button(Text.translatable(key("button_place"), BedTags.pretty(session.placing.orElse(value.place()))), WandAction.PICK_PLACE));
-            buttons.add(button(Text.translatable(key("button_nest"), value.word()), Optional.of(nestHint(value.word())), WandAction.PICK_NEST, "", DialogButtonData.DEFAULT_WIDTH));
+            buttons.add(button(Text.translatable(key("button_nest"), value.nest()), Optional.of(nestHint(value.nest())), WandAction.PICK_NEST, "", DialogButtonData.DEFAULT_WIDTH));
             buttons.add(button(Text.translatable(key("button_job"), value.job().map(BedTags::pretty).orElse(NONE)), WandAction.PICK_JOB));
             buttons.add(button(Text.translatable(key("button_watch"), value.watch().map(BedTag.Watch::asString).orElse(NONE)), Optional.of(Text.translatable(key("watch_hint"))),
                     WandAction.WATCH, "", DialogButtonData.DEFAULT_WIDTH));
@@ -175,7 +175,7 @@ public class TagWandDialogs {
                     return;
                 }
                 List<String> nests = places.getValueOrThrow(place.get()).nests().keySet().stream().sorted().toList();
-                Optional<String> current = session.placing.isEmpty() ? tag.map(BedTag::word) : Optional.empty();
+                Optional<String> current = session.placing.isEmpty() ? tag.map(BedTag::nest) : Optional.empty();
                 picker(player, "pick_nest", nests.stream().map(nest -> choice(WandAction.NEST, nest, Text.literal(nest), Optional.of(nestHint(nest)), current.filter(nest::equals).isPresent())).toList());
             }
             case PICK_JOB -> {
@@ -192,8 +192,8 @@ public class TagWandDialogs {
             case PLACE -> {
                 RegistryKey<Place> picked = RegistryKey.of(DynamicRegistriesME.PLACE, Identifier.of(value));
                 // A tagged bed whose nest the new place also has moves straight over; otherwise its nest is picked next, and it keeps its tag till then
-                if(tag.isPresent() && places.getOptionalValue(picked).filter(found -> found.nests().containsKey(tag.get().word())).isPresent()) {
-                    changed(player, world, bed, BedTags.place(world, bed, picked, tag.get().word()));
+                if(tag.isPresent() && places.getOptionalValue(picked).filter(found -> found.nests().containsKey(tag.get().nest())).isPresent()) {
+                    changed(player, world, bed, BedTags.place(world, bed, picked, tag.get().nest()));
                     open(player, world);
                 } else {
                     session.placing = Optional.of(picked);

@@ -127,9 +127,9 @@ public class NestCheck implements DataProvider {
     // Data the game cannot use fails; a watch that does not match the classes the nest can roll is strict. A host needs a watch exactly when it can roll
     // a class that is not flagged and keeps shifts, since a flagged class keeps night hours and never reads one
     private static void bedProblems(BedTag tag, String at, Set<String> strictFound, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
-        Nest nest = registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).map(place -> place.value().nests().get(tag.word())).orElse(null);
+        Nest nest = registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).map(place -> place.value().nests().get(tag.nest())).orElse(null);
         if(nest == null) {
-            failures.add(at + tag.place().getValue() + " has no nest " + tag.word());
+            failures.add(at + tag.place().getValue() + " has no nest " + tag.nest());
             return;
         }
         Optional<NpcJob> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional).map(RegistryEntry::value);
