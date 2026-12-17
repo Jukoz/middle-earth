@@ -126,8 +126,13 @@ public class NpcEntity extends PathAwareEntity {
     protected void initGoals() {
         // Villager's set and order with a fight put before the day, speeds scaled up for the lower speed attribute
         goalSelector.add(0, new SwimGoal(this));
-        // Out of fire and the like. Nobody runs from a blow by this goal
-        goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
+        // Out of fire and the like. Nobody runs from a blow by this goal. Vanilla's tag leaves out campfires
+        goalSelector.add(1, new EscapeDangerGoal(this, 1.25, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES) {
+            @Override
+            protected boolean isInDanger() {
+                return super.isInDanger() || isBurnt();
+            }
+        });
         // A commoner flees an enemy; an archer never strikes with its bow or crossbow; a cornered commoner stands its ground
         goalSelector.add(2, new FleeGoal(this));
         goalSelector.add(3, new RangedGoal(this));
