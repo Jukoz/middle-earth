@@ -43,16 +43,17 @@ public class FleeGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE));
     }
 
+    // A blow starts it from any distance: an archer's arrow. That hop is then walked to its end
     @Override
     public boolean canStart() {
         LivingEntity enemy = npc.getTarget();
-        return fleeing(enemy) && footed() && (near(enemy) || !home());
+        return fleeing(enemy) && footed() && (near(enemy) || npc.getRecentDamageSource() != null || !home());
     }
 
     @Override
     public boolean shouldContinue() {
         LivingEntity enemy = npc.getTarget();
-        return fleeing(enemy) && (npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || near(enemy) || !home());
+        return fleeing(enemy) && (npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || !npc.getNavigation().isIdle() || !home());
     }
 
     @Override
@@ -82,9 +83,8 @@ public class FleeGoal extends Goal {
         return enemy != null && enemy.isAlive() && npc.stance() == NpcEntity.Stance.FLEE;
     }
 
-    // An arrow brings an enemy near from any distance, for the two seconds a blow is remembered
     private boolean near(LivingEntity enemy) {
-        return npc.squaredDistanceTo(enemy) < NEAR * NEAR || npc.getRecentDamageSource() != null;
+        return npc.squaredDistanceTo(enemy) < NEAR * NEAR;
     }
 
     // With no refuge, anywhere clear will do

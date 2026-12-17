@@ -62,7 +62,7 @@ public class Residents {
     public static final Codec<Map<BlockPos, Either<UUID, Long>>> CODEC = Row.CODEC.listOf().xmap(
             rows -> rows.stream().collect(Collectors.toMap(Row::bed, Row::entry, (first, second) -> second, HashMap::new)),
             map -> map.entrySet().stream().map(row -> new Row(row.getKey(), row.getValue())).toList());
-    private static final AttachmentType<Map<BlockPos, Either<UUID, Long>>> RECORD = AttachmentRegistry.createPersistent(MiddleEarth.id("residents"), CODEC);
+    private static final AttachmentType<Map<BlockPos, Either<UUID, Long>>> RECORD = AttachmentRegistry.create(MiddleEarth.id("residents"), builder -> builder.persistent(CODEC).initializer(HashMap::new));
 
     // Beds to look at, not saved
     private static final AttachmentType<Set<BlockPos>> PENDING = AttachmentRegistry.create(MiddleEarth.id("residents_pending"), builder -> builder.initializer(LinkedHashSet::new));
@@ -73,7 +73,7 @@ public class Residents {
     }
 
     public static Map<BlockPos, Either<UUID, Long>> record(ServerWorld world) {
-        return world.getAttachedOrElse(RECORD, Map.of());
+        return world.getAttachedOrCreate(RECORD);
     }
 
     // The chunk is still being set up and a placed template has not given the bed its tag yet, so a bed is only queued
@@ -83,7 +83,7 @@ public class Residents {
     }
 
     public static void set(ServerWorld world, BlockPos bed, Either<UUID, Long> entry) {
-        world.getAttachedOrCreate(RECORD, HashMap::new).put(bed, entry);
+        record(world).put(bed, entry);
     }
 
     // The slot is free for the next one at that game time, if this resident holds it: it died, left the world or gave the slot up
@@ -158,7 +158,7 @@ public class Residents {
 
     // Nobody is due for a bed that is gone or no longer tagged
     private static void forget(ServerWorld world, BlockPos bed) {
-        world.getAttachedOrCreate(RECORD, HashMap::new).remove(bed);
+        record(world).remove(bed);
     }
 
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {

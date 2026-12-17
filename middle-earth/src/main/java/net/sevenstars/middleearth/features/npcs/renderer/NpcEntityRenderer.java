@@ -102,7 +102,7 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     // Its name shows while it is looked at, as a named mob's does
     @Override
     protected boolean hasLabel(NpcEntity npc, double squaredDistance) {
-        return super.hasLabel(npc, squaredDistance) || npc == dispatcher.targetedEntity && MinecraftClient.isHudEnabled();
+        return super.hasLabel(npc, squaredDistance) || npc == dispatcher.targetedEntity && MinecraftClient.isHudEnabled() && !npc.isInvisibleTo(MinecraftClient.getInstance().player);
     }
 
     // A two-handed pose takes the other arm as well, as a player's does: the off arm only holds what it holds

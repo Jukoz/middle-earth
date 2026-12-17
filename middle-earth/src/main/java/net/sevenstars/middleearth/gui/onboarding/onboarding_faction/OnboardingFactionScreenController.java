@@ -200,7 +200,7 @@ public class OnboardingFactionScreenController {
 
 
         List<Race> races = races(factionToUse);
-        this.screen.elements.raceList.setText(races.isEmpty() ? null : List.of(Texts.join(races, Race::getFullName)));
+        this.screen.elements.raceList.setText(List.of(races.isEmpty() ? Text.literal("N/A") : Texts.join(races, Race::getFullName)));
         this.screen.elements.descriptionTextBlock.setText(factionToUse.getDescription());
         this.screen.elements.bannerComponents = factionToUse.getBannerPatternsWithColors(world);
         this.screen.elements.bannerColor = factionToUse.getBaseBannerColor();
@@ -290,8 +290,8 @@ public class OnboardingFactionScreenController {
 
         selectedFaction = factions.get(selectedDispositionType).get(index);
         setSubfaction(0);
-        setSpawnPoint(0);
         setRace(0);
+        setSpawnPoint(0);
     }
 
     public void updateSubfaction(int indexDifference){
@@ -330,8 +330,8 @@ public class OnboardingFactionScreenController {
         }
 
         selectedSubfaction = selectedFaction.getSubfaction(world, index);
-        setSpawnPoint(0);
         setRace(0);
+        setSpawnPoint(0);
     }
 
     public void updateRace(int indexDifference){
@@ -348,19 +348,21 @@ public class OnboardingFactionScreenController {
         rollPreview();
     }
 
-    public NpcEntity getPreview() {
-        return preview;
-    }
-
     public void rollPreview() {
         preview = null;
-        if(selectedRace == null)
-            return;
+    }
+
+    public NpcEntity getPreview() {
+        if(preview != null || selectedRace == null)
+            return preview;
         List<RegistryEntry.Reference<NpcClass>> classes = classes(getCurrentFaction()).stream()
                 .filter(npcClass -> npcClass.value().race().getValue().equals(selectedRace.getId())).toList();
         RegistryEntry<NpcClass> npcClass = Util.getRandom(classes, world.random);
         preview = new NpcEntity(npcClass.value().entityType(), world);
         preview.setUp(npcClass, Optional.empty(), false);
+        // Its gear is not drawn far from the camera
+        preview.setPosition(MinecraftClient.getInstance().player.getEntityPos());
+        return preview;
     }
 
     public void updateSpawnPoint(int indexDifference){
@@ -437,9 +439,8 @@ public class OnboardingFactionScreenController {
             selectedSubfaction = null;
 
         Faction factionToUse = getCurrentFaction();
-        setSpawnPoint(random.nextInt(factionToUse.getSpawnAmount()));
-
         setRace(random.nextInt(Math.max(1, races(factionToUse).size())));
+        setSpawnPoint(random.nextInt(factionToUse.getSpawnAmount()));
     }
 
     public void confirmSelection(){

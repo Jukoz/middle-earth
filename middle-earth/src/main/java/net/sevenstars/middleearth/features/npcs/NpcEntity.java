@@ -34,6 +34,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.RangedWeaponItem;
+import net.minecraft.item.consume.UseAction;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -103,9 +104,9 @@ public class NpcEntity extends PathAwareEntity {
     private NpcHousehold household = NpcHousehold.EMPTY;
     // Where it was born wild, null for an NPC from an egg, a summon or a household
     private @Nullable BlockPos wildHome;
-    // Stood against from then on
     // Its leader's id, null when it leads or is alone. Not resolved, so a leader in another chunk or dead still names the party
     private @Nullable UUID party;
+    // Stood against from then on
     private @Nullable LivingEntity cornered;
     private Race.Intelligence band = Race.Intelligence.RASH;
 
@@ -146,10 +147,10 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(6, new WorkGoal(this));
         goalSelector.add(7, new StrollGoal(this));
         // Stands with a player who comes close, and now and then with another npc
-        goalSelector.add(7, new StopAndLookAtEntityGoal(this, PlayerEntity.class, 3, 1));
-        goalSelector.add(7, new StopAndLookAtEntityGoal(this, NpcEntity.class, 3, 0.01f));
-        goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
-        goalSelector.add(8, new LookAroundGoal(this));
+        goalSelector.add(8, new StopAndLookAtEntityGoal(this, PlayerEntity.class, 3, 1));
+        goalSelector.add(8, new StopAndLookAtEntityGoal(this, NpcEntity.class, 3, 0.01f));
+        goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
+        goalSelector.add(9, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this) {
             // Vanilla also wants the attacker inside the home radius, which would tie a fighter to its post
             @Override
@@ -480,10 +481,11 @@ public class NpcEntity extends PathAwareEntity {
             alarm.bearGrudge(attacker, world.getTime());
     }
 
-    // It turns to the player and says a word. Its walk ends, so that the goal above holds it there
+    // It turns to the player and says a word. Its walk ends, so that the goal above holds it there.
+    // In a fight, or with something to eat, draw or raise, the click is left to the item. A client knows the fight but not the target
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if(hand != Hand.MAIN_HAND || isSleeping() || getTarget() != null)
+        if(hand != Hand.MAIN_HAND || isSleeping() || isAttacking() || getTarget() != null || player.getStackInHand(hand).getUseAction() != UseAction.NONE)
             return super.interactMob(player, hand);
         if(!getEntityWorld().isClient()) {
             getNavigation().stop();

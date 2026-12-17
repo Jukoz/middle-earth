@@ -13,6 +13,7 @@ import net.minecraft.world.attribute.timeline.TimelineEntry;
 import net.minecraft.world.attribute.timeline.TrackEvaluator;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity.Stance;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
@@ -138,7 +139,7 @@ public class NpcSchedule {
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
-        boolean staysIn = activity == Activity.REST || activity == Activity.IDLE && npc.getEntityWorld().isRaining();
+        boolean staysIn = activity == Activity.REST || activity == Activity.IDLE && rainsOn(npc, home);
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
@@ -146,6 +147,12 @@ public class NpcSchedule {
         } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
+    }
+
+    // Whatever roof is over it: not for those underground, nor where no rain falls
+    private static boolean rainsOn(NpcEntity npc, BlockPos bed) {
+        World world = npc.getEntityWorld();
+        return world.isRaining() && world.getBiome(bed).value().hasPrecipitation() && npc.household().refuge().filter(Refuge::underground).isEmpty();
     }
 
     // Inside the ring round its home point, or with none

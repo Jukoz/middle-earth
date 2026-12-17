@@ -11,7 +11,6 @@ import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 
 import java.util.EnumSet;
-import java.util.Optional;
 
 // Holds move, look and jump while it runs: vanilla's goals go on running under a sleeper
 public class RestGoal extends Goal {
