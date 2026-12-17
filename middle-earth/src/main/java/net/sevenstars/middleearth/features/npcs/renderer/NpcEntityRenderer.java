@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs.renderer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.BipedEntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -96,6 +97,12 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
             state.leftHandItemState.clear();
             state.rightHandItemState.clear();
         }
+    }
+
+    // Its name shows while it is looked at, as a named mob's does
+    @Override
+    protected boolean hasLabel(NpcEntity npc, double squaredDistance) {
+        return super.hasLabel(npc, squaredDistance) || npc == dispatcher.targetedEntity && MinecraftClient.isHudEnabled();
     }
 
     // A two-handed pose takes the other arm as well, as a player's does: the off arm only holds what it holds

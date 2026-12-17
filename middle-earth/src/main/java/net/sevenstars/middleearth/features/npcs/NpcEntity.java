@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttackRangeComponent;
@@ -20,6 +21,7 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.StopAndLookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -46,6 +48,8 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -182,6 +186,9 @@ public class NpcEntity extends PathAwareEntity {
                 return getNavigation().findPathTo(spot, 1, STROLL_LENGTH);
             }
         });
+        // Stands with a player who comes close, and now and then with another npc
+        goalSelector.add(7, new StopAndLookAtEntityGoal(this, PlayerEntity.class, 3, 1));
+        goalSelector.add(7, new StopAndLookAtEntityGoal(this, NpcEntity.class, 3, 0.01f));
         goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
         goalSelector.add(8, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this) {
@@ -525,6 +532,19 @@ public class NpcEntity extends PathAwareEntity {
         super.setAttacker(attacker);
         if(attacker != null && getEntityWorld() instanceof ServerWorld world && !NpcRelations.regards(this, attacker).isFriendly())
             alarm.bearGrudge(attacker, world.getTime());
+    }
+
+    // It turns to the player and says a word. Its walk ends, so that the goal above holds it there
+    @Override
+    protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if(hand != Hand.MAIN_HAND || isSleeping() || getTarget() != null)
+            return super.interactMob(player, hand);
+        if(!getEntityWorld().isClient()) {
+            getNavigation().stop();
+            lookAt(EntityAnchor.EYES, player.getEyePos());
+            player.sendMessage(Text.translatable("chat.type.text", getDisplayName(), NpcSpeech.line(this, player)), true);
+        }
+        return ActionResult.SUCCESS;
     }
 
     @Override
