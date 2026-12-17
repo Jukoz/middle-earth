@@ -81,7 +81,7 @@ public class NpcJobs {
         context.register(LORD, NpcJob.duty());
         context.register(GATE_GUARD, NpcJob.duty(NpcRoutines.SHIFTS));
         context.register(PATROL, NpcJob.duty(NpcRoutines.SHIFTS));
-        context.register(PRISONER, NpcJob.duty(NpcRoutines.CONFINED)
+        context.register(PRISONER, NpcJob.duty(NpcRoutines.DAY)
                 .gear(Gear.builder().none(EquipmentSlot.MAINHAND).none(EquipmentSlot.OFFHAND)));
     }
 

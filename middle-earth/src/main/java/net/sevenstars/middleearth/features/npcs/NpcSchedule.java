@@ -143,7 +143,7 @@ public class NpcSchedule {
         if(link.isPresent()) {
             home = link.get();
             radius = STATION_RADIUS;
-        } else if(npc.getIdentity().get().routine().confined() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
+        } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
     }
