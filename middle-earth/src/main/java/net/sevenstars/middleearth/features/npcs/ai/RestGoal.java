@@ -27,7 +27,7 @@ public class RestGoal extends Goal {
 
     // Not while it has someone to fight
     private boolean resting() {
-        return npc.getTarget() == null && NpcSchedule.activity(npc).equals(Optional.of(Activity.REST));
+        return npc.getTarget() == null && NpcSchedule.activity(npc) == Activity.REST;
     }
 
     private boolean near(BlockPos bed) {

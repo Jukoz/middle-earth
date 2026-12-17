@@ -24,6 +24,7 @@ import net.sevenstars.middleearth.features.npcs.settlement.TagWand;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 // Sends nearby npcs, beds and markers to each player holding the tagging wand, for NpcDebugLines to draw
@@ -124,7 +125,7 @@ public class NpcDebugSync {
     private static String label(NpcEntity npc) {
         String who = npc.getIdentity().flatMap(identity -> identity.npcClass().getKey()).map(key -> key.getValue().getPath()).orElse("npc");
         String job = npc.getIdentity().flatMap(NpcIdentity::job).flatMap(entry -> entry.getKey()).map(key -> " [" + key.getValue().getPath() + "]").orElse("");
-        String activity = npc.isSleeping() ? "sleeping" : NpcSchedule.activity(npc).map(Object::toString).orElse("no schedule");
+        String activity = npc.isSleeping() ? "sleeping" : Objects.toString(NpcSchedule.activity(npc), "no schedule");
         List<String> goals = npc.runningGoals();
         return who + job + ": " + activity + (goals.isEmpty() ? "" : " " + goals);
     }

@@ -12,13 +12,12 @@ import net.minecraft.world.attribute.timeline.Timeline;
 import net.minecraft.world.attribute.timeline.TimelineEntry;
 import net.minecraft.world.attribute.timeline.TrackEvaluator;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity.Stance;
-import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -87,31 +86,30 @@ public class NpcSchedule {
     // What the npc's track says at its bed, empty when it has none. With no period (an outlaw) it is idle there.
     // A day resident is late by its bed's offset all day: it rises, works and sleeps in its own place in the village's spread.
     // One that shuns the sun keeps night hours, the day track half a period late, whatever its period
-    public static Optional<Activity> activity(NpcEntity npc) {
+    public static @Nullable Activity activity(NpcEntity npc) {
         Optional<BlockPos> bed = npc.household().bed();
         if(bed.isEmpty() || npc.getIdentity().isEmpty())
-            return Optional.empty();
+            return null;
         NpcIdentity identity = npc.getIdentity().get();
-        Period period = identity.routine().period();
-        boolean night = identity.npcClass().value().shunsSun();
-        if(period == Period.ALWAYS && !night)
-            return Optional.of(Activity.IDLE);
         BlockPos head = bed.get();
-        World world = npc.getEntityWorld();
-        long time = world.getTimeOfDay();
-        if(night)
-            return Optional.of(day.get(time + half - offset(head)));
-        if(period == Period.DAY)
-            return Optional.of(day.get(time - offset(head)));
-        // The second watch is the first read half a period later; one with no watch keeps the first. It comes on duty on the hour and goes off late by its bed's offset, so one watch is always on
-        long shifted = time + (npc.household().watch().orElse(Watch.FIRST) == Watch.SECOND ? half : 0);
-        return Optional.of(watch.get(shifted) == Activity.WORK || watch.get(shifted - offset(head)) == Activity.WORK ? Activity.WORK : Activity.REST);
+        long time = npc.getEntityWorld().getTimeOfDay();
+        if(identity.npcClass().value().shunsSun())
+            return day.get(time + half - offset(head));
+        return switch(identity.routine().period()) {
+            case ALWAYS -> Activity.IDLE;
+            case DAY -> day.get(time - offset(head));
+            case SHIFTS -> {
+                // The second watch is the first read half a period later; one with no watch keeps the first. It comes on duty on the hour and goes off late by its bed's offset, so one watch is always on
+                long shifted = time + (npc.household().watch().orElse(Watch.FIRST) == Watch.SECOND ? half : 0);
+                yield watch.get(shifted) == Activity.WORK || watch.get(shifted - offset(head)) == Activity.WORK ? Activity.WORK : Activity.REST;
+            }
+        };
     }
 
     // The link it should be at now: at work, not fighting, with links. Each bed turns to the next link at its own place in the spread
     public static Optional<BlockPos> link(NpcEntity npc) {
         List<BlockPos> links = npc.household().links();
-        if(links.isEmpty() || npc.getTarget() != null || !activity(npc).equals(Optional.of(Activity.WORK)))
+        if(links.isEmpty() || npc.getTarget() != null || activity(npc) != Activity.WORK)
             return Optional.empty();
         long turn = Math.floorMod(npc.getEntityWorld().getTime() + offset(npc.household().bed().get()), (long) WORK_SPELL * links.size());
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
@@ -130,8 +128,8 @@ public class NpcSchedule {
                 npc.setPositionTarget(home, CHASE_RADIUS);
             return;
         }
-        Optional<Activity> activity = activity(npc);
-        if(activity.isEmpty()) {
+        Activity activity = activity(npc);
+        if(activity == null) {
             // Not a resident: a wild NPC loiters round where it was born or left. An egg or a summon keeps the home it was given
             if(npc.isWild())
                 npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
@@ -140,7 +138,7 @@ public class NpcSchedule {
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
-        boolean staysIn = activity.get() == Activity.REST || activity.get() == Activity.IDLE && npc.getEntityWorld().isRaining();
+        boolean staysIn = activity == Activity.REST || activity == Activity.IDLE && npc.getEntityWorld().isRaining();
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
