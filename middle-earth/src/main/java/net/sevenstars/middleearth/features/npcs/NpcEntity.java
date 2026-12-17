@@ -568,7 +568,7 @@ public class NpcEntity extends PathAwareEntity {
     public void onRemove(RemovalReason reason) {
         super.onRemove(reason);
         if((reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION) && getEntityWorld() instanceof ServerWorld world)
-            Residents.vacate(world, this, world.getTime() + household.respawnDelay());
+            Residents.vacate(world, this, world.getTime() + Residents.RESPAWN_TICKS);
     }
 
     @Override

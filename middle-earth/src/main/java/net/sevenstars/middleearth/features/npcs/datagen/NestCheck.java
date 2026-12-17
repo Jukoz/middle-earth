@@ -17,6 +17,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -24,7 +25,6 @@ import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.MarkerKind;
-import net.sevenstars.middleearth.features.npcs.settlement.Nest;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -127,7 +127,7 @@ public class NestCheck implements DataProvider {
     // Data the game cannot use fails; a watch that does not match the classes the nest can roll is strict. A host needs a watch exactly when it can roll
     // a class that is not flagged and keeps shifts, since a flagged class keeps night hours and never reads one
     private static void bedProblems(BedTag tag, String at, Set<String> strictFound, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
-        Nest nest = registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).map(place -> place.value().nests().get(tag.nest())).orElse(null);
+        WeightedPool<RegistryKey<NpcClass>> nest = registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).map(place -> place.value().nests().get(tag.nest())).orElse(null);
         if(nest == null) {
             failures.add(at + tag.place().getValue() + " has no nest " + tag.nest());
             return;
@@ -137,7 +137,7 @@ public class NestCheck implements DataProvider {
             failures.add(at + "job " + tag.job().get().getValue() + " is not defined");
             return;
         }
-        List<RegistryKey<NpcClass>> rolled = tag.npcClass().map(List::of).orElseGet(() -> nest.entries().getEntries().stream().map(Weighted::value).toList());
+        List<RegistryKey<NpcClass>> rolled = tag.npcClass().map(List::of).orElseGet(() -> nest.getEntries().stream().map(Weighted::value).toList());
         RegistryWrapper.Impl<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
         boolean shifts = false;
         for(RegistryKey<NpcClass> key : rolled) {

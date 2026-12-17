@@ -16,6 +16,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Uuids;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
@@ -45,6 +46,8 @@ public class Residents {
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     private static final int LOST_RADIUS = 96;
     private static final double CARPET = 1 / 16.0;
+    // Three days, in ticks
+    public static final int RESPAWN_TICKS = 24000 * 3;
 
     // On the bed's head half, vanilla and mod beds alike. Here so that register() creates it before any chunk or template is read:
     // an attachment of an unknown type is dropped from the block entity for good
@@ -106,7 +109,7 @@ public class Residents {
         }
         BlockPos anchor = npc.hasPositionTarget() ? npc.getPositionTarget() : bed;
         if(!npc.getBlockPos().isWithinDistance(anchor, LOST_RADIUS) && npc.household().refuge().filter(refuge -> refuge.within(npc)).isEmpty()) {
-            vacate(world, npc, world.getTime() + npc.household().respawnDelay());
+            vacate(world, npc, world.getTime() + RESPAWN_TICKS);
             npc.leave();
         }
     }
@@ -162,9 +165,9 @@ public class Residents {
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {
         DynamicRegistryManager registries = world.getRegistryManager();
         Place place = registries.getOrThrow(DynamicRegistriesME.PLACE).get(tag.place());
-        Nest nest = place == null ? null : place.nests().get(tag.nest());
+        WeightedPool<RegistryKey<NpcClass>> nest = place == null ? null : place.nests().get(tag.nest());
         Optional<RegistryEntry.Reference<NpcClass>> npcClass = nest == null ? Optional.empty()
-                : registries.getOrThrow(DynamicRegistriesME.NPC_CLASS).getOptional(tag.npcClass().orElseGet(() -> nest.entries().get(world.random)));
+                : registries.getOrThrow(DynamicRegistriesME.NPC_CLASS).getOptional(tag.npcClass().orElseGet(() -> nest.get(world.random)));
         Optional<RegistryEntry<NpcJob>> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
         if(npcClass.isEmpty() || job.isEmpty() && tag.job().isPresent()) {
             LOG.warn("Bed {} names something the data does not have: {}", bed.toShortString(), tag);
@@ -177,7 +180,7 @@ public class Residents {
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
-        NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links(bed, facing), refuge, nest.respawnDelay(), tag.watch());
+        NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links(bed, facing), refuge, tag.watch());
         NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, household, stand);
         if(npc == null)
             return;
