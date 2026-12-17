@@ -31,9 +31,9 @@ public enum StationKind implements StringIdentifiable {
         this.names = List.of(names);
     }
 
-    // Only for a warning: any block can be a link
+    // Only for a warning: any block can be a link. A stall has no names, so anything looks like one
     public boolean looksLike(String block) {
-        return names.stream().anyMatch(block::contains);
+        return names.isEmpty() || names.stream().anyMatch(block::contains);
     }
 
     @Override

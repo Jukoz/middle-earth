@@ -109,7 +109,7 @@ public class FleeGoal extends Goal {
         boolean goesBack = refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc);
         Path path = goesBack ? back(enemy, refuge.get()) : null;
         // Nor does it stand under fire for want of a way back
-        if(!goesBack || path == null && struck())
+        if(path == null && (!goesBack || struck()))
             path = away(enemy, refuge);
         long now = npc.getEntityWorld().getTime();
         if(path != null) {

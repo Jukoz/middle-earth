@@ -149,10 +149,10 @@ public class BedTags {
         return registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(place).map(found -> found.value().rolls(npcClass)).orElse(false);
     }
 
-    // Whether the block looks like one of the stations, by name. A stall is any open cell, so anything looks like one
+    // Whether the block looks like one of the stations, by name
     public static boolean looksLike(List<StationKind> stations, Block block) {
         String name = Registries.BLOCK.getId(block).getPath();
-        return stations.stream().anyMatch(kind -> kind == StationKind.STALL || kind.looksLike(name));
+        return stations.stream().anyMatch(kind -> kind.looksLike(name));
     }
 
     // The loaded block entities within the radius

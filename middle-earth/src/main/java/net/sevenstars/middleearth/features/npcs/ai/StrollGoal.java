@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.npcs.ai;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
-import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -55,7 +54,7 @@ public class StrollGoal extends WanderAroundFarGoal {
         for(int i = 1; i < path.getLength(); i++) {
             PathNode node = path.getNode(i);
             BlockPos pos = node.getBlockPos();
-            if(inRing && !mob.isInPositionTargetRange(pos) || dry && (world.hasRain(pos) || node.type == PathNodeType.WATER))
+            if(inRing && !mob.isInPositionTargetRange(pos) || dry && world.hasRain(pos) || !mob.isTouchingWater() && world.isWater(pos))
                 break;
             if(isStrollEnd(node) || path.reachesTarget() && node == path.getEnd())
                 end = pos;
