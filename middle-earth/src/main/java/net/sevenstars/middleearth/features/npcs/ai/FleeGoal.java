@@ -43,17 +43,17 @@ public class FleeGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE));
     }
 
-    // A blow starts it from any distance: an archer's arrow. That hop is then walked to its end
+    // A blow starts it from any distance, as an archer's arrow does. The last hop is walked to its end
     @Override
     public boolean canStart() {
         LivingEntity enemy = npc.getTarget();
-        return fleeing(enemy) && footed() && (near(enemy) || npc.getRecentDamageSource() != null || !home());
+        return fleeing(enemy) && footed() && (near(enemy) || struck() || !home());
     }
 
     @Override
     public boolean shouldContinue() {
         LivingEntity enemy = npc.getTarget();
-        return fleeing(enemy) && (npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || !npc.getNavigation().isIdle() || !home());
+        return fleeing(enemy) && (npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || struck() || !npc.getNavigation().isIdle() || !home());
     }
 
     @Override
@@ -87,6 +87,11 @@ public class FleeGoal extends Goal {
         return npc.squaredDistanceTo(enemy) < NEAR * NEAR;
     }
 
+    // Within two seconds, as long as vanilla remembers it
+    private boolean struck() {
+        return npc.getRecentDamageSource() != null;
+    }
+
     // With no refuge, anywhere clear will do
     private boolean home() {
         return npc.household().refuge().map(refuge -> refuge.holds(npc)).orElse(true);
@@ -102,7 +107,10 @@ public class FleeGoal extends Goal {
         LivingEntity enemy = npc.getTarget();
         Optional<Refuge> refuge = npc.household().refuge();
         boolean goesBack = refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc);
-        Path path = goesBack ? back(enemy, refuge.get()) : away(enemy, refuge);
+        Path path = goesBack ? back(enemy, refuge.get()) : null;
+        // Nor does it stand under fire for want of a way back
+        if(!goesBack || path == null && struck())
+            path = away(enemy, refuge);
         long now = npc.getEntityWorld().getTime();
         if(path != null) {
             missingSince = -1;

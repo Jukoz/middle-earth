@@ -481,13 +481,13 @@ public class NpcEntity extends PathAwareEntity {
             alarm.bearGrudge(attacker, world.getTime());
     }
 
-    // It turns to the player and says a word. Its walk ends, so that the goal above holds it there.
-    // In a fight, or with something to eat, draw or raise, the click is left to the item. A client knows the fight but not the target
+    // It turns to the player and says a word. Its walk ends, so that it stops to look.
+    // In a fight, or with something to eat, draw or raise, the click is left to the item. A client does not know the target, so one in flight only says nothing
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if(hand != Hand.MAIN_HAND || isSleeping() || isAttacking() || getTarget() != null || player.getStackInHand(hand).getUseAction() != UseAction.NONE)
+        if(hand != Hand.MAIN_HAND || isSleeping() || isAttacking() || player.getStackInHand(hand).getUseAction() != UseAction.NONE)
             return super.interactMob(player, hand);
-        if(!getEntityWorld().isClient()) {
+        if(!getEntityWorld().isClient() && getTarget() == null) {
             getNavigation().stop();
             lookAt(EntityAnchor.EYES, player.getEyePos());
             player.sendMessage(Text.translatable("chat.type.text", getDisplayName(), NpcSpeech.line(this, player)), true);

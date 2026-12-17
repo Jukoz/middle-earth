@@ -183,7 +183,7 @@ public class OnboardingFactionScreenController {
 
         Faction factionToUse = getCurrentFaction();
         if(factionToUse == null){
-            this.screen.elements.raceList.setText(null);
+            this.screen.elements.raceList.setText(List.of(Text.literal("N/A")));
             this.screen.elements.descriptionTextBlock.setText(null);
             return;
         }
@@ -290,8 +290,6 @@ public class OnboardingFactionScreenController {
 
         selectedFaction = factions.get(selectedDispositionType).get(index);
         setSubfaction(0);
-        setRace(0);
-        setSpawnPoint(0);
     }
 
     public void updateSubfaction(int indexDifference){
@@ -326,10 +324,9 @@ public class OnboardingFactionScreenController {
             || selectedFaction.getSubFactions().isEmpty()
             ||  selectedFaction.getSubFactions().size() <= index){
             selectedSubfaction = null;
-            return;
-        }
-
-        selectedSubfaction = selectedFaction.getSubfaction(world, index);
+        } else
+            selectedSubfaction = selectedFaction.getSubfaction(world, index);
+        // The spawn point refreshes the screen, so it comes last
         setRace(0);
         setSpawnPoint(0);
     }
@@ -345,10 +342,11 @@ public class OnboardingFactionScreenController {
     private void setRace(int index){
         List<Race> races = races(getCurrentFaction());
         selectedRace = index < races.size() ? races.get(index) : null;
-        rollPreview();
+        clearPreview();
     }
 
-    public void rollPreview() {
+    // Another is made when it is next drawn
+    public void clearPreview() {
         preview = null;
     }
 

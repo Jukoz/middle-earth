@@ -166,7 +166,7 @@ public class OnboardingFactionScreen extends Screen {
                 CycledSelectionButtonType.NORMAL);
         elements.subfactionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
-        elements.npcRandomizerButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.faction_randomizer"), x -> this.controller.rollPreview())
+        elements.npcRandomizerButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.faction_randomizer"), x -> this.controller.clearPreview())
                 .size(52, 18).build();
         addDrawableChild(elements.npcRandomizerButton);
 
