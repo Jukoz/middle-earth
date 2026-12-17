@@ -52,7 +52,7 @@ public class FleeGoal extends Goal {
     @Override
     public boolean shouldContinue() {
         LivingEntity enemy = npc.getTarget();
-        return fleeing(enemy) && (npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || !home());
+        return fleeing(enemy) && (npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || near(enemy) || !home());
     }
 
     @Override
@@ -82,8 +82,9 @@ public class FleeGoal extends Goal {
         return enemy != null && enemy.isAlive() && npc.stance() == NpcEntity.Stance.FLEE;
     }
 
+    // An arrow brings an enemy near from any distance, for the two seconds a blow is remembered
     private boolean near(LivingEntity enemy) {
-        return npc.squaredDistanceTo(enemy) < NEAR * NEAR;
+        return npc.squaredDistanceTo(enemy) < NEAR * NEAR || npc.getRecentDamageSource() != null;
     }
 
     // With no refuge, anywhere clear will do
