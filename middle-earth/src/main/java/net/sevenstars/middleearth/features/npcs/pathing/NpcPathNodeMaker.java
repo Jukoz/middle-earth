@@ -295,8 +295,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 && Openable.of(context.getBlockState(probe.set(x, y - 1, z))) == Openable.LARGE_DOOR)
             return PathNodeType.BLOCKED;
         // Vanilla's type is for the whole body, so a gate hung over a bench makes a door of the bench
-        if(type == PathNodeType.WALKABLE_DOOR && Openable.of(context.getBlockState(probe.set(x, y, z))) == null
-                && Openable.of(context.getBlockState(probe.set(x, y + 1, z))) == Openable.GATE)
+        if(type == PathNodeType.WALKABLE_DOOR && Openable.of(context.getBlockState(probe.set(x, y, z))) == null)
             return PathNodeType.BLOCKED;
         if(type != PathNodeType.DANGER_TRAPDOOR && type != PathNodeType.WALKABLE)
             return type;
