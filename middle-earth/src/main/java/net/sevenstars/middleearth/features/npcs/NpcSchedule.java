@@ -22,16 +22,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-// The NPC day as tracks of vanilla's timeline: idle, work or rest. The times are data, in timeline/npc_schedule.json.
-// They are read through the tracks' own evaluators and not the world's attribute, so that each bed can read its own time
+// The NPC day as tracks of vanilla's timeline: idle, work or rest, with the times in timeline/npc_schedule.json
+// Read through the tracks' own evaluators and not the world's attribute, so that each bed can read its own time
 public class NpcSchedule {
-    // Blocks round the bed that its resident keeps to when idle. First guess
+    // Blocks round the bed that its resident keeps to when idle
     public static final int HOME_RADIUS = 32;
     // Blocks round a link, or a bed at rest, that count as being at it
     private static final int STATION_RADIUS = 2;
     // Ticks at one link before the next
     private static final int WORK_SPELL = 600;
-    // Blocks round its home point in which a fighter takes on an enemy in view. At a post, where it stands in its own range, a smaller ring
+    // Blocks round its home point in which a fighter takes on an enemy in view, smaller at a post
     private static final int SIGHT_RADIUS = 32;
     private static final int POST_SIGHT_RADIUS = 16;
     // Blocks from its home point that a fighter follows an enemy to, then gives up and walks home
@@ -83,9 +83,9 @@ public class NpcSchedule {
         return Math.floorMod(MathHelper.hashCode(head), SPREAD);
     }
 
-    // What the npc's track says at its bed, empty when it has none. With no period (an outlaw) it is idle there.
-    // A day resident is late by its bed's offset all day: it rises, works and sleeps in its own place in the village's spread.
-    // One that shuns the sun keeps night hours, the day track half a period late, whatever its period
+    // What the npc's track says at its bed, null when it has none. An outlaw is idle there
+    // A day resident is late by its bed's offset, so each rises, works and sleeps in its own place in the spread
+    // One that shuns the sun keeps night hours, the day track half a period late
     public static @Nullable Activity activity(NpcEntity npc) {
         Optional<BlockPos> bed = npc.household().bed();
         if(bed.isEmpty() || npc.getIdentity().isEmpty())
@@ -99,14 +99,14 @@ public class NpcSchedule {
             case ALWAYS -> Activity.IDLE;
             case DAY -> day.get(time - offset(head));
             case SHIFTS -> {
-                // The second watch is the first read half a period later; one with no watch keeps the first. It comes on duty on the hour and goes off late by its bed's offset, so one watch is always on
+                // The second watch is the first half a period later. A watch comes on duty on the hour and goes off late by its bed's offset, so one is always on
                 long shifted = time + (npc.household().watch().orElse(Watch.FIRST) == Watch.SECOND ? half : 0);
                 yield watch.get(shifted) == Activity.WORK || watch.get(shifted - offset(head)) == Activity.WORK ? Activity.WORK : Activity.REST;
             }
         };
     }
 
-    // The link it should be at now: at work, not fighting, with links. Each bed turns to the next link at its own place in the spread
+    // The link it should be at now: working, not fighting, each bed turning to the next at its own place in the spread
     public static Optional<BlockPos> link(NpcEntity npc) {
         List<BlockPos> links = npc.household().links();
         if(links.isEmpty() || npc.getTarget() != null || activity(npc) != Activity.WORK)
@@ -115,10 +115,10 @@ public class NpcSchedule {
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
 
-    // Work is at a link, the links in turn; anything else is round the bed, close to it at rest or idle in the rain. In a fight the point it fought from stays, the centre of the ring its chase is held to
+    // Work is at a link, anything else round the bed, close to it at rest or in the rain. In a fight the point it fought from stays as the chase ring's centre
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
-            // A commoner that flees hops to spots round itself, which an anchor would corner. A fighter keeps the point it fought from; one with no home has the point it was born or left at, or none
+            // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter keeps the point it fought from, else where it was born or left, else none
             BlockPos home = null;
             if(npc.stance() == Stance.FIGHT)
                 home = !npc.isResident() ? npc.wildHome() : npc.hasPositionTarget() ? npc.getPositionTarget() : npc.household().bed().get();
@@ -163,7 +163,7 @@ public class NpcSchedule {
         return inRing(npc, target.getBlockPos(), atLink(npc) ? POST_SIGHT_RADIUS : SIGHT_RADIUS);
     }
 
-    // An enemy it may take or keep: a commoner's threat is about itself, and a fighter fights on while it is inside its chase ring, or the enemy is at its heels
+    // An enemy it may take or keep: any threat to a commoner, to a fighter one within its chase ring or at its heels
     public static boolean withinReach(NpcEntity npc, LivingEntity target) {
         return inRing(npc, npc.getBlockPos(), CHASE_RADIUS) || !npc.isFighter() || npc.squaredDistanceTo(target) <= DEFENCE * DEFENCE;
     }

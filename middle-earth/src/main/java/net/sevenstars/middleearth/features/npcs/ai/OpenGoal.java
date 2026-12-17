@@ -51,7 +51,7 @@ public class OpenGoal extends Goal {
         return path == null || path.isFinished() ? null : shutAhead(path);
     }
 
-    // The next node's, or the one the npc stands in: started in a doorway, the walk is past the door's node with the leaf shut on the far side
+    // The next node's, or the one the npc stands in: from a doorway the walk is past the door's node, the leaf shut behind
     private BlockPos shutAhead(Path path) {
         int index = path.getCurrentNodeIndex();
         if(isShut(path, index))
@@ -91,7 +91,7 @@ public class OpenGoal extends Goal {
         opening = new Opening(thing.anchor(next, state), thing, state.getBlock(), next, false);
     }
 
-    // Shuts it once the npc has been in the opening and is out of it again, or its walk is over or it has gone off elsewhere, or the walk now waits at another shut one, as at the other leaf of a pair
+    // Shuts it once the npc has been through, or its walk is over or elsewhere, or it now waits at another shut one, as at a pair's other leaf
     @Override
     public void tick() {
         if(opening == null)
@@ -137,8 +137,8 @@ public class OpenGoal extends Goal {
         return opening.kind().shutBox(opening.origin(), state);
     }
 
-    // Shuts it unless someone stands in the opening; keeps trying while the npc is near, leaves it open once the npc is gone or the goal is over.
-    // With no area what was opened is gone, and so is the opening
+    // Shuts it unless someone stands in the opening, trying while the npc is near and giving up once it is gone or the goal is over
+    // With no area what was opened is gone
     private void shut(@Nullable Box area, boolean ending) {
         if(area != null) {
             World world = npc.getEntityWorld();

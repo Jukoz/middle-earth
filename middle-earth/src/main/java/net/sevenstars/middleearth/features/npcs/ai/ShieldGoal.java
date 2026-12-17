@@ -8,8 +8,8 @@ import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.util.Hand;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 
-// Raises the off-hand shield against an enemy that shoots, and lowers it within reach so that the melee goal can strike.
-// It holds no control: the melee goal keeps walking and striking while the shield is up. Vanilla has no goal that raises a shield
+// Raises the off-hand shield against a shooter and lowers it within reach, so that the melee goal can strike
+// Holds no control, as the melee goal keeps walking and striking with the shield up. Vanilla has no goal that raises a shield
 public class ShieldGoal extends Goal {
     // Ticks a shield stays down once a blow has knocked it down, as an axe's 5 seconds on a player
     private static final int DISABLED_TICKS = 100;

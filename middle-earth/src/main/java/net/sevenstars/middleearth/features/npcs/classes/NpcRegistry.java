@@ -51,8 +51,8 @@ public class NpcRegistry {
         POOLS.forEach(pool -> pool.classes().forEach(context::register));
     }
 
-    // A datapack can replace classes, and a key that names nothing would throw at the first spawn; one that replaces the schedule can lack a track.
-    // Dynamic registries are not read again by /reload, so once at start is enough
+    // A datapack can replace classes, so a key that names nothing is caught here and not at the first spawn
+    // Once at start: /reload does not read dynamic registries again
     public static void validate(DynamicRegistryManager registries) {
         Registry<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
         Registry<Race> races = registries.getOrThrow(DynamicRegistriesME.RACE);

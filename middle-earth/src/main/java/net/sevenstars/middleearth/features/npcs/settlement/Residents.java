@@ -49,8 +49,7 @@ public class Residents {
     // Three days, in ticks
     public static final int RESPAWN_TICKS = 24000 * 3;
 
-    // On the bed's head half, vanilla and mod beds alike. Here so that register() creates it before any chunk or template is read:
-    // an attachment of an unknown type is dropped from the block entity for good
+    // On the bed's head half. Made here, before any chunk or template is read: an attachment of an unknown type is dropped for good
     public static final AttachmentType<BedTag> BED_TAG = AttachmentRegistry.createPersistent(MiddleEarth.id("bed_tag"), BedTag.CODEC);
 
     private record Row(BlockPos bed, Either<UUID, Long> entry) {
@@ -97,8 +96,8 @@ public class Residents {
         return entry != null && entry.left().filter(npc.getUuid()::equals).isPresent();
     }
 
-    // Once a second while it ticks. A resident leaves when its slot is another's or it is carried past the lost radius from where it belongs
-    // and outside its site's ring. A bed that is broken or replaced is not a way of leaving
+    // Once a second while it ticks. A resident leaves when its slot is another's, or when carried past the lost radius from where
+    // it belongs and outside its site's ring. A broken or replaced bed is not a way of leaving
     public static void check(ServerWorld world, NpcEntity npc) {
         if(!npc.isResident())
             return;

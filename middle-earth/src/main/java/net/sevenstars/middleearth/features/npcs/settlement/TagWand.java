@@ -32,9 +32,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-// The tagging wand. Click a bed to select it, and click it again to edit it in a dialog (TagWandDialogs). An untagged bed takes the stamp,
-// the last tag picked, on the first click. With a bed selected, click any other block to link it or unlink it. Sneak-click a bed to clear it,
-// sneak-click the air to drop the selection and the stamp
+// The tagging wand. Click a bed to select it, again to edit it in a dialog (TagWandDialogs). An untagged bed takes the stamp, the last tag picked,
+// on the first click. With a bed selected, click any other block to link or unlink it. Sneak-click a bed to clear it, the air to drop the selection and stamp
 public class TagWand {
     private static final int STATUS_EVERY = 20;
     // A click's message stays this long before the status line takes the action bar back

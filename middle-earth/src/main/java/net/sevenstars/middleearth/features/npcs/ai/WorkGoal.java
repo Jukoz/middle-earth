@@ -23,9 +23,9 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 
-// At its station in work hours it faces the block and works it, a stroke on an interval, and only for a job with station kinds. Nothing is made.
-// A stall is linked by the cell its animal was put in: the stables master faces that cell and works the floor under it, while an animal is still about
-// A goal and not a look set once a second: the look control turns back to the body after two ticks
+// At its station in work hours it faces the block and works it, a stroke on an interval, for a job with station kinds. Nothing is made
+// A stall is linked by the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
+// A goal and not a look set once a second, as the look control turns back to the body after two ticks
 public class WorkGoal extends Goal {
     // Ticks a bout lasts, and between one stroke and the next
     private static final int BOUT = 100, BOUT_SPREAD = 100;

@@ -30,7 +30,7 @@ public class NpcEntityTypes {
 
     private static EntityType<NpcEntity> register(RegistryKey<Race> race) {
         return EntitiesME.register(race.getValue().getPath(), EntityType.Builder.create(NpcEntity::new, SpawnGroup.MISC).dimensions(0.6f, 1.8f)
-                // Sits half a block lower on a mount, as the model did
+                // Sits half a block lower on a mount
                 .vehicleAttachment(-0.5f));
     }
 }

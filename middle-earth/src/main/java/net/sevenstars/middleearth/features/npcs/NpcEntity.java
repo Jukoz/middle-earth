@@ -177,7 +177,7 @@ public class NpcEntity extends PathAwareEntity {
         }, pos, SpawnReason.EVENT, true, false);
     }
 
-    // Anchored where it was born, or at the anchor of the leader it comes with, whose party it joins. Both are set before setUp, which spawns the mount and its passengers
+    // Anchored where it was born, or at its leader's anchor, in its leader's party. Set before setUp, which spawns the mount and its passengers
     public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
         return npcClass.value().entityType().spawn(world, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
@@ -196,7 +196,7 @@ public class NpcEntity extends PathAwareEntity {
         return party == null ? getUuid() : party;
     }
 
-    // A follower's follower joins the leader's party: a band member's mount carries passengers that follow the band's leader, not the rider
+    // Whoever it follows, it joins that one's party: a mount's passengers follow the band's leader, not the rider
     public void follow(NpcEntity leader) {
         party = leader.party();
     }
@@ -346,7 +346,7 @@ public class NpcEntity extends PathAwareEntity {
         return super.isClimbing() || Openable.of(state, getEntityWorld().getBlockState(getBlockPos().down())) == Openable.HATCH && state.get(Properties.OPEN);
     }
 
-    // A bare summon has no class yet. A resident's is gone from the data: the bed is due at once and rolls the next one from its own nest
+    // A bare summon has no class yet; a resident's is gone from the data, so its bed is due and rolls the next one
     @Override
     public void tick() {
         super.tick();
@@ -404,7 +404,7 @@ public class NpcEntity extends PathAwareEntity {
         judgeRisk();
     }
 
-    // Calls the site's fighters whichever goal took the enemy; the home point is kept as the chase ring's centre with the first target and set again with the last
+    // Calls the site's fighters whichever goal took the enemy. The home point is the chase ring's centre from the first target to the last
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         boolean fighting = getTarget() != null;
@@ -421,8 +421,8 @@ public class NpcEntity extends PathAwareEntity {
         return NpcSchedule.withinReach(this, target) && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
     }
 
-    // What it will walk into, set with the target so that the path maker's calls per node are a field read: its race's band
-    // only while it fights, careful while it flees or stands, and with no target rash
+    // What it will walk into, set with the target so the path maker reads a field per node: its race's band while it fights,
+    // careful while it flees or stands, rash with no target
     private void judgeRisk() {
         band = getTarget() == null ? Race.Intelligence.RASH
                 : stance() == Stance.FIGHT ? getRace().getIntelligence()
@@ -460,7 +460,7 @@ public class NpcEntity extends PathAwareEntity {
         return weapon.getItem() instanceof RangedWeaponItem ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
     }
 
-    // A weapon's minimum reach, a spear's, is for a player's jab: a mob walks right up to its enemy and could never strike.
+    // A spear's minimum reach is for a player's jab; a mob walks right up and could never strike
     // The main hand's, not the item in use: a raised shield in the off hand does not shorten it
     @Override
     public boolean isInAttackRange(LivingEntity entity) {
@@ -562,7 +562,7 @@ public class NpcEntity extends PathAwareEntity {
             Residents.standBeside(getEntityWorld(), bed, facing).ifPresent(stand -> setPosition(Vec3d.ofCenter(stand, getEntityWorld().getDismountHeight(stand))));
     }
 
-    // The bed's next resident is due after the delay when this one dies, is discarded or leaves the world. Unloading with its chunk changes nothing.
+    // The bed's next resident is due after the delay when this one dies, is discarded or leaves the world; unloading changes nothing
     // A dimension change reaches neither onRemoval nor death, so it is caught here
     @Override
     public void onRemove(RemovalReason reason) {
@@ -583,7 +583,7 @@ public class NpcEntity extends PathAwareEntity {
         return true;
     }
 
-    // The one despawn rule: only a wild NPC goes, as a wild mob does. Vanilla's, which keeps anything riding, would keep a wild rider for good and let an egg NPC walk off the world
+    // Only a wild NPC despawns, as a wild mob does. Vanilla's rule keeps a wild rider for good and lets an egg NPC walk off
     @Override
     public boolean cannotDespawn() {
         return !isWild();

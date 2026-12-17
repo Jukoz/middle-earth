@@ -8,7 +8,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class NpcNavigation extends MobNavigation {
-    // At 64 vanilla refused a 49 block path around a house. The search still stops after range * 16 nodes
+    // At 64 vanilla refused a 49 block path around a house
     private static final float FOLLOW_RANGE = 128;
     // Blocks from the walker or its home point within which a block change may open or close its way
     private static final int NEARBY = 16;
@@ -32,8 +32,8 @@ public class NpcNavigation extends MobNavigation {
         return changedNearby;
     }
 
-    // A walker opens a door or gate that is shut when it gets there, so one changing on its way does not make it plan again. A hatch does: its open leaf and the step onto the ladder under it are part of the way
-    // Vanilla asks every loaded mob before its own tests, which is the one place to see a change near a walker that has no path to plan again
+    // A walker opens a shut door or gate when it gets there, so one changing on its way is no reason to replan. A hatch is: its leaf and the step onto the ladder are part of the way
+    // Vanilla asks every loaded mob before its own tests, the one place to see a change near a walker with no path
     @Override
     public boolean shouldRecalculatePath(BlockPos pos) {
         boolean replan = super.shouldRecalculatePath(pos);

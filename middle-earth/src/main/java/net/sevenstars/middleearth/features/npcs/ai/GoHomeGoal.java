@@ -73,9 +73,9 @@ public class GoHomeGoal extends Goal {
         npc.getNavigation().startMovingAlong(path, SPEED);
     }
 
-    // A walk has failed when it ended with the navigation idle and the walker still out of range. One cut off by another goal, or for a home that has since moved, is neither.
+    // A walk has failed when it ended with the navigation idle and the walker still out of range; one cut off by another goal, or for a home that has moved, has not
     // A long way takes several walks, so ending nearer home than last time resets the wait
-    // One that was on a path to the home and was dropped by vanilla's stuck check was held up, by a crowd or a slow climb: it fails, but its wait does not grow
+    // One dropped by vanilla's stuck check was held up by a crowd or a slow climb: it fails, but its wait does not grow
     @Override
     public void stop() {
         skipRetarget(false);

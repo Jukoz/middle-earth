@@ -31,8 +31,8 @@ public class NpcAlarm {
         return grudges.getOrDefault(other.getUuid(), 0L) > now;
     }
 
-    // Each helper is told the enemy struck it; its revenge goal does the rest. A player who struck the caller is called on
-    // too when no faction makes it an enemy: a friend's blow bears no grudge, and a grudge against a creature calls nobody
+    // Each helper is told the enemy struck it, and its revenge goal does the rest. A player with a grudge is called on
+    // too when no faction makes it an enemy; a friend's blow bears none
     public void call(ServerWorld world, NpcEntity caller, LivingEntity target) {
         long now = world.getTime();
         if(target.getUuid().equals(raised) && now < raisedUntil)

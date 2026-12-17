@@ -35,8 +35,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-// The wand's dialogs: the selected bed's, and a picker for its place, nest and job. They are vanilla's, sent by the server; each button
-// comes back as a custom action naming a WandAction, which needs no command and no confirmation
+// The wand's dialogs: the selected bed's, and a picker for its place, nest and job. Vanilla's, sent by the server; a button
+// comes back as a custom action naming a WandAction, with no command or confirmation
 public class TagWandDialogs {
     public static final Identifier ACTION = MiddleEarth.id("bed_tag_wand");
     private static final String NONE = "none";
@@ -234,7 +234,7 @@ public class TagWandDialogs {
         return watch.isEmpty() ? Optional.of(BedTag.Watch.FIRST) : watch.get() == BedTag.Watch.FIRST ? Optional.of(BedTag.Watch.SECOND) : Optional.empty();
     }
 
-    // The bed's tag was set from the dialog: it becomes the stamp, and a class override its new place never rolls goes, and the builder is told
+    // The tag set from the dialog becomes the stamp; a class override its new place never rolls is dropped, and the builder told
     private static void changed(ServerPlayerEntity player, ServerWorld world, BlockEntity bed, BedTag tag) throws CommandSyntaxException {
         TagWand.session(player).stamp = TagWand.Stamp.of(world, tag);
         if(tag.npcClass().isPresent() && !BedTags.rolls(world.getRegistryManager(), tag.place(), tag.npcClass().get())) {
