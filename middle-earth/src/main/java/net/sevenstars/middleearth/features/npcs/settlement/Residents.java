@@ -176,6 +176,9 @@ public class Residents {
         // Beside the bed, as a waking sleeper: half the shipped beds have no headroom above them
         Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
         BlockPos stand = standBeside(world, bed, facing).orElseGet(() -> BedBlock.findWakeUpPosition(npcClass.get().value().entityType(), world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
+        // Nobody moves into a flooded room
+        if(world.isWater(stand))
+            return;
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
@@ -207,7 +210,7 @@ public class Residents {
 
     private static boolean isFreeFloor(World world, BlockPos pos) {
         VoxelShape own = world.getBlockState(pos).getCollisionShape(world, pos);
-        return (own.isEmpty() || own.getMax(Direction.Axis.Y) <= CARPET) && world.getBlockState(pos.up()).getCollisionShape(world, pos.up()).isEmpty()
+        return (own.isEmpty() || own.getMax(Direction.Axis.Y) <= CARPET) && !world.isWater(pos) && world.getBlockState(pos.up()).getCollisionShape(world, pos.up()).isEmpty()
                 && world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP);
     }
 }
