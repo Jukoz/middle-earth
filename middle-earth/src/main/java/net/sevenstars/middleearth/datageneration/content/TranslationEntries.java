@@ -915,6 +915,7 @@ public class TranslationEntries {
             put(of(LangCategory.CONFIG, "client.comment.title.line_1"), "This file stores client configuration options for the Middle-earth mod.");
             put(of(LangCategory.CONFIG, "client.comment.gui"), "GUI configurations");
             put(of(LangCategory.CONFIG, "client.description.gui.line_1"), "Should you see the map overlay button in the middle-earth map gui?");
+            put(of(LangCategory.CONFIG, "client.description.gui.line_2"), "Should a title show the name of the region you enter?");
             put(of(LangCategory.CONFIG, "client.comment.npc"), "NPC simplified model");
             put(of(LangCategory.CONFIG, "client.description.npc.line_1"), "Should you see the experimental npc visuals, or use the simplified version.");
             put(of(LangCategory.CONFIG, "client.comment.lod"), "LOD distance for NPCs");
