@@ -69,7 +69,7 @@ public class OnboardingFactionScreen extends Screen {
         public ModelPart bannerField;
         public Text factionName;
         public Text subfactionName;
-        public TextBlockWidget raceList = new TextBlockWidget(0,0, informationPanel.width - 10, 30);
+        public TextBlockWidget raceList = new TextBlockWidget(0,0, informationPanel.width - 60, 30);
         public TextBlockWidget descriptionTextBlock;
         public List<BannerData.BannerPatternWithColor> bannerComponents;
         public DyeColor bannerColor;
