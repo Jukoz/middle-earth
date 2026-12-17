@@ -15,11 +15,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class RegionsClient implements ClientFeature {
-    // Require a stable region before announcing a border crossing.
+    // Time in a region before its title shows, so brushing past a border doesn't count
     private static final int SETTLE_TICKS = 30;
-    private static final int REPEAT_DELAY_TICKS = 6000;
+    // Time away from a region before its title can show again
+    private static final int COOLDOWN_TICKS = 6000;
 
-    private final Map<Region, Integer> lastShown = new HashMap<>();
+    private final Map<Region, Integer> lastVisited = new HashMap<>();
     @Nullable
     private Region current, entering, shown;
     private int ticks, enteredAt, shownAt;
@@ -33,7 +34,7 @@ public class RegionsClient implements ClientFeature {
     private void tick(MinecraftClient client) {
         if(client.player == null || client.world == null) {
             current = entering = shown = null;
-            lastShown.clear();
+            lastVisited.clear();
             return;
         }
         ticks++;
@@ -41,6 +42,8 @@ public class RegionsClient implements ClientFeature {
             shown = null;
 
         Region region = Region.of(client.world.getBiome(client.player.getBlockPos()));
+        if(region != null && region == current)
+            lastVisited.put(region, ticks);
         if(region == null || region == current || client.currentScreen != null) {
             entering = null;
             return;
@@ -49,21 +52,17 @@ public class RegionsClient implements ClientFeature {
             entering = region;
             enteredAt = ticks;
         }
-        if(ticks - enteredAt < SETTLE_TICKS)
+        // Lets the previous title finish
+        if(shown != null || ticks - enteredAt < SETTLE_TICKS)
             return;
 
         current = region;
         entering = null;
-        if(!ClientConfigME.ENABLE_REGION_TITLES)
-            return;
-
-        Integer last = lastShown.get(region);
-        if(last != null && ticks - last < REPEAT_DELAY_TICKS)
-            return;
-
-        lastShown.put(region, ticks);
-        shown = region;
-        shownAt = ticks;
+        Integer last = lastVisited.put(region, ticks);
+        if(ClientConfigME.ENABLE_REGION_TITLES && (last == null || ticks - last >= COOLDOWN_TICKS)) {
+            shown = region;
+            shownAt = ticks;
+        }
     }
 
     private void render(DrawContext context, RenderTickCounter tickCounter) {
