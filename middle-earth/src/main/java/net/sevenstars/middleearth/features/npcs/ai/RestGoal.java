@@ -85,12 +85,8 @@ public class RestGoal extends Goal {
 
     @Override
     public void tick() {
-        if(resting())
-            return;
-        npc.wakeUp();
-        // Wounds heal overnight, not for one called to a fight
-        if(npc.getTarget() == null)
-            npc.setHealth(npc.getMaxHealth());
+        if(!resting())
+            npc.wakeUp();
     }
 
     // A fight can push this goal aside before it has woken the sleeper

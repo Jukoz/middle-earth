@@ -337,6 +337,9 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+        // Out of a fight wounds heal as a horse's do, most of them by the next day
+        if(getTarget() == null && random.nextInt(900) == 0)
+            heal(1);
         // Once a second, staggered
         if((age + getId()) % 20 == 0) {
             Residents.check(world, this);
