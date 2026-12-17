@@ -1,0 +1,29 @@
+package net.sevenstars.middleearth.features.npcs.ai;
+
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcSchedule;
+
+// Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper wakes only to a blow or a call
+public class SightGoal extends ActiveTargetGoal<LivingEntity> {
+    private final NpcEntity npc;
+
+    public SightGoal(NpcEntity npc) {
+        super(npc, LivingEntity.class, true, (target, world) -> NpcSchedule.inSight(npc, target));
+        this.npc = npc;
+    }
+
+    @Override
+    public boolean canStart() {
+        return npc.isFighter() && !npc.isSleeping() && super.canStart();
+    }
+
+    // Kept when something else clears it, and for as long out of sight, as vanilla's revenge goal does: the safe way round can hide the enemy
+    @Override
+    public void start() {
+        super.start();
+        target = targetEntity;
+        maxTimeWithoutVisibility = 300;
+    }
+}

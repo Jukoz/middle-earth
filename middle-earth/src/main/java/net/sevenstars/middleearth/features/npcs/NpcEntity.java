@@ -15,7 +15,6 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.PrioritizedGoal;
-import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -23,10 +22,7 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.StopAndLookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
-import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -62,7 +58,9 @@ import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
+import net.sevenstars.middleearth.features.npcs.ai.SightGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StandGoal;
+import net.sevenstars.middleearth.features.npcs.ai.StrollGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -100,8 +98,6 @@ public class NpcEntity extends PathAwareEntity {
 
     // Tall races stay narrow enough for ladders and doors
     private static final float MAXIMUM_WIDTH = 0.6f;
-    // Longest path for a stroll, in blocks. Anything longer is a detour to another floor
-    private static final int STROLL_LENGTH = 32;
 
     private final NpcAlarm alarm = new NpcAlarm();
     private NpcHousehold household = NpcHousehold.EMPTY;
@@ -148,48 +144,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this));
         goalSelector.add(6, new WorkGoal(this));
-        goalSelector.add(7, new WanderAroundFarGoal(this, 0.6) {
-            // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
-            @Override
-            protected Vec3d getWanderTarget() {
-                Vec3d target = super.getWanderTarget();
-                return target == null || isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
-            }
-
-            // Most spots indoors are out of reach, so walk part of the way instead
-            @Override
-            public void start() {
-                Path path = findStroll(BlockPos.ofFloored(targetX, targetY, targetZ));
-                BlockPos end = path == null ? null : strollEnd(path);
-                path = end == null ? null : findStroll(end);
-                if(path != null && path.reachesTarget())
-                    getNavigation().startMovingAlong(path, speed);
-            }
-
-            // Stops before a drop it can't climb back up, and before leaving its home radius
-            private BlockPos strollEnd(Path path) {
-                BlockPos end = null;
-                boolean inRing = isInPositionTargetRange();
-                for(int i = 1; i < path.getLength(); i++) {
-                    PathNode node = path.getNode(i);
-                    if(path.getNode(i - 1).y - node.y > 1 || inRing && !isInPositionTargetRange(node.getBlockPos()))
-                        break;
-                    if(isStrollEnd(node) || path.reachesTarget() && node == path.getEnd())
-                        end = node.getBlockPos();
-                }
-                return end;
-            }
-
-            // Vanilla's checks plus a full floor, so a stroll never ends on a ladder
-            private boolean isStrollEnd(PathNode end) {
-                BlockPos floor = end.getBlockPos().down();
-                return end.penalty == 0 && isInPositionTargetRange(end.getBlockPos()) && getEntityWorld().getBlockState(floor).isSideSolidFullSquare(getEntityWorld(), floor, Direction.UP);
-            }
-
-            private Path findStroll(BlockPos spot) {
-                return getNavigation().findPathTo(spot, 1, STROLL_LENGTH);
-            }
-        });
+        goalSelector.add(7, new StrollGoal(this));
         // Stands with a player who comes close, and now and then with another npc
         goalSelector.add(7, new StopAndLookAtEntityGoal(this, PlayerEntity.class, 3, 1));
         goalSelector.add(7, new StopAndLookAtEntityGoal(this, NpcEntity.class, 3, 0.01f));
@@ -203,21 +158,7 @@ public class NpcEntity extends PathAwareEntity {
             }
         });
         targetSelector.add(2, new ThreatGoal(this));
-        // Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper wakes only to a blow or a call
-        targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, true, (target, world) -> NpcSchedule.inSight(this, target)) {
-            @Override
-            public boolean canStart() {
-                return isFighter() && !isSleeping() && super.canStart();
-            }
-
-            // Kept when something else clears it, and for as long out of sight, as vanilla's revenge goal does: the safe way round can hide the enemy
-            @Override
-            public void start() {
-                super.start();
-                target = targetEntity;
-                maxTimeWithoutVisibility = 300;
-            }
-        });
+        targetSelector.add(2, new SightGoal(this));
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {
