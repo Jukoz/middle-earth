@@ -7,17 +7,23 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.text.MutableText;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
 import net.sevenstars.middleearth.network.packets.client2server.*;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
@@ -52,6 +58,8 @@ public class OnboardingFactionScreenController {
     private Faction selectedSubfaction;
     private SpawnData selectedSpawn;
     private Race selectedRace;
+    // Someone of the faction and race, shown beside the choices
+    private NpcEntity preview;
     private List<SearchBarResult> searchBarResults;
     private List<AttributeRoll> playerAttributes;
 
@@ -191,16 +199,32 @@ public class OnboardingFactionScreenController {
         }
 
 
-        this.screen.elements.raceList.setText(null);
+        List<Race> races = races(factionToUse);
+        this.screen.elements.raceList.setText(races.isEmpty() ? null : List.of(Texts.join(races, Race::getFullName)));
         this.screen.elements.descriptionTextBlock.setText(factionToUse.getDescription());
         this.screen.elements.bannerComponents = factionToUse.getBannerPatternsWithColors(world);
         this.screen.elements.bannerColor = factionToUse.getBaseBannerColor();
 
-        // TODO hand: race selection needs the faction's races from its NPC classes
-        this.screen.elements.raceSelectionWidget.enableVisuals(false);
+        this.screen.elements.raceSelectionWidget.enableVisuals(selectedRace != null);
+        this.screen.elements.npcRandomizerButton.visible = selectedRace != null && !screen.elements.searchBarWidget.searchIsToggled();
+        if(selectedRace != null){
+            this.screen.elements.raceSelectionWidget.enableArrows(races.size() > 1);
+            this.screen.elements.raceSelectionWidget.setText(selectedRace.getFullName());
+        }
     }
 
     //region [Helpers]
+    private List<RegistryEntry.Reference<NpcClass>> classes(Faction faction) {
+        return world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS).streamEntries()
+                .filter(npcClass -> npcClass.value().faction().getValue().equals(faction.getId())).toList();
+    }
+
+    // A faction has the races of its npcs
+    private List<Race> races(Faction faction) {
+        return classes(faction).stream().map(npcClass -> npcClass.value().race()).distinct()
+                .map(race -> world.getRegistryManager().getOrThrow(DynamicRegistriesME.RACE).getValueOrThrow(race)).toList();
+    }
+
     private Faction getCurrentFaction() {
         if(this.selectedFaction == null)
             return null;
@@ -311,11 +335,32 @@ public class OnboardingFactionScreenController {
     }
 
     public void updateRace(int indexDifference){
-        // TODO hand: cycle through the faction's races
+        List<Race> races = races(getCurrentFaction());
+        if(races.isEmpty())
+            return;
+        setRace(Math.floorMod(races.indexOf(selectedRace) + indexDifference, races.size()));
+        updateScreenInformation();
     }
 
-    private void setRace(Integer index){
-        selectedRace = null;
+    private void setRace(int index){
+        List<Race> races = races(getCurrentFaction());
+        selectedRace = index < races.size() ? races.get(index) : null;
+        rollPreview();
+    }
+
+    public NpcEntity getPreview() {
+        return preview;
+    }
+
+    public void rollPreview() {
+        preview = null;
+        if(selectedRace == null)
+            return;
+        List<RegistryEntry.Reference<NpcClass>> classes = classes(getCurrentFaction()).stream()
+                .filter(npcClass -> npcClass.value().race().getValue().equals(selectedRace.getId())).toList();
+        RegistryEntry<NpcClass> npcClass = Util.getRandom(classes, world.random);
+        preview = new NpcEntity(npcClass.value().entityType(), world);
+        preview.setUp(npcClass, Optional.empty(), false);
     }
 
     public void updateSpawnPoint(int indexDifference){
@@ -394,7 +439,7 @@ public class OnboardingFactionScreenController {
         Faction factionToUse = getCurrentFaction();
         setSpawnPoint(random.nextInt(factionToUse.getSpawnAmount()));
 
-        setRace(0);
+        setRace(random.nextInt(Math.max(1, races(factionToUse).size())));
     }
 
     public void confirmSelection(){

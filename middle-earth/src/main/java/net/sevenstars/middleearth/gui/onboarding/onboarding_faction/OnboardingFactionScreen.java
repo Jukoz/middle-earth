@@ -10,6 +10,7 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -23,6 +24,7 @@ import net.minecraft.util.DyeColor;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.gui.render.states.BannerResultWithScaleGuiElementRenderState;
 import net.sevenstars.middleearth.gui.utils.CycledSelectionButtonType;
 import net.sevenstars.middleearth.gui.utils.widgets.CycledSelectionWidget;
@@ -48,6 +50,7 @@ public class OnboardingFactionScreen extends Screen {
         public CycledSelectionWidget dispositionSelectionWidget;
         public CycledSelectionWidget factionSelectionWidget;
         public CycledSelectionWidget subfactionSelectionWidget;
+        public ButtonWidget npcRandomizerButton;
         public FactionSelectionMapWidget mapWidget;
         public ButtonWidget mapZoomInButton;
         public ButtonWidget mapZoomOutButton;
@@ -139,8 +142,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.searchBarWidget.getAllButtons().forEach(this::addDrawableChild);
         addDrawableChild(elements.searchBarWidget.getScreenClickButton());
 
-        // TODO hand: NPC preview widget goes here
-
         // Disposition
         elements.dispositionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateDisposition(-1),
@@ -164,6 +165,10 @@ public class OnboardingFactionScreen extends Screen {
                 null,
                 CycledSelectionButtonType.NORMAL);
         elements.subfactionSelectionWidget.getButtons().forEach(this::addDrawableChild);
+
+        elements.npcRandomizerButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.faction_randomizer"), x -> this.controller.rollPreview())
+                .size(52, 18).build();
+        addDrawableChild(elements.npcRandomizerButton);
 
         // Map Widget
         elements.mapFocusButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.focus_current"), this::mapFocusToggle).build(); // TODO
@@ -402,7 +407,17 @@ public class OnboardingFactionScreen extends Screen {
         this.elements.subfactionSelectionWidget.drawAnchored(context, startX, startY, false, textRenderer);
         startY += this.elements.subfactionSelectionWidget.TOTAL_HEIGHT + 2;
 
-        // TODO hand: NPC randomizer button and preview widget are drawn here
+        NpcEntity preview = controller.getPreview();
+        if(preview == null)
+            return;
+        ButtonWidget roll = this.elements.npcRandomizerButton;
+        startX -= this.elements.subfactionSelectionWidget.TOTAL_WIDTH / 2;
+        endY -= CycledSelectionWidget.TOTAL_HEIGHT;
+        roll.setPosition(startX - roll.getWidth() / 2, endY);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
+                roll.getX(), roll.getY(), 103, roll.isFocused() || roll.isMouseOver(mouseX, mouseY) ? 92 : 74,
+                roll.getWidth(), roll.getHeight(), 256, 256);
+        InventoryScreen.drawEntity(context, startX - 40, startY, startX + 40, endY - 4, 35, 0.0625f, mouseX, mouseY, preview);
     }
     //endregion
 
