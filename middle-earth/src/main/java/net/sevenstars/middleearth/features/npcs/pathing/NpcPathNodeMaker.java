@@ -91,8 +91,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         PathNode start = super.getStart();
         PathNode middle = getStart(feet);
         if(start.penalty >= 0) {
-            // Over open air vanilla starts under a corner of the body; from the middle a walker on a bed's edge steps off it first
-            boolean offTheMiddle = start.x != feet.getX() || start.z != feet.getZ();
+            // Over open air vanilla starts under a corner of the body; from the middle a walker on a bed's edge steps off it first. In the gap between two beds it starts in the air over the gap
+            boolean offTheMiddle = start.x != feet.getX() || start.z != feet.getZ() || start.type == PathNodeType.OPEN;
             return offTheMiddle && middle.type != PathNodeType.OPEN && middle.penalty >= 0 ? middle : start;
         }
         if(middle.penalty >= 0)
@@ -337,7 +337,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     // Vanilla looks at whole cells above the walker, but its head reaches further on a crate or a gate's top, up to what hangs in the third cell
     private boolean headFits(PathContext context, int x, int y, int z, MobEntity mob, double feet) {
         double head = feet - y + mob.getHeight();
-        for(int up = 1; up < head; up++) {
+        // One cell more, since a wall lantern hangs below its own
+        for(int up = 1; up < head + 1; up++) {
             VoxelShape shape = context.getBlockState(probe.set(x, y + up, z)).getCollisionShape(context.getWorld(), probe);
             if(!shape.isEmpty() && up + shape.getMin(Direction.Axis.Y) < head && coversMiddle(shape, mob.getWidth()))
                 return false;
