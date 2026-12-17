@@ -51,7 +51,7 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
         return new Mount(type, armor, all);
     }
 
-    public void spawn(ServerWorld world, LivingEntity rider) {
+    public void spawn(ServerWorld world, NpcEntity rider) {
         if(!(type.create(world, null, rider.getBlockPos(), SpawnReason.JOCKEY, true, false) instanceof MobEntity mount))
             return;
         mount.equipStack(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
@@ -74,13 +74,10 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
             if(world.random.nextFloat() >= passenger.chance())
                 continue;
             RegistryEntry<NpcClass> npcClass = classes.getOrThrow(passenger.npcClass());
-            // A wild rider's passengers are as wild as it is. Any rider's passengers are of its party
-            NpcEntity npc = rider instanceof NpcEntity leader && leader.isWild() ? NpcEntity.spawnWild(world, npcClass, mount.getBlockPos(), leader) : NpcEntity.spawn(world, npcClass, mount.getBlockPos());
-            if(npc == null)
-                continue;
-            if(rider instanceof NpcEntity leader && !leader.isWild())
-                npc.follow(leader);
-            npc.startRiding(mount, true, true);
+            // A passenger is as wild as its rider and of its party
+            NpcEntity npc = NpcEntity.spawnWild(world, npcClass, mount.getBlockPos(), rider);
+            if(npc != null)
+                npc.startRiding(mount, true, true);
         }
     }
 
