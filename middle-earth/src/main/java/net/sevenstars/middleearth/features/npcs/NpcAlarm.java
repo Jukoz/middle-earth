@@ -55,7 +55,7 @@ public class NpcAlarm {
     // A friend of the same site or the same party, free to fight. One in a fight of its own is left to it
     private static boolean answers(NpcEntity helper, NpcEntity caller) {
         return helper != caller && helper.isFighter() && helper.getTarget() == null && helper.isTeammate(caller)
-                && (sameSite(helper, caller) || helper.party().key(helper).equals(caller.party().key(caller)));
+                && (sameSite(helper, caller) || helper.party().equals(caller.party()));
     }
 
     private static boolean sameSite(NpcEntity a, NpcEntity b) {

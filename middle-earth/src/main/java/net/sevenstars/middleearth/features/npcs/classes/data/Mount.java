@@ -79,7 +79,7 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
             if(npc == null)
                 continue;
             if(rider instanceof NpcEntity leader && !leader.isWild())
-                npc.party().follow(leader);
+                npc.follow(leader);
             npc.startRiding(mount, true, true);
         }
     }

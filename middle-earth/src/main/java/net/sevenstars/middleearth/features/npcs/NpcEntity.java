@@ -51,6 +51,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Util;
+import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -86,6 +87,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public class NpcEntity extends PathAwareEntity {
     private static final TrackedData<Optional<NpcIdentity>> IDENTITY = DataTracker.registerData(NpcEntity.class, NpcTrackedData.NPC_IDENTITY);
@@ -94,6 +96,7 @@ public class NpcEntity extends PathAwareEntity {
     private static final String TEXTURES_KEY = "Textures";
     private static final String HOUSEHOLD_KEY = "Household";
     private static final String WILD_HOME_KEY = "WildHome";
+    private static final String PARTY_KEY = "PartyLeader";
 
     // Tall races stay narrow enough for ladders and doors
     private static final float MAXIMUM_WIDTH = 0.6f;
@@ -101,11 +104,12 @@ public class NpcEntity extends PathAwareEntity {
     private static final int STROLL_LENGTH = 32;
 
     private final NpcAlarm alarm = new NpcAlarm();
-    private final NpcParty party = new NpcParty();
     private NpcHousehold household = NpcHousehold.EMPTY;
     // Where it was born wild, null for an NPC from an egg, a summon or a household
     private @Nullable BlockPos wildHome;
     // Stood against from then on
+    // Its leader's id, null when it leads or is alone. Not resolved, so a leader in another chunk or dead still names the party
+    private @Nullable UUID party;
     private @Nullable LivingEntity cornered;
     private Race.Intelligence band = Race.Intelligence.RASH;
 
@@ -241,7 +245,7 @@ public class NpcEntity extends PathAwareEntity {
         return npcClass.value().entityType().spawn(world, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
             if(leader != null)
-                npc.party.follow(leader);
+                npc.follow(leader);
             npc.setUp(npcClass, Optional.empty(), true);
         }, pos, SpawnReason.EVENT, true, false);
     }
@@ -250,8 +254,14 @@ public class NpcEntity extends PathAwareEntity {
         return alarm;
     }
 
-    public NpcParty party() {
-        return party;
+    // What a party is known by: a member's is its leader's id, anyone else's is its own
+    public UUID party() {
+        return party == null ? getUuid() : party;
+    }
+
+    // A follower's follower joins the leader's party: a band member's mount carries passengers that follow the band's leader, not the rider
+    public void follow(NpcEntity leader) {
+        party = leader.party();
     }
 
     // For the debug lines' label
@@ -353,7 +363,7 @@ public class NpcEntity extends PathAwareEntity {
         view.put(HOUSEHOLD_KEY, NpcHousehold.CODEC, household);
         if(wildHome != null)
             view.put(WILD_HOME_KEY, BlockPos.CODEC, wildHome);
-        party.write(view);
+        view.putNullable(PARTY_KEY, Uuids.INT_STREAM_CODEC, party);
     }
 
     @Override
@@ -364,7 +374,7 @@ public class NpcEntity extends PathAwareEntity {
         view.read(TEXTURES_KEY, NpcTextureData.CODEC).ifPresent(textures -> dataTracker.set(TEXTURES, Optional.of(textures)));
         household = view.read(HOUSEHOLD_KEY, NpcHousehold.CODEC).orElse(NpcHousehold.EMPTY);
         wildHome = view.read(WILD_HOME_KEY, BlockPos.CODEC).orElse(null);
-        party.read(view);
+        party = view.read(PARTY_KEY, Uuids.INT_STREAM_CODEC).orElse(null);
     }
 
     // Vanilla calls this for every egg use, after initialize and before the NPC enters the world
