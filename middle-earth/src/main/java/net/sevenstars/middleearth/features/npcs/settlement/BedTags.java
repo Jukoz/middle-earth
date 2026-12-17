@@ -23,7 +23,6 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 
@@ -39,20 +38,6 @@ public class BedTags {
     public static final DynamicCommandExceptionType TOO_FAR = new DynamicCommandExceptionType(reach -> Text.translatable(key("too_far"), reach));
     public static final DynamicCommandExceptionType LINKED = new DynamicCommandExceptionType(pos -> Text.translatable(key("already_linked"), pos));
     public static final DynamicCommandExceptionType NO_LINK = new DynamicCommandExceptionType(pos -> Text.translatable(key("no_link"), pos));
-
-    // Block names each station kind is usually made of, as the template fill linked them. Only for a warning: any block can be a link
-    private static final Map<StationKind, List<String>> LOOKS_LIKE = Map.ofEntries(
-            Map.entry(StationKind.FORGE, List.of("forge", "anvil")),
-            Map.entry(StationKind.OVEN, List.of("smoker", "oven", "furnace")),
-            Map.entry(StationKind.HEARTH, List.of("campfire", "cauldron", "fat_pot", "hearth", "fireplace")),
-            Map.entry(StationKind.LOOM, List.of("loom")),
-            Map.entry(StationKind.WOOD_PILE, List.of("wood_pile", "log")),
-            Map.entry(StationKind.HIVE, List.of("hive", "bee_nest")),
-            Map.entry(StationKind.LECTERN, List.of("lectern")),
-            Map.entry(StationKind.HAY, List.of("hay")),
-            Map.entry(StationKind.GRINDSTONE, List.of("grindstone")),
-            Map.entry(StationKind.TARGET, List.of("target")),
-            Map.entry(StationKind.FIELD, List.of("farmland")));
 
     public static String key(String name) {
         return "command.%s.npc_tag.%s".formatted(MiddleEarth.MOD_ID, name);
@@ -167,7 +152,7 @@ public class BedTags {
     // Whether the block looks like one of the stations, by name. A stall is any open cell, so anything looks like one
     public static boolean looksLike(List<StationKind> stations, Block block) {
         String name = Registries.BLOCK.getId(block).getPath();
-        return stations.stream().anyMatch(kind -> kind == StationKind.STALL || LOOKS_LIKE.getOrDefault(kind, List.of()).stream().anyMatch(name::contains));
+        return stations.stream().anyMatch(kind -> kind == StationKind.STALL || kind.looksLike(name));
     }
 
     // The loaded block entities within the radius
