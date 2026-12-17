@@ -15,14 +15,12 @@ import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.features.inscription.gui.InscriptionTableScreenHandler;
 
 public class ScreenHandlerRegistryME {
-    // TODO hand: structure marker and bed tag screen handlers
 
 
     public static final ScreenHandlerType<CaveTrollScreenHandler> CAVE_TROLL_SCREEN_HANDLER
             = new ExtendedScreenHandlerType<>(CaveTrollScreenHandler::new, PacketCodecs.VAR_INT.cast());
 
     public static void registerAllScreenHandlers() {
-        // TODO hand: register structure marker and bed tag handlers
         register("cave_troll", CAVE_TROLL_SCREEN_HANDLER);
     }
 

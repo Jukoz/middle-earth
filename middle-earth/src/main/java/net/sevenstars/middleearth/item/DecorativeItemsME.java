@@ -57,9 +57,6 @@ public class DecorativeItemsME {
     public static final Item REINFORCED_SCAFFOLDING = registerItem("reinforced_scaffolding",
             (settings) -> new ReinforcedScaffoldingItem(DecorativeBlockRegistryME.REINFORCED_SCAFFOLDING, settings), new Item.Settings());
 
-
-    // TODO hand: builders tool item
-
     public static final Item BANDIT_TRIAL_SPAWNER = registerItem("brigand_trial_spawner",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.BRIGAND_TRIAL_SPAWNER, settings), new Item.Settings());
     public static final Item BANDIT_VAULT = registerItem("brigand_vault",

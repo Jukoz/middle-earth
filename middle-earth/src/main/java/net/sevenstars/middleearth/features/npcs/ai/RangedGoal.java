@@ -29,7 +29,6 @@ import java.util.EnumSet;
 
 // Vanilla's BowAttackGoal for any bow or crossbow, aiming with a lead: the stock goals take only a hostile mob
 // A crossbow is loaded by vanilla as it is drawn, and loosed here as a bow is, so that it is never worn down
-// TODO swap to a melee weapon when the enemy closes in
 public class RangedGoal extends Goal {
     private static final double SPEED = 1.0;
     // In blocks

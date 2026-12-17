@@ -4465,9 +4465,6 @@ public class BiomesME {
 
         BiomeColorsDTO biomeColorsDTO = MapBiomeData.getBiome(biomeRegistryKey).getBiomeColors();
 
-
-        // TODO hand: NPC wild spawns in biomes
-
         Biome biome = biomeColorsDTO.createBiomeBuilder()
                 .precipitation(precipitation)
                 .temperature(temperature)
