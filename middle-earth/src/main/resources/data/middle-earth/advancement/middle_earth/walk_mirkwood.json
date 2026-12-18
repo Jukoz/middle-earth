@@ -9,7 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": "#middle-earth:walk_mirkwood"
+                "biomes": "#middle-earth:is_mirkwood"
               }
             }
           }

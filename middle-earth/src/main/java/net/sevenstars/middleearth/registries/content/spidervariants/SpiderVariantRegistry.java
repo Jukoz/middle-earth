@@ -27,7 +27,7 @@ public class SpiderVariantRegistry {
             SpiderVariantRegistryHelper.createSpawnConditions(context, TagKey.of(RegistryKeys.BIOME, MiddleEarth.id("is_cave")), 1)));
         register(context, registryEntryLookup, MORDOR, new SpiderVariant(
             SpiderVariantRegistryHelper.createAssetInfos("mordor"),
-            SpiderVariantRegistryHelper.createSpawnConditions(context, TagKey.of(RegistryKeys.BIOME, MiddleEarth.id("is_mordor")), 2)));
+            SpiderVariantRegistryHelper.createSpawnConditions(context, TagKey.of(RegistryKeys.BIOME, MiddleEarth.id("spawns_mordor_variant_spider")), 2)));
     }
 
     private static void register(Registerable<SpiderVariant> context, RegistryEntryLookup<SpiderVariant> registryEntryLookup, RegistryKey<SpiderVariant> registryKey, SpiderVariant element){
