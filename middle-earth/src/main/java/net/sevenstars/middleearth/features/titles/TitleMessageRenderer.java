@@ -23,7 +23,6 @@ final class TitleMessageRenderer {
     private static final int DIVIDER_Y = 23;
     private static final int SUBTITLE_Y = 31;
 
-    private static final int DIVIDER_OUTLINE = 0xB0262122;
     private static final float TITLE_SCALE = 2;
     private static final int TEXT_TRAVEL = 2;
 
@@ -47,11 +46,11 @@ final class TitleMessageRenderer {
         float titleShown = progress(age, TITLE_FADE_TICKS);
         float subtitleShown = progress(age - SUBTITLE_DELAY_TICKS, SUBTITLE_FADE_TICKS);
 
-        drawDivider(context, divider.texture(theme), x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
+        drawDivider(context, divider.texture(theme), theme.border, x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
         drawText(context, title, x, top + textOffset(titleShown, scaleFactor), TITLE_SCALE,
-                theme.titleColor, theme.textOutline, titleShown * visibility, stroke);
+                theme.titleColor, theme.border, titleShown * visibility, stroke);
         drawText(context, subtitle, x, top + SUBTITLE_Y - textOffset(subtitleShown, scaleFactor), 1,
-                theme.subtitleColor, theme.textOutline, subtitleShown * visibility, stroke);
+                theme.subtitleColor, theme.border, subtitleShown * visibility, stroke);
     }
 
     private static int dividerFrame(float age, float fadeAge) {
@@ -66,32 +65,32 @@ final class TitleMessageRenderer {
         return (float) Math.round(TEXT_TRAVEL * (1 - progress) * scaleFactor) / scaleFactor;
     }
 
-    private static void drawDivider(DrawContext context, Identifier texture, int x, int y, int frame, float opacity, float stroke) {
-        drawOutlined(context, stroke, DIVIDER_OUTLINE, Colors.WHITE, opacity, color ->
+    private static void drawDivider(DrawContext context, Identifier texture, int borderColor, int x, int y, int frame, float opacity, float stroke) {
+        drawOutlined(context, stroke, borderColor, Colors.WHITE, opacity, color ->
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, FRAME_WIDTH, FRAME_HEIGHT * FRAME_COUNT,
                         0, frame * FRAME_HEIGHT, x - FRAME_WIDTH / 2, y - FRAME_HEIGHT / 2,
                         FRAME_WIDTH, FRAME_HEIGHT, color));
     }
 
-    private static void drawText(DrawContext context, Text text, int x, float y, float scale, int textColor, int outlineColor, float opacity, float stroke) {
+    private static void drawText(DrawContext context, Text text, int x, float y, float scale, int textColor, int borderColor, float opacity, float stroke) {
         var font = MinecraftClient.getInstance().textRenderer;
         int left = -font.getWidth(text) / 2;
         var matrices = context.getMatrices();
         matrices.pushMatrix();
         matrices.translate(x, y);
         matrices.scale(scale);
-        drawOutlined(context, stroke / scale, outlineColor, textColor, opacity, color ->
+        drawOutlined(context, stroke / scale, borderColor, textColor, opacity, color ->
                 context.drawText(font, text, left, 0, color, false));
         matrices.popMatrix();
     }
 
-    private static void drawOutlined(DrawContext context, float stroke, int outlineColor, int color, float opacity, IntConsumer draw) {
+    private static void drawOutlined(DrawContext context, float stroke, int borderColor, int color, float opacity, IntConsumer draw) {
         // Fades in late, since it shows through see-through text and turns it grey
-        int outline = ColorHelper.scaleAlpha(outlineColor, (float) Math.pow(opacity, 6));
-        drawOffset(context, -stroke, 0, outline, draw);
-        drawOffset(context, 0, -stroke, outline, draw);
-        drawOffset(context, stroke, 0, outline, draw);
-        drawOffset(context, 0, stroke, outline, draw);
+        int border = ColorHelper.scaleAlpha(borderColor, (float) Math.pow(opacity, 6));
+        drawOffset(context, -stroke, 0, border, draw);
+        drawOffset(context, 0, -stroke, border, draw);
+        drawOffset(context, stroke, 0, border, draw);
+        drawOffset(context, 0, stroke, border, draw);
         draw.accept(ColorHelper.scaleAlpha(color, opacity));
     }
 
