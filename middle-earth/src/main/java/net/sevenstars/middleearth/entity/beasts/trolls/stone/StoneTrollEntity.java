@@ -13,12 +13,9 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -26,12 +23,12 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.TrollEntity;
 import net.sevenstars.middleearth.entity.goals.BeastTargetPlayerGoal;
 import net.sevenstars.middleearth.utils.SpawnUtil;
+import net.sevenstars.middleearth.world.biomes.BiomeTagsME;
 
 public class StoneTrollEntity extends TrollEntity {
     public static final TrackedData<Integer> PETRIFYING = DataTracker.registerData(StoneTrollEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -106,7 +103,7 @@ public class StoneTrollEntity extends TrollEntity {
 
     protected boolean isAffectedByDaylight() {
         if (this.getEntityWorld().isDay() && !this.getEntityWorld().isClient()) {
-            if(this.getEntityWorld().getBiome(getBlockPos()).isIn(TagKey.of(RegistryKeys.BIOME, Identifier.of(MiddleEarth.MOD_ID, "is_biome_in_darkness")))){
+            if(this.getEntityWorld().getBiome(getBlockPos()).isIn(BiomeTagsME.IN_DARKNESS)){
                 return false;
             }
             float f = this.getEntityWorld().getBlockState(getBlockPos()).getAmbientOcclusionLightLevel(getEntityWorld(), getBlockPos());
