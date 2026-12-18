@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
 import org.jetbrains.annotations.Nullable;
@@ -15,8 +14,6 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 
 public class TitleMessagesClient implements ClientFeature {
-    private record TitleMessage(Text title, Text subtitle, TitleDivider divider, TitleTheme theme) {}
-
     // Static so any client code can show a title without holding the feature
     private static final Queue<TitleMessage> QUEUED = new ArrayDeque<>();
     @Nullable
@@ -24,8 +21,8 @@ public class TitleMessagesClient implements ClientFeature {
     private static int age;
 
     // Plays after any title already showing or queued
-    public static void show(Text title, Text subtitle, TitleDivider divider, TitleTheme theme) {
-        QUEUED.add(new TitleMessage(title, subtitle, divider, theme));
+    public static void show(TitleMessage message) {
+        QUEUED.add(message);
     }
 
     @Override
@@ -53,7 +50,6 @@ public class TitleMessagesClient implements ClientFeature {
 
     private static void render(DrawContext context, RenderTickCounter tickCounter) {
         if(shown != null)
-            TitleMessageRenderer.render(context, shown.title(), shown.subtitle(), shown.divider(), shown.theme(),
-                    age + tickCounter.getTickProgress(true));
+            TitleMessageRenderer.render(context, shown, age + tickCounter.getTickProgress(true));
     }
 }
