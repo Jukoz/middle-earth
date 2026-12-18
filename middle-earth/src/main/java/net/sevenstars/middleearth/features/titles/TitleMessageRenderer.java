@@ -5,6 +5,7 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 
@@ -22,9 +23,6 @@ final class TitleMessageRenderer {
     private static final int DIVIDER_Y = 23;
     private static final int SUBTITLE_Y = 31;
 
-    private static final int TITLE_COLOR = 0xFFF2D9A0;
-    private static final int SUBTITLE_COLOR = 0xFFEFE6D2;
-    private static final int TEXT_OUTLINE = 0xD821180E;
     private static final int DIVIDER_OUTLINE = 0xB0262122;
     private static final float TITLE_SCALE = 2;
     private static final int TEXT_TRAVEL = 2;
@@ -39,7 +37,7 @@ final class TitleMessageRenderer {
 
     private TitleMessageRenderer() {}
 
-    static void render(DrawContext context, Text title, Text subtitle, TitleDivider divider, float age) {
+    static void render(DrawContext context, Text title, Text subtitle, TitleDivider divider, TitleTheme theme, float age) {
         int x = context.getScaledWindowWidth() / 2;
         int top = context.getScaledWindowHeight() / 4;
         int scaleFactor = MinecraftClient.getInstance().getWindow().getScaleFactor();
@@ -49,11 +47,11 @@ final class TitleMessageRenderer {
         float titleShown = progress(age, TITLE_FADE_TICKS);
         float subtitleShown = progress(age - SUBTITLE_DELAY_TICKS, SUBTITLE_FADE_TICKS);
 
-        drawDivider(context, divider, x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
+        drawDivider(context, divider.texture(theme), x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
         drawText(context, title, x, top + textOffset(titleShown, scaleFactor), TITLE_SCALE,
-                TITLE_COLOR, titleShown * visibility, stroke);
+                theme.titleColor, theme.textOutline, titleShown * visibility, stroke);
         drawText(context, subtitle, x, top + SUBTITLE_Y - textOffset(subtitleShown, scaleFactor), 1,
-                SUBTITLE_COLOR, subtitleShown * visibility, stroke);
+                theme.subtitleColor, theme.textOutline, subtitleShown * visibility, stroke);
     }
 
     private static int dividerFrame(float age, float fadeAge) {
@@ -68,21 +66,21 @@ final class TitleMessageRenderer {
         return (float) Math.round(TEXT_TRAVEL * (1 - progress) * scaleFactor) / scaleFactor;
     }
 
-    private static void drawDivider(DrawContext context, TitleDivider divider, int x, int y, int frame, float opacity, float stroke) {
+    private static void drawDivider(DrawContext context, Identifier texture, int x, int y, int frame, float opacity, float stroke) {
         drawOutlined(context, stroke, DIVIDER_OUTLINE, Colors.WHITE, opacity, color ->
-                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, divider.texture, FRAME_WIDTH, FRAME_HEIGHT * FRAME_COUNT,
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, FRAME_WIDTH, FRAME_HEIGHT * FRAME_COUNT,
                         0, frame * FRAME_HEIGHT, x - FRAME_WIDTH / 2, y - FRAME_HEIGHT / 2,
                         FRAME_WIDTH, FRAME_HEIGHT, color));
     }
 
-    private static void drawText(DrawContext context, Text text, int x, float y, float scale, int textColor, float opacity, float stroke) {
+    private static void drawText(DrawContext context, Text text, int x, float y, float scale, int textColor, int outlineColor, float opacity, float stroke) {
         var font = MinecraftClient.getInstance().textRenderer;
         int left = -font.getWidth(text) / 2;
         var matrices = context.getMatrices();
         matrices.pushMatrix();
         matrices.translate(x, y);
         matrices.scale(scale);
-        drawOutlined(context, stroke / scale, TEXT_OUTLINE, textColor, opacity, color ->
+        drawOutlined(context, stroke / scale, outlineColor, textColor, opacity, color ->
                 context.drawText(font, text, left, 0, color, false));
         matrices.popMatrix();
     }
