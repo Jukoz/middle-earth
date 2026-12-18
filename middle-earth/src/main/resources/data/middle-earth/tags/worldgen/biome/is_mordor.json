@@ -2,12 +2,14 @@
   "values": [
     "#middle-earth:region/mordor",
     "#middle-earth:region/gorgoroth",
-    "#middle-earth:region/morgul_vale",
+    "#middle-earth:region/mount_doom",
     "#middle-earth:region/udun",
-    "#middle-earth:region/ered_lithui",
+    "#middle-earth:region/morgul_vale",
     "#middle-earth:region/ephel_duath",
+    "#middle-earth:region/ered_lithui",
+    "#middle-earth:region/nurn",
+    "#middle-earth:region/sea_of_nurnen",
     "middle-earth:morgul_river",
-    "middle-earth:basalt_cave",
-    "middle-earth:magma_cave"
+    "middle-earth:nurn_river"
   ]
 }
