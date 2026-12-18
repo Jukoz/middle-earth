@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class RegionsClient implements ClientFeature {
     // Time inside a new region before its title shows
-    private static final int SETTLE_TICKS = 200;
+    private static final int SETTLE_TICKS = 100;
 
     @Nullable
     private ClientWorld world;
