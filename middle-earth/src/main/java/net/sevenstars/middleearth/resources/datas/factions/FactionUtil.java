@@ -15,6 +15,7 @@ import net.sevenstars.middleearth.exceptions.IdenticalFactionException;
 import net.sevenstars.middleearth.exceptions.NoFactionException;
 import net.sevenstars.middleearth.exceptions.SpawnIdentifierException;
 import net.sevenstars.middleearth.features.titles.TitleDivider;
+import net.sevenstars.middleearth.features.titles.TitleTheme;
 import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
@@ -60,7 +61,7 @@ public class FactionUtil {
 
         ServerPlayNetworking.send(player, new TitleMessagePacket(faction.getFullName(),
                 Text.translatable("event.%s.join.faction.title".formatted(MiddleEarth.MOD_ID)),
-                TitleDivider.star(faction.getDisposition())));
+                TitleDivider.STAR, TitleTheme.of(faction.getDisposition())));
         return true;
     }
 

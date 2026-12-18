@@ -6,32 +6,25 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.function.ValueLists;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 
 public enum TitleDivider {
-    CLASSIC(0, "hud/title_divider"),
-    STAR(1, "hud/title_divider_star"),
-    DARK_STAR(2, "hud/title_divider_dark_star"),
-    DARK_CLASSIC(3, "hud/title_divider_dark_classic");
+    CLASSIC(0, "hud/title_divider", "hud/title_divider_dark_classic"),
+    STAR(1, "hud/title_divider_star", "hud/title_divider_dark_star");
 
     public static final PacketCodec<ByteBuf, TitleDivider> PACKET_CODEC = PacketCodecs.indexed(
             ValueLists.createIndexToValueFunction(divider -> divider.id, values(), CLASSIC),
             divider -> divider.id);
 
     private final int id;
-    final Identifier texture;
+    private final Identifier light, dark;
 
-    TitleDivider(int id, String texture) {
+    TitleDivider(int id, String light, String dark) {
         this.id = id;
-        this.texture = MiddleEarth.id(texture);
+        this.light = MiddleEarth.id(light);
+        this.dark = MiddleEarth.id(dark);
     }
 
-    // Evil gets the dark divider, good and neutral the bright one
-    public static TitleDivider classic(DispositionType disposition) {
-        return disposition == DispositionType.EVIL ? DARK_CLASSIC : CLASSIC;
-    }
-
-    public static TitleDivider star(DispositionType disposition) {
-        return disposition == DispositionType.EVIL ? DARK_STAR : STAR;
+    Identifier texture(TitleTheme theme) {
+        return theme == TitleTheme.DARK ? dark : light;
     }
 }

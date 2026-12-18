@@ -1,0 +1,32 @@
+package net.sevenstars.middleearth.features.titles;
+
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.util.function.ValueLists;
+import net.sevenstars.middleearth.resources.datas.common.DispositionType;
+
+// Colours the text and picks the gold or steel divider
+public enum TitleTheme {
+    LIGHT(0, 0xFFF2D9A0, 0xFFEFE6D2, 0xD821180E),
+    DARK(1, 0xFF91ACCA, 0xFFC3D0DF, 0xD8111722);
+
+    public static final PacketCodec<ByteBuf, TitleTheme> PACKET_CODEC = PacketCodecs.indexed(
+            ValueLists.createIndexToValueFunction(theme -> theme.id, values(), LIGHT),
+            theme -> theme.id);
+
+    private final int id;
+    final int titleColor, subtitleColor, textOutline;
+
+    TitleTheme(int id, int titleColor, int subtitleColor, int textOutline) {
+        this.id = id;
+        this.titleColor = titleColor;
+        this.subtitleColor = subtitleColor;
+        this.textOutline = textOutline;
+    }
+
+    // Evil is dark, good and neutral are light
+    public static TitleTheme of(DispositionType disposition) {
+        return disposition == DispositionType.EVIL ? DARK : LIGHT;
+    }
+}
