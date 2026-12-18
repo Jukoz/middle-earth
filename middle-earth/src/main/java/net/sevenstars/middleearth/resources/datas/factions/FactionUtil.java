@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.resources.datas.factions;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -20,7 +19,6 @@ import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,12 +40,8 @@ public class FactionUtil {
         }
 
         // [REPLACE] If previous faction is not null and next faction is not null
-        if(previousFaction != null){
+        if(previousFaction != null)
             sendOnLeaveCommand(player, previousFaction);
-            // Send leaving message to affected player
-            MutableText targetText = Text.translatable("event.%s.leave.faction.success".formatted(MiddleEarth.MOD_ID), previousFaction.getFullName());
-            player.sendMessage(targetText.withColor(ColorsME.WARNING.color));
-        }
 
         // [JOIN] Add new affiliation data
         if(spawnId == null)
@@ -55,14 +49,14 @@ public class FactionUtil {
         PlayerDataService.setNewFactionInformation(player, player.getEntityWorld(), faction.getId(), spawnId);
         sendOnJoinCommand(player, faction);
 
-        // Send join message to affected player
-        MutableText targetText = Text.translatable("event.%s.join.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-        player.sendMessage(targetText.withColor(ColorsME.SUCCESS.color));
-
-        ServerPlayNetworking.send(player, new TitleMessagePacket(faction.getFullName(),
-                Text.translatable("event.%s.join.faction.title".formatted(MiddleEarth.MOD_ID)),
-                TitleDivider.STAR, TitleTheme.of(faction.getDisposition())));
+        sendTitle(player, faction, "join");
         return true;
+    }
+
+    private static void sendTitle(ServerPlayerEntity player, Faction faction, String event) {
+        ServerPlayNetworking.send(player, new TitleMessagePacket(faction.getFullName(),
+                Text.translatable("event.%s.%s.faction.title".formatted(MiddleEarth.MOD_ID, event)),
+                TitleDivider.STAR, TitleTheme.of(faction.getDisposition())));
     }
 
     private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
@@ -135,8 +129,7 @@ public class FactionUtil {
             throw new NoFactionException();
         if(PlayerDataService.clearPlayerData(player)){
             sendOnLeaveCommand(player, faction);
-            MutableText targetText = Text.translatable("event.%s.leave.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-            player.sendMessage(targetText.withColor(ColorsME.WARNING.color));
+            sendTitle(player, faction, "leave");
             return true;
         }
         return false;
