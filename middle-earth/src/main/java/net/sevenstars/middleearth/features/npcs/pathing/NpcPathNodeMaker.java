@@ -27,6 +27,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     // Same as a field, so an open way up to about that much longer wins
     private static final float OPENABLE_PENALTY = 8f;
 
+    private static final double RUG = 0.25;
+
     // A piece this close to a shape's top is at its top
     private static final double EDGE = 1.0E-3;
 
@@ -45,6 +47,10 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             BlockState at = stateAt(next.x, next.y, next.z);
             if(Openable.of(at) == Openable.GATE && !at.get(Properties.OPEN))
                 next.penalty = Math.max(next.penalty, OPENABLE_PENALTY);
+            // Over a bench or a chair only where the floor is that much longer; a rug is floor
+            double top = at.getCollisionShape(context.getWorld(), probe.set(next.x, next.y, next.z)).getMax(Direction.Axis.Y);
+            if(top > RUG && top < 1)
+                next.penalty = Math.max(next.penalty, FIELD_PENALTY);
         }
         if(isLadderCell(node.x, node.y, node.z)) {
             // Only from rungs or a hatch, not from the open cell above the top rung
