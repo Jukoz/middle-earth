@@ -29,18 +29,13 @@ import java.util.Optional;
 public class FactionUtil {
 
 
-    public static boolean updateFaction(ServerPlayerEntity player, @Nullable Faction faction, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException, FactionIdentifierException, NoFactionException {
+    public static boolean updateFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
         if(!assertUpdateFactionValues(player, faction, spawnId))
             return false;
 
         Faction previousFaction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
 
-        // [CLEAR] If the next faction is null
-        if(faction == null){
-            return clearFaction(player);
-        }
-
-        // [REPLACE] Does nothing without a previous faction
+        // [REPLACE] Skipped if they had no faction
         sendOnLeaveCommand(player, previousFaction);
 
         // [JOIN] Add new affiliation data
@@ -123,16 +118,13 @@ public class FactionUtil {
         CommandUtils.sendAllCommands(player, commands);
     }
 
-    public static boolean clearFaction(ServerPlayerEntity player) throws FactionIdentifierException, NoFactionException {
+    public static void clearFaction(ServerPlayerEntity player) throws NoFactionException {
         Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
         if(faction == null)
             throw new NoFactionException();
-        if(PlayerDataService.clearPlayerData(player)){
-            sendOnLeaveCommand(player, faction);
-            sendTitle(player, faction, "event.%s.leave.faction.title");
-            return true;
-        }
-        return false;
+        PlayerDataService.clearPlayerData(player);
+        sendOnLeaveCommand(player, faction);
+        sendTitle(player, faction, "event.%s.leave.faction.title");
     }
 
     // Null if they have no faction spawn
