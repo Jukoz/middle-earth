@@ -183,29 +183,19 @@ public class CommandFaction {
 
     private static int clearTargetFaction(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity targetedPlayer = EntityArgumentType.getPlayer(context, PLAYER);
-        boolean isPlayerSource = context.getSource().isExecutedByPlayer();
-
-        if(targetedPlayer != null){
-            ServerPlayerEntity playerSource = null;
-            if(isPlayerSource)
-                playerSource = context.getSource().getPlayer();
-            if(context.getSource() != null) {
-                try {
-                    if (FactionUtil.clearFaction(playerSource)) {
-                        MutableText sourceText = Text.translatable("command.%s.clear.player.faction.success".formatted(MiddleEarth.MOD_ID), targetedPlayer.getName());
-                        context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
-                    }
-                    return 1;
-                } catch (NoFactionException e) {
-                    MutableText sourceText = Text.translatable(NoFactionException.KEY_TARGET, targetedPlayer.getName());
-                    context.getSource().sendMessage(sourceText.withColor(ColorsME.ALERT.color));
-                } catch (FactionIdentifierException e) {
-                    MutableText sourceText = Text.translatable(FactionIdentifierException.KEY);
-                    context.getSource().sendMessage(sourceText.withColor(ColorsME.ALERT.color));
-                }
+        try {
+            if (FactionUtil.clearFaction(targetedPlayer)) {
+                MutableText sourceText = Text.translatable("command.%s.clear.player.faction.success".formatted(MiddleEarth.MOD_ID), targetedPlayer.getName());
+                context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
             }
+            return 1;
+        } catch (NoFactionException e) {
+            MutableText sourceText = Text.translatable(NoFactionException.KEY_TARGET, targetedPlayer.getName());
+            context.getSource().sendMessage(sourceText.withColor(ColorsME.ALERT.color));
+        } catch (FactionIdentifierException e) {
+            MutableText sourceText = Text.translatable(FactionIdentifierException.KEY);
+            context.getSource().sendMessage(sourceText.withColor(ColorsME.ALERT.color));
         }
-
         return 0;
     }
     private static int joinFaction(CommandContext<ServerCommandSource> context) {
