@@ -14,6 +14,8 @@ public class PacketTeleportToCurrentSpawn extends ClientToServerPacket<PacketTel
     public static final PacketTeleportToCurrentSpawn INSTANCE = new PacketTeleportToCurrentSpawn();
     public static final PacketCodec<RegistryByteBuf, PacketTeleportToCurrentSpawn> CODEC = PacketCodec.unit(INSTANCE);
 
+    private PacketTeleportToCurrentSpawn() {}
+
     @Override
     public Id<PacketTeleportToCurrentSpawn> getId() {
         return ID;

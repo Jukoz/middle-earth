@@ -17,8 +17,8 @@ public class RegionsClient implements ClientFeature {
     @Nullable
     private ClientWorld world;
     @Nullable
-    private Region current, entering;
-    // Ticks since entering a region that isn't the current one
+    private Region current, latest;
+    // Ticks since entering the latest region
     private int settling;
 
     @Override
@@ -30,31 +30,25 @@ public class RegionsClient implements ClientFeature {
         // New dimension or server, so its title shows again on arrival
         if(client.world != world) {
             world = client.world;
-            current = entering = null;
+            current = latest = null;
         }
-        if(world == null || client.player == null || client.isPaused())
+        if(world == null || client.player == null || !client.player.isAlive() || client.isPaused())
             return;
         // Biomes without a region still count towards it
-        if(entering != null)
-            settling++;
+        settling++;
 
         Region region = Region.of(world.getBiome(client.player.getBlockPos()));
         // Rivers, ponds, caves and woods shared between regions have none
         if(region == null)
             return;
-        if(region == current) {
-            entering = null;
-            return;
-        }
-        if(region != entering) {
-            entering = region;
+        if(region != latest) {
+            latest = region;
             settling = 0;
         }
-        if(settling < SETTLE_TICKS)
+        if(region == current || settling < SETTLE_TICKS)
             return;
 
         current = region;
-        entering = null;
         if(ClientConfigME.ENABLE_REGION_TITLES)
             TitleMessagesClient.show(Text.translatable(region.nameKey()), Text.translatable(region.subtitleKey()),
                     TitleDivider.classic(region.disposition()));

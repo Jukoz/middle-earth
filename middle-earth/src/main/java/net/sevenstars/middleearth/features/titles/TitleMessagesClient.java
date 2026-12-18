@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.features.titles;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
@@ -32,15 +31,16 @@ public class TitleMessagesClient implements ClientFeature {
     @Override
     public void registerClient() {
         ClientTickEvents.END_CLIENT_TICK.register(TitleMessagesClient::tick);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-            shown = null;
-            QUEUED.clear();
-        });
         HudElementRegistry.attachElementBefore(VanillaHudElements.TITLE_AND_SUBTITLE, MiddleEarth.id("title_message"), TitleMessagesClient::render);
     }
 
     private static void tick(MinecraftClient client) {
-        if(client.world == null || client.isPaused())
+        if(client.world == null) {
+            shown = null;
+            QUEUED.clear();
+            return;
+        }
+        if(client.isPaused())
             return;
         if(shown != null && ++age >= TitleMessageRenderer.DURATION_TICKS)
             shown = null;

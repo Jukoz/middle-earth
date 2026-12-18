@@ -12,6 +12,7 @@ import java.util.function.IntConsumer;
 
 final class TitleMessageRenderer {
     // A column of frames: opening, fully open at OPEN_FRAME, then closing. Update the counts with the art
+    // The art is twice this size
     private static final int FRAME_WIDTH = 141;
     private static final int FRAME_HEIGHT = 7;
     private static final int OPEN_FRAME = 23;
