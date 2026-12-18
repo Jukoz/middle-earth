@@ -15,30 +15,34 @@
           "weight": 3
         },
         {
-          "type": "minecraft:item",
+          "type": "minecraft:group",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:tropical_fish",
+              "weight": 7
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:pufferfish",
+              "weight": 2
+            }
+          ],
           "conditions": [
             {
               "condition": "minecraft:location_check",
               "predicate": {
-                "biomes": "#middle-earth:has_tropical_fish"
+                "biomes": [
+                  "middle-earth:oasis",
+                  "middle-earth:corsair_coasts",
+                  "middle-earth:umbar",
+                  "middle-earth:umbar_woods",
+                  "middle-earth:harad",
+                  "middle-earth:harad_desert"
+                ]
               }
             }
-          ],
-          "name": "minecraft:tropical_fish",
-          "weight": 7
-        },
-        {
-          "type": "minecraft:item",
-          "conditions": [
-            {
-              "condition": "minecraft:location_check",
-              "predicate": {
-                "biomes": "#middle-earth:has_tropical_fish"
-              }
-            }
-          ],
-          "name": "minecraft:pufferfish",
-          "weight": 2
+          ]
         }
       ],
       "rolls": 1.0
