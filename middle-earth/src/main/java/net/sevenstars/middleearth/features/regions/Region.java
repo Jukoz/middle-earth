@@ -18,7 +18,6 @@ import static net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME.*;
 
 // The English name & subtitle only go into the generated en_us file
 public record Region(String id, DispositionType disposition, String englishName, String englishSubtitle, List<RegistryKey<Biome>> biomes) {
-    // Rivers, ponds, oceans & caves have no region, so passing through one doesn't count as leaving
     public static final List<Region> ALL = List.of(
             // ERIADOR
             new Region("shire", GOOD, "The Shire", "Home of the Hobbits",
