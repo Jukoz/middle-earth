@@ -30,4 +30,8 @@ public enum TitleDivider {
     public static TitleDivider classic(DispositionType disposition) {
         return disposition == DispositionType.EVIL ? DARK_CLASSIC : CLASSIC;
     }
+
+    public static TitleDivider star(DispositionType disposition) {
+        return disposition == DispositionType.EVIL ? DARK_STAR : STAR;
+    }
 }
