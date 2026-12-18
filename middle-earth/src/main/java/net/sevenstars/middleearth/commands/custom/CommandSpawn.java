@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.commands.custom;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.command.CommandRegistryAccess;
@@ -16,7 +15,6 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.dimension.DimensionTypes;
@@ -31,7 +29,6 @@ import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
-import org.joml.Vector3i;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
@@ -46,7 +43,6 @@ public class CommandSpawn {
     private static final String TP = "tp";
     private static final String TO = "to";
     private static final String RESET = "reset";
-    private static final String WELCOME = "welcome_needed";
     private static final String SPAWN_ID = "spawn_id";
     private static final String PLAYER = "player";
 
@@ -82,12 +78,10 @@ public class CommandSpawn {
                     .then(argument(PLAYER, EntityArgumentType.player())
                         .then(literal(TP) // With Player Target
                         .then(literal(MIDDLE_EARTH)
-                        .then(argument(WELCOME, BoolArgumentType.bool())
-                        .executes(CommandSpawn::teleportPlayerToSpawnMiddleEarth)))))
+                        .executes(CommandSpawn::teleportPlayerToSpawnMiddleEarth))))
                     .then(literal(TP) // Without Target
                     .then(literal(MIDDLE_EARTH)
-                    .then(argument(WELCOME, BoolArgumentType.bool())
-                    .executes(CommandSpawn::teleportToSpawnMiddleEarth))))));
+                    .executes(CommandSpawn::teleportToSpawnMiddleEarth)))));
 
         // [TP - OVERWORLD]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
@@ -406,72 +400,32 @@ public class CommandSpawn {
         if(!context.getSource().isExecutedByPlayer() || context.getSource().getPlayer() == null)
             return 0;
 
-        boolean welcomeNeeded = BoolArgumentType.getBool(context, WELCOME);
-
-        ServerPlayerEntity playerSource = context.getSource().getPlayer();
-        if(!PlayerDataService.playerPassedOnboarding(playerSource)){
-            SpawnData spawnData = PlayerDataService.getPlayerSpawnData(playerSource, playerSource.getEntityWorld());
-            if(spawnData == null)
-                return 0;
-
-            PlayerDataService.OriginAggregate origin = PlayerDataService.getOriginAggregate(playerSource, playerSource.getEntityWorld());
-            if(DimensionRegistryME.isInOverworld(playerSource.getEntityWorld()) && origin != null){
-                PlayerDataService.setOrigin(playerSource, playerSource.getEntityWorld(), DimensionTypes.OVERWORLD.getValue(), playerSource.getBlockPos());
-            }
-            Vector3i spawnCoordinates = spawnData.getWorldCoordinates();
-            if(spawnCoordinates != null) {
-                BlockPos pos = new BlockPos(spawnCoordinates.x, spawnCoordinates.y,spawnCoordinates.z);
-                if(DimensionRegistryME.isInMiddleEarth(playerSource.getEntityWorld())){
-                    ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, pos, 0, 0), true);
-                    playerSource.setSpawnPoint(respawn, true);
-                }
-                DimensionRegistryME.teleportPlayerToMe(playerSource, new Vec3d(spawnCoordinates.x, spawnCoordinates.y, spawnCoordinates.z), true, welcomeNeeded);
-                MutableText sourceText = Text.translatable("command.%s.teleport.spawn.middle_earth.success".formatted(MiddleEarth.MOD_ID),
-                        Text.translatable("spawn."+ spawnData.getIdentifier().toTranslationKey()));
-                context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
-                return 0;
-            }
-
+        SpawnData spawnData = FactionUtil.teleportToFactionSpawn(context.getSource().getPlayer());
+        if(spawnData == null){
+            MutableText sourceText = Text.translatable("command.%s.teleport.spawn.middle_earth.no_spawn".formatted(MiddleEarth.MOD_ID));
+            context.getSource().sendMessage(sourceText.withColor(ColorsME.WARNING.color));
+            return 0;
         }
-        MutableText sourceText = Text.translatable("command.%s.teleport.spawn.middle_earth.no_spawn".formatted(MiddleEarth.MOD_ID));
-        context.getSource().sendMessage(sourceText.withColor(ColorsME.WARNING.color));
+        MutableText sourceText = Text.translatable("command.%s.teleport.spawn.middle_earth.success".formatted(MiddleEarth.MOD_ID), spawnData.getFullName());
+        context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
         return 0;
     }
 
     private static int teleportPlayerToSpawnMiddleEarth(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity playerTarget = EntityArgumentType.getPlayer(context, PLAYER);
-        boolean welcomeNeeded = BoolArgumentType.getBool(context, WELCOME);
-
-        if(PlayerDataService.playerPassedOnboarding(playerTarget)){
-            SpawnData spawnData = PlayerDataService.getPlayerSpawnData(playerTarget, playerTarget.getEntityWorld());
-            if(spawnData == null)
-                return 0;
-
-            PlayerDataService.OriginAggregate origin = PlayerDataService.getOriginAggregate(playerTarget, playerTarget.getEntityWorld());
-            if(DimensionRegistryME.isInOverworld(playerTarget.getEntityWorld()) && origin != null){
-                PlayerDataService.setOrigin(playerTarget, playerTarget.getEntityWorld(), DimensionTypes.OVERWORLD.getValue(), playerTarget.getBlockPos());
-            }
-            Vector3i spawnCoordinates = spawnData.getWorldCoordinates();
-            if(spawnCoordinates != null) {
-                BlockPos pos = new BlockPos(spawnCoordinates.x, spawnCoordinates.y,spawnCoordinates.z);
-                if(DimensionRegistryME.isInMiddleEarth(playerTarget.getEntityWorld())){
-                    ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, pos, 0, 0), true);
-                    playerTarget.setSpawnPoint(respawn, true);
-                }
-                DimensionRegistryME.teleportPlayerToMe(playerTarget, new Vec3d(spawnCoordinates.x, spawnCoordinates.y, spawnCoordinates.z), true, welcomeNeeded);
-                MutableText sourceText = Text.translatable("command.%s.teleport.player.spawn.middle_earth.success".formatted(MiddleEarth.MOD_ID), playerTarget.getName(), Text.translatable("spawn."+spawnData.getIdentifier().toTranslationKey()), pos.getX(), pos.getY(), pos.getZ());
-                context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
-                MutableText targetText = Text.translatable("command.%s.teleport.spawn.middle_earth.success".formatted(MiddleEarth.MOD_ID), Text.translatable("spawn."+spawnData.getIdentifier().toTranslationKey()));
-                playerTarget.sendMessage(targetText.withColor(ColorsME.SUCCESS.color));
-                return 0;
-            }
-
+        SpawnData spawnData = FactionUtil.teleportToFactionSpawn(playerTarget);
+        if(spawnData == null){
+            MutableText sourceText = Text.translatable("command.%s.teleport.player.spawn.middle_earth.no_spawn".formatted(MiddleEarth.MOD_ID), playerTarget.getName());
+            context.getSource().sendMessage(sourceText.withColor(ColorsME.WARNING.color));
+            return 0;
         }
-        MutableText sourceText = Text.translatable("command.%s.teleport.player.spawn.middle_earth.no_spawn".formatted(MiddleEarth.MOD_ID), playerTarget.getName());
-        context.getSource().sendMessage(sourceText.withColor(ColorsME.WARNING.color));
+        BlockPos pos = spawnData.getBlockPos();
+        MutableText sourceText = Text.translatable("command.%s.teleport.player.spawn.middle_earth.success".formatted(MiddleEarth.MOD_ID), playerTarget.getName(), spawnData.getFullName(), pos.getX(), pos.getY(), pos.getZ());
+        context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
+        MutableText targetText = Text.translatable("command.%s.teleport.spawn.middle_earth.success".formatted(MiddleEarth.MOD_ID), spawnData.getFullName());
+        playerTarget.sendMessage(targetText.withColor(ColorsME.SUCCESS.color));
         return 0;
     }
-
 
     private static int teleportToSpawnOverworld(CommandContext<ServerCommandSource> context) {
         if(!context.getSource().isExecutedByPlayer() || context.getSource().getPlayer() == null)

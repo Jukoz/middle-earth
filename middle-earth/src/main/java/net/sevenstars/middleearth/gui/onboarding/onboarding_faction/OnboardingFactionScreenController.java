@@ -13,7 +13,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
@@ -519,13 +518,6 @@ public class OnboardingFactionScreenController {
         Faction faction = getCurrentFaction();
         if(faction == null) return;
 
-        Vec3d coordinate = selectedSpawn.getCoordinates();
-        if(selectedSpawn.isDynamic()){
-            ClientPlayNetworking.send(new PacketTeleportToDynamicCoordinate(coordinate.getX(), coordinate.getZ(), true));
-        } else {
-            ClientPlayNetworking.send(new PacketTeleportToCustomCoordinate(coordinate.getX(), coordinate.getY(), coordinate.getZ(), true));
-        }
-
         ClientPlayNetworking.send(new PacketSetRace(selectedRace.getId().toString()));
         ClientPlayNetworking.send(new PacketSetAffiliation(selectedDispositionType.name(), faction.getId().toString(), selectedSpawn.getIdentifier().toString()));
         ClientPlayerEntity player = MinecraftClient.getInstance().player;
@@ -533,6 +525,8 @@ public class OnboardingFactionScreenController {
             BlockPos overworldBlockPos = player.getBlockPos();
             ClientPlayNetworking.send(new PacketSetSpawnData(overworldBlockPos.getX(), overworldBlockPos.getY(), overworldBlockPos.getZ()));
         }
+        // Goes to the spawn just saved, so it has to come last
+        ClientPlayNetworking.send(PacketTeleportToCurrentSpawn.INSTANCE);
         mandatory = false;
         screen.close();
     }

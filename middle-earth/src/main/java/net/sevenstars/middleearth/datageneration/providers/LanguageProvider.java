@@ -8,6 +8,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
+import net.sevenstars.middleearth.features.regions.Region;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -123,6 +124,11 @@ public class LanguageProvider extends FabricLanguageProvider {
 
         TranslationEntries.inscriptionEntries.forEach(inscription -> {
             createTranslation(translationBuilder, "inscription", inscription);
+        });
+
+        Region.ALL.forEach(region -> {
+            translationBuilder.add(region.nameKey(), region.englishName());
+            translationBuilder.add(region.subtitleKey(), region.englishSubtitle());
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);
