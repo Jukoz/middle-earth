@@ -53,9 +53,9 @@ final class RegionTitleRenderer {
         float subtitle = progress(age - SUBTITLE_DELAY_TICKS, SUBTITLE_FADE_TICKS);
 
         drawDivider(context, x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
-        drawText(context, region.name(), x, top + textOffset(name, scaleFactor), NAME_SCALE,
+        drawText(context, Text.translatable(region.nameKey()), x, top + textOffset(name, scaleFactor), NAME_SCALE,
                 NAME_COLOR, name * visibility, stroke);
-        drawText(context, region.subtitle(), x, top + SUBTITLE_Y - textOffset(subtitle, scaleFactor), 1,
+        drawText(context, Text.translatable(region.subtitleKey()), x, top + SUBTITLE_Y - textOffset(subtitle, scaleFactor), 1,
                 SUBTITLE_COLOR, subtitle * visibility, stroke);
     }
 

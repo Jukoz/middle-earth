@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.world.ClientWorld;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
 import net.sevenstars.middleearth.config.ClientConfigME;
@@ -22,6 +23,8 @@ public class RegionsClient implements ClientFeature {
 
     private final Map<Region, Integer> lastVisited = new HashMap<>();
     @Nullable
+    private ClientWorld world;
+    @Nullable
     private Region current, entering, shown;
     private int ticks, enteredAt, shownAt;
 
@@ -32,16 +35,19 @@ public class RegionsClient implements ClientFeature {
     }
 
     private void tick(MinecraftClient client) {
-        if(client.player == null || client.world == null) {
+        // New dimension or server, so its title shows again on arrival
+        if(client.world != world) {
+            world = client.world;
             current = entering = shown = null;
             lastVisited.clear();
-            return;
         }
+        if(world == null || client.player == null || client.isPaused())
+            return;
         ticks++;
         if(shown != null && ticks - shownAt >= RegionTitleRenderer.DURATION_TICKS)
             shown = null;
 
-        Region region = Region.of(client.world.getBiome(client.player.getBlockPos()));
+        Region region = Region.of(world.getBiome(client.player.getBlockPos()));
         if(region != null && region == current)
             lastVisited.put(region, ticks);
         if(region == null || region == current || client.currentScreen != null) {
@@ -59,14 +65,14 @@ public class RegionsClient implements ClientFeature {
         current = region;
         entering = null;
         Integer last = lastVisited.put(region, ticks);
-        if(ClientConfigME.ENABLE_REGION_TITLES && (last == null || ticks - last >= COOLDOWN_TICKS)) {
+        if(last == null || ticks - last >= COOLDOWN_TICKS) {
             shown = region;
             shownAt = ticks;
         }
     }
 
     private void render(DrawContext context, RenderTickCounter tickCounter) {
-        if(shown != null)
-            RegionTitleRenderer.render(context, shown, ticks - shownAt + tickCounter.getTickProgress(false));
+        if(shown != null && ClientConfigME.ENABLE_REGION_TITLES)
+            RegionTitleRenderer.render(context, shown, ticks - shownAt + tickCounter.getTickProgress(true));
     }
 }

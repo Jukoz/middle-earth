@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.features.regions;
 
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
 import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.MiddleEarth;
 import org.jetbrains.annotations.Nullable;
@@ -232,13 +231,5 @@ public record Region(String id, String englishName, String englishSubtitle) {
 
     public String subtitleKey() {
         return nameKey() + ".subtitle";
-    }
-
-    public Text name() {
-        return Text.translatable(nameKey());
-    }
-
-    public Text subtitle() {
-        return Text.translatable(subtitleKey());
     }
 }
