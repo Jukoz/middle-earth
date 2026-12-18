@@ -10,11 +10,8 @@ import net.sevenstars.middleearth.world.chunkgen.MiddleEarthChunkGenerator;
 
 import java.util.Optional;
 
-// Structures in the keeps_off_water tag off water
+// Refuses a structure start with water under any of its pieces
 public final class StructureWater {
-    // Small pieces of water are fine
-    private static final int MAXIMUM_WATER_DEPTH = 2;
-    private static final int SAMPLE_STEP = 8;
     private static final int BURIED_DEPTH = 4;
 
     private StructureWater() {}
@@ -29,11 +26,10 @@ public final class StructureWater {
                 : Optional.of(new Structure.StructurePosition(planned.get().position(), Either.right(pieces)));
     }
 
-    // Every 8 blocks and the far edges
     private static boolean isFlooded(Structure.Context context, BlockBox box) {
-        for(int x = box.getMinX(); x < box.getMaxX() + SAMPLE_STEP; x += SAMPLE_STEP) {
-            for(int z = box.getMinZ(); z < box.getMaxZ() + SAMPLE_STEP; z += SAMPLE_STEP) {
-                if(isFlooded(context, box, Math.min(x, box.getMaxX()), Math.min(z, box.getMaxZ())))
+        for(int x = box.getMinX(); x <= box.getMaxX(); x++) {
+            for(int z = box.getMinZ(); z <= box.getMaxZ(); z++) {
+                if(isFlooded(context, box, x, z))
                     return true;
             }
         }
@@ -43,7 +39,6 @@ public final class StructureWater {
     private static boolean isFlooded(Structure.Context context, BlockBox box, int x, int z) {
         int ground = context.chunkGenerator().getHeight(x, z, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig());
         // Water fills up to sea level
-        int waterDepth = context.chunkGenerator().getSeaLevel() + 1 - ground;
-        return box.getMaxY() >= ground - BURIED_DEPTH && waterDepth > MAXIMUM_WATER_DEPTH;
+        return ground <= context.chunkGenerator().getSeaLevel() && box.getMaxY() >= ground - BURIED_DEPTH;
     }
 }
