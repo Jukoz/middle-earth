@@ -2,6 +2,8 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.util.math.Direction;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.Path;
@@ -66,8 +68,16 @@ public class OpenGoal extends Goal {
         Openable kind = Openable.of(state, world.getBlockState(at.down()));
         if(kind == null || state.get(Properties.OPEN) || !kind.mayOpen(npc, world, at, state))
             return false;
+        // A door hung as a shutter beside the way is walked past; opened, its leaf would swing across
+        if(kind == Openable.DOOR && !stepsAlong(path, index, state.get(DoorBlock.FACING).getAxis()))
+            return false;
         // A hatch is opened to climb up through it or to step down onto the ladder under it, not to walk across
         return kind != Openable.HATCH || index > 0 && path.getNodePos(index - 1).equals(at.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(at.down());
+    }
+
+    private static boolean stepsAlong(Path path, int index, Direction.Axis axis) {
+        int at = path.getNodePos(index).getComponentAlongAxis(axis);
+        return index > 0 && path.getNodePos(index - 1).getComponentAlongAxis(axis) != at || index + 1 < path.getLength() && path.getNodePos(index + 1).getComponentAlongAxis(axis) != at;
     }
 
     @Override

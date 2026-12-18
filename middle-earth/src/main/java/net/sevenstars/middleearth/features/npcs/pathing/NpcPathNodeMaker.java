@@ -27,6 +27,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     // Same as a field, so an open way up to about that much longer wins
     private static final float OPENABLE_PENALTY = 8f;
 
+    // Up to this high it is floor, not furniture
     private static final double RUG = 0.25;
 
     // A piece this close to a shape's top is at its top
