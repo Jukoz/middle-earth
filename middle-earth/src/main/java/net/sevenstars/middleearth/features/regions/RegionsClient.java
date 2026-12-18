@@ -34,12 +34,12 @@ public class RegionsClient implements ClientFeature {
         }
         if(world == null || client.player == null || client.isPaused())
             return;
-        // Rivers, ponds, oceans & caves still count towards it
+        // Biomes without a region still count towards it
         if(entering != null)
             settling++;
 
         Region region = Region.of(world.getBiome(client.player.getBlockPos()));
-        // Rivers, ponds, oceans & caves don't count as leaving
+        // Rivers, ponds, caves and woods shared between regions have none
         if(region == null)
             return;
         if(region == current) {

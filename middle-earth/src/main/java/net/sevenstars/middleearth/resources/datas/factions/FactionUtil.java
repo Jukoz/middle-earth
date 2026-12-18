@@ -141,6 +141,15 @@ public class FactionUtil {
         return false;
     }
 
+    // Null if they have no faction spawn
+    @Nullable
+    public static SpawnData teleportToFactionSpawn(ServerPlayerEntity player) {
+        SpawnData spawnData = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        if(spawnData != null)
+            DimensionRegistryME.teleportPlayerToMe(player, spawnData.getBlockPos().toCenterPos(), true);
+        return spawnData;
+    }
+
     /**
      * Simply used to explore spawn points.
      * @param target player to teleport
