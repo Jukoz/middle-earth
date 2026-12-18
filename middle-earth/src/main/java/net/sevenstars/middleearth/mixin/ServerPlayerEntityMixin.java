@@ -100,25 +100,16 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
 
         if(foundPlayer == null) return false;
         if(PlayerDataService.getPlayerSpawnData(foundPlayer, getEntityWorld()) instanceof SpawnData data && data.getIdentifier() != null) {
-            BlockPos spawnCoordinates = data.getWorldCoordinateBlockPos();
-            if(spawnCoordinates != null){
-                ServerWorld MEWorld = this.server.getWorld(DimensionRegistryME.ME_WORLD_KEY);
-                if(MEWorld != null){
-                    Vec3d coordinates = new Vec3d(spawnCoordinates.getX(), spawnCoordinates.getY() + 1, spawnCoordinates.getZ());
+            BlockPos spawnCoordinates = data.getBlockPos();
+            ServerWorld MEWorld = this.server.getWorld(DimensionRegistryME.ME_WORLD_KEY);
+            if(MEWorld != null){
+                ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, spawnCoordinates, 0, 0), true);
+                foundPlayer.setSpawnPoint(respawn, true);
 
-                    ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), 0, 0), true);
-                    foundPlayer.setSpawnPoint(respawn, true);
-
-                    cir.setReturnValue(new TeleportTarget(MEWorld, spawnCoordinates.toCenterPos(), Vec3d.ZERO, 0, 0, postDimensionTransition));
-                    return true;
-                }
+                cir.setReturnValue(new TeleportTarget(MEWorld, spawnCoordinates.toCenterPos(), Vec3d.ZERO, 0, 0, postDimensionTransition));
+                return true;
             }
         }
-        ServerWorld spawnWorld = server.getSpawnWorld();
-        WorldProperties.SpawnPoint worldSpawn = spawnWorld.getSpawnPoint();
-        foundPlayer.setSpawnPoint(new ServerPlayerEntity.Respawn(worldSpawn, true), true);
-
-        cir.setReturnValue(new TeleportTarget(spawnWorld, worldSpawn.getPos().toCenterPos(), Vec3d.ZERO, worldSpawn.yaw(), worldSpawn.pitch(), postDimensionTransition));
         return false;
     }
 

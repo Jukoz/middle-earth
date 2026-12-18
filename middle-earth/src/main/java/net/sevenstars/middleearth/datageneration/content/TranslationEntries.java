@@ -665,8 +665,8 @@ public class TranslationEntries {
             put(of(LangCategory.ALERT, "seat.occupied"), "This seat is occupied.");
             put(of(LangCategory.ALERT, "seat.space_not_empty"), "Block above the seat is not empty.");
 
-            put(of(LangCategory.EVENT, "join.faction.success"), "You have joined %s");
-            put(of(LangCategory.EVENT, "leave.faction.success"), "You have left %s");
+            put(of(LangCategory.EVENT, "join.faction.title"), "Allegiance sworn");
+            put(of(LangCategory.EVENT, "leave.faction.title"), "Allegiance forsaken");
 
             put(of(LangCategory.EXCEPTION, "no_faction.target"), "%s has no faction");
             put(of(LangCategory.EXCEPTION, "no_faction.source"), "You have no faction");
@@ -915,6 +915,7 @@ public class TranslationEntries {
             put(of(LangCategory.CONFIG, "client.comment.title.line_1"), "This file stores client configuration options for the Middle-earth mod.");
             put(of(LangCategory.CONFIG, "client.comment.gui"), "GUI configurations");
             put(of(LangCategory.CONFIG, "client.description.gui.line_1"), "Should you see the map overlay button in the middle-earth map gui?");
+            put(of(LangCategory.CONFIG, "client.description.gui.line_2"), "Should a title show the name of the region you enter?");
             put(of(LangCategory.CONFIG, "client.comment.npc"), "NPC simplified model");
             put(of(LangCategory.CONFIG, "client.description.npc.line_1"), "Should you see the experimental npc visuals, or use the simplified version.");
             put(of(LangCategory.CONFIG, "client.comment.lod"), "LOD distance for NPCs");

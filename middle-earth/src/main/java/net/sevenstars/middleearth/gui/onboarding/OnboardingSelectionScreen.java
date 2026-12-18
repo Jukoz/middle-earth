@@ -66,7 +66,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
     }
 
     private void teleportPlayerToMiddleEarth() {
-        ClientPlayNetworking.send(new PacketTeleportToCurrentSpawn(false));
+        ClientPlayNetworking.send(PacketTeleportToCurrentSpawn.INSTANCE);
     }
 
     @Override
