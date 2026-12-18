@@ -16,7 +16,6 @@
     "CraftingMixin",
     "CropBlockMixin",
     "EntityDataSaverMixin",
-    "EntitySpawnMixin",
     "FilledMapItemMixin",
     "FishingBobberEntityMixin",
     "FoliagePlacerTypeInvoker",
