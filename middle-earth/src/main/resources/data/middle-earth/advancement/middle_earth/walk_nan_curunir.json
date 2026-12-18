@@ -9,11 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:nan_curunir",
-                  "middle-earth:isengard",
-                  "middle-earth:isengard_hill"
-                ]
+                "biomes": "#middle-earth:walk_nan_curunir"
               }
             }
           }
