@@ -521,9 +521,9 @@ public class OnboardingFactionScreenController {
 
         Vec3d coordinate = selectedSpawn.getCoordinates();
         if(selectedSpawn.isDynamic()){
-            ClientPlayNetworking.send(new PacketTeleportToDynamicCoordinate(coordinate.getX(), coordinate.getZ(), true));
+            ClientPlayNetworking.send(new PacketTeleportToDynamicCoordinate(coordinate.getX(), coordinate.getZ()));
         } else {
-            ClientPlayNetworking.send(new PacketTeleportToCustomCoordinate(coordinate.getX(), coordinate.getY(), coordinate.getZ(), true));
+            ClientPlayNetworking.send(new PacketTeleportToCustomCoordinate(coordinate.getX(), coordinate.getY(), coordinate.getZ()));
         }
 
         ClientPlayNetworking.send(new PacketSetRace(selectedRace.getId().toString()));

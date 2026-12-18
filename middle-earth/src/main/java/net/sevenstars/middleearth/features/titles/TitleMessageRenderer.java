@@ -1,62 +1,58 @@
-package net.sevenstars.middleearth.features.regions;
+package net.sevenstars.middleearth.features.titles;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
-import net.sevenstars.middleearth.MiddleEarth;
 
 import java.util.function.IntConsumer;
 
-final class RegionTitleRenderer {
+final class TitleMessageRenderer {
     // A column of frames: opening, fully open at OPEN_FRAME, then closing. Update the counts with the art
-    private static final Identifier DIVIDER = MiddleEarth.id("hud/region_divider");
     private static final int FRAME_WIDTH = 141;
     private static final int FRAME_HEIGHT = 7;
     private static final int OPEN_FRAME = 23;
     private static final int FRAME_COUNT = 66;
 
-    // Below the region name
+    // Below the title
     private static final int DIVIDER_Y = 23;
     private static final int SUBTITLE_Y = 31;
 
-    private static final int NAME_COLOR = 0xFFF2D9A0;
+    private static final int TITLE_COLOR = 0xFFF2D9A0;
     private static final int SUBTITLE_COLOR = 0xFFEFE6D2;
     private static final int TEXT_OUTLINE = 0xD821180E;
-    // Multiplied with the gold sprite, comes out close to the text outline
     private static final int DIVIDER_OUTLINE = 0xB0262122;
-    private static final float NAME_SCALE = 2;
+    private static final float TITLE_SCALE = 2;
     private static final int TEXT_TRAVEL = 2;
 
     static final int DURATION_TICKS = 100;
     private static final int FADE_OUT_TICKS = 20;
     private static final int DIVIDER_OPEN_TICKS = 8;
     private static final int DIVIDER_CLOSE_TICKS = 14;
-    private static final int NAME_FADE_TICKS = 13;
+    private static final int TITLE_FADE_TICKS = 13;
     private static final int SUBTITLE_DELAY_TICKS = 4;
     private static final int SUBTITLE_FADE_TICKS = 12;
 
-    private RegionTitleRenderer() {}
+    private TitleMessageRenderer() {}
 
-    static void render(DrawContext context, Region region, float age) {
+    static void render(DrawContext context, Text title, Text subtitle, TitleDivider divider, float age) {
         int x = context.getScaledWindowWidth() / 2;
         int top = context.getScaledWindowHeight() / 4;
         int scaleFactor = MinecraftClient.getInstance().getWindow().getScaleFactor();
         float stroke = (float) Math.max(1, scaleFactor / 2) / scaleFactor;
         float fadeAge = age - (DURATION_TICKS - FADE_OUT_TICKS);
         float visibility = 1 - progress(fadeAge, FADE_OUT_TICKS);
-        float name = progress(age, NAME_FADE_TICKS);
-        float subtitle = progress(age - SUBTITLE_DELAY_TICKS, SUBTITLE_FADE_TICKS);
+        float titleShown = progress(age, TITLE_FADE_TICKS);
+        float subtitleShown = progress(age - SUBTITLE_DELAY_TICKS, SUBTITLE_FADE_TICKS);
 
-        drawDivider(context, x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
-        drawText(context, Text.translatable(region.nameKey()), x, top + textOffset(name, scaleFactor), NAME_SCALE,
-                NAME_COLOR, name * visibility, stroke);
-        drawText(context, Text.translatable(region.subtitleKey()), x, top + SUBTITLE_Y - textOffset(subtitle, scaleFactor), 1,
-                SUBTITLE_COLOR, subtitle * visibility, stroke);
+        drawDivider(context, divider, x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
+        drawText(context, title, x, top + textOffset(titleShown, scaleFactor), TITLE_SCALE,
+                TITLE_COLOR, titleShown * visibility, stroke);
+        drawText(context, subtitle, x, top + SUBTITLE_Y - textOffset(subtitleShown, scaleFactor), 1,
+                SUBTITLE_COLOR, subtitleShown * visibility, stroke);
     }
 
     private static int dividerFrame(float age, float fadeAge) {
@@ -71,9 +67,9 @@ final class RegionTitleRenderer {
         return (float) Math.round(TEXT_TRAVEL * (1 - progress) * scaleFactor) / scaleFactor;
     }
 
-    private static void drawDivider(DrawContext context, int x, int y, int frame, float opacity, float stroke) {
+    private static void drawDivider(DrawContext context, TitleDivider divider, int x, int y, int frame, float opacity, float stroke) {
         drawOutlined(context, stroke, DIVIDER_OUTLINE, Colors.WHITE, opacity, color ->
-                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DIVIDER, FRAME_WIDTH, FRAME_HEIGHT * FRAME_COUNT,
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, divider.texture, FRAME_WIDTH, FRAME_HEIGHT * FRAME_COUNT,
                         0, frame * FRAME_HEIGHT, x - FRAME_WIDTH / 2, y - FRAME_HEIGHT / 2,
                         FRAME_WIDTH, FRAME_HEIGHT, color));
     }

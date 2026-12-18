@@ -666,6 +666,7 @@ public class TranslationEntries {
             put(of(LangCategory.ALERT, "seat.space_not_empty"), "Block above the seat is not empty.");
 
             put(of(LangCategory.EVENT, "join.faction.success"), "You have joined %s");
+            put(of(LangCategory.EVENT, "join.faction.title"), "Allegiance sworn");
             put(of(LangCategory.EVENT, "leave.faction.success"), "You have left %s");
 
             put(of(LangCategory.EXCEPTION, "no_faction.target"), "%s has no faction");

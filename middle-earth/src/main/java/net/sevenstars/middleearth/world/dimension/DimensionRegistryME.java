@@ -58,7 +58,7 @@ public class DimensionRegistryME {
         return new Vector3i(x, height, z);
     }
 
-    public static void teleportPlayerToMe(PlayerEntity player, Vec3d coordinates, boolean setSpawnPoint, boolean welcomeNeeded){
+    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates, boolean setSpawnPoint, boolean welcomeNeeded){
         if(!player.getEntityWorld().isClient()) {
             RegistryKey<World> registryKey = ME_WORLD_KEY;
             ServerWorld serverWorld = (ServerWorld) player.getEntityWorld();
@@ -72,7 +72,7 @@ public class DimensionRegistryME {
                 }));
                 if(setSpawnPoint){
                     ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(registryKey, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), player.getYaw(), 0.0F), true);
-                    ((ServerPlayerEntity) player).setSpawnPoint(respawn, true);
+                    player.setSpawnPoint(respawn, true);
                 }
                 if(welcomeNeeded)
                     FactionUtil.sendOnFactionJoinMessage(player);

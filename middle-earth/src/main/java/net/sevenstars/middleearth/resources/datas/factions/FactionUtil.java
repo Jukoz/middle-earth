@@ -1,8 +1,5 @@
 package net.sevenstars.middleearth.resources.datas.factions;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -16,6 +13,8 @@ import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.exceptions.IdenticalFactionException;
 import net.sevenstars.middleearth.exceptions.NoFactionException;
 import net.sevenstars.middleearth.exceptions.SpawnIdentifierException;
+import net.sevenstars.middleearth.features.titles.TitleDivider;
+import net.sevenstars.middleearth.features.titles.TitleMessages;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
@@ -126,22 +125,16 @@ public class FactionUtil {
         CommandUtils.sendAllCommands(player, commands);
     }
 
-    public static void sendOnFactionJoinMessage(PlayerEntity player) {
+    public static void sendOnFactionJoinMessage(ServerPlayerEntity player) {
         Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
         if(faction == null){
             MiddleEarth.LOGGER.logError("Couldn't find faction");
             return;
         }
 
-
-        MutableText targetText = Text.translatable("event.%s.join.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-        ((ServerPlayerEntity) player).networkHandler.sendPacket(
-            new TitleS2CPacket(Text.of(""))
-        );
-        ((ServerPlayerEntity) player).networkHandler.sendPacket(
-                new SubtitleS2CPacket(targetText.withColor(ColorsME.SUCCESS.color))
-        );
-
+        TitleMessages.send(player, faction.getFullName(),
+                Text.translatable("event.%s.join.faction.title".formatted(MiddleEarth.MOD_ID)),
+                TitleDivider.classic(faction.getDisposition()));
     }
 
     public static boolean clearFaction(ServerPlayerEntity player) throws FactionIdentifierException, NoFactionException {
