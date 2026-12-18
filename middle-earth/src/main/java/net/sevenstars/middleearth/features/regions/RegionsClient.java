@@ -50,6 +50,7 @@ public class RegionsClient implements ClientFeature {
         Region region = Region.of(world.getBiome(client.player.getBlockPos()));
         if(region != null && region == current)
             lastVisited.put(region, ticks);
+        // Not over menus or the loading screen, settling starts again after
         if(region == null || region == current || client.currentScreen != null) {
             entering = null;
             return;
