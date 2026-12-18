@@ -426,7 +426,8 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                                 StructurePoolElement element = poolPiece.getPoolElement();
                                 StructurePool.Projection projection = element.getProjection();
                                 if (projection == StructurePool.Projection.RIGID) {
-                                    float minStructureHeight = poolPiece.getBoundingBox().getMinY();
+                                    // Ground levelled below the water would fill up
+                                    float minStructureHeight = Math.max(poolPiece.getBoundingBox().getMinY(), waterHeight);
                                     BlockBox expandedBox = poolPiece.getBoundingBox().expand(STRUCTURE_MARGIN_ADAPT + 1, STRUCTURE_MARGIN_ADAPT + 1, STRUCTURE_MARGIN_ADAPT + 1);
                                     if(expandedBox.contains(posX,(int)(DIRT_HEIGHT + height), posZ)) {
                                         int minX = poolPiece.getBoundingBox().getMinX();
