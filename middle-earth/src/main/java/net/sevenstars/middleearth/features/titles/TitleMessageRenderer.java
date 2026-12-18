@@ -36,7 +36,8 @@ final class TitleMessageRenderer {
 
     private TitleMessageRenderer() {}
 
-    static void render(DrawContext context, Text title, Text subtitle, TitleDivider divider, TitleTheme theme, float age) {
+    static void render(DrawContext context, TitleMessage message, float age) {
+        TitleTheme theme = message.theme();
         int x = context.getScaledWindowWidth() / 2;
         int top = context.getScaledWindowHeight() / 4;
         int scaleFactor = MinecraftClient.getInstance().getWindow().getScaleFactor();
@@ -46,10 +47,10 @@ final class TitleMessageRenderer {
         float titleShown = progress(age, TITLE_FADE_TICKS);
         float subtitleShown = progress(age - SUBTITLE_DELAY_TICKS, SUBTITLE_FADE_TICKS);
 
-        drawDivider(context, divider.texture(theme), theme.border, x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
-        drawText(context, title, x, top + textOffset(titleShown, scaleFactor), TITLE_SCALE,
+        drawDivider(context, message.divider().texture(theme), theme.border, x, top + DIVIDER_Y, dividerFrame(age, fadeAge), visibility, stroke);
+        drawText(context, message.title(), x, top + textOffset(titleShown, scaleFactor), TITLE_SCALE,
                 theme.titleColor, theme.border, titleShown * visibility, stroke);
-        drawText(context, subtitle, x, top + SUBTITLE_Y - textOffset(subtitleShown, scaleFactor), 1,
+        drawText(context, message.subtitle(), x, top + SUBTITLE_Y - textOffset(subtitleShown, scaleFactor), 1,
                 theme.subtitleColor, theme.border, subtitleShown * visibility, stroke);
     }
 

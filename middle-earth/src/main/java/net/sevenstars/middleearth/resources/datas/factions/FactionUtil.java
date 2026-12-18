@@ -14,6 +14,7 @@ import net.sevenstars.middleearth.exceptions.IdenticalFactionException;
 import net.sevenstars.middleearth.exceptions.NoFactionException;
 import net.sevenstars.middleearth.exceptions.SpawnIdentifierException;
 import net.sevenstars.middleearth.features.titles.TitleDivider;
+import net.sevenstars.middleearth.features.titles.TitleMessage;
 import net.sevenstars.middleearth.features.titles.TitleTheme;
 import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
@@ -39,9 +40,8 @@ public class FactionUtil {
             return clearFaction(player);
         }
 
-        // [REPLACE] If previous faction is not null and next faction is not null
-        if(previousFaction != null)
-            sendOnLeaveCommand(player, previousFaction);
+        // [REPLACE] Does nothing without a previous faction
+        sendOnLeaveCommand(player, previousFaction);
 
         // [JOIN] Add new affiliation data
         if(spawnId == null)
@@ -49,14 +49,14 @@ public class FactionUtil {
         PlayerDataService.setNewFactionInformation(player, player.getEntityWorld(), faction.getId(), spawnId);
         sendOnJoinCommand(player, faction);
 
-        sendTitle(player, faction, "join");
+        sendTitle(player, faction, "event.%s.join.faction.title");
         return true;
     }
 
-    private static void sendTitle(ServerPlayerEntity player, Faction faction, String event) {
-        ServerPlayNetworking.send(player, new TitleMessagePacket(faction.getFullName(),
-                Text.translatable("event.%s.%s.faction.title".formatted(MiddleEarth.MOD_ID, event)),
-                TitleDivider.STAR, TitleTheme.of(faction.getDisposition())));
+    private static void sendTitle(ServerPlayerEntity player, Faction faction, String subtitleKey) {
+        ServerPlayNetworking.send(player, new TitleMessagePacket(new TitleMessage(faction.getFullName(),
+                Text.translatable(subtitleKey.formatted(MiddleEarth.MOD_ID)),
+                TitleDivider.STAR, TitleTheme.of(faction.getDisposition()))));
     }
 
     private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
@@ -129,7 +129,7 @@ public class FactionUtil {
             throw new NoFactionException();
         if(PlayerDataService.clearPlayerData(player)){
             sendOnLeaveCommand(player, faction);
-            sendTitle(player, faction, "leave");
+            sendTitle(player, faction, "event.%s.leave.faction.title");
             return true;
         }
         return false;
