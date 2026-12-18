@@ -9,10 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:dol_guldur",
-                  "middle-earth:dol_guldur_hill"
-                ]
+                "biomes": "#middle-earth:region/dol_guldur"
               }
             }
           }

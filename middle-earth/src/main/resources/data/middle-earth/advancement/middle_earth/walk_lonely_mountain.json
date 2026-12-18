@@ -9,12 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:lonely_mountain",
-                  "middle-earth:lonely_mountain_base",
-                  "middle-earth:lonely_mountain_peaks",
-                  "middle-earth:lonely_mountain_foothills"
-                ]
+                "biomes": "#middle-earth:region/lonely_mountain"
               }
             }
           }

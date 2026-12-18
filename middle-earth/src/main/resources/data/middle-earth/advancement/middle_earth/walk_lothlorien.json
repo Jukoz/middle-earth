@@ -9,10 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:lothlorien",
-                  "middle-earth:lorien_edge"
-                ]
+                "biomes": "#middle-earth:region/lothlorien"
               }
             }
           }
