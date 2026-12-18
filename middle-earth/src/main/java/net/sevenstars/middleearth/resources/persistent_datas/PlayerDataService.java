@@ -26,12 +26,11 @@ public class PlayerDataService {
         return StateSaverAndLoader.getPlayerState(player);
     }
 
-    public static boolean clearPlayerData(PlayerEntity player){
+    public static void clearPlayerData(PlayerEntity player){
         PlayerData data = getPlayerData(player);
         data.assignNewRace(null);
         data.assignNewFactionInformation(null, null);
         data.assignNewOrigin(null, null);
-        return true;
     }
     public static boolean playerPassedOnboarding(PlayerEntity player){
         PlayerData playerData = getPlayerData(player);
