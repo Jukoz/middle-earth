@@ -60,7 +60,7 @@ public class FactionUtil {
 
         ServerPlayNetworking.send(player, new TitleMessagePacket(faction.getFullName(),
                 Text.translatable("event.%s.join.faction.title".formatted(MiddleEarth.MOD_ID)),
-                TitleDivider.classic(faction.getDisposition())));
+                TitleDivider.star(faction.getDisposition())));
         return true;
     }
 
