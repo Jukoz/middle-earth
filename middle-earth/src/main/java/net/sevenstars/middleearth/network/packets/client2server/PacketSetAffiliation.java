@@ -7,6 +7,7 @@ import net.sevenstars.api.network.packets.ClientToServerPacket;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
+import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -54,7 +55,11 @@ public class PacketSetAffiliation extends ClientToServerPacket<PacketSetAffiliat
                 Identifier factionId = Identifier.of(factionName);
                 Faction faction = FactionLookup.getFactionById(context.player().getEntityWorld(), factionId);
                 Identifier spawnId = Identifier.of(spawnName);
-                FactionUtil.updateFaction(context.player(), faction, spawnId);
+                // Same faction picked again, so only the spawn changes
+                if(faction.equals(PlayerDataService.getPlayerFaction(context.player(), context.player().getEntityWorld())))
+                    PlayerDataService.setSpawn(context.player(), context.player().getEntityWorld(), spawnId);
+                else
+                    FactionUtil.updateFaction(context.player(), faction, spawnId);
                 if(!context.player().isCreative() && context.player().getMainHandStack().getItem() instanceof StarlightPhialItem)
                     context.player().getStackInHand(Hand.MAIN_HAND).decrement(1);
             } catch (Exception e){
