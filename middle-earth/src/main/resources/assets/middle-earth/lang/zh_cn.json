@@ -13206,8 +13206,8 @@
   "enchantment.middle-earth.aule_blessing": "奥力的祝福",
 
   "__COMMENT__": "事件提示 - event",
-  "event.middle-earth.join.faction.success": "你加入了%s",
-  "event.middle-earth.leave.faction.success": "你离开了%s",
+  "event.middle-earth.join.faction.title": "宣誓效忠",
+  "event.middle-earth.leave.faction.title": "背弃誓言",
 
   "__COMMENT__": "报错 - exception",
   "exception.middle-earth.no_faction.target": "%s尚未加入派系",
