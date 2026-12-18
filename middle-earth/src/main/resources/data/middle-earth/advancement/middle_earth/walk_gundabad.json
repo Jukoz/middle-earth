@@ -9,11 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:mount_gundabad",
-                  "middle-earth:mount_gundabad_base",
-                  "middle-earth:mount_gundabad_peaks"
-                ]
+                "biomes": "#middle-earth:region/gundabad"
               }
             }
           }
