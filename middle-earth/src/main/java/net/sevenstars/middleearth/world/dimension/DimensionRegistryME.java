@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.world.dimension;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -58,28 +57,15 @@ public class DimensionRegistryME {
     }
 
     public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates, boolean setSpawnPoint){
-        if(!player.getEntityWorld().isClient()) {
-            RegistryKey<World> registryKey = ME_WORLD_KEY;
-            ServerWorld serverWorld = (ServerWorld) player.getEntityWorld();
-            if (serverWorld != null) {
-
-                player.teleportTo(new TeleportTarget(serverWorld.getServer().getWorld(ME_WORLD_KEY), coordinates, Vec3d.ZERO, 0, 0, new TeleportTarget.PostDimensionTransition() {
-                    @Override
-                    public void onTransition(Entity entity) {
-                        // idk
-                    }
-                }));
-                if(setSpawnPoint){
-                    ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(registryKey, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), player.getYaw(), 0.0F), true);
-                    player.setSpawnPoint(respawn, true);
-                }
-                Race race =  PlayerDataService.getPlayerRace(player, player.getEntityWorld());
-                if(race != null){
-                    RaceUtil.updateRace(player, race, false);
-                }
-
-            }
+        ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
+        player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
+        if(setSpawnPoint){
+            ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), player.getYaw(), 0.0F), true);
+            player.setSpawnPoint(respawn, true);
         }
+        Race race = PlayerDataService.getPlayerRace(player, player.getEntityWorld());
+        if(race != null)
+            RaceUtil.updateRace(player, race, false);
     }
 
     public static boolean isInMiddleEarth(World world){
