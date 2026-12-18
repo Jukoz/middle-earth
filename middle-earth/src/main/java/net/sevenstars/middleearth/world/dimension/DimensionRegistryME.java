@@ -19,7 +19,6 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
-import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
@@ -58,7 +57,7 @@ public class DimensionRegistryME {
         return new Vector3i(x, height, z);
     }
 
-    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates, boolean setSpawnPoint, boolean welcomeNeeded){
+    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates, boolean setSpawnPoint){
         if(!player.getEntityWorld().isClient()) {
             RegistryKey<World> registryKey = ME_WORLD_KEY;
             ServerWorld serverWorld = (ServerWorld) player.getEntityWorld();
@@ -74,8 +73,6 @@ public class DimensionRegistryME {
                     ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(registryKey, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), player.getYaw(), 0.0F), true);
                     player.setSpawnPoint(respawn, true);
                 }
-                if(welcomeNeeded)
-                    FactionUtil.sendOnFactionJoinMessage(player);
                 Race race =  PlayerDataService.getPlayerRace(player, player.getEntityWorld());
                 if(race != null){
                     RaceUtil.updateRace(player, race, false);

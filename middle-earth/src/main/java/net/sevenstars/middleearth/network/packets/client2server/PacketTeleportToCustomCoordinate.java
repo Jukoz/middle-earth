@@ -41,7 +41,7 @@ public class PacketTeleportToCustomCoordinate extends ClientToServerPacket<Packe
     public void process(ServerPacketContext context) {
         context.player().getEntityWorld().getServer().execute(() -> {
             Vec3d coordinates = new Vec3d(xCoordinate, yCoordinate, zCoordinate);
-            DimensionRegistryME.teleportPlayerToMe(context.player(), coordinates, true, false);
+            DimensionRegistryME.teleportPlayerToMe(context.player(), coordinates, true);
         });
     }
 }

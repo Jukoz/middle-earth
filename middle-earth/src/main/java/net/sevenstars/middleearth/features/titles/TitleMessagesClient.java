@@ -22,7 +22,7 @@ public class TitleMessagesClient implements ClientFeature {
     private static final Queue<TitleMessage> QUEUED = new ArrayDeque<>();
     @Nullable
     private static TitleMessage shown;
-    private static int ticks, shownAt;
+    private static int age;
 
     // Plays after any title already showing or queued
     public static void show(Text title, Text subtitle, TitleDivider divider) {
@@ -42,19 +42,18 @@ public class TitleMessagesClient implements ClientFeature {
     private static void tick(MinecraftClient client) {
         if(client.world == null || client.isPaused())
             return;
-        ticks++;
-        if(shown != null && ticks - shownAt >= TitleMessageRenderer.DURATION_TICKS)
+        if(shown != null && ++age >= TitleMessageRenderer.DURATION_TICKS)
             shown = null;
         // Not over menus or the loading screen
         if(shown == null && client.currentScreen == null && !QUEUED.isEmpty()) {
             shown = QUEUED.poll();
-            shownAt = ticks;
+            age = 0;
         }
     }
 
     private static void render(DrawContext context, RenderTickCounter tickCounter) {
         if(shown != null)
             TitleMessageRenderer.render(context, shown.title(), shown.subtitle(), shown.divider(),
-                    ticks - shownAt + tickCounter.getTickProgress(true));
+                    age + tickCounter.getTickProgress(true));
     }
 }

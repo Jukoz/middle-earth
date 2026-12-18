@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.resources.datas.factions;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -14,7 +15,7 @@ import net.sevenstars.middleearth.exceptions.IdenticalFactionException;
 import net.sevenstars.middleearth.exceptions.NoFactionException;
 import net.sevenstars.middleearth.exceptions.SpawnIdentifierException;
 import net.sevenstars.middleearth.features.titles.TitleDivider;
-import net.sevenstars.middleearth.features.titles.TitleMessages;
+import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
@@ -57,7 +58,9 @@ public class FactionUtil {
         MutableText targetText = Text.translatable("event.%s.join.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
         player.sendMessage(targetText.withColor(ColorsME.SUCCESS.color));
 
-        sendOnFactionJoinMessage(player);
+        ServerPlayNetworking.send(player, new TitleMessagePacket(faction.getFullName(),
+                Text.translatable("event.%s.join.faction.title".formatted(MiddleEarth.MOD_ID)),
+                TitleDivider.classic(faction.getDisposition())));
         return true;
     }
 
@@ -125,18 +128,6 @@ public class FactionUtil {
         CommandUtils.sendAllCommands(player, commands);
     }
 
-    public static void sendOnFactionJoinMessage(ServerPlayerEntity player) {
-        Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
-        if(faction == null){
-            MiddleEarth.LOGGER.logError("Couldn't find faction");
-            return;
-        }
-
-        TitleMessages.send(player, faction.getFullName(),
-                Text.translatable("event.%s.join.faction.title".formatted(MiddleEarth.MOD_ID)),
-                TitleDivider.classic(faction.getDisposition()));
-    }
-
     public static boolean clearFaction(ServerPlayerEntity player) throws FactionIdentifierException, NoFactionException {
         Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
         if(faction == null)
@@ -161,7 +152,7 @@ public class FactionUtil {
         spawnBlockPos = getSpawnBlockPos(target.getEntityWorld(), spawnId);
         if(spawnBlockPos == null)
             return false;
-        DimensionRegistryME.teleportPlayerToMe(target, new Vec3d(spawnBlockPos.getX(), spawnBlockPos.getY(), spawnBlockPos.getZ()), false, false);
+        DimensionRegistryME.teleportPlayerToMe(target, new Vec3d(spawnBlockPos.getX(), spawnBlockPos.getY(), spawnBlockPos.getZ()), false);
         return true;
     }
 

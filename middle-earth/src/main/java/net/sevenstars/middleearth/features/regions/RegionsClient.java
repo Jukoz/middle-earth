@@ -18,7 +18,8 @@ public class RegionsClient implements ClientFeature {
     private ClientWorld world;
     @Nullable
     private Region current, entering;
-    private int ticks, enteredAt;
+    // Ticks since entering a region that isn't the current one
+    private int settling;
 
     @Override
     public void registerClient() {
@@ -33,7 +34,9 @@ public class RegionsClient implements ClientFeature {
         }
         if(world == null || client.player == null || client.isPaused())
             return;
-        ticks++;
+        // Rivers, ponds, oceans & caves still count towards it
+        if(entering != null)
+            settling++;
 
         Region region = Region.of(world.getBiome(client.player.getBlockPos()));
         // Rivers, ponds, oceans & caves don't count as leaving
@@ -45,9 +48,9 @@ public class RegionsClient implements ClientFeature {
         }
         if(region != entering) {
             entering = region;
-            enteredAt = ticks;
+            settling = 0;
         }
-        if(ticks - enteredAt < SETTLE_TICKS)
+        if(settling < SETTLE_TICKS)
             return;
 
         current = region;

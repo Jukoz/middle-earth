@@ -39,7 +39,7 @@ public class PacketTeleportToCurrentSpawn extends ClientToServerPacket<PacketTel
                         return;
                     BlockPos spawnCoordinates = spawnData.getBlockPos();
                     if(spawnCoordinates != null)
-                        DimensionRegistryME.teleportPlayerToMe(context.player(), spawnCoordinates.toCenterPos(), true, false);
+                        DimensionRegistryME.teleportPlayerToMe(context.player(), spawnCoordinates.toCenterPos(), true);
 
                 }
             });
