@@ -20,14 +20,7 @@
             {
               "condition": "minecraft:location_check",
               "predicate": {
-                "biomes": [
-                  "middle-earth:oasis",
-                  "middle-earth:corsair_coasts",
-                  "middle-earth:umbar",
-                  "middle-earth:umbar_woods",
-                  "middle-earth:harad",
-                  "middle-earth:harad_desert"
-                ]
+                "biomes": "#middle-earth:has_tropical_fish"
               }
             }
           ],
@@ -40,14 +33,7 @@
             {
               "condition": "minecraft:location_check",
               "predicate": {
-                "biomes": [
-                  "middle-earth:oasis",
-                  "middle-earth:corsair_coasts",
-                  "middle-earth:umbar",
-                  "middle-earth:umbar_woods",
-                  "middle-earth:harad",
-                  "middle-earth:harad_desert"
-                ]
+                "biomes": "#middle-earth:has_tropical_fish"
               }
             }
           ],

@@ -13,7 +13,6 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.sound.SoundEvents;
@@ -27,7 +26,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
@@ -35,13 +33,8 @@ import net.sevenstars.middleearth.entity.beasts.trolls.TrollEntity;
 import net.sevenstars.middleearth.entity.goals.BeastTargetPlayerGoal;
 import net.sevenstars.middleearth.utils.SpawnUtil;
 
-import java.util.List;
-
 public class StoneTrollEntity extends TrollEntity {
     public static final TrackedData<Integer> PETRIFYING = DataTracker.registerData(StoneTrollEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    public static final List<RegistryKey<Biome>> darkBiomes = List.of(
-
-    );
     private final int PETRIFYING_DURATION = 600;
 
     public StoneTrollEntity(EntityType<? extends StoneTrollEntity> entityType, World world) {
@@ -125,10 +118,8 @@ public class StoneTrollEntity extends TrollEntity {
 
     @Override
     public void tickMovement() {
-        if (this.isAlive() && !this.getEntityWorld().isClient() && this.getPetrifying() != -1 && this.getEntityWorld().getBiome(this.getBlockPos()).getKey().isPresent()) {
-            RegistryKey<Biome> biomeKey = this.getEntityWorld().getBiome(this.getBlockPos()).getKey().get();
-
-            boolean inDaylight = this.isAffectedByDaylight() && this.getEquippedStack(EquipmentSlot.CHEST).isEmpty() && !darkBiomes.contains(biomeKey);
+        if (this.isAlive() && !this.getEntityWorld().isClient() && this.getPetrifying() != -1) {
+            boolean inDaylight = this.isAffectedByDaylight() && this.getEquippedStack(EquipmentSlot.CHEST).isEmpty();
 
             if (inDaylight) {
                 this.setPetrifying(this.getPetrifying() - 1);

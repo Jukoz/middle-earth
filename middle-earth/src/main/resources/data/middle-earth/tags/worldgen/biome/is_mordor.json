@@ -10,6 +10,8 @@
     "#middle-earth:region/nurn",
     "#middle-earth:region/sea_of_nurnen",
     "middle-earth:morgul_river",
-    "middle-earth:nurn_river"
+    "middle-earth:nurn_river",
+    "middle-earth:mordor_ashen_forest",
+    "middle-earth:mordor_hill"
   ]
 }

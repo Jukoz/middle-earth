@@ -7,6 +7,8 @@
     "#middle-earth:region/udun",
     "#middle-earth:region/ered_lithui",
     "#middle-earth:region/mount_doom",
-    "middle-earth:morgul_river"
+    "middle-earth:morgul_river",
+    "middle-earth:mordor_ashen_forest",
+    "middle-earth:mordor_hill"
   ]
 }

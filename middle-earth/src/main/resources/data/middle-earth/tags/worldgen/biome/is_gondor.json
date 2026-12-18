@@ -11,6 +11,8 @@
     "#middle-earth:region/lamedon",
     "#middle-earth:region/blackroot_vale",
     "#middle-earth:region/ethir_anduin",
-    "#middle-earth:region/tolfalas"
+    "#middle-earth:region/tolfalas",
+    "middle-earth:gondor_forest",
+    "middle-earth:gondor_hill"
   ]
 }
