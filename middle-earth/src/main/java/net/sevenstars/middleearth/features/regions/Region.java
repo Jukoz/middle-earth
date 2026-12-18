@@ -86,7 +86,7 @@ public record Region(String id, DispositionType disposition, String englishName,
 
             // RHOVANION
             new Region("mirkwood", NEUTRAL, "Mirkwood", "Once Greenwood the Great",
-                    MIRKWOOD, MIRKWOOD_EDGE, MIRKWOOD_FOOTHILLS, MIRKWOOD_SWAMP, MIRKWOOD_MARSHES,
+                    MIRKWOOD, MIRKWOOD_EDGE, MIRKWOOD_FOOTHILLS, MIRKWOOD_MARSHES,
                     NORTHERN_MIRKWOOD_MARSHES, NORTHERN_MIRKWOOD_SWAMP, DARK_MIRKWOOD, DARK_MIRKWOOD_EDGE, WEBBED_WOODS,
                     WEBBED_DARK_WOODS),
             new Region("mountains_of_mirkwood", NEUTRAL, "Mountains of Mirkwood", "Emyn Duir",
