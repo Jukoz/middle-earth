@@ -65,10 +65,6 @@ public class GoHomeGoal extends Goal {
         // Vanilla moves a solid target, a station block, up to the first free cell above it, which can be the loft or the roof
         skipRetarget(true);
         Path path = npc.getNavigation().findPathTo(home, 1);
-        // Only a way that gets there may jump down: towards the nearest spot it strands on a ledge under its bed
-        for(int i = 1; path != null && !path.reachesTarget() && i < path.getLength(); i++)
-            if(path.getNode(i).y < path.getNode(i - 1).y - 1)
-                path.setLength(i);
         // No path at all is a walker that is not at a valid position, in the air: not a way that does not reach
         if(path != null) {
             walkingTo = home;
