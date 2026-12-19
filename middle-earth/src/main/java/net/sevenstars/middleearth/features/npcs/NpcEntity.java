@@ -454,12 +454,10 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public float getPathfindingPenalty(PathNodeType type) {
-        return switch(band) {
-            case RECKLESS -> type == PathNodeType.LAVA ? 0 : super.getPathfindingPenalty(type);
-            // Vanilla only makes fire costly, so npcs walked through campfires
-            case RASH -> type == PathNodeType.DAMAGE_FIRE && !isBurnt() ? -1 : super.getPathfindingPenalty(type);
-            case CAREFUL -> type == PathNodeType.DAMAGE_FIRE ? -1 : super.getPathfindingPenalty(type);
-        };
+        // Vanilla only makes fire costly, so npcs walked through campfires
+        if(type == PathNodeType.DAMAGE_FIRE && !isBurnt())
+            return -1;
+        return band == Race.Intelligence.RECKLESS && type == PathNodeType.LAVA ? 0 : super.getPathfindingPenalty(type);
     }
 
     // An npc that is already burning has to be able to walk out
