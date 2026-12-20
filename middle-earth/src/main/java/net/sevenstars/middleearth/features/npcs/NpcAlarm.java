@@ -42,7 +42,8 @@ public class NpcAlarm {
         if(!NpcRelations.isEnemy(caller, target) && !(target instanceof PlayerEntity && hasGrudgeAgainst(target, now)))
             return;
         double range = caller.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
-        for(NpcEntity helper : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> answers(other, caller))) {
+        // One further from the enemy than it follows would drop it the next tick
+        for(NpcEntity helper : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> answers(other, caller) && follows(other, target))) {
             helper.alarm().stamp(target, now);
             helper.setAttacker(target);
         }
@@ -57,6 +58,11 @@ public class NpcAlarm {
     private static boolean answers(NpcEntity helper, NpcEntity caller) {
         return helper != caller && helper.isFighter() && helper.getTarget() == null && helper.isTeammate(caller)
                 && (sameSite(helper, caller) || helper.party().equals(caller.party()));
+    }
+
+    private static boolean follows(NpcEntity helper, LivingEntity target) {
+        double range = helper.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
+        return helper.squaredDistanceTo(target) <= range * range;
     }
 
     private static boolean sameSite(NpcEntity a, NpcEntity b) {

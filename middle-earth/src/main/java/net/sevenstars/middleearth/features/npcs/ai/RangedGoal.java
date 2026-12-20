@@ -82,7 +82,7 @@ public class RangedGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return (canStart() || !npc.getNavigation().isIdle()) && holdsRanged(npc);
+        return canStart();
     }
 
     @Override
@@ -92,6 +92,8 @@ public class RangedGoal extends Goal {
 
     @Override
     public void stop() {
+        // Vanilla's bow goal walks its path out with the target gone, to wherever the enemy last was
+        npc.getNavigation().stop();
         npc.setAttacking(false);
         targetSeeingTicker = 0;
         cooldown = -1;
