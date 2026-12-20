@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -46,8 +47,8 @@ public class Residents {
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     private static final int LOST_RADIUS = 96;
     private static final double CARPET = 1 / 16.0;
-    // Three days, in ticks
-    public static final int RESPAWN_TICKS = 24000 * 3;
+    // Three days
+    public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
 
     // On the bed's head half. Made here, before any chunk or template is read: an attachment of an unknown type is dropped for good
     public static final AttachmentType<BedTag> BED_TAG = AttachmentRegistry.createPersistent(MiddleEarth.id("bed_tag"), BedTag.CODEC);

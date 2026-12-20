@@ -2,9 +2,6 @@ package net.sevenstars.middleearth.features.npcs;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -24,7 +21,8 @@ public record NpcTextureData(Map<NpcRenderedPart, Identifier> parts, boolean emi
             Codec.BOOL.fieldOf("emissive_eyes").forGetter(NpcTextureData::emissiveEyes)
     ).apply(instance, NpcTextureData::new));
 
-    public static final PacketCodec<RegistryByteBuf, NpcTextureData> PACKET_CODEC = PacketCodecs.registryCodec(CODEC);
+    // What a spawner's identity says when it names a class and a job and nothing else
+    public static final NpcTextureData NONE = new NpcTextureData(Map.of(), false);
 
     public static NpcTextureData roll(TexturePreset preset, Random random) {
         Map<NpcRenderedPart, Identifier> parts = new EnumMap<>(NpcRenderedPart.class);

@@ -3,10 +3,10 @@ package net.sevenstars.middleearth.features.npcs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.entity.EntityTypeTagsME;
-import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -47,14 +47,14 @@ public final class NpcRelations {
 
     // A prisoner takes no side, nor does an npc that has no class yet (a bare summon's first tick)
     private static boolean standsApart(NpcEntity npc) {
-        return npc.getIdentity().isEmpty() || npc.isPrisoner();
+        return !npc.hasIdentity() || npc.isPrisoner();
     }
 
     // By faction and kind
     private static AffinityLevel standing(NpcEntity npc, Entity other) {
-        Faction own = npc.getFaction().orElseThrow();
+        Faction own = npc.faction();
         if(other instanceof NpcEntity otherNpc)
-            return ofFaction(own, otherNpc.getFaction().orElseThrow().getId());
+            return ofFaction(own, otherNpc.faction().getId());
         if(other instanceof PlayerEntity player)
             return ofPlayer(own, player);
         return ofCreature(own, other);
@@ -62,7 +62,8 @@ public final class NpcRelations {
 
     // A player with no faction rewards a kill, so does an enemy of the npc's faction
     public static boolean rewards(NpcEntity npc, PlayerEntity player) {
-        return npc.getFaction().map(own -> playerFaction(player).map(faction -> ofFaction(own, faction) == AffinityLevel.HOSTILE).orElse(true)).orElse(false);
+        Faction own = npc.faction();
+        return playerFaction(player).map(faction -> ofFaction(own, faction) == AffinityLevel.HOSTILE).orElse(true);
     }
 
     private static Optional<Identifier> playerFaction(PlayerEntity player) {
@@ -85,9 +86,9 @@ public final class NpcRelations {
         EntityType<?> type = other.getType();
         if(own.isFriendlyTo(type))
             return AffinityLevel.FRIENDLY;
-        // A wild cave troll is hostile to every faction that does not keep trolls
-        if(other instanceof CaveTrollEntity caveTroll && !caveTroll.isTame())
-            return AffinityLevel.HOSTILE;
+        // A tame beast is nobody's enemy
+        if(other instanceof AbstractHorseEntity beast && beast.isTame())
+            return AffinityLevel.NEUTRAL;
         // Not every monster is in the tag, so go by vanilla's marker too
         if(type.isIn(EntityTypeTagsME.NPC_ENEMIES) || other instanceof Monster)
             return AffinityLevel.HOSTILE;

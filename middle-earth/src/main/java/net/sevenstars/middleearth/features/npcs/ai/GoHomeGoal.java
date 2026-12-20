@@ -12,7 +12,6 @@ import java.util.EnumSet;
 
 // Vanilla's GoToWalkTargetGoal hops to random spots toward the home point and rarely finds the way to another floor
 public class GoHomeGoal extends Goal {
-    private static final double SPEED = 0.6;
     // Ticks before trying again after a way home that does not reach, doubled after each such try up to the cap
     private static final int RETRY = 40;
     private static final int MAX_RETRY = 400;
@@ -20,6 +19,7 @@ public class GoHomeGoal extends Goal {
     private static final int CHANGE_GAP = 60;
 
     private final NpcEntity npc;
+    private final double speed;
     // The home the walk under way is for, and whether its path reaches it
     private @Nullable BlockPos walkingTo;
     private boolean reaching;
@@ -29,9 +29,12 @@ public class GoHomeGoal extends Goal {
     // Squared distance from home where that walk ended
     private double failedDistance;
     private int wait;
+    // The navigation the walk turned retargeting off on: a rider's is its mount's, which the walk can outlast
+    private @Nullable MobNavigation skipping;
 
-    public GoHomeGoal(NpcEntity npc) {
+    public GoHomeGoal(NpcEntity npc, double speed) {
         this.npc = npc;
+        this.speed = speed;
         setControls(EnumSet.of(Control.MOVE));
     }
 
@@ -63,14 +66,17 @@ public class GoHomeGoal extends Goal {
     public void start() {
         BlockPos home = npc.getPositionTarget();
         // Vanilla moves a solid target, a station block, up to the first free cell above it, which can be the loft or the roof
-        skipRetarget(true);
+        if(npc.getNavigation() instanceof MobNavigation navigation) {
+            navigation.setSkipRetarget(true);
+            skipping = navigation;
+        }
         Path path = npc.getNavigation().findPathTo(home, 1);
         // No path at all is a walker that is not at a valid position, in the air: not a way that does not reach
         if(path != null) {
             walkingTo = home;
             reaching = path.reachesTarget();
         }
-        npc.getNavigation().startMovingAlong(path, SPEED);
+        npc.getNavigation().startMovingAlong(path, speed);
     }
 
     // A walk has failed when it ended with the navigation idle and the walker still out of range; one cut off by another goal, or for a home that has moved, has not
@@ -78,7 +84,10 @@ public class GoHomeGoal extends Goal {
     // One dropped by vanilla's stuck check was held up by a crowd or a slow climb: it fails, but its wait does not grow
     @Override
     public void stop() {
-        skipRetarget(false);
+        if(skipping != null) {
+            skipping.setSkipRetarget(false);
+            skipping = null;
+        }
         if(walkingTo == null)
             return;
         BlockPos home = walkingTo;
@@ -94,11 +103,5 @@ public class GoHomeGoal extends Goal {
             failedDistance = distance;
             failedAt = npc.getEntityWorld().getTime();
         }
-    }
-
-    // On the mount's navigation while riding, which is what getNavigation gives
-    private void skipRetarget(boolean skip) {
-        if(npc.getNavigation() instanceof MobNavigation navigation)
-            navigation.setSkipRetarget(skip);
     }
 }

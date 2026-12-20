@@ -4,6 +4,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -13,11 +14,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
-// Away from the enemy, then back to the refuge. Vanilla's flee goal has no refuge, cover or cornering
+// Away from the enemy, then back to the refuge, and a stand against it once cornered. Vanilla's flee goal has no refuge, cover or cornering
 public class FleeGoal extends Goal {
-    private static final double SPEED = 1.0;
     // Blocks from the enemy: within NEAR it hops away, beyond CLEAR it is clear
     private static final double NEAR = 16;
     private static final double CLEAR = 24;
@@ -31,35 +33,51 @@ public class FleeGoal extends Goal {
     private static final int CORNER_TICKS = 40;
     // Ticks between tries while it stands with nowhere picked
     private static final int RETRY_INTERVAL = 5;
+    // Blocks within which a cornered commoner faces its enemy and strikes one within reach, and never walks at it. Further off it goes about its day
+    private static final double CLOSE = 8;
+    // Ticks between blows, as vanilla's melee goal
+    private static final int BLOW_INTERVAL = 20;
 
     private final NpcEntity npc;
+    private final double speed;
     // Ticks to the next try for a hop once the last is walked
     private int retry;
     // World time of the first of the hops in a row that found nowhere, -1 when the last found a way
     private long missingSince = -1;
+    // The enemy it stands against from then on
+    private @Nullable UUID cornered;
+    private int cooldown;
 
-    public FleeGoal(NpcEntity npc) {
+    public FleeGoal(NpcEntity npc, double speed) {
         this.npc = npc;
-        setControls(EnumSet.of(Control.MOVE));
+        this.speed = speed;
+        setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
     // A blow starts it from any distance, as an archer's arrow does. The last hop is walked to its end
     @Override
     public boolean canStart() {
         LivingEntity enemy = npc.getTarget();
-        return fleeing(enemy) && footed() && (near(enemy) || struck() || !home());
+        if(!fleeing(enemy))
+            return false;
+        return isCornered(enemy) ? close(enemy) : footed() && (near(enemy) || struck() || !home());
     }
 
     @Override
     public boolean shouldContinue() {
         LivingEntity enemy = npc.getTarget();
-        return fleeing(enemy) && (npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || struck() || !npc.getNavigation().isIdle() || !home());
+        if(!fleeing(enemy))
+            return false;
+        return isCornered(enemy) ? close(enemy) : npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || struck() || !npc.getNavigation().isIdle() || !home();
     }
 
     @Override
     public void start() {
         missingSince = -1;
-        hop();
+        if(isCornered(npc.getTarget()))
+            stand();
+        else
+            hop();
     }
 
     @Override
@@ -70,8 +88,21 @@ public class FleeGoal extends Goal {
     // A hop is walked to its end before the next, as vanilla's flee goal does
     @Override
     public void tick() {
-        if(--retry <= 0 && npc.getNavigation().isIdle() && footed())
-            hop();
+        LivingEntity enemy = npc.getTarget();
+        if(enemy == null)
+            return;
+        if(!isCornered(enemy)) {
+            if(--retry <= 0 && npc.getNavigation().isIdle() && footed())
+                hop();
+            return;
+        }
+        npc.lookAtEntity(enemy, 30, 30);
+        npc.getLookControl().lookAt(enemy, 30, 30);
+        if(--cooldown <= 0 && npc.isInAttackRange(enemy) && npc.getVisibilityCache().canSee(enemy)) {
+            cooldown = BLOW_INTERVAL;
+            npc.swingHand(Hand.MAIN_HAND);
+            npc.tryAttack(getServerWorld(npc), enemy);
+        }
     }
 
     @Override
@@ -80,7 +111,20 @@ public class FleeGoal extends Goal {
     }
 
     private boolean fleeing(@Nullable LivingEntity enemy) {
-        return enemy != null && enemy.isAlive() && npc.stance() == NpcEntity.Stance.FLEE;
+        return enemy != null && enemy.isAlive() && !npc.fights();
+    }
+
+    public boolean isCornered(@Nullable LivingEntity enemy) {
+        return enemy != null && enemy.getUuid().equals(cornered);
+    }
+
+    private boolean close(LivingEntity enemy) {
+        return npc.squaredDistanceTo(enemy) < CLOSE * CLOSE;
+    }
+
+    private void stand() {
+        npc.getNavigation().stop();
+        cooldown = 0;
     }
 
     private boolean near(LivingEntity enemy) {
@@ -105,33 +149,38 @@ public class FleeGoal extends Goal {
     private void hop() {
         retry = RETRY_INTERVAL;
         LivingEntity enemy = npc.getTarget();
+        Path path = choose(enemy);
+        if(path != null)
+            npc.getNavigation().startMovingAlong(path, speed);
+        if(path != null || !near(enemy)) {
+            missingSince = -1;
+            return;
+        }
+        long now = npc.getEntityWorld().getTime();
+        if(missingSince < 0)
+            missingSince = now;
+        else if(now - missingSince >= CORNER_TICKS) {
+            cornered = enemy.getUuid();
+            stand();
+        }
+    }
+
+    private @Nullable Path choose(LivingEntity enemy) {
         Optional<Refuge> refuge = npc.household().refuge();
         boolean goesBack = refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc);
         Path path = goesBack ? back(enemy, refuge.get()) : null;
         // Nor does it stand under fire for want of a way back
-        if(path == null && (!goesBack || struck()))
-            path = away(enemy, refuge);
-        long now = npc.getEntityWorld().getTime();
-        if(path != null) {
-            missingSince = -1;
-            npc.getNavigation().startMovingAlong(path, SPEED);
-        } else if(!near(enemy))
-            missingSince = -1;
-        else if(missingSince < 0)
-            missingSince = now;
-        else if(now - missingSince >= CORNER_TICKS)
-            npc.corner();
+        return path == null && (!goesBack || struck()) ? away(enemy, refuge) : path;
     }
 
     private @Nullable Path away(LivingEntity enemy, Optional<Refuge> refuge) {
-        Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.map(r -> r.keeps(npc, pos)).orElse(true) ? pos.getSquaredDistance(enemy.getEntityPos()) : Double.NEGATIVE_INFINITY);
+        Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.map(r -> r.keeps(npc, pos)).orElse(true), pos -> pos.getSquaredDistance(enemy.getEntityPos()));
         return path != null && distance(path, enemy.getEntityPos()) >= npc.distanceTo(enemy) + GAIN ? path : null;
     }
 
     // Nearest the middle, clear of the enemy
     private @Nullable Path back(LivingEntity enemy, Refuge refuge) {
-        Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.keeps(npc, pos) && pos.getSquaredDistance(enemy.getEntityPos()) >= NEAR * NEAR
-                ? -pos.getSquaredDistance(refuge.centre()) : Double.NEGATIVE_INFINITY);
+        Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.keeps(npc, pos) && pos.getSquaredDistance(enemy.getEntityPos()) >= NEAR * NEAR, pos -> -pos.getSquaredDistance(refuge.centre()));
         return path != null && distance(path, refuge.centre()) + GAIN <= Math.sqrt(npc.squaredDistanceTo(refuge.centre())) && distance(path, enemy.getEntityPos()) >= NEAR ? path : null;
     }
 
@@ -141,10 +190,10 @@ public class FleeGoal extends Goal {
     }
 
     // Vanilla's picker never keeps a spot scored minus infinity, and misses often. A spot is at most HOP away, so a way twice that is a detour not worth taking
-    private @Nullable Path pathTo(ToDoubleFunction<BlockPos> score) {
+    private @Nullable Path pathTo(Predicate<BlockPos> allowed, ToDoubleFunction<BlockPos> score) {
         Vec3d spot = null;
         for(int i = 0; i < TRIES && spot == null; i++)
-            spot = FuzzyTargeting.find(npc, HOP, HOP_Y, score);
+            spot = FuzzyTargeting.find(npc, HOP, HOP_Y, pos -> allowed.test(pos) ? score.applyAsDouble(pos) : Double.NEGATIVE_INFINITY);
         Path path = spot == null ? null : npc.getNavigation().findPathTo(BlockPos.ofFloored(spot), 0, HOP * 2);
         return path == null || path.getEnd() == null ? null : path;
     }

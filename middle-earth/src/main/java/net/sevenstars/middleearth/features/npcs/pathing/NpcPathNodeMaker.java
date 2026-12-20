@@ -25,7 +25,7 @@ import net.sevenstars.middleearth.utils.BlockTagsME;
 public class NpcPathNodeMaker extends LandPathNodeMaker {
     private static final float FIELD_PENALTY = 8f;
     // Same as a field, so an open way up to about that much longer wins
-    private static final float OPENABLE_PENALTY = 8f;
+    public static final float OPENABLE_PENALTY = 8f;
 
     // Up to this high it is floor, not furniture
     private static final double RUG = 0.25;
@@ -45,17 +45,14 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             PathNode next = successors[i];
             if(stateAt(next.x, next.y - 1, next.z).isIn(BlockTagsME.FARMLANDS))
                 next.penalty = Math.max(next.penalty, FIELD_PENALTY);
-            BlockState at = stateAt(next.x, next.y, next.z);
-            if(Openable.of(at) == Openable.GATE && !at.get(Properties.OPEN))
-                next.penalty = Math.max(next.penalty, OPENABLE_PENALTY);
             // Over a bench or a chair only where the floor is that much longer; a rug is floor
-            double top = at.getCollisionShape(context.getWorld(), probe.set(next.x, next.y, next.z)).getMax(Direction.Axis.Y);
+            double top = shapeAt(next.x, next.y, next.z).getMax(Direction.Axis.Y);
             if(top > RUG && top < 1)
                 next.penalty = Math.max(next.penalty, FIELD_PENALTY);
         }
         if(isLadderCell(node.x, node.y, node.z)) {
             // Only from rungs or a hatch, not from the open cell above the top rung
-            boolean onRungs = !stateAt(node.x, node.y, node.z).getCollisionShape(context.getWorld(), probe).isEmpty();
+            boolean onRungs = !shapeAt(node.x, node.y, node.z).isEmpty();
             if(onRungs && isLadderCell(node.x, node.y + 1, node.z) && hasTop(node.x, node.y + 1, node.z))
                 count = addStep(node, successors, count, node.x, node.y + 1, node.z);
             if(isLadderCell(node.x, node.y - 1, node.z))
@@ -134,7 +131,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             y--;
         while(isClimbable(x, y, z))
             y--;
-        return coversMiddle(stateAt(x, y, z).getCollisionShape(context.getWorld(), probe), 0);
+        return coversMiddle(shapeAt(x, y, z), 0);
     }
 
     private int addStep(PathNode from, PathNode[] successors, int count, int x, int y, int z) {
@@ -175,7 +172,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         double tread = lowFloor - (high.y - 1);
         if(tread >= 1 || tread + entity.getStepHeight() < 1)
             return false;
-        VoxelShape stairs = stateAt(high.x, high.y - 1, high.z).getCollisionShape(context.getWorld(), probe);
+        VoxelShape stairs = shapeAt(high.x, high.y - 1, high.z);
         double width = entity.getWidth();
         int dx = high.x - low.x;
         int dz = high.z - low.z;
@@ -242,9 +239,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                 continue;
             BlockState state = stateAt(x, y + up, z);
             // A door's upper half turns after its lower one, and the path is planned again in between
-            if(state.getBlock() instanceof DoorBlock && state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER)
-                state = stateAt(x, y + up - 1, z);
-            VoxelShape side = state.getCollisionShape(context.getWorld(), probe).getFace(face);
+            boolean upperHalf = state.getBlock() instanceof DoorBlock && state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER;
+            VoxelShape side = shapeAt(x, upperHalf ? y + up - 1 : y + up, z).getFace(face);
             if(side.getMin(Direction.Axis.Y) + up < rise + entity.getHeight() && side.getMax(Direction.Axis.Y) + up > rise + entity.getStepHeight() && side.getMax(across) - side.getMin(across) > 1 - entity.getWidth())
                 return true;
         }
@@ -255,6 +251,10 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return context.getBlockState(probe.set(x, y, z));
     }
 
+    private VoxelShape shapeAt(int x, int y, int z) {
+        return stateAt(x, y, z).getCollisionShape(context.getWorld(), probe);
+    }
+
     // The tag holds vines too; they have no shape and are no way up or down
     private boolean isClimbable(int x, int y, int z) {
         BlockState state = stateAt(x, y, z);
@@ -263,7 +263,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
 
     private boolean isPassable(int x, int y, int z) {
         BlockState state = stateAt(x, y, z);
-        return isClimbable(x, y, z) || state.getCollisionShape(context.getWorld(), probe).isEmpty()
+        return isClimbable(x, y, z) || shapeAt(x, y, z).isEmpty()
                 || Openable.of(state, stateAt(x, y - 1, z)) == Openable.HATCH && !isLocked(x, y, z);
     }
 
@@ -384,7 +384,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
 
     // Passable, or only blocked at the side, like an open trapdoor
     private boolean hasRoom(int x, int y, int z) {
-        return isPassable(x, y, z) || !coversMiddle(stateAt(x, y, z).getCollisionShape(context.getWorld(), probe), entity.getWidth());
+        return isPassable(x, y, z) || !coversMiddle(shapeAt(x, y, z), entity.getWidth());
     }
 
     private boolean hasLanding(int x, int y, int z) {

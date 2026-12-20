@@ -126,8 +126,8 @@ public class NpcDebugSync {
     }
 
     private static String label(NpcEntity npc) {
-        String who = npc.getIdentity().flatMap(identity -> identity.npcClass().getKey()).map(key -> key.getValue().getPath()).orElse("npc");
-        String job = npc.getIdentity().flatMap(NpcIdentity::job).flatMap(entry -> entry.getKey()).map(key -> " [" + key.getValue().getPath() + "]").orElse("");
+        String who = npc.identity().npcClass().getKey().map(key -> key.getValue().getPath()).orElse("npc");
+        String job = npc.identity().job().flatMap(entry -> entry.getKey()).map(key -> " [" + key.getValue().getPath() + "]").orElse("");
         String activity = npc.isSleeping() ? "sleeping" : Objects.toString(NpcSchedule.activity(npc), "no schedule");
         List<String> goals = npc.goalSelector.getGoals().stream().filter(PrioritizedGoal::isRunning).map(goal -> goal.getGoal().getClass())
                 .map(type -> type.isAnonymousClass() ? type.getSuperclass().getSimpleName() : type.getSimpleName()).toList();

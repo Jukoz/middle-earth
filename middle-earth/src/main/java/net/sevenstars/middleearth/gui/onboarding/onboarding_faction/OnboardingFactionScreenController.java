@@ -357,7 +357,7 @@ public class OnboardingFactionScreenController {
                 .filter(npcClass -> npcClass.value().race().getValue().equals(selectedRace.getId())).toList();
         RegistryEntry<NpcClass> npcClass = Util.getRandom(classes, world.random);
         preview = new NpcEntity(npcClass.value().entityType(), world);
-        preview.setUp(npcClass, Optional.empty(), false);
+        preview.setUp(npcClass, Optional.empty());
         // Its gear is not drawn far from the camera
         preview.setPosition(MinecraftClient.getInstance().player.getEntityPos());
         return preview;

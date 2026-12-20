@@ -1,8 +1,9 @@
 package net.sevenstars.middleearth.features.npcs.wild;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -11,14 +12,12 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.rule.GameRules;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
-import net.sevenstars.middleearth.utils.SpawnUtil;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 
@@ -107,9 +106,7 @@ public class WildFolk {
 
     // Solid ground to stand on and room for an NPC, which is the same for every race
     private static boolean standable(ServerWorld world, BlockPos pos) {
-        return SpawnUtil.canSpawn(pos, world, SpawnReason.EVENT)
-                && SpawnHelper.isClearForSpawn(world, pos, world.getBlockState(pos), world.getFluidState(pos), NpcEntityTypes.HUMAN)
-                && SpawnHelper.isClearForSpawn(world, pos.up(), world.getBlockState(pos.up()), world.getFluidState(pos.up()), NpcEntityTypes.HUMAN);
+        return SpawnLocationTypes.ON_GROUND.isSpawnPositionOk(world, pos, NpcEntityTypes.HUMAN) && !world.getBlockState(pos.down()).isIn(BlockTags.LOGS);
     }
 
     private static Box around(ServerWorld world, BlockPos center, int reach) {

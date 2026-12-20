@@ -14,14 +14,12 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Optional;
 
 // At its station in work hours it faces the block and works it, a stroke on an interval, for a job with station kinds. Nothing is made
 // A stall is linked by the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
@@ -47,16 +45,12 @@ public class WorkGoal extends Goal {
     // Once a second, and one try in three: a pause between bouts of a few seconds, in which it can glance at someone passing
     @Override
     public boolean canStart() {
-        if((npc.age + npc.getId()) % 20 != 0 || npc.getRandom().nextInt(3) != 0 || npc.getTarget() != null || npc.hasVehicle())
+        if((npc.age + npc.getId()) % 20 != 0 || npc.getRandom().nextInt(3) != 0 || npc.hasVehicle() || !NpcSchedule.atLink(npc) || !npc.isInPositionTargetRange())
             return false;
-        // The anchor is the link only once setHome has moved it there
-        Optional<BlockPos> current = NpcSchedule.link(npc);
-        if(current.isEmpty() || !npc.getPositionTarget().equals(current.get()) || !npc.isInPositionTargetRange())
-            return false;
-        List<StationKind> stations = npc.getIdentity().flatMap(NpcIdentity::job).map(job -> job.value().stations()).orElse(List.of());
+        List<StationKind> stations = npc.identity().job().map(job -> job.value().stations()).orElse(List.of());
         if(stations.isEmpty())
             return false;
-        link = current.get();
+        link = npc.getPositionTarget();
         World world = npc.getEntityWorld();
         // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
         boolean stall = stations.contains(StationKind.STALL) && world.getBlockState(link).getCollisionShape(world, link).isEmpty();

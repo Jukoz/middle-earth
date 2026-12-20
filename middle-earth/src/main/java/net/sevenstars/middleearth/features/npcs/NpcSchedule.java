@@ -14,7 +14,6 @@ import net.minecraft.world.attribute.timeline.TrackEvaluator;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.npcs.NpcEntity.Stance;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import org.jetbrains.annotations.Nullable;
@@ -91,9 +90,9 @@ public class NpcSchedule {
     // One that shuns the sun keeps night hours, the day track half a period late
     public static @Nullable Activity activity(NpcEntity npc) {
         Optional<BlockPos> bed = npc.household().bed();
-        if(bed.isEmpty() || npc.getIdentity().isEmpty())
+        if(bed.isEmpty())
             return null;
-        NpcIdentity identity = npc.getIdentity().get();
+        NpcIdentity identity = npc.identity();
         BlockPos head = bed.get();
         long time = npc.getEntityWorld().getTimeOfDay();
         if(identity.npcClass().value().shunsSun())
@@ -123,7 +122,7 @@ public class NpcSchedule {
         if(npc.getTarget() != null) {
             // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter keeps the point it fought from, else where it was born or left, else none
             BlockPos home = null;
-            if(npc.stance() == Stance.FIGHT)
+            if(npc.fights())
                 home = !npc.isResident() ? npc.wildHome() : npc.hasPositionTarget() ? npc.getPositionTarget() : npc.household().bed().get();
             if(home == null)
                 npc.clearPositionTarget();
@@ -162,9 +161,9 @@ public class NpcSchedule {
         return !npc.hasPositionTarget() || npc.getPositionTarget().isWithinDistance(pos, radius);
     }
 
-    // Holding one of its links: the ring round a bed at rest is as wide as a link's, so the radius alone does not say
-    private static boolean atLink(NpcEntity npc) {
-        return npc.getPositionTargetRange() <= SHARED_RADIUS && npc.household().links().contains(npc.getPositionTarget());
+    // Holding one of its links. In a fight the link stays as the chase ring's centre
+    public static boolean atLink(NpcEntity npc) {
+        return npc.getTarget() == null && npc.household().links().contains(npc.getPositionTarget());
     }
 
     // An enemy a fighter may take on sight: in view inside the ring round its home point

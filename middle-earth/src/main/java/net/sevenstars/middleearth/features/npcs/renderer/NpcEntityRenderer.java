@@ -29,7 +29,6 @@ import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.registries.AtlasesME;
 import net.sevenstars.middleearth.utils.ItemTagsME;
 
-import java.util.Map;
 
 @Environment(EnvType.CLIENT)
 public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityRenderState, BipedEntityModel<NpcEntityRenderState>> {
@@ -69,10 +68,10 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     @Override
     public void updateRenderState(NpcEntity npc, NpcEntityRenderState state, float tickDelta) {
         super.updateRenderState(npc, state, tickDelta);
-        NpcTextureData textures = npc.getTextures().orElse(null);
-        state.parts = textures == null ? Map.of() : textures.parts();
+        NpcTextureData textures = npc.identity().textures();
+        state.parts = textures.parts();
         state.simplified = ClientConfigME.ENABLE_SIMPLIFIED_CHARACTER_RENDERING && state.parts.containsKey(NpcRenderedPart.SIMPLIFIED_SKIN);
-        state.emissiveEyes = textures != null && textures.emissiveEyes() && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
+        state.emissiveEyes = textures.emissiveEyes() && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
         state.blinking = npc.age % BLINK_INTERVAL >= BLINK_INTERVAL - BLINK_DURATION;
         state.detailed = state.within(ClientConfigME.LOD_NPC_FEATURES_DISTANCE);
 

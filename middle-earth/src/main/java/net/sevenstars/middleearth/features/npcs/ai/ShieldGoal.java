@@ -11,12 +11,7 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 // Raises the off-hand shield against a shooter and lowers it within reach, so that the melee goal can strike
 // Holds no control, as the melee goal keeps walking and striking with the shield up. Vanilla has no goal that raises a shield
 public class ShieldGoal extends Goal {
-    // Ticks a shield stays down once a blow has knocked it down, as an axe's 5 seconds on a player
-    private static final int DISABLED_TICKS = 100;
-
     private final NpcEntity npc;
-    // The age from which it may be raised again
-    private int disabledUntil;
 
     public ShieldGoal(NpcEntity npc) {
         this.npc = npc;
@@ -28,23 +23,18 @@ public class ShieldGoal extends Goal {
 
     private boolean wants() {
         LivingEntity target = npc.getTarget();
-        return target != null && npc.getOffHandStack().contains(DataComponentTypes.BLOCKS_ATTACKS) && npc.stance() == NpcEntity.Stance.FIGHT
+        return npc.fights() && npc.getOffHandStack().contains(DataComponentTypes.BLOCKS_ATTACKS)
                 && !RangedGoal.holdsRanged(npc) && shoots(target) && !npc.isInAttackRange(target);
     }
 
     @Override
     public boolean canStart() {
-        return npc.age >= disabledUntil && wants();
+        return npc.age >= npc.shieldDownUntil() && wants();
     }
 
-    // Something other than this goal lowered it, an axe's blow as the shield took it
     @Override
     public boolean shouldContinue() {
-        if(!npc.isUsingItem()) {
-            disabledUntil = npc.age + DISABLED_TICKS;
-            return false;
-        }
-        return wants();
+        return npc.isUsingItem() && wants();
     }
 
     @Override

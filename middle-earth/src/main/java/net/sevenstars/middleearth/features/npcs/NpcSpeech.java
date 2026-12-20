@@ -19,7 +19,7 @@ public class NpcSpeech {
     public enum Tone { FRIEND, STRANGER, FOE }
 
     public static Text line(NpcEntity npc, PlayerEntity player) {
-        Optional<RegistryKey<NpcJob>> job = npc.getIdentity().flatMap(NpcIdentity::job).flatMap(entry -> entry.getKey());
+        Optional<RegistryKey<NpcJob>> job = npc.identity().job().flatMap(entry -> entry.getKey());
         // A prisoner has no work hours
         if(job.isPresent() && (npc.isPrisoner() || NpcSchedule.activity(npc) == Activity.WORK))
             return Text.translatable(jobKey(job.get()));

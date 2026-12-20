@@ -16,8 +16,8 @@ public class StrollGoal extends WanderAroundFarGoal {
 
     private final NpcEntity npc;
 
-    public StrollGoal(NpcEntity npc) {
-        super(npc, 0.6);
+    public StrollGoal(NpcEntity npc, double speed) {
+        super(npc, speed);
         this.npc = npc;
     }
 
@@ -38,11 +38,18 @@ public class StrollGoal extends WanderAroundFarGoal {
     // Most spots indoors are out of reach, so walk part of the way instead
     @Override
     public void start() {
+        npc.setTakesStairs(true);
         Path path = findStroll(BlockPos.ofFloored(targetX, targetY, targetZ));
         BlockPos end = path == null ? null : strollEnd(path);
         path = end == null ? null : findStroll(end);
         if(path != null && path.reachesTarget())
             mob.getNavigation().startMovingAlong(path, speed);
+    }
+
+    @Override
+    public void stop() {
+        npc.setTakesStairs(false);
+        super.stop();
     }
 
     // Stops before leaving its home radius, and before it would get wet
@@ -68,11 +75,7 @@ public class StrollGoal extends WanderAroundFarGoal {
         return end.penalty == 0 && mob.isInPositionTargetRange(end.getBlockPos()) && mob.getEntityWorld().getBlockState(floor).isSideSolidFullSquare(mob.getEntityWorld(), floor, Direction.UP);
     }
 
-    // By the stairs, and down nothing it can't climb back up
     private @Nullable Path findStroll(BlockPos spot) {
-        npc.setTakesStairs(true);
-        Path path = npc.getNavigation().findPathTo(spot, 1, STROLL_LENGTH);
-        npc.setTakesStairs(false);
-        return path;
+        return npc.getNavigation().findPathTo(spot, 1, STROLL_LENGTH);
     }
 }

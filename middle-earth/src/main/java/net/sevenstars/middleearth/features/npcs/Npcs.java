@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
@@ -22,6 +23,9 @@ public class Npcs implements Feature {
         WildFolk.register();
         // The schedule's tracks must exist before the server reads the timeline
         Feature.load(NpcSchedule.class);
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> NpcRegistry.validate(server.getRegistryManager()));
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            NpcRegistry.validate(server.getRegistryManager());
+            NpcSchedule.checkTimeline(server.getRegistryManager().getOrThrow(RegistryKeys.TIMELINE));
+        });
     }
 }

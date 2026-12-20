@@ -18,6 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.function.Predicate;
+
 // Opens the next shut door, large door, gate or hatch on the path and shuts it again once the npc has been through
 public class OpenGoal extends Goal {
     private static final Logger LOG = LoggerFactory.getLogger("OpenGoal");
@@ -69,15 +71,17 @@ public class OpenGoal extends Goal {
         if(kind == null || state.get(Properties.OPEN) || !kind.mayOpen(npc, world, at, state))
             return false;
         // A door hung as a shutter beside the way is walked past; opened, its leaf would swing across
-        if(kind == Openable.DOOR && !stepsAlong(path, index, state.get(DoorBlock.FACING).getAxis()))
-            return false;
+        if(kind == Openable.DOOR) {
+            Direction.Axis axis = state.get(DoorBlock.FACING).getAxis();
+            if(!eitherNeighbour(path, index, pos -> pos.getComponentAlongAxis(axis) != at.getComponentAlongAxis(axis)))
+                return false;
+        }
         // A hatch is opened to climb up through it or to step down onto the ladder under it, not to walk across
-        return kind != Openable.HATCH || index > 0 && path.getNodePos(index - 1).equals(at.down()) || index + 1 < path.getLength() && path.getNodePos(index + 1).equals(at.down());
+        return kind != Openable.HATCH || eitherNeighbour(path, index, at.down()::equals);
     }
 
-    private static boolean stepsAlong(Path path, int index, Direction.Axis axis) {
-        int at = path.getNodePos(index).getComponentAlongAxis(axis);
-        return index > 0 && path.getNodePos(index - 1).getComponentAlongAxis(axis) != at || index + 1 < path.getLength() && path.getNodePos(index + 1).getComponentAlongAxis(axis) != at;
+    private static boolean eitherNeighbour(Path path, int index, Predicate<BlockPos> test) {
+        return index > 0 && test.test(path.getNodePos(index - 1)) || index + 1 < path.getLength() && test.test(path.getNodePos(index + 1));
     }
 
     @Override
@@ -150,16 +154,18 @@ public class OpenGoal extends Goal {
     // Shuts it unless someone stands in the opening, trying while the npc is near and giving up once it is gone or the goal is over
     // With no area what was opened is gone
     private void shut(@Nullable Box area, boolean ending) {
+        World world = npc.getEntityWorld();
+        boolean occupied = area != null && !world.getEntitiesByClass(LivingEntity.class, area, other -> area.contains(other.getEntityPos())).isEmpty();
+        if(occupied && !ending && !isGone())
+            return;
         if(area != null) {
-            World world = npc.getEntityWorld();
             BlockPos origin = opening.origin();
-            if(world.getEntitiesByClass(LivingEntity.class, area, other -> area.contains(other.getEntityPos())).isEmpty()) {
+            if(occupied)
+                LOG.debug("left {} open at {}, someone is in it", opening.block(), origin);
+            else {
                 opening.kind().setOpen(npc, world, world.getBlockState(origin), origin, false);
                 LOG.debug("shut {} at {}", opening.block(), origin);
-            } else if(!ending && !isGone())
-                return;
-            else
-                LOG.debug("left {} open at {}, someone is in it", opening.block(), origin);
+            }
         }
         opening = null;
     }

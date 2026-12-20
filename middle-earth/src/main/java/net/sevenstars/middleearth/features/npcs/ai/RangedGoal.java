@@ -6,6 +6,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -30,7 +31,6 @@ import java.util.EnumSet;
 // Vanilla's BowAttackGoal for any bow or crossbow, aiming with a lead: the stock goals take only a hostile mob
 // A crossbow is loaded by vanilla as it is drawn, and loosed here as a bow is, so that it is never worn down
 public class RangedGoal extends Goal {
-    private static final double SPEED = 1.0;
     // In blocks
     private static final float RANGE = 16;
     private static final float SQUARED_RANGE = RANGE * RANGE;
@@ -45,22 +45,29 @@ public class RangedGoal extends Goal {
     private static final int REPATH = 25;
     private static final int REPATH_SPREAD = 10;
     private static final int UNREACHED = 20;
-    // Blocks a search may cover: the follow range of 32 it targets within, and room for a way round
-    private static final int LENGTH = 48;
+    // Blocks past its follow range that a search may cover, for a way round
+    private static final int ROOM = 16;
+    // Ticks in view before it holds its ground, and between changes of strafe
+    private static final int SEEN = 20;
+    private static final int STRAFE = 20;
+    // The sight counter below which it gives up the draw
+    private static final int UNSEEN = -60;
 
     private final NpcEntity npc;
+    private final double speed;
     private int cooldown = -1;
     private int targetSeeingTicker;
     private boolean movingToLeft;
     private boolean backward;
-    private int combatTicks = -1;
+    private int combatTicks;
     // Ticks to the next look along the line, above zero while a friend was in it at the last look
     private int held;
     // Ticks to the next search for a way closer
     private int repath;
 
-    public RangedGoal(NpcEntity npc) {
+    public RangedGoal(NpcEntity npc, double speed) {
         this.npc = npc;
+        this.speed = speed;
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
@@ -70,7 +77,7 @@ public class RangedGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return npc.getTarget() != null && holdsRanged(npc) && npc.stance() == NpcEntity.Stance.FIGHT;
+        return holdsRanged(npc) && npc.fights();
     }
 
     @Override
@@ -111,15 +118,16 @@ public class RangedGoal extends Goal {
             targetSeeingTicker++;
         else
             targetSeeingTicker--;
-        if(squaredDistance <= SQUARED_RANGE && targetSeeingTicker >= 20) {
+        boolean inRange = squaredDistance <= SQUARED_RANGE && targetSeeingTicker >= SEEN;
+        if(inRange) {
             npc.getNavigation().stop();
             combatTicks++;
         } else {
             if(--repath <= 0)
                 closeIn(target);
-            combatTicks = -1;
+            combatTicks = 0;
         }
-        if(combatTicks >= 20) {
+        if(combatTicks >= STRAFE) {
             // Held for a friend, it keeps circling one way to find a clear line
             if(held <= 0 && npc.getRandom().nextFloat() < 0.3)
                 movingToLeft = !movingToLeft;
@@ -127,7 +135,7 @@ public class RangedGoal extends Goal {
                 backward = !backward;
             combatTicks = 0;
         }
-        if(combatTicks > -1) {
+        if(inRange) {
             if(squaredDistance > SQUARED_RANGE * 0.75f)
                 backward = false;
             else if(squaredDistance < SQUARED_RANGE * 0.25f)
@@ -139,39 +147,42 @@ public class RangedGoal extends Goal {
             npc.lookAtEntity(target, 30, 30);
         } else
             npc.getLookControl().lookAt(target, 30, 30);
-        if(npc.isUsingItem()) {
-            RangedWeaponTypesME type = RangedWeaponTypesME.of(npc.getMainHandStack());
-            if(!canSee && targetSeeingTicker < -60) {
-                npc.clearActiveItem();
-                held = 0;
-            }
-            else if(canSee && npc.getItemUseTime() >= type.drawTicks && --held <= 0) {
-                Vec3d from = npc.getEyePos();
-                Vec3d ahead = target.getBoundingBox().getCenter().subtract(from);
-                LivingEntity friend = friendInTheWay(from, ahead, target);
-                if(friend != null) {
-                    // Left of a heading (x, z) is (z, -x)
-                    boolean friendOnLeft = (friend.getX() - from.x) * ahead.z - (friend.getZ() - from.z) * ahead.x > 0;
-                    movingToLeft = !friendOnLeft;
-                    held = HOLD_INTERVAL;
-                } else {
-                    npc.clearActiveItem();
-                    shoot(target, type.arrowSpeed);
-                }
-            }
-        } else if(--cooldown <= 0 && targetSeeingTicker >= -60)
-            npc.setCurrentHand(Hand.MAIN_HAND);
+        if(!npc.isUsingItem()) {
+            if(--cooldown <= 0 && targetSeeingTicker >= UNSEEN)
+                npc.setCurrentHand(Hand.MAIN_HAND);
+            return;
+        }
+        RangedWeaponTypesME type = RangedWeaponTypesME.of(npc.getMainHandStack());
+        if(!canSee && targetSeeingTicker < UNSEEN) {
+            npc.clearActiveItem();
+            held = 0;
+            return;
+        }
+        if(!canSee || npc.getItemUseTime() < type.drawTicks || --held > 0)
+            return;
+        Vec3d from = npc.getEyePos();
+        Vec3d ahead = target.getBoundingBox().getCenter().subtract(from);
+        LivingEntity friend = friendInTheWay(from, ahead, target);
+        if(friend != null) {
+            // Left of a heading (x, z) is (z, -x)
+            boolean friendOnLeft = (friend.getX() - from.x) * ahead.z - (friend.getZ() - from.z) * ahead.x > 0;
+            movingToLeft = !friendOnLeft;
+            held = HOLD_INTERVAL;
+        } else {
+            npc.clearActiveItem();
+            shoot(target, type.arrowSpeed);
+        }
     }
 
     // Between searches the navigation walks the path it has. A search that finds none, as when it is knocked into the air, leaves that path be
     private void closeIn(LivingEntity target) {
         EntityNavigation navigation = npc.getNavigation();
-        Path path = navigation.findPathTo(target.getBlockPos(), 1, LENGTH);
+        Path path = navigation.findPathTo(target.getBlockPos(), 1, (int) npc.getAttributeValue(EntityAttributes.FOLLOW_RANGE) + ROOM);
         if(path == null) {
             repath = 1;
             return;
         }
-        navigation.startMovingAlong(path, SPEED);
+        navigation.startMovingAlong(path, speed);
         repath = REPATH + npc.getRandom().nextInt(REPATH_SPREAD) + (path.reachesTarget() ? 0 : UNREACHED);
     }
 

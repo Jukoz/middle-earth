@@ -14,10 +14,11 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.Optional;
 
-public record NpcIdentity(RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job) {
+public record NpcIdentity(RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcTextureData textures) {
     public static final Codec<NpcIdentity> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             RegistryFixedCodec.of(DynamicRegistriesME.NPC_CLASS).fieldOf("class").forGetter(NpcIdentity::npcClass),
-            RegistryFixedCodec.of(DynamicRegistriesME.NPC_JOB).optionalFieldOf("job").forGetter(NpcIdentity::job)
+            RegistryFixedCodec.of(DynamicRegistriesME.NPC_JOB).optionalFieldOf("job").forGetter(NpcIdentity::job),
+            NpcTextureData.CODEC.optionalFieldOf("textures", NpcTextureData.NONE).forGetter(NpcIdentity::textures)
     ).apply(instance, NpcIdentity::new));
 
     public static final PacketCodec<RegistryByteBuf, NpcIdentity> PACKET_CODEC = PacketCodecs.registryCodec(CODEC);

@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -14,7 +15,7 @@ import java.util.UUID;
 
 public class NpcAlarm {
     // Vanilla forgets attackers after 5 seconds, which would end fights with neutrals
-    private static final long GRUDGE_TICKS = 20 * 60;
+    private static final long GRUDGE_TICKS = SharedConstants.TICKS_PER_MINUTE;
 
     // Offender to the tick the grudge ends, not saved
     private final Map<UUID, Long> grudges = new HashMap<>();

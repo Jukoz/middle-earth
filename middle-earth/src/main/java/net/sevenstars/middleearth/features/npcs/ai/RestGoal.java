@@ -15,9 +15,9 @@ import java.util.EnumSet;
 
 // Holds move, look and jump while it runs: vanilla's goals go on running under a sleeper
 public class RestGoal extends Goal {
-    // Blocks from the bed's middle at which it lies down: the walk ends beside the bed, or on its other half
+    // Blocks from the bed's middle at which it lies down: the walk ends beside the bed, on its other half, or on a bunk's ladder
     private static final double REACH = 2.5;
-    // Ticks of its rest, a quarter of the night, in which it has to find its way. After that it is in bed the moment nobody is there to see
+    // Ticks of its rest in which it has to find its way. After that it is in bed the moment nobody is there to see
     private static final int LOST = 3000;
     // Blocks from a player to it and to its bed at which that goes unseen
     private static final int UNSEEN = 48;
@@ -37,7 +37,8 @@ public class RestGoal extends Goal {
     }
 
     private boolean near(BlockPos bed) {
-        return npc.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(bed)) < REACH * REACH;
+        // Wherever the walk home stops counts too: a corner cell of that ring is past the reach
+        return npc.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(bed)) < REACH * REACH || bed.equals(npc.getPositionTarget()) && npc.isInPositionTargetRange();
     }
 
     private boolean lost(BlockPos bed) {
