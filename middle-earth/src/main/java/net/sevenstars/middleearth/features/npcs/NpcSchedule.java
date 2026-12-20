@@ -29,6 +29,9 @@ public class NpcSchedule {
     public static final int HOME_RADIUS = 32;
     // Blocks round a link, or a bed at rest, that count as being at it
     private static final int STATION_RADIUS = 2;
+    // Blocks round a link for one who finds somebody standing at it: the room before a station can be a single cell
+    private static final int SHARED_RADIUS = 3;
+    private static final double BESIDE = 1.5;
     // Ticks at one link before the next
     private static final int WORK_SPELL = 600;
     // Blocks round its home point in which a fighter takes on an enemy in view, smaller at a post
@@ -142,10 +145,16 @@ public class NpcSchedule {
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
-            radius = STATION_RADIUS;
+            radius = shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
         } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
+    }
+
+    // Somebody else stands at the link and this one is right beside them: behind them in the way in, not past a wall
+    private static boolean shared(NpcEntity npc, BlockPos link) {
+        return !npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(BESIDE), other -> other != npc
+                && other.squaredDistanceTo(npc) < BESIDE * BESIDE && other.getBlockPos().getSquaredDistance(link) < STATION_RADIUS * STATION_RADIUS).isEmpty();
     }
 
     // Inside the ring round its home point, or with none
@@ -155,7 +164,7 @@ public class NpcSchedule {
 
     // Holding one of its links: the ring round a bed at rest is as wide as a link's, so the radius alone does not say
     private static boolean atLink(NpcEntity npc) {
-        return npc.getPositionTargetRange() == STATION_RADIUS && npc.household().links().contains(npc.getPositionTarget());
+        return npc.getPositionTargetRange() <= SHARED_RADIUS && npc.household().links().contains(npc.getPositionTarget());
     }
 
     // An enemy a fighter may take on sight: in view inside the ring round its home point
