@@ -9,7 +9,6 @@ public class NpcTranslations {
     public static void generate(FabricLanguageProvider.TranslationBuilder builder) {
         builder.add(BedTags.key("not_bed"), "There is no bed at %s");
         builder.add(BedTags.key("untagged"), "The bed at %s has no tag. Give it a place and nest with set first");
-        builder.add(BedTags.key("not_marker"), "There is no structure marker at %s");
         builder.add(BedTags.key("unknown"), "Nothing is registered as %s");
         builder.add(BedTags.key("no_nest"), "%s has no nest %s");
         builder.add(BedTags.key("no_link"), "The bed has no link to %s");
@@ -17,7 +16,6 @@ public class NpcTranslations {
         builder.add(BedTags.key("show_watch"), ", watch %s");
         builder.add(BedTags.key("show_class"), ", class %s");
         builder.add(BedTags.key("cleared"), "Removed the tag from the bed at %s");
-        builder.add(BedTags.key("marker"), "The marker at %s is now %s");
         builder.add(BedTags.key("check"), "%s of %s beds within %s blocks need attention. Click one to teleport there");
         builder.add(BedTags.key("check_none"), "All %s beds within %s blocks are tagged and linked");
         builder.add(BedTags.key("check_untagged"), "untagged: nobody will live here");

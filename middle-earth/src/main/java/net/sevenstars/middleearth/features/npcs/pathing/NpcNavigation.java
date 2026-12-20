@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.npcs.pathing;
 
+import com.google.common.collect.MapMaker;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
@@ -8,6 +9,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
 
 public class NpcNavigation extends MobNavigation {
     // At 64 vanilla refused a 49 block path around a house
@@ -19,6 +22,11 @@ public class NpcNavigation extends MobNavigation {
 
     // World time of the last such change that was not a door or gate
     private long changedNearby;
+    // The length cap of each search that had one, by the path it found. Weak and by identity: a path's hash moves as it is walked
+    private final Map<Path, Integer> caps = new MapMaker().weakKeys().makeMap();
+    // The cap the path being walked was found with, 0 for none, and the one a replan under way searches with
+    private int walkedCap;
+    private int replanCap;
 
     public NpcNavigation(MobEntity mob, World world) {
         super(mob, world);
@@ -38,7 +46,22 @@ public class NpcNavigation extends MobNavigation {
     public boolean startMovingAlong(@Nullable Path path, double speed) {
         if(isIdle())
             stop();
+        walkedCap = path == null ? 0 : caps.getOrDefault(path, 0);
         return super.startMovingAlong(path, speed);
+    }
+
+    @Override
+    public @Nullable Path findPathTo(BlockPos target, int distance, int maxLength) {
+        Path path = super.findPathTo(target, distance, maxLength);
+        if(path != null)
+            caps.put(path, maxLength);
+        return path;
+    }
+
+    // Vanilla replans with the full follow range, which would turn a short walk into a long one
+    @Override
+    public @Nullable Path findPathTo(BlockPos target, int distance) {
+        return replanCap > 0 ? findPathTo(target, distance, replanCap) : super.findPathTo(target, distance);
     }
 
     public long changedNearby() {
@@ -61,9 +84,14 @@ public class NpcNavigation extends MobNavigation {
     // Vanilla can't search in mid-air and drops the path, so wait until it lands. tick() retries
     @Override
     public void recalculatePath() {
-        if(isAtValidPosition())
-            super.recalculatePath();
-        else
+        if(isAtValidPosition()) {
+            replanCap = walkedCap;
+            try {
+                super.recalculatePath();
+            } finally {
+                replanCap = 0;
+            }
+        } else
             inRecalculationCooldown = true;
     }
 

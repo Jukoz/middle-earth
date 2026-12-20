@@ -4,10 +4,8 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.Waterloggable;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
@@ -27,11 +25,9 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
-import java.util.Optional;
-
-// Says what blocks cannot, such as where a guard stands. Invisible, no collision and replaceable like a light block,
+// No npc opens the door, gate or hatch it faces, for cells. Invisible, no collision and replaceable like a light block,
 // and only outlined for a player holding it
-public class MarkerBlock extends BlockWithEntity implements Waterloggable {
+public class MarkerBlock extends Block implements Waterloggable {
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
 
@@ -46,21 +42,15 @@ public class MarkerBlock extends BlockWithEntity implements Waterloggable {
             for(Direction side : Direction.Type.HORIZONTAL) {
                 BlockPos beside = cell.offset(side);
                 BlockState state = world.getBlockState(beside);
-                if(state.getBlock() instanceof MarkerBlock && state.get(FACING) == side.getOpposite()
-                        && world.getBlockEntity(beside) instanceof MarkerBlockEntity marker && marker.kind().equals(Optional.of(MarkerKind.OFF_LIMITS)))
+                if(state.getBlock() instanceof MarkerBlock && state.get(FACING) == side.getOpposite())
                     return true;
             }
         return false;
     }
 
     @Override
-    protected MapCodec<? extends BlockWithEntity> getCodec() {
+    protected MapCodec<? extends Block> getCodec() {
         return createCodec(MarkerBlock::new);
-    }
-
-    @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new MarkerBlockEntity(pos, state);
     }
 
     @Override

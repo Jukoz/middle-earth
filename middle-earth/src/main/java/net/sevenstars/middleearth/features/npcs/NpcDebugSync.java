@@ -16,11 +16,11 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.world.chunk.ChunkSection;
+import net.minecraft.world.chunk.WorldChunk;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTags;
-import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlockEntity;
-import net.sevenstars.middleearth.features.npcs.settlement.MarkerKind;
 import net.sevenstars.middleearth.features.npcs.settlement.TagWand;
 
 import java.util.ArrayList;
@@ -91,13 +91,35 @@ public class NpcDebugSync {
         List<Npc> npcs = world.getEntitiesByClass(NpcEntity.class, new Box(player.getBlockPos()).expand(RANGE), NpcEntity::isAlive).stream().map(NpcDebugSync::npc).toList();
         Optional<BlockPos> selected = TagWand.selected(player);
         List<Spot> spots = new ArrayList<>();
-        for(BlockEntity blockEntity : BedTags.blockEntitiesNear(world, player.getBlockPos(), RANGE)) {
+        for(BlockEntity blockEntity : BedTags.blockEntitiesNear(world, player.getBlockPos(), RANGE))
             if(BedTags.isBedHead(blockEntity))
                 spots.add(bed(world, blockEntity, selected.filter(blockEntity.getPos()::equals).isPresent()));
-            else if(blockEntity instanceof MarkerBlockEntity marker)
-                spots.add(new Spot(marker.getPos(), "marker: " + marker.kind().map(MarkerKind::asString).orElse("no kind"), marker.kind().isPresent() ? MARKER : BAD, List.of()));
-        }
+        markers(world, player.getBlockPos(), spots);
         return new Payload(npcs, spots);
+    }
+
+    // Only the sections whose palette holds a marker are scanned
+    private static void markers(ServerWorld world, BlockPos center, List<Spot> spots) {
+        for(int cx = (center.getX() - RANGE) >> 4; cx <= (center.getX() + RANGE) >> 4; cx++)
+            for(int cz = (center.getZ() - RANGE) >> 4; cz <= (center.getZ() + RANGE) >> 4; cz++) {
+                WorldChunk chunk = world.getChunkManager().getWorldChunk(cx, cz);
+                if(chunk == null)
+                    continue;
+                ChunkSection[] sections = chunk.getSectionArray();
+                for(int i = 0; i < sections.length; i++) {
+                    if(!sections[i].hasAny(state -> state.isOf(NpcBlocks.STRUCTURE_MARKER)))
+                        continue;
+                    BlockPos.Mutable pos = new BlockPos.Mutable();
+                    for(int y = 0; y < 16; y++)
+                        for(int z = 0; z < 16; z++)
+                            for(int x = 0; x < 16; x++)
+                                if(sections[i].getBlockState(x, y, z).isOf(NpcBlocks.STRUCTURE_MARKER)) {
+                                    pos.set((cx << 4) + x, (chunk.sectionIndexToCoord(i) << 4) + y, (cz << 4) + z);
+                                    if(pos.isWithinDistance(center, RANGE))
+                                        spots.add(new Spot(pos.toImmutable(), "off limits", MARKER, List.of()));
+                                }
+                }
+            }
     }
 
     private static Spot bed(ServerWorld world, BlockEntity bed, boolean selected) {

@@ -102,16 +102,11 @@ public class NpcSpeechTranslations {
         job(builder, NpcJobs.COOK, "Out of my kitchen, unless you mean to stir.");
         job(builder, NpcJobs.POTTER, "Good clay, a steady hand, and patience. That is all there is to it.");
         job(builder, NpcJobs.WOODCUTTER, "Cold nights are coming. This pile will not stack itself.");
-        job(builder, NpcJobs.FISHER, "Hush now. You will scare them off.");
-        job(builder, NpcJobs.HUNTER, "Tracks from this morning, and still fresh. Tread quietly.");
         job(builder, NpcJobs.MINER, "Listen to the stone. It groans before it falls.");
-        job(builder, NpcJobs.LABOURER, "Work, work. There's never an end to it.");
         job(builder, NpcJobs.BEEKEEPER, "Move slowly, and they won't mind you at all.");
         job(builder, NpcJobs.INNKEEPER, "Wipe your boots and find a seat. Something is on the fire.");
         job(builder, NpcJobs.STABLES_MASTER, "Never stand behind a horse you don't know.");
         job(builder, NpcJobs.LORD, "Speak, and be brief. Others are waiting.");
-        job(builder, NpcJobs.GATE_GUARD, "Move along. I have a gate to watch.");
-        job(builder, NpcJobs.PATROL, "All quiet so far. Let us keep it that way.");
         job(builder, NpcJobs.PRISONER, "Have they forgotten me? How long has it been?");
     }
 

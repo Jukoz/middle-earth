@@ -14,7 +14,7 @@ import net.sevenstars.middleearth.features.npcs.wild.WildFolk;
 public class Npcs implements Feature {
     @Override
     public void register() {
-        Feature.load(NpcBlocks.class, NpcBlockEntities.class, NpcComponents.class, NpcTrackedData.class, NpcEntityTypes.class, NpcItems.class);
+        Feature.load(NpcBlocks.class, NpcComponents.class, NpcTrackedData.class, NpcEntityTypes.class, NpcItems.class);
         NpcEntityTypes.ALL.forEach(type -> FabricDefaultAttributeRegistry.register(type, NpcEntity.setAttributes()));
         Residents.register();
         CommandRegistrationCallback.EVENT.register(TagCommands::register);

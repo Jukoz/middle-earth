@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
@@ -24,7 +23,6 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTags;
 import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlock;
-import net.sevenstars.middleearth.features.npcs.settlement.MarkerKind;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
@@ -91,11 +89,8 @@ public class NestCheck implements DataProvider {
             BlockState state = states.get(block.getInt("state", 0));
             String at = name + " " + block.getListOrEmpty("pos") + ": ";
             NbtCompound data = block.getCompoundOrEmpty("nbt");
-            if(state.getBlock() instanceof MarkerBlock) {
-                NbtElement kind = data.get("kind");
-                if(kind == null || MarkerKind.CODEC.parse(NbtOps.INSTANCE, kind).result().isEmpty())
-                    failures.add(at + "a marker has no known kind");
-            }
+            if(state.getBlock() instanceof MarkerBlock && !data.isEmpty())
+                failures.add(at + "a marker carries block entity data");
             NbtCompound tagData = data.getCompoundOrEmpty("fabric:attachments").getCompound(Residents.BED_TAG.identifier().toString()).orElse(null);
             if(tagData == null)
                 continue;

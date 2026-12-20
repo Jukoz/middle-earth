@@ -6,7 +6,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.block.entity.BlockEntity;
@@ -38,7 +37,7 @@ import java.util.function.UnaryOperator;
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
-// The typed form of the tagging wand: tag beds and markers in a world, to save into a template with a structure block. The rules are in BedTags
+// The typed form of the tagging wand: tag beds in a world, to save into a template with a structure block. The rules are in BedTags
 public class TagCommands {
     private static final String POS = "pos";
     private static final String PLACE = "place";
@@ -50,15 +49,10 @@ public class TagCommands {
     private static final int CHECK_RADIUS = 64;
     private static final int CHECK_LINES = 20;
 
-    private static final DynamicCommandExceptionType NOT_MARKER = new DynamicCommandExceptionType(pos -> Text.translatable(BedTags.key("not_marker"), pos));
-
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess access, CommandManager.RegistrationEnvironment environment) {
         LiteralArgumentBuilder<ServerCommandSource> watch = literal("watch").then(literal("none").executes(context -> edit(context, tag -> tag.withWatch(Optional.empty()))));
         for(BedTag.Watch value : BedTag.Watch.values())
             watch.then(literal(value.asString()).executes(context -> edit(context, tag -> tag.withWatch(Optional.of(value)))));
-        var markerPos = argument(POS, BlockPosArgumentType.blockPos());
-        for(MarkerKind kind : MarkerKind.values())
-            markerPos.then(literal(kind.asString()).executes(context -> marker(context, kind)));
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
                 .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
@@ -83,8 +77,7 @@ public class TagCommands {
                                 .then(literal("link")
                                         .then(literal("add").then(argument(TARGET, BlockPosArgumentType.blockPos()).executes(context -> link(context, true))))
                                         .then(literal("remove").then(argument(TARGET, BlockPosArgumentType.blockPos()).executes(context -> link(context, false))))
-                                        .then(literal("clear").executes(context -> edit(context, tag -> tag.withLinks(List.of())))))))
-                .then(literal("marker").then(markerPos)));
+                                        .then(literal("clear").executes(context -> edit(context, tag -> tag.withLinks(List.of()))))))));
     }
 
     private static BlockEntity bed(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
@@ -156,15 +149,6 @@ public class TagCommands {
         BlockEntity bed = bed(context);
         BedTags.clear(bed);
         context.getSource().sendFeedback(() -> Text.translatable(BedTags.key("cleared"), bed.getPos().toShortString()), true);
-        return 1;
-    }
-
-    private static int marker(CommandContext<ServerCommandSource> context, MarkerKind kind) throws CommandSyntaxException {
-        BlockPos pos = BlockPosArgumentType.getLoadedBlockPos(context, POS);
-        if(!(context.getSource().getWorld().getBlockEntity(pos) instanceof MarkerBlockEntity marker))
-            throw NOT_MARKER.create(pos.toShortString());
-        marker.setKind(kind);
-        context.getSource().sendFeedback(() -> Text.translatable(BedTags.key("marker"), pos.toShortString(), kind.asString()), true);
         return 1;
     }
 
