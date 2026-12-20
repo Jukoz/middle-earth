@@ -32,6 +32,7 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -627,10 +628,22 @@ public class NpcEntity extends PathAwareEntity {
         return getTarget() == null && !getNavigation().isIdle();
     }
 
+    // A horse in its stall has nowhere to yield to, and would pen in the groom who walked in beside it
+    private boolean walksPast(Entity entity) {
+        return isPassing() && (entity instanceof NpcEntity other && other.isPassing() || entity instanceof AbstractHorseEntity && !entity.hasPassengers());
+    }
+
     @Override
     public void pushAwayFrom(Entity entity) {
-        if(!isPassing() || !(entity instanceof NpcEntity other) || !other.isPassing())
+        if(!walksPast(entity))
             super.pushAwayFrom(entity);
+    }
+
+    // The other's push moves both, so its side is skipped here too
+    @Override
+    protected void pushAway(Entity entity) {
+        if(!walksPast(entity))
+            super.pushAway(entity);
     }
 
     // Boats and minecarts pick up passengers with the plain call. A forced call, as Mount makes, skips this
