@@ -93,6 +93,9 @@ public class GoHomeGoal extends Goal {
             return;
         BlockPos home = walkingTo;
         walkingTo = null;
+        // The navigation would walk the path to the old home out with no goal behind it
+        if(!home.equals(npc.getPositionTarget()))
+            npc.getNavigation().stop();
         if(npc.isInPositionTargetRange())
             failedFor = null;
         else if(npc.getNavigation().isIdle() && !moved(home, npc.getPositionTarget())) {
