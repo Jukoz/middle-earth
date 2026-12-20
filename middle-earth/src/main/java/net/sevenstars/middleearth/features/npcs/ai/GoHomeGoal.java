@@ -59,7 +59,8 @@ public class GoHomeGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return !npc.getNavigation().isIdle() && !npc.isInPositionTargetRange();
+        // A work turn can move the home mid-walk: the walk to the old one is dropped for a new one
+        return !npc.getNavigation().isIdle() && !npc.isInPositionTargetRange() && (walkingTo == null || walkingTo.equals(npc.getPositionTarget()));
     }
 
     @Override
