@@ -581,7 +581,7 @@ public class NpcEntity extends PathAwareEntity {
         Direction facing = getSleepingDirection();
         super.wakeUp();
         if(bed != null && facing != null)
-            Residents.standBeside(getEntityWorld(), bed, facing).ifPresent(stand -> setPosition(Vec3d.ofCenter(stand, getEntityWorld().getDismountHeight(stand))));
+            Residents.standBeside(getEntityWorld(), bed, facing).ifPresent(stand -> setPosition(Residents.standAt(getEntityWorld(), stand)));
     }
 
     // The bed's next resident is due after the delay when this one dies, is discarded or leaves the world; unloading changes nothing

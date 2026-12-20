@@ -20,7 +20,10 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.function.BooleanBiFunction;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -47,6 +50,8 @@ public class Residents {
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     private static final int LOST_RADIUS = 96;
     private static final double CARPET = 1 / 16.0;
+    // Every npc type's width
+    private static final double BODY = 0.6;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
 
@@ -190,26 +195,37 @@ public class Residents {
     }
 
     // Vanilla wakes sleepers on top of crates or behind a wall. Take the first free floor beside the bed, or below it for an upper bunk, and a closed-in one only if there is nothing else
+    // Past the foot too when the bed is walled in: an upright trapdoor is a footboard, with room in its cell to stand
     public static Optional<BlockPos> standBeside(World world, BlockPos bed, Direction facing) {
         BlockPos nook = null;
         BlockPos foot = bed.offset(facing.getOpposite());
         for(BlockPos half : new BlockPos[]{bed, foot, bed.down(), foot.down()}) {
             for(Direction side : Direction.Type.HORIZONTAL) {
                 BlockPos pos = half.offset(side);
-                if(!isFreeFloor(world, pos))
+                if(!isFreeFloor(world, pos, false))
                     continue;
-                if(Direction.Type.HORIZONTAL.stream().anyMatch(next -> isFreeFloor(world, pos.offset(next))))
+                if(Direction.Type.HORIZONTAL.stream().anyMatch(next -> isFreeFloor(world, pos.offset(next), false)))
                     return Optional.of(pos);
                 if(nook == null)
                     nook = pos;
             }
         }
-        return Optional.ofNullable(nook);
+        BlockPos pastFoot = foot.offset(facing.getOpposite());
+        return nook != null ? Optional.of(nook) : Optional.of(pastFoot).filter(pos -> isFreeFloor(world, pos, true));
     }
 
-    private static boolean isFreeFloor(World world, BlockPos pos) {
+    // Feet on the floor or a carpet: a footboard's cell has a full-height shape vanilla would stand on top of
+    public static Vec3d standAt(World world, BlockPos stand) {
+        double top = world.getBlockState(stand).getCollisionShape(world, stand).getMax(Direction.Axis.Y);
+        return Vec3d.ofCenter(stand, top <= CARPET ? Math.max(top, 0) : 0);
+    }
+
+    // Edged: a leaf at the side of the cell leaves the body's column free
+    private static boolean isFreeFloor(World world, BlockPos pos, boolean edged) {
         VoxelShape own = world.getBlockState(pos).getCollisionShape(world, pos);
-        return (own.isEmpty() || own.getMax(Direction.Axis.Y) <= CARPET) && world.getBlockState(pos.up()).getCollisionShape(world, pos.up()).isEmpty()
+        boolean free = own.isEmpty() || own.getMax(Direction.Axis.Y) <= CARPET
+                || edged && !VoxelShapes.matchesAnywhere(own, VoxelShapes.cuboid(0.5 - BODY / 2, 0, 0.5 - BODY / 2, 0.5 + BODY / 2, 1, 0.5 + BODY / 2), BooleanBiFunction.AND);
+        return free && world.getBlockState(pos.up()).getCollisionShape(world, pos.up()).isEmpty()
                 && world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP);
     }
 }
