@@ -15,7 +15,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 
-// A type missing from a map is left to the shared presets, a type with an empty pool is cleared
 public record TexturePreset(
         Map<NpcRenderedPart, WeightedPool<Identifier>> patterns,
         Map<CharacterMaterialTypes, WeightedPool<Identifier>> materials,
@@ -77,20 +76,6 @@ public record TexturePreset(
 
     public TexturePreset withEmissiveEyes(boolean emissiveEyes) {
         return new TexturePreset(patterns, materials, clothes, simplified, emissiveEyes);
-    }
-
-    // The shared preset only fills what this one leaves out
-    public TexturePreset filledFrom(TexturePreset shared) {
-        Map<NpcRenderedPart, WeightedPool<Identifier>> filledPatterns = new EnumMap<>(NpcRenderedPart.class);
-        filledPatterns.putAll(shared.patterns);
-        filledPatterns.putAll(patterns);
-        Map<CharacterMaterialTypes, WeightedPool<Identifier>> filledMaterials = new EnumMap<>(CharacterMaterialTypes.class);
-        filledMaterials.putAll(shared.materials);
-        filledMaterials.putAll(materials);
-        return new TexturePreset(filledPatterns, filledMaterials,
-                clothes.isEmpty() ? shared.clothes : clothes,
-                simplified.isEmpty() ? shared.simplified : simplified,
-                emissiveEyes || shared.emissiveEyes);
     }
 
     public Optional<Identifier> pattern(NpcRenderedPart type, Random random) {

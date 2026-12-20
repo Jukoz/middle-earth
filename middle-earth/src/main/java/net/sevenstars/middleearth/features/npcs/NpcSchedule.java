@@ -98,9 +98,9 @@ public class NpcSchedule {
         long time = npc.getEntityWorld().getTimeOfDay();
         if(identity.npcClass().value().shunsSun())
             return day.get(time + half - offset(head));
-        return switch(identity.routine().period()) {
-            case ALWAYS -> Activity.IDLE;
-            case DAY -> day.get(time - offset(head));
+        return switch(identity.routine()) {
+            case OUTLAW -> Activity.IDLE;
+            case DAY, TIMID_DAY -> day.get(time - offset(head));
             case SHIFTS -> {
                 // The second watch is the first half a period later. A watch comes on duty on the hour and goes off late by its bed's offset, so one is always on
                 long shifted = time + (npc.household().watch().orElse(Watch.FIRST) == Watch.SECOND ? half : 0);

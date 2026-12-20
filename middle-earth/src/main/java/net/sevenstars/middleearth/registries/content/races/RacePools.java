@@ -18,6 +18,9 @@ public class RacePools {
         public static final Identifier TOTAL_DAMAGE_MODIFIER = MiddleEarth.id("total_damage");
     }
 
+    // NPCs walk at a random speed in this range, a class can roll its own
+    private static final AttributeRoll NPC_SPEED = AttributeRoll.between(EntityAttributes.MOVEMENT_SPEED, 0.25, 0.35);
+
     public final static Race DWARF;
     public final static Race ELF;
     public final static Race HOBBIT;
@@ -38,7 +41,7 @@ public class RacePools {
             Map.of(
                 EntityCategories.SHARED, List.of(
                     AttributeRoll.of(EntityAttributes.SCALE, 0.81),
-                    AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.27)),
+                    NPC_SPEED),
                 EntityCategories.MALE, List.of(
                     AttributeRoll.between(EntityAttributes.SCALE, 0.75, 0.81)),
                 EntityCategories.FEMALE, List.of(
@@ -58,7 +61,7 @@ public class RacePools {
             Map.of(
                 EntityCategories.SHARED, List.of(
                     AttributeRoll.of(EntityAttributes.MAX_HEALTH, 14.0),
-                    AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3)),
+                    NPC_SPEED),
                 EntityCategories.MALE, List.of(
                     AttributeRoll.between(EntityAttributes.SCALE, 1.02, 1.06)),
                 EntityCategories.FEMALE, List.of(
@@ -78,7 +81,7 @@ public class RacePools {
                 AttributeRoll.of(EntityAttributes.SCALE, 0.66)),
             Map.of(
                 EntityCategories.SHARED, List.of(
-                    AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3)),
+                    NPC_SPEED),
                 EntityCategories.MALE, List.of(
                     AttributeRoll.between(EntityAttributes.SCALE, 0.63, 0.68)),
                 EntityCategories.FEMALE, List.of(
@@ -90,7 +93,7 @@ public class RacePools {
             List.of(),
             Map.of(
                 EntityCategories.SHARED, List.of(
-                    AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3)),
+                    NPC_SPEED),
                 EntityCategories.FEMALE, List.of(
                     AttributeRoll.between(EntityAttributes.SCALE, 0.95, 1.0)),
                 EntityCategories.MALE, List.of(
@@ -108,7 +111,7 @@ public class RacePools {
             Map.of(
                 EntityCategories.SHARED, List.of(
                     AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 1.0),
-                    AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.3)),
+                    NPC_SPEED),
                 EntityCategories.MALE, List.of(
                         AttributeRoll.between(EntityAttributes.SCALE, 0.75, 0.8))
             ),
@@ -125,7 +128,7 @@ public class RacePools {
                 EntityCategories.SHARED, List.of(
                     AttributeRoll.of(EntityAttributes.SCALE, 1.0),
                     AttributeRoll.of(EntityAttributes.MAX_HEALTH, 22.0),
-                    AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.27),
+                    NPC_SPEED,
                     AttributeRoll.of(EntityAttributes.STEP_HEIGHT, 0.70))
             ),
             List.of(), List.of(), Race.Intelligence.RASH);
@@ -143,7 +146,7 @@ public class RacePools {
                 Map.of(
                     EntityCategories.SHARED, List.of(
                             AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 0.9),
-                            AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.315),
+                            NPC_SPEED,
                             AttributeRoll.of(EntityAttributesME.CLIMBING_STRENGTH, 80)),
                     EntityCategories.MALE, List.of(
                             AttributeRoll.between(EntityAttributes.SCALE, 0.72, 0.76))
@@ -160,7 +163,7 @@ public class RacePools {
                         AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.105)),
                 Map.of(
                     EntityCategories.SHARED, List.of(
-                            AttributeRoll.of(EntityAttributes.MOVEMENT_SPEED, 0.315)),
+                            NPC_SPEED),
                     EntityCategories.MALE, List.of(
                             AttributeRoll.between(EntityAttributes.SCALE, 0.68, 0.72))
                 ),

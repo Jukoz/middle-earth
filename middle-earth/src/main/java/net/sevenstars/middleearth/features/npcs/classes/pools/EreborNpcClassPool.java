@@ -5,16 +5,16 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
-import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearLook;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.longbeards.erebor.EreborTexturePresetsPool;
 
 import java.util.List;
 
@@ -63,7 +63,7 @@ public class EreborNpcClassPool {
         .add(WeaponItemsME.EREBOR_NOBLE_LONGSWORD)
         .add(WeaponItemsME.EREBOR_NOBLE_SPEAR);
 
-    public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF)
+    public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF, NpcClass.CIVILIAN_XP, Routine.TIMID_DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.GAMBESON_CAP, color(DARK_RED))
@@ -78,11 +78,9 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_DAGGER)
                     .none(3))
-                .none(EquipmentSlot.OFFHAND))
-            .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.TIMID_DAY));
+                .none(EquipmentSlot.OFFHAND)));
 
-    public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF)
+    public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF, NpcClass.MILITIA_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.LONGBEARD_SEGMENTED_HELMET)
@@ -100,11 +98,9 @@ public class EreborNpcClassPool {
                     .add(WeaponItemsME.KHAZAD_STEEL_SPEAR))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.HEATER_SHIELD)
-                    .none()))
-            .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SHIFTS));
+                    .none())));
 
-    public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF_SOLDIER)
+    public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, SOLDIER_HEAD)
                 .add(EquipmentSlot.CHEST, SOLDIER_CHEST)
@@ -118,11 +114,9 @@ public class EreborNpcClassPool {
                     .add(WeaponItemsME.EREBOR_SHIELD, 4)
                     .add(WeaponItemsME.EREBOR_CROSS_SHIELD)
                     .add(WeaponItemsME.ROUND_SHIELD)
-                    .add(WeaponItemsME.HEATER_SHIELD)))
-            .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SHIFTS));
+                    .add(WeaponItemsME.HEATER_SHIELD))));
 
-    public static final RegistryKey<NpcClass> ARCHER = POOL.define("archer", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF_SOLDIER)
+    public static final RegistryKey<NpcClass> ARCHER = POOL.define("archer", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, SOLDIER_HEAD)
                 .add(EquipmentSlot.CHEST, SOLDIER_CHEST)
@@ -131,11 +125,9 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_CROSSBOW, 7)
                     .add(WeaponItemsME.EREBOR_BOW, 3)
-                    .add(Items.BOW)))
-            .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SHIFTS));
+                    .add(Items.BOW))));
 
-    public static final RegistryKey<NpcClass> ELITE = POOL.define("elite", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF_SOLDIER)
+    public static final RegistryKey<NpcClass> ELITE = POOL.define("elite", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.EREBOR_GUARD_HELMET, 8)
@@ -158,11 +150,9 @@ public class EreborNpcClassPool {
                     .add(WeaponItemsME.EREBOR_REINFORCED_SHIELD, 5)
                     .add(WeaponItemsME.EREBOR_SHIELD, 4)
                     .add(WeaponItemsME.EREBOR_CROSS_SHIELD)
-                    .none(5)))
-            .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.SHIFTS));
+                    .none(5))));
 
-    public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF_SOLDIER)
+    public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.VETERAN_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.EREBOR_PLATE_HELMET)
@@ -178,11 +168,9 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, NOBLE_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_REINFORCED_TOWER_SHIELD)
-                    .add(WeaponItemsME.EREBOR_REINFORCED_SHIELD, 5)))
-            .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.SHIFTS));
+                    .add(WeaponItemsME.EREBOR_REINFORCED_SHIELD, 5))));
 
-    public static final RegistryKey<NpcClass> GATEWARDEN = POOL.define("gatewarden", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_DWARF_SOLDIER)
+    public static final RegistryKey<NpcClass> GATEWARDEN = POOL.define("gatewarden", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.VETERAN_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.EREBOR_GATEWARDEN_HELMET)
@@ -199,11 +187,9 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_ORNAMENTED_TOWER_SHIELD, 3)
                     .add(WeaponItemsME.EREBOR_REINFORCED_TOWER_SHIELD, 3)
-                    .add(WeaponItemsME.EREBOR_BUCKLER_SHIELD)))
-            .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.SHIFTS));
+                    .add(WeaponItemsME.EREBOR_BUCKLER_SHIELD))));
 
-    public static final RegistryKey<NpcClass> LEADER = POOL.define("leader", NpcClass.builder(RaceRegistry.DWARF, TexturePresetsRegistry.LONGBEARDS_EREBOR_MIGHTY_DWARF)
+    public static final RegistryKey<NpcClass> LEADER = POOL.define("leader", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.MIGHTY_DWARF, NpcClass.LEADER_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.EREBOR_CAPTAIN_HELMET)
@@ -221,7 +207,5 @@ public class EreborNpcClassPool {
                     .add(WeaponItemsME.EREBOR_NOBLE_LONGSWORD))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_ORNAMENTED_TOWER_SHIELD, 3)
-                    .add(WeaponItemsME.EREBOR_BUCKLER_SHIELD)))
-            .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.DAY));
+                    .add(WeaponItemsME.EREBOR_BUCKLER_SHIELD))));
 }

@@ -59,13 +59,6 @@ public record NpcTextureData(Map<NpcRenderedPart, Identifier> parts, boolean emi
         return new NpcTextureData(parts, preset.emissiveEyes());
     }
 
-    // Each part's sprite id in the character atlas
-    public Map<NpcRenderedPart, Identifier> sprites() {
-        Map<NpcRenderedPart, Identifier> sprites = new EnumMap<>(NpcRenderedPart.class);
-        parts.forEach((part, id) -> sprites.put(part, part.sprite(id)));
-        return sprites;
-    }
-
     private static Optional<Identifier> id(Optional<Identifier> pattern, Optional<Identifier> material) {
         return pattern.flatMap(p -> material.map(m -> MiddleEarth.id(p.getPath() + "_" + m.getPath())));
     }

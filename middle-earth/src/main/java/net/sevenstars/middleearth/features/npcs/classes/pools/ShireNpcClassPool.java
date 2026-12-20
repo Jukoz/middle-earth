@@ -5,15 +5,15 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
-import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.shire.ShireTexturePresetsPool;
 
 import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 
@@ -25,17 +25,15 @@ public class ShireNpcClassPool {
     private static final int BROWN = 0x59341e;
     private static final int DARK = 0x342c27;
 
-    public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_PEASANT)
+    public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HOBBIT, ShireTexturePresetsPool.PEASANT, NpcClass.CIVILIAN_XP, Routine.TIMID_DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.CHAPERON, 2)
                     .add(EquipmentItemsME.STRAW_HAT, 2)
                     .add(EquipmentItemsME.WOVEN_HAT, 2)
-                    .none(12)))
-            .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.TIMID_DAY));
+                    .none(12))));
 
-    public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_MILITIA)
+    public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.HOBBIT, ShireTexturePresetsPool.MILITIA, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.STRAW_HAT, 2)
@@ -55,11 +53,9 @@ public class ShireNpcClassPool {
                     .add(WeaponItemsME.STEEL_SWORD))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .none(3)
-                    .add(WeaponItemsME.ROUND_SHIELD)))
-            .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SHIFTS));
+                    .add(WeaponItemsME.ROUND_SHIELD))));
 
-    public static final RegistryKey<NpcClass> BOUNDER = POOL.define("bounder", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_MILITIA)
+    public static final RegistryKey<NpcClass> BOUNDER = POOL.define("bounder", NpcClass.builder(RaceRegistry.HOBBIT, ShireTexturePresetsPool.MILITIA, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.BYCOCKET, 2, color(DARK_GREEN))
@@ -74,11 +70,9 @@ public class ShireNpcClassPool {
                     .add(Items.BOW, 3)
                     .add(WeaponItemsME.BRONZE_SWORD)
                     .add(Items.IRON_SWORD))
-                .none(EquipmentSlot.OFFHAND))
-            .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SHIFTS));
+                .none(EquipmentSlot.OFFHAND)));
 
-    public static final RegistryKey<NpcClass> SHIRRIFF = POOL.define("shirriff", NpcClass.builder(RaceRegistry.HOBBIT, TexturePresetsRegistry.SHIRE_SHIRRIFF)
+    public static final RegistryKey<NpcClass> SHIRRIFF = POOL.define("shirriff", NpcClass.builder(RaceRegistry.HOBBIT, ShireTexturePresetsPool.SHIRRIFF, NpcClass.VETERAN_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, EquipmentItemsME.SHIRRIFF_HAT)
                 .add(EquipmentSlot.CHEST, Gear.pool()
@@ -90,7 +84,5 @@ public class ShireNpcClassPool {
                     .add(ToolItemsME.PIPE, 3)
                     .add(ToolItemsME.CLAY_PIPE, 2)
                     .add(ToolItemsME.BRIMMINGBEND_PIPE)
-                    .add(Items.BOOK)))
-            .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.SHIFTS));
+                    .add(Items.BOOK))));
 }

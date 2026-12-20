@@ -6,17 +6,17 @@ import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
-import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.goblintown.GoblinTownTexturePresetsPool;
 
 import java.util.List;
 
@@ -57,7 +57,7 @@ public class GoblinTownNpcClassPool {
         .add(WeaponItemsME.GOBLIN_TOWN_LEATHER_WOODEN_SHIELD)
         .none();
 
-    public static final RegistryKey<NpcClass> GOBLIN = POOL.define("goblin", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_GOBLIN)
+    public static final RegistryKey<NpcClass> GOBLIN = POOL.define("goblin", NpcClass.builder(RaceRegistry.GOBLIN, GoblinTownTexturePresetsPool.GOBLIN, NpcClass.CIVILIAN_XP, Routine.DAY)
             .gear(Gear.builder()
                 .none(EquipmentSlot.HEAD)
                 .add(EquipmentSlot.CHEST, Gear.pool()
@@ -86,11 +86,9 @@ public class GoblinTownNpcClassPool {
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .none(4)
                     .add(WeaponItemsME.GOBLIN_TOWN_BONE_SHIELD)))
-            .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_GOBLIN)
+    public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, GoblinTownTexturePresetsPool.GOBLIN, NpcClass.MILITIA_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(2)
@@ -112,11 +110,9 @@ public class GoblinTownNpcClassPool {
                     .add(WeaponItemsME.GOBLIN_TOWN_BOW, 6)
                     .add(WeaponItemsME.GOBLIN_CROSSBOW, 3)
                     .add(WeaponItemsME.ORCISH_BOW)))
-            .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_WARRIOR)
+    public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.GOBLIN, GoblinTownTexturePresetsPool.WARRIOR, NpcClass.SOLDIER_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(2)
@@ -145,11 +141,9 @@ public class GoblinTownNpcClassPool {
                     .add(WeaponItemsME.BONE_SHANK)
                     .add(WeaponItemsME.BONE_AXE))
                 .add(EquipmentSlot.OFFHAND, OFFHAND))
-            .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_WARRIOR)
+    public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.GOBLIN, GoblinTownTexturePresetsPool.WARRIOR, NpcClass.KNIGHT_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.GOBLIN_TOWN_SKULL_CAP)
@@ -170,11 +164,9 @@ public class GoblinTownNpcClassPool {
                     .add(WeaponItemsME.BONE_AXE))
                 .add(EquipmentSlot.OFFHAND, OFFHAND))
             .mount(Mount.of(EntitiesME.WARG).armor(EquipmentItemsME.WARG_REINFORCED_LEATHER_ARMOR))
-            .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GOBLIN_TOWN_BRUTE)
+    public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.GOBLIN, GoblinTownTexturePresetsPool.BRUTE, NpcClass.KNIGHT_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.GOBLIN_TOWN_SKULKER_GUARD_HELMET)
@@ -198,7 +190,5 @@ public class GoblinTownNpcClassPool {
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.GOBLIN_TOWN_HEAVY_SHIELD, 4)
                     .add(WeaponItemsME.GOBLIN_TOWN_BONE_WOODEN_SHIELD)))
-            .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 }

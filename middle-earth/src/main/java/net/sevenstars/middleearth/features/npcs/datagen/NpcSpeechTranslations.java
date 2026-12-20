@@ -96,9 +96,6 @@ public class NpcSpeechTranslations {
                         "I bite, you know!"));
 
         // [JOBS]
-        job(builder, NpcJobs.SWINEHERD, "Clever beasts, pigs. Cleverer than some folk I could name.");
-        job(builder, NpcJobs.HERDSMAN, "Shut the gate behind you, or we will be chasing them until dark.");
-        job(builder, NpcJobs.DROVER, "Slow and steady. You can't hurry a herd.");
         job(builder, NpcJobs.FARMER, "Keep off the rows, if you please. That is next winter's bread.");
         job(builder, NpcJobs.BAKER, "Careful, the oven is hot. The next loaves won't be long.");
         job(builder, NpcJobs.SMITH, "Talk while I hammer, if you must. Hot iron does not wait.");
@@ -109,7 +106,6 @@ public class NpcSpeechTranslations {
         job(builder, NpcJobs.HUNTER, "Tracks from this morning, and still fresh. Tread quietly.");
         job(builder, NpcJobs.MINER, "Listen to the stone. It groans before it falls.");
         job(builder, NpcJobs.LABOURER, "Work, work. There's never an end to it.");
-        job(builder, NpcJobs.TRAVELLER, "A long way behind me, and a longer way to go.");
         job(builder, NpcJobs.BEEKEEPER, "Move slowly, and they won't mind you at all.");
         job(builder, NpcJobs.INNKEEPER, "Wipe your boots and find a seat. Something is on the fire.");
         job(builder, NpcJobs.STABLES_MASTER, "Never stand behind a horse you don't know.");

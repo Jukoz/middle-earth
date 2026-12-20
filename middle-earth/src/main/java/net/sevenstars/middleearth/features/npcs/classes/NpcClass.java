@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.npcs.classes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.util.collection.WeightedPool;
@@ -14,7 +13,7 @@ import net.sevenstars.middleearth.features.npcs.NpcEntityTypes;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
-import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.races.Race;
@@ -32,13 +31,10 @@ public record NpcClass(
         Optional<Mount> mount,
         // Dropped on death
         IntProvider experience,
-        RoutineData routine,
+        Routine routine,
         // Keeps night hours: its day is the day track half a day late
         boolean shunsSun
 ) {
-    // Every class but a few walks at a random speed in this range
-    public static final List<AttributeRoll> COMMON_ATTRIBUTES = List.of(AttributeRoll.between(EntityAttributes.MOVEMENT_SPEED, 0.25, 0.35));
-
     // Dropped on death, both ends included
     public static final IntProvider CIVILIAN_XP = UniformIntProvider.create(1, 4);
     public static final IntProvider MILITIA_XP = UniformIntProvider.create(3, 7);
@@ -60,10 +56,10 @@ public record NpcClass(
             RegistryKey.createCodec(DynamicRegistriesME.FACTION).fieldOf("faction").forGetter(npcClass -> npcClass.faction()),
             RegistryKey.createCodec(DynamicRegistriesME.TEXTURE_PRESETS).fieldOf("texture").forGetter(npcClass -> npcClass.texture()),
             WeightedPool.createNonEmptyCodec(Gear.CODEC).fieldOf("gear").forGetter(npcClass -> npcClass.gear()),
-            AttributeRoll.CODEC.listOf().optionalFieldOf("attributes", COMMON_ATTRIBUTES).forGetter(npcClass -> npcClass.attributes()),
+            AttributeRoll.CODEC.listOf().optionalFieldOf("attributes", List.of()).forGetter(npcClass -> npcClass.attributes()),
             Mount.CODEC.optionalFieldOf("mount").forGetter(npcClass -> npcClass.mount()),
             IntProvider.NON_NEGATIVE_CODEC.fieldOf("experience").forGetter(npcClass -> npcClass.experience()),
-            RoutineData.CODEC.fieldOf("routine").forGetter(npcClass -> npcClass.routine()),
+            Routine.CODEC.fieldOf("routine").forGetter(npcClass -> npcClass.routine()),
             Codec.BOOL.optionalFieldOf("shuns_sun", false).forGetter(npcClass -> npcClass.shunsSun())
     ).apply(instance, (race, faction, texture, gear, attributes, mount, experience, routine, shunsSun) ->
             new NpcClass(race, faction, texture, gear, attributes, mount, experience, routine, shunsSun)));
@@ -76,8 +72,8 @@ public record NpcClass(
         return NpcEntityTypes.of(race);
     }
 
-    public static Builder builder(RegistryKey<Race> race, RegistryKey<TexturePresetDataPool> texture) {
-        return new Builder(race, texture);
+    public static Builder builder(RegistryKey<Race> race, RegistryKey<TexturePresetDataPool> texture, IntProvider experience, Routine routine) {
+        return new Builder(race, texture, experience, routine);
     }
 
     // The faction comes from the pool that defines the class
@@ -85,15 +81,17 @@ public record NpcClass(
         private final RegistryKey<Race> race;
         private final RegistryKey<TexturePresetDataPool> texture;
         private final WeightedPool.Builder<Gear> gear = WeightedPool.builder();
-        private List<AttributeRoll> attributes = COMMON_ATTRIBUTES;
+        private final IntProvider experience;
+        private final Routine routine;
+        private List<AttributeRoll> attributes = List.of();
         private Optional<Mount> mount = Optional.empty();
-        private IntProvider experience;
-        private RoutineData routine;
         private boolean shunsSun;
 
-        private Builder(RegistryKey<Race> race, RegistryKey<TexturePresetDataPool> texture) {
+        private Builder(RegistryKey<Race> race, RegistryKey<TexturePresetDataPool> texture, IntProvider experience, Routine routine) {
             this.race = race;
             this.texture = texture;
+            this.experience = experience;
+            this.routine = routine;
         }
 
         public Builder gear(Gear.Builder outfit) {
@@ -115,16 +113,6 @@ public record NpcClass(
             return this;
         }
 
-        public Builder experience(IntProvider experience) {
-            this.experience = experience;
-            return this;
-        }
-
-        public Builder routine(RoutineData routine) {
-            this.routine = routine;
-            return this;
-        }
-
         public Builder shunningSun() {
             this.shunsSun = true;
             return this;
@@ -134,10 +122,6 @@ public record NpcClass(
             WeightedPool<Gear> outfits = gear.build();
             if(outfits.isEmpty())
                 throw new IllegalStateException("NPC class " + key.getValue() + " has no gear");
-            if(experience == null)
-                throw new IllegalStateException("NPC class " + key.getValue() + " has no experience");
-            if(routine == null)
-                throw new IllegalStateException("NPC class " + key.getValue() + " has no routine");
             return new NpcClass(race, faction, texture, outfits, attributes, mount, experience, routine, shunsSun);
         }
     }

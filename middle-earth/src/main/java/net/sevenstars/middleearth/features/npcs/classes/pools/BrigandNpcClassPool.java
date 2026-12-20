@@ -5,17 +5,17 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
-import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearLook;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.brigand.BrigandTexturePresetsPool;
 
 import java.util.List;
 
@@ -55,7 +55,7 @@ public class BrigandNpcClassPool {
         .add(WeaponItemsME.MORDOR_BRACED_SHIELD)
         .add(WeaponItemsME.GUNDABAD_WOODEN_SHIELD);
 
-    public static final RegistryKey<NpcClass> THUG = POOL.define("thug", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.BRIGAND_THUG)
+    public static final RegistryKey<NpcClass> THUG = POOL.define("thug", NpcClass.builder(RaceRegistry.HUMAN, BrigandTexturePresetsPool.THUG, NpcClass.CIVILIAN_XP, Routine.OUTLAW)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(4)
@@ -80,11 +80,9 @@ public class BrigandNpcClassPool {
                     .add(WeaponItemsME.ROHIRRIC_AXE)
                     .add(Items.IRON_SWORD)
                     .add(Items.STONE_AXE)
-                    .add(WeaponItemsME.IRON_DAGGER)))
-            .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.OUTLAW));
+                    .add(WeaponItemsME.IRON_DAGGER))));
 
-    public static final RegistryKey<NpcClass> THIEF = POOL.define("thief", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.BRIGAND_THUG)
+    public static final RegistryKey<NpcClass> THIEF = POOL.define("thief", NpcClass.builder(RaceRegistry.HUMAN, BrigandTexturePresetsPool.THUG, NpcClass.MILITIA_XP, Routine.OUTLAW)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(4)
@@ -101,11 +99,9 @@ public class BrigandNpcClassPool {
                     .add(WeaponItemsME.BRONZE_DAGGER))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.IRON_DAGGER)
-                    .add(WeaponItemsME.BRONZE_DAGGER)))
-            .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.OUTLAW));
+                    .add(WeaponItemsME.BRONZE_DAGGER))));
 
-    public static final RegistryKey<NpcClass> MERCENARY = POOL.define("mercenary", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.BRIGAND_MERCENARY)
+    public static final RegistryKey<NpcClass> MERCENARY = POOL.define("mercenary", NpcClass.builder(RaceRegistry.HUMAN, BrigandTexturePresetsPool.MERCENARY, NpcClass.SOLDIER_XP, Routine.OUTLAW)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COIF)
@@ -132,11 +128,9 @@ public class BrigandNpcClassPool {
                     .add(EquipmentItemsME.SHOES)
                     .add(EquipmentItemsME.STURDY_BOOTS))
                 .add(EquipmentSlot.MAINHAND, MERCENARY_MAINHAND)
-                .add(EquipmentSlot.OFFHAND, MERCENARY_OFFHAND))
-            .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.OUTLAW));
+                .add(EquipmentSlot.OFFHAND, MERCENARY_OFFHAND)));
 
-    public static final RegistryKey<NpcClass> CHIEFTAIN = POOL.define("chieftain", NpcClass.builder(RaceRegistry.HUMAN, TexturePresetsRegistry.BRIGAND_CHIEF)
+    public static final RegistryKey<NpcClass> CHIEFTAIN = POOL.define("chieftain", NpcClass.builder(RaceRegistry.HUMAN, BrigandTexturePresetsPool.CHIEF, NpcClass.KNIGHT_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.EREBOR_LEATHER_HELMET, 3, color(DEFAULT))
@@ -172,7 +166,5 @@ public class BrigandNpcClassPool {
                     .add(EquipmentItemsME.GONDORIAN_PLATE_BOOTS)
                     .add(EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATED_BOOTS))
                 .add(EquipmentSlot.MAINHAND, MERCENARY_MAINHAND)
-                .add(EquipmentSlot.OFFHAND, MERCENARY_OFFHAND))
-            .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.DAY));
+                .add(EquipmentSlot.OFFHAND, MERCENARY_OFFHAND)));
 }

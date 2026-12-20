@@ -31,12 +31,12 @@ public class GearPool {
         return addRow(stacksOf(item, looks), weight, "Gear row for " + item);
     }
 
-    // One row of weight 1 for each cape, after the other looks
-    public GearPool addEach(ItemConvertible item, List<GearLook> capes, GearLook... looks) {
-        for(GearLook cape : capes) {
-            GearLook[] withCape = Arrays.copyOf(looks, looks.length + 1);
-            withCape[looks.length] = cape;
-            add(item, withCape);
+    // One row of weight 1 for each of the looks in the list, after the other looks
+    public GearPool addEach(ItemConvertible item, List<GearLook> each, GearLook... looks) {
+        for(GearLook look : each) {
+            GearLook[] withLook = Arrays.copyOf(looks, looks.length + 1);
+            withLook[looks.length] = look;
+            add(item, withLook);
         }
         return this;
     }

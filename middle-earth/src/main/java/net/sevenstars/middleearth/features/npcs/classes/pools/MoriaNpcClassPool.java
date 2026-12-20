@@ -6,16 +6,16 @@ import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
-import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.moria.MoriaTexturePresetsPool;
 
 import java.util.List;
 
@@ -35,7 +35,7 @@ public class MoriaNpcClassPool {
         .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS))
         .add(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, colors(ALL_COLORS));
 
-    public static final RegistryKey<NpcClass> GOBLIN = POOL.define("goblin", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.MORIA_GOBLIN)
+    public static final RegistryKey<NpcClass> GOBLIN = POOL.define("goblin", NpcClass.builder(RaceRegistry.GOBLIN, MoriaTexturePresetsPool.GOBLIN, NpcClass.CIVILIAN_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(4)
@@ -62,11 +62,9 @@ public class MoriaNpcClassPool {
                     .add(WeaponItemsME.CRUDE_DAGGER)
                     .add(WeaponItemsME.CRUDE_FALCHION))
                 .none(EquipmentSlot.OFFHAND))
-            .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.MORIA_GOBLIN)
+    public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.GOBLIN, MoriaTexturePresetsPool.GOBLIN, NpcClass.MILITIA_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(8)
@@ -97,11 +95,9 @@ public class MoriaNpcClassPool {
                     .add(WeaponItemsME.RUINED_DWARVEN_ORNAMENTED_SHIELD)
                     .add(WeaponItemsME.RUINED_DWARVEN_REINFORCED_SHIELD)
                     .none(3)))
-            .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.MORIA_GOBLIN)
+    public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, MoriaTexturePresetsPool.GOBLIN, NpcClass.MILITIA_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(8)
@@ -121,11 +117,9 @@ public class MoriaNpcClassPool {
                     .add(WeaponItemsME.MORIA_GOBLIN_BOW, 5)
                     .add(WeaponItemsME.GOBLIN_CROSSBOW, 4)
                     .add(WeaponItemsME.ORCISH_BOW)))
-            .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.MORIA_GOBLIN)
+    public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.GOBLIN, MoriaTexturePresetsPool.GOBLIN, NpcClass.SOLDIER_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(5)
@@ -163,11 +157,9 @@ public class MoriaNpcClassPool {
                     .add(WeaponItemsME.RUINED_DWARVEN_ORNAMENTED_SHIELD)
                     .add(WeaponItemsME.RUINED_DWARVEN_REINFORCED_SHIELD)
                     .none(2)))
-            .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.MORIA_GOBLIN)
+    public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.ORC, MoriaTexturePresetsPool.GOBLIN, NpcClass.KNIGHT_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none()
@@ -195,11 +187,9 @@ public class MoriaNpcClassPool {
                     .add(DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN)
                     .none(2)))
             .mount(Mount.of(EntitiesME.WARG))
-            .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.MORIA_GOBLIN)
+    public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.ORC, MoriaTexturePresetsPool.GOBLIN, NpcClass.VETERAN_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.MORIA_GOBLIN_BITER_HELMET)
@@ -229,11 +219,9 @@ public class MoriaNpcClassPool {
                     .add(WeaponItemsME.MORIA_GOBLIN_FALCHION, 2)
                     .add(WeaponItemsME.MORIA_GOBLIN_HOOKBLADE))
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.MORIA_GOBLINS_HEAVY_SHIELD), 4)
-            .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> CHIEF = POOL.define("chief", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.MORIA_GOBLIN)
+    public static final RegistryKey<NpcClass> CHIEF = POOL.define("chief", NpcClass.builder(RaceRegistry.URUK, MoriaTexturePresetsPool.GOBLIN, NpcClass.LEADER_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.MORIA_GOBLIN_CAPTAIN_HELMET)
@@ -247,7 +235,5 @@ public class MoriaNpcClassPool {
                     .add(WeaponItemsME.MORIA_GOBLIN_FALCHION, 2)
                     .add(WeaponItemsME.MORIA_GOBLIN_SPEAR))
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.MORIA_GOBLINS_HEAVY_SHIELD))
-            .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.DAY)
             .shunningSun());
 }

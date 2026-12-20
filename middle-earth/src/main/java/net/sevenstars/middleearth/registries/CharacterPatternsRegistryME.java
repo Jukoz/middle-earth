@@ -52,9 +52,6 @@ public class CharacterPatternsRegistryME {
 
         public record Nose(){
             public final static Identifier CUBE                         = MiddleEarth.id("nose_cube");
-            public final static Identifier VILLAGER                     = MiddleEarth.id("nose_villager");
-            public final static Identifier LARGE_CUBE_CENTER            = MiddleEarth.id("nose_large_center");
-            public final static Identifier LARGE_CUBE_HIGH              = MiddleEarth.id("nose_large_high");
         }
 
         public record Scar(){
@@ -92,7 +89,6 @@ public class CharacterPatternsRegistryME {
             public final static Identifier SIDE_BALDING                 = MiddleEarth.id("hair_side_balding");
             public final static Identifier TOP_BALDING                  = MiddleEarth.id("hair_top_balding");
             public final static Identifier BOWL                         = MiddleEarth.id("hair_bowl");
-            public final static Identifier DIRTY_MOP                    = MiddleEarth.id("hair_dirty_mop");
             public final static Identifier FLAT_LONG                    = MiddleEarth.id("hair_flat_long");
             public final static Identifier LONG                         = MiddleEarth.id("hair_long");
             public final static Identifier PONYTAIL_SHORT_ORNAMENTED    = MiddleEarth.id("hair_ponytail_short_ornamented");

@@ -21,7 +21,7 @@ import net.minecraft.util.collection.WeightedPool;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.features.npcs.classes.data.RoutineData.Period;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.MarkerKind;
@@ -146,7 +146,7 @@ public class NestCheck implements DataProvider {
                 failures.add(at + "class " + key.getValue() + " is not defined");
                 return;
             }
-            shifts |= NpcIdentity.routine(npcClass, job).period() == Period.SHIFTS && !npcClass.shunsSun();
+            shifts |= NpcIdentity.routine(npcClass, job)== Routine.SHIFTS && !npcClass.shunsSun();
         }
         if(shifts != tag.watch().isPresent())
             strictFound.add(at + (shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it"));

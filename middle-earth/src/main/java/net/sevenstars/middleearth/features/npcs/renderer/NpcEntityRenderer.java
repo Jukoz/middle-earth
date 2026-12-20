@@ -30,7 +30,6 @@ import net.sevenstars.middleearth.registries.AtlasesME;
 import net.sevenstars.middleearth.utils.ItemTagsME;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 
 @Environment(EnvType.CLIENT)
 public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityRenderState, BipedEntityModel<NpcEntityRenderState>> {
@@ -39,9 +38,6 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     // In ticks
     private static final int BLINK_INTERVAL = 80;
     private static final int BLINK_DURATION = 3;
-
-    // The sprite ids of a texture set, made once and not for every frame
-    private final Map<NpcTextureData, Map<NpcRenderedPart, Identifier>> sprites = new WeakHashMap<>();
 
     public NpcEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new BipedEntityModel<>(context.getPart(EntityModelLayers.PLAYER)), 0.5f);
@@ -74,8 +70,8 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     public void updateRenderState(NpcEntity npc, NpcEntityRenderState state, float tickDelta) {
         super.updateRenderState(npc, state, tickDelta);
         NpcTextureData textures = npc.getTextures().orElse(null);
-        state.sprites = textures == null ? Map.of() : sprites.computeIfAbsent(textures, NpcTextureData::sprites);
-        state.simplified = ClientConfigME.ENABLE_SIMPLIFIED_CHARACTER_RENDERING && state.sprites.containsKey(NpcRenderedPart.SIMPLIFIED_SKIN);
+        state.parts = textures == null ? Map.of() : textures.parts();
+        state.simplified = ClientConfigME.ENABLE_SIMPLIFIED_CHARACTER_RENDERING && state.parts.containsKey(NpcRenderedPart.SIMPLIFIED_SKIN);
         state.emissiveEyes = textures != null && textures.emissiveEyes() && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
         state.blinking = npc.age % BLINK_INTERVAL >= BLINK_INTERVAL - BLINK_DURATION;
         state.detailed = state.within(ClientConfigME.LOD_NPC_FEATURES_DISTANCE);

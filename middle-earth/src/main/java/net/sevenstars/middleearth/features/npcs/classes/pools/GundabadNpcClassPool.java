@@ -5,18 +5,18 @@ import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClassPool;
-import net.sevenstars.middleearth.features.npcs.classes.NpcRoutines;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearLook;
 import net.sevenstars.middleearth.features.npcs.classes.data.GearPool;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool.GundabadTexturePresetsPool;
 
 import java.util.List;
 
@@ -66,7 +66,7 @@ public class GundabadNpcClassPool {
         .add(WeaponItemsME.GUNDABAD_ELITE_BATTLEAXE)
         .add(WeaponItemsME.GUNDABAD_ELITE_CLEAVER);
 
-    public static final RegistryKey<NpcClass> GOBLIN = POOL.define("goblin", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GUNDABAD_GOBLIN)
+    public static final RegistryKey<NpcClass> GOBLIN = POOL.define("goblin", NpcClass.builder(RaceRegistry.GOBLIN, GundabadTexturePresetsPool.GOBLIN, NpcClass.CIVILIAN_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(3)
@@ -87,11 +87,9 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.ORC_KNIFE, 2)
                     .add(WeaponItemsME.CRUDE_FALCHION))
                 .add(EquipmentSlot.OFFHAND, GOBLIN_OFFHAND))
-            .experience(NpcClass.CIVILIAN_XP)
-            .routine(NpcRoutines.OUTLAW)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GUNDABAD_GOBLIN)
+    public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.GOBLIN, GundabadTexturePresetsPool.GOBLIN, NpcClass.MILITIA_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(3)
@@ -111,11 +109,9 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.CRUDE_FALCHION)
                     .add(ToolItemsME.CRUDE_AXE))
                 .add(EquipmentSlot.OFFHAND, WARRIOR_OFFHAND))
-            .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GUNDABAD_GOBLIN)
+    public static final RegistryKey<NpcClass> SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.GOBLIN, GundabadTexturePresetsPool.GOBLIN, NpcClass.MILITIA_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(8)
@@ -129,11 +125,9 @@ public class GundabadNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.GUNDABAD_BOW, 2)
                     .add(WeaponItemsME.ORCISH_BOW)))
-            .experience(NpcClass.MILITIA_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.GOBLIN, TexturePresetsRegistry.GUNDABAD_GOBLIN)
+    public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.GOBLIN, GundabadTexturePresetsPool.GOBLIN, NpcClass.KNIGHT_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(3)
@@ -156,11 +150,9 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.CRUDE_FALCHION))
                 .add(EquipmentSlot.OFFHAND, GOBLIN_OFFHAND))
             .mount(Mount.of(EntitiesME.WARG).armor(EquipmentItemsME.WARG_GUNDABAD_PLATE_ARMOR))
-            .experience(NpcClass.KNIGHT_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, TexturePresetsRegistry.GUNDABAD_HOBGOBLIN)
+    public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, GundabadTexturePresetsPool.HOBGOBLIN, NpcClass.SOLDIER_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.GUNDABAD_SOLDIER_HELMET, 4)
@@ -178,11 +170,9 @@ public class GundabadNpcClassPool {
                 .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, WARRIOR_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, WARRIOR_OFFHAND))
-            .experience(NpcClass.SOLDIER_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.GUNDABAD_HOBGOBLIN)
+    public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.URUK, GundabadTexturePresetsPool.HOBGOBLIN, NpcClass.VETERAN_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATE_LONG_HORN_HELMET, 4, colors(ALL_COLORS))
@@ -209,11 +199,9 @@ public class GundabadNpcClassPool {
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.GUNDABAD_HEAVY_SHIELD)
                     .add(WeaponItemsME.GUNDABAD_REINFORCED_SHIELD)))
-            .experience(NpcClass.VETERAN_XP)
-            .routine(NpcRoutines.SHIFTS)
             .shunningSun());
 
-    public static final RegistryKey<NpcClass> LEADER = POOL.define("leader", NpcClass.builder(RaceRegistry.URUK, TexturePresetsRegistry.GUNDABAD_HOBGOBLIN)
+    public static final RegistryKey<NpcClass> LEADER = POOL.define("leader", NpcClass.builder(RaceRegistry.URUK, GundabadTexturePresetsPool.HOBGOBLIN, NpcClass.LEADER_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATE_LARGE_CREST_HELMET)
@@ -234,7 +222,5 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.GUNDABAD_HEAVY_SHIELD)
                     .add(WeaponItemsME.GUNDABAD_REINFORCED_SHIELD)
                     .none(2)))
-            .experience(NpcClass.LEADER_XP)
-            .routine(NpcRoutines.DAY)
             .shunningSun());
 }

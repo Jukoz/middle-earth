@@ -7,8 +7,7 @@ import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import java.util.Map;
 
 public class NpcEntityRenderState extends BipedEntityRenderState {
-    // The atlas sprite of each part
-    public Map<NpcRenderedPart, Identifier> sprites = Map.of();
+    public Map<NpcRenderedPart, Identifier> parts = Map.of();
     public boolean simplified;
     public boolean emissiveEyes;
     public boolean blinking;
@@ -26,7 +25,8 @@ public class NpcEntityRenderState extends BipedEntityRenderState {
         if(part == NpcRenderedPart.EYE_EMISSIVE && !emissiveEyes)
             return null;
         NpcRenderedPart drawn = simplified ? part.simplified() : part;
-        return drawn == null ? null : sprites.get(drawn);
+        Identifier id = drawn == null ? null : parts.get(drawn);
+        return id == null ? null : drawn.sprite(id);
     }
 
     public boolean within(int blocks) {
