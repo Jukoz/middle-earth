@@ -27,7 +27,6 @@ public class NpcMoveControl extends MoveControl {
             state = State.WAIT;
         if(state == State.MOVE_TO) {
             aimAtRoomMiddle();
-            jumpOntoRise();
             boolean climbing = entity.isClimbing();
             boolean dropping = targetY < entity.getY() - entity.getStepHeight();
             // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
@@ -55,13 +54,6 @@ public class NpcMoveControl extends MoveControl {
         if(min > 0.5)
             return cell + min / 2;
         return max < 0.5 ? cell + (max + 1) / 2 : target;
-    }
-
-    // Vanilla measures the rise against the node's whole-number y, which a layer on a block hides
-    private void jumpOntoRise() {
-        if(entity.isOnGround() && !entity.isClimbing() && NpcPathNodeMaker.floorY(entity.getEntityWorld(), BlockPos.ofFloored(targetX, targetY, targetZ), entity.getStepHeight()) - entity.getY() > entity.getStepHeight()
-                && Math.pow(targetX - entity.getX(), 2) + Math.pow(targetZ - entity.getZ(), 2) < Math.max(1, entity.getWidth()))
-            entity.getJumpControl().setActive();
     }
 
     // Also true for the hatch or hole above a ladder

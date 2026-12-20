@@ -115,6 +115,12 @@ public class NpcNavigation extends MobNavigation {
         super.checkTimeouts(pos);
     }
 
+    // Vanilla aims at the top of the block under the node, which hides a layer or a bucket standing on it
+    @Override
+    protected double adjustTargetY(Vec3d pos) {
+        return Math.max(super.adjustTargetY(pos), NpcPathNodeMaker.floorY(world, BlockPos.ofFloored(pos), entity.getStepHeight()));
+    }
+
     @Override
     protected boolean isAtValidPosition() {
         return super.isAtValidPosition() || entity.isClimbing();
