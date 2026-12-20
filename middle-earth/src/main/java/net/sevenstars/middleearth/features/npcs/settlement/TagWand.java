@@ -2,14 +2,14 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -23,14 +23,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcItems;
-import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
-import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.MiddleEarth;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 // The tagging wand. Click a bed to select it, again to edit it in a dialog (TagWandDialogs). An untagged bed takes the stamp, the last tag picked,
 // on the first click. With a bed selected, click any other block to link or unlink it. Sneak-click a bed to clear it, the air to drop the selection and stamp
@@ -42,32 +38,18 @@ public class TagWand {
     private static final SimpleCommandExceptionType NO_SELECTION = new SimpleCommandExceptionType(Text.translatable(key("select_first")));
     private static final SimpleCommandExceptionType SELECTION_FAR = new SimpleCommandExceptionType(Text.translatable(key("selection_far")));
 
-    // What an untagged bed gets on a click. A watch is per bed, so it is never stamped
-    record Stamp(RegistryKey<Place> place, String nest, Optional<RegistryKey<NpcJob>> job) {
-        // Empty when the tag's place is gone
-        static Optional<Stamp> of(ServerWorld world, BedTag tag) {
-            return BedTags.placeExists(world.getRegistryManager(), tag) ? Optional.of(new Stamp(tag.place(), tag.nest(), tag.job())) : Optional.empty();
-        }
-
-        String summary() {
-            return BedTags.summary(new BedTag(place, nest, job, Optional.empty(), List.of(), Optional.empty()));
-        }
-    }
-
-    // Per player and not saved. Placing is a place picked for the selected bed whose nest is still to be picked
+    // Per player and not saved. The stamp is what an untagged bed gets on a click: the last tag picked, without what is per bed
     static class Session {
         Optional<GlobalPos> bed = Optional.empty();
-        Optional<Stamp> stamp = Optional.empty();
-        Optional<RegistryKey<Place>> placing = Optional.empty();
+        Optional<BedTag> stamp = Optional.empty();
         long quietUntil;
     }
 
-    private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    private static final AttachmentType<Session> SESSION = AttachmentRegistry.create(MiddleEarth.id("tag_wand_session"), builder -> builder.initializer(Session::new));
 
     public static void register() {
         UseBlockCallback.EVENT.register(TagWand::use);
         UseItemCallback.EVENT.register(TagWand::useInAir);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SESSIONS.remove(handler.getPlayer().getUuid()));
         ServerTickEvents.END_SERVER_TICK.register(TagWand::status);
     }
 
@@ -80,7 +62,7 @@ public class TagWand {
     }
 
     static Session session(PlayerEntity player) {
-        return SESSIONS.computeIfAbsent(player.getUuid(), uuid -> new Session());
+        return player.getAttachedOrCreate(SESSION);
     }
 
     // Empty when the bed isn't loaded or is in another world
@@ -130,7 +112,7 @@ public class TagWand {
         if(hand != Hand.MAIN_HAND || !player.getStackInHand(hand).isOf(NpcItems.TAG_WAND))
             return ActionResult.PASS;
         if(player instanceof ServerPlayerEntity serverPlayer && player.isCreativeLevelTwoOp() && player.isSneaking()) {
-            SESSIONS.remove(player.getUuid());
+            player.removeAttached(SESSION);
             say(serverPlayer, Text.translatable(key("reset")));
         }
         return ActionResult.SUCCESS;
@@ -141,7 +123,6 @@ public class TagWand {
         Session session = session(player);
         boolean wasSelected = selected(player).filter(bed.getPos()::equals).isPresent();
         session.bed = Optional.of(GlobalPos.create(world.getRegistryKey(), bed.getPos()));
-        session.placing = Optional.empty();
         String at = bed.getPos().toShortString();
         if(player.isSneaking()) {
             BedTags.clear(bed);
@@ -150,13 +131,13 @@ public class TagWand {
         }
         Optional<BedTag> tag = BedTags.tag(bed);
         if(tag.isEmpty() && session.stamp.isPresent()) {
-            Stamp stamp = session.stamp.get();
+            BedTag stamp = session.stamp.get();
             BedTags.place(world, bed, stamp.place(), stamp.nest());
             BedTag stamped = BedTags.edit(bed, old -> old.withJob(stamp.job()));
             say(player, Text.translatable(key("stamped"), at, BedTags.summary(stamped)).formatted(Formatting.GREEN));
         } else if(tag.isPresent() && !wasSelected) {
             // A tagged bed becomes the stamp, so the next beds can be given the same
-            session.stamp = Stamp.of(world, tag.get());
+            session.stamp = stampOf(world, tag.get());
             say(player, Text.translatable(key("selected"), at, BedTags.summary(tag.get())));
         } else
             TagWandDialogs.open(player, world);
@@ -172,14 +153,14 @@ public class TagWand {
         }
         boolean added = BedTags.toggleLink(bed, target);
         Text block = world.getBlockState(target).getBlock().getName();
-        // A job with stations, none of which this block looks like: likely a misclick, said but allowed
-        List<StationKind> stations = BedTags.stations(world.getRegistryManager(), tag);
-        if(added && !stations.isEmpty() && !BedTags.looksLike(stations, world.getBlockState(target).getBlock()))
-            say(player, Text.translatable(key("odd_link"), block, BedTags.pretty(tag.job().get()),
-                    String.join(", ", stations.stream().map(StationKind::asString).toList())).formatted(Formatting.GOLD));
-        else
-            say(player, Text.translatable(key(added ? "linked" : "unlinked"), block, target.toShortString(), at)
-                    .formatted(added ? Formatting.GREEN : Formatting.YELLOW));
+        say(player, Text.translatable(key(added ? "linked" : "unlinked"), block, target.toShortString(), at)
+                .formatted(added ? Formatting.GREEN : Formatting.YELLOW));
+    }
+
+    // The tag as a stamp, empty when the data no longer has what it names
+    static Optional<BedTag> stampOf(ServerWorld world, BedTag tag) {
+        BedTag stamp = tag.withClass(Optional.empty()).withLinks(List.of()).withWatch(Optional.empty());
+        return BedTags.unusable(world.getRegistryManager(), stamp).isEmpty() ? Optional.of(stamp) : Optional.empty();
     }
 
     // What the wand is set to, on the action bar while it is held and nothing else was said
@@ -198,7 +179,7 @@ public class TagWand {
             line.append(selected.isEmpty() ? Text.translatable(key("status_no_bed"))
                     : Text.translatable(key("status_bed"), selected.get().toShortString(), tag.<Text>map(value -> Text.literal(BedTags.summary(value))).orElse(Text.translatable(key("untagged_short")))));
             line.append("   ");
-            line.append(session.stamp.<Text>map(stamp -> Text.translatable(key("status_stamp"), stamp.summary())).orElse(Text.translatable(key("status_no_stamp"))));
+            line.append(session.stamp.<Text>map(stamp -> Text.translatable(key("status_stamp"), BedTags.summary(stamp))).orElse(Text.translatable(key("status_no_stamp"))));
             player.sendMessage(line.formatted(Formatting.GRAY), true);
         }
     }

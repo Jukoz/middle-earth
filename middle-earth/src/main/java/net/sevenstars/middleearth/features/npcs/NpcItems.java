@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs;
 
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
+import net.minecraft.component.type.ToolComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
@@ -10,7 +11,6 @@ import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.registration.ItemRegistrar;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.features.npcs.settlement.TagWandItem;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.FactionDataComponent;
@@ -23,9 +23,10 @@ public class NpcItems {
     public static final Item NPC_SPAWN_EGG = ItemRegistrar.register("npc_spawn_egg",
             NpcSpawnEggItem::new, new Item.Settings(), null);
 
-    // For builders tagging beds in a template. It glints so it is not taken for a stick
-    public static final Item TAG_WAND = ItemRegistrar.register("bed_tag_wand", TagWandItem::new,
-            new Item.Settings().maxCount(1).component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true), ItemGroupsME.TOOLS_CONTENTS);
+    // For builders tagging beds in a template. It glints so it is not taken for a stick, and like the debug stick it never breaks what it is used on
+    public static final Item TAG_WAND = ItemRegistrar.register("bed_tag_wand", Item::new,
+            new Item.Settings().maxCount(1).component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)
+                    .component(DataComponentTypes.TOOL, new ToolComponent(List.of(), 1.0f, 0, false)), ItemGroupsME.TOOLS_CONTENTS);
 
     public static final String RANDOM_NPC_EGG = "npc_random_spawn_egg";
     public static final String RANDOM_NPC_EGG_KEY = MiddleEarth.id(RANDOM_NPC_EGG).toTranslationKey("item");

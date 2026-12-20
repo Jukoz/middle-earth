@@ -4,21 +4,24 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.BedPart;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.chunk.WorldChunk;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.ArrayList;
@@ -75,18 +78,30 @@ public class BedTags {
         return tag.links(bed.getPos(), facing(bed));
     }
 
-    // Place and nest, keeping the rest of a tag the bed already has. A newly tagged bed is queued, so it gets its resident
-    public static BedTag place(ServerWorld world, BlockEntity bed, RegistryKey<Place> place, String nest) throws CommandSyntaxException {
+    // Place and nest, keeping the rest of a tag the bed already has but a class override the new place never rolls
+    public static BedTag place(ServerWorld world, BlockEntity bed, RegistryKey<Place> place, Nest nest) throws CommandSyntaxException {
         Place found = world.getRegistryManager().getOrThrow(DynamicRegistriesME.PLACE).getOptionalValue(place)
                 .orElseThrow(() -> UNKNOWN.create(place.getValue().toString()));
         if(!found.nests().containsKey(nest))
-            throw NO_NEST.create(pretty(place), nest);
-        Optional<BedTag> old = tag(bed);
-        BedTag tag = old.map(value -> value.withPlace(place, nest)).orElseGet(() -> new BedTag(place, nest, Optional.empty(), Optional.empty(), List.of(), Optional.empty()));
+            throw NO_NEST.create(pretty(place), nest.asString());
+        BedTag tag = tag(bed).map(old -> old.withPlace(place, nest)).orElseGet(() -> new BedTag(place, nest, Optional.empty(), Optional.empty(), List.of(), Optional.empty()));
+        if(tag.npcClass().filter(npcClass -> !found.rolls(npcClass)).isPresent())
+            tag = tag.withClass(Optional.empty());
         save(bed, tag);
-        if(old.isEmpty())
-            Residents.load(bed, world);
         return tag;
+    }
+
+    public static Nest parseNest(String name) throws CommandSyntaxException {
+        Nest nest = Nest.CODEC.byId(name);
+        if(nest == null)
+            throw UNKNOWN.create(name);
+        return nest;
+    }
+
+    // What the builder is told when a move took the bed's class override with it
+    public static Optional<Text> dropped(Optional<BedTag> before, BedTag after) {
+        return before.flatMap(BedTag::npcClass).filter(npcClass -> after.npcClass().isEmpty())
+                .map(npcClass -> Text.translatable(key("class_dropped"), pretty(npcClass)).formatted(Formatting.GOLD));
     }
 
     public static BedTag edit(BlockEntity bed, UnaryOperator<BedTag> change) throws CommandSyntaxException {
@@ -126,33 +141,54 @@ public class BedTags {
         return add;
     }
 
+    // Every write releases the resident and queues the bed, so the resident is rebuilt from the tag
     private static void save(BlockEntity bed, BedTag tag) {
         bed.setAttached(Residents.BED_TAG, tag);
         bed.markDirty();
+        if(bed.getWorld() instanceof ServerWorld world) {
+            Residents.release(world, bed.getPos());
+            Residents.load(bed, world);
+        }
+    }
+
+    public static Optional<WeightedPool<RegistryKey<NpcClass>>> nest(RegistryWrapper.WrapperLookup registries, BedTag tag) {
+        return registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).map(place -> place.value().nests().get(tag.nest()));
+    }
+
+    // Empty for no job, and for a job the data does not have
+    public static Optional<RegistryEntry<NpcJob>> job(RegistryWrapper.WrapperLookup registries, BedTag tag) {
+        return tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
+    }
+
+    // The classes the bed can give: its override, or whatever the nest rolls
+    public static List<RegistryKey<NpcClass>> classes(BedTag tag, WeightedPool<RegistryKey<NpcClass>> nest) {
+        return tag.npcClass().map(List::of).orElseGet(() -> nest.getEntries().stream().map(Weighted::value).toList());
+    }
+
+    // Why nobody can live here: the first of the place, nest, job and the classes it can give that the data does not have
+    public static Optional<String> unusable(RegistryWrapper.WrapperLookup registries, BedTag tag) {
+        if(registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).isEmpty())
+            return Optional.of(tag.place().getValue() + " is gone");
+        Optional<WeightedPool<RegistryKey<NpcClass>>> nest = nest(registries, tag);
+        if(nest.isEmpty())
+            return Optional.of(tag.place().getValue() + " has no nest " + tag.nest().asString());
+        if(tag.job().isPresent() && job(registries, tag).isEmpty())
+            return Optional.of("job " + tag.job().get().getValue() + " is not defined");
+        RegistryWrapper.Impl<NpcClass> defined = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
+        return classes(tag, nest.get()).stream().filter(key -> defined.getOptional(key).isEmpty()).findFirst().map(key -> "class " + key.getValue() + " is not defined");
     }
 
     public static List<StationKind> stations(RegistryWrapper.WrapperLookup registries, BedTag tag) {
-        return tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional).map(job -> job.value().stations()).orElse(List.of());
+        return job(registries, tag).map(job -> job.value().stations()).orElse(List.of());
     }
 
-    // A job that works at stations, and nothing to work at
+    // A job that works at stations, and nothing to work at. The resident still lives there
     public static boolean needsLinks(RegistryWrapper.WrapperLookup registries, BedTag tag) {
         return tag.links().isEmpty() && !stations(registries, tag).isEmpty();
     }
 
-    // False when the place was renamed or removed after the bed was tagged
-    public static boolean placeExists(RegistryWrapper.WrapperLookup registries, BedTag tag) {
-        return registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).isPresent();
-    }
-
     public static boolean rolls(RegistryWrapper.WrapperLookup registries, RegistryKey<Place> place, RegistryKey<NpcClass> npcClass) {
         return registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(place).map(found -> found.value().rolls(npcClass)).orElse(false);
-    }
-
-    // Whether the block looks like one of the stations, by name
-    public static boolean looksLike(List<StationKind> stations, Block block) {
-        String name = Registries.BLOCK.getId(block).getPath();
-        return stations.stream().anyMatch(kind -> kind.looksLike(name));
     }
 
     // The loaded block entities within the radius
@@ -168,7 +204,10 @@ public class BedTags {
     }
 
     public static boolean isBedHead(BlockEntity blockEntity) {
-        BlockState state = blockEntity.getCachedState();
+        return isBedHead(blockEntity.getCachedState());
+    }
+
+    public static boolean isBedHead(BlockState state) {
         return state.getBlock() instanceof BedBlock && state.get(BedBlock.PART) == BedPart.HEAD;
     }
 
@@ -179,7 +218,7 @@ public class BedTags {
 
     // Short enough for the action bar: worker / smith (dale village)
     public static String summary(BedTag tag) {
-        return tag.nest() + tag.job().map(job -> " / " + pretty(job)).orElse("") + " (" + pretty(tag.place()) + ")";
+        return tag.nest().asString() + tag.job().map(job -> " / " + pretty(job)).orElse("") + " (" + pretty(tag.place()) + ")";
     }
 
     // An id as a builder reads it: stables_master is stables master

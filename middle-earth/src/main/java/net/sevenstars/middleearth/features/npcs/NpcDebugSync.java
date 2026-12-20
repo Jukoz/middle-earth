@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -105,11 +106,13 @@ public class NpcDebugSync {
         if(tagged.isEmpty())
             return new Spot(bed.getPos(), prefix + "untagged", BAD, List.of());
         BedTag tag = tagged.get();
-        String label = prefix + tag.nest() + tag.job().map(job -> " / " + BedTags.pretty(job)).orElse("");
-        if(!BedTags.placeExists(world.getRegistryManager(), tag))
-            return new Spot(bed.getPos(), label + ", place is gone", BAD, BedTags.links(bed, tag));
+        String label = prefix + tag.nest().asString() + tag.job().map(job -> " / " + BedTags.pretty(job)).orElse("");
+        List<BlockPos> links = BedTags.links(bed, tag);
+        Optional<String> unusable = BedTags.unusable(world.getRegistryManager(), tag);
+        if(unusable.isPresent())
+            return new Spot(bed.getPos(), label + ", " + unusable.get(), BAD, links);
         boolean idle = BedTags.needsLinks(world.getRegistryManager(), tag);
-        return new Spot(bed.getPos(), idle ? label + ", no links" : label, idle ? WARNING : GOOD, BedTags.links(bed, tag));
+        return new Spot(bed.getPos(), idle ? label + ", no links" : label, idle ? WARNING : GOOD, links);
     }
 
     private static Npc npc(NpcEntity npc) {
@@ -126,7 +129,8 @@ public class NpcDebugSync {
         String who = npc.getIdentity().flatMap(identity -> identity.npcClass().getKey()).map(key -> key.getValue().getPath()).orElse("npc");
         String job = npc.getIdentity().flatMap(NpcIdentity::job).flatMap(entry -> entry.getKey()).map(key -> " [" + key.getValue().getPath() + "]").orElse("");
         String activity = npc.isSleeping() ? "sleeping" : Objects.toString(NpcSchedule.activity(npc), "no schedule");
-        List<String> goals = npc.runningGoals();
+        List<String> goals = npc.goalSelector.getGoals().stream().filter(PrioritizedGoal::isRunning).map(goal -> goal.getGoal().getClass())
+                .map(type -> type.isAnonymousClass() ? type.getSuperclass().getSimpleName() : type.getSimpleName()).toList();
         return who + job + ": " + activity + (goals.isEmpty() ? "" : " " + goals);
     }
 }

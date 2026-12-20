@@ -14,7 +14,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.ai.TargetPredicate;
-import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -206,12 +205,6 @@ public class NpcEntity extends PathAwareEntity {
     // Whoever it follows, it joins that one's party: a mount's passengers follow the band's leader, not the rider
     public void follow(NpcEntity leader) {
         party = leader.party();
-    }
-
-    // For the debug lines' label
-    public List<String> runningGoals() {
-        return goalSelector.getGoals().stream().filter(PrioritizedGoal::isRunning).map(goal -> goal.getGoal().getClass())
-                .map(type -> type.isAnonymousClass() ? type.getSuperclass().getSimpleName() : type.getSimpleName()).toList();
     }
 
     public NpcHousehold household() {

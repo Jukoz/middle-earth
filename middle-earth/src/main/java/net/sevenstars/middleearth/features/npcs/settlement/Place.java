@@ -10,9 +10,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public record Place(Map<String, WeightedPool<RegistryKey<NpcClass>>> nests) {
+public record Place(Map<Nest, WeightedPool<RegistryKey<NpcClass>>> nests) {
     public static final Codec<Place> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(Codec.STRING, WeightedPool.createNonEmptyCodec(NpcClass.KEY_CODEC)).fieldOf("nests").forGetter(Place::nests)
+            Codec.unboundedMap(Nest.CODEC, WeightedPool.createNonEmptyCodec(NpcClass.KEY_CODEC)).fieldOf("nests").forGetter(Place::nests)
     ).apply(instance, Place::new));
 
     // Whether any of its nests can roll the class
@@ -25,9 +25,9 @@ public record Place(Map<String, WeightedPool<RegistryKey<NpcClass>>> nests) {
     }
 
     public static class Builder {
-        private final Map<String, WeightedPool<RegistryKey<NpcClass>>> nests = new LinkedHashMap<>();
+        private final Map<Nest, WeightedPool<RegistryKey<NpcClass>>> nests = new LinkedHashMap<>();
 
-        public Builder nest(String name, WeightedPool.Builder<RegistryKey<NpcClass>> people) {
+        public Builder nest(Nest name, WeightedPool.Builder<RegistryKey<NpcClass>> people) {
             if(nests.put(name, people.build()) != null)
                 throw new IllegalStateException("Nest " + name + " is defined twice");
             return this;

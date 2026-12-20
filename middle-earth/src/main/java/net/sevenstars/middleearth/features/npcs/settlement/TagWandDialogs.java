@@ -72,23 +72,21 @@ public class TagWandDialogs {
         List<DialogActionButtonData> buttons = new ArrayList<>();
         if(tag.isEmpty()) {
             body.add(Text.translatable(key("body_untagged")));
-            buttons.add(button(Text.translatable(key("button_place"), session.placing.map(BedTags::pretty).orElse("-")), WandAction.PICK_PLACE));
-            buttons.add(session.placing.isEmpty() ? button(Text.translatable(key("button_nest_first")), WandAction.PICK_PLACE)
-                    : button(Text.translatable(key("button_nest"), "-"), WandAction.PICK_NEST));
+            buttons.add(button(Text.translatable(key("button_place"), "-"), WandAction.PICK_PLACE));
         } else {
             BedTag value = tag.get();
+            Optional<String> unusable = BedTags.unusable(world.getRegistryManager(), value);
             List<String> links = BedTags.links(bed, value).stream().map(BlockPos::toShortString).toList();
-            if(BedTags.placeExists(world.getRegistryManager(), value)) {
-                body.add(Text.literal(BedTags.summary(value)).formatted(Formatting.GREEN));
-                body.add(nestHint(value.nest()).copy().formatted(Formatting.GRAY));
-            } else
-                body.add(Text.translatable(key("body_unknown_place"), value.place().getValue().toString()).formatted(Formatting.RED));
+            body.add(Text.literal(BedTags.summary(value)).formatted(unusable.isEmpty() ? Formatting.GREEN : Formatting.RED));
+            body.add(nestHint(value.nest()).copy().formatted(Formatting.GRAY));
             body.add(Text.translatable(key("body_links"), links.isEmpty() ? Text.translatable(key("none")) : Text.literal(String.join("  |  ", links))));
-            if(BedTags.needsLinks(world.getRegistryManager(), value))
+            if(unusable.isPresent())
+                body.add(Text.translatable(key("body_unusable"), unusable.get()).formatted(Formatting.RED));
+            else if(BedTags.needsLinks(world.getRegistryManager(), value))
                 body.add(Text.translatable(key("body_no_links"), BedTags.pretty(value.job().get())).formatted(Formatting.GOLD));
             value.npcClass().ifPresent(npcClass -> body.add(Text.translatable(key("body_class"), BedTags.pretty(npcClass)).formatted(Formatting.GRAY)));
-            buttons.add(button(Text.translatable(key("button_place"), BedTags.pretty(session.placing.orElse(value.place()))), WandAction.PICK_PLACE));
-            buttons.add(button(Text.translatable(key("button_nest"), value.nest()), Optional.of(nestHint(value.nest())), WandAction.PICK_NEST, "", DialogButtonData.DEFAULT_WIDTH));
+            buttons.add(button(Text.translatable(key("button_place"), BedTags.pretty(value.place())), WandAction.PICK_PLACE));
+            buttons.add(button(Text.translatable(key("button_nest"), value.nest().asString()), Optional.of(nestHint(value.nest())), WandAction.PICK_NEST, "", DialogButtonData.DEFAULT_WIDTH));
             buttons.add(button(Text.translatable(key("button_job"), value.job().map(BedTags::pretty).orElse(NONE)), WandAction.PICK_JOB));
             buttons.add(button(Text.translatable(key("button_watch"), value.watch().map(BedTag.Watch::asString).orElse(NONE)), Optional.of(Text.translatable(key("watch_hint"))),
                     WandAction.WATCH, "", DialogButtonData.DEFAULT_WIDTH));
@@ -132,8 +130,8 @@ public class TagWandDialogs {
         return new DialogActionButtonData(new DialogButtonData(label, tooltip, width), Optional.of(new SimpleDialogAction(new ClickEvent.Custom(ACTION, Optional.of(payload)))));
     }
 
-    private static Text nestHint(String nest) {
-        return Text.translatableWithFallback(BedTags.key("nest." + nest), "");
+    private static Text nestHint(Nest nest) {
+        return Text.translatable(BedTags.key("nest." + nest.asString()));
     }
 
     private static <T> List<RegistryKey<T>> sorted(Registry<T> registry) {
@@ -157,89 +155,90 @@ public class TagWandDialogs {
     }
 
     private static void act(ServerPlayerEntity player, ServerWorld world, WandAction action, String value) throws CommandSyntaxException {
-        TagWand.Session session = TagWand.session(player);
         BlockEntity bed = TagWand.selectedBed(player);
         Optional<BedTag> tag = BedTags.tag(bed);
-        var places = world.getRegistryManager().getOrThrow(DynamicRegistriesME.PLACE);
-        // The place just picked, or the bed's if it still exists
-        Optional<RegistryKey<Place>> place = session.placing.or(() -> tag.map(BedTag::place)).filter(places::contains);
+        Registry<Place> places = world.getRegistryManager().getOrThrow(DynamicRegistriesME.PLACE);
         switch(action) {
-            case MENU -> open(player, world);
+            case MENU -> { }
             case PICK_PLACE -> {
-                List<RegistryKey<Place>> keys = sorted(places);
-                picker(player, "pick_place", keys.stream().map(key -> choice(WandAction.PLACE, key.getValue().toString(), Text.literal(BedTags.pretty(key)), place.filter(key::equals).isPresent())).toList());
+                pickPlace(player, places, tag);
+                return;
             }
             case PICK_NEST -> {
-                if(place.isEmpty()) {
-                    act(player, world, WandAction.PICK_PLACE, "");
-                    return;
-                }
-                List<String> nests = places.getValueOrThrow(place.get()).nests().keySet().stream().sorted().toList();
-                Optional<String> current = session.placing.isEmpty() ? tag.map(BedTag::nest) : Optional.empty();
-                picker(player, "pick_nest", nests.stream().map(nest -> choice(WandAction.NEST, nest, Text.literal(nest), Optional.of(nestHint(nest)), current.filter(nest::equals).isPresent())).toList());
+                if(tag.isEmpty())
+                    pickPlace(player, places, tag);
+                else
+                    pickNest(player, places, tag.get().place(), tag);
+                return;
             }
             case PICK_JOB -> {
-                if(tag.isEmpty()) {
-                    act(player, world, WandAction.PICK_PLACE, "");
-                    return;
-                }
-                List<RegistryKey<NpcJob>> jobs = sorted(world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_JOB));
-                Optional<RegistryKey<NpcJob>> current = tag.get().job();
-                List<DialogActionButtonData> choices = new ArrayList<>(List.of(choice(WandAction.JOB, NONE, Text.literal(NONE), current.isEmpty())));
-                jobs.forEach(job -> choices.add(choice(WandAction.JOB, job.getValue().toString(), Text.literal(BedTags.pretty(job)), current.filter(job::equals).isPresent())));
-                picker(player, "pick_job", choices);
+                if(tag.isEmpty())
+                    pickPlace(player, places, tag);
+                else
+                    pickJob(player, world, tag.get());
+                return;
             }
             case PLACE -> {
                 RegistryKey<Place> picked = RegistryKey.of(DynamicRegistriesME.PLACE, Identifier.of(value));
-                // A tagged bed whose nest the new place also has moves straight over; otherwise its nest is picked next, and it keeps its tag till then
-                if(tag.isPresent() && places.getOptionalValue(picked).filter(found -> found.nests().containsKey(tag.get().nest())).isPresent()) {
-                    changed(player, world, bed, BedTags.place(world, bed, picked, tag.get().nest()));
-                    open(player, world);
-                } else {
-                    session.placing = Optional.of(picked);
-                    act(player, world, WandAction.PICK_NEST, "");
-                }
-            }
-            case NEST -> {
-                if(place.isEmpty()) {
-                    act(player, world, WandAction.PICK_PLACE, "");
+                // A tagged bed whose nest the new place also has moves straight over; otherwise its nest is picked next
+                Optional<Nest> nest = tag.map(BedTag::nest).filter(kept -> places.getOptionalValue(picked).filter(found -> found.nests().containsKey(kept)).isPresent());
+                if(nest.isEmpty()) {
+                    pickNest(player, places, picked, tag);
                     return;
                 }
-                session.placing = Optional.empty();
-                changed(player, world, bed, BedTags.place(world, bed, place.get(), value));
-                open(player, world);
+                place(player, world, bed, picked, nest.get());
+            }
+            case NEST -> {
+                String[] picked = value.split(" ", 2);
+                if(picked.length < 2)
+                    throw BedTags.UNKNOWN.create(value);
+                place(player, world, bed, RegistryKey.of(DynamicRegistriesME.PLACE, Identifier.of(picked[0])), BedTags.parseNest(picked[1]));
             }
             case JOB -> {
                 Optional<RegistryKey<NpcJob>> job = value.equals(NONE) ? Optional.empty() : Optional.of(RegistryKey.of(DynamicRegistriesME.NPC_JOB, Identifier.of(value)));
-                changed(player, world, bed, BedTags.edit(bed, old -> old.withJob(job)));
-                open(player, world);
+                TagWand.session(player).stamp = TagWand.stampOf(world, BedTags.edit(bed, old -> old.withJob(job)));
             }
-            case WATCH -> {
-                BedTags.edit(bed, old -> old.withWatch(next(old.watch())));
-                open(player, world);
-            }
-            case CLEAR -> {
-                BedTags.clear(bed);
-                open(player, world);
-            }
-            case FORGET -> {
-                session.stamp = Optional.empty();
-                open(player, world);
-            }
+            case WATCH -> BedTags.edit(bed, old -> old.withWatch(next(old.watch())));
+            case CLEAR -> BedTags.clear(bed);
+            case FORGET -> TagWand.session(player).stamp = Optional.empty();
         }
+        open(player, world);
+    }
+
+    private static void pickPlace(ServerPlayerEntity player, Registry<Place> places, Optional<BedTag> tag) {
+        Optional<RegistryKey<Place>> current = tag.map(BedTag::place);
+        picker(player, "pick_place", sorted(places).stream().map(key -> choice(WandAction.PLACE, key.getValue().toString(), Text.literal(BedTags.pretty(key)), current.filter(key::equals).isPresent())).toList());
+    }
+
+    // The nests of the picked place. Each choice names the place too, so nothing is kept between the two clicks
+    private static void pickNest(ServerPlayerEntity player, Registry<Place> places, RegistryKey<Place> place, Optional<BedTag> tag) {
+        Optional<Place> found = places.getOptionalValue(place);
+        if(found.isEmpty()) {
+            pickPlace(player, places, tag);
+            return;
+        }
+        Optional<Nest> current = tag.filter(value -> value.place().equals(place)).map(BedTag::nest);
+        List<Nest> nests = found.get().nests().keySet().stream().sorted(Comparator.comparing(Nest::asString)).toList();
+        picker(player, "pick_nest", nests.stream().map(nest -> choice(WandAction.NEST, place.getValue() + " " + nest.asString(), Text.literal(nest.asString()), Optional.of(nestHint(nest)), current.filter(nest::equals).isPresent())).toList());
+    }
+
+    private static void pickJob(ServerPlayerEntity player, ServerWorld world, BedTag tag) {
+        List<RegistryKey<NpcJob>> jobs = sorted(world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_JOB));
+        List<DialogActionButtonData> choices = new ArrayList<>(List.of(choice(WandAction.JOB, NONE, Text.literal(NONE), tag.job().isEmpty())));
+        jobs.forEach(job -> choices.add(choice(WandAction.JOB, job.getValue().toString(), Text.literal(BedTags.pretty(job)), tag.job().filter(job::equals).isPresent())));
+        picker(player, "pick_job", choices);
+    }
+
+    // The tag set from the dialog becomes the stamp, and the builder is told of a class override the new place never rolls
+    private static void place(ServerPlayerEntity player, ServerWorld world, BlockEntity bed, RegistryKey<Place> place, Nest nest) throws CommandSyntaxException {
+        Optional<BedTag> before = BedTags.tag(bed);
+        BedTag tag = BedTags.place(world, bed, place, nest);
+        TagWand.session(player).stamp = TagWand.stampOf(world, tag);
+        BedTags.dropped(before, tag).ifPresent(text -> TagWand.say(player, text));
     }
 
     // None, then the first watch, then the second
     private static Optional<BedTag.Watch> next(Optional<BedTag.Watch> watch) {
         return watch.isEmpty() ? Optional.of(BedTag.Watch.FIRST) : watch.get() == BedTag.Watch.FIRST ? Optional.of(BedTag.Watch.SECOND) : Optional.empty();
-    }
-
-    // The tag set from the dialog becomes the stamp; a class override its new place never rolls is dropped, and the builder told
-    private static void changed(ServerPlayerEntity player, ServerWorld world, BlockEntity bed, BedTag tag) throws CommandSyntaxException {
-        TagWand.session(player).stamp = TagWand.Stamp.of(world, tag);
-        if(tag.npcClass().isPresent() && !BedTags.rolls(world.getRegistryManager(), tag.place(), tag.npcClass().get())) {
-            BedTags.edit(bed, old -> old.withClass(Optional.empty()));
-            TagWand.say(player, Text.translatable(key("class_dropped"), BedTags.pretty(tag.npcClass().get())).formatted(Formatting.GOLD));
-        }
     }
 }

@@ -106,7 +106,7 @@ public class TagCommands {
         try {
             RegistryKey<Place> place = existing(context, PLACE, DynamicRegistriesME.PLACE);
             context.getSource().getRegistryManager().getOrThrow(DynamicRegistriesME.PLACE).getOptionalValue(place)
-                    .ifPresent(value -> CommandSource.suggestMatching(value.nests().keySet(), builder));
+                    .ifPresent(value -> CommandSource.suggestMatching(value.nests().keySet().stream().map(Nest::asString), builder));
         } catch(CommandSyntaxException ignored) {
         }
         return builder.buildFuture();
@@ -119,7 +119,10 @@ public class TagCommands {
 
     private static int set(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         BlockEntity bed = bed(context);
-        return reply(context, bed, BedTags.place(context.getSource().getWorld(), bed, existing(context, PLACE, DynamicRegistriesME.PLACE), StringArgumentType.getString(context, NEST)));
+        Optional<BedTag> before = BedTags.tag(bed);
+        BedTag tag = BedTags.place(context.getSource().getWorld(), bed, existing(context, PLACE, DynamicRegistriesME.PLACE), BedTags.parseNest(StringArgumentType.getString(context, NEST)));
+        BedTags.dropped(before, tag).ifPresent(text -> context.getSource().sendFeedback(() -> text, false));
+        return reply(context, bed, tag);
     }
 
     private static int edit(CommandContext<ServerCommandSource> context, UnaryOperator<BedTag> change) throws CommandSyntaxException {
@@ -180,11 +183,13 @@ public class TagCommands {
 
     private static Optional<Text> problem(ServerWorld world, BlockEntity bed) {
         Optional<BedTag> tag = BedTags.tag(bed);
-        if(tag.isPresent() && !BedTags.needsLinks(world.getRegistryManager(), tag.get()))
+        Optional<String> unusable = tag.flatMap(value -> BedTags.unusable(world.getRegistryManager(), value));
+        if(tag.isPresent() && unusable.isEmpty() && !BedTags.needsLinks(world.getRegistryManager(), tag.get()))
             return Optional.empty();
         BlockPos pos = bed.getPos();
         String teleport = "/tp @s %d %d %d".formatted(pos.getX(), pos.getY() + 1, pos.getZ());
         Text what = tag.isEmpty() ? Text.translatable(BedTags.key("check_untagged")).formatted(Formatting.RED)
+                : unusable.isPresent() ? Text.translatable(BedTags.key("check_unusable"), BedTags.summary(tag.get()), unusable.get()).formatted(Formatting.RED)
                 : Text.translatable(BedTags.key("check_no_links"), BedTags.summary(tag.get())).formatted(Formatting.GOLD);
         return Optional.of(Text.literal(pos.toShortString() + "  ").formatted(Formatting.AQUA).append(what)
                 .styled(style -> style.withClickEvent(new ClickEvent.SuggestCommand(teleport)).withHoverEvent(new HoverEvent.ShowText(Text.literal(teleport)))));

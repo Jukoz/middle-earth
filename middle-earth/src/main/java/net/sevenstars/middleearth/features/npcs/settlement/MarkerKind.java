@@ -8,7 +8,6 @@ import java.util.Locale;
 public enum MarkerKind implements StringIdentifiable {
     GUARD_POST,
     ENTRANCE,
-    SPAWN_NPC,
     // No npc opens the door, gate or hatch it faces, for cells
     OFF_LIMITS;
 

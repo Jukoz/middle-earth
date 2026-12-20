@@ -163,27 +163,28 @@ public class Residents {
 
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {
         DynamicRegistryManager registries = world.getRegistryManager();
-        Place place = registries.getOrThrow(DynamicRegistriesME.PLACE).get(tag.place());
-        WeightedPool<RegistryKey<NpcClass>> nest = place == null ? null : place.nests().get(tag.nest());
-        Optional<RegistryEntry.Reference<NpcClass>> npcClass = nest == null ? Optional.empty()
-                : registries.getOrThrow(DynamicRegistriesME.NPC_CLASS).getOptional(tag.npcClass().orElseGet(() -> nest.get(world.random)));
-        Optional<RegistryEntry<NpcJob>> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
-        if(npcClass.isEmpty() || job.isEmpty() && tag.job().isPresent()) {
-            LOG.warn("Bed {} names something the data does not have: {}", bed.toShortString(), tag);
+        Optional<String> unusable = BedTags.unusable(registries, tag);
+        if(unusable.isPresent()) {
+            LOG.warn("Bed {} names something the data does not have: {}", bed.toShortString(), unusable.get());
             forget(world, bed);
             return;
         }
+        WeightedPool<RegistryKey<NpcClass>> nest = BedTags.nest(registries, tag).orElseThrow();
+        RegistryEntry.Reference<NpcClass> npcClass = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS).getOrThrow(tag.npcClass().orElseGet(() -> nest.get(world.random)));
+        Optional<RegistryEntry<NpcJob>> job = BedTags.job(registries, tag);
         // Beside the bed, as a waking sleeper: half the shipped beds have no headroom above them
         Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
-        BlockPos stand = standBeside(world, bed, facing).orElseGet(() -> BedBlock.findWakeUpPosition(npcClass.get().value().entityType(), world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
+        BlockPos stand = standBeside(world, bed, facing).orElseGet(() -> BedBlock.findWakeUpPosition(npcClass.value().entityType(), world, bed, facing, 0).map(BlockPos::ofFloored).orElse(bed.up()));
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
         NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links(bed, facing), refuge, tag.watch());
-        NpcEntity npc = NpcEntity.spawn(world, npcClass.get(), job, household, stand);
-        if(npc == null)
+        NpcEntity npc = NpcEntity.spawn(world, npcClass, job, household, stand);
+        if(npc == null) {
+            set(world, bed, Either.right(world.getTime()));
             return;
-        LOG.debug("Resident {} at bed {}, refuge {}", npcClass.get().registryKey().getValue(), bed.toShortString(), refuge);
+        }
+        LOG.debug("Resident {} at bed {}, refuge {}", npcClass.registryKey().getValue(), bed.toShortString(), refuge);
         set(world, bed, Either.left(npc.getUuid()));
     }
 

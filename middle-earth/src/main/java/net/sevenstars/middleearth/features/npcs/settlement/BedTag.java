@@ -18,18 +18,18 @@ import java.util.Optional;
 // Links are offsets from the bed head as if it pointed north
 // No job means the class's own routine. A class replaces the nest's pool
 // The watch is the shift it keeps, read only by a shift worker
-public record BedTag(RegistryKey<Place> place, String nest, Optional<RegistryKey<NpcJob>> job, Optional<RegistryKey<NpcClass>> npcClass,
+public record BedTag(RegistryKey<Place> place, Nest nest, Optional<RegistryKey<NpcJob>> job, Optional<RegistryKey<NpcClass>> npcClass,
                      List<BlockPos> links, Optional<Watch> watch) {
     public static final Codec<BedTag> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             RegistryKey.createCodec(DynamicRegistriesME.PLACE).fieldOf("place").forGetter(BedTag::place),
-            Codec.STRING.fieldOf("nest").forGetter(BedTag::nest),
+            Nest.CODEC.fieldOf("nest").forGetter(BedTag::nest),
             RegistryKey.createCodec(DynamicRegistriesME.NPC_JOB).optionalFieldOf("job").forGetter(BedTag::job),
             RegistryKey.createCodec(DynamicRegistriesME.NPC_CLASS).optionalFieldOf("class").forGetter(BedTag::npcClass),
             BlockPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(BedTag::links),
             Watch.CODEC.optionalFieldOf("watch").forGetter(BedTag::watch)
     ).apply(instance, BedTag::new));
 
-    public BedTag withPlace(RegistryKey<Place> place, String nest) {
+    public BedTag withPlace(RegistryKey<Place> place, Nest nest) {
         return new BedTag(place, nest, job, npcClass, links, watch);
     }
 
