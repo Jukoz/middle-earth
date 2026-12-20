@@ -97,6 +97,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(start.penalty >= 0) {
             // Over open air vanilla starts under a corner of the body; from the middle a walker on a bed's edge steps off it first. In the gap between two beds it starts in the air over the gap
             boolean offTheMiddle = start.x != feet.getX() || start.z != feet.getZ() || start.type == PathNodeType.OPEN;
+            if(start.type == PathNodeType.OPEN && middle.type == PathNodeType.OPEN) {
+                // On the rim of a table with its middle over the floor beside: nothing leads on from the air, so it starts where it will land
+                PathNode below = getStart(feet.down());
+                if(below.type == PathNodeType.WALKABLE)
+                    return below;
+            }
             return offTheMiddle && middle.type != PathNodeType.OPEN && middle.penalty >= 0 ? middle : start;
         }
         if(middle.penalty >= 0)
