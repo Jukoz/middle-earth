@@ -88,32 +88,30 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return super.isValidDiagonalSuccessor(diagonal) && !crossesFace(current, diagonal) && isCornerOpen(current, diagonal);
     }
 
-    // Vanilla rounds a mob standing above half a block into the cell above it, which a low ceiling blocks; on a ladder the start is the ladder's own cell, not a floor beside it
+    // The cell whose floor the npc stands on, wherever vanilla's rounding puts it: on a bed under a low ceiling, on a flower pot, on a ladder
+    // Standing on no floor of its own column it is on a rim, an edge or a sill: it starts where its middle comes down, or else on a floor beside
     @Override
     public PathNode getStart() {
         BlockPos feet = entity.getBlockPos();
         if(isLadderCell(feet.getX(), feet.getY(), feet.getZ()))
             return getStart(feet);
         PathNode start = super.getStart();
-        PathNode middle = getStart(feet);
-        if(start.penalty >= 0) {
-            // Over open air vanilla starts under a corner of the body; from the middle a walker on a bed's edge steps off it first. In the gap between two beds it starts in the air over the gap
-            boolean offTheMiddle = start.x != feet.getX() || start.z != feet.getZ() || start.type == PathNodeType.OPEN;
-            if(start.type == PathNodeType.OPEN && middle.type == PathNodeType.OPEN) {
-                // On the rim of a table with its middle over the floor beside: nothing leads on from the air, so it starts where it will land
-                PathNode below = getStart(feet.down());
-                if(below.type == PathNodeType.WALKABLE)
-                    return below;
-            }
-            return offTheMiddle && middle.type != PathNodeType.OPEN && middle.penalty >= 0 ? middle : start;
+        // The cell above only over something to stand on: over an empty cell its floor reads as that cell's own
+        for(BlockPos cell : new BlockPos[]{feet, feet.up()}) {
+            PathNode own = getStart(cell);
+            boolean floored = cell.equals(feet) || !shapeAt(feet.getX(), feet.getY(), feet.getZ()).isEmpty();
+            if(floored && isUsable(own) && Math.abs(floorAt(cell.getX(), cell.getY(), cell.getZ()) - entity.getY()) < 0.01)
+                return own;
         }
-        if(middle.penalty >= 0)
-            return middle;
-        // On a flower pot the walker is in the pot's cell, and the floor it stands on is the one of the cell above
-        PathNode above = getStart(feet.up());
-        if(above.penalty >= 0 && Math.abs(floorAt(feet.getX(), feet.getY() + 1, feet.getZ()) - entity.getY()) < 0.01)
-            return above;
-        // The npc's own cell can be blocked, on a sill or a bucket. Start from a clear floor beside it that it has the headroom to step onto
+        // In water or the air vanilla's pick is the one to take
+        if(isUsable(start) && start.x == feet.getX() && start.z == feet.getZ())
+            return start;
+        PathNode middle = getStart(feet);
+        PathNode landing = middle.type == PathNodeType.OPEN ? getStart(feet.down()) : middle;
+        if(isUsable(landing))
+            return landing;
+        if(start.penalty >= 0)
+            return start;
         for(Direction side : Direction.Type.HORIZONTAL) {
             BlockPos level = feet.offset(side);
             for(int down = 0; down <= 1; down++) {
@@ -123,6 +121,10 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             }
         }
         return middle;
+    }
+
+    private static boolean isUsable(PathNode node) {
+        return node.penalty >= 0 && node.type != PathNodeType.OPEN;
     }
 
     // Checks the way at the height the npc stands now, since a lantern or ladder can hang there
