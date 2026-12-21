@@ -24,6 +24,8 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class WoodPileBlock  extends BlockWithEntity implements BlockEntityProvider {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$sidesShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final IntProperty STAGE = IntProperty.of("stage", 0, 3);
     public static final EnumProperty<Direction> HORIZONTAL_FACING = Properties.HORIZONTAL_FACING;
     private static final VoxelShape STAGE_0, STAGE_1, STAGE_2, STAGE_3;
@@ -46,6 +48,11 @@ public class WoodPileBlock  extends BlockWithEntity implements BlockEntityProvid
 
     @Override
     protected VoxelShape getSidesShape(BlockState state, BlockView world, BlockPos pos) {
+        VoxelShape shape = middleearth$sidesShapeMemo.get(state);
+        return shape != null ? shape : middleearth$sidesShapeMemo.put(state, middleearth$computeSidesShape(state));
+    }
+
+    private VoxelShape middleearth$computeSidesShape(BlockState state) {
         return VoxelShapes.empty();
     }
 

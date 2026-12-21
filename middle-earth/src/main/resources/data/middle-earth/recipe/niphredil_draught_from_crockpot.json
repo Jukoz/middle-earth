@@ -1,0 +1,19 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [
+    "middle-earth:niphredil",
+    "minecraft:glow_berries",
+    "minecraft:honey_bottle"
+  ],
+  "full_pot": true,
+  "output": {
+    "count": 1,
+    "id": "middle-earth:brew_base_bottle",
+    "components": {
+      "middle-earth:brew": {
+        "brew": "middle-earth:niphredil_draught"
+      }
+    }
+  }
+}

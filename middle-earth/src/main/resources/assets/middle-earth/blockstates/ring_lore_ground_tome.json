@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "facing=north,look=craft_of_the_mirdain,open=false,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_ruined"
+    },
+    "facing=north,look=craft_of_the_mirdain,open=true,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_ruined"
+    },
+    "facing=north,look=craft_of_the_mirdain,open=false,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_mending"
+    },
+    "facing=north,look=craft_of_the_mirdain,open=true,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_mending"
+    },
+    "facing=north,look=craft_of_the_mirdain,open=false,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_restored"
+    },
+    "facing=north,look=craft_of_the_mirdain,open=true,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_restored"
+    },
+    "facing=north,look=forbidden_arts_and_knowledge,open=false,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_ruined"
+    },
+    "facing=north,look=forbidden_arts_and_knowledge,open=true,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_ruined"
+    },
+    "facing=north,look=forbidden_arts_and_knowledge,open=false,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_mending"
+    },
+    "facing=north,look=forbidden_arts_and_knowledge,open=true,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_mending"
+    },
+    "facing=north,look=forbidden_arts_and_knowledge,open=false,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_restored"
+    },
+    "facing=north,look=forbidden_arts_and_knowledge,open=true,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_restored"
+    },
+    "facing=east,look=craft_of_the_mirdain,open=false,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_ruined",
+      "y": 90
+    },
+    "facing=east,look=craft_of_the_mirdain,open=true,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_ruined",
+      "y": 90
+    },
+    "facing=east,look=craft_of_the_mirdain,open=false,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_mending",
+      "y": 90
+    },
+    "facing=east,look=craft_of_the_mirdain,open=true,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_mending",
+      "y": 90
+    },
+    "facing=east,look=craft_of_the_mirdain,open=false,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_restored",
+      "y": 90
+    },
+    "facing=east,look=craft_of_the_mirdain,open=true,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_restored",
+      "y": 90
+    },
+    "facing=east,look=forbidden_arts_and_knowledge,open=false,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_ruined",
+      "y": 90
+    },
+    "facing=east,look=forbidden_arts_and_knowledge,open=true,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_ruined",
+      "y": 90
+    },
+    "facing=east,look=forbidden_arts_and_knowledge,open=false,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_mending",
+      "y": 90
+    },
+    "facing=east,look=forbidden_arts_and_knowledge,open=true,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_mending",
+      "y": 90
+    },
+    "facing=east,look=forbidden_arts_and_knowledge,open=false,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_restored",
+      "y": 90
+    },
+    "facing=east,look=forbidden_arts_and_knowledge,open=true,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_restored",
+      "y": 90
+    },
+    "facing=south,look=craft_of_the_mirdain,open=false,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_ruined",
+      "y": 180
+    },
+    "facing=south,look=craft_of_the_mirdain,open=true,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_ruined",
+      "y": 180
+    },
+    "facing=south,look=craft_of_the_mirdain,open=false,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_mending",
+      "y": 180
+    },
+    "facing=south,look=craft_of_the_mirdain,open=true,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_mending",
+      "y": 180
+    },
+    "facing=south,look=craft_of_the_mirdain,open=false,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_restored",
+      "y": 180
+    },
+    "facing=south,look=craft_of_the_mirdain,open=true,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_restored",
+      "y": 180
+    },
+    "facing=south,look=forbidden_arts_and_knowledge,open=false,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_ruined",
+      "y": 180
+    },
+    "facing=south,look=forbidden_arts_and_knowledge,open=true,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_ruined",
+      "y": 180
+    },
+    "facing=south,look=forbidden_arts_and_knowledge,open=false,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_mending",
+      "y": 180
+    },
+    "facing=south,look=forbidden_arts_and_knowledge,open=true,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_mending",
+      "y": 180
+    },
+    "facing=south,look=forbidden_arts_and_knowledge,open=false,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_restored",
+      "y": 180
+    },
+    "facing=south,look=forbidden_arts_and_knowledge,open=true,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_restored",
+      "y": 180
+    },
+    "facing=west,look=craft_of_the_mirdain,open=false,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_ruined",
+      "y": 270
+    },
+    "facing=west,look=craft_of_the_mirdain,open=true,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_ruined",
+      "y": 270
+    },
+    "facing=west,look=craft_of_the_mirdain,open=false,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_mending",
+      "y": 270
+    },
+    "facing=west,look=craft_of_the_mirdain,open=true,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_mending",
+      "y": 270
+    },
+    "facing=west,look=craft_of_the_mirdain,open=false,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/craft_of_the_mirdain_restored",
+      "y": 270
+    },
+    "facing=west,look=craft_of_the_mirdain,open=true,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_craft_of_the_mirdain_restored",
+      "y": 270
+    },
+    "facing=west,look=forbidden_arts_and_knowledge,open=false,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_ruined",
+      "y": 270
+    },
+    "facing=west,look=forbidden_arts_and_knowledge,open=true,wear=0": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_ruined",
+      "y": 270
+    },
+    "facing=west,look=forbidden_arts_and_knowledge,open=false,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_mending",
+      "y": 270
+    },
+    "facing=west,look=forbidden_arts_and_knowledge,open=true,wear=1": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_mending",
+      "y": 270
+    },
+    "facing=west,look=forbidden_arts_and_knowledge,open=false,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/forbidden_arts_and_knowledge_restored",
+      "y": 270
+    },
+    "facing=west,look=forbidden_arts_and_knowledge,open=true,wear=2": {
+      "model": "middle-earth:block/ring_lore_ground_tome/open_forbidden_arts_and_knowledge_restored",
+      "y": 270
+    }
+  }
+}

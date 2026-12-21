@@ -1,0 +1,10 @@
+{
+  "color": 12034009,
+  "strength": 0,
+  "nutrition": 1,
+  "saturation": 0.4,
+  "hot": true,
+  "clears": [
+    "middle-earth:merry"
+  ]
+}

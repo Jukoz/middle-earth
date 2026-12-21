@@ -15,6 +15,7 @@ import java.util.List;
 public class MineableAxe {
     public static List<Block> blocks = new ArrayList<>() {
         {
+            add(DecorativeBlockRegistryME.STANDING_MIRROR);
             add(DecorativeBlockRegistryME.BLUE_CUSHION);
             add(DecorativeBlockRegistryME.BROWN_CUSHION);
             add(DecorativeBlockRegistryME.DARK_BLUE_CUSHION);
@@ -71,6 +72,7 @@ public class MineableAxe {
             add(BlockRegistryME.TREATED_WOOD_ROPE_FENCE);
 
             add(SmithingBlocks.BELLOWS);
+            add(SmithingBlocks.QUENCHING_BARREL);
 
             add(DecorativeBlockRegistryME.TREATED_WOOD_LADDER);
             add(DecorativeBlockRegistryME.TREATED_WOOD_STOOL);

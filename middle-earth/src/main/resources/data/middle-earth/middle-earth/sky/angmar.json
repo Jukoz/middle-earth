@@ -1,0 +1,20 @@
+{
+  "biomes": [
+    "middle-earth:old_angmar",
+    "middle-earth:old_angmar_forest",
+    "middle-earth:old_angmar_cold_hill",
+    "middle-earth:old_angmar_frozen_hill"
+  ],
+  "coverage": 0.9,
+  "darkness": 0.6,
+  "tint": [
+    0.78,
+    0.8,
+    0.88
+  ],
+  "base": 280,
+  "thickness": 140,
+  "rain_bias": 0.4,
+  "gloom": 0.5,
+  "cold": 0.6
+}

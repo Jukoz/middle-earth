@@ -1,0 +1,31 @@
+{
+ "textures": {
+  "bed": "middle-earth:block/casting_bench/bed/rod_pair_north",
+  "particle": "#bed"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    11,
+    1
+   ],
+   "to": [
+    15,
+    11,
+    16
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1,
+      1,
+      15,
+      16
+     ],
+     "texture": "#bed"
+    }
+   }
+  }
+ ]
+}

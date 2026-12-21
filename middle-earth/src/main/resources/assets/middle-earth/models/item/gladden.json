@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "middle-earth:block/gladden_top", "layer1": "middle-earth:block/gladden_flowers" }
+}

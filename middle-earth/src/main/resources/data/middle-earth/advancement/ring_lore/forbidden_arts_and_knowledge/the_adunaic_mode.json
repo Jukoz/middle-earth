@@ -1,0 +1,31 @@
+{
+  "parent": "middle-earth:ring_lore/forbidden_arts_and_knowledge/found",
+  "display": {
+    "icon": {
+      "id": "middle-earth:lost_lore_page",
+      "components": {
+        "middle-earth:lore_page": "middle-earth:the_adunaic_mode"
+      }
+    },
+    "title": {
+      "translate": "ring_lore_page.middle-earth.the_adunaic_mode"
+    },
+    "description": {
+      "translate": "advancement.middle-earth.ring_lore.page.description",
+      "with": [
+        {
+          "translate": "ring_lore_tome.middle-earth.forbidden_arts_and_knowledge"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

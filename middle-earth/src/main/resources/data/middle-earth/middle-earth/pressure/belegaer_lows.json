@@ -1,0 +1,13 @@
+{
+  "type": "low",
+  "x": 22000,
+  "z": 70000,
+  "radius": [22000, 45000],
+  "blend": 15000,
+  "rate": 1.1,
+  "track_from": 275,
+  "speed": 1.3,
+  "size": 1.2,
+  "depth": 1.25,
+  "season_shift": 8000
+}

@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "middle-earth:block/pasque_flower", "layer1": "middle-earth:block/pasque_flower_flowers" }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [ "middle-earth:rose_hips", "middle-earth:rose_hips", "minecraft:honey_bottle" ],
+  "full_pot": true,
+  "output": { "count": 1, "id": "middle-earth:brew_base_bottle", "components": { "middle-earth:brew": { "brew": "middle-earth:rose_hip_tea" } } }
+}

@@ -1,0 +1,86 @@
+{
+  "textures": {
+    "foundry": "middle-earth:block/orcish_foundry",
+    "particle": "middle-earth:block/orcish_foundry"
+  },
+  "elements": [
+    {
+      "name": "gear 1",
+      "from": [
+        5,
+        5,
+        17
+      ],
+      "to": [
+        11,
+        11,
+        18
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          8,
+          8,
+          17.5
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            1.14286,
+            6.83333,
+            2,
+            7.83333
+          ],
+          "texture": "#foundry"
+        },
+        "north": {
+          "uv": [
+            2,
+            6.83333,
+            1.14286,
+            7.83333
+          ],
+          "texture": "#foundry"
+        },
+        "up": {
+          "uv": [
+            3.57143,
+            0,
+            4.42857,
+            0.16667
+          ],
+          "texture": "#foundry"
+        },
+        "down": {
+          "uv": [
+            2.71429,
+            0,
+            3.57143,
+            0.16667
+          ],
+          "texture": "#foundry"
+        },
+        "west": {
+          "uv": [
+            10.28571,
+            0,
+            10.42857,
+            1
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            5.14286,
+            1
+          ],
+          "texture": "#foundry"
+        }
+      }
+    }
+  ]
+}

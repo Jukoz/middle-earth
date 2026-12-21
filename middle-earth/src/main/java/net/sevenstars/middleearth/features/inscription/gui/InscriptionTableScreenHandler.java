@@ -4,6 +4,13 @@ import net.sevenstars.middleearth.features.inscription.InscriptionBlocks;
 import net.sevenstars.middleearth.features.inscription.InscriptionRecipes;
 import net.sevenstars.middleearth.features.inscription.InscriptionScreenHandlers;
 
+import net.minecraft.registry.RegistryKey;
+import net.sevenstars.middleearth.item.DataComponentTypesME;
+import net.sevenstars.middleearth.item.items.gems.CutGemItem;
+import net.sevenstars.middleearth.item.items.gems.RawGemItem;
+import net.sevenstars.middleearth.registries.content.gems.GemTypeRegistry;
+import net.sevenstars.middleearth.resources.datas.gems.GemType;
+
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
@@ -30,6 +37,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionEnchantInfoPacket;
 import net.sevenstars.middleearth.features.inscription.recipe.InscriptionRecipe;
@@ -40,8 +48,14 @@ import net.sevenstars.middleearth.utils.ItemTagsME;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class InscriptionTableScreenHandler extends ScreenHandler {
+    /** Unaligned catalysts: no words of their own (only the common ones) and gone after one use. */
+    private static final Set<Item> SINGLE_USE_CATALYSTS = Set.of(Items.LAPIS_LAZULI, Items.DIAMOND, Items.EMERALD,
+            Items.AMETHYST_SHARD, Items.QUARTZ, ResourceItemsME.CITRINE_SHARD, ResourceItemsME.RED_AGATE_SHARD,
+            ResourceItemsME.QUARTZ_SHARD);
+
     private final ScreenHandlerContext context;
     private final World world;
     public List<RecipeEntry<InscriptionRecipe>> outputRecipes;
@@ -151,13 +165,29 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         return canUse(this.context, player, InscriptionBlocks.INSCRIPTION_TABLE);
     }
 
+    /**
+     * The catalyst's own words. Gems carry theirs on their gem type (one cut gem item can hold any gem), every
+     * other catalyst in {@link InscriptionWordBank} by item. Both the screen's list (getWords) and the server's
+     * (updateWords) must come from here, or the per-word "selectable" flags land on the wrong words.
+     */
+    private List<String> catalystWords(ItemStack catalyst) {
+        RegistryKey<GemType> gem = catalyst.get(DataComponentTypesME.GEM_TYPE);
+        if (gem != null) {
+            var gemType = GemTypeRegistry.get(this.player.getEntityWorld().getRegistryManager(), gem);
+            if (gemType.isPresent()) {
+                return gemType.get().inscriptionWords();
+            }
+        }
+        return InscriptionWordBank.wordBank.get(catalyst.getItem());
+    }
+
     public List<String> getWords(){
         ItemStack catalyst = this.input.getStack(0);
 
         List<String> words = new ArrayList<>();
 
         if(this.hasAll()){
-            words.addAll(InscriptionWordBank.wordBank.get(catalyst.getItem()));
+            words.addAll(catalystWords(catalyst));
             words.addAll(InscriptionWordBank.wordBank.get(null));
         }
         return words;
@@ -214,7 +244,7 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
             List<String> words = new ArrayList<>();
             List<String> allowedWords = new ArrayList<>();
             if(this.hasAll()){
-                words.addAll(InscriptionWordBank.wordBank.get(this.input.getStack(0).getItem()));
+                words.addAll(catalystWords(this.input.getStack(0)));
                 words.addAll(InscriptionWordBank.wordBank.get(null));
             }
 
@@ -302,8 +332,18 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         ItemStack stackChisel = this.input.getStack(1);
         ItemStack stack = this.input.getStack(2);
 
+        // Gems have exact charges. A catalyst is only removed when its damage already equals its max before
+        // the use (so max+1 uses, and 3 for undamageable ones); a cut gem must last exactly its tier's charges
+        // and a raw gem is used up at once (tier 1, like lapis), so on their last charge set damage = max.
+        if (stackCatalyst.getItem() instanceof RawGemItem) {
+            stackCatalyst.set(DataComponentTypes.MAX_DAMAGE, 1);
+            stackCatalyst.set(DataComponentTypes.DAMAGE, 1);
+        } else if (stackCatalyst.getItem() instanceof CutGemItem && stackCatalyst.getDamage() + 1 >= stackCatalyst.getMaxDamage()) {
+            stackCatalyst.setDamage(stackCatalyst.getMaxDamage());
+        }
+
         if(stackCatalyst.get(DataComponentTypes.MAX_DAMAGE) == null){
-            if (stackCatalyst.isOf(Items.LAPIS_LAZULI)) this.input.setStack(0, ItemStack.EMPTY);
+            if (SINGLE_USE_CATALYSTS.contains(stackCatalyst.getItem())) this.input.setStack(0, ItemStack.EMPTY);
             stackCatalyst.set(DataComponentTypes.MAX_DAMAGE, 2);
             stackCatalyst.setDamage(stackCatalyst.getDamage() + 1);
         } else {
@@ -345,7 +385,12 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
                     k++;
                 }
             }
-            this.levelCost.set(levelCost + k);
+            int cost = levelCost + k;
+            // Cut gems: -1 per level above 1 (T1/T2/T3 = levels 1/3/5), never below 1 (raw gems count as level 1).
+            if (this.input.getStack(0).getItem() instanceof CutGemItem cutGem && cost > 0) {
+                cost = Math.max(1, cost - (cutGem.getCut().level() - 1));
+            }
+            this.levelCost.set(cost);
         }
     }
 

@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.block.registration;
 
+import net.sevenstars.middleearth.block.special.skull.OrcSkullBlock;
 import net.sevenstars.middleearth.features.storage.block.CrateBlock;
 import net.sevenstars.middleearth.features.storage.block.ThinBarrelBlock;
 
@@ -29,7 +30,7 @@ import net.sevenstars.middleearth.block.special.skull.OldSkullBlock;
 import net.sevenstars.middleearth.block.special.statues.FlipStatueBlock;
 import net.sevenstars.middleearth.block.special.statues.StatueBlock;
 import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlock;
-import net.sevenstars.middleearth.block.special.structureManager.nest.StructureNestBlock;
+import net.sevenstars.middleearth.block.special.structureManager.marker.StructureMarkerBlock;
 import net.sevenstars.middleearth.block.special.toggeable_lights.*;
 import net.sevenstars.middleearth.block.special.torches.METorchBlock;
 import net.sevenstars.middleearth.block.special.torches.MEWallTorchBlock;
@@ -50,6 +51,17 @@ import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import java.util.List;
+import net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlock;
+import net.sevenstars.middleearth.block.special.beamlamp.BeamLampKind;
+import net.sevenstars.middleearth.block.special.beamlight.BeamLightBlock;
+import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryTheme;
+import net.sevenstars.middleearth.block.special.optics.CrystalMirrorBlock;
+import net.sevenstars.middleearth.block.special.optics.LightConcentratorBlock;
+import net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlock;
 
 public class DecorativeBlockRegistryME {
 
@@ -89,12 +101,21 @@ public class DecorativeBlockRegistryME {
             WallShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
 
+    public static final Block LAPIDARY_TABLE = registerBlock("lapidary_table",
+            LapidaryTableBlock::new,
+            AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN)
+                    .instrument(NoteBlockInstrument.BASS).strength(2.5F)
+                    .sounds(BlockSoundGroup.WOOD).nonOpaque().dynamicBounds()
+                    // the study half's candle is always lit: a mild glow
+                    .luminance(state -> state.get(LapidaryTableBlock.PART)
+                            == LapidaryTableBlock.Part.STUDY ? 5 : 0));
+
     public static final Block STRUCTURE_MANAGER = registerBlock("structure_manager",
             StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
     public static final Block ORC_STRUCTURE_MANAGER = registerBlock("orc_structure_manager",
             StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.DARK_OAK_PLANKS).nonOpaque());
-    public static final Block STRUCTURE_NEST = registerBlock("structure_nest",
-            StructureNestBlock::new, AbstractBlock.Settings.create().strength(-1.0F, 3600000.8F).noCollision().dropsNothing().nonOpaque().allowsSpawning(Blocks::never).noBlockBreakParticles().pistonBehavior(PistonBehavior.BLOCK));
+    public static final Block STRUCTURE_MARKER = registerBlock("structure_marker",
+            StructureMarkerBlock::new, AbstractBlock.Settings.create().strength(-1.0F, 3600000.8F).noCollision().dropsNothing().nonOpaque().allowsSpawning(Blocks::never).noBlockBreakParticles().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block BRIGAND_TRIAL_SPAWNER = registerBlock("brigand_trial_spawner",
             TrialSpawnerBlock::new, AbstractBlock.Settings.copy(Blocks.TRIAL_SPAWNER));
@@ -104,10 +125,19 @@ public class DecorativeBlockRegistryME {
             TrialSpawnerBlock::new, AbstractBlock.Settings.copy(Blocks.TRIAL_SPAWNER));
     public static final Block SPIDER_VAULT = registerBlock("spider_vault",
             VaultBlock::new, AbstractBlock.Settings.copy(Blocks.VAULT).nonOpaque());
+    public static final Block BARROW_SARCOPHAGUS_SPAWNER = registerBlock("barrow_sarcophagus_spawner",
+            net.sevenstars.middleearth.block.special.trial.BarrowTrialSpawner::new, AbstractBlock.Settings.copy(Blocks.TRIAL_SPAWNER));
+    public static final Block BARROW_VAULT = registerBlock("barrow_vault",
+            VaultBlock::new, AbstractBlock.Settings.copy(Blocks.VAULT).nonOpaque());
 
     public static final Block OLD_SKULL = registerBlockWithItem("old_skull",
             OldSkullBlock::new, AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).nonOpaque().sounds(BlockSoundGroup.BONE));
     public static final Block SKELETON = registerBlockWithItem("skeleton",
+            SkeletonBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.PALE_YELLOW)
+                    .instrument(NoteBlockInstrument.XYLOPHONE).strength(0.5F).sounds(BlockSoundGroup.BONE));
+    public static final Block ORC_SKULL = registerBlockWithItem("orc_skull",
+            OrcSkullBlock::new, AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).nonOpaque().sounds(BlockSoundGroup.BONE));
+    public static final Block ORC_SKELETON = registerBlockWithItem("orc_skeleton",
             SkeletonBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.PALE_YELLOW)
                     .instrument(NoteBlockInstrument.XYLOPHONE).strength(0.5F).sounds(BlockSoundGroup.BONE));
 
@@ -123,7 +153,11 @@ public class DecorativeBlockRegistryME {
             CandleHeapBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).nonOpaque().luminance(createLightLevelFromLitBlockState(10)));
     public static final Block SMALL_BRONZE_CHANDELIER = registerBlockWithItem("small_bronze_chandelier",
             SmallChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
+    public static final Block SMALL_BRASS_CHANDELIER = registerBlockWithItem("small_brass_chandelier",
+            SmallChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
     public static final Block BRONZE_CHANDELIER = registerBlockWithItem("bronze_chandelier",
+            ChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
+    public static final Block BRASS_CHANDELIER = registerBlockWithItem("brass_chandelier",
             ChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
     public static final Block SMALL_CHANDELIER = registerBlockWithItem("small_chandelier",
             SmallChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
@@ -149,6 +183,18 @@ public class DecorativeBlockRegistryME {
             FlipStatueBlock::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque().requiresTool());
     public static final Block GALONN_STATUE = registerBlock("galonn_statue",
             StatueBlock::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque().requiresTool());
+    // the galonn statue in white marble, for First Age elven ruins
+    public static final Block NOLDORIN_STATUE = registerBlock("noldorin_statue",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
+    // weathered versions for the ruins: aged, cracked, mossy, and broken with its head on the ground
+    public static final Block NOLDORIN_STATUE_AGED = registerBlock("noldorin_statue_aged",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
+    public static final Block NOLDORIN_STATUE_CRACKED = registerBlock("noldorin_statue_cracked",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
+    public static final Block NOLDORIN_STATUE_MOSSY = registerBlock("noldorin_statue_mossy",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
+    public static final Block NOLDORIN_STATUE_RUINED = registerBlock("noldorin_statue_ruined",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
     public static final Block KHAGALABAN_STATUE = registerBlock("khagalaban_statue",
             StatueBlock::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque().requiresTool());
     public static final Block MEDGON_SPIKE = registerBlock("medgon_spike",
@@ -171,6 +217,11 @@ public class DecorativeBlockRegistryME {
 
     public static final Block TAPPER = registerBlock("tapper",
             TapperBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD).breakInstantly().nonOpaque());
+
+    public static final Block BEAM_AGED_WOOD = registerBlockWithItem("beam_aged_wood",
+            WoodBeam::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD));
+    public static final Block BEAM_TREATED_WOOD = registerBlockWithItem("beam_treated_wood",
+            WoodBeam::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD));
 
     public static final Block WOOD_FRAMED_WINDOW = registerBlockWithItem("wood_framed_window",
             TransparentBlock::new, AbstractBlock.Settings.copy(Blocks.GLASS));
@@ -435,6 +486,12 @@ public class DecorativeBlockRegistryME {
             WateringCanBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).nonOpaque().requiresTool());
     public static final Block POTTED_ASPEN_SAPLING = registerBlock("potted_aspen_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.ASPEN_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_ASH_SAPLING = registerBlock("potted_ash_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.ASH_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_LINDEN_SAPLING = registerBlock("potted_linden_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.LINDEN_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_ROWAN_SAPLING = registerBlock("potted_rowan_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.ROWAN_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_BEECH_SAPLING = registerBlock("potted_beech_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.BEECH_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_CHESTNUT_SAPLING = registerBlock("potted_chestnut_sapling",
@@ -465,6 +522,10 @@ public class DecorativeBlockRegistryME {
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.PINE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_BLACK_PINE_SAPLING = registerBlock("potted_black_pine_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.BLACK_PINE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_DELDUWATH_PINE_SAPLING = registerBlock("potted_delduwath_pine_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.DELDUWATH_PINE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_THON_VELEG_SAPLING = registerBlock("potted_thon_veleg_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.THON_VELEG_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_WHITE_SPRUCE_SAPLING = registerBlock("potted_white_spruce_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.WHITE_SPRUCE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_WILLOW_SAPLING = registerBlock("potted_willow_sapling",
@@ -531,6 +592,8 @@ public class DecorativeBlockRegistryME {
             AmphoraBlock::new, AbstractBlock.Settings.copy(Blocks.DECORATED_POT).nonOpaque());
     public static final Block GRAY_VASE = registerBlockWithItem("gray_vase",
             AmphoraBlock::new, AbstractBlock.Settings.copy(Blocks.DECORATED_POT).nonOpaque());
+    public static final Block DWARVEN_VASE = registerBlockWithItem("dwarven_vase",
+            AmphoraBlock::new, AbstractBlock.Settings.copy(Blocks.DECORATED_POT).nonOpaque());
 
     public static final Block BROWN_JAR = registerBlockWithItem("brown_jar",
             JarBlock::new, AbstractBlock.Settings.copy(Blocks.DECORATED_POT).nonOpaque());
@@ -575,7 +638,11 @@ public class DecorativeBlockRegistryME {
 
     public static final Block BRONZE_CHAIN = registerBlockWithItem("bronze_chain",
             ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
+    public static final Block BRASS_CHAIN = registerBlockWithItem("brass_chain",
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
     public static final Block BRONZE_BROAD_CHAIN = registerBlockWithItem("bronze_broad_chain",
+            ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
+    public static final Block BRASS_BROAD_CHAIN = registerBlockWithItem("brass_broad_chain",
             ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.unaffected()));
     public static final Block CRUDE_CHAIN = registerBlockWithItem("crude_chain",
             ChainBlock::new, AbstractBlock.Settings.copy(Blocks.COPPER_CHAINS.oxidized()));
@@ -622,6 +689,32 @@ public class DecorativeBlockRegistryME {
             GroundBookBlock::new, AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
     public static final Block DWARVEN_GROUND_BOOK = registerBlockWithItem("dwarven_ground_book",
             DwarvenGroundBookBlock::new, AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
+    // set down from a Ring Lore Tome item, which it keeps and drops; no block item of its own
+    public static final Block RING_LORE_GROUND_TOME = registerBlock("ring_lore_ground_tome",
+            RingLoreGroundTomeBlock::new,
+            AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision().dropsNothing()
+                    .sounds(BlockSoundGroup.CHISELED_BOOKSHELF)
+                    .pistonBehavior(PistonBehavior.DESTROY));
+    // controller of the Metallurgic Refinery multiblock; placed first at the bottom centre
+    public static final Block REFINERY_HEARTH = registerBlockWithItem("refinery_hearth",
+            RefineryHearthBlock::new,
+            AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY)
+                    .instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(3.5F)
+                    .sounds(BlockSoundGroup.STONE).nonOpaque());
+    // the cells of a formed refinery, one block per theme; no item, and they drop nothing themselves (the Hearth gives back the real block)
+    public static final Block MORGUL_REFINERY_PART = registerRefineryPart(RefineryTheme.BLACK_SPEECH);
+    public static final Block KHAZAD_REFINERY_PART = registerRefineryPart(RefineryTheme.KHUZDUL);
+    public static final Block EDHEL_REFINERY_PART = registerRefineryPart(RefineryTheme.SINDARIN);
+    public static final Block EDAIN_REFINERY_PART = registerRefineryPart(RefineryTheme.ADUNAIC);
+    public static final List<Block> REFINERY_PARTS = List.of(MORGUL_REFINERY_PART, KHAZAD_REFINERY_PART, EDHEL_REFINERY_PART, EDAIN_REFINERY_PART);
+
+    private static Block registerRefineryPart(RefineryTheme theme) {
+        return registerBlock(theme.partId(), settings -> new RefineryPartBlock(theme, settings),
+                AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).requiresTool().strength(3.5F)
+                        .sounds(BlockSoundGroup.STONE).nonOpaque().dropsNothing()
+                        .luminance(RefineryPartBlock::luminance)
+                        .pistonBehavior(PistonBehavior.BLOCK));
+    }
 
     public static final Block TREATED_WOOD_LADDER = registerBlockWithItem("treated_wood_ladder",
             ThickLadderBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).sounds(BlockSoundGroup.LADDER).burnable());
@@ -702,9 +795,39 @@ public class DecorativeBlockRegistryME {
     public static final Block WALL_ARKENSTONE = registerBlock("wall_arkenstone",
             ArkenstoneWallBlock::new, AbstractBlock.Settings.copy(Blocks.AMETHYST_BLOCK).luminance((state -> 7)).nonOpaque().requiresTool());
 
+    /** The lapidary arts' focused lamps (their items are in ResourceItemsME). */
+    public static final Block CITRINE_BULLSEYE_LAMP = registerBlock("citrine_bullseye_lamp",
+            settings -> new BeamLampBlock(BeamLampKind.BULLSEYE, settings),
+            AbstractBlock.Settings.create().luminance(state -> state.get(Properties.LIT) ? BeamLampKind.GLOW : 0)
+                    .strength(1.0f).nonOpaque().sounds(BlockSoundGroup.LANTERN).pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block MIRDAIN_BEAM_LAMP = registerBlock("mirdain_beam_lamp",
+            settings -> new BeamLampBlock(BeamLampKind.MIRDAIN, settings),
+            AbstractBlock.Settings.create().luminance(state -> state.get(Properties.LIT) ? BeamLampKind.GLOW : 0)
+                    .strength(1.0f).nonOpaque().sounds(BlockSoundGroup.LANTERN).pistonBehavior(PistonBehavior.DESTROY));
+
+    /** From the assets repo's crystal and light set; placeable, no behaviour yet. */
+    public static final Block CRYSTAL_MIRROR = registerBlockWithItem("crystal_mirror", CrystalMirrorBlock::new,
+            AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).strength(1.0f).nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block LIGHT_CONCENTRATOR = registerBlockWithItem("light_concentrator", LightConcentratorBlock::new,
+            AbstractBlock.Settings.copy(Blocks.SPRUCE_PLANKS).strength(1.5f).nonOpaque());
+
     public static final Block REINFORCED_SCAFFOLDING = registerBlock("reinforced_scaffolding",
             ReinforcedScaffoldingBlock::new, AbstractBlock.Settings.copy(Blocks.SCAFFOLDING).mapColor(MapColor.SPRUCE_BROWN)
                     .sounds(BlockSoundGroup.WOOD).allowsSpawning(Blocks::never).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never));
+
+    public static final Block BEAM_LIGHT = registerBlock("beam_light", BeamLightBlock::new,
+            AbstractBlock.Settings.create().replaceable().noCollision().dropsNothing().nonOpaque().noBlockBreakParticles()
+                    .luminance(state -> state.get(BeamLightBlock.LEVEL))
+                    .pistonBehavior(PistonBehavior.DESTROY));
+
+    // mended from finds in the island ruins
+    public static final Block NOLDORIN_VASE = registerBlockWithItem("noldorin_vase",
+            net.sevenstars.middleearth.block.special.relics.NoldorinVaseBlock::new, AbstractBlock.Settings.create().strength(0.6f).sounds(BlockSoundGroup.DECORATED_POT).nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block NOLDORIN_MOSAIC = registerBlockWithItem("noldorin_mosaic",
+            Block::new, AbstractBlock.Settings.copy(Blocks.CALCITE).requiresTool());
+    // Opens the customisation screen for every race
+    public static final Block STANDING_MIRROR = registerBlockWithItem("standing_mirror",
+            net.sevenstars.middleearth.block.special.StandingMirrorBlock::new, AbstractBlock.Settings.create().strength(1.5f).sounds(BlockSoundGroup.WOOD).nonOpaque().pistonBehavior(PistonBehavior.DESTROY), new Item.Settings().maxCount(1));
 
     public static Block registerBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
         return BlockRegistrar.register(name, factory, settings);

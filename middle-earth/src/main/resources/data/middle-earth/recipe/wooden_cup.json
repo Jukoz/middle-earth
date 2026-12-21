@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:stick"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:wooden_cup"
+  }
+}

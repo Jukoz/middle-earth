@@ -47,5 +47,11 @@
     "sounds": [
       "wild-things:swan/swan_death"
     ]
+  },
+  "duck_idle": {
+    "subtitle": "sounds.wild-things.duck_idle",
+    "sounds": [
+      "wild-things:duck/duck_idle1"
+    ]
   }
 }

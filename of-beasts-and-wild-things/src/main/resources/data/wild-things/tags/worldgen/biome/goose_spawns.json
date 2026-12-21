@@ -1,0 +1,53 @@
+{
+  "values": [
+    "minecraft:river",
+    {
+      "id": "middle-earth:cold_river",
+      "required": false
+    },
+    {
+      "id": "middle-earth:lake_evendim",
+      "required": false
+    },
+    {
+      "id": "middle-earth:long_lake_shores",
+      "required": false
+    },
+    {
+      "id": "middle-earth:anduin_vales",
+      "required": false
+    },
+    {
+      "id": "middle-earth:great_river",
+      "required": false
+    },
+    {
+      "id": "middle-earth:nindalf",
+      "required": false
+    },
+    {
+      "id": "middle-earth:long_marshes",
+      "required": false
+    },
+    {
+      "id": "middle-earth:ethir_anduin",
+      "required": false
+    },
+    {
+      "id": "middle-earth:dale_riverside",
+      "required": false
+    },
+    {
+      "id": "middle-earth:shire",
+      "required": false
+    },
+    {
+      "id": "middle-earth:shire_edge",
+      "required": false
+    },
+    {
+      "id": "middle-earth:shire_hills",
+      "required": false
+    }
+  ]
+}

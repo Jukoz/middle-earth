@@ -1,0 +1,395 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 6,
+    "xz_spread": 4,
+    "y_spread": 1,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "weight": 12,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "0",
+                    "facing": "north",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 12,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "0",
+                    "facing": "east",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 12,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "0",
+                    "facing": "south",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 12,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "0",
+                    "facing": "west",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 9,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "1",
+                    "facing": "north",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 9,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "1",
+                    "facing": "east",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 9,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "1",
+                    "facing": "south",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 9,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "1",
+                    "facing": "west",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 6,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "2",
+                    "facing": "north",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 6,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "2",
+                    "facing": "east",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 6,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "2",
+                    "facing": "south",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 6,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "2",
+                    "facing": "west",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "3",
+                    "facing": "north",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "3",
+                    "facing": "east",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "3",
+                    "facing": "south",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "middle-earth:arenite_rocks",
+                  "Properties": {
+                    "stage": "3",
+                    "facing": "west",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 4,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "0",
+                    "facing": "north",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 4,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "0",
+                    "facing": "east",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 4,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "0",
+                    "facing": "south",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 4,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "0",
+                    "facing": "west",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "1",
+                    "facing": "north",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "1",
+                    "facing": "east",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "1",
+                    "facing": "south",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "1",
+                    "facing": "west",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 2,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "2",
+                    "facing": "north",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 2,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "2",
+                    "facing": "east",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 2,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "2",
+                    "facing": "south",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 2,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "2",
+                    "facing": "west",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "3",
+                    "facing": "north",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "3",
+                    "facing": "east",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "3",
+                    "facing": "south",
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "middle-earth:stone_rocks",
+                  "Properties": {
+                    "stage": "3",
+                    "facing": "west",
+                    "waterlogged": "false"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": "minecraft:air"
+              },
+              {
+                "type": "minecraft:has_sturdy_face",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ],
+                "direction": "up"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

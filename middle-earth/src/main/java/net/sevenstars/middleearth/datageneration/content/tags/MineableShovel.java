@@ -11,6 +11,10 @@ public class MineableShovel {
     public static List<Block> blocks = new ArrayList<>() {
     {
         add(BlockRegistryME.ASH_BLOCK);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.DISTURBED_GRAVEL);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.DISTURBED_SAND);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_GRAVEL);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_SAND);
         add(BlockRegistryME.RIVER_SAND);
         add(BlockRegistryME.BLACK_SAND);
         add(BlockRegistryME.WHITE_SAND);
@@ -85,9 +89,15 @@ public class MineableShovel {
 
         add(BlockRegistryME.ASHEN_SAND);
         add(BlockRegistryME.ASHEN_SAND_LAYER);
+        add(BlockRegistryME.PALE_ASH);
+        add(BlockRegistryME.PALE_ASH_LAYER);
 
         add(BlockRegistryME.ASHEN_GRAVEL);
         add(BlockRegistryME.ASHEN_GRAVEL_LAYER);
+        for (var g : net.sevenstars.middleearth.block.registration.StoneGravelsME.ALL) {
+            add(g.gravel());
+            add(g.layer());
+        }
 
         add(BlockRegistryME.WASTE_PILE);
         add(BlockRegistryME.WASTE_PILE_LAYER);

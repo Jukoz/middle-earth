@@ -1,0 +1,13 @@
+{
+  "biomes": [
+    "middle-earth:brown_lands",
+    "middle-earth:dagorlad",
+    "middle-earth:desolated_lands",
+    "middle-earth:rhun",
+    "middle-earth:rhun_field",
+    "middle-earth:rhun_forest",
+    "middle-earth:rhun_hidden_blossom"
+  ],
+  "temperature_offset": 0,
+  "day_night_swing": 7
+}

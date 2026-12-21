@@ -1,0 +1,17 @@
+{
+  "biomes": [
+    "middle-earth:tol_morwen"
+  ],
+  "coverage": 0.75,
+  "darkness": 0.3,
+  "tint": [
+    0.86,
+    0.88,
+    0.9
+  ],
+  "base": 285,
+  "thickness": 100,
+  "mist": 0.9,
+  "rain_bias": 0.4,
+  "sea": 0.7
+}

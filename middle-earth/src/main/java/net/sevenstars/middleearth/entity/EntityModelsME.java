@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.entity;
 
+import net.sevenstars.middleearth.block.special.skull.OrcSkullBlockEntityRenderer;
 import net.sevenstars.middleearth.features.storage.block.coffers.CofferModels;
 
 import com.google.common.collect.ImmutableMap;
@@ -11,11 +12,11 @@ import net.sevenstars.middleearth.features.storage.block.reinforcedChest.Reinfor
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlockEntityRenderer;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntityModel;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.NpcEntityModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.ear.EarModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.feet.FeetModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.hair.HairModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.nose.NoseModel;
+import net.sevenstars.middleearth.features.npcs.renderer.NpcEntityModel;
+import net.sevenstars.middleearth.features.npcs.renderer.features.ear.EarModel;
+import net.sevenstars.middleearth.features.npcs.renderer.features.feet.FeetModel;
+import net.sevenstars.middleearth.features.npcs.renderer.features.hair.HairModel;
+import net.sevenstars.middleearth.features.npcs.renderer.features.nose.NoseModel;
 import net.sevenstars.middleearth.entity.spider.EnwebbedModel;
 import net.sevenstars.middleearth.entity.spider.larva.ShelobiteLarvaModel;
 import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerModel;
@@ -55,6 +56,7 @@ public class EntityModelsME {
         builder.put(EntityModelLayersME.OAK_COFFER, CofferModels.oak());
         builder.put(EntityModelLayersME.WILLOW_COFFER, CofferModels.willow());
         builder.put(EntityModelLayersME.OLD_SKULL, OldSkullBlockEntityRenderer.getTexturedModelData());
+        builder.put(EntityModelLayersME.ORC_SKULL, OrcSkullBlockEntityRenderer.getTexturedModelData());
         builder.put(EntityModelLayersME.REINFORCED_BARREL, BarrelEntityModel.getTexturedModelData());
         builder.put(EntityModelLayersME.REINFORCED_BARREL_WATER_MASK, BarrelEntityModel.getBaseTexturedModelData());
 

@@ -12,7 +12,7 @@ public enum DispositionType {
 
     @Override
     public String toString() {
-        return super.toString().toLowerCase();
+        return super.toString().toLowerCase(java.util.Locale.ROOT);
     }
 
     public MutableText getName() {

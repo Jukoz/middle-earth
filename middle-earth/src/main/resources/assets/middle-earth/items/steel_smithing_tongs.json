@@ -1,0 +1,43 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "minecraft:container",
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "middle-earth:item/ring/steel_smithing_tongs_holding"
+        },
+        {
+          "type": "minecraft:special",
+          "base": "middle-earth:item/ring/steel_smithing_tongs_holding",
+          "model": {
+            "type": "middle-earth:tongs_piece"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/ring/steel_smithing_tongs_jaw"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:empty"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/ring/steel_smithing_tongs"
+    }
+  }
+}

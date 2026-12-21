@@ -1,0 +1,14 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 4,
+  "ingredients": [
+    "#middle-earth:cooked_meat",
+    "#middle-earth:cooked_meat",
+    "minecraft:baked_potato",
+    "minecraft:carrot"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:meat_bowl"
+  }
+}

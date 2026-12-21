@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "R": "middle-earth:raw_hadorite"
+  },
+  "result": {
+    "id": "middle-earth:hadorite_block",
+    "count": 1
+  }
+}

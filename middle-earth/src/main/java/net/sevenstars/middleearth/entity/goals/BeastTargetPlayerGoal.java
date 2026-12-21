@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.entity.goals;
 
+import net.sevenstars.middleearth.entity.beasts.warg.GaurhothPelt;
+import net.sevenstars.middleearth.entity.beasts.warg.WargEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -32,6 +34,10 @@ public class BeastTargetPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
         if(this.mob.getEntityWorld() instanceof ServerWorld serverWorld) {
             PlayerEntity player = serverWorld.getClosestPlayer(this.targetPredicate, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());;
             if(player == null || mob.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL || mob.isTame() || player == mob.getOwner()){
+                return false;
+            }
+            // a full Gaurhoth pelt passes for one of their own among the wargs of Taur-nu-Fuin
+            if(mob instanceof WargEntity && GaurhothPelt.isDisguised(player, mob)){
                 return false;
             }
             if(beastDispositionType != null){

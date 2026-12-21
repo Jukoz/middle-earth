@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:brick",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:ceramic_cup"
+  }
+}

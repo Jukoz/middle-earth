@@ -21,6 +21,7 @@ public class WeaponEnchants {
         RegistrationLists.prepend(axes, new ArrayList<Item>() {
     {
         add(ToolItemsME.BRONZE_AXE.asItem());
+        add(ToolItemsME.BRASS_AXE.asItem());
         add(ToolItemsME.CRUDE_AXE.asItem());
         add(ToolItemsME.BURZUM_STEEL_AXE.asItem());
         add(ToolItemsME.EDHEL_STEEL_AXE.asItem());

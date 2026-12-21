@@ -1,0 +1,6 @@
+{
+  "parent": "middle-earth:block/sway_tinted_cross",
+  "textures": {
+    "cross": "middle-earth:block/wormwood"
+  }
+}

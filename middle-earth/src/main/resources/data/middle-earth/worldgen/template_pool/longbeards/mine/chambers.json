@@ -1,0 +1,36 @@
+{
+  "name": "middle-earth:longbeards_mine_chambers",
+  "fallback": "middle-earth:longbeards/mine/ends",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:misty/dwarf_mine/forge",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_mine",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:misty/dwarf_mine/ore_face",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_mine",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:misty/dwarf_mine/storehouse",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_mine",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    }
+  ]
+}

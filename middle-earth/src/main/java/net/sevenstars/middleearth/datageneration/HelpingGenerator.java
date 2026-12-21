@@ -17,6 +17,7 @@ import net.sevenstars.middleearth.features.building.sets.builders.StoneBlockSetB
 import net.sevenstars.middleearth.features.building.sets.builders.WoodBlockSetBuilder;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.BlockDrops;
 import net.sevenstars.middleearth.datageneration.content.models.*;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.BranchBlock;
 import net.sevenstars.middleearth.datageneration.content.tags.*;
 
 import java.util.Objects;
@@ -114,7 +115,9 @@ public class HelpingGenerator {
                     case REDSTONE_BLOCKS -> woodRedstoneBlocks(set.redstoneBlocks, set.planksBlocks.base());
                     case LEAVES -> {
                         if (!Objects.equals(Registries.BLOCK.getId(set.leaves).getNamespace(), "minecraft")){
-                            if (set.setName.contains("beech")){
+                            // greyscale leaf textures, coloured by BlockColorsME through the tinted leaves model
+                            if (set.setName.equals("beech") || set.setName.equals("ash") || set.setName.equals("linden")
+                                    || set.setName.equals("cinnamon") || set.setName.equals("clove") || set.setName.equals("nutmeg")){
                                 LeavesSets.grayscaleLeaves.add(set.leaves);
                             } else {
                                 LeavesSets.leaves.add(set.leaves);
@@ -198,6 +201,10 @@ public class HelpingGenerator {
                 SimpleBlockModel.blocks.add(set.tin_ore());
                 MineablePickaxe.blocks.add(set.tin_ore());
             }
+            if(set.zinc_ore() != null){
+                SimpleBlockModel.blocks.add(set.zinc_ore());
+                MineablePickaxe.blocks.add(set.zinc_ore());
+            }
             if(set.lead_ore() != null){
                 SimpleBlockModel.blocks.add(set.lead_ore());
                 MineablePickaxe.blocks.add(set.lead_ore());
@@ -217,22 +224,6 @@ public class HelpingGenerator {
             if(set.mithril_ore() != null){
                 SimpleBlockModel.blocks.add(set.mithril_ore());
                 MineablePickaxe.blocks.add(set.mithril_ore());
-            }
-            if(set.adamant_ore() != null){
-                SimpleBlockModel.blocks.add(set.adamant_ore());
-                MineablePickaxe.blocks.add(set.adamant_ore());
-            }
-            if(set.emerald_ore() != null){
-                SimpleBlockModel.blocks.add(set.emerald_ore());
-                MineablePickaxe.blocks.add(set.emerald_ore());
-            }
-            if(set.ruby_ore() != null){
-                SimpleBlockModel.blocks.add(set.ruby_ore());
-                MineablePickaxe.blocks.add(set.ruby_ore());
-            }
-            if(set.sapphire_ore() != null){
-                SimpleBlockModel.blocks.add(set.sapphire_ore());
-                MineablePickaxe.blocks.add(set.sapphire_ore());
             }
         }
     }
@@ -296,6 +287,7 @@ public class HelpingGenerator {
                         SimpleStairModel.stairs.add(new SimpleStairModel.Stair(base, stairsBlock));
                     }
                 }
+                case BranchBlock branchBlock -> BranchModel.blocks.add(new BranchModel.Branch(base, branchBlock));
                 case WallBlock wallBlock -> {
                     Walls.walls.add(wallBlock);
                     if (tool != MiningTool.PICKAXE) NotMineableWithPickaxe.walls.add(wallBlock);
@@ -395,6 +387,7 @@ public class HelpingGenerator {
         BlockRecordTypes.WoodSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.wood(), set.slab(), MiningTool.AXE));
         Logs.logs.add(set.log());
         Logs.logs.add(set.wood());
+        for (Block branch : new Block[]{set.branch(), set.bough()}) addBlocksToLists(branch, set.log(), null, MiningTool.AXE);
     }
 
     public static void mushroomStemBlocks(BlockRecordTypes.MushroomStemSet set) {

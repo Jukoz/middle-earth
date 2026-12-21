@@ -1,0 +1,10 @@
+{
+  "biomes": [
+    "middle-earth:misty_mountains",
+    "middle-earth:misty_mountains_peaks"
+  ],
+  "start": -0.1,
+  "end": 0.2,
+  "clear_start": 0.45,
+  "clear_end": 1.0
+}

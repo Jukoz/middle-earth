@@ -1,0 +1,30 @@
+{
+  "biomes": [
+    "middle-earth:mordor",
+    "middle-earth:mordor_ashen_forest",
+    "middle-earth:mordor_hill",
+    "middle-earth:mordor_wastes",
+    "middle-earth:gorgoroth",
+    "middle-earth:gorgoroth_ashen_woods",
+    "middle-earth:gorgoroth_delta",
+    "middle-earth:udun",
+    "middle-earth:dagorlad",
+    "middle-earth:desolated_lands",
+    "middle-earth:ephel_duath",
+    "middle-earth:ephel_duath_base",
+    "middle-earth:ephel_duath_peaks",
+    "middle-earth:ered_lithui",
+    "middle-earth:ered_lithui_base",
+    "middle-earth:ered_lithui_peaks"
+  ],
+  "coverage": 1.0,
+  "darkness": 0.85,
+  "tint": [
+    0.55,
+    0.45,
+    0.4
+  ],
+  "base": 300,
+  "thickness": 160,
+  "ash": 1.0
+}

@@ -1,0 +1,12 @@
+{
+  "input": "middle-earth:venison_haunch",
+  "portion": {
+    "id": "wild-things:cooked_venison"
+  },
+  "portions": 5,
+  "time": 2000,
+  "roasted": {
+    "id": "wild-things:cooked_venison"
+  },
+  "model": "venison_haunch"
+}

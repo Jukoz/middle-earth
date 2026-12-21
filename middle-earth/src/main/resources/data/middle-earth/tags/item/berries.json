@@ -3,6 +3,9 @@
   "values": [
     "minecraft:sweet_berries",
     "minecraft:glow_berries",
-    "middle-earth:strawberries"
+    "middle-earth:strawberries",
+    "middle-earth:raspberries",
+    "middle-earth:blackberries",
+    "middle-earth:blueberries"
   ]
 }

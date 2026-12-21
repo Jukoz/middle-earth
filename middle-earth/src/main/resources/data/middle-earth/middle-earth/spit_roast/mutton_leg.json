@@ -1,0 +1,12 @@
+{
+  "input": "middle-earth:mutton_leg",
+  "portion": {
+    "id": "minecraft:cooked_mutton"
+  },
+  "portions": 4,
+  "time": 1600,
+  "roasted": {
+    "id": "minecraft:cooked_mutton"
+  },
+  "model": "mutton_leg"
+}

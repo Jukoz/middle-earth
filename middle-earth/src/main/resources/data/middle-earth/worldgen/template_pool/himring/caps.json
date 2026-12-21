@@ -1,0 +1,33 @@
+{
+  "name": "middle-earth:himring/caps",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/caps/rubble",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/caps/rubble_2",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/caps/sealed",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "middle-earth:thyme",
+    "middle-earth:dried_thyme",
+    "middle-earth:sage",
+    "middle-earth:dried_sage",
+    "middle-earth:marjoram",
+    "middle-earth:dried_marjoram",
+    "middle-earth:parsley",
+    "middle-earth:dried_parsley",
+    "middle-earth:bay_leaf",
+    "middle-earth:dried_bay_leaf"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "half=lower": { "model": "middle-earth:block/steppe_peony_bottom" },
+    "half=upper": { "model": "middle-earth:block/steppe_peony_top" }
+  }
+}

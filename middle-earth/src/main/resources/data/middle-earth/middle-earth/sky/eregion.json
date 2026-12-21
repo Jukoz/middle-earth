@@ -1,0 +1,16 @@
+{
+  "biomes": [
+    "middle-earth:eregion",
+    "middle-earth:eregion_forest",
+    "middle-earth:eregion_glade"
+  ],
+  "coverage": 0.22,
+  "darkness": 0.0,
+  "tint": [
+    1.0,
+    1.0,
+    0.98
+  ],
+  "base": 340,
+  "thickness": 60
+}

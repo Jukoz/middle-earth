@@ -1,0 +1,12 @@
+{
+  "biomes": [
+    "middle-earth:corsair_coasts",
+    "middle-earth:harad",
+    "middle-earth:harad_woods",
+    "middle-earth:harondor",
+    "middle-earth:umbar",
+    "middle-earth:umbar_woods"
+  ],
+  "temperature_offset": 2,
+  "day_night_swing": 7
+}

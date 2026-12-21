@@ -2,6 +2,8 @@ package net.sevenstars.middleearth.features.smithing.gui.shapinganvil;
 
 import net.minecraft.inventory.Inventory;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.entity.player.PlayerEntity;
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 
 public class ShapingAnvilSlot extends Slot {
     private final int MAX_ITEM_COUNT;
@@ -17,5 +19,10 @@ public class ShapingAnvilSlot extends Slot {
     @Override
     public int getMaxItemCount() {
         return MAX_ITEM_COUNT;
+    }
+
+    @Override
+    public boolean canTakeItems(PlayerEntity player) {
+        return RefineryTongsItem.canTakeBare(player, this);
     }
 }

@@ -1,0 +1,15 @@
+{
+  "blocks": [
+    "middle-earth:small_brazier",
+    "middle-earth:gilded_small_brazier"
+  ],
+  "properties": {
+    "lit": "true"
+  },
+  "max_heat": 60,
+  "seconds_to_max": 8,
+  "particle": {
+    "type": "minecraft:flame"
+  },
+  "sound": "minecraft:block.fire.ambient"
+}

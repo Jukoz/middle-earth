@@ -1,0 +1,105 @@
+{
+  "prosperity": {
+    "start": 30,
+    "step": 2,
+    "rapid_jump": 10,
+    "rapid_days": 3,
+    "bands": [
+      20,
+      40,
+      60,
+      80
+    ],
+    "scale_min": 0.5,
+    "scale_max": 1.5
+  },
+  "target": {
+    "food_max": 20,
+    "food_days": 7,
+    "jobs_max": 20,
+    "safety_max": 20,
+    "safety_by_title": {
+      "defenceless": 0,
+      "weak": 5,
+      "guarded": 10,
+      "strong": 15,
+      "fortified": 20
+    },
+    "housing_max": 15,
+    "housing_spare_share": 0.25,
+    "tax_neutral": 10,
+    "tax_step": 2,
+    "low_tax_cap": 20,
+    "unpaid_upkeep": -15
+  },
+  "strength": {
+    "guard": 2,
+    "captain": 5,
+    "guard_jobs": [
+      "guard",
+      "gate_guard",
+      "patrol"
+    ],
+    "captain_jobs": [
+      "lord"
+    ],
+    "expected": [
+      8,
+      15,
+      25,
+      40,
+      60
+    ],
+    "title_shares": [
+      0.25,
+      0.6,
+      1.0,
+      1.5
+    ]
+  },
+  "upkeep": {
+    "everyday": 2,
+    "skilled": 4,
+    "guard": 5,
+    "captain": 24,
+    "overhead": [
+      0,
+      3,
+      6,
+      12,
+      24
+    ],
+    "skilled_jobs": [
+      "smith"
+    ],
+    "stop_work_day": 1,
+    "desert_day": 3,
+    "desert_every": 2,
+    "idle_day": 7
+  },
+  "money": {
+    "npc_tax": 5,
+    "tithe": 5,
+    "start_days": 10
+  },
+  "pricing": {
+    "cheap": 0.85,
+    "dear": 1.2,
+    "glut": 0.8,
+    "scarce": 1.3,
+    "stock_days": 7,
+    "normal_base": 8.0,
+    "normal_per_resident": 1.0,
+    "produced_days": 3,
+    "nudge_step": 0.002,
+    "nudge_max": 0.05,
+    "nudge_fade": 0.25,
+    "sell_share": 0.6,
+    "markups": {
+      "crafting": 1.1,
+      "smelting": 1.15,
+      "stonecutting": 1.1,
+      "smithing": 1.25
+    }
+  }
+}

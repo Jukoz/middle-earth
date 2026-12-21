@@ -14,6 +14,11 @@ public class SimpleFlowerPotModel {
     public static List<FlowerPot> pots = new ArrayList<>() {
         {
             add(new FlowerPot(DecorativeBlockRegistryME.POTTED_ASPEN_SAPLING, NatureBlockRegistryME.ASPEN_SAPLING));
+            add(new FlowerPot(DecorativeBlockRegistryME.POTTED_ASH_SAPLING, NatureBlockRegistryME.ASH_SAPLING));
+            add(new FlowerPot(DecorativeBlockRegistryME.POTTED_LINDEN_SAPLING, NatureBlockRegistryME.LINDEN_SAPLING));
+            add(new FlowerPot(DecorativeBlockRegistryME.POTTED_ROWAN_SAPLING, NatureBlockRegistryME.ROWAN_SAPLING));
+            add(new FlowerPot(DecorativeBlockRegistryME.POTTED_DELDUWATH_PINE_SAPLING, NatureBlockRegistryME.DELDUWATH_PINE_SAPLING));
+            add(new FlowerPot(DecorativeBlockRegistryME.POTTED_THON_VELEG_SAPLING, NatureBlockRegistryME.THON_VELEG_SAPLING));
             add(new FlowerPot(DecorativeBlockRegistryME.POTTED_BEECH_SAPLING, NatureBlockRegistryME.BEECH_SAPLING));
             add(new FlowerPot(DecorativeBlockRegistryME.POTTED_CHESTNUT_SAPLING, NatureBlockRegistryME.CHESTNUT_SAPLING));
             add(new FlowerPot(DecorativeBlockRegistryME.POTTED_HOLLY_SAPLING, NatureBlockRegistryME.HOLLY_SAPLING));

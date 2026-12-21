@@ -1,0 +1,14 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 4,
+  "ingredients": [
+    "middle-earth:flour",
+    "#middle-earth:eggs",
+    "#middle-earth:raw_fish",
+    "middle-earth:olive_oil"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:fried_fish"
+  }
+}

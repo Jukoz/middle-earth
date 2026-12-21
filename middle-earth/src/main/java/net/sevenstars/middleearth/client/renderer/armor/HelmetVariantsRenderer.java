@@ -44,25 +44,25 @@ public class HelmetVariantsRenderer implements ArmorRenderer {
         ArmorVariantDataComponent armorVariantDataComponent = stack.getComponents().get(DataComponentTypesME.ARMOR_VARIANT_DATA);
         int variant = 0;
         if(armorVariantDataComponent != null) variant = armorVariantDataComponent.id();
-        String texture = "textures/models/armor/" + Registries.ITEM.getId(stack.getItem()).getPath() + ".png";
+        String texture = ArmorTextureIds.armorPath(stack.getItem());
 
-        CustomArmorRenderer.renderArmor(matrices, queue, light, stack, customHelmetModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, texture), dyeable);
+        CustomArmorRenderer.renderArmor(matrices, queue, light, stack, customHelmetModel, state, contextModel, ArmorTextureIds.id(texture), dyeable);
         if (this.helmetAddonModel != null) {
             this.helmetAddonModel.setVisible(false);
             this.helmetAddonModel.head.visible = true;
 
             if(texture.contains("_helmet.png")){
                 if(variant > 0) {
-                    String newTex = texture.replaceAll("_helmet.png", "_addition_" + variant + ".png");
+                    String newTex = ArmorTextureIds.replaceAll(texture, "_helmet.png", "_addition_" + variant + ".png");
                     CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.helmetAddonModel, state, contextModel,
-                            Identifier.of(MiddleEarth.MOD_ID, newTex), dyeable);
+                            ArmorTextureIds.id(newTex), dyeable);
                 } else {
                     CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.helmetAddonModel, state, contextModel,
-                            Identifier.of(MiddleEarth.MOD_ID, texture.replaceAll("_helmet.png", "_addition.png")), dyeable);
+                            ArmorTextureIds.id(ArmorTextureIds.replaceAll(texture, "_helmet.png", "_addition.png")), dyeable);
                 }
             } else {
                 CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.helmetAddonModel, state, contextModel,
-                        Identifier.of(MiddleEarth.MOD_ID, texture.replaceAll(".png", "_addition.png")), dyeable);
+                        ArmorTextureIds.id(ArmorTextureIds.replaceAll(texture, ".png", "_addition.png")), dyeable);
             }
         }
 
@@ -72,11 +72,11 @@ public class HelmetVariantsRenderer implements ArmorRenderer {
             Identifier textureHelmetAttachment;
             HelmetAddonModel helmetAttachmentModel;
             if (hoodDataComponent.down()){
-                textureHelmetAttachment = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + hoodDataComponent.helmetAttachment().getName().toLowerCase() + "_down.png");
-                helmetAttachmentModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(hoodDataComponent.helmetAttachment().getName().toUpperCase()).getModel().getArmoredDownModel();
+                textureHelmetAttachment = ArmorTextureIds.id("textures/models/helmet_attachment/" + hoodDataComponent.helmetAttachment().getName().toLowerCase(java.util.Locale.ROOT) + "_down.png");
+                helmetAttachmentModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(hoodDataComponent.helmetAttachment().getName().toUpperCase(java.util.Locale.ROOT)).getModel().getArmoredDownModel();
             } else {
-                textureHelmetAttachment = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + hoodDataComponent.helmetAttachment().getName().toLowerCase() + ".png");
-                helmetAttachmentModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(hoodDataComponent.helmetAttachment().getName().toUpperCase()).getModel().getArmoredModel();
+                textureHelmetAttachment = ArmorTextureIds.id("textures/models/helmet_attachment/" + hoodDataComponent.helmetAttachment().getName().toLowerCase(java.util.Locale.ROOT) + ".png");
+                helmetAttachmentModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(hoodDataComponent.helmetAttachment().getName().toUpperCase(java.util.Locale.ROOT)).getModel().getArmoredModel();
             }
             helmetAttachmentModel.setVisible(false);
             helmetAttachmentModel.head.visible = true;
@@ -85,7 +85,7 @@ public class HelmetVariantsRenderer implements ArmorRenderer {
                 HelmetAttachmentRenderer.renderDyeableHelmetAttachment(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, textureHelmetAttachment, true);
                 if (DyeablePiecesME.dyeableHelmetAttachments.get(hoodDataComponent.helmetAttachment())){
                     CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel,
-                            Identifier.of(MiddleEarth.MOD_ID, textureHelmetAttachment.getPath().replaceAll(".png", "_overlay.png")));
+                            ArmorTextureIds.id(ArmorTextureIds.replaceAll(textureHelmetAttachment.getPath(), ".png", "_overlay.png")));
                 }
             } else {
                 CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, textureHelmetAttachment);

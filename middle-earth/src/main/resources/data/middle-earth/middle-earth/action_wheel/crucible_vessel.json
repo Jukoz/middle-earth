@@ -1,0 +1,22 @@
+{
+  "blocks": [
+    "middle-earth:crucible"
+  ],
+  "held_items": [
+    "middle-earth:crucible"
+  ],
+  "title": "wheel.middle-earth.crucible_vessel.title",
+  "options": [
+    {
+      "id": "empty_unmelted",
+      "icon": "minecraft:bucket",
+      "label": "wheel.middle-earth.crucible_vessel.empty_unmelted",
+      "condition": {
+        "type": "middle-earth:vessel_has_inputs"
+      },
+      "action": {
+        "type": "middle-earth:vessel_empty_inputs"
+      }
+    }
+  ]
+}

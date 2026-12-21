@@ -1,0 +1,8 @@
+{
+  "type": "middle-earth:island_ruin",
+  "biomes": "#middle-earth:has_structure/taur_nu_fuin_camp",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "kind": "fuin_camp"
+}

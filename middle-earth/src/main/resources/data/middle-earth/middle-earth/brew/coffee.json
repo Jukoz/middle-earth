@@ -1,0 +1,17 @@
+{
+  "color": 3875604,
+  "strength": 0,
+  "nutrition": 1,
+  "saturation": 0.3,
+  "hot": true,
+  "effects": [
+    {
+      "id": "minecraft:haste",
+      "duration": 1200,
+      "amplifier": 0
+    }
+  ],
+  "clears": [
+    "middle-earth:drowsy"
+  ]
+}

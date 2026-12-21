@@ -30,13 +30,13 @@ public class FarmingItems {
             (settings) -> new BlockItem(FarmingBlocks.PIPEWEED_CROP, settings), new Item.Settings());
 
     public static final Item TOMATO_SEEDS = RESOURCES.register("tomato_seeds",
-            (settings) -> new BlockItem(FarmingBlocks.TOMATO_CROP, settings), new Item.Settings());
+            (settings) -> new net.sevenstars.middleearth.features.farming.stake.StakeSeedItem(() -> net.sevenstars.middleearth.features.farming.stake.StakedCrops.STAKED_TOMATOES, settings), new Item.Settings());
 
     public static final Item BELL_PEPPER_SEEDS = RESOURCES.register("bell_pepper_seeds",
             (settings) -> new BlockItem(FarmingBlocks.BELL_PEPPER_CROP, settings), new Item.Settings());
 
     public static final Item CUCUMBER_SEEDS = RESOURCES.register("cucumber_seeds",
-            (settings) -> new BlockItem(FarmingBlocks.CUCUMBER_CROP, settings), new Item.Settings());
+            (settings) -> new net.sevenstars.middleearth.features.farming.stake.StakeSeedItem(() -> net.sevenstars.middleearth.features.farming.stake.StakedCrops.STAKED_CUCUMBERS, settings), new Item.Settings());
 
     public static final Item LETTUCE_SEEDS = RESOURCES.register("lettuce_seeds",
             (settings) -> new BlockItem(FarmingBlocks.LETTUCE_CROP, settings), new Item.Settings());

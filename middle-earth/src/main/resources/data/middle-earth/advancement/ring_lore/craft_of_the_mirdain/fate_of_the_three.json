@@ -1,0 +1,31 @@
+{
+  "parent": "middle-earth:ring_lore/craft_of_the_mirdain/found",
+  "display": {
+    "icon": {
+      "id": "middle-earth:lost_lore_page",
+      "components": {
+        "middle-earth:lore_page": "middle-earth:fate_of_the_three"
+      }
+    },
+    "title": {
+      "translate": "ring_lore_page.middle-earth.fate_of_the_three"
+    },
+    "description": {
+      "translate": "advancement.middle-earth.ring_lore.page.description",
+      "with": [
+        {
+          "translate": "ring_lore_tome.middle-earth.craft_of_the_mirdain"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "learned": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

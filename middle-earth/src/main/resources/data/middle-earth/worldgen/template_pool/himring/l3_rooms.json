@@ -1,0 +1,69 @@
+{
+  "name": "middle-earth:himring/l3_rooms",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l3/flooded_hall",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l3/sluice_room",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l3/bridge_hall",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l3/drowned_barracks",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l3/air_pocket",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l3/drowned_shrine",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l3/sunken_store",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    }
+  ]
+}

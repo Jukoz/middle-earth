@@ -21,15 +21,22 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
     protected final Ingredient input;
     protected final ItemStack output;
     protected final int amount;
+    // how many pieces must be stacked on the anvil, exactly; a stack of 3 never offers the 1 or 2 piece shapes
+    protected final int count;
 
     private IngredientPlacement ingredientPlacement;
     public static final PacketCodec<ByteBuf, List<String>> STRING_LIST_CODEC =
             PacketCodecs.STRING.collect(PacketCodecs.toList());
 
     public AnvilShapingRecipe(Ingredient input, ItemStack output, int amount) {
+        this(input, output, amount, 1);
+    }
+
+    public AnvilShapingRecipe(Ingredient input, ItemStack output, int amount, int count) {
         this.output = output;
         this.input = input;
         this.amount = amount;
+        this.count = count;
     }
 
     public ItemStack createIcon() {
@@ -40,7 +47,7 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
     public boolean matches(SingleStackRecipeInput input, World world) {
         if(input.item().isEmpty()) return false;
         //if(input.item().get(DataComponentTypesME.TEMPERATURE_DATA) == null) return false;
-        return this.input.test(input.item());
+        return input.item().getCount() == this.count && this.input.test(input.item());
     }
 
     @Override
@@ -58,6 +65,10 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
 
     public int getAmount() {
         return this.amount;
+    }
+
+    public int getCount() {
+        return this.count;
     }
 
     @Override
@@ -105,7 +116,8 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
             this.codec = RecordCodecBuilder.mapCodec((instance) -> instance.group(
                     Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
                     ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
-                    CODEC.INT.fieldOf("amount").forGetter(recipe -> recipe.amount)
+                    CODEC.INT.fieldOf("amount").forGetter(recipe -> recipe.amount),
+                    com.mojang.serialization.Codec.intRange(1, 3).optionalFieldOf("count", 1).forGetter(recipe -> recipe.count)
             ).apply(instance, AnvilShapingRecipe::new));
 
             this.packetCodec = PacketCodec.ofStatic(Serializer::write, Serializer::read);
@@ -125,13 +137,15 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
             Ingredient input = Ingredient.PACKET_CODEC.decode(buf);
             ItemStack output = ItemStack.PACKET_CODEC.decode(buf);
             int amount = PacketCodecs.INTEGER.decode(buf);
-            return new AnvilShapingRecipe(input,output, amount);
+            int count = PacketCodecs.VAR_INT.decode(buf);
+            return new AnvilShapingRecipe(input, output, amount, count);
         }
 
         private static void write(RegistryByteBuf buf, AnvilShapingRecipe recipe) {
             Ingredient.PACKET_CODEC.encode(buf, recipe.input);
             ItemStack.PACKET_CODEC.encode(buf, recipe.output);
             PacketCodecs.INTEGER.encode(buf, recipe.amount);
+            PacketCodecs.VAR_INT.encode(buf, recipe.count);
         }
     }
 }

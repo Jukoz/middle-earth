@@ -15,14 +15,28 @@ public class LivingEntityRenderStateMixin extends EntityRenderState implements A
     private ItemStack offHandStack = ItemStack.EMPTY;
     @Unique
     private boolean restrained;
+    @Unique
+    private ItemStack headStack = ItemStack.EMPTY;
 
     @Override
     public ItemStack getMainHandStack() {
-        return mainHandStack.copy();
+        return mainHandStack; // read-only for the arm-pose hooks; copying cost several stack copies per biped per frame
     }
     @Override
     public ItemStack getOffHandStack() {
-        return offHandStack.copy();
+        return offHandStack;
+    }
+    @Override
+    public ItemStack getOffHandStackItself() {
+        return offHandStack;
+    }
+    @Override
+    public ItemStack getHeadStackItself() {
+        return headStack;
+    }
+    @Override
+    public void setHeadStackItself(ItemStack headStack) {
+        this.headStack = headStack;
     }
     @Override
     public boolean isRestrained() {

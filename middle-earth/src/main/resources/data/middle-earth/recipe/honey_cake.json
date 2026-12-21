@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    "middle-earth:flour",
+    "middle-earth:flour",
+    "minecraft:honey_bottle",
+    "minecraft:egg"
+  ],
+  "result": {
+    "count": 2,
+    "id": "middle-earth:honey_cake"
+  }
+}

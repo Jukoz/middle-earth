@@ -1,0 +1,391 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "stone",
+  "cases": [
+   {
+    "when": "cobbled_andesite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_andesite/item"
+    }
+   },
+   {
+    "when": "cobbled_ashenstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_ashenstone/item"
+    }
+   },
+   {
+    "when": "cobbled_basalt",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_basalt/item"
+    }
+   },
+   {
+    "when": "cobbled_blackstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_blackstone/item"
+    }
+   },
+   {
+    "when": "cobbled_blue_tuff",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_blue_tuff/item"
+    }
+   },
+   {
+    "when": "cobbled_calcite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_calcite/item"
+    }
+   },
+   {
+    "when": "cobbled_deepslate",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_deepslate/item"
+    }
+   },
+   {
+    "when": "cobbled_diorite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_diorite/item"
+    }
+   },
+   {
+    "when": "cobbled_dolomite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_dolomite/item"
+    }
+   },
+   {
+    "when": "cobbled_gabbro",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_gabbro/item"
+    }
+   },
+   {
+    "when": "cobbled_galonn",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_galonn/item"
+    }
+   },
+   {
+    "when": "cobbled_gneiss",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_gneiss/item"
+    }
+   },
+   {
+    "when": "cobbled_granite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_granite/item"
+    }
+   },
+   {
+    "when": "cobbled_hematite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_hematite/item"
+    }
+   },
+   {
+    "when": "cobbled_ironstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_ironstone/item"
+    }
+   },
+   {
+    "when": "cobbled_izheraban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_izheraban/item"
+    }
+   },
+   {
+    "when": "cobbled_jadeite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_jadeite/item"
+    }
+   },
+   {
+    "when": "cobbled_khagalaban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_khagalaban/item"
+    }
+   },
+   {
+    "when": "cobbled_limestone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_limestone/item"
+    }
+   },
+   {
+    "when": "cobbled_medgon",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_medgon/item"
+    }
+   },
+   {
+    "when": "cobbled_nurgon",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_nurgon/item"
+    }
+   },
+   {
+    "when": "cobbled_pumice",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_pumice/item"
+    }
+   },
+   {
+    "when": "cobbled_quartzite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_quartzite/item"
+    }
+   },
+   {
+    "when": "cobbled_schist",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_schist/item"
+    }
+   },
+   {
+    "when": "cobbled_slate",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_slate/item"
+    }
+   },
+   {
+    "when": "cobbled_tuff",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_tuff/item"
+    }
+   },
+   {
+    "when": "cobbled_zigilaban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/cobbled_zigilaban/item"
+    }
+   },
+   {
+    "when": "andesite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/andesite_brickwork/item"
+    }
+   },
+   {
+    "when": "ashenstone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/ashenstone_brickwork/item"
+    }
+   },
+   {
+    "when": "basalt_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/basalt_brickwork/item"
+    }
+   },
+   {
+    "when": "blackstone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/blackstone_brickwork/item"
+    }
+   },
+   {
+    "when": "blue_tuff_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/blue_tuff_brickwork/item"
+    }
+   },
+   {
+    "when": "calcite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/calcite_brickwork/item"
+    }
+   },
+   {
+    "when": "deepslate_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/deepslate_brickwork/item"
+    }
+   },
+   {
+    "when": "diorite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/diorite_brickwork/item"
+    }
+   },
+   {
+    "when": "dolomite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/dolomite_brickwork/item"
+    }
+   },
+   {
+    "when": "gabbro_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/gabbro_brickwork/item"
+    }
+   },
+   {
+    "when": "galonn_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/galonn_brickwork/item"
+    }
+   },
+   {
+    "when": "gneiss_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/gneiss_brickwork/item"
+    }
+   },
+   {
+    "when": "granite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/granite_brickwork/item"
+    }
+   },
+   {
+    "when": "hematite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/hematite_brickwork/item"
+    }
+   },
+   {
+    "when": "ironstone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/ironstone_brickwork/item"
+    }
+   },
+   {
+    "when": "izheraban_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/izheraban_brickwork/item"
+    }
+   },
+   {
+    "when": "khagalaban_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/khagalaban_brickwork/item"
+    }
+   },
+   {
+    "when": "limestone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/limestone_brickwork/item"
+    }
+   },
+   {
+    "when": "medgon_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/medgon_brickwork/item"
+    }
+   },
+   {
+    "when": "mixed_stones_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/mixed_stones_brickwork/item"
+    }
+   },
+   {
+    "when": "nurgon_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/nurgon_brickwork/item"
+    }
+   },
+   {
+    "when": "pumice_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/pumice_brickwork/item"
+    }
+   },
+   {
+    "when": "slate_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/slate_brickwork/item"
+    }
+   },
+   {
+    "when": "stone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/stone_brickwork/item"
+    }
+   },
+   {
+    "when": "tan_clay_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/tan_clay_brickwork/item"
+    }
+   },
+   {
+    "when": "tuff_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/tuff_brickwork/item"
+    }
+   },
+   {
+    "when": "zigilaban_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/coal_forge/zigilaban_brickwork/item"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "middle-earth:block/coal_forge/cobbled_andesite/item"
+  }
+ }
+}

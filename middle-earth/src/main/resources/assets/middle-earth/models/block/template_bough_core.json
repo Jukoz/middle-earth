@@ -1,0 +1,20 @@
+{
+	"textures": {
+		"particle": "#side"
+	},
+	"elements": [
+		{
+			"name": "Core, a hair smaller than the arms so it only shows at a bare tip",
+			"from": [4.03, 4.03, 4.03],
+			"to": [11.97, 11.97, 11.97],
+			"faces": {
+				"north": {"uv": [4, 4, 12, 12], "texture": "#side"},
+				"east": {"uv": [4, 4, 12, 12], "texture": "#side"},
+				"south": {"uv": [4, 4, 12, 12], "texture": "#side"},
+				"west": {"uv": [4, 4, 12, 12], "texture": "#side"},
+				"up": {"uv": [4, 4, 12, 12], "texture": "#side"},
+				"down": {"uv": [4, 4, 12, 12], "texture": "#side"}
+			}
+		}
+	]
+}

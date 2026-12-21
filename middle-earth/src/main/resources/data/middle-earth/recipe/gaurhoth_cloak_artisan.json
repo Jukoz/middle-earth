@@ -1,0 +1,18 @@
+{
+  "type": "middle-earth:artisan_table",
+  "category": "back_attachment",
+  "disposition": "neutral",
+  "ingredients": [
+    "minecraft:string",
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:string",
+    "minecraft:string",
+    "middle-earth:cloak",
+    "minecraft:string"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:gaurhoth_cloak"
+  },
+  "xp": 0
+}

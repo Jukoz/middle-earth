@@ -7,13 +7,7 @@
     "RRR"
   ],
   "key": {
-    "R": {
-      "fabric:type": "fabric:components",
-      "base": "middle-earth:sapphire",
-      "components": {
-        "!minecraft:max_damage": {}
-      }
-    }
+    "R": "middle-earth:raw_sapphire"
   },
   "result": {
     "id": "middle-earth:sapphire_block",

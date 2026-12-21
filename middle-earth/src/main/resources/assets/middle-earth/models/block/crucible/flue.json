@@ -1,0 +1,194 @@
+{
+  "textures": {
+    "foundry": "middle-earth:block/foundry",
+    "particle": "middle-earth:block/foundry"
+  },
+  "elements": [
+    {
+      "name": "funnel 1",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        8,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            11.5,
+            15.1429,
+            13.33333
+          ],
+          "texture": "#foundry"
+        },
+        "south": {
+          "uv": [
+            14,
+            11.5,
+            15.1429,
+            13.33333
+          ],
+          "texture": "#foundry"
+        }
+      }
+    },
+    {
+      "name": "funnel 2",
+      "from": [
+        0,
+        11,
+        0
+      ],
+      "to": [
+        8,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            11.33333,
+            15.1429,
+            11.5
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            11.4286,
+            11.33333,
+            13.7143,
+            11.5
+          ],
+          "texture": "#foundry"
+        },
+        "south": {
+          "uv": [
+            14,
+            11.33333,
+            15.1429,
+            11.5
+          ],
+          "texture": "#foundry"
+        }
+      }
+    },
+    {
+      "name": "funnel flat",
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        8,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            10.66667,
+            15.1429,
+            11.33333
+          ],
+          "texture": "#foundry"
+        },
+        "south": {
+          "uv": [
+            14,
+            10.66667,
+            15.1429,
+            11.33333
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            11.14286,
+            12.33333,
+            13.42857,
+            13
+          ],
+          "texture": "#foundry"
+        },
+        "up": {
+          "uv": [
+            0,
+            12.33333,
+            1.14286,
+            15
+          ],
+          "texture": "#foundry"
+        }
+      }
+    },
+    {
+      "name": "funnel spout",
+      "from": [
+        8,
+        11,
+        6
+      ],
+      "to": [
+        10,
+        13,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.14286,
+            13,
+            11.42857,
+            13.66667
+          ],
+          "texture": "#foundry"
+        },
+        "east": {
+          "uv": [
+            11.71429,
+            13,
+            12.28571,
+            13.33333
+          ],
+          "texture": "#foundry"
+        },
+        "north": {
+          "uv": [
+            12.28571,
+            13,
+            12.57143,
+            13.33333
+          ],
+          "texture": "#foundry"
+        },
+        "south": {
+          "uv": [
+            12.57143,
+            13,
+            12.85714,
+            13.33333
+          ],
+          "texture": "#foundry"
+        },
+        "down": {
+          "uv": [
+            11.42857,
+            13,
+            11.71429,
+            13.66667
+          ],
+          "texture": "#foundry"
+        }
+      }
+    }
+  ]
+}

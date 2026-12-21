@@ -1,0 +1,101 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:inscription_scroll",
+          "weight": 100,
+          "functions": [
+            {
+              "function": "middle-earth:inscription_word"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 190
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:lost_lore_page",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "middle-earth:lore_page": "middle-earth:of_purging_the_dross"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:lost_lore_page",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "middle-earth:lore_page": "middle-earth:of_flaws_and_fetters"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:lost_lore_page",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "middle-earth:lore_page": "middle-earth:fate_of_the_nine"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 61
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:ring_lore_tome",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "middle-earth:ring_lore_tome": "middle-earth:forbidden_arts_and_knowledge"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.03
+        },
+        {
+          "condition": "minecraft:location_check",
+          "predicate": {
+            "biomes": "middle-earth:old_angmar"
+          }
+        }
+      ]
+    }
+  ]
+}

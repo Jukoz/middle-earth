@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "facing=north,flood=0": {
+      "model": "middle-earth:block/sluice_grate"
+    },
+    "facing=north,flood=1": {
+      "model": "middle-earth:block/sluice_grate_open"
+    },
+    "facing=north,flood=2": {
+      "model": "middle-earth:block/sluice_grate_open"
+    },
+    "facing=north,flood=3": {
+      "model": "middle-earth:block/sluice_grate_open"
+    },
+    "facing=north,flood=4": {
+      "model": "middle-earth:block/sluice_grate_open"
+    },
+    "facing=north,flood=5": {
+      "model": "middle-earth:block/sluice_grate_open"
+    },
+    "facing=north,flood=6": {
+      "model": "middle-earth:block/sluice_grate_open"
+    },
+    "facing=north,flood=7": {
+      "model": "middle-earth:block/sluice_grate_open"
+    },
+    "facing=north,flood=8": {
+      "model": "middle-earth:block/sluice_grate_open"
+    },
+    "facing=east,flood=0": {
+      "model": "middle-earth:block/sluice_grate",
+      "y": 90
+    },
+    "facing=east,flood=1": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 90
+    },
+    "facing=east,flood=2": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 90
+    },
+    "facing=east,flood=3": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 90
+    },
+    "facing=east,flood=4": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 90
+    },
+    "facing=east,flood=5": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 90
+    },
+    "facing=east,flood=6": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 90
+    },
+    "facing=east,flood=7": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 90
+    },
+    "facing=east,flood=8": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 90
+    },
+    "facing=south,flood=0": {
+      "model": "middle-earth:block/sluice_grate",
+      "y": 180
+    },
+    "facing=south,flood=1": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 180
+    },
+    "facing=south,flood=2": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 180
+    },
+    "facing=south,flood=3": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 180
+    },
+    "facing=south,flood=4": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 180
+    },
+    "facing=south,flood=5": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 180
+    },
+    "facing=south,flood=6": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 180
+    },
+    "facing=south,flood=7": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 180
+    },
+    "facing=south,flood=8": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 180
+    },
+    "facing=west,flood=0": {
+      "model": "middle-earth:block/sluice_grate",
+      "y": 270
+    },
+    "facing=west,flood=1": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 270
+    },
+    "facing=west,flood=2": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 270
+    },
+    "facing=west,flood=3": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 270
+    },
+    "facing=west,flood=4": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 270
+    },
+    "facing=west,flood=5": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 270
+    },
+    "facing=west,flood=6": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 270
+    },
+    "facing=west,flood=7": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 270
+    },
+    "facing=west,flood=8": {
+      "model": "middle-earth:block/sluice_grate_open",
+      "y": 270
+    }
+  }
+}

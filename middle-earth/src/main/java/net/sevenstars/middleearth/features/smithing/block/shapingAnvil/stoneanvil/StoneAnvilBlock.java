@@ -22,6 +22,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.stream.Stream;
 
 public class StoneAnvilBlock extends AbstractShapingAnvilBlock {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
 
     public StoneAnvilBlock(Settings settings) {
         super(settings);
@@ -34,6 +36,11 @@ public class StoneAnvilBlock extends AbstractShapingAnvilBlock {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         switch (state.get(FACING)){
             case NORTH -> {
                 return Stream.of(

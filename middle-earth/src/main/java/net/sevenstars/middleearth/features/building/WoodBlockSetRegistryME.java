@@ -14,6 +14,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.sound.BlockSoundGroup;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.plants.BerryHollyLeavesBlock;
+import net.sevenstars.middleearth.block.special.plants.SpiceLeavesBlock;
+import net.sevenstars.middleearth.block.special.plants.FruitLeavesBlock;
+import net.minecraft.util.Identifier;
+import net.sevenstars.middleearth.features.cooking.CookingItems;
 import net.sevenstars.middleearth.block.special.plants.CustomLeavesBlock;
 import net.sevenstars.middleearth.features.building.sets.BlockSetRegistration;
 import net.sevenstars.middleearth.features.building.sets.WoodBlockTypes;
@@ -192,6 +196,39 @@ public class WoodBlockSetRegistryME {
             .addToSet(WoodBlockTypes.LEAVES)
             .leavesColor(MapColor.DARK_GREEN));
 
+    public static WoodBlockSetBuilder ASH_SET = registerWoodSet(new WoodBlockSetBuilder("ash",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.STONE_GRAY, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.ASH_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder LINDEN_SET = registerWoodSet(new WoodBlockSetBuilder("linden",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.PALE_YELLOW, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.LINDEN_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder ROWAN_SET = registerWoodSet(new WoodBlockSetBuilder("rowan",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_RED, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.ROWAN_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
     public static WoodBlockSetBuilder DEADWOOD_SET = registerWoodSet(new WoodBlockSetBuilder("deadwood",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.LIGHT_GRAY, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, null)
             .addToSet(WoodBlockTypes.LOG_BLOCKS)
@@ -262,6 +299,174 @@ public class WoodBlockSetRegistryME {
             .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
             .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
             .addToSet(WoodBlockTypes.LEAVES));
+
+    // Harad spice trees
+    public static WoodBlockSetBuilder CINNAMON_SET = registerWoodSet(new WoodBlockSetBuilder("cinnamon",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_ORANGE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.CINNAMON_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder CLOVE_SET = registerWoodSet(new WoodBlockSetBuilder("clove",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.OAK_TAN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.CLOVE_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder NUTMEG_SET = registerWoodSet(new WoodBlockSetBuilder("nutmeg",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.DIRT_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.NUTMEG_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    // fruit and orchard trees and the poplar (see FruitTrees)
+    public static WoodBlockSetBuilder OLIVE_SET = registerWoodSet(new WoodBlockSetBuilder("olive",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.PALE_YELLOW, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.OLIVE_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder APPLE_SET = registerWoodSet(new WoodBlockSetBuilder("apple",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_PINK, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.APPLE_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder PEAR_SET = registerWoodSet(new WoodBlockSetBuilder("pear",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_WHITE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.PEAR_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder PLUM_SET = registerWoodSet(new WoodBlockSetBuilder("plum",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_PURPLE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.PLUM_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder ALMOND_SET = registerWoodSet(new WoodBlockSetBuilder("almond",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.OAK_TAN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.ALMOND_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder FIG_SET = registerWoodSet(new WoodBlockSetBuilder("fig",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.LIGHT_GRAY, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.FIG_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder LEMON_SET = registerWoodSet(new WoodBlockSetBuilder("lemon",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_YELLOW, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.LEMON_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder POMEGRANATE_SET = registerWoodSet(new WoodBlockSetBuilder("pomegranate",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.DULL_RED, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.POMEGRANATE_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder APRICOT_SET = registerWoodSet(new WoodBlockSetBuilder("apricot",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_ORANGE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.APRICOT_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder WALNUT_SET = registerWoodSet(new WoodBlockSetBuilder("walnut",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.WALNUT_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder MULBERRY_SET = registerWoodSet(new WoodBlockSetBuilder("mulberry",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.MULBERRY_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder POPLAR_SET = registerWoodSet(new WoodBlockSetBuilder("poplar",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.OFF_WHITE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.POPLAR_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
 
     public static WoodBlockSetBuilder MALLORN_SET = registerWoodSet(new WoodBlockSetBuilder("mallorn",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.WHITE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.MALLORN_SAPLING)
@@ -342,6 +547,28 @@ public class WoodBlockSetRegistryME {
 
     public static WoodBlockSetBuilder BLACK_PINE_SET = registerWoodSet(new WoodBlockSetBuilder("black_pine",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_ORANGE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.BLACK_PINE_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder DELDUWATH_PINE_SET = registerWoodSet(new WoodBlockSetBuilder("delduwath_pine",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.BLACK, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.DELDUWATH_PINE_SAPLING)
+            .addToSet(WoodBlockTypes.LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
+            .addToSet(WoodBlockTypes.PLANK_BLOCKS)
+            .addToSet(WoodBlockTypes.REDSTONE_BLOCKS)
+            .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
+            .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
+            .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
+            .addToSet(WoodBlockTypes.LEAVES));
+
+    public static WoodBlockSetBuilder THON_VELEG_SET = registerWoodSet(new WoodBlockSetBuilder("thon_veleg",
+            WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.TERRACOTTA_ORANGE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.THON_VELEG_SAPLING)
             .addToSet(WoodBlockTypes.LOG_BLOCKS)
             .addToSet(WoodBlockTypes.STRIPPED_LOG_BLOCKS)
             .addToSet(WoodBlockTypes.PLANK_BLOCKS)
@@ -465,8 +692,24 @@ public class WoodBlockSetRegistryME {
                     Function<AbstractBlock.Settings, Block> factory = switch (set.setName) {
                         case "mallorn" -> settings -> new CustomLeavesBlock(0.01F, settings, false);
                         case "holly" -> settings -> new BerryHollyLeavesBlock(0.01F, settings);
-                        // Palm fronds only touch the crown and each other diagonally
-                        case "palm", "white_palm" -> settings -> new CustomLeavesBlock(0.01F, settings, true);
+                        // plain clove and nutmeg leaves bud or fruit again over time (see SpiceLeavesBlock)
+                        case "clove" -> settings -> new SpiceLeavesBlock(0.01F, settings, false, () -> NatureBlockRegistryME.CLOVE_BUD_LEAVES, () -> CookingItems.CLOVES, 1, 2);
+                        case "nutmeg" -> settings -> new SpiceLeavesBlock(0.01F, settings, false, () -> NatureBlockRegistryME.NUTMEG_FRUIT_LEAVES, () -> CookingItems.NUTMEG, 1, 1);
+                        // fruit trees' plain leaves blossom again over time (see FruitLeavesBlock)
+                        case "olive" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.OLIVE_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "olives"), 1, 1);
+                        case "apple" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.APPLE_BLOSSOM_LEAVES, 100, false, Identifier.of("minecraft", "apple"), 1, 1);
+                        case "pear" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.PEAR_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "pear"), 1, 1);
+                        case "plum" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.PLUM_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "plum"), 1, 1);
+                        case "almond" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.ALMOND_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "almonds"), 1, 1);
+                        case "fig" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.FIG_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "fig"), 1, 1);
+                        case "lemon" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.LEMON_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "lemon"), 1, 1);
+                        case "pomegranate" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.POMEGRANATE_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "pomegranate"), 1, 1);
+                        case "apricot" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.APRICOT_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "apricot"), 1, 1);
+                        case "walnut" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.WALNUT_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "walnuts"), 1, 1);
+                        case "mulberry" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.MULBERRY_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "mulberries"), 1, 1);
+                        // Palm fronds only touch the crown and each other diagonally (FruitLeavesBlock keeps the 26-neighbour check); they bear dates
+                        case "palm" -> settings -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.DATE_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "dates"), 1, 1);
+                        case "white_palm" -> settings -> new CustomLeavesBlock(0.01F, settings, true);
                         default -> settings -> new TintedParticleLeavesBlock(0.01F, settings);
                     };
                     MapColor leavesColor = set.setName.equals("mallorn") || set.setName.equals("holly") ? MapColor.YELLOW : set.leavesMapColor;

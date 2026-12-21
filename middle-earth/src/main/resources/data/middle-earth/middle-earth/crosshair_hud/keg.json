@@ -1,0 +1,10 @@
+{
+  "blocks": [
+    "middle-earth:keg",
+    "middle-earth:big_keg",
+    "middle-earth:big_keg_part"
+  ],
+  "source": {
+    "type": "middle-earth:keg"
+  }
+}

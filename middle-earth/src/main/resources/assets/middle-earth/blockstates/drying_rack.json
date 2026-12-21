@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,hanging=true": {
+      "model": "middle-earth:block/drying_rack_hanging"
+    },
+    "facing=north,hanging=false": {
+      "model": "middle-earth:block/drying_rack_wall"
+    },
+    "facing=east,hanging=true": {
+      "model": "middle-earth:block/drying_rack_hanging",
+      "y": 90
+    },
+    "facing=east,hanging=false": {
+      "model": "middle-earth:block/drying_rack_wall",
+      "y": 90
+    },
+    "facing=south,hanging=true": {
+      "model": "middle-earth:block/drying_rack_hanging",
+      "y": 180
+    },
+    "facing=south,hanging=false": {
+      "model": "middle-earth:block/drying_rack_wall",
+      "y": 180
+    },
+    "facing=west,hanging=true": {
+      "model": "middle-earth:block/drying_rack_hanging",
+      "y": 270
+    },
+    "facing=west,hanging=false": {
+      "model": "middle-earth:block/drying_rack_wall",
+      "y": 270
+    }
+  }
+}

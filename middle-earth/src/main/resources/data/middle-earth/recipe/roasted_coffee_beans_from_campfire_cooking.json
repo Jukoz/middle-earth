@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "middle-earth:green_coffee_beans",
+  "result": {
+    "id": "middle-earth:roasted_coffee_beans"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

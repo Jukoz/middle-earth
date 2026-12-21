@@ -30,6 +30,8 @@ import net.minecraft.world.event.GameEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class CandleHeapBlock extends Block {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final BooleanProperty LIT = Properties.LIT;
 
     private final ImmutableList<Vec3d> particles = ImmutableList.of(
@@ -112,26 +114,33 @@ public class CandleHeapBlock extends Block {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
     }
 
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        if ((Boolean)state.get(LIT)) {
-            this.particles.forEach((offset) -> {
-                spawnCandleParticles(world, offset.add((double)pos.getX(), (double)pos.getY(), (double)pos.getZ()), random);
-            });
+        // a few random wicks a call and at most one crackle, rather than all twelve each rolling a sound
+        if (state.get(LIT)) {
+            boolean sound = random.nextFloat() < 0.3F;
+            for (int n = 3 + random.nextInt(2); n > 0; n--) {
+                Vec3d offset = this.particles.get(random.nextInt(this.particles.size()));
+                spawnCandleParticles(world, offset.add(pos.getX(), pos.getY(), pos.getZ()), random, sound);
+                sound = false;
+            }
         }
     }
 
-    private static void spawnCandleParticles(World world, Vec3d vec3d, Random random) {
-        float f = random.nextFloat();
-        if (f < 0.3F) {
-            world.addParticleClient(ParticleTypes.SMOKE, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
-            if (f < 0.17F) {
-                world.playSoundClient(vec3d.x + 0.5, vec3d.y + 0.5, vec3d.z + 0.5, SoundEvents.BLOCK_CANDLE_AMBIENT, SoundCategory.BLOCKS, 1.0F + random.nextFloat(), random.nextFloat() * 0.7F + 0.3F, false);
-            }
+    private static void spawnCandleParticles(World world, Vec3d vec3d, Random random, boolean sound) {
+        if (sound) {
+            world.playSoundClient(vec3d.x + 0.5, vec3d.y + 0.5, vec3d.z + 0.5, SoundEvents.BLOCK_CANDLE_AMBIENT, SoundCategory.BLOCKS, 1.0F + random.nextFloat(), random.nextFloat() * 0.7F + 0.3F, false);
         }
-
+        if (random.nextFloat() < 0.3F) {
+            world.addParticleClient(ParticleTypes.SMOKE, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
+        }
         world.addParticleClient(ParticleTypes.SMALL_FLAME, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
     }
 }

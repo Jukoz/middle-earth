@@ -1,0 +1,29 @@
+{
+  "faction": "middle-earth:hobgoblin_tribes.gundabad",
+  "cheap": [
+    "middle-earth:fur",
+    "middle-earth:black_fur",
+    "middle-earth:brown_fur",
+    "middle-earth:gray_fur",
+    "middle-earth:tan_fur",
+    "middle-earth:white_fur",
+    "middle-earth:fang",
+    "middle-earth:dirty_bone",
+    "middle-earth:spider_stinger",
+    "minecraft:bone",
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#c:armors"
+  ],
+  "dear": [
+    "#c:foods",
+    "#minecraft:wool",
+    "#minecraft:logs",
+    "#minecraft:planks",
+    "middle-earth:fabric",
+    "middle-earth:raw_silver",
+    "middle-earth:silver_ingot",
+    "minecraft:raw_gold",
+    "minecraft:gold_ingot"
+  ]
+}

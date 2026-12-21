@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:block",
+  "pools": [ { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "middle-earth:fireweed" } ],
+    "conditions": [ { "condition": "minecraft:block_state_property", "block": "middle-earth:fireweed", "properties": { "half": "lower" } }, { "condition": "minecraft:survives_explosion" } ] } ],
+  "random_sequence": "middle-earth:blocks/fireweed"
+}

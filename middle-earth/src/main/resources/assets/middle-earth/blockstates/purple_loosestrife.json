@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "half=lower": { "model": "middle-earth:block/purple_loosestrife_bottom" },
+    "half=upper": { "model": "middle-earth:block/purple_loosestrife_top" }
+  }
+}

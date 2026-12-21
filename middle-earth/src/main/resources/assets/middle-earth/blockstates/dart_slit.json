@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,shots=0": {
+      "model": "middle-earth:block/dart_slit"
+    },
+    "facing=north,shots=1": {
+      "model": "middle-earth:block/dart_slit"
+    },
+    "facing=north,shots=2": {
+      "model": "middle-earth:block/dart_slit"
+    },
+    "facing=north,shots=3": {
+      "model": "middle-earth:block/dart_slit"
+    },
+    "facing=north,shots=4": {
+      "model": "middle-earth:block/dart_slit"
+    },
+    "facing=north,shots=5": {
+      "model": "middle-earth:block/dart_slit"
+    },
+    "facing=east,shots=0": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 90
+    },
+    "facing=east,shots=1": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 90
+    },
+    "facing=east,shots=2": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 90
+    },
+    "facing=east,shots=3": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 90
+    },
+    "facing=east,shots=4": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 90
+    },
+    "facing=east,shots=5": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 90
+    },
+    "facing=south,shots=0": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 180
+    },
+    "facing=south,shots=1": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 180
+    },
+    "facing=south,shots=2": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 180
+    },
+    "facing=south,shots=3": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 180
+    },
+    "facing=south,shots=4": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 180
+    },
+    "facing=south,shots=5": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 180
+    },
+    "facing=west,shots=0": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 270
+    },
+    "facing=west,shots=1": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 270
+    },
+    "facing=west,shots=2": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 270
+    },
+    "facing=west,shots=3": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 270
+    },
+    "facing=west,shots=4": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 270
+    },
+    "facing=west,shots=5": {
+      "model": "middle-earth:block/dart_slit",
+      "y": 270
+    }
+  }
+}

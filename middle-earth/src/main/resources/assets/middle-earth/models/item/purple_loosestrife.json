@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "middle-earth:block/purple_loosestrife_top", "layer1": "middle-earth:block/purple_loosestrife_flowers" }
+}

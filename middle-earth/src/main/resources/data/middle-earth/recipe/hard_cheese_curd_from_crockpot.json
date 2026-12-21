@@ -1,0 +1,19 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 2,
+  "ingredients": [
+    "#middle-earth:salt",
+    "minecraft:wheat"
+  ],
+  "liquid": "middle-earth:milk",
+  "full_pot": true,
+  "output": {
+    "count": 1,
+    "id": "middle-earth:cheese_curd",
+    "components": {
+      "middle-earth:brew": {
+        "brew": "middle-earth:hard_cheese"
+      }
+    }
+  }
+}

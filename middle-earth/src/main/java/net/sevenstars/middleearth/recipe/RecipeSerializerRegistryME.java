@@ -8,6 +8,8 @@ import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
+import net.sevenstars.middleearth.recipe.lapidary.EyewearLensesRecipe;
+import net.sevenstars.middleearth.recipe.lapidary.GemStudiesBookRecipe;
 
 public class RecipeSerializerRegistryME<T extends Recipe<?>> {
 
@@ -20,6 +22,11 @@ public class RecipeSerializerRegistryME<T extends Recipe<?>> {
     public static final SpecialCraftingRecipe.SpecialRecipeSerializer<MountArmorTopSkullAddonRecipe> CUSTOM_MOUNT_ARMOR_TOP_SKULL_ADDON = register("custom_mount_armor_top_skull_addon", new SpecialCraftingRecipe.SpecialRecipeSerializer<>(MountArmorTopSkullAddonRecipe::new));
 
     public static final SpecialCraftingRecipe.SpecialRecipeSerializer<CustomItemDecorationRecipe> CUSTOM_ITEM_DECORATION = register("custom_item_decoration", new SpecialCraftingRecipe.SpecialRecipeSerializer<>(CustomItemDecorationRecipe::new));
+
+    public static final SpecialCraftingRecipe.SpecialRecipeSerializer<EyewearLensesRecipe> EYEWEAR_LENSES = register("eyewear_lenses", new SpecialCraftingRecipe.SpecialRecipeSerializer<>(EyewearLensesRecipe::new));
+    public static final SpecialCraftingRecipe.SpecialRecipeSerializer<RingLoreTomeBindingRecipe> RING_LORE_TOME_BINDING = register("ring_lore_tome_binding", new SpecialCraftingRecipe.SpecialRecipeSerializer<>(RingLoreTomeBindingRecipe::new));
+    public static final SpecialCraftingRecipe.SpecialRecipeSerializer<GemStudiesBookRecipe> GEM_STUDIES_BOOK = register("gem_studies_book", new SpecialCraftingRecipe.SpecialRecipeSerializer<>(GemStudiesBookRecipe::new));
+
 
     static <S extends RecipeSerializer<T>, T extends Recipe<?>> S register(String id, S serializer) {
         return Registry.register(Registries.RECIPE_SERIALIZER, Identifier.of(MiddleEarth.MOD_ID, id), serializer);

@@ -1,0 +1,12 @@
+{
+  "input": "middle-earth:horse_haunch",
+  "portion": {
+    "id": "middle-earth:cooked_horse"
+  },
+  "portions": 5,
+  "time": 2000,
+  "roasted": {
+    "id": "middle-earth:cooked_horse"
+  },
+  "model": "horse_haunch"
+}

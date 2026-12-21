@@ -23,6 +23,7 @@ public class ItemTagsME {
     public static TagKey<Item> BONE_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("bone_tool_materials"));
     public static TagKey<Item> COPPER_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("copper_tool_materials"));
     public static TagKey<Item> BRONZE_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("bronze_tool_materials"));
+    public static TagKey<Item> BRASS_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("brass_tool_materials"));
     public static TagKey<Item> CRUDE_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("crude_tool_materials"));
     public static TagKey<Item> STEEL_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("steel_tool_materials"));
     public static TagKey<Item> KHAZAD_STEEL_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("khazad_steel_tool_materials"));
@@ -39,6 +40,8 @@ public class ItemTagsME {
 
     public static TagKey<Item> BOW = TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/bow"));
     public static TagKey<Item> CROSSBOW = TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/crossbow"));
+    // What npcs shoot with. Anything else in hand is for melee
+    public static TagKey<Item> NPC_RANGED_WEAPONS = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "npc_ranged_weapons"));
 
     public static TagKey<Item> ELK_FOOD = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("elk_food"));
     public static TagKey<Item> MUSHROOMS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("mushrooms"));

@@ -29,6 +29,8 @@ import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import org.jetbrains.annotations.Nullable;
 
 public class WoodenBucketBlock extends Block implements Waterloggable {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     private static final EnumProperty<Direction> HORIZONTAL_FACING= Properties.HORIZONTAL_FACING;
     public static final BooleanProperty HANGING = Properties.HANGING;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
@@ -98,6 +100,11 @@ public class WoodenBucketBlock extends Block implements Waterloggable {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         if(state.get(HANGING)){
             return Block.createCuboidShape(4, 0, 4, 12, 16, 12);
         } else {

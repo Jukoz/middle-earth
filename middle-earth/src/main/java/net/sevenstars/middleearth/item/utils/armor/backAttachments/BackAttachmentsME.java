@@ -85,7 +85,9 @@ public enum BackAttachmentsME implements StringIdentifiable {
     MIRK_LEAF_CAPE(58,"mirk_leaf_cape"),
     MIRK_BARK_CAPE(59,"mirk_bark_cape"),
     AUTUMN_LEAF_CAPE(60,"autumn_leaf_cape"),
-    MANTLE_OF_YAVANNA(61,"mantle_of_yavanna")
+    MANTLE_OF_YAVANNA(61,"mantle_of_yavanna"),
+    SECOND_AGE_LINDON_CAPE(62,"second_age_lindon_cape"),
+    GAURHOTH_CLOAK(63,"gaurhoth_cloak")
     ;
 
     private static final IntFunction<BackAttachmentsME> BY_ID = ValueLists.createIndexToValueFunction(BackAttachmentsME::getId, BackAttachmentsME.values(), ValueLists.OutOfBoundsHandling.ZERO);;

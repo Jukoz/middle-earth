@@ -1,0 +1,13 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [
+    "middle-earth:field_mushroom",
+    "middle-earth:field_mushroom",
+    "middle-earth:raw_bacon"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:mushrooms_and_bacon"
+  }
+}

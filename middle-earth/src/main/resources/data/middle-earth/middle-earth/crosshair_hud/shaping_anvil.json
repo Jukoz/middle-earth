@@ -1,0 +1,10 @@
+{
+  "blocks": [
+    "middle-earth:stone_anvil",
+    "middle-earth:treated_anvil",
+    "middle-earth:dwarven_treated_anvil",
+    "middle-earth:elven_treated_anvil",
+    "middle-earth:orcish_treated_anvil"
+  ],
+  "source": "middle-earth:shaping_anvil"
+}

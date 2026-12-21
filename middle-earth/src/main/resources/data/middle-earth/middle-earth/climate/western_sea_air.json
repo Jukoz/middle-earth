@@ -1,0 +1,17 @@
+{
+  "biomes": [
+    "middle-earth:blue_mountains_foothills",
+    "middle-earth:blue_mountains_base",
+    "middle-earth:blue_mountains",
+    "middle-earth:blue_mountains_high_lands",
+    "middle-earth:blue_mountains_peaks",
+    "middle-earth:blue_mountains_woods",
+    "middle-earth:lindon_shores",
+    "middle-earth:lindon_shores_cliffs",
+    "middle-earth:lindon",
+    "middle-earth:lindon_forest",
+    "middle-earth:lindon_hidden_blossom",
+    "middle-earth:lindon_meadow"
+  ],
+  "sea_air": 1
+}

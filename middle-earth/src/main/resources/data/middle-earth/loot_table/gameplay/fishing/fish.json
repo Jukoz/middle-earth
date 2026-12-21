@@ -26,7 +26,10 @@
                   "middle-earth:umbar",
                   "middle-earth:umbar_woods",
                   "middle-earth:harad",
-                  "middle-earth:harad_desert"
+                  "middle-earth:harad_desert",
+                  "middle-earth:harad_great_dunes",
+                  "middle-earth:harad_stone_badlands",
+                  "middle-earth:harad_oasis"
                 ]
               }
             }
@@ -46,13 +49,21 @@
                   "middle-earth:umbar",
                   "middle-earth:umbar_woods",
                   "middle-earth:harad",
-                  "middle-earth:harad_desert"
+                  "middle-earth:harad_desert",
+                  "middle-earth:harad_great_dunes",
+                  "middle-earth:harad_stone_badlands",
+                  "middle-earth:harad_oasis"
                 ]
               }
             }
           ],
           "name": "minecraft:pufferfish",
           "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:raw_crab",
+          "weight": 1
         }
       ],
       "rolls": 1.0

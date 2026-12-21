@@ -1,0 +1,28 @@
+{
+  "biomes": [
+    "middle-earth:dale",
+    "middle-earth:dale_forest",
+    "middle-earth:dale_meadow",
+    "middle-earth:dale_city",
+    "middle-earth:dale_riverside",
+    "middle-earth:long_lake",
+    "middle-earth:long_lake_shores",
+    "middle-earth:lonely_mountain_foothills",
+    "middle-earth:lonely_mountain_base",
+    "middle-earth:lonely_mountain",
+    "middle-earth:lonely_mountain_peaks",
+    "middle-earth:lonely_mountain_taiga"
+  ],
+  "coverage": 0.6,
+  "darkness": 0.15,
+  "tint": [
+    0.92,
+    0.96,
+    1.0
+  ],
+  "base": 380,
+  "thickness": 90,
+  "mist": 0.5,
+  "caps": 0.8,
+  "cold": 0.35
+}

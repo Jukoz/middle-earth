@@ -19,6 +19,7 @@ import net.sevenstars.middleearth.features.smithing.network.AnvilIndexPacket;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.sevenstars.middleearth.item.DataComponentTypesME;
 
 public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler> {
     private static final Identifier TEXTURE = MiddleEarth.idFilePath( "textures", "gui", "shaping_anvil.png");
@@ -130,6 +131,17 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
         int n = this.scrollOffset + 12;
         this.renderRecipeBackground(context, mouseX, mouseY, l + 1, m, n);
         this.renderRecipeIcons(context, l, m, n);
+        this.renderShapingProgress(context);
+    }
+
+    // hammering done on the piece, as a thin bar under the input slot
+    private void renderShapingProgress(DrawContext context) {
+        var progress = this.handler.slots.get(0).getStack().get(DataComponentTypesME.SHAPING_PROGRESS);
+        if (progress == null) return;
+        int bx = this.x + 136;
+        int by = this.y + 33 + 17;
+        context.fill(bx, by, bx + 16, by + 2, 0xFF000000);
+        context.fill(bx, by, bx + Math.round(16 * progress.fraction()), by + 1, 0xFFE0A040);
     }
 
     private void renderOutputTooltip(DrawContext context, int mouseX, int mouseY) {

@@ -1,0 +1,26 @@
+{
+  "biomes": [
+    "middle-earth:mirkwood",
+    "middle-earth:mirkwood_edge",
+    "middle-earth:mirkwood_foothills",
+    "middle-earth:mirkwood_marshes",
+    "middle-earth:mirkwood_swamp",
+    "middle-earth:mirkwood_river",
+    "middle-earth:northern_mirkwood_marshes",
+    "middle-earth:northern_mirkwood_swamp",
+    "middle-earth:mirkwood_mountains_base",
+    "middle-earth:mirkwood_mountains",
+    "middle-earth:mirkwood_mountains_peaks"
+  ],
+  "coverage": 0.85,
+  "darkness": 0.45,
+  "tint": [
+    0.82,
+    0.9,
+    0.8
+  ],
+  "base": 290,
+  "thickness": 120,
+  "mist": 0.8,
+  "gloom": 0.7
+}

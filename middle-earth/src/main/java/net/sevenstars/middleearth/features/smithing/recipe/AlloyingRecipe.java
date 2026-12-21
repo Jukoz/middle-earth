@@ -15,6 +15,8 @@ import net.minecraft.recipe.book.CraftingRecipeCategory;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.smithing.block.SmithingStyle;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -22,6 +24,8 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
     public final String output;
     public final int amount;
     public final List<Ingredient> inputs;
+    /** The smithing styles whose Foundries and Refineries may make it; empty for any. */
+    public final List<String> peoples;
     private final CraftingRecipeCategory category;
     private final String group;
     private final int xp;
@@ -29,6 +33,12 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
     private IngredientPlacement ingredientPlacement;
 
     public AlloyingRecipe(String group, CraftingRecipeCategory category, String output, List<Ingredient> recipeItems, int amount, int xp) {
+        this(group, category, output, recipeItems, amount, xp, List.of());
+    }
+
+    public AlloyingRecipe(String group, CraftingRecipeCategory category, String output, List<Ingredient> recipeItems, int amount, int xp,
+                          List<String> peoples) {
+        this.peoples = List.copyOf(peoples);
         this.output = output;
         this.group = group;
         this.inputs = recipeItems;
@@ -94,6 +104,11 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
         return xp;
     }
 
+    /** Whether a Foundry or Refinery of this style may make it; null (a crucible in a forge hearth) only ungated recipes. */
+    public boolean allows(@Nullable SmithingStyle style) {
+        return peoples.isEmpty() || style != null && peoples.contains(style.asString());
+    }
+
     @Override
     public RecipeSerializer<? extends Recipe<MultipleStackRecipeInput>> getSerializer() {
         return Serializer.INSTANCE;
@@ -137,7 +152,8 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
                     Codec.STRING.fieldOf("output").forGetter(recipe -> recipe.output),
                     Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.inputs),
                     Codec.INT.fieldOf("amount").forGetter(recipe -> recipe.amount),
-                    Codec.INT.fieldOf("xp").forGetter(recipe -> recipe.xp)
+                    Codec.INT.fieldOf("xp").forGetter(recipe -> recipe.xp),
+                    Codec.STRING.listOf().optionalFieldOf("peoples", List.of()).forGetter(recipe -> recipe.peoples)
                     ).apply(instance, AlloyingRecipe::new));
 
             this.packetCodec = PacketCodec.ofStatic(Serializer::write, Serializer::read);
@@ -162,7 +178,8 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
             DefaultedList<Ingredient> defaultedList = DefaultedList.ofSize(i);
             defaultedList.replaceAll(empty -> Ingredient.PACKET_CODEC.decode(buf));
             int xp = buf.readVarInt();
-            return new AlloyingRecipe(string, craftingRecipeCategory, output, defaultedList, amount, xp);
+            List<String> peoples = PacketCodecs.STRING.collect(PacketCodecs.toList()).decode(buf);
+            return new AlloyingRecipe(string, craftingRecipeCategory, output, defaultedList, amount, xp, peoples);
         }
 
         private static void write(RegistryByteBuf buf, AlloyingRecipe recipe) {
@@ -175,6 +192,7 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
                 Ingredient.PACKET_CODEC.encode(buf, ingredient);
             }
             buf.writeVarInt(recipe.xp);
+            PacketCodecs.STRING.collect(PacketCodecs.toList()).encode(buf, recipe.peoples);
         }
     }
 }

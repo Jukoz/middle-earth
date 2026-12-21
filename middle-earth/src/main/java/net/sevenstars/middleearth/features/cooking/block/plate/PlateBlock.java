@@ -34,6 +34,8 @@ import net.minecraft.world.tick.TickPriority;
 import org.jetbrains.annotations.Nullable;
 
 public class PlateBlock extends BlockWithEntity {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty UTENSILS = BooleanProperty.of("utensils");
 
@@ -157,6 +159,8 @@ public class PlateBlock extends BlockWithEntity {
                 player.getHungerManager().add((foodComponent.nutrition() / 2), foodComponent.saturation() / 2);
             }
             foodComponent.onConsume(player.getEntityWorld(), player, food, consumableComponent);
+            // the food's own effects too (a seasoned dish's cure)
+            if (!world.isClient()) consumableComponent.onConsumeEffects().forEach(effect -> effect.onConsume(world, food, player));
             world.emitGameEvent(player, GameEvent.EAT, pos);
 
             ItemStack remainderItem = ItemStack.EMPTY;
@@ -199,6 +203,11 @@ public class PlateBlock extends BlockWithEntity {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 1.0, 13.0);
     }
 

@@ -1,0 +1,7 @@
+{
+  "trim_material": "minecraft:copper",
+  "ingot": "minecraft:copper_ingot",
+  "nugget": "minecraft:copper_nugget",
+  "raw": "minecraft:raw_copper",
+  "soft": true
+}

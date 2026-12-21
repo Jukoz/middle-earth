@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "middle-earth:block/barley_stage0"
+    },
+    "age=1": {
+      "model": "middle-earth:block/barley_stage1"
+    },
+    "age=2": {
+      "model": "middle-earth:block/barley_stage2"
+    },
+    "age=3": {
+      "model": "middle-earth:block/barley_stage3"
+    },
+    "age=4": {
+      "model": "middle-earth:block/barley_stage4"
+    },
+    "age=5": {
+      "model": "middle-earth:block/barley_stage5"
+    },
+    "age=6": {
+      "model": "middle-earth:block/barley_stage6"
+    },
+    "age=7": {
+      "model": "middle-earth:block/barley_stage7"
+    }
+  }
+}

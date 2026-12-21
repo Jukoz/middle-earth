@@ -1,0 +1,15 @@
+{
+  "values": [
+    { "id": "#c:ores", "required": false },
+    { "id": "#middle-earth:lead_ores", "required": false },
+    { "id": "#middle-earth:mithril_ores", "required": false },
+    { "id": "#middle-earth:silver_ores", "required": false },
+    { "id": "#middle-earth:tin_ores", "required": false },
+    { "id": "#middle-earth:zinc_ores", "required": false },
+    "minecraft:bedrock",
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:netherrack",
+    "minecraft:spawner"
+  ]
+}

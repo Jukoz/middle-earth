@@ -18,7 +18,7 @@ import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.CooldownDataComponent;
 import net.sevenstars.middleearth.item.dataComponents.SeasonDataComponent;
 import net.sevenstars.middleearth.item.utils.armor.ExtendedArmorMaterial;
-import net.sevenstars.middleearth.world.biomes.BiomeTagsME;
+import net.sevenstars.middleearth.features.generation.biomes.BiomeTagsME;
 import org.jetbrains.annotations.Nullable;
 
 public class WoodlandRealmCrownItem extends CustomHelmetItem {
@@ -68,7 +68,7 @@ public class WoodlandRealmCrownItem extends CustomHelmetItem {
         if(newSeason != SeasonDataComponent.Season.DEAD) {
             itemModelName += "_" + newSeason;
         }
-        stack.set(DataComponentTypes.ITEM_MODEL, Identifier.of(MiddleEarth.MOD_ID, itemModelName.toLowerCase()));
+        stack.set(DataComponentTypes.ITEM_MODEL, Identifier.of(MiddleEarth.MOD_ID, itemModelName.toLowerCase(java.util.Locale.ROOT)));
         stack.set(DataComponentTypesME.SEASON_DATA, new SeasonDataComponent(newSeason));
     }
 

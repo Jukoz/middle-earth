@@ -1,0 +1,24 @@
+{
+  "biomes": [
+    "middle-earth:ocean",
+    "middle-earth:ocean_coast",
+    "middle-earth:ethir_anduin",
+    "middle-earth:ethir_anduin_river_delta",
+    "middle-earth:belfalas_beach",
+    "middle-earth:western_shores",
+    "middle-earth:northern_shingle",
+    "middle-earth:mangrove_pond"
+  ],
+  "off_map": true,
+  "coverage": 0.45,
+  "darkness": 0.08,
+  "tint": [
+    0.97,
+    0.99,
+    1.0
+  ],
+  "base": 320,
+  "thickness": 110,
+  "haze": 0.3,
+  "sea": 1.0
+}

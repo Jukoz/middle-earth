@@ -1,0 +1,287 @@
+{
+    "_comment": "Lowland landforms: heights are blocks above each biome's base; top is where the soft ceiling starts (a third of the growth above it). Shapes: downs, vales, slopes, terraces, high_plain, frozen, mesas, wetland, dunes, knolls.",
+    "landforms": [
+        {
+            "name": "downs",
+            "shape": "downs",
+            "salt": 1,
+            "scale": 320,
+            "amp": 14,
+            "detail": 0.06,
+            "warp": 0.45,
+            "top": 18,
+            "biomes": [
+                "rohan",
+                "rohan_field",
+                "the_wold",
+                "the_wold_wheat_field",
+                "enedwaith",
+                "enedwaith_field",
+                "enedwaith_wheat_field",
+                "minhiriath",
+                "minhiriath_wheat_field",
+                "anorien",
+                "old_arthedain",
+                "old_arthedain_meadow",
+                "old_cardolan",
+                "barrow_downs",
+                "eastern_rhovanion",
+                "southeast_rhovanion",
+                "southeast_rhovanion_field",
+                "rhun",
+                "rhun_field",
+                "grey_plains",
+                "gundabad_plains",
+                "iron_hills_plains",
+                "dorwinion",
+                "dorwinion_lavender_field",
+                "shire",
+                "shire_edge",
+                "eregion",
+                "eregion_glade",
+                "the_angle",
+                "dunland",
+                "northern_dunland_glade",
+                "lebennin",
+                "gondor",
+                "nurn",
+                "eastern_nurn",
+                "umbar"
+            ]
+        },
+        {
+            "name": "vales",
+            "shape": "vales",
+            "salt": 2,
+            "scale": 460,
+            "amp": 26,
+            "detail": 0.06,
+            "warp": 0.35,
+            "top": 28,
+            "biomes": [
+                "lamedon",
+                "blackroot_vale",
+                "withered_heath"
+            ]
+        },
+        {
+            "name": "vale_floor",
+            "shape": "vales",
+            "salt": 2,
+            "scale": 700,
+            "amp": 8,
+            "detail": 0.02,
+            "warp": 0.35,
+            "top": 10,
+            "biomes": [
+                "dale",
+                "dale_meadow",
+                "dale_forest",
+                "dale_city"
+            ]
+        },
+        {
+            "name": "rugged_vales",
+            "shape": "vales",
+            "salt": 3,
+            "scale": 380,
+            "amp": 26,
+            "detail": 0.06,
+            "warp": 0.4,
+            "rugged": 0.35,
+            "top": 30,
+            "biomes": [
+                "trollshaws",
+                "old_rhudaur"
+            ]
+        },
+        {
+            "name": "ithilien_slopes",
+            "shape": "slopes",
+            "salt": 4,
+            "scale": 300,
+            "amp": 20,
+            "gully": 6,
+            "detail": 0.06,
+            "warp": 0.4,
+            "top": 24,
+            "biomes": [
+                "ithilien",
+                "ithilien_glade",
+                "ithilien_wastes",
+                "ithilien_wastes_glade"
+            ]
+        },
+        {
+            "name": "terraces",
+            "shape": "terraces",
+            "salt": 5,
+            "scale": 340,
+            "amp": 26,
+            "step": 6,
+            "detail": 0.04,
+            "warp": 0.4,
+            "top": 30,
+            "biomes": [
+                "belfalas",
+                "lossarnach",
+                "druwaith_iaur",
+                "nurn_edge"
+            ]
+        },
+        {
+            "name": "high_plain",
+            "shape": "high_plain",
+            "salt": 6,
+            "scale": 280,
+            "amp": 7,
+            "lift": 10,
+            "crack": 4,
+            "detail": 0.06,
+            "warp": 0.3,
+            "top": 10,
+            "biomes": [
+                "gorgoroth",
+                "mordor"
+            ]
+        },
+        {
+            "name": "frozen_wastes",
+            "shape": "frozen",
+            "salt": 7,
+            "scale": 260,
+            "amp": 9,
+            "detail": 0.06,
+            "warp": 0.35,
+            "top": 14,
+            "biomes": [
+                "forodwaith",
+                "northern_wastelands"
+            ]
+        },
+        {
+            "name": "angmar_wastes",
+            "shape": "frozen",
+            "salt": 8,
+            "scale": 240,
+            "amp": 10,
+            "rugged": 0.4,
+            "detail": 0.06,
+            "warp": 0.4,
+            "top": 18,
+            "biomes": [
+                "old_angmar"
+            ]
+        },
+        {
+            "name": "badlands",
+            "shape": "mesas",
+            "salt": 9,
+            "scale": 220,
+            "amp": 28,
+            "detail": 0.05,
+            "warp": 0.5,
+            "top": 32,
+            "biomes": [
+                "torogwaith"
+            ]
+        },
+        {
+            "name": "wetland",
+            "shape": "wetland",
+            "salt": 10,
+            "scale": 90,
+            "amp": 3,
+            "detail": 0,
+            "warp": 0.3,
+            "top": 3,
+            "biomes": [
+                "nindalf",
+                "long_marshes",
+                "mirkwood_marshes",
+                "northern_mirkwood_marshes",
+                "northern_mirkwood_swamp",
+                "mirkwood_swamp",
+                "ethir_anduin"
+            ]
+        },
+        {
+            "name": "harad_dune_sea",
+            "shape": "dune_sea",
+            "salt": 11,
+            "wind": 25,
+            "biomes": [
+                "harad_desert"
+            ]
+        },
+        {
+            "name": "jungle_knolls",
+            "shape": "knolls",
+            "salt": 12,
+            "scale": 180,
+            "amp": 18,
+            "detail": 0.06,
+            "warp": 0.4,
+            "top": 22,
+            "biomes": [
+                "harad_woods"
+            ]
+        },
+        {
+            "name": "dorthonion_highlands",
+            "shape": "terraces",
+            "salt": 20,
+            "scale": 300,
+            "amp": 22,
+            "step": 5,
+            "rugged": 0.35,
+            "detail": 0.05,
+            "warp": 0.4,
+            "top": 26,
+            "biomes": [
+                "tol_fuin_highlands"
+            ]
+        },
+        {
+            "name": "taur_nu_fuin",
+            "shape": "slopes",
+            "salt": 21,
+            "scale": 260,
+            "amp": 14,
+            "gully": 8,
+            "detail": 0.06,
+            "warp": 0.45,
+            "top": 18,
+            "biomes": [
+                "taur_nu_fuin"
+            ]
+        },
+        {
+            "name": "himling_flanks",
+            "shape": "slopes",
+            "salt": 22,
+            "scale": 220,
+            "amp": 16,
+            "gully": 5,
+            "detail": 0.05,
+            "warp": 0.35,
+            "top": 20,
+            "biomes": [
+                "himling_slopes"
+            ]
+        },
+        {
+            "name": "himring_crown",
+            "shape": "knolls",
+            "salt": 23,
+            "scale": 120,
+            "amp": 6,
+            "detail": 0.03,
+            "warp": 0.3,
+            "top": 8,
+            "biomes": [
+                "himling_crown"
+            ]
+        }
+    ]
+}

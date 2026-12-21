@@ -6,6 +6,8 @@ import net.sevenstars.middleearth.features.cooking.CookingClient;
 import net.sevenstars.middleearth.features.storage.StorageClient;
 import net.sevenstars.middleearth.features.inscription.InscriptionClient;
 import net.sevenstars.middleearth.features.artisan.ArtisanClient;
+import net.sevenstars.middleearth.features.world.WorldUpdateClient;
+import net.sevenstars.middleearth.features.crystals.LuminousCrystalsClient;
 
 import java.util.List;
 
@@ -15,6 +17,12 @@ public class ClientFeatures {
             new CookingClient(),
             new StorageClient(),
             new InscriptionClient(),
-            new ArtisanClient()
+            new ArtisanClient(),
+            new WorldUpdateClient(),
+            new LuminousCrystalsClient(),
+            new net.sevenstars.middleearth.features.wildlife.WildlifeClient(),
+            new net.sevenstars.middleearth.features.deepcreatures.client.DeepCreaturesClient(),
+            new net.sevenstars.middleearth.features.carving.client.CarvingClient(),
+            new net.sevenstars.middleearth.features.water.ice.WaterIceClient()
     );
 }

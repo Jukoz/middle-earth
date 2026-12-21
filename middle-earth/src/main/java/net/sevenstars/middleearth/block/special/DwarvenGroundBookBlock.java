@@ -23,6 +23,8 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class DwarvenGroundBookBlock extends Block {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final EnumProperty<Direction> HORIZONTAL_FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
 
@@ -71,6 +73,11 @@ public class DwarvenGroundBookBlock extends Block {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         if(state.get(OPEN)){
             return switch(state.get(Properties.HORIZONTAL_FACING)) {
                 case WEST, EAST -> Block.createCuboidShape(2, 0, 0, 14, 5, 16);

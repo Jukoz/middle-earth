@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bread",
+    "#middle-earth:jams"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:bread_and_jam"
+  }
+}

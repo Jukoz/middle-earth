@@ -1,0 +1,69 @@
+{
+  "name": "middle-earth:himring/l2_rooms",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l2/burial_gallery",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l2/tomb_hall",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l2/ossuary",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l2/orc_breach",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l2/last_stand",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l2/crypt",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l2/shrine",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    }
+  ]
+}

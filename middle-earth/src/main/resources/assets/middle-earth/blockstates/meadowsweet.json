@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "half=lower": { "model": "middle-earth:block/meadowsweet_bottom" },
+    "half=upper": { "model": "middle-earth:block/meadowsweet_top" }
+  }
+}

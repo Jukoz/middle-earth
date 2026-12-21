@@ -58,7 +58,7 @@ public class CommandCustomEquipment {
     }
 
     private static int setBackAttachment(CommandContext<ServerCommandSource> context) {
-        BackAttachmentsME backAttachment = BackAttachmentsME.valueOf(StringArgumentType.getString(context, BACK_ATTACHMENT_VALUE).toUpperCase());
+        BackAttachmentsME backAttachment = BackAttachmentsME.valueOf(StringArgumentType.getString(context, BACK_ATTACHMENT_VALUE).toUpperCase(java.util.Locale.ROOT));
 
         ItemStack handStack = Objects.requireNonNull(context.getSource().getPlayer()).getInventory().getSelectedStack();
 
@@ -81,7 +81,7 @@ public class CommandCustomEquipment {
     }
 
     private static int setHelmetAttachment(CommandContext<ServerCommandSource> context) {
-        HelmetAttachmentsME helmetAttachment = HelmetAttachmentsME.valueOf(StringArgumentType.getString(context, HELMENT_ATTACHMENT_VALUE).toUpperCase());
+        HelmetAttachmentsME helmetAttachment = HelmetAttachmentsME.valueOf(StringArgumentType.getString(context, HELMENT_ATTACHMENT_VALUE).toUpperCase(java.util.Locale.ROOT));
 
         ItemStack handStack = Objects.requireNonNull(context.getSource().getPlayer()).getInventory().getSelectedStack();
 

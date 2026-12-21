@@ -1,0 +1,12 @@
+{
+  "input": "minecraft:chicken",
+  "portion": {
+    "id": "middle-earth:cooked_poultry_leg"
+  },
+  "portions": 3,
+  "time": 1200,
+  "roasted": {
+    "id": "minecraft:cooked_chicken"
+  },
+  "model": "chicken"
+}

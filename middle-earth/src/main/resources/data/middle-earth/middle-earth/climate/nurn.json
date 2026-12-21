@@ -1,0 +1,13 @@
+{
+  "biomes": [
+    "middle-earth:nurn",
+    "middle-earth:nurn_forest",
+    "middle-earth:nurn_hill",
+    "middle-earth:nurn_edge",
+    "middle-earth:nurn_edge_woods",
+    "middle-earth:nurn_river",
+    "middle-earth:nurn_sea"
+  ],
+  "temperature_offset": 3,
+  "day_night_swing": 7
+}

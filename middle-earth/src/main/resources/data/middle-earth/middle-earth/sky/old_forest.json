@@ -1,0 +1,15 @@
+{
+  "biomes": [
+    "middle-earth:the_old_forest"
+  ],
+  "coverage": 0.7,
+  "darkness": 0.3,
+  "tint": [
+    0.9,
+    0.95,
+    0.88
+  ],
+  "base": 300,
+  "thickness": 90,
+  "mist": 0.9
+}

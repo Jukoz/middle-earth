@@ -1,0 +1,16 @@
+{
+  "biomes": [
+    "middle-earth:ithilien",
+    "middle-earth:ithilien_glade"
+  ],
+  "coverage": 0.35,
+  "darkness": 0.05,
+  "tint": [
+    1.0,
+    0.98,
+    0.92
+  ],
+  "base": 340,
+  "thickness": 80,
+  "mist": 0.5
+}

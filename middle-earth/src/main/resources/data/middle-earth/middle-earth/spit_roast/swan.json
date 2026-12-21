@@ -1,0 +1,12 @@
+{
+  "input": "wild-things:raw_swan",
+  "portion": {
+    "id": "middle-earth:cooked_poultry_leg"
+  },
+  "portions": 5,
+  "time": 1600,
+  "roasted": {
+    "id": "wild-things:cooked_swan"
+  },
+  "model": "swan"
+}

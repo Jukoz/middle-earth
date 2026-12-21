@@ -1,0 +1,101 @@
+{
+ "texture_size": [
+  64,
+  64
+ ],
+ "textures": {
+  "0": "middle-earth:item/roast/horse_haunch",
+  "particle": "middle-earth:item/roast/horse_haunch"
+ },
+ "elements": [
+  {
+   "from": [
+    8,
+    4,
+    2
+   ],
+   "to": [
+    8,
+    8,
+    17
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      0.0,
+      9.0,
+      3.75,
+      10.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      3.75,
+      9.0,
+      0.0,
+      10.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    6,
+    2
+   ],
+   "to": [
+    10,
+    6,
+    17
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.0,
+      10.0,
+      3.75,
+      9.0
+     ],
+     "texture": "#0",
+     "tintindex": 0,
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      0.0,
+      9.0,
+      3.75,
+      10.0
+     ],
+     "texture": "#0",
+     "tintindex": 0,
+     "rotation": 90
+    }
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "translation": [
+    1,
+    2,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ }
+}

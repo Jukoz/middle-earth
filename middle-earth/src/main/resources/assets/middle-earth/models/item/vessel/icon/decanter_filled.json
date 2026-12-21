@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "middle-earth:item/vessel/icon/decanter",
+    "layer1": "middle-earth:item/vessel/icon/decanter_liquid"
+  }
+}

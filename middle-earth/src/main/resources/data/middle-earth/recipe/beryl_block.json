@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "R": "middle-earth:raw_beryl"
+  },
+  "result": {
+    "id": "middle-earth:beryl_block",
+    "count": 1
+  }
+}

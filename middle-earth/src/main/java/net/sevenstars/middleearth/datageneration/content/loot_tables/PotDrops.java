@@ -10,6 +10,9 @@ public class PotDrops {
     public static List<Block> pots = new ArrayList<>() {
         {
             add(DecorativeBlockRegistryME.POTTED_ASPEN_SAPLING);
+            add(DecorativeBlockRegistryME.POTTED_ASH_SAPLING);
+            add(DecorativeBlockRegistryME.POTTED_LINDEN_SAPLING);
+            add(DecorativeBlockRegistryME.POTTED_ROWAN_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_BEECH_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_CHESTNUT_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_HOLLY_SAPLING);
@@ -25,6 +28,8 @@ public class PotDrops {
             add(DecorativeBlockRegistryME.POTTED_WHITE_PALM_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_PINE_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_BLACK_PINE_SAPLING);
+            add(DecorativeBlockRegistryME.POTTED_DELDUWATH_PINE_SAPLING);
+            add(DecorativeBlockRegistryME.POTTED_THON_VELEG_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_WHITE_SPRUCE_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_WILLOW_SAPLING);
 

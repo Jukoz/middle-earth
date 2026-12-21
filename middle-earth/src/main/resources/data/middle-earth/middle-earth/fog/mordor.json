@@ -1,0 +1,12 @@
+{
+  "biomes": [
+    "middle-earth:blighted_river",
+    "middle-earth:mordor",
+    "middle-earth:mordor_ashen_forest",
+    "middle-earth:mordor_hill",
+    "middle-earth:mordor_wastes",
+    "middle-earth:torogwaith"
+  ],
+  "start": 0.15,
+  "end": 0.7
+}

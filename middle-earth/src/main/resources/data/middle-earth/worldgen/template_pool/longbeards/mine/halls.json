@@ -1,0 +1,26 @@
+{
+  "name": "middle-earth:longbeards_mine_halls",
+  "fallback": "middle-earth:longbeards/mine/ends",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:misty/dwarf_mine/great_hall_pillared",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_mine",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:misty/dwarf_mine/great_hall_two_level",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_mine",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    }
+  ]
+}

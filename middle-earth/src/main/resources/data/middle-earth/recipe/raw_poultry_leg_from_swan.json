@@ -1,0 +1,9 @@
+{
+  "type": "middle-earth:butchering",
+  "tool": "#middle-earth:daggers",
+  "ingredient": "wild-things:raw_swan",
+  "result": {
+    "count": 3,
+    "id": "middle-earth:raw_poultry_leg"
+  }
+}

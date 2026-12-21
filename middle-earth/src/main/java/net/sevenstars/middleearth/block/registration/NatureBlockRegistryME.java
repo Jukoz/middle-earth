@@ -1,5 +1,14 @@
 package net.sevenstars.middleearth.block.registration;
 
+import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
+import net.sevenstars.middleearth.block.special.plants.FruitLeavesBlock;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.FruitTrees;
+import net.sevenstars.middleearth.features.cooking.CookingItems;
+import net.sevenstars.middleearth.block.special.plants.SpiceLeavesBlock;
+import net.minecraft.block.MapColor;
+import net.sevenstars.middleearth.block.special.plants.AeglosBlock;
+import net.sevenstars.middleearth.block.special.plants.SeregonBlock;
+import net.sevenstars.middleearth.block.special.plants.NightshadeBushBlock;
 import net.sevenstars.middleearth.features.farming.block.crop.BellpepperCropBlock;
 import net.sevenstars.middleearth.features.farming.block.crop.CucumberCropBlock;
 import net.sevenstars.middleearth.features.farming.block.crop.FlaxCropBlock;
@@ -25,8 +34,8 @@ import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.datageneration.content.tags.Saplings;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
-import net.sevenstars.middleearth.world.features.tree.TreeConfiguredFeatureRegistryME;
-import net.sevenstars.middleearth.world.features.tree.MushroomTreeConfiguredFeatureRegistryME;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.TreeConfiguredFeatureRegistryME;
+import net.sevenstars.middleearth.features.generation.worldfeatures.tree.MushroomTreeConfiguredFeatureRegistryME;
 import net.minecraft.block.*;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.BlockItem;
@@ -45,8 +54,17 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import static net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME.LEAVES_STRENGTH;
+import net.minecraft.block.enums.NoteBlockInstrument;
+import net.sevenstars.middleearth.block.special.gems.GemOreBlock;
 
 public class NatureBlockRegistryME {
+
+    /** A gem hidden in the rock, disguised as its stone; no block item (see GemOreBlock). */
+    public static final Block GEM_ORE = registerBlock("gem_ore", GemOreBlock::new,
+            AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY)
+                    .instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(3.0F, 6.0F)
+                    // A faint glow to go with the glint; particles can't light the world themselves.
+                    .luminance(state -> 2).sounds(BlockSoundGroup.STONE), false);
 
     public static final Block MORGUL_IVY = registerBlock("morgul_ivy",
             GlowLichenBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.LICHEN_GREEN).replaceable().noCollision().strength(0.2f).sounds(BlockSoundGroup.GLOW_LICHEN)
@@ -72,6 +90,8 @@ public class NatureBlockRegistryME {
 
     public static final Block FOREST_MOSS_CARPET = registerBlock("forest_moss_carpet",
             CarpetBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.GREEN).strength(0.1f).sounds(BlockSoundGroup.MOSS_CARPET), true);
+    public static final Block GLOWMOSS_CARPET = registerBlock("glowmoss_carpet",
+            CarpetBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.CYAN).strength(0.1f).sounds(BlockSoundGroup.MOSS_CARPET).luminance(state -> 6), true);
 
     public static final Block FOREST_MOSS_BLOCK = registerBlock("forest_moss_block",
             Block::new, AbstractBlock.Settings.create().mapColor(MapColor.GREEN).strength(0.1f).sounds(BlockSoundGroup.MOSS_BLOCK), true);
@@ -461,11 +481,31 @@ public class NatureBlockRegistryME {
             MushroomBlock::new, AbstractBlock.Settings.copy(Blocks.BROWN_MUSHROOM_BLOCK), true);
 
     public static final Block ASPEN_SAPLING = registerSimpleSapling("aspen_sapling", TreeConfiguredFeatureRegistryME.ASPEN_TREE_KEY);
+    public static final Block ASH_SAPLING = registerSimpleSapling("ash_sapling", TreeConfiguredFeatureRegistryME.ASH_TREE_KEY);
     public static final Block BEECH_SAPLING = registerSimpleSapling("beech_sapling", TreeConfiguredFeatureRegistryME.BEECH_TREE_KEY);
     public static final Block CHESTNUT_SAPLING = registerSimpleSapling("chestnut_sapling", TreeConfiguredFeatureRegistryME.CHESTNUT_TREE_KEY);
     public static final Block HOLLY_SAPLING = registerSimpleSapling("holly_sapling", TreeConfiguredFeatureRegistryME.HOLLY_TREE_KEY);
+    public static final Block LINDEN_SAPLING = registerSimpleSapling("linden_sapling", TreeConfiguredFeatureRegistryME.LINDEN_TREE_KEY);
+    public static final Block ROWAN_SAPLING = registerSimpleSapling("rowan_sapling", TreeConfiguredFeatureRegistryME.ROWAN_TREE_KEY);
     public static final Block FIR_SAPLING = registerSimpleSapling("fir_sapling", TreeConfiguredFeatureRegistryME.FIR_TREE_KEY);
     public static final Block LARCH_SAPLING = registerSimpleSapling("larch_sapling", TreeConfiguredFeatureRegistryME.LARCH_TREE_KEY);
+    public static final Block CINNAMON_SAPLING = registerSimpleSapling("cinnamon_sapling", TreeConfiguredFeatureRegistryME.CINNAMON_TREE_KEY);
+    public static final Block CLOVE_SAPLING = registerSimpleSapling("clove_sapling", TreeConfiguredFeatureRegistryME.CLOVE_TREE_KEY);
+    public static final Block NUTMEG_SAPLING = registerSimpleSapling("nutmeg_sapling", TreeConfiguredFeatureRegistryME.NUTMEG_TREE_KEY);
+    // fruit and orchard trees (see FruitTrees)
+    public static final Block OLIVE_SAPLING = registerSimpleSapling("olive_sapling", FruitTrees.tree("olive"));
+    public static final Block APPLE_SAPLING = registerSimpleSapling("apple_sapling", FruitTrees.tree("apple"));
+    public static final Block PEAR_SAPLING = registerSimpleSapling("pear_sapling", FruitTrees.tree("pear"));
+    public static final Block PLUM_SAPLING = registerSimpleSapling("plum_sapling", FruitTrees.tree("plum"));
+    public static final Block ALMOND_SAPLING = registerSimpleSapling("almond_sapling", FruitTrees.tree("almond"));
+    public static final Block FIG_SAPLING = registerSimpleSapling("fig_sapling", FruitTrees.tree("fig"));
+    public static final Block BAY_LAUREL_SAPLING = registerSimpleSapling("bay_laurel_sapling", FruitTrees.tree("bay_laurel"));
+    public static final Block LEMON_SAPLING = registerSimpleSapling("lemon_sapling", FruitTrees.tree("lemon"));
+    public static final Block POMEGRANATE_SAPLING = registerSimpleSapling("pomegranate_sapling", FruitTrees.tree("pomegranate"));
+    public static final Block APRICOT_SAPLING = registerSimpleSapling("apricot_sapling", FruitTrees.tree("apricot"));
+    public static final Block WALNUT_SAPLING = registerSimpleSapling("walnut_sapling", FruitTrees.tree("walnut"));
+    public static final Block MULBERRY_SAPLING = registerSimpleSapling("mulberry_sapling", FruitTrees.tree("mulberry"));
+    public static final Block POPLAR_SAPLING = registerSimpleSapling("poplar_sapling", FruitTrees.tree("poplar"));
     public static final Block LEBETHRON_SAPLING = registerWeightedSapling("lebethron_sapling", List.of(
             new WeightedSaplingBlock.WeightedTree(TreeConfiguredFeatureRegistryME.WHITE_LEBETHRON_TREE_KEY, 1, "white_lebethron_sapling"),
             new WeightedSaplingBlock.WeightedTree(TreeConfiguredFeatureRegistryME.BLACK_LEBETHRON_TREE_KEY, 39, "black_lebethron_sapling")));
@@ -482,6 +522,8 @@ public class NatureBlockRegistryME {
     public static final Block WHITE_PALM_SAPLING = registerSimpleSapling("white_palm_sapling", TreeConfiguredFeatureRegistryME.WHITE_PALM_TREE_KEY);
     public static final Block PINE_SAPLING = registerSimpleSapling("pine_sapling", TreeConfiguredFeatureRegistryME.PINE_TREE_KEY);
     public static final Block BLACK_PINE_SAPLING = registerSimpleSapling("black_pine_sapling", TreeConfiguredFeatureRegistryME.BLACK_PINE_TREE_KEY);
+    public static final Block DELDUWATH_PINE_SAPLING = registerSimpleSapling("delduwath_pine_sapling", TreeConfiguredFeatureRegistryME.DELDUWATH_PINE_TREE_KEY);
+    public static final Block THON_VELEG_SAPLING = registerMegaSapling("thon_veleg_sapling", TreeConfiguredFeatureRegistryME.THON_VELEG_TREE_KEY, TreeConfiguredFeatureRegistryME.MEGA_THON_VELEG_TREE_KEY);
     public static final Block WHITE_SPRUCE_SAPLING = registerSimpleSapling("white_spruce_sapling", TreeConfiguredFeatureRegistryME.WHITE_SPRUCE_TREE_KEY);
     public static final Block WILLOW_SAPLING = registerSimpleSapling("willow_sapling", TreeConfiguredFeatureRegistryME.WILLOW_TREE_KEY);
 
@@ -490,6 +532,105 @@ public class NatureBlockRegistryME {
 
     public static final Block BERRY_HOLLY_LEAVES = registerBlock("berry_holly_leaves",
             (settings) -> new TintedParticleLeavesBlock(0.01F, settings), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+
+    // fruiting halves of the clove and nutmeg leaves: picked by hand back to the set's plain leaves (see SpiceLeavesBlock)
+    public static final Block CLOVE_BUD_LEAVES = registerBlock("clove_bud_leaves",
+            (settings) -> new SpiceLeavesBlock(0.01F, settings, true, () -> WoodBlockSetRegistryME.CLOVE_SET.leaves, () -> CookingItems.CLOVES, 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block NUTMEG_FRUIT_LEAVES = registerBlock("nutmeg_fruit_leaves",
+            (settings) -> new SpiceLeavesBlock(0.01F, settings, true, () -> WoodBlockSetRegistryME.NUTMEG_SET.leaves, () -> CookingItems.NUTMEG, 1, 1),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    // fruit trees' blossom and ripe leaves: blossom sets fruit, ripe fruit is picked back to the plain leaves (see FruitLeavesBlock)
+    public static final Block OLIVE_BLOSSOM_LEAVES = registerBlock("olive_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.OLIVE_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "olives"), 2, 4),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block OLIVE_FRUIT_LEAVES = registerBlock("olive_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.OLIVE_SET.leaves, 1, true, Identifier.of("middle-earth", "olives"), 2, 4),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block APPLE_BLOSSOM_LEAVES = registerBlock("apple_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.APPLE_FRUIT_LEAVES, 50, false, Identifier.of("minecraft", "apple"), 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block APPLE_FRUIT_LEAVES = registerBlock("apple_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.APPLE_SET.leaves, 1, true, Identifier.of("minecraft", "apple"), 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block PEAR_BLOSSOM_LEAVES = registerBlock("pear_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.PEAR_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "pear"), 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block PEAR_FRUIT_LEAVES = registerBlock("pear_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.PEAR_SET.leaves, 1, true, Identifier.of("middle-earth", "pear"), 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block PLUM_BLOSSOM_LEAVES = registerBlock("plum_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.PLUM_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "plum"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block PLUM_FRUIT_LEAVES = registerBlock("plum_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.PLUM_SET.leaves, 1, true, Identifier.of("middle-earth", "plum"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    // cherry trees are green by default: plain leaves blossom (the game's pink look), set fruit, and are picked back to plain
+    public static final Block CHERRY_LEAVES = registerBlock("cherry_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.CHERRY_BLOSSOM_LEAVES, 100, false, Identifier.of("middle-earth", "cherries"), 2, 4),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block CHERRY_BLOSSOM_LEAVES = registerBlock("cherry_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.CHERRY_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "cherries"), 2, 4),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block CHERRY_FRUIT_LEAVES = registerBlock("cherry_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.CHERRY_LEAVES, 1, true, Identifier.of("middle-earth", "cherries"), 2, 4),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block ALMOND_BLOSSOM_LEAVES = registerBlock("almond_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.ALMOND_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "almonds"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block ALMOND_FRUIT_LEAVES = registerBlock("almond_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.ALMOND_SET.leaves, 1, true, Identifier.of("middle-earth", "almonds"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    // bay laurel: fresh leaves grow among the plain ones and are picked for bay leaves, back to plain
+    public static final Block BAY_LAUREL_LEAVES = registerBlock("bay_laurel_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.BAY_LAUREL_FRESH_LEAVES, 100, false, Identifier.of("middle-earth", "bay_leaf"), 1, 1),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block BAY_LAUREL_FRESH_LEAVES = registerBlock("bay_laurel_fresh_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.BAY_LAUREL_LEAVES, 1, true, Identifier.of("middle-earth", "bay_leaf"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    // dates ripen on the palm's own fronds: palm leaves blossom (WoodBlockSetRegistryME), set fruit, and are picked back
+    public static final Block DATE_BLOSSOM_LEAVES = registerBlock("date_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.DATE_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "dates"), 3, 6),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block DATE_FRUIT_LEAVES = registerBlock("date_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.PALM_SET.leaves, 1, true, Identifier.of("middle-earth", "dates"), 3, 6),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block FIG_BLOSSOM_LEAVES = registerBlock("fig_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.FIG_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "fig"), 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block FIG_FRUIT_LEAVES = registerBlock("fig_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.FIG_SET.leaves, 1, true, Identifier.of("middle-earth", "fig"), 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block LEMON_BLOSSOM_LEAVES = registerBlock("lemon_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.LEMON_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "lemon"), 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block LEMON_FRUIT_LEAVES = registerBlock("lemon_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.LEMON_SET.leaves, 1, true, Identifier.of("middle-earth", "lemon"), 1, 2),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block POMEGRANATE_BLOSSOM_LEAVES = registerBlock("pomegranate_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.POMEGRANATE_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "pomegranate"), 1, 1),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block POMEGRANATE_FRUIT_LEAVES = registerBlock("pomegranate_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.POMEGRANATE_SET.leaves, 1, true, Identifier.of("middle-earth", "pomegranate"), 1, 1),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block APRICOT_BLOSSOM_LEAVES = registerBlock("apricot_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.APRICOT_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "apricot"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block APRICOT_FRUIT_LEAVES = registerBlock("apricot_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.APRICOT_SET.leaves, 1, true, Identifier.of("middle-earth", "apricot"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block WALNUT_BLOSSOM_LEAVES = registerBlock("walnut_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.WALNUT_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "walnuts"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block WALNUT_FRUIT_LEAVES = registerBlock("walnut_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.WALNUT_SET.leaves, 1, true, Identifier.of("middle-earth", "walnuts"), 1, 3),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block MULBERRY_BLOSSOM_LEAVES = registerBlock("mulberry_blossom_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> NatureBlockRegistryME.MULBERRY_FRUIT_LEAVES, 50, false, Identifier.of("middle-earth", "mulberries"), 2, 4),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+    public static final Block MULBERRY_FRUIT_LEAVES = registerBlock("mulberry_fruit_leaves",
+            (settings) -> new FruitLeavesBlock(settings, () -> WoodBlockSetRegistryME.MULBERRY_SET.leaves, 1, true, Identifier.of("middle-earth", "mulberries"), 2, 4),
+            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
 
     public static final Block DRY_LARCH_LEAVES = registerBlock("dry_larch_leaves",
             (settings) -> new TintedParticleLeavesBlock(0.01F, settings), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES)
@@ -530,6 +671,13 @@ public class NatureBlockRegistryME {
     public static final Block TOUGH_BERRY_BUSH = registerBlock("tough_berry_bush",
             ToughBerryBushBlock::new, AbstractBlock.Settings.copy(Blocks.SWEET_BERRY_BUSH).ticksRandomly().noCollision().breakInstantly()
                     .sounds(BlockSoundGroup.SWEET_BERRY_BUSH), false);
+    public static final Block NIGHTSHADE = registerBlock("nightshade",
+            NightshadeBushBlock::new, AbstractBlock.Settings.copy(Blocks.SWEET_BERRY_BUSH).ticksRandomly().noCollision().breakInstantly()
+                    .sounds(BlockSoundGroup.SWEET_BERRY_BUSH), false);
+    public static final Block SEREGON = registerBlock("seregon",
+            SeregonBlock::new, AbstractBlock.Settings.copy(Blocks.DANDELION).offset(AbstractBlock.OffsetType.XZ).mapColor(MapColor.DARK_RED), true);
+    public static final Block AEGLOS_BUSH = registerBlock("aeglos_bush",
+            AeglosBlock::new, AbstractBlock.Settings.copy(Blocks.TALL_GRASS).breakInstantly().noCollision().mapColor(MapColor.WHITE), true);
     public static final Block STRAWBERRY_BUSH = registerBlock("strawberry_bush",
             StrawBerryBushBlock::new, AbstractBlock.Settings.copy(Blocks.SWEET_BERRY_BUSH).ticksRandomly().noCollision().breakInstantly().sounds(BlockSoundGroup.SWEET_BERRY_BUSH), false);
 
@@ -599,6 +747,21 @@ public class NatureBlockRegistryME {
 
     public static Block registerSimpleSapling(String name, RegistryKey<ConfiguredFeature<?, ?>> treeFeature) {
         SaplingBlock saplingBlock = new SaplingBlock(new SaplingGenerator(name, Optional.empty(), Optional.ofNullable(treeFeature), Optional.empty()),
+                AbstractBlock.Settings.copy(Blocks.OAK_SAPLING).registryKey(BlockRegistryME.keyOfBlock(name)));
+        Block resultBlock = Registry.register(Registries.BLOCK, BlockRegistryME.keyOfBlock(name), saplingBlock);
+        registerBlockItem(name, resultBlock);
+        RegistrationLists.NOT_TINTED_CROSS.add(resultBlock);
+        Saplings.saplings.add(resultBlock);
+
+        TranslationEntries.blockEntries.add(resultBlock);
+        RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.BLOCK, name));
+
+        return resultBlock;
+    }
+
+    // one sapling grows the regular tree, four in a 2x2 grow the giant
+    public static Block registerMegaSapling(String name, RegistryKey<ConfiguredFeature<?, ?>> treeFeature, RegistryKey<ConfiguredFeature<?, ?>> megaFeature) {
+        SaplingBlock saplingBlock = new SaplingBlock(new SaplingGenerator(name, Optional.of(megaFeature), Optional.of(treeFeature), Optional.empty()),
                 AbstractBlock.Settings.copy(Blocks.OAK_SAPLING).registryKey(BlockRegistryME.keyOfBlock(name)));
         Block resultBlock = Registry.register(Registries.BLOCK, BlockRegistryME.keyOfBlock(name), saplingBlock);
         registerBlockItem(name, resultBlock);

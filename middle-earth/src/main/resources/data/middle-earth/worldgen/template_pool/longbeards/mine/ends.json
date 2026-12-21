@@ -1,0 +1,26 @@
+{
+  "name": "middle-earth:longbeards_mine_ends",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:misty/dwarf_mine/end_dead",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_mine",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:misty/dwarf_mine/end_tools",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_mine",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    }
+  ]
+}

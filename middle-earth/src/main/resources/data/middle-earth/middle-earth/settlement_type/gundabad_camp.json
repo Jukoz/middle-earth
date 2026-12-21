@@ -1,0 +1,20 @@
+{
+  "faction": "middle-earth:hobgoblin_tribes.gundabad",
+  "structures": ["middle-earth:gundabad_camp"],
+  "stages": ["camp", "outpost", "warcamp", "hold", "stronghold"],
+  "steward": "chieftain",
+  "names": [
+    "Ghashnakh", "Burzgûl", "Krimpdush", "Snagaburz", "Lugdurak", "Gorbulûk", "Shakhrûn", "Durbagh",
+    "Ishkhar", "Golgrûz", "Grishdum", "Ghashdurb", "Burzlug", "Ulgrakh", "Krimpgûl", "Morbagh",
+    "Shakhgor", "Gorgashûn", "Snagdûrz", "Grishnar", "Durbûk", "Ishgûl", "Nakhrûz", "Gulbrash",
+    "Skarbûr", "Zogrûk", "Thrakdush", "Mozgrûl", "Kûrbagh", "Cold-Teeth", "Gnawbone", "Rustspike",
+    "Bleakfang", "Crowpicker", "Skullcairn", "Blackwater Pits", "Ratsnout", "Gallows Hill", "Splitrock", "Grimtooth Den"
+  ],
+  "name_parts": {
+    "starts": ["Ghash", "Burz", "Krimp", "Snag", "Lug", "Gor", "Shakh", "Durb", "Ish", "Gol",
+               "Grish", "Mor", "Skar", "Zog", "Thrak", "Moz", "Kûr", "Nakh", "Ulg", "Gul"],
+    "ends": ["nakh", "gûl", "dush", "ûk", "bagh", "rûn", "grûz", "dum", "lug", "rakh",
+             "gash", "dûrz", "nar", "bûr", "gor", "ish", "rûk", "mog", "zug", "shûn"]
+  },
+  "default_residents": { "lord": 1, "hunter": 2, "guard": 3, "labourer": 2 }
+}

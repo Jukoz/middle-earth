@@ -1,0 +1,87 @@
+{
+  "name": "middle-earth:longbeards_hall_lower_room",
+  "fallback": "middle-earth:longbeards/rooms_fallback",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/mine_entrance",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hall_mine_entrance",
+        "max_count": 1,
+        "priority": true
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:longbeards/rooms/storage_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:longbeards/rooms/living_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/smith_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_smith_room",
+        "max_count": 2,
+        "priority": true
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/feast_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_feast_room",
+        "max_count": 2,
+        "priority": true
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/barracks_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_barracks_room",
+        "max_count": 2
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:longbeards/rooms/fallback",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    }
+  ]
+}

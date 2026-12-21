@@ -10,6 +10,8 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
 public class ArkenstoneWallBlock extends HorizontalFacingBlock {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
 
     public ArkenstoneWallBlock(Settings settings) {
         super(settings);
@@ -35,6 +37,11 @@ public class ArkenstoneWallBlock extends HorizontalFacingBlock {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch (state.get(FACING)){
             default -> Block.createCuboidShape(6, 6, 0, 10, 10, 4);
             case SOUTH -> Block.createCuboidShape(6, 6, 12, 10, 10, 16);

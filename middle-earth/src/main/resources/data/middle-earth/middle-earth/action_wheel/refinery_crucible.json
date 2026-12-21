@@ -1,0 +1,61 @@
+{
+  "blocks": [
+    "middle-earth:morgul_refinery_part",
+    "middle-earth:khazad_refinery_part",
+    "middle-earth:edhel_refinery_part",
+    "middle-earth:edain_refinery_part"
+  ],
+  "properties": {"part": "pot"},
+  "title": "wheel.middle-earth.select_option",
+  "options": [
+    {
+      "id": "ring",
+      "icon": {"id": "middle-earth:ring", "components": {"middle-earth:ring_metal": "middle-earth:gold", "middle-earth:temperature": 100}},
+      "label": "wheel.middle-earth.refinery.ring",
+      "condition": "middle-earth:refinery_idle",
+      "options": [
+        {
+          "id": "ingots",
+          "icon": "minecraft:gold_ingot",
+          "label": "wheel.middle-earth.refinery.ingots",
+          "title": "wheel.middle-earth.refinery.select_metal",
+          "source": "middle-earth:refinery_ring_metals"
+        },
+        {
+          "id": "catalysts",
+          "icon": "middle-earth:citrine_shard",
+          "label": "wheel.middle-earth.refinery.catalysts",
+          "title": "wheel.middle-earth.refinery.select_catalysts",
+          "requires": {"type": "middle-earth:knows_ring_lore", "page": "middle-earth:of_purging_the_dross"},
+          "locked_icon": "middle-earth:lost_lore_page",
+          "locked_label": "wheel.middle-earth.refinery.locked_dross",
+          "condition": "middle-earth:refinery_has_metal",
+          "source": "middle-earth:refinery_catalysts"
+        }
+      ]
+    },
+    {
+      "id": "alloy",
+      "icon": {"id": "middle-earth:bronze_ingot", "components": {"middle-earth:temperature": 100}},
+      "label": "wheel.middle-earth.refinery.alloy",
+      "title": "wheel.middle-earth.refinery.select_alloy",
+      "condition": "middle-earth:refinery_idle",
+      "source": "middle-earth:refinery_alloys"
+    },
+    {
+      "id": "smelt",
+      "sprite": "middle-earth:wheel/smelting",
+      "label": "wheel.middle-earth.refinery.smelt",
+      "title": "wheel.middle-earth.refinery.select_metal",
+      "condition": "middle-earth:refinery_idle",
+      "source": "middle-earth:refinery_ores"
+    },
+    {
+      "id": "empty",
+      "icon": "minecraft:bucket",
+      "label": "wheel.middle-earth.refinery.empty",
+      "condition": "middle-earth:refinery_has_contents",
+      "action": "middle-earth:refinery_empty"
+    }
+  ]
+}

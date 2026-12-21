@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "food",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "middle-earth:barley"
+  },
+  "result": {
+    "count": 1,
+    "id": "middle-earth:barley_bread"
+  }
+}

@@ -1,0 +1,580 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "stone",
+  "cases": [
+   {
+    "when": "cobbled_andesite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_andesite/item"
+    }
+   },
+   {
+    "when": "cobbled_ashenstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_ashenstone/item"
+    }
+   },
+   {
+    "when": "cobbled_basalt",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_basalt/item"
+    }
+   },
+   {
+    "when": "cobbled_blackstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_blackstone/item"
+    }
+   },
+   {
+    "when": "cobbled_blue_tuff",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_blue_tuff/item"
+    }
+   },
+   {
+    "when": "cobbled_calcite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_calcite/item"
+    }
+   },
+   {
+    "when": "cobbled_deepslate",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_deepslate/item"
+    }
+   },
+   {
+    "when": "cobbled_diorite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_diorite/item"
+    }
+   },
+   {
+    "when": "cobbled_dolomite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_dolomite/item"
+    }
+   },
+   {
+    "when": "cobbled_gabbro",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_gabbro/item"
+    }
+   },
+   {
+    "when": "cobbled_galonn",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_galonn/item"
+    }
+   },
+   {
+    "when": "cobbled_gneiss",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_gneiss/item"
+    }
+   },
+   {
+    "when": "cobbled_granite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_granite/item"
+    }
+   },
+   {
+    "when": "cobbled_hematite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_hematite/item"
+    }
+   },
+   {
+    "when": "cobbled_ironstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_ironstone/item"
+    }
+   },
+   {
+    "when": "cobbled_izheraban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_izheraban/item"
+    }
+   },
+   {
+    "when": "cobbled_jadeite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_jadeite/item"
+    }
+   },
+   {
+    "when": "cobbled_khagalaban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_khagalaban/item"
+    }
+   },
+   {
+    "when": "cobbled_limestone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_limestone/item"
+    }
+   },
+   {
+    "when": "cobbled_medgon",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_medgon/item"
+    }
+   },
+   {
+    "when": "cobbled_nurgon",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_nurgon/item"
+    }
+   },
+   {
+    "when": "cobbled_pumice",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_pumice/item"
+    }
+   },
+   {
+    "when": "cobbled_quartzite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_quartzite/item"
+    }
+   },
+   {
+    "when": "cobbled_schist",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_schist/item"
+    }
+   },
+   {
+    "when": "cobbled_slate",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_slate/item"
+    }
+   },
+   {
+    "when": "cobbled_tuff",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_tuff/item"
+    }
+   },
+   {
+    "when": "cobbled_zigilaban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/cobbled_zigilaban/item"
+    }
+   },
+   {
+    "when": "andesite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/andesite_brickwork/item"
+    }
+   },
+   {
+    "when": "ashenstone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/ashenstone_brickwork/item"
+    }
+   },
+   {
+    "when": "basalt_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/basalt_brickwork/item"
+    }
+   },
+   {
+    "when": "blackstone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/blackstone_brickwork/item"
+    }
+   },
+   {
+    "when": "blue_tuff_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/blue_tuff_brickwork/item"
+    }
+   },
+   {
+    "when": "calcite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/calcite_brickwork/item"
+    }
+   },
+   {
+    "when": "deepslate_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/deepslate_brickwork/item"
+    }
+   },
+   {
+    "when": "diorite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/diorite_brickwork/item"
+    }
+   },
+   {
+    "when": "dolomite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/dolomite_brickwork/item"
+    }
+   },
+   {
+    "when": "gabbro_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/gabbro_brickwork/item"
+    }
+   },
+   {
+    "when": "galonn_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/galonn_brickwork/item"
+    }
+   },
+   {
+    "when": "gneiss_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/gneiss_brickwork/item"
+    }
+   },
+   {
+    "when": "granite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/granite_brickwork/item"
+    }
+   },
+   {
+    "when": "hematite_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/hematite_brickwork/item"
+    }
+   },
+   {
+    "when": "ironstone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/ironstone_brickwork/item"
+    }
+   },
+   {
+    "when": "izheraban_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/izheraban_brickwork/item"
+    }
+   },
+   {
+    "when": "khagalaban_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/khagalaban_brickwork/item"
+    }
+   },
+   {
+    "when": "limestone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/limestone_brickwork/item"
+    }
+   },
+   {
+    "when": "medgon_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/medgon_brickwork/item"
+    }
+   },
+   {
+    "when": "mixed_stones_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/mixed_stones_brickwork/item"
+    }
+   },
+   {
+    "when": "nurgon_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/nurgon_brickwork/item"
+    }
+   },
+   {
+    "when": "pumice_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/pumice_brickwork/item"
+    }
+   },
+   {
+    "when": "slate_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/slate_brickwork/item"
+    }
+   },
+   {
+    "when": "stone_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/stone_brickwork/item"
+    }
+   },
+   {
+    "when": "tan_clay_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/tan_clay_brickwork/item"
+    }
+   },
+   {
+    "when": "tuff_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/tuff_brickwork/item"
+    }
+   },
+   {
+    "when": "zigilaban_brickwork",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/zigilaban_brickwork/item"
+    }
+   },
+   {
+    "when": "smooth_stone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_stone/item"
+    }
+   },
+   {
+    "when": "smooth_andesite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_andesite/item"
+    }
+   },
+   {
+    "when": "smooth_ashenstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_ashenstone/item"
+    }
+   },
+   {
+    "when": "smooth_blackstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_blackstone/item"
+    }
+   },
+   {
+    "when": "smooth_blue_tuff",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_blue_tuff/item"
+    }
+   },
+   {
+    "when": "smooth_calcite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_calcite/item"
+    }
+   },
+   {
+    "when": "smooth_deepslate",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_deepslate/item"
+    }
+   },
+   {
+    "when": "smooth_diorite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_diorite/item"
+    }
+   },
+   {
+    "when": "smooth_dolomite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_dolomite/item"
+    }
+   },
+   {
+    "when": "smooth_dripstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_dripstone/item"
+    }
+   },
+   {
+    "when": "smooth_gabbro",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_gabbro/item"
+    }
+   },
+   {
+    "when": "smooth_galonn",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_galonn/item"
+    }
+   },
+   {
+    "when": "smooth_gneiss",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_gneiss/item"
+    }
+   },
+   {
+    "when": "smooth_granite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_granite/item"
+    }
+   },
+   {
+    "when": "smooth_green_tuff",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_green_tuff/item"
+    }
+   },
+   {
+    "when": "smooth_hematite",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_hematite/item"
+    }
+   },
+   {
+    "when": "smooth_ironstone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_ironstone/item"
+    }
+   },
+   {
+    "when": "smooth_izheraban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_izheraban/item"
+    }
+   },
+   {
+    "when": "smooth_khagalaban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_khagalaban/item"
+    }
+   },
+   {
+    "when": "smooth_limestone",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_limestone/item"
+    }
+   },
+   {
+    "when": "smooth_medgon",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_medgon/item"
+    }
+   },
+   {
+    "when": "smooth_nurgon",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_nurgon/item"
+    }
+   },
+   {
+    "when": "smooth_pumice",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_pumice/item"
+    }
+   },
+   {
+    "when": "smooth_slate",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_slate/item"
+    }
+   },
+   {
+    "when": "smooth_travertine",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_travertine/item"
+    }
+   },
+   {
+    "when": "smooth_tuff",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_tuff/item"
+    }
+   },
+   {
+    "when": "smooth_zigilaban",
+    "model": {
+     "type": "minecraft:model",
+     "model": "middle-earth:block/casting_bench/smooth_zigilaban/item"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "middle-earth:block/casting_bench/cobbled_andesite/item"
+  }
+ }
+}

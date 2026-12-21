@@ -1,0 +1,78 @@
+{
+ "parent": "minecraft:recipes/root",
+ "criteria": {
+  "has_coal_block": {
+   "trigger": "minecraft:inventory_changed",
+   "conditions": {
+    "items": [
+     {
+      "items": "minecraft:coal_block"
+     }
+    ]
+   }
+  }
+ },
+ "requirements": [
+  [
+   "has_coal_block"
+  ]
+ ],
+ "rewards": {
+  "recipes": [
+   "middle-earth:coal_forge_cobbled_andesite",
+   "middle-earth:coal_forge_cobbled_ashenstone",
+   "middle-earth:coal_forge_cobbled_basalt",
+   "middle-earth:coal_forge_cobbled_blackstone",
+   "middle-earth:coal_forge_cobbled_blue_tuff",
+   "middle-earth:coal_forge_cobbled_calcite",
+   "middle-earth:coal_forge_cobbled_deepslate",
+   "middle-earth:coal_forge_cobbled_diorite",
+   "middle-earth:coal_forge_cobbled_dolomite",
+   "middle-earth:coal_forge_cobbled_gabbro",
+   "middle-earth:coal_forge_cobbled_galonn",
+   "middle-earth:coal_forge_cobbled_gneiss",
+   "middle-earth:coal_forge_cobbled_granite",
+   "middle-earth:coal_forge_cobbled_hematite",
+   "middle-earth:coal_forge_cobbled_ironstone",
+   "middle-earth:coal_forge_cobbled_izheraban",
+   "middle-earth:coal_forge_cobbled_jadeite",
+   "middle-earth:coal_forge_cobbled_khagalaban",
+   "middle-earth:coal_forge_cobbled_limestone",
+   "middle-earth:coal_forge_cobbled_medgon",
+   "middle-earth:coal_forge_cobbled_nurgon",
+   "middle-earth:coal_forge_cobbled_pumice",
+   "middle-earth:coal_forge_cobbled_quartzite",
+   "middle-earth:coal_forge_cobbled_schist",
+   "middle-earth:coal_forge_cobbled_slate",
+   "middle-earth:coal_forge_cobbled_tuff",
+   "middle-earth:coal_forge_cobbled_zigilaban",
+   "middle-earth:coal_forge_andesite_brickwork",
+   "middle-earth:coal_forge_ashenstone_brickwork",
+   "middle-earth:coal_forge_basalt_brickwork",
+   "middle-earth:coal_forge_blackstone_brickwork",
+   "middle-earth:coal_forge_blue_tuff_brickwork",
+   "middle-earth:coal_forge_calcite_brickwork",
+   "middle-earth:coal_forge_deepslate_brickwork",
+   "middle-earth:coal_forge_diorite_brickwork",
+   "middle-earth:coal_forge_dolomite_brickwork",
+   "middle-earth:coal_forge_gabbro_brickwork",
+   "middle-earth:coal_forge_galonn_brickwork",
+   "middle-earth:coal_forge_gneiss_brickwork",
+   "middle-earth:coal_forge_granite_brickwork",
+   "middle-earth:coal_forge_hematite_brickwork",
+   "middle-earth:coal_forge_ironstone_brickwork",
+   "middle-earth:coal_forge_izheraban_brickwork",
+   "middle-earth:coal_forge_khagalaban_brickwork",
+   "middle-earth:coal_forge_limestone_brickwork",
+   "middle-earth:coal_forge_medgon_brickwork",
+   "middle-earth:coal_forge_mixed_stones_brickwork",
+   "middle-earth:coal_forge_nurgon_brickwork",
+   "middle-earth:coal_forge_pumice_brickwork",
+   "middle-earth:coal_forge_slate_brickwork",
+   "middle-earth:coal_forge_stone_brickwork",
+   "middle-earth:coal_forge_tan_clay_brickwork",
+   "middle-earth:coal_forge_tuff_brickwork",
+   "middle-earth:coal_forge_zigilaban_brickwork"
+  ]
+ }
+}

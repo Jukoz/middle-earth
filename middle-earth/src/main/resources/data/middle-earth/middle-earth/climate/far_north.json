@@ -1,0 +1,12 @@
+{
+  "biomes": [
+    "middle-earth:forodwaith",
+    "middle-earth:frozen_ocean",
+    "middle-earth:frozen_pond",
+    "middle-earth:old_angmar_frozen_hill",
+    "middle-earth:southern_forochel",
+    "middle-earth:withered_heath"
+  ],
+  "temperature_offset": -3,
+  "day_night_swing": 5
+}

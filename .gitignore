@@ -27,3 +27,7 @@ bin/main/*
 middle-earth/src/main/java/net/sevenstars/middleearth/block/ModBlocks.java
 /.idea
 /.run2
+
+# local benchmark server and build scratch
+run-bench/
+**/javac.*.args

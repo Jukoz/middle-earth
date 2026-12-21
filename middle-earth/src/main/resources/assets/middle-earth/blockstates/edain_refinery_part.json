@@ -1,0 +1,904 @@
+{
+  "variants": {
+    "facing=south,lit=false,part=base_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left"
+    },
+    "facing=south,lit=true,part=base_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left"
+    },
+    "facing=south,lit=false,part=base_back": {
+      "model": "middle-earth:block/refinery/adunaic/base_back"
+    },
+    "facing=south,lit=true,part=base_back": {
+      "model": "middle-earth:block/refinery/adunaic/base_back"
+    },
+    "facing=south,lit=false,part=base_back_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right"
+    },
+    "facing=south,lit=true,part=base_back_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right"
+    },
+    "facing=south,lit=false,part=base_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_left"
+    },
+    "facing=south,lit=true,part=base_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_left"
+    },
+    "facing=south,lit=false,part=base_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_right"
+    },
+    "facing=south,lit=true,part=base_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_right"
+    },
+    "facing=south,lit=false,part=base_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left"
+    },
+    "facing=south,lit=true,part=base_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left"
+    },
+    "facing=south,lit=false,part=base_front_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right"
+    },
+    "facing=south,lit=true,part=base_front_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right"
+    },
+    "facing=south,lit=false,part=bars": {
+      "model": "middle-earth:block/refinery/adunaic/bars_unlit"
+    },
+    "facing=south,lit=true,part=bars": {
+      "model": "middle-earth:block/refinery/adunaic/bars"
+    },
+    "facing=south,lit=false,part=pot": {
+      "model": "middle-earth:block/refinery/adunaic/pot"
+    },
+    "facing=south,lit=true,part=pot": {
+      "model": "middle-earth:block/refinery/adunaic/pot"
+    },
+    "facing=south,lit=false,part=wall_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left"
+    },
+    "facing=south,lit=true,part=wall_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left"
+    },
+    "facing=south,lit=false,part=wall_back": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back"
+    },
+    "facing=south,lit=true,part=wall_back": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back"
+    },
+    "facing=south,lit=false,part=wall_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left"
+    },
+    "facing=south,lit=true,part=wall_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left"
+    },
+    "facing=south,lit=false,part=wall_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left"
+    },
+    "facing=south,lit=true,part=wall_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left"
+    },
+    "facing=south,lit=false,part=wall_front": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front"
+    },
+    "facing=south,lit=true,part=wall_front": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front"
+    },
+    "facing=south,lit=false,part=corner_front": {
+      "model": "middle-earth:block/refinery/adunaic/corner_front"
+    },
+    "facing=south,lit=true,part=corner_front": {
+      "model": "middle-earth:block/refinery/adunaic/corner_front"
+    },
+    "facing=south,lit=false,part=corner_back": {
+      "model": "middle-earth:block/refinery/adunaic/corner_back"
+    },
+    "facing=south,lit=true,part=corner_back": {
+      "model": "middle-earth:block/refinery/adunaic/corner_back"
+    },
+    "facing=south,lit=false,part=roof": {
+      "model": "middle-earth:block/refinery/adunaic/roof"
+    },
+    "facing=south,lit=true,part=roof": {
+      "model": "middle-earth:block/refinery/adunaic/roof"
+    },
+    "facing=south,lit=false,part=roof_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left"
+    },
+    "facing=south,lit=true,part=roof_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left"
+    },
+    "facing=south,lit=false,part=roof_back": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back"
+    },
+    "facing=south,lit=true,part=roof_back": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back"
+    },
+    "facing=south,lit=false,part=roof_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left"
+    },
+    "facing=south,lit=true,part=roof_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left"
+    },
+    "facing=south,lit=false,part=roof_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left"
+    },
+    "facing=south,lit=true,part=roof_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left"
+    },
+    "facing=south,lit=false,part=roof_front": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front"
+    },
+    "facing=south,lit=true,part=roof_front": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front"
+    },
+    "facing=south,lit=false,part=chimney": {
+      "model": "middle-earth:block/refinery/adunaic/chimney"
+    },
+    "facing=south,lit=true,part=chimney": {
+      "model": "middle-earth:block/refinery/adunaic/chimney"
+    },
+    "facing=south,lit=false,part=basin": {
+      "model": "middle-earth:block/refinery/adunaic/basin"
+    },
+    "facing=south,lit=true,part=basin": {
+      "model": "middle-earth:block/refinery/adunaic/basin"
+    },
+    "facing=south,lit=false,part=pedestal": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal"
+    },
+    "facing=south,lit=true,part=pedestal": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal"
+    },
+    "facing=south,lit=false,part=mould": {
+      "model": "middle-earth:block/refinery/adunaic/mould"
+    },
+    "facing=south,lit=true,part=mould": {
+      "model": "middle-earth:block/refinery/adunaic/mould"
+    },
+    "facing=south,lit=false,part=bellows": {
+      "model": "middle-earth:block/refinery/adunaic/bellows"
+    },
+    "facing=south,lit=true,part=bellows": {
+      "model": "middle-earth:block/refinery/adunaic/bellows"
+    },
+    "facing=west,lit=false,part=base_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=base_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=base_back": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 90
+    },
+    "facing=west,lit=true,part=base_back": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 90
+    },
+    "facing=west,lit=false,part=base_back_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 90
+    },
+    "facing=west,lit=true,part=base_back_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 90
+    },
+    "facing=west,lit=false,part=base_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=base_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=base_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 90
+    },
+    "facing=west,lit=true,part=base_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 90
+    },
+    "facing=west,lit=false,part=base_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=base_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=base_front_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 90
+    },
+    "facing=west,lit=true,part=base_front_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 90
+    },
+    "facing=west,lit=false,part=bars": {
+      "model": "middle-earth:block/refinery/adunaic/bars_unlit",
+      "y": 90
+    },
+    "facing=west,lit=true,part=bars": {
+      "model": "middle-earth:block/refinery/adunaic/bars",
+      "y": 90
+    },
+    "facing=west,lit=false,part=pot": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 90
+    },
+    "facing=west,lit=true,part=pot": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 90
+    },
+    "facing=west,lit=false,part=wall_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=wall_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=wall_back": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 90
+    },
+    "facing=west,lit=true,part=wall_back": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 90
+    },
+    "facing=west,lit=false,part=wall_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=wall_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=wall_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=wall_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=wall_front": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 90
+    },
+    "facing=west,lit=true,part=wall_front": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 90
+    },
+    "facing=west,lit=false,part=corner_front": {
+      "model": "middle-earth:block/refinery/adunaic/corner_front",
+      "y": 90
+    },
+    "facing=west,lit=true,part=corner_front": {
+      "model": "middle-earth:block/refinery/adunaic/corner_front",
+      "y": 90
+    },
+    "facing=west,lit=false,part=corner_back": {
+      "model": "middle-earth:block/refinery/adunaic/corner_back",
+      "y": 90
+    },
+    "facing=west,lit=true,part=corner_back": {
+      "model": "middle-earth:block/refinery/adunaic/corner_back",
+      "y": 90
+    },
+    "facing=west,lit=false,part=roof": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 90
+    },
+    "facing=west,lit=true,part=roof": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 90
+    },
+    "facing=west,lit=false,part=roof_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=roof_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=roof_back": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 90
+    },
+    "facing=west,lit=true,part=roof_back": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 90
+    },
+    "facing=west,lit=false,part=roof_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=roof_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=roof_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 90
+    },
+    "facing=west,lit=true,part=roof_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 90
+    },
+    "facing=west,lit=false,part=roof_front": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 90
+    },
+    "facing=west,lit=true,part=roof_front": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 90
+    },
+    "facing=west,lit=false,part=chimney": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 90
+    },
+    "facing=west,lit=true,part=chimney": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 90
+    },
+    "facing=west,lit=false,part=basin": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 90
+    },
+    "facing=west,lit=true,part=basin": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 90
+    },
+    "facing=west,lit=false,part=pedestal": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 90
+    },
+    "facing=west,lit=true,part=pedestal": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 90
+    },
+    "facing=west,lit=false,part=mould": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 90
+    },
+    "facing=west,lit=true,part=mould": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 90
+    },
+    "facing=west,lit=false,part=bellows": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 90
+    },
+    "facing=west,lit=true,part=bellows": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 90
+    },
+    "facing=north,lit=false,part=base_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=base_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=base_back": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 180
+    },
+    "facing=north,lit=true,part=base_back": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 180
+    },
+    "facing=north,lit=false,part=base_back_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 180
+    },
+    "facing=north,lit=true,part=base_back_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 180
+    },
+    "facing=north,lit=false,part=base_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=base_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=base_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 180
+    },
+    "facing=north,lit=true,part=base_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 180
+    },
+    "facing=north,lit=false,part=base_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=base_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=base_front_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 180
+    },
+    "facing=north,lit=true,part=base_front_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 180
+    },
+    "facing=north,lit=false,part=bars": {
+      "model": "middle-earth:block/refinery/adunaic/bars_unlit",
+      "y": 180
+    },
+    "facing=north,lit=true,part=bars": {
+      "model": "middle-earth:block/refinery/adunaic/bars",
+      "y": 180
+    },
+    "facing=north,lit=false,part=pot": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 180
+    },
+    "facing=north,lit=true,part=pot": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 180
+    },
+    "facing=north,lit=false,part=wall_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=wall_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=wall_back": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 180
+    },
+    "facing=north,lit=true,part=wall_back": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 180
+    },
+    "facing=north,lit=false,part=wall_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=wall_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=wall_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=wall_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=wall_front": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 180
+    },
+    "facing=north,lit=true,part=wall_front": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 180
+    },
+    "facing=north,lit=false,part=corner_front": {
+      "model": "middle-earth:block/refinery/adunaic/corner_front",
+      "y": 180
+    },
+    "facing=north,lit=true,part=corner_front": {
+      "model": "middle-earth:block/refinery/adunaic/corner_front",
+      "y": 180
+    },
+    "facing=north,lit=false,part=corner_back": {
+      "model": "middle-earth:block/refinery/adunaic/corner_back",
+      "y": 180
+    },
+    "facing=north,lit=true,part=corner_back": {
+      "model": "middle-earth:block/refinery/adunaic/corner_back",
+      "y": 180
+    },
+    "facing=north,lit=false,part=roof": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 180
+    },
+    "facing=north,lit=true,part=roof": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 180
+    },
+    "facing=north,lit=false,part=roof_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=roof_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=roof_back": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 180
+    },
+    "facing=north,lit=true,part=roof_back": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 180
+    },
+    "facing=north,lit=false,part=roof_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=roof_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=roof_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 180
+    },
+    "facing=north,lit=true,part=roof_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 180
+    },
+    "facing=north,lit=false,part=roof_front": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 180
+    },
+    "facing=north,lit=true,part=roof_front": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 180
+    },
+    "facing=north,lit=false,part=chimney": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 180
+    },
+    "facing=north,lit=true,part=chimney": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 180
+    },
+    "facing=north,lit=false,part=basin": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 180
+    },
+    "facing=north,lit=true,part=basin": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 180
+    },
+    "facing=north,lit=false,part=pedestal": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 180
+    },
+    "facing=north,lit=true,part=pedestal": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 180
+    },
+    "facing=north,lit=false,part=mould": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 180
+    },
+    "facing=north,lit=true,part=mould": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 180
+    },
+    "facing=north,lit=false,part=bellows": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 180
+    },
+    "facing=north,lit=true,part=bellows": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 180
+    },
+    "facing=east,lit=false,part=base_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=base_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=base_back": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 270
+    },
+    "facing=east,lit=true,part=base_back": {
+      "model": "middle-earth:block/refinery/adunaic/base_back",
+      "y": 270
+    },
+    "facing=east,lit=false,part=base_back_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 270
+    },
+    "facing=east,lit=true,part=base_back_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_back_right",
+      "y": 270
+    },
+    "facing=east,lit=false,part=base_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=base_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=base_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 270
+    },
+    "facing=east,lit=true,part=base_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_right",
+      "y": 270
+    },
+    "facing=east,lit=false,part=base_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=base_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=base_front_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 270
+    },
+    "facing=east,lit=true,part=base_front_right": {
+      "model": "middle-earth:block/refinery/adunaic/base_front_right",
+      "y": 270
+    },
+    "facing=east,lit=false,part=bars": {
+      "model": "middle-earth:block/refinery/adunaic/bars_unlit",
+      "y": 270
+    },
+    "facing=east,lit=true,part=bars": {
+      "model": "middle-earth:block/refinery/adunaic/bars",
+      "y": 270
+    },
+    "facing=east,lit=false,part=pot": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 270
+    },
+    "facing=east,lit=true,part=pot": {
+      "model": "middle-earth:block/refinery/adunaic/pot",
+      "y": 270
+    },
+    "facing=east,lit=false,part=wall_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=wall_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=wall_back": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 270
+    },
+    "facing=east,lit=true,part=wall_back": {
+      "model": "middle-earth:block/refinery/adunaic/wall_back",
+      "y": 270
+    },
+    "facing=east,lit=false,part=wall_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=wall_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=wall_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=wall_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=wall_front": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 270
+    },
+    "facing=east,lit=true,part=wall_front": {
+      "model": "middle-earth:block/refinery/adunaic/wall_front",
+      "y": 270
+    },
+    "facing=east,lit=false,part=corner_front": {
+      "model": "middle-earth:block/refinery/adunaic/corner_front",
+      "y": 270
+    },
+    "facing=east,lit=true,part=corner_front": {
+      "model": "middle-earth:block/refinery/adunaic/corner_front",
+      "y": 270
+    },
+    "facing=east,lit=false,part=corner_back": {
+      "model": "middle-earth:block/refinery/adunaic/corner_back",
+      "y": 270
+    },
+    "facing=east,lit=true,part=corner_back": {
+      "model": "middle-earth:block/refinery/adunaic/corner_back",
+      "y": 270
+    },
+    "facing=east,lit=false,part=roof": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 270
+    },
+    "facing=east,lit=true,part=roof": {
+      "model": "middle-earth:block/refinery/adunaic/roof",
+      "y": 270
+    },
+    "facing=east,lit=false,part=roof_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=roof_back_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=roof_back": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 270
+    },
+    "facing=east,lit=true,part=roof_back": {
+      "model": "middle-earth:block/refinery/adunaic/roof_back",
+      "y": 270
+    },
+    "facing=east,lit=false,part=roof_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=roof_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=roof_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 270
+    },
+    "facing=east,lit=true,part=roof_front_left": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front_left",
+      "y": 270
+    },
+    "facing=east,lit=false,part=roof_front": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 270
+    },
+    "facing=east,lit=true,part=roof_front": {
+      "model": "middle-earth:block/refinery/adunaic/roof_front",
+      "y": 270
+    },
+    "facing=east,lit=false,part=chimney": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 270
+    },
+    "facing=east,lit=true,part=chimney": {
+      "model": "middle-earth:block/refinery/adunaic/chimney",
+      "y": 270
+    },
+    "facing=east,lit=false,part=basin": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 270
+    },
+    "facing=east,lit=true,part=basin": {
+      "model": "middle-earth:block/refinery/adunaic/basin",
+      "y": 270
+    },
+    "facing=east,lit=false,part=pedestal": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 270
+    },
+    "facing=east,lit=true,part=pedestal": {
+      "model": "middle-earth:block/refinery/adunaic/pedestal",
+      "y": 270
+    },
+    "facing=east,lit=false,part=mould": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 270
+    },
+    "facing=east,lit=true,part=mould": {
+      "model": "middle-earth:block/refinery/adunaic/mould",
+      "y": 270
+    },
+    "facing=east,lit=false,part=bellows": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 270
+    },
+    "facing=east,lit=true,part=bellows": {
+      "model": "middle-earth:block/refinery/adunaic/bellows",
+      "y": 270
+    },
+    "facing=south,lit=false,part=hood_back": {
+      "model": "middle-earth:block/refinery/adunaic/hood_back"
+    },
+    "facing=south,lit=false,part=hood": {
+      "model": "middle-earth:block/refinery/adunaic/hood"
+    },
+    "facing=south,lit=false,part=hood_front": {
+      "model": "middle-earth:block/refinery/adunaic/hood_front"
+    },
+    "facing=south,lit=true,part=hood_back": {
+      "model": "middle-earth:block/refinery/adunaic/hood_back"
+    },
+    "facing=south,lit=true,part=hood": {
+      "model": "middle-earth:block/refinery/adunaic/hood"
+    },
+    "facing=south,lit=true,part=hood_front": {
+      "model": "middle-earth:block/refinery/adunaic/hood_front"
+    },
+    "facing=west,lit=false,part=hood_back": {
+      "model": "middle-earth:block/refinery/adunaic/hood_back",
+      "y": 90
+    },
+    "facing=west,lit=false,part=hood": {
+      "model": "middle-earth:block/refinery/adunaic/hood",
+      "y": 90
+    },
+    "facing=west,lit=false,part=hood_front": {
+      "model": "middle-earth:block/refinery/adunaic/hood_front",
+      "y": 90
+    },
+    "facing=west,lit=true,part=hood_back": {
+      "model": "middle-earth:block/refinery/adunaic/hood_back",
+      "y": 90
+    },
+    "facing=west,lit=true,part=hood": {
+      "model": "middle-earth:block/refinery/adunaic/hood",
+      "y": 90
+    },
+    "facing=west,lit=true,part=hood_front": {
+      "model": "middle-earth:block/refinery/adunaic/hood_front",
+      "y": 90
+    },
+    "facing=north,lit=false,part=hood_back": {
+      "model": "middle-earth:block/refinery/adunaic/hood_back",
+      "y": 180
+    },
+    "facing=north,lit=false,part=hood": {
+      "model": "middle-earth:block/refinery/adunaic/hood",
+      "y": 180
+    },
+    "facing=north,lit=false,part=hood_front": {
+      "model": "middle-earth:block/refinery/adunaic/hood_front",
+      "y": 180
+    },
+    "facing=north,lit=true,part=hood_back": {
+      "model": "middle-earth:block/refinery/adunaic/hood_back",
+      "y": 180
+    },
+    "facing=north,lit=true,part=hood": {
+      "model": "middle-earth:block/refinery/adunaic/hood",
+      "y": 180
+    },
+    "facing=north,lit=true,part=hood_front": {
+      "model": "middle-earth:block/refinery/adunaic/hood_front",
+      "y": 180
+    },
+    "facing=east,lit=false,part=hood_back": {
+      "model": "middle-earth:block/refinery/adunaic/hood_back",
+      "y": 270
+    },
+    "facing=east,lit=false,part=hood": {
+      "model": "middle-earth:block/refinery/adunaic/hood",
+      "y": 270
+    },
+    "facing=east,lit=false,part=hood_front": {
+      "model": "middle-earth:block/refinery/adunaic/hood_front",
+      "y": 270
+    },
+    "facing=east,lit=true,part=hood_back": {
+      "model": "middle-earth:block/refinery/adunaic/hood_back",
+      "y": 270
+    },
+    "facing=east,lit=true,part=hood": {
+      "model": "middle-earth:block/refinery/adunaic/hood",
+      "y": 270
+    },
+    "facing=east,lit=true,part=hood_front": {
+      "model": "middle-earth:block/refinery/adunaic/hood_front",
+      "y": 270
+    }
+  }
+}

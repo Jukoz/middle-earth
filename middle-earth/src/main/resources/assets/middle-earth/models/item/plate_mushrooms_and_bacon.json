@@ -1,0 +1,6 @@
+{
+  "parent": "middle-earth:item/plate_mushroom_stew",
+  "textures": {
+    "2": "middle-earth:item/plate_mushrooms_and_bacon"
+  }
+}

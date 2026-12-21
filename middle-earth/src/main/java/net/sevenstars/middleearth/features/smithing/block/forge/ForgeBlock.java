@@ -1,13 +1,12 @@
 package net.sevenstars.middleearth.features.smithing.block.forge;
 
+import net.sevenstars.middleearth.features.smithing.block.SmithingStyle;
 import net.sevenstars.middleearth.features.smithing.SmithingBlockEntities;
+import net.sevenstars.middleearth.client.particle.ParticleBudget;
 
-import net.sevenstars.middleearth.common.metal.MetalTypes;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.server.world.ServerWorld;
-import net.sevenstars.middleearth.item.DataComponentTypesME;
-import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -18,18 +17,14 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
-import net.minecraft.util.ItemScatterer;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
@@ -43,42 +38,26 @@ public class ForgeBlock extends BlockWithEntity implements BlockEntityProvider {
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = Properties.LIT;
 
+    public final SmithingStyle style;
+
     public ForgeBlock(Settings settings) {
+        this(settings, SmithingStyle.STANDARD);
+    }
+
+    public ForgeBlock(Settings settings, SmithingStyle style) {
         super(settings);
+        this.style = style;
         this.setDefaultState(((this.stateManager.getDefaultState()).with(FACING, Direction.NORTH)).with(LIT, false).with(PART, ForgePart.BOTTOM));
     }
 
     @Override
     protected MapCodec<? extends BlockWithEntity> getCodec() {
-        return createCodec(ForgeBlock::new);
+        return createCodec(settings -> new ForgeBlock(settings, style));
     }
 
     @Override
     public BlockRenderType getRenderType(BlockState state) {
         return BlockRenderType.MODEL;
-    }
-
-    @Override
-    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        if(blockEntity instanceof ForgeBlockEntity forgeBlockEntity) {
-            if (state.get(PART) == ForgePart.BOTTOM){
-                MetalTypes metal = forgeBlockEntity.getCurrentMetal();
-                int storage = forgeBlockEntity.getStorage();
-
-                if (metal != MetalTypes.EMPTY){
-                    ItemStack ingotStack = new ItemStack(metal.getIngot(), storage / 144);
-                    ingotStack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(1000));
-                    ItemStack nuggetStack = new ItemStack(metal.getNugget(), storage % 144 / 16);
-                    nuggetStack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(1000));
-
-                    ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), ingotStack);
-                    ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), nuggetStack);
-                }
-                ItemScatterer.spawn(world, pos, forgeBlockEntity);
-            }
-        }
-        ItemScatterer.onStateReplaced(state, world, pos);
     }
 
     @Nullable
@@ -141,45 +120,18 @@ public class ForgeBlock extends BlockWithEntity implements BlockEntityProvider {
         builder.add(PART);
     }
 
-    @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (world.isClient()) {
-            return ActionResult.SUCCESS;
-        } else {
-            if(state.get(PART) == ForgePart.BOTTOM){
-                NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
-                if(screenHandlerFactory != null) {
-                    player.openHandledScreen(screenHandlerFactory);
-                }
-            }
-            return ActionResult.CONSUME;
-        }
-    }
-
+    // clicks: ForgeClicks; the bottom half holds the block entity
     @Nullable
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new ForgeBlockEntity(pos, state);
+        return state.get(PART) == ForgePart.BOTTOM ? new ForgeBlockEntity(pos, state) : null;
     }
 
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return validateTicker(world, type, SmithingBlockEntities.FORGE);
-    }
-
-    @Nullable
-    protected static <T extends BlockEntity> BlockEntityTicker<T> validateTicker(World world, BlockEntityType<T> givenType, BlockEntityType<ForgeBlockEntity> expectedType) {
-        BlockEntityTicker<T> ticker;
-        if (world instanceof ServerWorld serverWorld) {
-            ticker = validateTicker(givenType, expectedType, (worldx, pos, state, blockEntity) -> {
-                ForgeBlockEntity.tick(serverWorld, pos, state, blockEntity);
-            });
-        } else {
-            ticker = null;
-        }
-
-        return ticker;
+        if (!(world instanceof ServerWorld server) || state.get(PART) != ForgePart.BOTTOM) return null;
+        return validateTicker(type, SmithingBlockEntities.FORGE, (w, pos, s, forge) -> ForgeBlockEntity.tick(server, pos, s, forge));
     }
 
     @Override
@@ -202,7 +154,7 @@ public class ForgeBlock extends BlockWithEntity implements BlockEntityProvider {
             double k = axis == Direction.Axis.Z ? (double)direction.getOffsetZ() * 0.52 : h;
             world.addParticleClient(ParticleTypes.SMOKE, d + i, e + j, f + k, 0.0, 0.0, 0.0);
             world.addParticleClient(ParticleTypes.FLAME, d + i, e + j, f + k, 0.0, 0.0, 0.0);
-        } else {
+        } else if (!ParticleBudget.minimal()) {
             SimpleParticleType simpleParticleType = ParticleTypes.CAMPFIRE_COSY_SMOKE;
             world.addImportantParticleClient(simpleParticleType, true, (double)pos.getX() + 0.5 + random.nextDouble() / 3.0 * (double)(random.nextBoolean() ? 1 : -1), (double)pos.getY() + random.nextDouble() + random.nextDouble(), (double)pos.getZ() + 0.5 + random.nextDouble() / 3.0 * (double)(random.nextBoolean() ? 1 : -1), 0.0, 0.07, 0.0);
         }

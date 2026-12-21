@@ -1,0 +1,13 @@
+{
+  "blocks": [
+    "middle-earth:forge",
+    "middle-earth:coal_forge",
+    "middle-earth:dwarven_forge",
+    "middle-earth:elven_forge",
+    "middle-earth:orcish_forge",
+    "middle-earth:large_forge"
+  ],
+  "source": {
+    "type": "middle-earth:forge"
+  }
+}

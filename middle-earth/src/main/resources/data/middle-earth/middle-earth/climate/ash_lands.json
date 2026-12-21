@@ -1,0 +1,23 @@
+{
+  "biomes": [
+    "middle-earth:dagorlad",
+    "middle-earth:desolated_lands",
+    "middle-earth:ephel_duath",
+    "middle-earth:ephel_duath_base",
+    "middle-earth:ephel_duath_peaks",
+    "middle-earth:ered_lithui",
+    "middle-earth:ered_lithui_base",
+    "middle-earth:ered_lithui_peaks",
+    "middle-earth:gorgoroth",
+    "middle-earth:gorgoroth_ashen_woods",
+    "middle-earth:gorgoroth_delta",
+    "middle-earth:mordor",
+    "middle-earth:mordor_ashen_forest",
+    "middle-earth:mordor_hill",
+    "middle-earth:mordor_wastes",
+    "middle-earth:mount_doom",
+    "middle-earth:mount_doom_pit",
+    "middle-earth:udun"
+  ],
+  "ash_land": true
+}

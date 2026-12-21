@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "middle-earth:ring_lore_tome",
+      "components": {
+        "middle-earth:ring_lore_tome": "middle-earth:craft_of_the_mirdain"
+      }
+    },
+    "title": {
+      "translate": "advancement.middle-earth.ring_lore.root.title"
+    },
+    "description": {
+      "translate": "advancement.middle-earth.ring_lore.root.description"
+    },
+    "background": "minecraft:block/dark_oak_planks",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "found_grimoire": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "middle-earth:ring_lore_tome"
+          }
+        ]
+      }
+    }
+  }
+}

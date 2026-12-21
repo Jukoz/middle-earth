@@ -1,0 +1,30 @@
+{
+  "biomes": [
+    "middle-earth:anorien_riverside",
+    "middle-earth:dead_marshes",
+    "middle-earth:dead_marshes_water",
+    "middle-earth:emyn_muil_pond",
+    "middle-earth:ethir_anduin_river_delta",
+    "middle-earth:mirkwood_river",
+    "middle-earth:dale_riverside",
+    "middle-earth:long_lake",
+    "middle-earth:lake_evendim",
+    "middle-earth:long_marshes",
+    "middle-earth:great_river",
+    "middle-earth:mangrove_pond",
+    "middle-earth:mirkwood_marshes",
+    "middle-earth:morgul_river",
+    "middle-earth:northern_mirkwood_marshes",
+    "middle-earth:pond",
+    "middle-earth:river",
+    "middle-earth:river_running",
+    "middle-earth:woodland_river",
+    "middle-earth:marsh_river",
+    "middle-earth:southern_river",
+    "middle-earth:cold_river",
+    "middle-earth:blighted_river",
+    "middle-earth:waste_pond"
+  ],
+  "temperature_offset": 0,
+  "day_night_swing": 3.5
+}

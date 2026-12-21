@@ -8,7 +8,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
@@ -46,7 +46,7 @@ public class Race {
         this.id = MiddleEarth.ofId(id);
         this.translatableKey = "race.".concat(this.id.toTranslationKey());
         // Create model
-        this.raceType = RaceType.valueOf(raceTypeValue.toUpperCase());
+        this.raceType = RaceType.valueOf(raceTypeValue.toUpperCase(java.util.Locale.ROOT));
         // Attribute Datas
         this.baseAttributePool = new AttributePool(baseAttributes);
         this.categoryBasedAttributePool = new HashMap<>();
@@ -84,7 +84,7 @@ public class Race {
     }
 
     private String getRaceTypeValue() {
-        return raceType.toString().toUpperCase();
+        return raceType.toString().toUpperCase(java.util.Locale.ROOT);
     }
 
     private NbtCompound getBaseAttributePoolNbt() {
@@ -92,6 +92,11 @@ public class Race {
             return null;
         return baseAttributePool.getNbt();
     }
+    /** The attributes rolled for this race's NPCs of one category (male, female or shared), or null. */
+    public AttributePool getCategoryAttributePool(EntityCategories category) {
+        return categoryBasedAttributePool == null ? null : categoryBasedAttributePool.get(category);
+    }
+
     public AttributePool getBaseAttributePool() {
         return baseAttributePool;
     }

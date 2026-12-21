@@ -6,17 +6,19 @@ import net.minecraft.block.Block;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.common.metal.MetalTypes;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
-import net.sevenstars.middleearth.resources.datas.structure_manager_datas.SpawnNestNodeData;
+import net.sevenstars.middleearth.block.special.structureManager.marker.MarkerKind;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import net.sevenstars.middleearth.datageneration.content.GemTranslations;
+import net.sevenstars.middleearth.datageneration.content.RingTranslations;
 
 public class LanguageProvider extends FabricLanguageProvider {
 
@@ -31,13 +33,17 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Nurgon", "Núrgon");
         specialNames.put("Zigilaban", "Zigil'Aban");
         specialNames.put("Simbelmyne", "Simbelmynë");
+        specialNames.put("Taur Nu Fuin", "Taur-nu-Fuin");
         specialNames.put("Numenorean", "Númenórean");
         specialNames.put("Uruk Hai", "Uruk-Hai");
         specialNames.put("Burzum Steel", "Búrzum-Steel");
         specialNames.put("Burzum", "Búrzum");
         specialNames.put("Edhel Steel", "Edhel-Steel");
         specialNames.put("Khazad Steel", "Khazâd-Steel");
+        specialNames.put("Thikil Mahalul", "Thikil-Mahalul");
         specialNames.put("Druwaith", "Drúwaith");
+        specialNames.put("Delduwath", "Deldúwath");
+        specialNames.put("Thon Veleg", "Thôn Veleg");
         specialNames.put("Lothlorien", "Lothlórien");
         specialNames.put("Elvenkings Halls", "Elvenking's Halls");
         specialNames.put("Nurn", "Núrn");
@@ -50,6 +56,15 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Capital", "Dale Capital");
         specialNames.put("Kings Guard", "King's Guard");
         specialNames.put("Weaver Sting", "Weaver's Sting");
+        specialNames.put("Hobbit Barbers Kit", "Hobbit Barber's Kit");
+        specialNames.put("Mannish Barbers Set", "Mannish Barber's Set");
+        specialNames.put("Coal Forge", "Forge Hearth");
+        specialNames.put("Crucible Tongs", "Locking Crucible Tongs");
+        specialNames.put("Noldorin Statue Aged", "Aged Noldorin Statue");
+        specialNames.put("Feanorian Star Brooch", "Fëanorian Star Brooch");
+        specialNames.put("Noldorin Statue Cracked", "Cracked Noldorin Statue");
+        specialNames.put("Noldorin Statue Mossy", "Mossy Noldorin Statue");
+        specialNames.put("Noldorin Statue Ruined", "Ruined Noldorin Statue");
     }
 
     @Override
@@ -64,6 +79,12 @@ public class LanguageProvider extends FabricLanguageProvider {
                 path += "_spawn_egg";
 
             translationBuilder.add("item." + MiddleEarth.MOD_ID + "." + path, generateName(path));
+        });
+
+        // The job replaces the noun: Shire Baker, Rohan Herdsman
+        NpcJobs.all().forEach(job -> {
+            String path = job.getValue().getPath();
+            translationBuilder.add("npc_role." + MiddleEarth.MOD_ID + "." + path, "%s " + generateName(path));
         });
 
         TranslationEntries.itemEntries.forEach(item -> {
@@ -82,10 +103,6 @@ public class LanguageProvider extends FabricLanguageProvider {
             createBannerTranslation(translationBuilder, "block", "banner." + name);
         });
 
-        for (MetalTypes metalTypes : MetalTypes.values()){
-            createTranslation(translationBuilder, "tooltip", "liquid_" + metalTypes.getName());
-        }
-
         for (BackAttachmentsME cape : BackAttachmentsME.values()){
             createTranslation(translationBuilder, "tooltip", cape.getName());
         }
@@ -95,14 +112,14 @@ public class LanguageProvider extends FabricLanguageProvider {
         }
 
         for (DispositionType dispositionType : DispositionType.values()){
-            createTranslation(translationBuilder, "disposition", dispositionType.name().toLowerCase());
+            createTranslation(translationBuilder, "disposition", dispositionType.name().toLowerCase(java.util.Locale.ROOT));
         }
 
         TranslationEntries.factionEntries.forEach(faction -> {
             createTranslation(translationBuilder, "faction", faction);
         });
 
-        TranslationEntries.npcTypeEntries.forEach(npcData -> {
+        TranslationEntries.npcClassEntries.forEach(npcData -> {
             createNpcDataTranslation(translationBuilder, "npc_type", npcData);
         });
 
@@ -112,10 +129,11 @@ public class LanguageProvider extends FabricLanguageProvider {
 
         TranslationEntries.structureManagerEntries.forEach(structureManagerData -> {
             createTranslation(translationBuilder, "structure_manager_data", structureManagerData.getId().getPath());
-            for(SpawnNestNodeData spawnNest : structureManagerData.getNpcSpawnNest()) {
-                createTranslation(translationBuilder, "structure_nest", spawnNest.getId().getPath());
-            }
         });
+
+        for(MarkerKind kind : MarkerKind.values()) {
+            createTranslation(translationBuilder, "structure_marker", kind.asString());
+        }
 
         TranslationEntries.spawnEntries.forEach(faction -> {
             createTranslation(translationBuilder, "spawn", faction);
@@ -126,6 +144,9 @@ public class LanguageProvider extends FabricLanguageProvider {
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);
+        net.sevenstars.middleearth.datageneration.content.AppearanceTranslations.ENTRIES.forEach(translationBuilder::add);
+        GemTranslations.ENTRIES.forEach(translationBuilder::add);
+        RingTranslations.ENTRIES.forEach(translationBuilder::add);
 
         createBannerTranslation(translationBuilder, "item", "round_shield");
         createBannerTranslation(translationBuilder, "item", "heater_shield");
@@ -208,6 +229,7 @@ public class LanguageProvider extends FabricLanguageProvider {
             }
         }
 
+        result = result.replace(" Flecked ", "-flecked ");
         result = result.replace(" Of ", " of ");
         result = result.replace(" The ", " the ");
 

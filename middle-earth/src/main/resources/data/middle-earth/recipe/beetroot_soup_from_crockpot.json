@@ -4,10 +4,10 @@
   "ingredients": [
     "minecraft:beetroot",
     "minecraft:beetroot",
-    "minecraft:water_bucket"
+    "minecraft:beetroot"
   ],
   "output": {
-    "count": 3,
+    "count": 1,
     "id": "minecraft:beetroot_soup"
   }
 }

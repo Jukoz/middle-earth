@@ -1,0 +1,83 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "sheet": "middle-earth:block/refinery/hearth_unformed",
+  "particle": "middle-earth:block/refinery/hearth_unformed"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "down": {
+     "texture": "#sheet",
+     "cullface": "down",
+     "uv": [
+      8.0,
+      0.0,
+      12.0,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#sheet",
+     "cullface": "up",
+     "uv": [
+      8.0,
+      0.0,
+      12.0,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#sheet",
+     "cullface": "north",
+     "uv": [
+      0.0,
+      0.0,
+      4.0,
+      16.0
+     ]
+    },
+    "south": {
+     "texture": "#sheet",
+     "cullface": "south",
+     "uv": [
+      4.0,
+      0.0,
+      8.0,
+      16.0
+     ]
+    },
+    "west": {
+     "texture": "#sheet",
+     "cullface": "west",
+     "uv": [
+      4.0,
+      0.0,
+      8.0,
+      16.0
+     ]
+    },
+    "east": {
+     "texture": "#sheet",
+     "cullface": "east",
+     "uv": [
+      4.0,
+      0.0,
+      8.0,
+      16.0
+     ]
+    }
+   }
+  }
+ ]
+}

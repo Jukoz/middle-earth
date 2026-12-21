@@ -1,0 +1,323 @@
+{
+ "texture_size": [
+  64,
+  64
+ ],
+ "textures": {
+  "0": "middle-earth:item/roast/horse_haunch",
+  "particle": "middle-earth:item/roast/horse_haunch"
+ },
+ "elements": [
+  {
+   "from": [
+    4.0,
+    2.0,
+    5
+   ],
+   "to": [
+    12.0,
+    10.0,
+    8
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      13.5,
+      2.25,
+      15.5,
+      3.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "down": {
+     "uv": [
+      0.0,
+      3.75,
+      2.0,
+      4.5
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      2.25,
+      3.75,
+      3.0,
+      5.75
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "west": {
+     "uv": [
+      3.25,
+      3.75,
+      4.0,
+      5.75
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "south": {
+     "uv": [
+      4.25,
+      3.75,
+      6.25,
+      5.75
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "north": {
+     "uv": [
+      6.5,
+      3.75,
+      8.5,
+      5.75
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    3.5,
+    8
+   ],
+   "to": [
+    11.0,
+    8.5,
+    10
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      8.75,
+      3.75,
+      10.25,
+      4.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "down": {
+     "uv": [
+      10.5,
+      3.75,
+      12.0,
+      4.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      12.25,
+      3.75,
+      12.75,
+      5.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "west": {
+     "uv": [
+      13.0,
+      3.75,
+      13.5,
+      5.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "south": {
+     "uv": [
+      13.75,
+      3.75,
+      15.25,
+      5.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "north": {
+     "uv": [
+      0.0,
+      6.0,
+      1.5,
+      7.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    4.0,
+    10
+   ],
+   "to": [
+    10.0,
+    8.0,
+    14
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1.75,
+      6.0,
+      2.75,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "down": {
+     "uv": [
+      3.0,
+      6.0,
+      4.0,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      4.25,
+      6.0,
+      5.25,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "west": {
+     "uv": [
+      5.5,
+      6.0,
+      6.5,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "south": {
+     "uv": [
+      6.75,
+      6.0,
+      7.75,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "north": {
+     "uv": [
+      8.0,
+      6.0,
+      9.0,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    4,
+    14
+   ],
+   "to": [
+    8,
+    8,
+    17
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      9.25,
+      6.0,
+      10.0,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      10.0,
+      6.0,
+      9.25,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    6,
+    14
+   ],
+   "to": [
+    10,
+    6,
+    17
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      9.25,
+      7.0,
+      10.0,
+      6.0
+     ],
+     "texture": "#0",
+     "tintindex": 0,
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      9.25,
+      6.0,
+      10.0,
+      7.0
+     ],
+     "texture": "#0",
+     "tintindex": 0,
+     "rotation": 90
+    }
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "translation": [
+    1,
+    2,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ }
+}

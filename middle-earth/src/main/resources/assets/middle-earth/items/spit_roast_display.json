@@ -1,0 +1,748 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:custom_model_data",
+  "index": 0,
+  "cases": [
+   {
+    "when": "pig",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:custom_model_data",
+     "index": 1,
+     "cases": [
+      {
+       "when": "1",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pig_1",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "2",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pig_2",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "3",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pig_3",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "raw",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pig_raw",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "seared",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pig_seared",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/roast/pig_0",
+      "tints": [
+       {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 16777215
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "chicken",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:custom_model_data",
+     "index": 1,
+     "cases": [
+      {
+       "when": "1",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/chicken_1",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "2",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/chicken_2",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "3",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/chicken_3",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "raw",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/chicken_raw",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "seared",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/chicken_seared",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/roast/chicken_0",
+      "tints": [
+       {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 16777215
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "pheasant",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:custom_model_data",
+     "index": 1,
+     "cases": [
+      {
+       "when": "1",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pheasant_1",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "2",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pheasant_2",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "3",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pheasant_3",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "raw",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pheasant_raw",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "seared",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/pheasant_seared",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/roast/pheasant_0",
+      "tints": [
+       {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 16777215
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "swan",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:custom_model_data",
+     "index": 1,
+     "cases": [
+      {
+       "when": "1",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/swan_1",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "2",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/swan_2",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "3",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/swan_3",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "raw",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/swan_raw",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "seared",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/swan_seared",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/roast/swan_0",
+      "tints": [
+       {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 16777215
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "beef_haunch",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:custom_model_data",
+     "index": 1,
+     "cases": [
+      {
+       "when": "1",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/beef_haunch_1",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "2",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/beef_haunch_2",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "3",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/beef_haunch_3",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "raw",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/beef_haunch_raw",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "seared",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/beef_haunch_seared",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/roast/beef_haunch_0",
+      "tints": [
+       {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 16777215
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "venison_haunch",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:custom_model_data",
+     "index": 1,
+     "cases": [
+      {
+       "when": "1",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/venison_haunch_1",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "2",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/venison_haunch_2",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "3",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/venison_haunch_3",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "raw",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/venison_haunch_raw",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "seared",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/venison_haunch_seared",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/roast/venison_haunch_0",
+      "tints": [
+       {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 16777215
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "horse_haunch",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:custom_model_data",
+     "index": 1,
+     "cases": [
+      {
+       "when": "1",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/horse_haunch_1",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "2",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/horse_haunch_2",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "3",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/horse_haunch_3",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "raw",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/horse_haunch_raw",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "seared",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/horse_haunch_seared",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/roast/horse_haunch_0",
+      "tints": [
+       {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 16777215
+       }
+      ]
+     }
+    }
+   },
+   {
+    "when": "mutton_leg",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:custom_model_data",
+     "index": 1,
+     "cases": [
+      {
+       "when": "1",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/mutton_leg_1",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "2",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/mutton_leg_2",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "3",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/mutton_leg_3",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "raw",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/mutton_leg_raw",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      },
+      {
+       "when": "seared",
+       "model": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/roast/mutton_leg_seared",
+        "tints": [
+         {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 16777215
+         }
+        ]
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:model",
+      "model": "middle-earth:item/roast/mutton_leg_0",
+      "tints": [
+       {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": 16777215
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "middle-earth:item/roast/pig_0",
+   "tints": [
+    {
+     "type": "minecraft:custom_model_data",
+     "index": 0,
+     "default": 16777215
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "biomes": [
+    "middle-earth:blue_mountains_peaks",
+    "middle-earth:caradhras_peaks",
+    "middle-earth:celebdil_peaks",
+    "middle-earth:emyn_muil_peaks",
+    "middle-earth:ephel_duath_peaks",
+    "middle-earth:ered_lithui_peaks",
+    "middle-earth:fanuidhol_peaks",
+    "middle-earth:grey_mountains_peaks",
+    "middle-earth:iron_hills_peaks",
+    "middle-earth:lonely_mountain_peaks",
+    "middle-earth:mirkwood_mountains_peaks",
+    "middle-earth:misty_mountains_peaks",
+    "middle-earth:mount_doom",
+    "middle-earth:mount_gundabad_peaks",
+    "middle-earth:white_mountains_peaks"
+  ],
+  "peak": true
+}

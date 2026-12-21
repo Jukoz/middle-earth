@@ -1,0 +1,18 @@
+{
+  "type": "middle-earth:artisan_table",
+  "category": "helmet_attachment",
+  "disposition": "neutral",
+  "ingredients": [
+    "middle-earth:gaurhoth_pelt",
+    "middle-earth:hood",
+    "middle-earth:gaurhoth_pelt",
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:string",
+    "middle-earth:gaurhoth_pelt"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:gaurhoth_hood"
+  },
+  "xp": 0
+}

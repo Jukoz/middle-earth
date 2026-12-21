@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "middle-earth:dune_sand",
+    "middle-earth:dune_sand_slate",
+    "middle-earth:dune_sandstone",
+    "middle-earth:varnished_dune_sandstone"
+  ]
+}

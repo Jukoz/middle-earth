@@ -1,0 +1,13 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [
+    "minecraft:rabbit",
+    "minecraft:rabbit",
+    "#middle-earth:herbs"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:stewed_coney"
+  }
+}

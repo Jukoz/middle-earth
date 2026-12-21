@@ -1,0 +1,252 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "stone": "stone"
+      },
+      "apply": {
+        "model": "minecraft:block/stone"
+      }
+    },
+    {
+      "when": {
+        "stone": "deepslate"
+      },
+      "apply": {
+        "model": "minecraft:block/deepslate"
+      }
+    },
+    {
+      "when": {
+        "stone": "granite"
+      },
+      "apply": {
+        "model": "minecraft:block/granite"
+      }
+    },
+    {
+      "when": {
+        "stone": "andesite"
+      },
+      "apply": {
+        "model": "minecraft:block/andesite"
+      }
+    },
+    {
+      "when": {
+        "stone": "diorite"
+      },
+      "apply": {
+        "model": "minecraft:block/diorite"
+      }
+    },
+    {
+      "when": {
+        "stone": "calcite"
+      },
+      "apply": {
+        "model": "minecraft:block/calcite"
+      }
+    },
+    {
+      "when": {
+        "stone": "tuff"
+      },
+      "apply": {
+        "model": "minecraft:block/tuff"
+      }
+    },
+    {
+      "when": {
+        "stone": "medgon"
+      },
+      "apply": {
+        "model": "middle-earth:block/medgon"
+      }
+    },
+    {
+      "when": {
+        "stone": "nurgon"
+      },
+      "apply": {
+        "model": "middle-earth:block/nurgon"
+      }
+    },
+    {
+      "when": {
+        "stone": "ashenstone"
+      },
+      "apply": {
+        "model": "middle-earth:block/ashenstone"
+      }
+    },
+    {
+      "when": {
+        "stone": "limestone"
+      },
+      "apply": {
+        "model": "middle-earth:block/limestone"
+      }
+    },
+    {
+      "when": {
+        "stone": "chalk"
+      },
+      "apply": {
+        "model": "middle-earth:block/chalk"
+      }
+    },
+    {
+      "when": {
+        "stone": "travertine"
+      },
+      "apply": {
+        "model": "middle-earth:block/travertine"
+      }
+    },
+    {
+      "when": {
+        "stone": "gabbro"
+      },
+      "apply": {
+        "model": "middle-earth:block/gabbro"
+      }
+    },
+    {
+      "when": {
+        "stone": "slate"
+      },
+      "apply": {
+        "model": "middle-earth:block/slate"
+      }
+    },
+    {
+      "when": {
+        "stone": "khagalaban"
+      },
+      "apply": {
+        "model": "middle-earth:block/khagalaban"
+      }
+    },
+    {
+      "when": {
+        "stone": "ironstone"
+      },
+      "apply": {
+        "model": "middle-earth:block/ironstone"
+      }
+    },
+    {
+      "when": {
+        "stone": "hematite"
+      },
+      "apply": {
+        "model": "middle-earth:block/hematite"
+      }
+    },
+    {
+      "when": {
+        "stone": "galonn"
+      },
+      "apply": {
+        "model": "middle-earth:block/galonn"
+      }
+    },
+    {
+      "when": {
+        "stone": "izheraban"
+      },
+      "apply": {
+        "model": "middle-earth:block/izheraban"
+      }
+    },
+    {
+      "when": {
+        "stone": "dolomite"
+      },
+      "apply": {
+        "model": "middle-earth:block/dolomite"
+      }
+    },
+    {
+      "when": {
+        "stone": "green_tuff"
+      },
+      "apply": {
+        "model": "middle-earth:block/green_tuff"
+      }
+    },
+    {
+      "when": {
+        "stone": "blue_tuff"
+      },
+      "apply": {
+        "model": "middle-earth:block/blue_tuff"
+      }
+    },
+    {
+      "when": {
+        "gem": "adamant"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/adamant"
+      }
+    },
+    {
+      "when": {
+        "gem": "beryl"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/beryl"
+      }
+    },
+    {
+      "when": {
+        "gem": "hadorite"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/hadorite"
+      }
+    },
+    {
+      "when": {
+        "gem": "moonstone"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/moonstone"
+      }
+    },
+    {
+      "when": {
+        "gem": "onyx"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/onyx"
+      }
+    },
+    {
+      "when": {
+        "gem": "opal"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/opal"
+      }
+    },
+    {
+      "when": {
+        "gem": "ruby"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/ruby"
+      }
+    },
+    {
+      "when": {
+        "gem": "sapphire"
+      },
+      "apply": {
+        "model": "middle-earth:block/gem_ore/sapphire"
+      }
+    }
+  ]
+}

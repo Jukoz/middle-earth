@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "R": "middle-earth:raw_onyx"
+  },
+  "result": {
+    "id": "middle-earth:onyx_block",
+    "count": 1
+  }
+}

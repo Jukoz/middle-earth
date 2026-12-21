@@ -16,6 +16,7 @@ public class Trapdoors {
             add(BlockRegistryME.RED_WATTLE_TRAPDOOR);
             add(BlockRegistryME.WATTLE_TRAPDOOR);
             add(BlockRegistryME.BRONZE_TRAPDOOR);
+            add(BlockRegistryME.BRASS_TRAPDOOR);
             add(BlockRegistryME.CRUDE_TRAPDOOR);
             add(BlockRegistryME.TREATED_STEEL_TRAPDOOR);
         }

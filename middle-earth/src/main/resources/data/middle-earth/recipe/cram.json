@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    "middle-earth:flour",
+    "middle-earth:flour",
+    "middle-earth:flour",
+    "#middle-earth:salt"
+  ],
+  "result": {
+    "count": 3,
+    "id": "middle-earth:cram"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "biomes": [
+    "middle-earth:umbar",
+    "middle-earth:umbar_woods",
+    "middle-earth:corsair_coasts"
+  ],
+  "coverage": 0.3,
+  "darkness": 0.05,
+  "tint": [
+    1.0,
+    0.98,
+    0.92
+  ],
+  "base": 350,
+  "thickness": 90,
+  "haze": 0.4,
+  "dust": 0.3,
+  "sea": 0.5
+}

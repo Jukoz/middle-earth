@@ -33,6 +33,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class SackBlock extends BlockWithEntity {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final Identifier CONTENTS_DYNAMIC_DROP_ID;
     public static final MapCodec<BarrelBlock> CODEC = createCodec(BarrelBlock::new);
     public static final BooleanProperty OPEN;
@@ -55,6 +57,11 @@ public class SackBlock extends BlockWithEntity {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return Block.createCuboidShape(4, 0, 4, 12, 9, 12);
     }
 

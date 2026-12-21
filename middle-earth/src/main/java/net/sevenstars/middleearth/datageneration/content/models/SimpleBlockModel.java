@@ -28,6 +28,11 @@ public class SimpleBlockModel {
             add(BlockRegistryME.DRY_DIRT);
 
             add(BlockRegistryME.CHALKSOIL);
+
+            for (var t : net.sevenstars.middleearth.block.registration.StoneTransitionsME.ALL) add(t.block());
+            add(net.sevenstars.middleearth.block.registration.StoneTransitionsME.BLUE_MARBLE);
+            add(net.sevenstars.middleearth.block.registration.StoneTransitionsME.GREEN_MARBLE);
+            add(net.sevenstars.middleearth.block.registration.StoneTransitionsME.RED_MARBLE);
             add(BlockRegistryME.COARSE_CHALKSOIL);
 
             add(BlockRegistryME.LOAM);
@@ -48,14 +53,18 @@ public class SimpleBlockModel {
             //METALS
             add(BlockRegistryME.RAW_MITHRIL_BLOCK);
             add(BlockRegistryME.MITHRIL_BLOCK);
+            add(BlockRegistryME.THIKIL_MAHALUL_BLOCK);
             add(BlockRegistryME.RAW_TIN_BLOCK);
+            add(BlockRegistryME.RAW_ZINC_BLOCK);
             add(BlockRegistryME.TIN_BLOCK);
+            add(BlockRegistryME.ZINC_BLOCK);
             add(BlockRegistryME.RAW_LEAD_BLOCK);
             add(BlockRegistryME.LEAD_BLOCK);
             add(BlockRegistryME.RAW_SILVER_BLOCK);
             add(BlockRegistryME.SILVER_BLOCK);
 
             add(BlockRegistryME.BRONZE_BLOCK);
+            add(BlockRegistryME.BRASS_BLOCK);
             add(BlockRegistryME.CRUDE_BLOCK);
             add(BlockRegistryME.STEEL_BLOCK);
             add(BlockRegistryME.KHAZAD_STEEL_BLOCK);
@@ -64,6 +73,11 @@ public class SimpleBlockModel {
 
             add(BlockRegistryME.ADAMANT_BLOCK);
             add(BlockRegistryME.RUBY_BLOCK);
+            add(BlockRegistryME.BERYL_BLOCK);
+            add(BlockRegistryME.HADORITE_BLOCK);
+            add(BlockRegistryME.OPAL_BLOCK);
+            add(BlockRegistryME.ONYX_BLOCK);
+            add(BlockRegistryME.MOONSTONE_BLOCK);
             add(BlockRegistryME.SAPPHIRE_BLOCK);
 
             //GEMS

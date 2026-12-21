@@ -1,0 +1,16 @@
+{
+  "color": 16511954,
+  "rind": 15259546,
+  "cheese": true,
+  "strength": 0,
+  "ferment": 24000,
+  "nutrition": 3,
+  "saturation": 3.6,
+  "effects": [
+    {
+      "id": "minecraft:regeneration",
+      "duration": 200,
+      "amplifier": 0
+    }
+  ]
+}

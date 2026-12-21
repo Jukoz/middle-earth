@@ -1,0 +1,11 @@
+{
+  "biomes": [
+    "middle-earth:harad_desert",
+    "middle-earth:harad_great_dunes",
+    "middle-earth:harad_stone_badlands",
+    "middle-earth:harad_oasis",
+    "middle-earth:oasis"
+  ],
+  "temperature_offset": 4,
+  "day_night_swing": 16
+}

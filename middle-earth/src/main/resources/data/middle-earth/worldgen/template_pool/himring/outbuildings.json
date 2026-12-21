@@ -1,0 +1,78 @@
+{
+  "name": "middle-earth:himring/outbuildings",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/outbuildings/stable",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/outbuildings/smithy",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/outbuildings/garrison",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/outbuildings/armoury",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/outbuildings/kitchen",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/outbuildings/granary",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/outbuildings/beacon",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/outbuildings/training",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    }
+  ]
+}

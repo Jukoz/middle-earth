@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "sprung=false,trap=drop": {
+      "model": "middle-earth:block/loose_flagstone"
+    },
+    "sprung=false,trap=darts": {
+      "model": "middle-earth:block/loose_flagstone"
+    },
+    "sprung=false,trap=sluice": {
+      "model": "middle-earth:block/loose_flagstone"
+    },
+    "sprung=true,trap=drop": {
+      "model": "middle-earth:block/loose_flagstone_sprung"
+    },
+    "sprung=true,trap=darts": {
+      "model": "middle-earth:block/loose_flagstone_sprung"
+    },
+    "sprung=true,trap=sluice": {
+      "model": "middle-earth:block/loose_flagstone_sprung"
+    }
+  }
+}

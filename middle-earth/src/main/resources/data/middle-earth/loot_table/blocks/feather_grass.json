@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:block",
+  "pools": [ { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "middle-earth:feather_grass" } ],
+    "conditions": [ { "condition": "minecraft:block_state_property", "block": "middle-earth:feather_grass", "properties": { "half": "lower" } }, { "condition": "minecraft:survives_explosion" }, { "condition": "minecraft:match_tool", "predicate": { "items": "minecraft:shears" } } ] } ],
+  "random_sequence": "middle-earth:blocks/feather_grass"
+}

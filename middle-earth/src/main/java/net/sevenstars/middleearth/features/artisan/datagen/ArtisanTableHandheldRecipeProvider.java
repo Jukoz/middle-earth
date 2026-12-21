@@ -108,8 +108,11 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                 createArtisanTableDaggerRecipe(itemLookup, recipeExporter, MetalTypes.NETHERITE, WeaponItemsME.NETHERITE_DAGGER.getDefaultStack(), false, DispositionType.NEUTRAL);
 
                 createArtisanTableSwordRecipe(itemLookup, recipeExporter, MetalTypes.BRONZE, WeaponItemsME.BRONZE_SWORD.getDefaultStack(), false, DispositionType.NEUTRAL);
+                createArtisanTableSwordRecipe(itemLookup, recipeExporter, MetalTypes.BRASS, WeaponItemsME.BRASS_SWORD.getDefaultStack(), false, DispositionType.NEUTRAL);
                 createArtisanTableDaggerRecipe(itemLookup, recipeExporter, MetalTypes.BRONZE, WeaponItemsME.BRONZE_DAGGER.getDefaultStack(), false, DispositionType.NEUTRAL);
+                createArtisanTableDaggerRecipe(itemLookup, recipeExporter, MetalTypes.BRASS, WeaponItemsME.BRASS_DAGGER.getDefaultStack(), false, DispositionType.NEUTRAL);
                 createArtisanTableSpearRecipe(itemLookup, recipeExporter, MetalTypes.BRONZE, WeaponItemsME.BRONZE_SPEAR.getDefaultStack(), false, DispositionType.NEUTRAL);
+                createArtisanTableSpearRecipe(itemLookup, recipeExporter, MetalTypes.BRASS, WeaponItemsME.BRASS_SPEAR.getDefaultStack(), false, DispositionType.NEUTRAL);
 
                 createArtisanTableSwordRecipe(itemLookup, recipeExporter, MetalTypes.CRUDE, WeaponItemsME.CRUDE_FALCHION.getDefaultStack(), false, DispositionType.EVIL);
                 createArtisanTableDaggerRecipe(itemLookup, recipeExporter, MetalTypes.CRUDE, WeaponItemsME.CRUDE_DAGGER.getDefaultStack(), false, DispositionType.EVIL);
@@ -319,6 +322,11 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                         ToolItemsME.BRONZE_SHOVEL.getDefaultStack(),
                         ToolItemsME.BRONZE_HOE.getDefaultStack(),
                         Optional.empty(), DispositionType.NEUTRAL);
+                createToolSet(itemLookup, exporter, MetalTypes.BRASS, ToolItemsME.BRASS_PICKAXE.getDefaultStack(),
+                        ToolItemsME.BRASS_AXE.getDefaultStack(),
+                        ToolItemsME.BRASS_SHOVEL.getDefaultStack(),
+                        ToolItemsME.BRASS_HOE.getDefaultStack(),
+                        Optional.empty(), DispositionType.NEUTRAL);
 
                 createToolSet(itemLookup, exporter, MetalTypes.CRUDE, ToolItemsME.CRUDE_PICKAXE.getDefaultStack(),
                         ToolItemsME.CRUDE_AXE.getDefaultStack(),
@@ -392,6 +400,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                         Items.NETHERITE_HOE.getDefaultStack(),
                         Optional.empty(), DispositionType.NEUTRAL);
 
+                createArtisanTableChiselRecipe(itemLookup, exporter, MetalTypes.BRONZE, ResourceItemsME.BRONZE_NUGGET, ToolItemsME.BRONZE_CHISEL.getDefaultStack());
                 createArtisanTableChiselRecipe(itemLookup, exporter, MetalTypes.IRON, Items.IRON_NUGGET, ToolItemsME.IRON_CHISEL.getDefaultStack());
                 createArtisanTableChiselRecipe(itemLookup, exporter, MetalTypes.STEEL, Items.GOLD_NUGGET, ToolItemsME.STEEL_CHISEL.getDefaultStack());
                 createArtisanTableChiselRecipe(itemLookup, exporter, MetalTypes.KHAZAD_STEEL, Items.GOLD_NUGGET, ToolItemsME.STEEL_CHISEL.getDefaultStack());
@@ -1716,8 +1725,8 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
         return switch (metalTypes) {
             default -> 0;
             case EMPTY -> 0;
-            case COPPER, TIN -> 2;
-            case BRONZE, CRUDE -> 3;
+            case COPPER, TIN, ZINC -> 2;
+            case BRONZE, BRASS, CRUDE -> 3;
             case IRON, SILVER, LEAD -> 4;
             case STEEL, EDHEL_STEEL, KHAZAD_STEEL, BURZUM_STEEL -> 5;
             case GOLD, NETHERITE -> 7;

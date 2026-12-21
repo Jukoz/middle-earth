@@ -1,0 +1,14 @@
+{
+  "color": 14263361,
+  "strength": 0,
+  "nutrition": 2,
+  "saturation": 0.5,
+  "hot": true,
+  "effects": [
+    {
+      "id": "minecraft:regeneration",
+      "duration": 80,
+      "amplifier": 0
+    }
+  ]
+}

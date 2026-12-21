@@ -1,0 +1,19 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 2,
+  "ingredients": [
+    "middle-earth:roasted_coffee_beans",
+    "middle-earth:roasted_coffee_beans"
+  ],
+  "liquid": "middle-earth:milk",
+  "full_pot": true,
+  "output": {
+    "count": 1,
+    "id": "middle-earth:brew_base_bottle",
+    "components": {
+      "middle-earth:brew": {
+        "brew": "middle-earth:milky_coffee"
+      }
+    }
+  }
+}

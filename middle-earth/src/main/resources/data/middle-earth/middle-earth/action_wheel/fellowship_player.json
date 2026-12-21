@@ -1,0 +1,23 @@
+{
+  "entities": [
+    "minecraft:player"
+  ],
+  "title": "wheel.middle-earth.fellowship.title",
+  "condition": "middle-earth:fellowship_any",
+  "options": [
+    {
+      "id": "invite",
+      "icon": "minecraft:writable_book",
+      "label": "wheel.middle-earth.fellowship.invite",
+      "condition": "middle-earth:fellowship_can_invite",
+      "action": "middle-earth:fellowship_invite"
+    },
+    {
+      "id": "remove",
+      "icon": "minecraft:barrier",
+      "label": "wheel.middle-earth.fellowship.remove",
+      "condition": "middle-earth:fellowship_can_remove",
+      "action": "middle-earth:fellowship_remove"
+    }
+  ]
+}

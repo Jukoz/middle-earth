@@ -22,6 +22,7 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.client.renderer.remains.RemainsGearRenderer;
 import net.sevenstars.middleearth.entity.EntityModelLayersME;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,10 +30,12 @@ import org.jetbrains.annotations.Nullable;
 public class OldSkullBlockEntityRenderer implements BlockEntityRenderer<OldSkullBlockEntity, OldSkullBlockEntityRenderer.State> {
     private static final RenderLayer RENDER_LAYER = RenderLayers.entityCutout(Identifier.of(MiddleEarth.MOD_ID, "textures/model/old_skull.png"));
     private final ModelPart skull;
+    private final RemainsGearRenderer gear;
 
     public OldSkullBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
         ModelPart modelPart = ctx.getLayerModelPart(EntityModelLayersME.OLD_SKULL);
         this.skull = modelPart.getChild("skull");
+        this.gear = new RemainsGearRenderer(ctx);
     }
 
     @Nullable
@@ -62,11 +65,24 @@ public class OldSkullBlockEntityRenderer implements BlockEntityRenderer<OldSkull
         state.facing = wall ? blockState.get(WallSkullBlock.FACING) : null;
         int rotation = wall ? RotationPropertyHelper.fromDirection(state.facing.getOpposite()) : blockState.get(SkullBlock.ROTATION);
         state.yaw = RotationPropertyHelper.toDegrees(rotation);
+        gear.update(entity, state.gear, entity.getWorld(), (int) net.minecraft.util.math.MathHelper.hashCode(entity.getPos()));
     }
 
     @Override
     public void render(State state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
         renderSkull(state.facing, state.yaw, matrices, queue, state.lightmapCoordinates, skull, RENDER_LAYER);
+        renderHelm(gear, state, matrices, queue, 1F);
+    }
+
+    // the helm on the skull's bottom centre, turned as renderSkull turns the skull
+    public static void renderHelm(RemainsGearRenderer gear, State state, MatrixStack matrices, OrderedRenderCommandQueue queue, float scale) {
+        if (!state.gear.has(0) || state.facing != null) return;
+        matrices.push();
+        matrices.translate(0.5F, 0F, 0.5F);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-state.yaw));
+        matrices.scale(scale, scale, scale);
+        gear.helm(matrices, queue, state.lightmapCoordinates, state.gear, 0);
+        matrices.pop();
     }
 
     public static void renderSkull(@Nullable Direction direction, float yaw, MatrixStack matrices,
@@ -86,6 +102,7 @@ public class OldSkullBlockEntityRenderer implements BlockEntityRenderer<OldSkull
     }
 
     public static class State extends BlockEntityRenderState {
+        public final RemainsGearRenderer.Gear gear = new RemainsGearRenderer.Gear();
         public @Nullable Direction facing;
         public float yaw;
     }

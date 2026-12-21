@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.datageneration.providers.tags;
 
+import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 
 import net.sevenstars.middleearth.features.artisan.ArtisanBlocks;
@@ -28,6 +29,7 @@ import net.sevenstars.middleearth.block.special.beds.CustomBedBlock;
 import net.sevenstars.middleearth.features.building.sets.BlockRecordTypes;
 import net.sevenstars.middleearth.datageneration.content.models.*;
 import net.sevenstars.middleearth.datageneration.content.tags.*;
+import net.sevenstars.middleearth.registries.content.structurefeatures.BuildFeatures;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 
 import java.util.concurrent.CompletableFuture;
@@ -40,6 +42,8 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup arg) {
+        // bees work the island flowers too
+        valueLookupBuilder(BlockTags.BEE_ATTRACTIVE).add(NatureBlockRegistryME.SEREGON, NatureBlockRegistryME.AEGLOS_BUSH);
         var mineablePickaxe = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "mineable/pickaxe")));
         var mineableAxe = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "mineable/axe")));
         var mineableShovel = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("mineable/shovel")));
@@ -58,6 +62,14 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         var seat = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "seat")));
         var table = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "table")));
+
+        for(BuildFeatures feature : BuildFeatures.values()) {
+            var members = valueLookupBuilder(feature.getTag());
+            for(Block block : Registries.BLOCK) {
+                if(feature.test(block))
+                    members.add(block);
+            }
+        }
 
         var leaves = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("leaves")));
 
@@ -125,6 +137,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         TagKey<Block> coal_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of( "coal_ores"));
 
         TagKey<Block> tin_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "tin_ores"));
+        TagKey<Block> zinc_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "zinc_ores"));
         TagKey<Block> lead_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "lead_ores"));
         TagKey<Block> silver_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "silver_ores"));
         TagKey<Block> mithril_ores = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "mithril_ores"));
@@ -141,6 +154,10 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
             if(set.tin_ore() != null) {
                 valueLookupBuilder(tin_ores)
                         .add(set.tin_ore());
+            }
+            if(set.zinc_ore() != null) {
+                valueLookupBuilder(zinc_ores)
+                        .add(set.zinc_ore());
             }
             if(set.lead_ore() != null) {
                 valueLookupBuilder(lead_ores)
@@ -281,53 +298,62 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         needsStoneTools.add(OreStoneSetRegistryME.CHALK.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.CHALK.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.CHALK.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.GABBRO.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.GABBRO.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.GABBRO.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.TRAVERTINE.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.TRAVERTINE.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.TRAVERTINE.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.KHAGALABAN.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.KHAGALABAN.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.KHAGALABAN.zinc_ore());
         
         needsStoneTools.add(OreStoneSetRegistryME.ASHEN.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.ASHEN.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.ASHEN.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.LIMESTONE.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.LIMESTONE.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.LIMESTONE.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.CALCITE.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.CALCITE.tin_ore());
+        needsIronTools.add(OreStoneSetRegistryME.CALCITE.silver_ore());
+        needsIronTools.add(OreStoneSetRegistryME.CALCITE.gold_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.CALCITE.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.SLATE.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.SLATE.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.SLATE.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.IRONSTONE.copper_ore());
         needsStoneTools.add(OreStoneSetRegistryME.IRONSTONE.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.IRONSTONE.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.STONE.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.STONE.zinc_ore());
 
         needsStoneTools.add(OreStoneSetRegistryME.DEEPSLATE.tin_ore());
+        needsStoneTools.add(OreStoneSetRegistryME.DEEPSLATE.zinc_ore());
         needsStoneTools.add(OreStoneSetRegistryME.DEEPSLATE.lead_ore());
 
+        needsIronTools.add(NatureBlockRegistryME.GEM_ORE);
         needsIronTools.add(OreStoneSetRegistryME.NURGON.tin_ore());
+        needsIronTools.add(OreStoneSetRegistryME.NURGON.zinc_ore());
         needsIronTools.add(OreStoneSetRegistryME.NURGON.lead_ore());
         needsIronTools.add(OreStoneSetRegistryME.NURGON.silver_ore());
         needsIronTools.add(OreStoneSetRegistryME.NURGON.gold_ore());
         needsIronTools.add(OreStoneSetRegistryME.NURGON.iron_ore());
-        needsIronTools.add(OreStoneSetRegistryME.NURGON.sapphire_ore());
-        needsIronTools.add(OreStoneSetRegistryME.NURGON.emerald_ore());
-        needsIronTools.add(OreStoneSetRegistryME.NURGON.ruby_ore());
 
+        needsDiamondTools.add(OreStoneSetRegistryME.NURGON.mithril_ore());
         needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.lead_ore());
         needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.silver_ore());
         needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.gold_ore());
         needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.iron_ore());
-        needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.emerald_ore());
-        needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.ruby_ore());
-        needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.sapphire_ore());
-        needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.adamant_ore());
         needsDiamondTools.add(OreStoneSetRegistryME.MEDGON.mithril_ore());
 
         needsStoneTools.add(SmithingBlocks.STONE_ANVIL);
@@ -353,14 +379,17 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         needsStoneTools.add(DecorativeBlockRegistryME.TREATED_STEEL_ROD);
 
         needsStoneTools.add(BlockRegistryME.BRONZE_DOOR);
+        needsStoneTools.add(BlockRegistryME.BRASS_DOOR);
         needsStoneTools.add(BlockRegistryME.CRUDE_DOOR);
         needsIronTools.add(BlockRegistryME.TREATED_STEEL_DOOR);
         needsStoneTools.add(BlockRegistryME.BRONZE_TRAPDOOR);
+        needsStoneTools.add(BlockRegistryME.BRASS_TRAPDOOR);
         needsStoneTools.add(BlockRegistryME.CRUDE_TRAPDOOR);
         needsIronTools.add(BlockRegistryME.TREATED_STEEL_TRAPDOOR);
         needsIronTools.add(BlockRegistryME.BURZUM_SPIKES);
 
         needsStoneTools.add(BlockRegistryME.BRONZE_BARS);
+        needsStoneTools.add(BlockRegistryME.BRASS_BARS);
         needsStoneTools.add(BlockRegistryME.CRUDE_BARS);
         needsIronTools.add(BlockRegistryME.TREATED_STEEL_BARS);
         needsIronTools.add(BlockRegistryME.BURZUM_BARS);
@@ -371,6 +400,9 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         needsStoneTools.add(DecorativeBlockRegistryME.WATERING_CAN);
 
         mineablePickaxe.add(DecorativeBlockRegistryME.GOLDEN_CHALICE);
+        mineablePickaxe.add(DecorativeBlockRegistryME.REFINERY_HEARTH);
+        DecorativeBlockRegistryME.REFINERY_PARTS.forEach(mineablePickaxe::add);
+        mineablePickaxe.add(net.sevenstars.middleearth.features.cooking.salt.SaltBlocks.WHITE_ROCK_SALT, net.sevenstars.middleearth.features.cooking.salt.SaltBlocks.PINK_ROCK_SALT);
 
         mineablePickaxe.add(DecorativeBlockRegistryME.ARKENSTONE);
         mineablePickaxe.add(DecorativeBlockRegistryME.WALL_ARKENSTONE);
@@ -378,9 +410,11 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         mineableAxe.add(DecorativeBlockRegistryME.WOODEN_BUCKET);
 
         needsStoneTools.add(BlockRegistryME.BRONZE_BLOCK);
+        needsStoneTools.add(BlockRegistryME.BRASS_BLOCK);
         needsStoneTools.add(BlockRegistryME.CRUDE_BLOCK);
         needsIronTools.add(BlockRegistryME.STEEL_BLOCK);
         needsIronTools.add(BlockRegistryME.KHAZAD_STEEL_BLOCK);
+        needsIronTools.add(BlockRegistryME.THIKIL_MAHALUL_BLOCK);
         needsIronTools.add(BlockRegistryME.EDHEL_STEEL_BLOCK);
         needsIronTools.add(BlockRegistryME.BURZUM_STEEL_BLOCK);
 
@@ -402,6 +436,8 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         mineablePickaxe.add(DecorativeBlockRegistryME.WALL_LEAD_LANTERN);
         mineablePickaxe.add(DecorativeBlockRegistryME.CRYSTAL_LAMP);
         mineablePickaxe.add(DecorativeBlockRegistryME.WALL_CRYSTAL_LAMP);
+        mineablePickaxe.add(DecorativeBlockRegistryME.CITRINE_BULLSEYE_LAMP);
+        mineablePickaxe.add(DecorativeBlockRegistryME.MIRDAIN_BEAM_LAMP);
         mineablePickaxe.add(DecorativeBlockRegistryME.SILVER_LANTERN);
         mineablePickaxe.add(DecorativeBlockRegistryME.WALL_SILVER_LANTERN);
         mineablePickaxe.add(DecorativeBlockRegistryME.ELVEN_LANTERN);
@@ -427,6 +463,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         mineableAxe.add(ArtisanBlocks.ARTISAN_TABLE);
         mineableAxe.add(ArtisanBlocks.ORCISH_ARTISAN_TABLE);
         mineableAxe.add(InscriptionBlocks.INSCRIPTION_TABLE);
+        mineableAxe.add(DecorativeBlockRegistryME.LAPIDARY_TABLE);
 
         mineablePickaxe.add(BlockRegistryME.BRICK_VERTICAL_SLAB);
         mineablePickaxe.add(BlockRegistryME.MUD_BRICK_VERTICAL_SLAB);

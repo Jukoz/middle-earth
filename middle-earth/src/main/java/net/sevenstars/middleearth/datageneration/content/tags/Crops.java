@@ -19,6 +19,11 @@ public class Crops {
             add(FarmingBlocks.LETTUCE_CROP);
             add(FarmingBlocks.ONION_CROP);
             add(FarmingBlocks.PIPEWEED_CROP);
+            add(net.sevenstars.middleearth.features.cooking.CookingBlocks.GINGER_CROP);
+            add(net.sevenstars.middleearth.features.cooking.barley.BarleyBlocks.BARLEY_CROP);
+            add(net.sevenstars.middleearth.features.cooking.lembas.LembasBlocks.LEMBAS_GRAIN_CROP);
+            add(net.sevenstars.middleearth.features.cooking.caraway.CarawayBlocks.CARAWAY_CROP);
+            addAll(net.sevenstars.middleearth.features.cooking.herb.HerbBlocks.CROPS.values());
         }
     };
 }

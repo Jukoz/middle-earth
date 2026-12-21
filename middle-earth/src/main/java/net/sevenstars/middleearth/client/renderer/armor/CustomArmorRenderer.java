@@ -31,7 +31,7 @@ public class CustomArmorRenderer implements ArmorRenderer {
             renderDyeable(matrices, queue, light, stack, model, state, contextModel, texture);
             if (DyeablePiecesME.dyeablePieces.getOrDefault(stack.getItem(), false)) {
                 submit(matrices, queue, light, stack, model, state, contextModel, RenderLayers.armorCutoutNoCull(
-                        Identifier.of(MiddleEarth.MOD_ID, texture.getPath().replaceAll(".png", "_overlay.png"))), -1, 1);
+                        ArmorTextureIds.id(ArmorTextureIds.replaceAll(texture.getPath(), ".png", "_overlay.png"))), -1, 1);
             }
         } else {
             submit(matrices, queue, light, stack, model, state, contextModel, RenderLayers.armorCutoutNoCull(texture), -1, 0);

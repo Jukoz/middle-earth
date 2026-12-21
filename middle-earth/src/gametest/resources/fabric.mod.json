@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "middle-earth-test",
+  "version": "1.0.0",
+  "name": "Middle-earth World Update tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["net.sevenstars.middleearth.test.WorldFoundationTests", "net.sevenstars.middleearth.test.SettlementTests", "net.sevenstars.middleearth.test.NameFilterTests", "net.sevenstars.middleearth.test.DailyTickTests", "net.sevenstars.middleearth.test.SettlementNumbersTests", "net.sevenstars.middleearth.test.PriceTests", "net.sevenstars.middleearth.test.NpcLoadTests", "net.sevenstars.middleearth.test.FellowshipTests", "net.sevenstars.middleearth.test.StaffingTests", "net.sevenstars.middleearth.test.ProceduralTreeTests", "net.sevenstars.middleearth.test.TerrainDumpTests", "net.sevenstars.middleearth.test.TreeSilhouetteTests"],
+    "fabric-client-gametest": ["net.sevenstars.middleearth.test.client.InGameShotsClientTest"]
+  },
+  "depends": {
+    "middle-earth": "*"
+  }
+}

@@ -19,6 +19,7 @@ import net.sevenstars.middleearth.block.special.pointedBlocks.PointedDolomiteBlo
 import net.sevenstars.middleearth.block.special.pointedBlocks.PointedGalonnBlock;
 import net.sevenstars.middleearth.block.special.pointedBlocks.PointedIzherabanBlock;
 import net.sevenstars.middleearth.block.special.pointedBlocks.PointedLimestoneBlock;
+import net.sevenstars.middleearth.block.special.pointedBlocks.PointedStoneBlock;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
@@ -48,6 +49,10 @@ public class BlockRegistryME {
             PointedIzherabanBlock::new,AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
     public static final Block POINTED_GALONN = registerStoneBlock("pointed_galonn",
             PointedGalonnBlock::new,AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
+    public static final Block POINTED_CALCITE = registerStoneBlock("pointed_calcite",
+            settings -> new PointedStoneBlock(Blocks.CALCITE, settings), AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).sounds(BlockSoundGroup.CALCITE).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
+    public static final Block POINTED_BASALT = registerStoneBlock("pointed_basalt",
+            settings -> new PointedStoneBlock(Blocks.BASALT, settings), AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).sounds(BlockSoundGroup.BASALT).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
 
     public static final Block BLACK_WATTLE_TRAPDOOR = registerWoodBlock("black_wattle_trapdoor",
             (settings) -> new TrapdoorBlock(BlockSetType.OAK, settings), AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR), true);
@@ -380,9 +385,15 @@ public class BlockRegistryME {
             Block::new,AbstractBlock.Settings.copy(Blocks.RAW_IRON_BLOCK).strength(4f).requiresTool(),true);
     public static final Block MITHRIL_BLOCK = registerMiscBlock("mithril_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(6f).requiresTool(),true);
+    public static final Block THIKIL_MAHALUL_BLOCK = registerMiscBlock("thikil_mahalul_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(7f).requiresTool(),true);
     public static final Block RAW_TIN_BLOCK = registerMiscBlock("raw_tin_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.STONE).strength(2f).requiresTool(),true);
+    public static final Block RAW_ZINC_BLOCK = registerMiscBlock("raw_zinc_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.STONE).strength(2f).requiresTool(),true);
     public static final Block TIN_BLOCK = registerMiscBlock("tin_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3f).requiresTool(),true);
+    public static final Block ZINC_BLOCK = registerMiscBlock("zinc_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3f).requiresTool(),true);
     public static final Block RAW_LEAD_BLOCK = registerMiscBlock("raw_lead_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.RAW_IRON_BLOCK).strength(3f).requiresTool(),true);
@@ -394,6 +405,8 @@ public class BlockRegistryME {
             Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(4f).requiresTool(),true);
 
     public static final Block BRONZE_BLOCK = registerMiscBlock("bronze_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(5f).requiresTool(),true);
+    public static final Block BRASS_BLOCK = registerMiscBlock("brass_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(5f).requiresTool(),true);
     public static final Block CRUDE_BLOCK = registerMiscBlock("crude_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(5.5f).requiresTool(),true);
@@ -411,6 +424,16 @@ public class BlockRegistryME {
     public static final Block RUBY_BLOCK = registerMiscBlock("ruby_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
     public static final Block SAPPHIRE_BLOCK = registerMiscBlock("sapphire_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block BERYL_BLOCK = registerMiscBlock("beryl_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block HADORITE_BLOCK = registerMiscBlock("hadorite_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block OPAL_BLOCK = registerMiscBlock("opal_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block ONYX_BLOCK = registerMiscBlock("onyx_block",
+            Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
+    public static final Block MOONSTONE_BLOCK = registerMiscBlock("moonstone_block",
             Block::new,AbstractBlock.Settings.copy(Blocks.DIAMOND_BLOCK).requiresTool(),true);
 
     public static final Block QUARTZ_BLOCK = registerMiscBlock("quartz_block",
@@ -487,6 +510,8 @@ public class BlockRegistryME {
 
     public static final Block BRONZE_BARS = registerMiscBlock("bronze_bars",
             PaneBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BARS), true);
+    public static final Block BRASS_BARS = registerMiscBlock("brass_bars",
+            PaneBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BARS), true);
     public static final Block CRUDE_BARS = registerMiscBlock("crude_bars",
             PaneBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BARS), true);
     public static final Block TREATED_STEEL_BARS = registerMiscBlock("treated_steel_bars",
@@ -502,6 +527,8 @@ public class BlockRegistryME {
             (settings) -> new DoorBlock(BlockSetType.DARK_OAK, settings), AbstractBlock.Settings.copy(Blocks.DARK_OAK_DOOR), true);
     public static final Block BRONZE_DOOR = registerMiscBlock("bronze_door",
             (settings) -> new DoorBlock(BlockSetType.COPPER, settings), AbstractBlock.Settings.copy(Blocks.IRON_DOOR), true);
+    public static final Block BRASS_DOOR = registerMiscBlock("brass_door",
+            (settings) -> new DoorBlock(BlockSetType.COPPER, settings), AbstractBlock.Settings.copy(Blocks.IRON_DOOR), true);
     public static final Block CRUDE_DOOR = registerMiscBlock("crude_door",
             (settings) -> new DoorBlock(BlockSetType.COPPER, settings), AbstractBlock.Settings.copy(Blocks.IRON_DOOR), true);
     public static final Block TREATED_STEEL_DOOR = registerMiscBlock("treated_steel_door",
@@ -509,6 +536,8 @@ public class BlockRegistryME {
     public static final Block AGED_WOOD_TRAPDOOR = registerMiscBlock("aged_wood_trapdoor",
             (settings) -> new TrapdoorBlock(BlockSetType.DARK_OAK, settings), AbstractBlock.Settings.copy(Blocks.DARK_OAK_TRAPDOOR), true);
     public static final Block BRONZE_TRAPDOOR = registerMiscBlock("bronze_trapdoor",
+            (settings) -> new TrapdoorBlock(BlockSetType.COPPER, settings), AbstractBlock.Settings.copy(Blocks.IRON_TRAPDOOR), true);
+    public static final Block BRASS_TRAPDOOR = registerMiscBlock("brass_trapdoor",
             (settings) -> new TrapdoorBlock(BlockSetType.COPPER, settings), AbstractBlock.Settings.copy(Blocks.IRON_TRAPDOOR), true);
     public static final Block CRUDE_TRAPDOOR = registerMiscBlock("crude_trapdoor",
             (settings) -> new TrapdoorBlock(BlockSetType.COPPER, settings), AbstractBlock.Settings.copy(Blocks.IRON_TRAPDOOR), true);
@@ -531,6 +560,11 @@ public class BlockRegistryME {
 
     public static final Block ASH_BLOCK = registerMiscBlock("ash_block",
             (settings) -> new ColoredFallingBlock(new ColorCode(-8356741), settings), AbstractBlock.Settings.copy(Blocks.SAND).strength(DIRT_STRENGTH).sounds(BlockSoundGroup.SAND), true);
+    // the pale ash and cinder that blanket Orodruin's skirt
+    public static final Block PALE_ASH = registerMiscBlock("pale_ash",
+            (settings) -> new ColoredFallingBlock(new ColorCode(-8882830), settings), AbstractBlock.Settings.copy(Blocks.SAND).strength(DIRT_STRENGTH).sounds(BlockSoundGroup.SAND), true);
+    public static final Block PALE_ASH_LAYER = registerMiscBlock("pale_ash_layer",
+            (settings) -> new LayersBlock(settings, PALE_ASH), AbstractBlock.Settings.copy(PALE_ASH), false);
 
     //region VANILLA SLABS
     public static final Block DIRT_SLAB = registerMiscBlock("dirt_slab",
@@ -803,5 +837,7 @@ public class BlockRegistryME {
 
     public static void registerModBlocks() {
         MiddleEarth.LOGGER.logDebugMsg("Registering ModBlocks for " + MiddleEarth.MOD_ID);
+        StoneGravelsME.register();
+        StoneTransitionsME.register();
     }
 }

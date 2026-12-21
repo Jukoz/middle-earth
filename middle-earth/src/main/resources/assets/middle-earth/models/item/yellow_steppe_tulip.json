@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "middle-earth:block/yellow_steppe_tulip", "layer1": "middle-earth:block/yellow_steppe_tulip_flowers" }
+}

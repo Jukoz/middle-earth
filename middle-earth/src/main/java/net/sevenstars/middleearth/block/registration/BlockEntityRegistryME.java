@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.block.registration;
 
+import net.sevenstars.middleearth.block.special.skull.OrcSkullBlockEntity;
 import net.sevenstars.middleearth.features.storage.StorageBlocks;
 
 
@@ -14,25 +15,42 @@ import net.sevenstars.middleearth.features.storage.block.reinforcedChest.Reinfor
 import net.sevenstars.middleearth.features.storage.block.sack.SackBlockEntity;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlockEntity;
 import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlockEntity;
-import net.sevenstars.middleearth.block.special.structureManager.nest.StructureNestBlockEntity;
+import net.sevenstars.middleearth.block.special.structureManager.marker.StructureMarkerBlockEntity;
 import net.sevenstars.middleearth.features.storage.block.wood_pile.WoodPileBlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
+import net.sevenstars.middleearth.block.special.beamlamp.BeamLampBlockEntity;
+import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlockEntity;
+import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlockEntity;
+import net.sevenstars.middleearth.block.special.ringlore.RingLoreGroundTomeBlockEntity;
 
 public class BlockEntityRegistryME {
+    public static BlockEntityType<LapidaryTableBlockEntity> LAPIDARY_TABLE = register("lapidary_table",
+            LapidaryTableBlockEntity::new, DecorativeBlockRegistryME.LAPIDARY_TABLE);
+    public static BlockEntityType<BeamLampBlockEntity> BEAM_LAMP = register("beam_lamp",
+            BeamLampBlockEntity::new,
+            DecorativeBlockRegistryME.CITRINE_BULLSEYE_LAMP, DecorativeBlockRegistryME.MIRDAIN_BEAM_LAMP);
+    public static BlockEntityType<RingLoreGroundTomeBlockEntity> RING_LORE_GROUND_TOME = register("ring_lore_ground_tome",
+            RingLoreGroundTomeBlockEntity::new, DecorativeBlockRegistryME.RING_LORE_GROUND_TOME);
+    public static BlockEntityType<RefineryHearthBlockEntity> REFINERY_HEARTH = register("refinery_hearth",
+            RefineryHearthBlockEntity::new, DecorativeBlockRegistryME.REFINERY_HEARTH);
     public static BlockEntityType<StructureManagerBlockEntity> STRUCTURE_MANAGER = register("structure_manager", StructureManagerBlockEntity::new,
             DecorativeBlockRegistryME.STRUCTURE_MANAGER,
             DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER);
     public static BlockEntityType<StructureManagerBlockEntity> ORC_STRUCTURE_MANAGER = register("orc_structure_manager", StructureManagerBlockEntity::new,
             DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER);
-    public static BlockEntityType<StructureNestBlockEntity> STRUCTURE_NEST = register("structure_nest", StructureNestBlockEntity::new,
-            DecorativeBlockRegistryME.STRUCTURE_NEST);
+    public static BlockEntityType<StructureMarkerBlockEntity> STRUCTURE_MARKER = register("structure_marker", StructureMarkerBlockEntity::new,
+            DecorativeBlockRegistryME.STRUCTURE_MARKER);
 
 
     public static BlockEntityType<OldSkullBlockEntity> OLD_SKULL = register("old_skull", OldSkullBlockEntity::new, DecorativeBlockRegistryME.OLD_SKULL);
+    public static BlockEntityType<OrcSkullBlockEntity> ORC_SKULL = register("orc_skull", OrcSkullBlockEntity::new, DecorativeBlockRegistryME.ORC_SKULL);
+    public static BlockEntityType<net.sevenstars.middleearth.block.special.remains.RemainsBlockEntity> SKELETON = register("skeleton",
+            (pos, state) -> new net.sevenstars.middleearth.block.special.remains.RemainsBlockEntity(BlockEntityRegistryME.SKELETON, pos, state),
+            DecorativeBlockRegistryME.SKELETON, DecorativeBlockRegistryME.ORC_SKELETON);
 
 
     /*public static BlockEntityType<CrockpotBlockEntity> CROCKPOT = register("crockpot", CrockpotBlockEntity::new,
@@ -66,6 +84,7 @@ public class BlockEntityRegistryME {
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.GRAY_POT);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.LARGE_JUG);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.GRAY_VASE);
+        BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.DWARVEN_VASE);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.BROWN_JAR);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.CLAY_JAR);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.GRAY_JAR);
@@ -81,6 +100,8 @@ public class BlockEntityRegistryME {
         BlockEntityType.TRIAL_SPAWNER.addSupportedBlock(DecorativeBlockRegistryME.SPIDER_TRIAL_SPAWNER);
         BlockEntityType.VAULT.addSupportedBlock(DecorativeBlockRegistryME.BRIGAND_VAULT);
         BlockEntityType.VAULT.addSupportedBlock(DecorativeBlockRegistryME.SPIDER_VAULT);
+        BlockEntityType.TRIAL_SPAWNER.addSupportedBlock(DecorativeBlockRegistryME.BARROW_SARCOPHAGUS_SPAWNER);
+        BlockEntityType.VAULT.addSupportedBlock(DecorativeBlockRegistryME.BARROW_VAULT);
     }
 
     public static <T extends BlockEntity> BlockEntityType<T> register(String name,

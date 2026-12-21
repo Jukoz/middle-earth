@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:flour",
+    "middle-earth:flour",
+    "middle-earth:flour",
+    "middle-earth:caraway_seeds"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:caraway_bread"
+  }
+}

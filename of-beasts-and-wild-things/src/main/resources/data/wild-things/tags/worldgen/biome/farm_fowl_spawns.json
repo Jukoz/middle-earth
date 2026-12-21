@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "middle-earth:shire",
+      "required": false
+    },
+    {
+      "id": "middle-earth:shire_edge",
+      "required": false
+    },
+    {
+      "id": "middle-earth:shire_hills",
+      "required": false
+    }
+  ]
+}

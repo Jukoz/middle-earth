@@ -1,0 +1,23 @@
+{
+  "biomes": [
+    "middle-earth:anduin_vales",
+    "middle-earth:anduin_vales_forest",
+    "middle-earth:great_river",
+    "middle-earth:eastern_rhovanion",
+    "middle-earth:eastern_rhovanion_forest",
+    "middle-earth:southeast_rhovanion",
+    "middle-earth:southeast_rhovanion_field",
+    "middle-earth:northern_rhovanion_forest",
+    "middle-earth:northern_rhovanion_hills"
+  ],
+  "coverage": 0.45,
+  "darkness": 0.08,
+  "tint": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "base": 320,
+  "thickness": 100,
+  "mist": 0.8
+}

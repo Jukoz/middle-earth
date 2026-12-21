@@ -1,0 +1,233 @@
+{
+  "name": "middle-earth:longbeards_deep_top_room",
+  "fallback": "middle-earth:longbeards/rooms_fallback",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_corridor_straight",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_top_hub",
+        "max_count": 1,
+        "priority": true
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_corridor_left",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_top_hub",
+        "max_count": 1,
+        "priority": true
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_corridor_right",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_top_hub",
+        "max_count": 1,
+        "priority": true
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_gallery",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_top_hub",
+        "max_count": 1,
+        "priority": true
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_corridor_straight",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_corridor",
+        "max_count": 18
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_corridor_left",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_corridor",
+        "max_count": 18
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_corridor_right",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_corridor",
+        "max_count": 18
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_corridor_bridge",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_corridor",
+        "max_count": 18
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/deep_top_gallery",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_corridor",
+        "max_count": 18
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:longbeards/rooms/living_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:longbeards/rooms/quarters",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:longbeards/rooms/storage_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/smith_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_smithy",
+        "max_count": 1
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/feast_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_feast",
+        "max_count": 4
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/barracks_room",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_barracks",
+        "max_count": 4
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/provision_store",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_provisions",
+        "max_count": 2
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/brewery",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_brewery",
+        "max_count": 2
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/trade_hall",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_trade_hall",
+        "max_count": 2
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/great_hall",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_deep_great_hall",
+        "max_count": 1,
+        "priority": true
+      }
+    }
+  ]
+}

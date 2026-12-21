@@ -1,0 +1,34 @@
+{
+  "biomes": [
+    "middle-earth:misty_mountains_base",
+    "middle-earth:misty_mountains",
+    "middle-earth:misty_mountains_peaks",
+    "middle-earth:blue_mountains_foothills",
+    "middle-earth:blue_mountains_base",
+    "middle-earth:blue_mountains",
+    "middle-earth:blue_mountains_high_lands",
+    "middle-earth:blue_mountains_peaks",
+    "middle-earth:blue_mountains_woods",
+    "middle-earth:white_mountains_base",
+    "middle-earth:white_mountains",
+    "middle-earth:white_mountains_peaks",
+    "middle-earth:celebdil_base",
+    "middle-earth:celebdil",
+    "middle-earth:celebdil_peaks",
+    "middle-earth:fanuidhol_base",
+    "middle-earth:fanuidhol",
+    "middle-earth:fanuidhol_peaks"
+  ],
+  "coverage": 0.65,
+  "darkness": 0.22,
+  "tint": [
+    0.97,
+    0.98,
+    1.0
+  ],
+  "base": 400,
+  "thickness": 150,
+  "caps": 1.2,
+  "mist": 0.5,
+  "cold": 0.55
+}

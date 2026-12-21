@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "R": "middle-earth:raw_opal"
+  },
+  "result": {
+    "id": "middle-earth:opal_block",
+    "count": 1
+  }
+}

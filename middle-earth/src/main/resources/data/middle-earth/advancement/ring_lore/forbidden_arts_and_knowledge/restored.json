@@ -1,0 +1,63 @@
+{
+  "parent": "middle-earth:ring_lore/forbidden_arts_and_knowledge/found",
+  "display": {
+    "icon": {
+      "id": "middle-earth:ring_lore_tome",
+      "components": {
+        "middle-earth:ring_lore_tome": "middle-earth:forbidden_arts_and_knowledge",
+        "middle-earth:lore_pages": [
+          "middle-earth:of_fea_bound",
+          "middle-earth:the_adunaic_mode",
+          "middle-earth:the_black_tongue",
+          "middle-earth:of_purging_the_dross",
+          "middle-earth:of_flaws_and_fetters",
+          "middle-earth:fate_of_the_nine",
+          "middle-earth:the_one"
+        ]
+      }
+    },
+    "title": {
+      "translate": "advancement.middle-earth.ring_lore.restored.title",
+      "with": [
+        {
+          "translate": "ring_lore_tome.middle-earth.forbidden_arts_and_knowledge"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancement.middle-earth.ring_lore.restored.description",
+      "with": [
+        {
+          "translate": "ring_lore_tome.middle-earth.forbidden_arts_and_knowledge"
+        }
+      ]
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "of_fea_bound": {
+      "trigger": "minecraft:impossible"
+    },
+    "the_adunaic_mode": {
+      "trigger": "minecraft:impossible"
+    },
+    "the_black_tongue": {
+      "trigger": "minecraft:impossible"
+    },
+    "of_purging_the_dross": {
+      "trigger": "minecraft:impossible"
+    },
+    "of_flaws_and_fetters": {
+      "trigger": "minecraft:impossible"
+    },
+    "fate_of_the_nine": {
+      "trigger": "minecraft:impossible"
+    },
+    "the_one": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

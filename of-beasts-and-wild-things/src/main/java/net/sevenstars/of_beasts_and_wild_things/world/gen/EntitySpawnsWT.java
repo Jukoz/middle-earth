@@ -8,6 +8,7 @@ import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.world.Heightmap;
 import net.sevenstars.of_beasts_and_wild_things.entity.EntitiesWT;
+import net.sevenstars.of_beasts_and_wild_things.entity.waterfowl.WaterfowlEntity;
 import net.sevenstars.of_beasts_and_wild_things.utils.BiomeTagsWT;
 
 public class EntitySpawnsWT {
@@ -35,5 +36,13 @@ public class EntitySpawnsWT {
                 50, 2, 6);
         SpawnRestriction.register(EntitiesWT.DEER, SpawnLocationTypes.ON_GROUND,
                 Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, AnimalEntity::isValidNaturalSpawn);
+
+        // Ducks and geese: wild on rivers, lakes and marshes, white farm birds where farm_fowl_spawns says
+        BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTagsWT.DUCK_SPAWNS), SpawnGroup.CREATURE, EntitiesWT.DUCK, 8, 2, 4);
+        BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTagsWT.GOOSE_SPAWNS), SpawnGroup.CREATURE, EntitiesWT.GOOSE, 5, 2, 4);
+        SpawnRestriction.register(EntitiesWT.DUCK, SpawnLocationTypes.ON_GROUND,
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, WaterfowlEntity::canSpawn);
+        SpawnRestriction.register(EntitiesWT.GOOSE, SpawnLocationTypes.ON_GROUND,
+                Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, WaterfowlEntity::canSpawn);
     }
 }

@@ -1,0 +1,16 @@
+{
+  "biomes": [
+    "middle-earth:dorwinion",
+    "middle-earth:dorwinion_lavender_field",
+    "middle-earth:dorwinion_hills"
+  ],
+  "coverage": 0.25,
+  "darkness": 0.0,
+  "tint": [
+    1.0,
+    0.95,
+    0.82
+  ],
+  "base": 360,
+  "thickness": 70
+}

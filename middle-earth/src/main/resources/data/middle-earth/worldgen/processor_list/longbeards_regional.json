@@ -1,0 +1,26 @@
+{
+  "processors": [
+    {
+      "processor_type": "middle-earth:regional_stone",
+      "regions": [
+        {
+          "biomes": "#middle-earth:regional_stone/iron_hills",
+          "swaps": [
+            {
+              "from": "gilded_green_tuff",
+              "to": "hematite"
+            },
+            {
+              "from": "green_tuff",
+              "to": "hematite"
+            },
+            {
+              "from": "dolomite",
+              "to": "ironstone"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

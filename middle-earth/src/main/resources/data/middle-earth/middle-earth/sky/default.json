@@ -1,0 +1,12 @@
+{
+  "default": true,
+  "coverage": 0.45,
+  "darkness": 0.1,
+  "tint": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "base": 320,
+  "thickness": 100
+}

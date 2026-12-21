@@ -1,0 +1,20 @@
+{
+  "biomes": [
+    "middle-earth:dead_marshes",
+    "middle-earth:dead_marshes_water",
+    "middle-earth:nindalf",
+    "middle-earth:long_marshes",
+    "middle-earth:waste_pond"
+  ],
+  "coverage": 0.8,
+  "darkness": 0.45,
+  "tint": [
+    0.8,
+    0.85,
+    0.75
+  ],
+  "base": 290,
+  "thickness": 100,
+  "mist": 1.0,
+  "gloom": 0.4
+}

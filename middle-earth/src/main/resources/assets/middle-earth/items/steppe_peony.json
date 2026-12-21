@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "middle-earth:item/steppe_peony",
+    "tints": [ { "type": "minecraft:grass", "downfall": 1.0, "temperature": 0.5 } ]
+  }
+}

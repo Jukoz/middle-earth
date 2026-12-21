@@ -22,6 +22,10 @@ public class BlockDrops {
     static {
         RegistrationLists.prepend(blocks, new ArrayList<Block>() {
         {
+            add(DecorativeBlockRegistryME.CITRINE_BULLSEYE_LAMP);
+            add(DecorativeBlockRegistryME.MIRDAIN_BEAM_LAMP);
+            add(DecorativeBlockRegistryME.CRYSTAL_MIRROR);
+            add(DecorativeBlockRegistryME.LIGHT_CONCENTRATOR);
             add(DecorativeBlockRegistryME.SILVER_LANTERN);
             add(DecorativeBlockRegistryME.WALL_SILVER_LANTERN);
             add(DecorativeBlockRegistryME.ELVEN_LANTERN);
@@ -48,6 +52,9 @@ public class BlockDrops {
 
             add(DecorativeBlockRegistryME.TAPPER);
 
+            add(DecorativeBlockRegistryME.BEAM_AGED_WOOD);
+            add(DecorativeBlockRegistryME.BEAM_TREATED_WOOD);
+
             add(DecorativeBlockRegistryME.BROWN_JUG);
             add(DecorativeBlockRegistryME.GRAY_POT);
             add(DecorativeBlockRegistryME.LARGE_JUG);
@@ -55,6 +62,7 @@ public class BlockDrops {
             add(DecorativeBlockRegistryME.AMPHORA);
             add(DecorativeBlockRegistryME.BROWN_AMPHORA);
             add(DecorativeBlockRegistryME.GRAY_VASE);
+            add(DecorativeBlockRegistryME.DWARVEN_VASE);
 
             add(DecorativeBlockRegistryME.BROWN_JAR);
             add(DecorativeBlockRegistryME.CLAY_JAR);
@@ -69,12 +77,16 @@ public class BlockDrops {
 
             add(DecorativeBlockRegistryME.OLD_SKULL);
             add(DecorativeBlockRegistryME.SKELETON);
+            add(DecorativeBlockRegistryME.ORC_SKULL);
+            add(DecorativeBlockRegistryME.ORC_SKELETON);
 
             add(DecorativeBlockRegistryME.CANDLE_HEAP);
             add(DecorativeBlockRegistryME.CANDLE_HOLDER);
             add(DecorativeBlockRegistryME.CERAMIC_LAMP);
             add(DecorativeBlockRegistryME.SMALL_BRONZE_CHANDELIER);
+            add(DecorativeBlockRegistryME.SMALL_BRASS_CHANDELIER);
             add(DecorativeBlockRegistryME.BRONZE_CHANDELIER);
+            add(DecorativeBlockRegistryME.BRASS_CHANDELIER);
             add(DecorativeBlockRegistryME.SMALL_CHANDELIER);
             add(DecorativeBlockRegistryME.CHANDELIER);
 
@@ -90,7 +102,9 @@ public class BlockDrops {
             add(DecorativeBlockRegistryME.ROPE);
 
             add(DecorativeBlockRegistryME.BRONZE_CHAIN);
+            add(DecorativeBlockRegistryME.BRASS_CHAIN);
             add(DecorativeBlockRegistryME.BRONZE_BROAD_CHAIN);
+            add(DecorativeBlockRegistryME.BRASS_BROAD_CHAIN);
             add(DecorativeBlockRegistryME.CRUDE_CHAIN);
             add(DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN);
             add(DecorativeBlockRegistryME.SPIKY_CHAIN);
@@ -196,6 +210,7 @@ public class BlockDrops {
             add(SmithingBlocks.ORCISH_TREATED_ANVIL);
 
             add(SmithingBlocks.BELLOWS);
+            add(SmithingBlocks.QUENCHING_BARREL);
 
             add(DecorativeBlockRegistryME.TREATED_WOOD_LADDER);
             add(DecorativeBlockRegistryME.TREATED_WOOD_STOOL);
@@ -207,6 +222,7 @@ public class BlockDrops {
             add(DecorativeBlockRegistryME.DWARVEN_GROUND_BOOK);
 
             add(NatureBlockRegistryME.ELANOR);
+            add(NatureBlockRegistryME.SEREGON);
             add(NatureBlockRegistryME.MALLOS);
             add(NatureBlockRegistryME.NIPHREDIL);
             add(NatureBlockRegistryME.SIMBELMYNE);

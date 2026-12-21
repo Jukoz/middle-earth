@@ -12,6 +12,8 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 
 public class StoneChairBlock extends SeatBlock implements Waterloggable {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
 
     public StoneChairBlock(Settings settings) {
         super(settings);
@@ -19,6 +21,11 @@ public class StoneChairBlock extends SeatBlock implements Waterloggable {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch(state.get(Properties.HORIZONTAL_FACING)) {
             case WEST -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(2, 0, 0, 16, 10, 16), Block.createCuboidShape(13, 10, 0, 16, 16, 16), BooleanBiFunction.OR);
             case EAST -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(0, 0, 0, 14, 10, 16), Block.createCuboidShape(0, 10, 0, 3, 16, 16), BooleanBiFunction.OR);

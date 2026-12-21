@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "middle-earth:block/weapon_rack_part"
+      }
+    }
+  ]
+}

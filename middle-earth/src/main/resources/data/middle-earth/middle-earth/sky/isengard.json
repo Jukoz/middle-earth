@@ -1,0 +1,17 @@
+{
+  "biomes": [
+    "middle-earth:isengard",
+    "middle-earth:isengard_hill",
+    "middle-earth:nan_curunir"
+  ],
+  "coverage": 0.8,
+  "darkness": 0.5,
+  "tint": [
+    0.78,
+    0.74,
+    0.7
+  ],
+  "base": 300,
+  "thickness": 110,
+  "plume": 0.6
+}

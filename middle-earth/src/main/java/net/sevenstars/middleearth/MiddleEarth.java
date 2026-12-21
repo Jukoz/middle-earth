@@ -6,10 +6,12 @@ import net.sevenstars.middleearth.features.Features;
 import net.sevenstars.middleearth.features.building.GenericBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
+import net.sevenstars.middleearth.features.generation.Generation;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
 import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.api.utils.ModLogger;
+import net.sevenstars.middleearth.features.npcs.Npcs;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.config.ServerConfigME;
@@ -20,6 +22,7 @@ import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.ai.brain.ActivitiesME;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
 import net.sevenstars.middleearth.entity.ai.brain.SensorsME;
+import net.sevenstars.middleearth.features.npcs.ai.NpcSensors;
 import net.sevenstars.middleearth.event.EventRegistryME;
 import net.sevenstars.middleearth.gui.ScreenHandlerRegistryME;
 import net.sevenstars.middleearth.item.*;
@@ -38,19 +41,25 @@ import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.api.utils.IdentifierUtil;
 import net.sevenstars.middleearth.utils.LootModifiers;
 import net.sevenstars.middleearth.utils.resources.FileUtils;
-import net.sevenstars.middleearth.world.StartInMiddleEarth;
-import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
-import net.sevenstars.middleearth.world.biomes.surface.MapBasedBiomePool;
-import net.sevenstars.middleearth.world.biomes.surface.MapBiomeData;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
-import net.sevenstars.middleearth.world.gen.CustomWorldGeneration;
-import net.sevenstars.middleearth.world.map.MiddleEarthMapGeneration;
-import net.sevenstars.middleearth.world.spawners.EntitySpawningME;
+import net.sevenstars.middleearth.block.special.lapidarytable.LapidaryTableBlock;
+import net.sevenstars.middleearth.block.special.refinery.RefineryPartBlock;
+import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
+import net.sevenstars.middleearth.item.items.rings.RingKnowledge;
+import net.sevenstars.middleearth.item.items.rings.RingLoreChestLoot;
+import net.sevenstars.middleearth.item.items.rings.RingSlot;
+import net.sevenstars.middleearth.light.BeamLights;
+import net.sevenstars.middleearth.light.HeldLights;
+import net.sevenstars.middleearth.light.LanternToggling;
+import net.sevenstars.middleearth.recipe.lapidary.GemKnowledge;
+import net.sevenstars.middleearth.recipe.lapidary.LapidaryKnowledge;
+
+import net.sevenstars.middleearth.wheel.ActionWheels;
+import net.sevenstars.middleearth.wheel.CrosshairHuds;
 
 public class MiddleEarth implements ModInitializer {
 	public static final String MOD_ID = "middle-earth";
 	public static final String OLD_MOD_ID = "me";
-	public static final String MOD_VERSION = "1.0.0-1.21.8-beta";
+	public static final String MOD_VERSION = "1.1.0-1.21.11-xper";
 	public static final boolean IS_DEBUG = true;
 	public static final boolean ENABLE_INSTANT_BOOTING = true;
 	public static final ModLogger LOGGER = new ModLogger(MOD_ID, IS_DEBUG);
@@ -68,14 +77,19 @@ public class MiddleEarth implements ModInitializer {
 		LOGGER.logInfoMsg("");
 		LOGGER.logInfoMsg("================ MiddleEarth ================");
 
+		net.sevenstars.middleearth.perf.GenTraffic.init();
 		ServerNetworkHandlerME.register(new ConnectionToClient());
+		Npcs.register();
 		EventRegistryME.register();
-		StartInMiddleEarth.register();
-
+		net.sevenstars.middleearth.config.WeatherConfigME.load();
+		net.sevenstars.middleearth.config.GameplayConfigSync.register();
 		// register on server start
 		// *** FABRIC EVENT ***
 		ServerLifecycleEvents.SERVER_STARTING.register(
-				server -> ServerConfigME.registerConfigs()
+				server -> {
+					ServerConfigME.registerConfigs();
+					net.sevenstars.middleearth.config.GameplayConfigME.reload();
+				}
 		);
 
 		RecipesME.registerRecipes();
@@ -128,10 +142,11 @@ public class MiddleEarth implements ModInitializer {
 
 
 		EntitiesME.registerModEntities();
-		EntitySpawningME.addSpawns();
+		net.sevenstars.middleearth.loot.LootTablesME.registerModLootTables();
 
 		// Entity AI
 		SensorsME.registerModSensors();
+		NpcSensors.register();
 		ActivitiesME.registerModActivities();
 		MemoryModulesME.registerModMemoryModules();
 
@@ -139,24 +154,40 @@ public class MiddleEarth implements ModInitializer {
 		ParticleTypeRegistryME.registerParticleTypes();
 		StatusEffectRegistryME.registerStatusEffects();
 
-		DimensionRegistryME.register();
-		MapBiomeData.loadBiomes();
-		BiomeKeyRegistryME.registerModBiomes();
-		MapBasedBiomePool.loadBiomes();
+		Generation.register();
 
-		CustomWorldGeneration.generateModWorldGen();
 		LootModifiers.modifyLootTables();
+		GemKnowledge.register();
+		RingKnowledge.register();
+		LapidaryKnowledge.register();
+		RingSlot.register();
+		RingLoreChestLoot.register();
+		LapidaryTableBlock.registerEvents();
+		RefineryPartBlock.registerEvents();
+		RefineryTongsItem.registerEvents();
+		net.sevenstars.middleearth.features.smithing.block.shapingAnvil.AnvilClicks.register();
+		net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleClicks.register();
+		net.sevenstars.middleearth.features.smithing.block.castingbench.CastingBenchClicks.register();
+		net.sevenstars.middleearth.features.smithing.heat.Cooling.register();
+		net.sevenstars.middleearth.features.smithing.block.shapingAnvil.AnvilGrip.register();
+		net.sevenstars.middleearth.features.smithing.block.forge.ForgeHold.register();
+		net.sevenstars.middleearth.features.smithing.block.forge.ForgeClicks.register();
+		net.sevenstars.middleearth.features.smithing.block.OilCauldron.register();
 		InscriptionWordBank.addWordsToBank();
+		net.sevenstars.middleearth.entity.beard.PlayerBeard.register();
+		net.sevenstars.middleearth.entity.appearance.PlayerAppearance.register();
+		HeldLights.registerDefaults();
+		BeamLights.register();
+		LanternToggling.register();
 
 		// Dynamic Data
         DynamicRegistriesME.register();
+        ActionWheels.register();
+        CrosshairHuds.register();
+        net.sevenstars.middleearth.features.smithing.block.shapingAnvil.AnvilWheels.register();
+        net.sevenstars.middleearth.features.smithing.block.crucible.CrucibleWheels.register();
+        net.sevenstars.middleearth.features.smithing.block.castingbench.CastingBenchWheels.register();
 		RegistriesME.registerRegistryAliases();
-
-		try {
-			new MiddleEarthMapGeneration();
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
 	}
 
 	// Logger
@@ -189,10 +220,19 @@ public class MiddleEarth implements ModInitializer {
 		String id = base.toString();
 		return Identifier.of(id + suffix);
 	}
+	// NPC layers ask for these every frame, so each prefixed id is built once
+	private static final java.util.Map<Identifier, java.util.Map<Identifier, Identifier>> PREFIXED = new java.util.concurrent.ConcurrentHashMap<>();
 	public static Identifier appendPrefix(Identifier base, Identifier prefixId) {
 		if(base == null)
 			return null;
-		return base.withPrefixedPath(String.format("%s/", prefixId.getPath()));
+		java.util.Map<Identifier, Identifier> byBase = PREFIXED.get(prefixId);
+		if (byBase == null) byBase = PREFIXED.computeIfAbsent(prefixId, k -> new java.util.concurrent.ConcurrentHashMap<>());
+		Identifier prefixed = byBase.get(base);
+		if (prefixed == null) {
+			prefixed = base.withPrefixedPath(prefixId.getPath() + "/");
+			byBase.put(base, prefixed);
+		}
+		return prefixed;
 	}
 
 	// Translation Keys

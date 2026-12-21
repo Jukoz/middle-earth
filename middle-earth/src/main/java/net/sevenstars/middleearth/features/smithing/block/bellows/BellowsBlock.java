@@ -27,8 +27,11 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
+import net.sevenstars.middleearth.block.special.refinery.RefineryLayout;
 
 public class BellowsBlock extends BlockWithEntity {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
 
     public BellowsBlock(Settings settings) {
@@ -61,6 +64,11 @@ public class BellowsBlock extends BlockWithEntity {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return Block.createCuboidShape(3, 0, 3, 13, 7, 13);
     }
 
@@ -129,6 +137,8 @@ public class BellowsBlock extends BlockWithEntity {
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing());
+        // in a refinery build it turns to blow at its base block
+        Direction refinery = RefineryLayout.bellowsFacing(ctx.getWorld(), ctx.getBlockPos());
+        return this.getDefaultState().with(FACING, refinery != null ? refinery : ctx.getHorizontalPlayerFacing());
     }
 }

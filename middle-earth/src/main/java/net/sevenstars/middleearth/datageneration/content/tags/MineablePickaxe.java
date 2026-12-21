@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 
 public class MineablePickaxe {
     public static List<Block> baseStoneOverworld = new ArrayList<>() {
@@ -18,10 +19,27 @@ public class MineablePickaxe {
 
     public static List<Block> blocks = new ArrayList<>() {
         {
+            for (var t : net.sevenstars.middleearth.block.registration.StoneTransitionsME.ALL) {
+                add(t.block());
+                baseStoneOverworld.add(t.block());
+            }
+            for (Block marble : List.of(net.sevenstars.middleearth.block.registration.StoneTransitionsME.BLUE_MARBLE,
+                    net.sevenstars.middleearth.block.registration.StoneTransitionsME.GREEN_MARBLE,
+                    net.sevenstars.middleearth.block.registration.StoneTransitionsME.RED_MARBLE)) {
+                add(marble);
+                baseStoneOverworld.add(marble);
+            }
             add(BlockRegistryME.POINTED_GALONN);
+            add(BlockRegistryME.POINTED_CALCITE);
+            add(BlockRegistryME.POINTED_BASALT);
             add(BlockRegistryME.POINTED_LIMESTONE);
             add(BlockRegistryME.POINTED_DOLOMITE);
             add(BlockRegistryME.POINTED_IZHERABAN);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.LOOSE_FLAGSTONE);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.DART_SLIT);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.SLUICE_GRATE);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.CRACKED_CEILING);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.ROTTEN_FLOOR);
 
             add(DecorativeBlockRegistryME.STONE_LECTERN);
             add(DecorativeBlockRegistryME.CHISELED_DOLOMITE_BOOKSHELF);
@@ -33,6 +51,12 @@ public class MineablePickaxe {
             add(DecorativeBlockRegistryME.DIORITE_STATUE);
             add(DecorativeBlockRegistryME.GABBRO_STATUE);
             add(DecorativeBlockRegistryME.GALONN_STATUE);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE_AGED);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE_CRACKED);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE_MOSSY);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE_RUINED);
+            add(DecorativeBlockRegistryME.NOLDORIN_MOSAIC);
             add(DecorativeBlockRegistryME.KHAGALABAN_STATUE);
             add(DecorativeBlockRegistryME.MEDGON_SPIKE);
             add(DecorativeBlockRegistryME.PUMICE_STATUE);
@@ -45,7 +69,9 @@ public class MineablePickaxe {
             add(BlockRegistryME.BURZUM_SPIKES);
 
             add(DecorativeBlockRegistryME.BRONZE_CHAIN);
+            add(DecorativeBlockRegistryME.BRASS_CHAIN);
             add(DecorativeBlockRegistryME.BRONZE_BROAD_CHAIN);
+            add(DecorativeBlockRegistryME.BRASS_BROAD_CHAIN);
             add(DecorativeBlockRegistryME.CRUDE_CHAIN);
             add(DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN);
             add(DecorativeBlockRegistryME.SPIKY_CHAIN);
@@ -55,14 +81,18 @@ public class MineablePickaxe {
 
             add(BlockRegistryME.RAW_MITHRIL_BLOCK);
             add(BlockRegistryME.MITHRIL_BLOCK);
+            add(BlockRegistryME.THIKIL_MAHALUL_BLOCK);
             add(BlockRegistryME.RAW_TIN_BLOCK);
+            add(BlockRegistryME.RAW_ZINC_BLOCK);
             add(BlockRegistryME.TIN_BLOCK);
+            add(BlockRegistryME.ZINC_BLOCK);
             add(BlockRegistryME.RAW_LEAD_BLOCK);
             add(BlockRegistryME.LEAD_BLOCK);
             add(BlockRegistryME.RAW_SILVER_BLOCK);
             add(BlockRegistryME.SILVER_BLOCK);
 
             add(BlockRegistryME.BRONZE_BLOCK);
+            add(BlockRegistryME.BRASS_BLOCK);
             add(BlockRegistryME.CRUDE_BLOCK);
             add(BlockRegistryME.STEEL_BLOCK);
             add(BlockRegistryME.KHAZAD_STEEL_BLOCK);
@@ -71,6 +101,12 @@ public class MineablePickaxe {
 
             add(BlockRegistryME.ADAMANT_BLOCK);
             add(BlockRegistryME.RUBY_BLOCK);
+            add(NatureBlockRegistryME.GEM_ORE);
+            add(BlockRegistryME.BERYL_BLOCK);
+            add(BlockRegistryME.HADORITE_BLOCK);
+            add(BlockRegistryME.OPAL_BLOCK);
+            add(BlockRegistryME.ONYX_BLOCK);
+            add(BlockRegistryME.MOONSTONE_BLOCK);
             add(BlockRegistryME.SAPPHIRE_BLOCK);
 
             add(DecorativeBlockRegistryME.BIG_BRAZIER);
@@ -92,19 +128,32 @@ public class MineablePickaxe {
             add(DecorativeBlockRegistryME.ORCISH_WALL_SCONCE);
 
             add(BlockRegistryME.BRONZE_DOOR);
+            add(BlockRegistryME.BRASS_DOOR);
             add(BlockRegistryME.CRUDE_DOOR);
             add(BlockRegistryME.TREATED_STEEL_DOOR);
             add(BlockRegistryME.BRONZE_TRAPDOOR);
+            add(BlockRegistryME.BRASS_TRAPDOOR);
             add(BlockRegistryME.CRUDE_TRAPDOOR);
             add(BlockRegistryME.TREATED_STEEL_TRAPDOOR);
 
             add(BlockRegistryME.BRONZE_BARS);
+            add(BlockRegistryME.BRASS_BARS);
             add(BlockRegistryME.CRUDE_BARS);
             add(BlockRegistryME.TREATED_STEEL_BARS);
             add(BlockRegistryME.BURZUM_BARS);
             add(BlockRegistryME.GILDED_BARS);
 
             add(SmithingBlocks.FORGE);
+            add(SmithingBlocks.DWARVEN_FORGE);
+            add(SmithingBlocks.ELVEN_FORGE);
+            add(SmithingBlocks.ORCISH_FORGE);
+            add(SmithingBlocks.CRUCIBLE);
+            add(SmithingBlocks.FOUNDRY);
+            add(SmithingBlocks.DWARVEN_FOUNDRY);
+            add(SmithingBlocks.ELVEN_FOUNDRY);
+            add(SmithingBlocks.ORCISH_FOUNDRY);
+            add(SmithingBlocks.COAL_FORGE);
+            add(SmithingBlocks.CASTING_BENCH);
 
             add(SmithingBlocks.STONE_ANVIL);
             add(SmithingBlocks.TREATED_ANVIL);

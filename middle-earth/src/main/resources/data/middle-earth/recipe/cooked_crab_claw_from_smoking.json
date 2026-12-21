@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "middle-earth:raw_crab_claw",
+  "result": {
+    "id": "middle-earth:cooked_crab_claw"
+  }
+}

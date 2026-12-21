@@ -1,0 +1,9 @@
+{
+  "type": "high",
+  "steady": true,
+  "x": 137600,
+  "z": 158000,
+  "radius": 36000,
+  "depth": 0.55,
+  "season_shift": 8000
+}

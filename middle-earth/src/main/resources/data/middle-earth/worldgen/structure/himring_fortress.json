@@ -1,0 +1,7 @@
+{
+  "type": "middle-earth:himring_fortress",
+  "biomes": "#middle-earth:has_structure/himring_fortress",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

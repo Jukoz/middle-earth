@@ -1,0 +1,7 @@
+{
+  "biomes": [
+    "middle-earth:ocean",
+    "middle-earth:ocean_coast"
+  ],
+  "never_freezes": true
+}

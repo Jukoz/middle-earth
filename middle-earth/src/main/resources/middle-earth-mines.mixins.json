@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.sevenstars.middleearth.mixin.mines",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "JigsawMinesMixin",
+    "MineBeardMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

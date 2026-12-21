@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middle-earth:block/crucible"
+    },
+    "facing=south": {
+      "model": "middle-earth:block/crucible",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middle-earth:block/crucible",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "middle-earth:block/crucible",
+      "y": 90
+    }
+  }
+}

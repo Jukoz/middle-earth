@@ -33,8 +33,16 @@ public class ServerConfigME {
     public static int SHARPNESS_MAX_LEVEL;
     /** Amount of levels that a power enchant can have in Middle-earth**/
     public static int POWER_MAX_LEVEL;
+    /** Should lanterns, candles and lit helmets carried by players light their surroundings? (Beam lamps always do.) **/
+    public static boolean ENABLE_HELD_AMBIENT_LIGHT;
     /** Global Mob Cap**/
     public static int GLOBAL_MOB_CAP;
+    /** World Update Performance preset: low, standard or high **/
+    public static String PERFORMANCE_PRESET;
+    /** Should the World Update step its preset down while the server lags, and back up once it recovers? **/
+    public static boolean PERFORMANCE_AUTO;
+
+    public static boolean NAME_FILTER;
 
     public static void registerConfigs() {
         configs = new ConfigProvider();
@@ -72,6 +80,14 @@ public class ServerConfigME {
         configs.addKeyValuePair(new Pair<>("enableProceduralStructures", true), "boolean");
         configs.addDescription(translate("description.world.line_4"));
         configs.addKeyValuePair(new Pair<>("globalMobCap", 50), "int");
+        configs.addDescription("Should lanterns, candles and lit helmets carried by players light their surroundings? Beam lamps always light. Particles are unaffected.");
+        configs.addKeyValuePair(new Pair<>("enableHeldAmbientLight", true), "boolean");
+        configs.addDescription("World Update Performance preset: low, standard or high. Sets NPC detail distances, the live fight cap, the pathfinding queue and NPC sight range together.");
+        configs.addKeyValuePair(new Pair<>("performancePreset", "standard"), "low, standard, high");
+        configs.addDescription("Should the World Update step its preset down a level while the server lags for a minute, and back up once it recovers?");
+        configs.addKeyValuePair(new Pair<>("performanceAuto", false), "boolean");
+        configs.addDescription("Should names players give to settlements, fellowships and market stalls be checked against the World Update name filter?");
+        configs.addKeyValuePair(new Pair<>("nameFilter", true), "boolean");
         configs.addLineJump();
 
         // PlayerFactionPayload configurations
@@ -113,6 +129,10 @@ public class ServerConfigME {
         ENABLE_RETURN_TO_OVERWORLD = CONFIG.getOrDefault("enableReturnToOverworld", true);
         ENABLE_PROCEDURAL_STRUCTURES = CONFIG.getOrDefault("enableProceduralStructures", true);
         GLOBAL_MOB_CAP = CONFIG.getOrDefault("globalMobCap", 50);
+        ENABLE_HELD_AMBIENT_LIGHT = CONFIG.getOrDefault("enableHeldAmbientLight", true);
+        PERFORMANCE_PRESET = CONFIG.getOrDefault("performancePreset", "standard");
+        PERFORMANCE_AUTO = CONFIG.getOrDefault("performanceAuto", false);
+        NAME_FILTER = CONFIG.getOrDefault("nameFilter", true);
 
         // PlayerFactionPayload configurations
         ENABLE_FACTION_RESET = CONFIG.getOrDefault("enableFactionReset", true);

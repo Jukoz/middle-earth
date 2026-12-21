@@ -1,0 +1,25 @@
+{
+  "biomes": [
+    "middle-earth:dunland",
+    "middle-earth:dunland_foothills",
+    "middle-earth:dunland_hills",
+    "middle-earth:northern_dunland_glade",
+    "middle-earth:enedwaith",
+    "middle-earth:enedwaith_field",
+    "middle-earth:enedwaith_wheat_field",
+    "middle-earth:minhiriath",
+    "middle-earth:minhiriath_wheat_field",
+    "middle-earth:druwaith_iaur"
+  ],
+  "coverage": 0.7,
+  "darkness": 0.3,
+  "tint": [
+    0.92,
+    0.94,
+    0.96
+  ],
+  "base": 300,
+  "thickness": 110,
+  "mist": 0.6,
+  "rain_bias": 0.3
+}

@@ -76,6 +76,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         TagKey<Item> nugget_shaping = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "nugget_shaping"));
 
         TagKey<Item> tin_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "tin_ores"));
+        TagKey<Item> zinc_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "zinc_ores"));
         TagKey<Item> lead_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "lead_ores"));
         TagKey<Item> silver_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "silver_ores"));
         TagKey<Item> mithril_ores = TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "mithril_ores"));
@@ -208,6 +209,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         bones.add(ResourceItemsME.FANG);
 
         feathers.add(ResourceItemsME.SWAN_FEATHER);
+        feathers.add(ItemsWT.DUCK_FEATHER);
         feathers.add(Items.FEATHER);
 
         EquipmentItemsME.helmetAttachments.forEach(cloaks::add);
@@ -225,7 +227,9 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
         chains.add(Items.IRON_CHAIN);
         chains.add(DecorativeBlockRegistryME.BRONZE_CHAIN.asItem());
+        chains.add(DecorativeBlockRegistryME.BRASS_CHAIN.asItem());
         chains.add(DecorativeBlockRegistryME.BRONZE_BROAD_CHAIN.asItem());
+        chains.add(DecorativeBlockRegistryME.BRASS_BROAD_CHAIN.asItem());
         chains.add(DecorativeBlockRegistryME.CRUDE_CHAIN.asItem());
         chains.add(DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN.asItem());
         chains.add(DecorativeBlockRegistryME.SPIKY_CHAIN.asItem());
@@ -288,6 +292,10 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // HIDE Beards
         characterHideBeard.add(EquipmentItemsME.CLOSED_MAIL_COIF);
         characterHideBeard.add(EquipmentItemsME.KETTLE_HAT_WITH_CLOSED_COIF);
+        characterHideBeard.add(EquipmentItemsME.MORDOR_GREAT_HELMET);
+        characterHideBeard.add(EquipmentItemsME.RUSTED_MORDOR_GREAT_HELMET);
+        characterHideBeard.add(EquipmentItemsME.BLACK_URUK_FACE_PLATE_HELMET);
+        characterHideBeard.add(EquipmentItemsME.BEEKEEPER_MASK);
 
         for (OreStoneSetRegistryME.OreRockSet set : OreStoneSetRegistryME.sets) {
             if(set.coal_ore() != null) {
@@ -301,6 +309,10 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
             if(set.tin_ore() != null) {
                 valueLookupBuilder(tin_ores)
                         .add(set.tin_ore().asItem());
+            }
+            if(set.zinc_ore() != null) {
+                valueLookupBuilder(zinc_ores)
+                        .add(set.zinc_ore().asItem());
             }
             if(set.lead_ore() != null) {
                 valueLookupBuilder(lead_ores)

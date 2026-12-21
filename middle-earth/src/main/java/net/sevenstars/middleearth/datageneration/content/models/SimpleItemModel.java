@@ -14,6 +14,7 @@ import net.sevenstars.middleearth.item.ResourceItemsME;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.item.BlockItem;
 
 public class SimpleItemModel {
     public static List<Item> items = RegistrationLists.SIMPLE_ITEM_MODELS;
@@ -102,6 +103,7 @@ public class SimpleItemModel {
             add(FoodItemsME.CRAM);
             add(FoodItemsME.MAGGOTY_BREAD);
             add(FoodItemsME.TOUGH_BERRIES);
+            add(FoodItemsME.NIGHTSHADE_BERRIES);
             add(FoodItemsME.STRAWBERRIES);
 
             add(ResourceItemsME.GLOWWORM_BOTTLE);
@@ -118,6 +120,13 @@ public class SimpleItemModel {
 
             add(ResourceItemsME.RED_AGATE_SHARD);
             add(ResourceItemsME.CITRINE_SHARD);
+            // The focused lamps show their 3D block model instead (assets/middle-earth/items).
+            for (Item lapidary : ResourceItemsME.LAPIDARY_ITEMS) {
+                if (!(lapidary instanceof BlockItem) // the lamps and pumps have their own models
+                        && lapidary != ResourceItemsME.STANDARD_PUMP && lapidary != ResourceItemsME.NUMENOREAN_PUMP) {
+                    add(lapidary);
+                }
+            }
             add(ResourceItemsME.QUARTZ_SHARD);
 
             add(ResourceItemsME.DIRTY_BONE);
@@ -129,22 +138,22 @@ public class SimpleItemModel {
             add(ResourceItemsME.ASH);
 
             add(ResourceItemsME.RAW_TIN);
+            add(ResourceItemsME.RAW_ZINC);
             add(ResourceItemsME.RAW_LEAD);
             add(ResourceItemsME.RAW_SILVER);
             add(ResourceItemsME.RAW_MITHRIL);
+            add(ResourceItemsME.ITHILDIN_DUST);
 
-            add(ResourceItemsME.ADAMANT);
-            add(ResourceItemsME.RUBY);
-            add(ResourceItemsME.SAPPHIRE);
 
             add(ResourceItemsME.PEBBLE);
             add(ResourceItemsME.PINECONE);
             add(ResourceItemsME.LIT_PINECONE);
+            add(ResourceItemsME.BARROW_WIGHT_HAND);
 
-            add(DecorativeBlockRegistryME.CANDLESTICK.asItem());
-            add(DecorativeBlockRegistryME.CERAMIC_LAMP.asItem());
             add(DecorativeBlockRegistryME.SMALL_BRONZE_CHANDELIER.asItem());
+            add(DecorativeBlockRegistryME.SMALL_BRASS_CHANDELIER.asItem());
             add(DecorativeBlockRegistryME.BRONZE_CHANDELIER.asItem());
+            add(DecorativeBlockRegistryME.BRASS_CHANDELIER.asItem());
             add(DecorativeBlockRegistryME.SMALL_CHANDELIER.asItem());
             add(DecorativeBlockRegistryME.CHANDELIER.asItem());
 

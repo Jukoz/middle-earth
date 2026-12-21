@@ -1,0 +1,15 @@
+{
+  "biomes": [
+    "middle-earth:barrow_downs"
+  ],
+  "coverage": 0.65,
+  "darkness": 0.3,
+  "tint": [
+    0.9,
+    0.92,
+    0.96
+  ],
+  "base": 300,
+  "thickness": 90,
+  "mist": 1.0
+}

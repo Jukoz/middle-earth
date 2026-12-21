@@ -13,6 +13,7 @@ import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 
 import java.util.HashMap;
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class TexturePresetDataPool {
     public static final Codec<TexturePresetDataPool> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -40,6 +41,11 @@ public class TexturePresetDataPool {
 
     public TexturePresetDataPool(HashMap<EntityCategories, WeightedPool<WeightedTexturePresetHolder>> sourceDatas) {
         presetsByCategory = sourceDatas;
+    }
+
+    /** The presets of one category (null when the pool has none), as rolled for NPCs and offered to players. */
+    public WeightedPool<WeightedTexturePresetHolder> getPresets(EntityCategories category) {
+        return presetsByCategory == null ? null : presetsByCategory.get(category);
     }
 
     public static Identifier buildId(Identifier pattern, Identifier material) {
@@ -93,7 +99,7 @@ public class TexturePresetDataPool {
     }
 
     public EntityCategories getRandomCategory() {
-        Random random = new Random();
+        Random random = ThreadLocalRandom.current();
         boolean containsMale = this.presetsByCategory.containsKey(EntityCategories.MALE);
         boolean containsFemale = this.presetsByCategory.containsKey(EntityCategories.FEMALE);
         // Shared is not a valid sex
@@ -119,7 +125,7 @@ public class TexturePresetDataPool {
             WeightedPool<WeightedTexturePresetHolder> presets = data.presetsByCategory.get(entityCategories);
             presets = feedSharedToPresets(data, presets);
 
-            Random random = new Random();
+            Random random = ThreadLocalRandom.current();
             return new Identity(entityCategories, presets.get(random.nextInt(presets.size())));
         }
 

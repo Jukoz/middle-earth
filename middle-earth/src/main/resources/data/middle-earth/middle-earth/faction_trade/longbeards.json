@@ -1,0 +1,21 @@
+{
+  "faction": "middle-earth:longbeards.erebor",
+  "cheap": [
+    "#c:ores",
+    "#c:raw_materials",
+    "#c:ingots",
+    "#c:stones",
+    "#c:cobblestones",
+    "#c:gems",
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#c:armors"
+  ],
+  "dear": [
+    "#c:foods",
+    "#minecraft:wool",
+    "#minecraft:logs",
+    "#minecraft:planks",
+    "minecraft:leather"
+  ]
+}

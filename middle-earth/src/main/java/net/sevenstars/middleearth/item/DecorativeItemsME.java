@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.item;
 
 import net.sevenstars.middleearth.common.registration.ItemRegistrar;
+import net.sevenstars.middleearth.item.items.BuildersToolItem;
 import net.minecraft.component.DataComponentTypes;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
@@ -58,12 +59,18 @@ public class DecorativeItemsME {
             (settings) -> new ReinforcedScaffoldingItem(DecorativeBlockRegistryME.REINFORCED_SCAFFOLDING, settings), new Item.Settings());
 
 
+    public static final Item LAPIDARY_TABLE = registerItem("lapidary_table",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.LAPIDARY_TABLE, settings), new Item.Settings());
+
     public static final Item STRUCTURE_MANAGER = registerItem("structure_manager",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.STRUCTURE_MANAGER, settings), new Item.Settings());
     public static final Item ORC_STRUCTURE_MANAGER = registerItem("orc_structure_manager",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER, settings), new Item.Settings());
-    public static final Item STRUCTURE_NEST = registerItem("structure_nest",
-            (settings) -> new BlockItem(DecorativeBlockRegistryME.STRUCTURE_NEST, settings), new Item.Settings());
+    public static final Item STRUCTURE_MARKER = registerItem("structure_marker",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.STRUCTURE_MARKER, settings), new Item.Settings());
+
+    public static final Item BUILDERS_TOOL = registerItem("builders_tool",
+            BuildersToolItem::new, new Item.Settings().maxCount(1));
 
     public static final Item BANDIT_TRIAL_SPAWNER = registerItem("brigand_trial_spawner",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.BRIGAND_TRIAL_SPAWNER, settings), new Item.Settings());
@@ -73,6 +80,10 @@ public class DecorativeItemsME {
             (settings) -> new BlockItem(DecorativeBlockRegistryME.SPIDER_TRIAL_SPAWNER, settings), new Item.Settings());
     public static final Item SPIDER_VAULT = registerItem("spider_vault",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.SPIDER_VAULT, settings), new Item.Settings());
+    public static final Item BARROW_SARCOPHAGUS_SPAWNER = registerItem("barrow_sarcophagus_spawner",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.BARROW_SARCOPHAGUS_SPAWNER, settings), new Item.Settings());
+    public static final Item BARROW_VAULT = registerItem("barrow_vault",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.BARROW_VAULT, settings), new Item.Settings());
 
 
     public static final Item BASALT_STATUE = registerItem("basalt_statue",
@@ -92,6 +103,21 @@ public class DecorativeItemsME {
                     .component(DataComponentTypesME.BLOCK_AUTHOR_DATA, new BlockAuthorDataComponent(BlockAuthor.SINDAVAR)));
     public static final Item GALONN_STATUE = registerItem("galonn_statue",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.GALONN_STATUE, settings), new Item.Settings()
+                    .component(DataComponentTypesME.BLOCK_AUTHOR_DATA, new BlockAuthorDataComponent(BlockAuthor.SCOSHER)));
+    public static final Item NOLDORIN_STATUE = registerItem("noldorin_statue",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.NOLDORIN_STATUE, settings), new Item.Settings()
+                    .component(DataComponentTypesME.BLOCK_AUTHOR_DATA, new BlockAuthorDataComponent(BlockAuthor.SCOSHER)));
+    public static final Item NOLDORIN_STATUE_AGED = registerItem("noldorin_statue_aged",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.NOLDORIN_STATUE_AGED, settings), new Item.Settings()
+                    .component(DataComponentTypesME.BLOCK_AUTHOR_DATA, new BlockAuthorDataComponent(BlockAuthor.SCOSHER)));
+    public static final Item NOLDORIN_STATUE_CRACKED = registerItem("noldorin_statue_cracked",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.NOLDORIN_STATUE_CRACKED, settings), new Item.Settings()
+                    .component(DataComponentTypesME.BLOCK_AUTHOR_DATA, new BlockAuthorDataComponent(BlockAuthor.SCOSHER)));
+    public static final Item NOLDORIN_STATUE_MOSSY = registerItem("noldorin_statue_mossy",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.NOLDORIN_STATUE_MOSSY, settings), new Item.Settings()
+                    .component(DataComponentTypesME.BLOCK_AUTHOR_DATA, new BlockAuthorDataComponent(BlockAuthor.SCOSHER)));
+    public static final Item NOLDORIN_STATUE_RUINED = registerItem("noldorin_statue_ruined",
+            (settings) -> new BlockItem(DecorativeBlockRegistryME.NOLDORIN_STATUE_RUINED, settings), new Item.Settings()
                     .component(DataComponentTypesME.BLOCK_AUTHOR_DATA, new BlockAuthorDataComponent(BlockAuthor.SCOSHER)));
     public static final Item KHAGALABAN_STATUE = registerItem("khagalaban_statue",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.KHAGALABAN_STATUE, settings), new Item.Settings()

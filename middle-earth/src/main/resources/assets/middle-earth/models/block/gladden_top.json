@@ -1,0 +1,4 @@
+{
+  "parent": "middle-earth:block/tinted_cross_flowers",
+  "textures": { "cross": "middle-earth:block/gladden_top", "flowers": "middle-earth:block/gladden_flowers" }
+}

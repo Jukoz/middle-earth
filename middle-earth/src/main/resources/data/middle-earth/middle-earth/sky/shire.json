@@ -1,0 +1,21 @@
+{
+  "biomes": [
+    "middle-earth:shire",
+    "middle-earth:shire_edge",
+    "middle-earth:shire_forest",
+    "middle-earth:shire_hills",
+    "middle-earth:shire_woods",
+    "middle-earth:the_wold",
+    "middle-earth:the_wold_wheat_field"
+  ],
+  "coverage": 0.35,
+  "darkness": 0.0,
+  "tint": [
+    1.0,
+    0.99,
+    0.96
+  ],
+  "base": 330,
+  "thickness": 80,
+  "mist": 0.6
+}

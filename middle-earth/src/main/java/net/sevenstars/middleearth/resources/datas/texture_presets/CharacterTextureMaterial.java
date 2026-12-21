@@ -28,7 +28,7 @@ public class CharacterTextureMaterial {
 
     public CharacterTextureMaterial(Identifier assetId, String type){
         this.assetId = assetId;
-        this.type = CharacterMaterialTypes.valueOf(type.toUpperCase());
+        this.type = CharacterMaterialTypes.valueOf(type.toUpperCase(java.util.Locale.ROOT));
     }
     public CharacterTextureMaterial(Identifier id, CharacterMaterialTypes type){
         this.assetId = id;
@@ -43,7 +43,7 @@ public class CharacterTextureMaterial {
     }
 
     public String getTypeValue() {
-        return this.type.name().toUpperCase();
+        return this.type.name().toUpperCase(java.util.Locale.ROOT);
     }
 
     static {

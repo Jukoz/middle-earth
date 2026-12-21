@@ -1,0 +1,12 @@
+{
+  "_comment": "The template row that sits at ground level, for surface buildings where it isn't row 0..",
+  "ground_rows": {
+    "middle-earth:dale/village/wooden_watchtower": 1,
+    "middle-earth:mordor/mordor_camp_armory": 1,
+    "middle-earth:mordor/mordor_camp_berries": 1,
+    "middle-earth:mordor/mordor_camp_tent": 1,
+    "middle-earth:mordor/mordor_camp_tent_3": 1,
+    "middle-earth:mordor/mordor_camp_warg_pen": 1,
+    "middle-earth:mordor/mordor_camp_watchtower": 1
+  }
+}

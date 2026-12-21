@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "middle-earth:longbeards_hold",
+      "weight": 3
+    },
+    {
+      "structure": "middle-earth:longbeards_deep",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 20,
+    "salt": 127248611,
+    "exclusion_zone": {
+      "other_set": "middle-earth:longbeards",
+      "chunk_count": 6
+    }
+  }
+}

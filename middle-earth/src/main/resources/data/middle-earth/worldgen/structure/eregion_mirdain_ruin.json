@@ -1,0 +1,8 @@
+{
+  "type": "middle-earth:island_ruin",
+  "biomes": "#middle-earth:has_structure/eregion_mirdain_ruin",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "kind": "eregion_ruin"
+}

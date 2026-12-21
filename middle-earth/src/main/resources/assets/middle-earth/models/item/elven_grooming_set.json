@@ -1,0 +1,8 @@
+{
+  "parent": "middle-earth:item/dwarven_grooming_kit",
+  "textures": {
+    "front": "middle-earth:item/elven_grooming_set",
+    "back": "middle-earth:item/elven_grooming_set_back",
+    "particle": "middle-earth:item/elven_grooming_set"
+  }
+}

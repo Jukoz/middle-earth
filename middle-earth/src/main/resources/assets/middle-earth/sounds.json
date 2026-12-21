@@ -154,5 +154,10 @@
     "sounds": [
       "middle-earth:cave_troll/troll_slam"
     ]
-  }
+  },
+  "isopod_ambient": {"subtitle": "sounds.middle-earth.isopod_ambient", "sounds": ["middle-earth:isopod/isopod_ambient1", "middle-earth:isopod/isopod_ambient2", "middle-earth:isopod/isopod_ambient3", "middle-earth:isopod/isopod_ambient4"]},
+  "isopod_hiss": {"subtitle": "sounds.middle-earth.isopod_hiss", "sounds": ["middle-earth:isopod/isopod_hiss1"]},
+  "isopod_hurt": {"subtitle": "sounds.middle-earth.isopod_hurt", "sounds": ["middle-earth:isopod/isopod_hurt1", "middle-earth:isopod/isopod_hurt2"]},
+  "isopod_death": {"subtitle": "sounds.middle-earth.isopod_death", "sounds": [{"name": "middle-earth:isopod/isopod_hurt1", "pitch": 0.75}, {"name": "middle-earth:isopod/isopod_hurt2", "pitch": 0.75}]},
+  "isopod_step": {"subtitle": "sounds.middle-earth.isopod_step", "sounds": ["middle-earth:isopod/isopod_step1", "middle-earth:isopod/isopod_step2", "middle-earth:isopod/isopod_step3", "middle-earth:isopod/isopod_step4"]}
 }

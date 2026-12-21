@@ -1,0 +1,20 @@
+{
+  "biomes": [
+    "middle-earth:caradhras_base",
+    "middle-earth:caradhras",
+    "middle-earth:caradhras_peaks"
+  ],
+  "coverage": 0.8,
+  "darkness": 0.4,
+  "tint": [
+    0.9,
+    0.93,
+    1.0
+  ],
+  "base": 400,
+  "thickness": 160,
+  "caps": 1.6,
+  "rain_bias": 0.5,
+  "mist": 0.4,
+  "cold": 0.85
+}

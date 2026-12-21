@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.entity;
 
+import net.sevenstars.middleearth.block.special.skull.OrcSkullBlockEntityRenderer;
 import net.sevenstars.middleearth.features.storage.block.coffers.CofferModels;
 
 import net.fabricmc.api.EnvType;
@@ -28,14 +29,15 @@ import net.sevenstars.middleearth.entity.beasts.great_horn.features.GreatHornArm
 import net.sevenstars.middleearth.entity.beasts.great_horn.features.GreatHornSaddleModel;
 import net.sevenstars.middleearth.entity.beasts.trolls.petrified.PetrifiedTrollModel;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollModel;
-import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollModel;
+import net.sevenstars.middleearth.entity.stone_troll.StoneTrollModel;
+import net.sevenstars.middleearth.entity.wight.BarrowWightModel;
 import net.sevenstars.middleearth.entity.beasts.warg.WargModel;
 import net.sevenstars.middleearth.entity.beasts.warg.features.*;
-import net.sevenstars.middleearth.entity.npcs.renderer.NpcEntityModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.ear.EarModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.feet.FeetModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.hair.HairModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.nose.NoseModel;
+import net.sevenstars.middleearth.features.npcs.renderer.NpcEntityModel;
+import net.sevenstars.middleearth.features.npcs.renderer.features.ear.EarModel;
+import net.sevenstars.middleearth.features.npcs.renderer.features.feet.FeetModel;
+import net.sevenstars.middleearth.features.npcs.renderer.features.hair.HairModel;
+import net.sevenstars.middleearth.features.npcs.renderer.features.nose.NoseModel;
 import net.sevenstars.middleearth.entity.spider.EnwebbedModel;
 import net.sevenstars.middleearth.entity.spider.larva.ShelobiteLarvaModel;
 import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerModel;
@@ -71,6 +73,7 @@ public final class EntityModelLayersME {
     public static final EntityModelLayer CAVE_TROLL_SADDLE = EntityModelLayersME.registerEntityModelLayer("cave_troll_sddle", CaveTrollSaddleModel.getTexturedModelData());
     public static final EntityModelLayer CAVE_TROLL_BANNER = EntityModelLayersME.registerEntityModelLayer("cave_troll_banner", CaveTrollBannerModel.getTexturedModelData());
     public static final EntityModelLayer STONE_TROLL = EntityModelLayersME.registerEntityModelLayer("stone_troll", StoneTrollModel.getTexturedModelData());
+    public static final EntityModelLayer BARROW_WIGHT = EntityModelLayersME.registerEntityModelLayer("barrow_wight", BarrowWightModel.getTexturedModelData());
     public static final EntityModelLayer PETRIFIED_TROLL = EntityModelLayersME.registerEntityModelLayer("petrified_troll", PetrifiedTrollModel.getTexturedModelData());
     public static final EntityModelLayer SHELOBITE_LARVA = EntityModelLayersME.registerEntityModelLayer("shelobite_larva", ShelobiteLarvaModel.getTexturedModelData());
     public static final EntityModelLayer SHELOBITE_SCUTTLER = EntityModelLayersME.registerEntityModelLayer("shelobite_scuttler", ShelobiteScuttlerModel.getTexturedModelData());
@@ -90,6 +93,7 @@ public final class EntityModelLayersME {
     public static final EntityModelLayer WILLOW_COFFER = EntityModelLayersME.registerEntityModelLayer("willow_coffer", CofferModels.willow());
     public static final EntityModelLayer REINFORCED_CHEST = EntityModelLayersME.registerEntityModelLayer("reinforced_chest", ReinforcedChestEntityRenderer.getTexturedModelData());
     public static final EntityModelLayer OLD_SKULL = EntityModelLayersME.registerEntityModelLayer("old_skull", OldSkullBlockEntityRenderer.getTexturedModelData());
+    public static final EntityModelLayer ORC_SKULL = EntityModelLayersME.registerEntityModelLayer("orc_skull", OrcSkullBlockEntityRenderer.getTexturedModelData());
 
     public static final EntityModelLayer REINFORCED_BARREL = EntityModelLayersME.registerEntityModelLayer("reinforced_barrel", BarrelEntityModel.getTexturedModelData());
     public static final EntityModelLayer REINFORCED_BARREL_WATER_MASK = EntityModelLayersME.registerEntityModelLayer("reinforced_barrel_water_mask", BarrelEntityModel.getBaseTexturedModelData());

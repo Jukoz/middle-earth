@@ -11,7 +11,7 @@
         "processors": "middle-earth:randomize_gondor_road"
       }
     },
-	{
+    {
       "weight": 9,
       "element": {
         "element_type": "minecraft:single_pool_element",
@@ -20,7 +20,7 @@
         "processors": "middle-earth:randomize_gondor_road"
       }
     },
-	{
+    {
       "weight": 8,
       "element": {
         "element_type": "middle-earth:rule_pool_element",
@@ -31,7 +31,7 @@
         "max_count": 1
       }
     },
-	{
+    {
       "weight": 6,
       "element": {
         "element_type": "middle-earth:rule_pool_element",
@@ -43,7 +43,7 @@
         "priority": true
       }
     },
-	{
+    {
       "weight": 4,
       "element": {
         "element_type": "middle-earth:rule_pool_element",
@@ -54,7 +54,7 @@
         "max_count": 2
       }
     },
-	{
+    {
       "weight": 4,
       "element": {
         "element_type": "middle-earth:rule_pool_element",
@@ -65,7 +65,7 @@
         "max_count": 2
       }
     },
-	{
+    {
       "weight": 3,
       "element": {
         "element_type": "middle-earth:rule_pool_element",

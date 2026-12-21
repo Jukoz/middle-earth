@@ -1,0 +1,22 @@
+{
+  "biomes": [
+    "middle-earth:caradhras_base",
+    "middle-earth:caradhras",
+    "middle-earth:caradhras_peaks",
+    "middle-earth:celebdil_base",
+    "middle-earth:celebdil",
+    "middle-earth:celebdil_peaks",
+    "middle-earth:fanuidhol_base",
+    "middle-earth:fanuidhol",
+    "middle-earth:fanuidhol_peaks",
+    "middle-earth:misty_mountains_base",
+    "middle-earth:misty_mountains",
+    "middle-earth:misty_mountains_peaks"
+  ],
+  "snow_lift": {
+    "z": [32000, 46400, 52800, 84800, 88960, 91520, 96000, 99200],
+    "blocks": [70, 70, 62, 62, 52, 24, 6, 0],
+    "north_snow_line": 534,
+    "north_blend_z": [46000, 62000]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "biomes": [
+    "middle-earth:lindon",
+    "middle-earth:lindon_forest",
+    "middle-earth:lindon_hidden_blossom",
+    "middle-earth:lindon_meadow",
+    "middle-earth:lindon_shores",
+    "middle-earth:lindon_shores_cliffs"
+  ],
+  "coverage": 0.25,
+  "darkness": 0.0,
+  "tint": [
+    0.97,
+    0.99,
+    1.0
+  ],
+  "base": 350,
+  "thickness": 60,
+  "wisps": 0.8,
+  "haze": 0.4,
+  "sea": 0.5
+}

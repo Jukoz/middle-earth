@@ -1,0 +1,38 @@
+{
+  "name": "middle-earth:longbeards_hold_well_pit",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_well_pit",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_well_pit",
+        "roll": {
+          "name": "longbeards_hold_third_floor",
+          "chance": 0.4,
+          "outcome": false
+        }
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/hold_well_pit_short",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_hold_well_pit",
+        "roll": {
+          "name": "longbeards_hold_third_floor",
+          "chance": 0.4,
+          "outcome": true
+        }
+      }
+    }
+  ]
+}

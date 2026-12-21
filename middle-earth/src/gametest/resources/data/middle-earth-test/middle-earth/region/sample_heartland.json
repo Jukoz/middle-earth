@@ -1,0 +1,1 @@
+{ "faction": "middle-earth:longbeards", "kind": "heartland", "areas": [ { "min_x": 0, "min_z": 0, "max_x": 99, "max_z": 99 } ] }

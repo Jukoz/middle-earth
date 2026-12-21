@@ -1,0 +1,19 @@
+{
+  "biomes": [
+    "middle-earth:belfalas_beach",
+    "middle-earth:western_shores",
+    "middle-earth:northern_shingle",
+    "middle-earth:lindon_shores",
+    "middle-earth:lindon_shores_cliffs",
+    "middle-earth:lebennin_shores",
+    "middle-earth:long_lake_shores",
+    "middle-earth:nen_hithoel_shores",
+    "middle-earth:ocean",
+    "middle-earth:ocean_coast",
+    "middle-earth:sea_of_rhun",
+    "middle-earth:sarn_gebir_shores",
+    "middle-earth:tolfalas"
+  ],
+  "temperature_offset": 1,
+  "day_night_swing": 2
+}

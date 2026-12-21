@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "middle-earth:item/fungus_stricken_goblin_spawn_egg"
+  }
+}

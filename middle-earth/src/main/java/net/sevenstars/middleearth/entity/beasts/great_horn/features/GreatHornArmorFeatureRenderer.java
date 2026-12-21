@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.entity.beasts.great_horn.features;
 
+import net.sevenstars.middleearth.client.renderer.armor.ArmorTextureIds;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -37,13 +38,13 @@ public class GreatHornArmorFeatureRenderer extends FeatureRenderer<GreatHornEnti
             String path = "textures/entities/great_horn/feature/" + equippableComponent.assetId().get().getValue().getPath() + ".png";
             if(itemStack.isIn(ItemTags.DYEABLE)){
                 int color = DyedColorComponent.getColor(itemStack, DyedColorComponent.DEFAULT_COLOR);
-                RenderUtil.renderArmorTexture(model, state, matrices, queue, Identifier.of(MiddleEarth.MOD_ID, path), itemStack.hasGlint(), light, color, 0);
+                RenderUtil.renderArmorTexture(model, state, matrices, queue, ArmorTextureIds.id(path), itemStack.hasGlint(), light, color, 0);
                 if(DyeablePiecesME.dyeablePieces.getOrDefault(itemStack.getItem(), false)) {
                     RenderUtil.renderArmorTexture(model, state, matrices, queue,
-                            Identifier.of(MiddleEarth.MOD_ID, path.replaceAll(".png", "_overlay.png")), itemStack.hasGlint(), light, -1, 1);
+                            ArmorTextureIds.id(ArmorTextureIds.replaceAll(path, ".png", "_overlay.png")), itemStack.hasGlint(), light, -1, 1);
                 }
             } else {
-                RenderUtil.renderArmorTexture(model, state, matrices, queue, Identifier.of(MiddleEarth.MOD_ID, path), itemStack.hasGlint(), light);
+                RenderUtil.renderArmorTexture(model, state, matrices, queue, ArmorTextureIds.id(path), itemStack.hasGlint(), light);
             }
         }
     }

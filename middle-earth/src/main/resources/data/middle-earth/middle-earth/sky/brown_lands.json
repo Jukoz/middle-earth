@@ -1,0 +1,16 @@
+{
+  "biomes": [
+    "middle-earth:brown_lands"
+  ],
+  "coverage": 0.4,
+  "darkness": 0.15,
+  "tint": [
+    0.95,
+    0.88,
+    0.75
+  ],
+  "base": 340,
+  "thickness": 70,
+  "haze": 0.6,
+  "dust": 0.45
+}

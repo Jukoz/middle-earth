@@ -1,0 +1,16 @@
+{
+  "color": 15254138,
+  "rind": 7029796,
+  "cheese": true,
+  "strength": 0,
+  "ferment": 96000,
+  "nutrition": 3,
+  "saturation": 3.6,
+  "effects": [
+    {
+      "id": "minecraft:resistance",
+      "duration": 200,
+      "amplifier": 0
+    }
+  ]
+}

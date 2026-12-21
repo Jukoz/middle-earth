@@ -1,0 +1,17 @@
+{
+  "biomes": [
+    "middle-earth:mount_doom",
+    "middle-earth:mount_doom_pit"
+  ],
+  "coverage": 1.0,
+  "darkness": 0.9,
+  "tint": [
+    0.6,
+    0.4,
+    0.32
+  ],
+  "base": 290,
+  "thickness": 180,
+  "ash": 1.0,
+  "plume": 1.0
+}

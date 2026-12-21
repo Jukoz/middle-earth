@@ -1,0 +1,16 @@
+{
+  "name": "middle-earth:longbeards_deep_main",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:longbeards/deep_spiral_staircase",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging"
+      }
+    }
+  ]
+}

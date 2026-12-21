@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.cooking.block.plate;
 import net.sevenstars.middleearth.features.cooking.CookingBlockEntities;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.component.ComponentsAccess;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -79,6 +80,15 @@ public class PlateBlockEntity extends BlockEntity implements SingleStackInventor
 
             return true;
         }
+    }
+
+    // a plate served from a pot carries its food in the item
+    @Override
+    protected void readComponents(ComponentsAccess components) {
+        super.readComponents(components);
+        ItemStack served = components.getOrDefault(net.minecraft.component.DataComponentTypes.CONTAINER,
+            net.minecraft.component.type.ContainerComponent.DEFAULT).copyFirstStack();
+        if (!served.isEmpty()) food = served;
     }
 
     public void setBlockPlaced() {

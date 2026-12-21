@@ -92,37 +92,56 @@ public class VerticalSlabBlock extends Block implements Waterloggable {
         return state.get(WATERLOGGED) ? Fluids.WATER.getStill(false) : super.getFluidState(state);
     }
 
+    // every shape built once, since outline and collision checks run often
+    private static final int SHAPE_KINDS = VerticalSlabShape.values().length;
+    private static final VoxelShape[] SHAPES = new VoxelShape[2 * SHAPE_KINDS * 4];
+
+    static {
+        for (int d = 0; d < 2; d++)
+            for (VerticalSlabShape shape : VerticalSlabShape.values())
+                for (Direction facing : Direction.Type.HORIZONTAL)
+                    SHAPES[shapeIndex(d == 1, shape, facing)] = buildShape(d == 1, shape, facing);
+    }
+
+    private static int shapeIndex(boolean isDouble, VerticalSlabShape shape, Direction facing) {
+        return ((isDouble ? 1 : 0) * SHAPE_KINDS + shape.ordinal()) * 4 + facing.getHorizontalQuarterTurns();
+    }
+
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        if(state.get(DOUBLE)){
+        return SHAPES[shapeIndex(state.get(DOUBLE), state.get(SHAPE), state.get(FACING))];
+    }
+
+    private static VoxelShape buildShape(boolean isDouble, VerticalSlabShape shape, Direction facing) {
+        if(isDouble){
             return VoxelShapes.cuboid(0, 0, 0.0, 1, 1, 1);
         } else {
-            if(state.get(SHAPE) == VerticalSlabShape.STRAIGHT){
-                return switch(state.get(Properties.HORIZONTAL_FACING)) {
+            if(shape == VerticalSlabShape.STRAIGHT){
+                return switch(facing) {
                     case WEST -> VoxelShapes.cuboid(0.5, 0, 0, 1, 1, 1);
                     case EAST -> VoxelShapes.cuboid(0, 0, 0, 0.5, 1, 1);
                     case SOUTH -> VoxelShapes.cuboid(0, 0, 0, 1, 1, 0.5);
                     case NORTH -> VoxelShapes.cuboid(0, 0, 0.5, 1, 1, 1);
                     default -> VoxelShapes.cuboid(1,1,1,1,1,1);
                 };
-            } else if (state.get(SHAPE) == VerticalSlabShape.OUTER_LEFT) {
-                return switch (state.get(Properties.HORIZONTAL_FACING)) {
+            } else if (shape == VerticalSlabShape.OUTER_LEFT) {
+                return switch (facing) {
                     case WEST -> Block.createCuboidShape(8, 0, 0, 16, 16, 8);
                     case EAST -> Block.createCuboidShape(0, 0, 8, 8, 16, 16);
                     case SOUTH -> Block.createCuboidShape(0, 0, 0, 8, 16, 8);
                     case NORTH -> Block.createCuboidShape(8, 0, 8, 16, 16, 16);
                     default -> VoxelShapes.cuboid(1, 1, 1, 1, 1, 1);
                 };
-            }else if (state.get(SHAPE) == VerticalSlabShape.OUTER_RIGHT) {
-                return switch (state.get(Properties.HORIZONTAL_FACING)) {
+            }else if (shape == VerticalSlabShape.OUTER_RIGHT) {
+                return switch (facing) {
                     case WEST -> Block.createCuboidShape(8, 0, 8, 16, 16, 16);
                     case EAST -> Block.createCuboidShape(0, 0, 0, 8, 16, 8);
                     case SOUTH -> Block.createCuboidShape(8, 0, 0, 16, 16, 8);
                     case NORTH -> Block.createCuboidShape(0, 0, 8, 8, 16, 16);
                     default -> VoxelShapes.cuboid(1, 1, 1, 1, 1, 1);
                 };
-            }else if (state.get(SHAPE) == VerticalSlabShape.INNER_LEFT) { //good
-                return switch (state.get(Properties.HORIZONTAL_FACING)) {
+            }else if (shape == VerticalSlabShape.INNER_LEFT) { //good
+                return switch (facing) {
                     case WEST -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(8, 0, 0, 16, 16, 16), Block.createCuboidShape(0, 0, 0, 8, 16, 8), BooleanBiFunction.OR);
                     case EAST -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(0, 0, 0, 8, 16, 16), Block.createCuboidShape(8, 0, 8, 16, 16, 16), BooleanBiFunction.OR);
                     case SOUTH -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(0, 0, 0, 16, 16, 8), Block.createCuboidShape(0, 0, 8, 8, 16, 16), BooleanBiFunction.OR);
@@ -130,7 +149,7 @@ public class VerticalSlabBlock extends Block implements Waterloggable {
                     default -> VoxelShapes.cuboid(1, 1, 1, 1, 1, 1);
                 };
             } else {
-                return switch (state.get(Properties.HORIZONTAL_FACING)) { //good
+                return switch (facing) { //good
                     case WEST -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(0, 0, 8, 16, 16, 16), Block.createCuboidShape(8, 0, 0, 16, 16, 8), BooleanBiFunction.OR);
                     case EAST -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(0, 0, 0, 16, 16, 8), Block.createCuboidShape(0, 0, 8, 8, 16, 16), BooleanBiFunction.OR);
                     case SOUTH ->VoxelShapes.combineAndSimplify(Block.createCuboidShape(8, 0, 0, 16, 16, 16), Block.createCuboidShape(0, 0, 0, 8, 16, 8), BooleanBiFunction.OR);

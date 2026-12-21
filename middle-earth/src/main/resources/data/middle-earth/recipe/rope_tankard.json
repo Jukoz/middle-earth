@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:wooden_tankard",
+    "minecraft:string"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:rope_tankard"
+  }
+}

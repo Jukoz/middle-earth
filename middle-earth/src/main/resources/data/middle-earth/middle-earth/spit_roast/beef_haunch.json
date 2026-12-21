@@ -1,0 +1,12 @@
+{
+  "input": "middle-earth:beef_haunch",
+  "portion": {
+    "id": "minecraft:cooked_beef"
+  },
+  "portions": 5,
+  "time": 2000,
+  "roasted": {
+    "id": "minecraft:cooked_beef"
+  },
+  "model": "beef_haunch"
+}
