@@ -12,6 +12,7 @@ import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
@@ -358,7 +359,17 @@ public class NpcEntity extends PathAwareEntity {
         if((age + getId()) % 20 == 0) {
             Residents.check(world, this);
             NpcSchedule.setHome(this);
+            holdTool();
         }
+    }
+
+    // In hand at its station, put away on the way there, at rest and in a fight
+    private void holdTool() {
+        identity().job().flatMap(job -> job.value().tool()).ifPresent(tool -> {
+            boolean atWork = NpcSchedule.atLink(this) && isInPositionTargetRange();
+            if(atWork != getMainHandStack().isOf(tool))
+                equipStack(EquipmentSlot.MAINHAND, atWork ? new ItemStack(tool) : ItemStack.EMPTY);
+        });
     }
 
     // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders
