@@ -322,6 +322,8 @@ public class NpcEntity extends PathAwareEntity {
                 classGone = true;
             }
         }
+        // Saved at work, it takes its tool up again with the goal
+        holdTool(false);
     }
 
     // A summon or a spawner given only the id: its class came with the read, and its mount comes here
@@ -359,17 +361,13 @@ public class NpcEntity extends PathAwareEntity {
         if((age + getId()) % 20 == 0) {
             Residents.check(world, this);
             NpcSchedule.setHome(this);
-            holdTool();
         }
     }
 
-    // In hand at its station, put away on the way there, at rest and in a fight
-    private void holdTool() {
-        identity().job().flatMap(job -> job.value().tool()).ifPresent(tool -> {
-            boolean atWork = NpcSchedule.atLink(this) && isInPositionTargetRange();
-            if(atWork != getMainHandStack().isOf(tool))
-                equipStack(EquipmentSlot.MAINHAND, atWork ? new ItemStack(tool) : ItemStack.EMPTY);
-        });
+    // Its trade's tool, in hand while it works and put away after. Nothing for one with no tool
+    public void holdTool(boolean working) {
+        identity().job().flatMap(job -> job.value().tool())
+                .ifPresent(tool -> equipStack(EquipmentSlot.MAINHAND, working ? new ItemStack(tool) : ItemStack.EMPTY));
     }
 
     // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders

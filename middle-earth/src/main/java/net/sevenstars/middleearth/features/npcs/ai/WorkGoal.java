@@ -72,9 +72,15 @@ public class WorkGoal extends Goal {
         // Turned to the block at once, the head and the body, and then held by the look control
         npc.lookAt(EntityAnchor.EYES, Vec3d.ofCenter(link));
         npc.setBodyYaw(npc.getYaw());
+        npc.holdTool(true);
         long now = npc.getEntityWorld().getTime();
         end = now + BOUT + npc.getRandom().nextInt(BOUT_SPREAD + 1);
         next = now + STROKE;
+    }
+
+    @Override
+    public void stop() {
+        npc.holdTool(false);
     }
 
     // Every second tick, so the time is the world's and not a count of goal ticks
