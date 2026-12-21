@@ -32,6 +32,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
 
     // A piece this close to a shape's top is at its top
     private static final double EDGE = 1.0E-3;
+    // Off the middle of a cell, where a floor has to be
+    private static final double MIDDLE = 0.1;
 
     private final BlockPos.Mutable probe = new BlockPos.Mutable();
     // The node whose successors are being made
@@ -203,17 +205,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     private boolean isCornerOpen(PathNode from, PathNode to) {
         PathNode east = getNode(to.x, from.y, from.z);
         PathNode south = getNode(from.x, from.y, to.z);
-        return isLevel(from, to) && isOpenVia(from, east, to) && isOpenVia(from, south, to) && meetsAtCorner(from, to) && meetsAtCorner(to, from);
-    }
-
-    // The floor reaches the corner the step crosses: a well's rim is four pieces round a hole in their middle
-    private boolean meetsAtCorner(PathNode node, PathNode other) {
-        VoxelShape floor = shapeAt(node.x, node.y, node.z);
-        if(floor.isEmpty())
-            floor = shapeAt(node.x, node.y - 1, node.z);
-        double half = entity.getWidth() / 2;
-        boolean east = other.x > node.x, south = other.z > node.z;
-        return VoxelShapes.matchesAnywhere(floor, VoxelShapes.cuboid(east ? 1 - half : 0, 0, south ? 1 - half : 0, east ? 1 : half, 1, south ? 1 : half), BooleanBiFunction.AND);
+        return isLevel(from, to) && isOpenVia(from, east, to) && isOpenVia(from, south, to);
     }
 
     private boolean isOpenVia(PathNode from, PathNode corner, PathNode to) {
@@ -325,7 +317,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         VoxelShape own = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);
         VoxelShape below = context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe);
         // Vanilla takes an open trapdoor's leaf, a ladder's panel or a composter's rim for a floor
-        if(!coversMiddle(own, 0) && !holdsUp(below, mob.getWidth()))
+        if(!coversMiddle(own, 0) && !holdsUp(below, mob.getWidth(), mob.getStepHeight()))
             return PathNodeType.OPEN;
         // Vanilla walks the top of a fence or a wall where a roof comes down to it
         if(own.isEmpty() && below.getMax(Direction.Axis.Y) > 1)
@@ -348,10 +340,15 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     // Something under the middle, with its top under the walker's body
-    private static boolean holdsUp(VoxelShape shape, double width) {
+    // On every side of the middle within a step down, as a stair's low half is: the pieces of a well's rim each leave a quarter open over the water, and a walker along it fell in
+    private static boolean holdsUp(VoxelShape shape, double width, double step) {
         if(!coversMiddle(shape, 0))
             return false;
         double top = shape.getMax(Direction.Axis.Y);
+        for(int x = -1; x <= 1; x += 2)
+            for(int z = -1; z <= 1; z += 2)
+                if(!VoxelShapes.matchesAnywhere(shape, VoxelShapes.cuboid(0.5 + x * MIDDLE - EDGE, Math.max(top - step, 0), 0.5 + z * MIDDLE - EDGE, 0.5 + x * MIDDLE + EDGE, top, 0.5 + z * MIDDLE + EDGE), BooleanBiFunction.AND))
+                    return false;
         return inColumn(shape, width, top - EDGE, top);
     }
 
