@@ -119,7 +119,10 @@ public class RohirricNpcClassPool {
                 .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_BOW, 3)
-                    .add(WeaponItemsME.ROHIRRIC_LONGBOW))));
+                    .add(WeaponItemsME.ROHIRRIC_LONGBOW))
+                .sidearm(Gear.pool()
+                    .add(WeaponItemsME.ROHIRRIC_SWORD)
+                    .add(WeaponItemsME.ROHIRRIC_DAGGER))));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, RohanTexturePresetsPool.SOLDIER, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -166,7 +169,8 @@ public class RohirricNpcClassPool {
                 .add(EquipmentSlot.CHEST, ROYAL_GUARD_CHEST)
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.ROHIRRIC_SCALE_JACKET)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.HIGH_CUT_BOOTS)
-                .add(EquipmentSlot.MAINHAND, WeaponItemsME.ROHIRRIC_NOBLE_BOW)));
+                .add(EquipmentSlot.MAINHAND, WeaponItemsME.ROHIRRIC_NOBLE_BOW)
+                .sidearm(WeaponItemsME.ROHIRRIC_NOBLE_SWORD)));
 
     public static final RegistryKey<NpcClass> EORLING_MARSHAL = POOL.define("eorling_marshal", NpcClass.builder(RaceRegistry.HUMAN, RohanTexturePresetsPool.LORD, NpcClass.VETERAN_XP, Routine.DAY)
             .gear(Gear.builder()

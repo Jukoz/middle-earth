@@ -70,7 +70,8 @@ public class ShireNpcClassPool {
                     .add(Items.BOW, 3)
                     .add(WeaponItemsME.BRONZE_SWORD)
                     .add(Items.IRON_SWORD))
-                .none(EquipmentSlot.OFFHAND)));
+                .none(EquipmentSlot.OFFHAND)
+                .sidearm(WeaponItemsME.BRONZE_DAGGER)));
 
     public static final RegistryKey<NpcClass> SHIRRIFF = POOL.define("shirriff", NpcClass.builder(RaceRegistry.HOBBIT, ShireTexturePresetsPool.SHIRRIFF, NpcClass.VETERAN_XP, Routine.SHIFTS)
             .gear(Gear.builder()

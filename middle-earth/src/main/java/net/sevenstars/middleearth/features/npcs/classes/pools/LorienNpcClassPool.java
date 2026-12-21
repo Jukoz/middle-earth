@@ -76,7 +76,10 @@ public class LorienNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.LORIEN_BOW)
                     .add(WeaponItemsME.LORIEN_LONGBOW))
-                .none(EquipmentSlot.OFFHAND)));
+                .none(EquipmentSlot.OFFHAND)
+                .sidearm(Gear.pool()
+                    .add(WeaponItemsME.LORIEN_DAGGER, 2)
+                    .add(WeaponItemsME.LORIEN_SWORD))));
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ELF, LothlorienTexturePresetsPool.ELF, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -124,7 +127,8 @@ public class LorienNpcClassPool {
                 .add(EquipmentSlot.FEET, EquipmentItemsME.EGLADIL_SENTINEL_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.LORIEN_NOBLE_SWORD)
-                    .add(WeaponItemsME.LORIEN_NOBLE_LONGBOW))));
+                    .add(WeaponItemsME.LORIEN_NOBLE_LONGBOW))
+                .sidearm(WeaponItemsME.LORIEN_NOBLE_SWORD)));
 
     public static final RegistryKey<NpcClass> GUARD = POOL.define("guard", NpcClass.builder(RaceRegistry.ELF, LothlorienTexturePresetsPool.ELF, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()

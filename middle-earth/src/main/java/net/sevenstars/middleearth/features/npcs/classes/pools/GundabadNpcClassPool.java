@@ -126,7 +126,8 @@ public class GundabadNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.GUNDABAD_BOW, 4)
                     .add(WeaponItemsME.ORCISH_BOW, 2)
-                    .add(WeaponItemsME.GUNDABAD_LONGBOW)))
+                    .add(WeaponItemsME.GUNDABAD_LONGBOW))
+                .sidearm(WeaponItemsME.GUNDABAD_SHANK))
             .shunningSun());
 
     public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.GOBLIN, GundabadTexturePresetsPool.GOBLIN, NpcClass.KNIGHT_XP, Routine.DAY)

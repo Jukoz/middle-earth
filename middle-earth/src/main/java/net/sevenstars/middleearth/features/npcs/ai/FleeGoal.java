@@ -4,7 +4,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -100,8 +99,7 @@ public class FleeGoal extends Goal {
         npc.getLookControl().lookAt(enemy, 30, 30);
         if(--cooldown <= 0 && npc.isInAttackRange(enemy) && npc.getVisibilityCache().canSee(enemy)) {
             cooldown = BLOW_INTERVAL;
-            npc.swingHand(Hand.MAIN_HAND);
-            npc.tryAttack(getServerWorld(npc), enemy);
+            npc.strike(getServerWorld(npc), enemy);
         }
     }
 

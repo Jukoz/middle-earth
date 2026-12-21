@@ -151,6 +151,9 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.URUK_HAI_BOW, 2)
                     .add(WeaponItemsME.URUK_HAI_FALCHION)
                     .add(WeaponItemsME.URUK_HAI_SPEAR, 2)
+                    .add(WeaponItemsME.URUK_HAI_KNIFE))
+                .sidearm(Gear.pool()
+                    .add(WeaponItemsME.URUK_HAI_FALCHION)
                     .add(WeaponItemsME.URUK_HAI_KNIFE))));
 
     public static final RegistryKey<NpcClass> URUK_HAI_VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.URUK, IsengardTexturePresetsPool.URUK_HAI, NpcClass.KNIGHT_XP, Routine.SHIFTS)
@@ -188,6 +191,7 @@ public class IsengardNpcClassPool {
                     .add(WeaponItemsME.URUK_HAI_AXE))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(DecorativeItemsME.TORCH_OF_ORTHANC)
+                    .add(WeaponItemsME.URUK_HAI_KNIFE)
                     .none())));
 
     public static final RegistryKey<NpcClass> URUK_HAI_LEADER = POOL.define("leader", NpcClass.builder(RaceRegistry.URUK, IsengardTexturePresetsPool.URUK_HAI, NpcClass.LEADER_XP, Routine.DAY)

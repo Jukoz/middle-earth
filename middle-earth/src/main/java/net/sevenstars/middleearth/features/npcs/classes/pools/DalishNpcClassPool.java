@@ -108,7 +108,10 @@ public class DalishNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.DALISH_LONGBOW)
                     .add(Items.BOW))
-                .none(EquipmentSlot.OFFHAND)));
+                .none(EquipmentSlot.OFFHAND)
+                .sidearm(Gear.pool()
+                    .add(WeaponItemsME.DALISH_DAGGER, 2)
+                    .add(WeaponItemsME.DALISH_SWORD))));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, DaleTexturePresetsPool.SOLDIER, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -144,7 +147,10 @@ public class DalishNpcClassPool {
                 .add(EquipmentSlot.CHEST, HAUBERK_CHEST)
                 .add(EquipmentSlot.LEGS, MAIL_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.DALISH_BOOTS)
-                .add(EquipmentSlot.MAINHAND, WeaponItemsME.DALISH_NOBLE_LONGBOW)));
+                .add(EquipmentSlot.MAINHAND, WeaponItemsME.DALISH_NOBLE_LONGBOW)
+                .sidearm(Gear.pool()
+                    .add(WeaponItemsME.DALISH_NOBLE_SWORD, 2)
+                    .add(WeaponItemsME.DALISH_NOBLE_DAGGER))));
 
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.HUMAN, DaleTexturePresetsPool.LORD, NpcClass.VETERAN_XP, Routine.SHIFTS)
             .gear(Gear.builder()

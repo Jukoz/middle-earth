@@ -109,7 +109,8 @@ public class GoblinTownNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.GOBLIN_TOWN_BOW, 6)
                     .add(WeaponItemsME.GOBLIN_CROSSBOW, 3)
-                    .add(WeaponItemsME.ORCISH_BOW)))
+                    .add(WeaponItemsME.ORCISH_BOW))
+                .sidearm(WeaponItemsME.GOBLIN_TOWN_SHANK))
             .shunningSun());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.GOBLIN, GoblinTownTexturePresetsPool.WARRIOR, NpcClass.SOLDIER_XP, Routine.DAY)

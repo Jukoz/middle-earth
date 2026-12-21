@@ -21,7 +21,6 @@ import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.StopAndLookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -63,7 +62,9 @@ import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
+import net.sevenstars.middleearth.features.npcs.ai.SidearmGoal;
 import net.sevenstars.middleearth.features.npcs.ai.SightGoal;
+import net.sevenstars.middleearth.features.npcs.ai.StrikeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StrollGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
@@ -99,6 +100,7 @@ public class NpcEntity extends PathAwareEntity {
     private static final String HOUSEHOLD_KEY = "Household";
     private static final String WILD_HOME_KEY = "WildHome";
     private static final String PARTY_KEY = "PartyLeader";
+    private static final String SIDEARM_KEY = "Sidearm";
 
     private final NpcAlarm alarm = new NpcAlarm();
     private NpcHousehold household = NpcHousehold.EMPTY;
@@ -110,6 +112,8 @@ public class NpcEntity extends PathAwareEntity {
     private boolean classGone;
     private Race.Intelligence band = Race.Intelligence.RASH;
     private boolean takesStairs;
+    // What it swaps the weapon in its hand for, a blade beside a bow
+    private ItemStack sidearm = ItemStack.EMPTY;
     // The age from which a shield that an axe's blow knocked down may be raised again
     private int shieldDownUntil;
 
@@ -137,16 +141,12 @@ public class NpcEntity extends PathAwareEntity {
         });
         // A commoner flees an enemy and stands its ground once cornered; an archer never strikes with its bow or crossbow
         goalSelector.add(2, new FleeGoal(this, 1.0));
+        goalSelector.add(3, new SidearmGoal(this));
         goalSelector.add(3, new RangedGoal(this, 1.0));
         // The off-hand shield goes up against a shooter and down within reach, beside the melee goal
         goalSelector.add(4, new ShieldGoal(this));
-        // At its own movement speed. Not pausing when idle: that setting ends a fight with an enemy outside the home radius
-        goalSelector.add(4, new MeleeAttackGoal(this, 1.0, false) {
-            @Override
-            public boolean canStart() {
-                return fights() && super.canStart();
-            }
-        });
+        // At its own movement speed
+        goalSelector.add(4, new StrikeGoal(this, 1.0));
         goalSelector.add(4, new OpenGoal(this));
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this, 0.6));
@@ -303,6 +303,7 @@ public class NpcEntity extends PathAwareEntity {
         if(wildHome != null)
             view.put(WILD_HOME_KEY, BlockPos.CODEC, wildHome);
         view.putNullable(PARTY_KEY, Uuids.INT_STREAM_CODEC, party);
+        view.put(SIDEARM_KEY, ItemStack.OPTIONAL_CODEC, sidearm);
     }
 
     @Override
@@ -311,6 +312,7 @@ public class NpcEntity extends PathAwareEntity {
         household = view.read(HOUSEHOLD_KEY, NpcHousehold.CODEC).orElse(NpcHousehold.EMPTY);
         wildHome = view.read(WILD_HOME_KEY, BlockPos.CODEC).orElse(null);
         party = view.read(PARTY_KEY, Uuids.INT_STREAM_CODEC).orElse(null);
+        sidearm = view.read(SIDEARM_KEY, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         // One of another race, from a summon or an edit, is dropped. A spawner names a class and a job and the rest is rolled. An egg has set its class already
         Optional<NpcIdentity> saved = view.read(IDENTITY_KEY, NpcIdentity.CODEC).filter(identity -> isOfRace(identity.npcClass()));
         if(saved.isPresent() && !NpcTextureData.NONE.equals(saved.get().textures()))
@@ -485,11 +487,62 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     // A spear's minimum reach is for a player's jab; a mob walks right up and could never strike
-    // The main hand's, not the item in use: a raised shield in the off hand does not shorten it
+    // The striking hand's, not the item in use: a raised shield in the off hand does not shorten it
     @Override
     public boolean isInAttackRange(LivingEntity entity) {
-        AttackRangeComponent range = getMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
+        AttackRangeComponent range = getStackInHand(nextHand()).get(DataComponentTypes.ATTACK_RANGE);
         return range == null ? super.isInAttackRange(entity) : getAttackBox(range.getEffectiveMaxRange(this)).intersects(entity.getBoundingBox());
+    }
+
+    public boolean holdsRanged() {
+        return getMainHandStack().getItem() instanceof RangedWeaponItem;
+    }
+
+    public boolean hasSidearm() {
+        return !sidearm.isEmpty();
+    }
+
+    public void setSidearm(ItemStack sidearm) {
+        this.sidearm = sidearm;
+    }
+
+    public void swapSidearm() {
+        clearActiveItem();
+        ItemStack held = getMainHandStack();
+        equipStack(EquipmentSlot.MAINHAND, sidearm);
+        sidearm = held;
+    }
+
+    // A weapon in each hand
+    public boolean dualWields() {
+        return getMainHandStack().contains(DataComponentTypes.WEAPON) && getOffHandStack().contains(DataComponentTypes.WEAPON);
+    }
+
+    // The hand of the next blow, in turn when both hold a weapon
+    private Hand nextHand() {
+        return dualWields() && preferredHand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
+    }
+
+    // A blow of the hand it last swung. Vanilla knows only the main hand's
+    @Override
+    public ItemStack getWeaponStack() {
+        return preferredHand == Hand.OFF_HAND ? getOffHandStack() : getMainHandStack();
+    }
+
+    public void strike(ServerWorld world, LivingEntity target) {
+        swingHand(nextHand());
+        ItemStack held = getMainHandStack(), weapon = getWeaponStack();
+        // An item's damage counts in the main hand only, so the off hand's stands in for it during the blow
+        exchangeModifiers(held, weapon);
+        tryAttack(world, target);
+        exchangeModifiers(weapon, held);
+    }
+
+    private void exchangeModifiers(ItemStack from, ItemStack to) {
+        if(from == to)
+            return;
+        from.applyAttributeModifiers(EquipmentSlot.MAINHAND, (attribute, modifier) -> Optional.ofNullable(getAttributeInstance(attribute)).ifPresent(instance -> instance.removeModifier(modifier.id())));
+        to.applyAttributeModifiers(EquipmentSlot.MAINHAND, (attribute, modifier) -> Optional.ofNullable(getAttributeInstance(attribute)).ifPresent(instance -> instance.addTemporaryModifier(modifier)));
     }
 
     @Override

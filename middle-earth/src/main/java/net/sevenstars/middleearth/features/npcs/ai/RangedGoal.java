@@ -14,7 +14,6 @@ import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
@@ -71,13 +70,9 @@ public class RangedGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
-    static boolean holdsRanged(NpcEntity npc) {
-        return npc.getMainHandStack().getItem() instanceof RangedWeaponItem;
-    }
-
     @Override
     public boolean canStart() {
-        return holdsRanged(npc) && npc.fights();
+        return npc.holdsRanged() && npc.fights();
     }
 
     @Override

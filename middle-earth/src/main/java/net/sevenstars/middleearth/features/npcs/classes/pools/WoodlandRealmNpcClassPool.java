@@ -28,9 +28,8 @@ import static net.sevenstars.middleearth.features.npcs.classes.data.GearLook.*;
 public class WoodlandRealmNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.WOODLAND_REALM);
 
-
-    private static final GearPool DAGGER_OFFHAND = Gear.pool()
-        .none(5)
+    private static final GearPool DAGGER_SIDEARM = Gear.pool()
+        .add(WeaponItemsME.WOODLAND_REALM_DAGGER, 5)
         .add(WeaponItemsME.WOODLAND_REALM_NOBLE_DAGGER);
 
     private static final GearPool SENTINEL_FEET = Gear.pool()
@@ -65,7 +64,7 @@ public class WoodlandRealmNpcClassPool {
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.WOODLAND_REALM_LEATHER_ARMING_COAT, colors(List.of(0x0b2d11, 0x315534)), cape(BackAttachmentsME.CAPE, 0x3a261b))
                 .add(EquipmentSlot.FEET, EquipmentItemsME.ELVEN_BOOTS)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.WOODLAND_REALM_LONGBOW)
-                .add(EquipmentSlot.OFFHAND, DAGGER_OFFHAND)));
+                .sidearm(DAGGER_SIDEARM)));
 
     public static final RegistryKey<NpcClass> SENTINEL = POOL.define("sentinel", NpcClass.builder(RaceRegistry.ELF, WoodlandRealmTexturePresetsPool.SENTINEL, NpcClass.MILITIA_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -74,14 +73,14 @@ public class WoodlandRealmNpcClassPool {
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.ARMING_SKIRT, color(0x0b2d11))
                 .add(EquipmentSlot.FEET, SENTINEL_FEET)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.WOODLAND_REALM_LONGBOW)
-                .add(EquipmentSlot.OFFHAND, DAGGER_OFFHAND))
+                .sidearm(DAGGER_SIDEARM))
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, EquipmentItemsME.HOOD, color(0x45311d))
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.WOODLAND_REALM_LEATHER_ARMING_COAT, colors(List.of(0x45311d)), cape(BackAttachmentsME.MIRK_BARK_CAPE))
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.BRONZED_ELVEN_MAIL_SKIRT)
                 .add(EquipmentSlot.FEET, SENTINEL_FEET)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.WOODLAND_REALM_LONGBOW)
-                .add(EquipmentSlot.OFFHAND, DAGGER_OFFHAND)));
+                .sidearm(DAGGER_SIDEARM)));
 
     public static final RegistryKey<NpcClass> RANGER = POOL.define("ranger", NpcClass.builder(RaceRegistry.ELF, WoodlandRealmTexturePresetsPool.ELF, NpcClass.MILITIA_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -99,7 +98,8 @@ public class WoodlandRealmNpcClassPool {
                 .add(EquipmentSlot.FEET, RANGER_FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.WOODLAND_REALM_LONGBOW, 3)
-                    .add(WeaponItemsME.WOODLAND_REALM_BOW)), 3)
+                    .add(WeaponItemsME.WOODLAND_REALM_BOW))
+                .sidearm(DAGGER_SIDEARM), 3)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none()
@@ -111,7 +111,8 @@ public class WoodlandRealmNpcClassPool {
                     .add(EquipmentItemsME.ELVEN_ARMING_SKIRT, color(0x3a261b))
                     .add(EquipmentItemsME.BRONZED_ELVEN_MAIL_SKIRT))
                 .add(EquipmentSlot.FEET, RANGER_FEET)
-                .add(EquipmentSlot.MAINHAND, WeaponItemsME.WOODLAND_REALM_LONGBOW)));
+                .add(EquipmentSlot.MAINHAND, WeaponItemsME.WOODLAND_REALM_LONGBOW)
+                .sidearm(DAGGER_SIDEARM)));
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ELF, WoodlandRealmTexturePresetsPool.ELF, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -131,6 +132,7 @@ public class WoodlandRealmNpcClassPool {
                     .add(WeaponItemsME.WOODLAND_REALM_HEAVY_SHIELD, 3)
                     .add(WeaponItemsME.WOODLAND_REALM_HEAVY_BLUE_SHIELD, 3)
                     .add(WeaponItemsME.WOODLAND_REALM_HEAVY_GREEN_SHIELD, 3)
+                    .add(WeaponItemsME.WOODLAND_REALM_DAGGER, 3)
                     .add(WeaponItemsME.WOODLAND_REALM_BUCKLER_SHIELD)
                     .add(WeaponItemsME.WOODLAND_REALM_SCOUT_SHIELD)
                     .add(WeaponItemsME.WOODLAND_REALM_SCOUT_BRONZE_SHIELD)
@@ -166,7 +168,8 @@ public class WoodlandRealmNpcClassPool {
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.WOODLAND_REALM_NOBLE_DAGGER, 3)
                     .add(WeaponItemsME.WOODLAND_REALM_NIGHTSHADE_SHIELD, 3)
-                    .add(WeaponItemsME.WOODLAND_REALM_NIGHTSHADE_ORNAMENTED_SHIELD))));
+                    .add(WeaponItemsME.WOODLAND_REALM_NIGHTSHADE_ORNAMENTED_SHIELD))
+                .sidearm(WeaponItemsME.WOODLAND_REALM_NOBLE_SWORD)));
 
     public static final RegistryKey<NpcClass> ELVEN_KINGS_GUARD = POOL.define("elven_kings_guard", NpcClass.builder(RaceRegistry.ELF, WoodlandRealmTexturePresetsPool.ELF, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -200,7 +203,8 @@ public class WoodlandRealmNpcClassPool {
                     .add(WeaponItemsME.WOODLAND_REALM_NOBLE_BOW))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .none(2)
-                    .add(WeaponItemsME.WOODLAND_REALM_NOBLE_DAGGER)), 2));
+                    .add(WeaponItemsME.WOODLAND_REALM_NOBLE_DAGGER))
+                .sidearm(WeaponItemsME.WOODLAND_REALM_NOBLE_SWORD), 2));
 
     public static final RegistryKey<NpcClass> WARDEN_OF_THE_GLADE = POOL.define("warden_of_the_glade", NpcClass.builder(RaceRegistry.ELF, WoodlandRealmTexturePresetsPool.WARDEN_OF_THE_GLADE, NpcClass.LEADER_XP, Routine.SHIFTS)
             .gear(Gear.builder()

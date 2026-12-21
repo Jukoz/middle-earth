@@ -1,29 +1,35 @@
 package net.sevenstars.middleearth.features.npcs.classes.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.dynamic.Codecs;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 // Each slot draws a row from its own weighted pool, in the order the slots were added, then one of the row's stacks.
 // The stacks are shared, so copy one before handing it to an npc
-public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots) {
+// The sidearm is a blade for one that drew a bow or a crossbow, to swap to up close
+public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots, Optional<WeightedPool<List<ItemStack>>> sidearm) {
     // Optional codec: an empty stack is a weighted "nothing"
-    public static final Codec<Gear> CODEC = Codec.unboundedMap(EquipmentSlot.CODEC, WeightedPool.createNonEmptyCodec(Codecs.nonEmptyList(ItemStack.OPTIONAL_CODEC.listOf())))
-            .<Gear>xmap(slots -> new Gear(slots), gear -> gear.slots());
+    private static final Codec<WeightedPool<List<ItemStack>>> POOL_CODEC = WeightedPool.createNonEmptyCodec(Codecs.nonEmptyList(ItemStack.OPTIONAL_CODEC.listOf()));
+    public static final Codec<Gear> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.unboundedMap(EquipmentSlot.CODEC, POOL_CODEC).fieldOf("slots").forGetter(gear -> gear.slots()),
+            POOL_CODEC.optionalFieldOf("sidearm").forGetter(gear -> gear.sidearm())
+    ).apply(instance, (slots, sidearm) -> new Gear(slots, sidearm)));
 
     // No slots
-    public static final Gear EMPTY = new Gear(Map.of());
+    public static final Gear EMPTY = new Gear(Map.of(), Optional.empty());
 
     public Gear {
         slots = Collections.unmodifiableMap(new LinkedHashMap<>(slots));
@@ -33,22 +39,23 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots) {
     public Gear replacedBy(Gear other) {
         Map<EquipmentSlot, WeightedPool<List<ItemStack>>> merged = new LinkedHashMap<>(slots);
         merged.putAll(other.slots);
-        return new Gear(merged);
+        return new Gear(merged, sidearm);
     }
 
     // The off hand stays empty next to a two-handed weapon
-    public void equip(LivingEntity entity) {
+    public void equip(NpcEntity npc) {
         slots.forEach((slot, pool) -> {
             if(slot != EquipmentSlot.OFFHAND)
-                entity.equipStack(slot, pick(pool, entity).copy());
+                npc.equipStack(slot, pick(pool, npc).copy());
         });
         WeightedPool<List<ItemStack>> offHand = slots.get(EquipmentSlot.OFFHAND);
-        if(offHand != null && !TwoHandedItems.isTwoHanded(entity.getMainHandStack()))
-            entity.equipStack(EquipmentSlot.OFFHAND, pick(offHand, entity).copy());
+        if(offHand != null && !TwoHandedItems.isTwoHanded(npc.getMainHandStack()))
+            npc.equipStack(EquipmentSlot.OFFHAND, pick(offHand, npc).copy());
+        npc.setSidearm(sidearm.filter(pool -> npc.holdsRanged()).map(pool -> pick(pool, npc).copy()).orElse(ItemStack.EMPTY));
     }
 
-    private static ItemStack pick(WeightedPool<List<ItemStack>> pool, LivingEntity entity) {
-        return Util.getRandom(pool.get(entity.getRandom()), entity.getRandom());
+    private static ItemStack pick(WeightedPool<List<ItemStack>> pool, NpcEntity npc) {
+        return Util.getRandom(pool.get(npc.getRandom()), npc.getRandom());
     }
 
     public static Builder builder() {
@@ -61,6 +68,7 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots) {
 
     public static class Builder {
         private final Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots = new LinkedHashMap<>();
+        private Optional<WeightedPool<List<ItemStack>>> sidearm = Optional.empty();
 
         private Builder() {
         }
@@ -79,8 +87,17 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots) {
             return this;
         }
 
+        public Builder sidearm(ItemConvertible item) {
+            return sidearm(pool().add(item));
+        }
+
+        public Builder sidearm(GearPool pool) {
+            sidearm = Optional.of(pool.build(EquipmentSlot.MAINHAND));
+            return this;
+        }
+
         public Gear build() {
-            return new Gear(slots);
+            return new Gear(slots, sidearm);
         }
     }
 }

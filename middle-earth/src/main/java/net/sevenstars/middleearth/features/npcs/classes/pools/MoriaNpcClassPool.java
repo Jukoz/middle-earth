@@ -116,7 +116,8 @@ public class MoriaNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.MORIA_GOBLIN_BOW, 5)
                     .add(WeaponItemsME.GOBLIN_CROSSBOW, 4)
-                    .add(WeaponItemsME.ORCISH_BOW)))
+                    .add(WeaponItemsME.ORCISH_BOW))
+                .sidearm(WeaponItemsME.MORIA_GOBLIN_SHANK))
             .shunningSun());
 
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.GOBLIN, MoriaTexturePresetsPool.GOBLIN, NpcClass.SOLDIER_XP, Routine.DAY)
@@ -185,7 +186,8 @@ public class MoriaNpcClassPool {
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(DecorativeBlockRegistryME.CRUDE_CHAIN)
                     .add(DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN)
-                    .none(2)))
+                    .none(2))
+                .sidearm(WeaponItemsME.MORIA_GOBLIN_SHANK))
             .mount(Mount.of(EntitiesME.WARG))
             .shunningSun());
 

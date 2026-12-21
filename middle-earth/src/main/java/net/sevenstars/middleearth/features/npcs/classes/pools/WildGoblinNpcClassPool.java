@@ -80,7 +80,8 @@ public class WildGoblinNpcClassPool {
                 .add(EquipmentSlot.FEET, EquipmentItemsME.ORCISH_BROWN_FUR_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ORCISH_BOW, 4)
-                    .add(WeaponItemsME.GUNDABAD_BOW)))
+                    .add(WeaponItemsME.GUNDABAD_BOW))
+                .sidearm(WeaponItemsME.ORC_KNIFE))
             .shunningSun());
 
     public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.ORC, WildGoblinTexturePresetsPool.WARRIOR, NpcClass.KNIGHT_XP, Routine.DAY)

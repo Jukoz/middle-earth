@@ -162,7 +162,10 @@ public class GondorianNpcClassPool {
                     .add(WeaponItemsME.GONDORIAN_BOW, 4)
                     .add(Items.IRON_SWORD, 2)
                     .add(WeaponItemsME.GONDORIAN_NOBLE_LONGBOW))
-                .none(EquipmentSlot.OFFHAND)));
+                .none(EquipmentSlot.OFFHAND)
+                .sidearm(Gear.pool()
+                    .add(WeaponItemsME.GONDORIAN_SWORD, 2)
+                    .add(WeaponItemsME.GONDORIAN_DAGGER))));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, GondorTexturePresetsPool.SOLDIER, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()

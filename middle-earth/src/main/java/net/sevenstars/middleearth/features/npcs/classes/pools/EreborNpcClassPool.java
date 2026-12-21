@@ -129,7 +129,10 @@ public class EreborNpcClassPool {
                     .add(WeaponItemsME.EREBOR_BOW, 3)
                     .add(Items.BOW)
                     .add(WeaponItemsME.EREBOR_NOBLE_CROSSBOW)
-                    .add(WeaponItemsME.EREBOR_NOBLE_BOW))));
+                    .add(WeaponItemsME.EREBOR_NOBLE_BOW))
+                .sidearm(Gear.pool()
+                    .add(WeaponItemsME.EREBOR_AXE, 2)
+                    .add(WeaponItemsME.EREBOR_DAGGER))));
 
     public static final RegistryKey<NpcClass> ELITE = POOL.define("elite", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()

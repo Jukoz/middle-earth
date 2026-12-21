@@ -24,7 +24,7 @@ public class ShieldGoal extends Goal {
     private boolean wants() {
         LivingEntity target = npc.getTarget();
         return npc.fights() && npc.getOffHandStack().contains(DataComponentTypes.BLOCKS_ATTACKS)
-                && !RangedGoal.holdsRanged(npc) && shoots(target) && !npc.isInAttackRange(target);
+                && !npc.holdsRanged() && shoots(target) && !npc.isInAttackRange(target);
     }
 
     @Override

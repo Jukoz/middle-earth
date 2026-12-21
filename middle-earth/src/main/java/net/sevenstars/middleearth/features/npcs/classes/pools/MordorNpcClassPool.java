@@ -117,7 +117,10 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.MORDOR_BOW, 3)
                     .add(WeaponItemsME.ORCISH_BOW, 3)
                     .add(Items.BOW))
-                .none(EquipmentSlot.OFFHAND))
+                .none(EquipmentSlot.OFFHAND)
+                .sidearm(Gear.pool()
+                    .add(WeaponItemsME.ORC_KNIFE, 2)
+                    .add(WeaponItemsME.MORDOR_DAGGER)))
             .shunningSun());
 
     public static final RegistryKey<NpcClass> MILITIA = POOL.define("militia", NpcClass.builder(RaceRegistry.ORC, MordorTexturePresetsPool.ORC, NpcClass.MILITIA_XP, Routine.DAY)
@@ -207,7 +210,8 @@ public class MordorNpcClassPool {
                     .add(EquipmentItemsME.ORCISH_REINFORCED_LEATHER_SKIRT))
                 .add(EquipmentSlot.FEET, EquipmentItemsME.BLACK_URUK_PLATE_BOOTS)
                 .add(EquipmentSlot.MAINHAND, ELITE_MAINHAND)
-                .add(EquipmentSlot.OFFHAND, ELITE_OFFHAND))
+                .add(EquipmentSlot.OFFHAND, ELITE_OFFHAND)
+                .sidearm(WeaponItemsME.MORDOR_ELITE_DAGGER))
             .shunningSun());
 
     public static final RegistryKey<NpcClass> CAPTAIN = POOL.define("captain", NpcClass.builder(RaceRegistry.URUK, MordorTexturePresetsPool.BLACK_URUK, NpcClass.KNIGHT_XP, Routine.DAY)
@@ -219,7 +223,8 @@ public class MordorNpcClassPool {
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.BLACK_URUK_PLATE_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.BLACK_URUK_PLATE_BOOTS)
                 .add(EquipmentSlot.MAINHAND, ELITE_MAINHAND)
-                .add(EquipmentSlot.OFFHAND, ELITE_OFFHAND))
+                .add(EquipmentSlot.OFFHAND, ELITE_OFFHAND)
+                .sidearm(WeaponItemsME.MORDOR_ELITE_DAGGER))
             .shunningSun());
 
     public static final RegistryKey<NpcClass> BLACK_NUMENOREAN = POOL.define("black_numenorean", NpcClass.builder(RaceRegistry.HUMAN, MordorTexturePresetsPool.BLACK_NUMENOREAN, NpcClass.VETERAN_XP, Routine.DAY)
@@ -274,7 +279,8 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.DOL_GULDUR_AXE, 2)
                     .add(WeaponItemsME.ORCISH_BOW, 3)
                     .add(Items.BOW))
-                .none(EquipmentSlot.OFFHAND))
+                .none(EquipmentSlot.OFFHAND)
+                .sidearm(WeaponItemsME.ORC_KNIFE))
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, EquipmentItemsME.DOL_GULDUR_EXECUTIONER_HOOD)
                 .add(EquipmentSlot.CHEST, Gear.pool()
