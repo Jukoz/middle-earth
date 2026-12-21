@@ -203,7 +203,17 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     private boolean isCornerOpen(PathNode from, PathNode to) {
         PathNode east = getNode(to.x, from.y, from.z);
         PathNode south = getNode(from.x, from.y, to.z);
-        return isLevel(from, to) && isOpenVia(from, east, to) && isOpenVia(from, south, to);
+        return isLevel(from, to) && isOpenVia(from, east, to) && isOpenVia(from, south, to) && meetsAtCorner(from, to) && meetsAtCorner(to, from);
+    }
+
+    // The floor reaches the corner the step crosses: a well's rim is four pieces round a hole in their middle
+    private boolean meetsAtCorner(PathNode node, PathNode other) {
+        VoxelShape floor = shapeAt(node.x, node.y, node.z);
+        if(floor.isEmpty())
+            floor = shapeAt(node.x, node.y - 1, node.z);
+        double half = entity.getWidth() / 2;
+        boolean east = other.x > node.x, south = other.z > node.z;
+        return VoxelShapes.matchesAnywhere(floor, VoxelShapes.cuboid(east ? 1 - half : 0, 0, south ? 1 - half : 0, east ? 1 : half, 1, south ? 1 : half), BooleanBiFunction.AND);
     }
 
     private boolean isOpenVia(PathNode from, PathNode corner, PathNode to) {
