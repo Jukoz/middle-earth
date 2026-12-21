@@ -9,7 +9,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 
-// Vanilla hops whenever the feet are in a block with a shape above them, which on a ladder is a climb up even when the way is down or aside; this one climbs by its own jump
+// Vanilla hops whenever the feet are in a block with a shape above them, wanted or not; this one walks, hops only to rise and climbs by its own jump
 public class NpcMoveControl extends MoveControl {
     // Slows down to step off a ledge onto a ladder, or it overshoots. Real speed is the square of this, a quarter
     private static final double SLOW = 0.5;
@@ -28,19 +28,13 @@ public class NpcMoveControl extends MoveControl {
         if(state == State.MOVE_TO) {
             aimAtRoomMiddle();
             boolean climbing = entity.isClimbing();
-            boolean dropping = targetY < entity.getY() - entity.getStepHeight();
-            // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
-            if(climbing || dropping || besideLeaf()) {
-                walkWithoutHop(climbing, dropping);
+            // Only a rise of more than a step is hopped. Vanilla also hops whenever the feet's cell holds anything taller than the feet: up a ladder when the way is down, and over the leaf of a hearth's fire guard into the fire
+            if(climbing || targetY <= entity.getY() + entity.getStepHeight()) {
+                walkWithoutHop(climbing, targetY < entity.getY() - entity.getStepHeight());
                 return;
             }
         }
         super.tick();
-    }
-
-    // Vanilla spares doors and fences its hop but not trapdoors: in the cell of a hearth's upright fire guard the hop cleared the leaf and landed in the fire
-    private boolean besideLeaf() {
-        return targetY <= entity.getY() + entity.getStepHeight() && entity.getEntityWorld().getBlockState(entity.getBlockPos()).isIn(BlockTags.TRAPDOORS);
     }
 
     // Vanilla reads the target, and the navigation sets it again each tick
