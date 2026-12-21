@@ -317,6 +317,9 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         // Vanilla takes an open trapdoor's leaf, a ladder's panel or a composter's rim for a floor
         if(!coversMiddle(own, 0) && !holdsUp(below, mob.getWidth()))
             return PathNodeType.OPEN;
+        // Vanilla walks the top of a fence or a wall where a roof comes down to it
+        if(own.isEmpty() && below.getMax(Direction.Axis.Y) > 1)
+            return PathNodeType.BLOCKED;
         // Vanilla walks through any furniture short of a whole cube
         return type == PathNodeType.WALKABLE && (inColumn(own, mob.getWidth(), 1 - EDGE, 1) || !headFits(context, x, y, z, mob, floorY(context.getWorld(), probe.set(x, y, z), mob.getStepHeight()))) ? PathNodeType.BLOCKED : type;
     }
