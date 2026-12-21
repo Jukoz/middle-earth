@@ -32,7 +32,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
 
     // A piece this close to a shape's top is at its top
     private static final double EDGE = 1.0E-3;
-    // Off the middle of a cell, where a floor has to be
+    // Off the middle of a cell, where a floor has to be: inside a fence post, and in each quarter of the cell
     private static final double MIDDLE = 0.1;
 
     private final BlockPos.Mutable probe = new BlockPos.Mutable();
@@ -88,27 +88,25 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return super.isValidDiagonalSuccessor(diagonal) && !crossesFace(current, diagonal) && isCornerOpen(current, diagonal);
     }
 
-    // The cell whose floor the npc stands on, wherever vanilla's rounding puts it: on a bed under a low ceiling, on a flower pot, on a ladder
-    // Standing on no floor of its own column it is on a rim, an edge or a sill: it starts where its middle comes down, or else on a floor beside
+    // The cell whose floor the npc stands on, wherever vanilla's rounding puts it
+    // On a rim, an edge or a sill it stands on no floor of its own column: it starts where its middle comes down, or on a floor beside
     @Override
     public PathNode getStart() {
         BlockPos feet = entity.getBlockPos();
         if(isLadderCell(feet.getX(), feet.getY(), feet.getZ()))
             return getStart(feet);
+        if(canPathThrough(feet) && isAtFeet(floorAt(feet.getX(), feet.getY(), feet.getZ())))
+            return getStart(feet);
+        // On a pot or a bed the floor is the top of what is in its cell, and the node is the cell above. An empty cell's top is minus infinity
+        if(canPathThrough(feet.up()) && isAtFeet(feet.getY() + shapeAt(feet.getX(), feet.getY(), feet.getZ()).getMax(Direction.Axis.Y)))
+            return getStart(feet.up());
         PathNode start = super.getStart();
-        // The cell above only over something to stand on: over an empty cell its floor reads as that cell's own
-        for(BlockPos cell : new BlockPos[]{feet, feet.up()}) {
-            PathNode own = getStart(cell);
-            boolean floored = cell.equals(feet) || !shapeAt(feet.getX(), feet.getY(), feet.getZ()).isEmpty();
-            if(floored && isUsable(own) && Math.abs(floorAt(cell.getX(), cell.getY(), cell.getZ()) - entity.getY()) < 0.01)
-                return own;
-        }
-        // In water or the air vanilla's pick is the one to take
-        if(isUsable(start) && start.x == feet.getX() && start.z == feet.getZ())
+        // Swimming, vanilla's pick is the one to take
+        if(start.x == feet.getX() && start.z == feet.getZ() && canPathThrough(start.getBlockPos()))
             return start;
-        PathNode middle = getStart(feet);
-        PathNode landing = middle.type == PathNodeType.OPEN ? getStart(feet.down()) : middle;
-        if(isUsable(landing))
+        PathNode own = getStart(feet);
+        PathNode landing = own.type == PathNodeType.OPEN ? getStart(feet.down()) : own;
+        if(canPathThrough(landing.getBlockPos()))
             return landing;
         if(start.penalty >= 0)
             return start;
@@ -120,11 +118,11 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                     return beside;
             }
         }
-        return middle;
+        return own;
     }
 
-    private static boolean isUsable(PathNode node) {
-        return node.penalty >= 0 && node.type != PathNodeType.OPEN;
+    private boolean isAtFeet(double y) {
+        return Math.abs(y - entity.getY()) < 0.01;
     }
 
     // Checks the way at the height the npc stands now, since a lantern or ladder can hang there
@@ -318,12 +316,14 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             return type;
         VoxelShape own = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);
         VoxelShape below = context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe);
-        // Vanilla takes an open trapdoor's leaf, a ladder's panel or a composter's rim for a floor
-        if(!coversMiddle(own, 0) && !holdsUp(below, mob.getWidth(), mob.getStepHeight()))
-            return PathNodeType.OPEN;
-        // Vanilla walks the top of a fence or a wall where a roof comes down to it
-        if(own.isEmpty() && below.getMax(Direction.Axis.Y) > 1)
-            return PathNodeType.BLOCKED;
+        if(!coversMiddle(own, 0)) {
+            // Never on a fence or a wall's top, which vanilla walks where a roof comes down to it
+            if(below.getMax(Direction.Axis.Y) > 1)
+                return PathNodeType.BLOCKED;
+            // Vanilla takes an open trapdoor's leaf, a ladder's panel or a composter's rim for a floor
+            if(!holdsUp(below, mob.getWidth(), mob.getStepHeight()))
+                return PathNodeType.OPEN;
+        }
         // Vanilla walks through any furniture short of a whole cube
         return type == PathNodeType.WALKABLE && (inColumn(own, mob.getWidth(), 1 - EDGE, 1) || !headFits(context, x, y, z, mob, floorY(context.getWorld(), probe.set(x, y, z), mob.getStepHeight()))) ? PathNodeType.BLOCKED : type;
     }
@@ -341,16 +341,18 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return type == PathNodeType.OPEN ? PathNodeType.BLOCKED : type;
     }
 
-    // Something under the middle, with its top under the walker's body
-    // On every side of the middle within a step down, as a stair's low half is: the pieces of a well's rim each leave a quarter open over the water, and a walker along it fell in
-    private static boolean holdsUp(VoxelShape shape, double width, double step) {
-        if(!coversMiddle(shape, 0))
+    // Floor under all four sides of the middle within a step of its top, and its top under the walker's body: a stair, not a piece of a well's rim
+    public static boolean holdsUp(VoxelShape shape, double width, double step) {
+        if(shape.isEmpty())
             return false;
         double top = shape.getMax(Direction.Axis.Y);
         for(int x = -1; x <= 1; x += 2)
-            for(int z = -1; z <= 1; z += 2)
-                if(!VoxelShapes.matchesAnywhere(shape, VoxelShapes.cuboid(0.5 + x * MIDDLE - EDGE, Math.max(top - step, 0), 0.5 + z * MIDDLE - EDGE, 0.5 + x * MIDDLE + EDGE, top, 0.5 + z * MIDDLE + EDGE), BooleanBiFunction.AND))
+            for(int z = -1; z <= 1; z += 2) {
+                double px = 0.5 + x * MIDDLE;
+                double pz = 0.5 + z * MIDDLE;
+                if(!VoxelShapes.matchesAnywhere(shape, VoxelShapes.cuboid(px - EDGE, Math.max(top - step, 0), pz - EDGE, px + EDGE, top, pz + EDGE), BooleanBiFunction.AND))
                     return false;
+            }
         return inColumn(shape, width, top - EDGE, top);
     }
 

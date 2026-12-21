@@ -9,7 +9,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 
-// Vanilla hops whenever the feet are in a block with a shape above them, wanted or not; this one walks, hops only to rise and climbs by its own jump
+// Vanilla hops whenever the feet are in a block with a shape above them, wanted or not; this one hops only to rise more than a step and climbs by its own jump
 public class NpcMoveControl extends MoveControl {
     // Slows down to step off a ledge onto a ladder, or it overshoots. Real speed is the square of this, a quarter
     private static final double SLOW = 0.5;
@@ -20,24 +20,35 @@ public class NpcMoveControl extends MoveControl {
         super(entity);
     }
 
+    // Vanilla's walk, without its hop for a shape in the feet's cell: up a ladder on the way down, over a fire guard's leaf into the fire
     @Override
     public void tick() {
-        // Vanilla's jump only ends on landing, so one that hits a ladder never ends
-        if(state == State.JUMPING && entity.isClimbing())
-            state = State.WAIT;
-        if(state == State.MOVE_TO) {
-            aimAtRoomMiddle();
-            boolean climbing = entity.isClimbing();
-            // Only a rise of more than a step is hopped. Vanilla also hops whenever the feet's cell holds anything taller than the feet: up a ladder when the way is down, and over the leaf of a hearth's fire guard into the fire
-            if(climbing || targetY <= entity.getY() + entity.getStepHeight()) {
-                walkWithoutHop(climbing, targetY < entity.getY() - entity.getStepHeight());
-                return;
-            }
+        if(state != State.MOVE_TO) {
+            super.tick();
+            return;
         }
-        super.tick();
+        state = State.WAIT;
+        aimAtRoomMiddle();
+        double dx = targetX - entity.getX();
+        double dy = targetY - entity.getY();
+        double dz = targetZ - entity.getZ();
+        double flat = dx * dx + dz * dz;
+        // Up a ladder it climbs by jumping; elsewhere it hops only to rise more than a step, once close, as vanilla does
+        if(entity.isClimbing() ? dy > 0 : dy > entity.getStepHeight() && flat < Math.max(1, entity.getWidth()))
+            entity.getJumpControl().setActive();
+        // No vertical term: a walker above its target is there when it is over it
+        if(flat < 2.5E-7) {
+            entity.setForwardSpeed(0);
+            return;
+        }
+        entity.setYaw(wrapDegrees(entity.getYaw(), (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90, 90));
+        boolean slow = entity.isOnGround() && dy < -entity.getStepHeight() && flat < 1 && ontoLadder();
+        entity.setMovementSpeed((float) (speed * (slow ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
+        if(!entity.isOnGround() && !entity.isTouchingWater())
+            entity.setForwardSpeed(Math.max(entity.forwardSpeed, DRIFT));
     }
 
-    // Vanilla reads the target, and the navigation sets it again each tick
+    // The navigation sets the target again each tick
     private void aimAtRoomMiddle() {
         BlockPos cell = BlockPos.ofFloored(targetX, targetY, targetZ);
         VoxelShape shape = entity.getEntityWorld().getBlockState(cell).getCollisionShape(entity.getEntityWorld(), cell);
@@ -59,23 +70,5 @@ public class NpcMoveControl extends MoveControl {
     private boolean ontoLadder() {
         BlockPos target = BlockPos.ofFloored(targetX, targetY, targetZ);
         return entity.getEntityWorld().getBlockState(target).isIn(BlockTags.CLIMBABLE) || entity.getEntityWorld().getBlockState(target.down()).isIn(BlockTags.CLIMBABLE);
-    }
-
-    // Vanilla's walk without its hop, and without its vertical term in the arrival test: a walker above its target is there when it is over it
-    private void walkWithoutHop(boolean climbing, boolean dropping) {
-        state = State.WAIT;
-        // Up a ladder it climbs by jumping, and steers to the middle of the shaft meanwhile: off to one side its head catches on the floor beside the hole
-        if(climbing && targetY > entity.getY())
-            entity.getJumpControl().setActive();
-        double dx = targetX - entity.getX();
-        double dz = targetZ - entity.getZ();
-        if(dx * dx + dz * dz < 2.5E-7) {
-            entity.setForwardSpeed(0);
-            return;
-        }
-        entity.setYaw(wrapDegrees(entity.getYaw(), (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90, 90));
-        entity.setMovementSpeed((float) (speed * (entity.isOnGround() && dropping && dx * dx + dz * dz < 1 && ontoLadder() ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
-        if(!entity.isOnGround())
-            entity.setForwardSpeed(Math.max(entity.forwardSpeed, DRIFT));
     }
 }

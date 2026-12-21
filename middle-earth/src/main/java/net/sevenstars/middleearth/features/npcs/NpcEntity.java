@@ -54,7 +54,6 @@ import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -623,14 +622,10 @@ public class NpcEntity extends PathAwareEntity {
         return false;
     }
 
-    private boolean isPassing() {
-        return getTarget() == null && !getNavigation().isIdle();
-    }
-
-    // Two npcs that meet on a stair or ladder push each other to a stop, and one at work in the cell before a door pushes a walker off the doorway for good
+    // A walker is not pushed by other npcs: on a stair or ladder two push each other to a stop, and one at work by a door pushes it off the doorway
     // A horse in its stall has nowhere to yield to, and would pen in the groom who walked in beside it
     private boolean walksPast(Entity entity) {
-        return isPassing() && (entity instanceof NpcEntity || entity instanceof AbstractHorseEntity && !entity.hasPassengers());
+        return getTarget() == null && !getNavigation().isIdle() && (entity instanceof NpcEntity || entity instanceof AbstractHorseEntity && !entity.hasPassengers());
     }
 
     @Override
