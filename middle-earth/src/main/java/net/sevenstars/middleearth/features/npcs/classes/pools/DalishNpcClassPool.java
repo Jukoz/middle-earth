@@ -129,9 +129,10 @@ public class DalishNpcClassPool {
                     .add(WeaponItemsME.DALISH_NOBLE_LONGSWORD)
                     .add(WeaponItemsME.DALISH_SPEAR))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .none()
-                    .add(WeaponItemsME.DALISH_BARDING_OVAL_SHIELD)
-                    .add(WeaponItemsME.DALISH_BARDING_BRACED_SHIELD))));
+                    .none(3)
+                    .add(WeaponItemsME.DALISH_BARDING_OVAL_SHIELD, 3)
+                    .add(WeaponItemsME.DALISH_BARDING_BRACED_SHIELD, 3)
+                    .add(WeaponItemsME.DALISH_HEAVY_SHIELD))));
 
     public static final RegistryKey<NpcClass> ELITE_ARCHER = POOL.define("elite_archer", NpcClass.builder(RaceRegistry.HUMAN, DaleTexturePresetsPool.SOLDIER, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -191,5 +192,6 @@ public class DalishNpcClassPool {
                     .none()
                     .add(WeaponItemsME.DALISH_ROYAL_HEAVY_SHIELD)
                     .add(WeaponItemsME.DALISH_ROYAL_ROUND_SHIELD)
-                    .add(WeaponItemsME.DALISH_BARDING_HEAVY_SHIELD))));
+                    .add(WeaponItemsME.DALISH_BARDING_HEAVY_SHIELD)
+                    .add(WeaponItemsME.DALISH_NOBLE_DAGGER))));
 }

@@ -41,6 +41,22 @@ public class RohirricNpcClassPool {
         .add(EquipmentItemsME.TRAVELLING_BOOTS)
         .add(EquipmentItemsME.HIGH_CUT_BOOTS);
 
+    private static final GearPool SOLDIER_HEAD = Gear.pool()
+        .add(EquipmentItemsME.ROHIRRIC_MILITIA_HELMET, 6)
+        .add(EquipmentItemsME.LEATHER_SKULLCAP, 2)
+        .add(EquipmentItemsME.ROHIRRIC_BRACED_MILITIA_HELMET, 3)
+        .add(EquipmentItemsME.ROHIRRIC_REINFORCED_MILITIA_HELMET, 3)
+        .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_MILITIA_HELMET);
+
+    private static final GearPool SOLDIER_CHEST = Gear.pool()
+        .addEach(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, COLORS)
+        .addEach(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, COLORS)
+        .addEach(EquipmentItemsME.ROHIRRIC_GAMBESON, COLORS);
+
+    private static final GearPool ROYAL_GUARD_CHEST = Gear.pool()
+        .add(EquipmentItemsME.ROHIRRIC_SCALE_HAUBERK, 6)
+        .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_SCALE_HAUBERK);
+
     public static final RegistryKey<NpcClass> PEASANT = POOL.define("peasant", NpcClass.builder(RaceRegistry.HUMAN, RohanTexturePresetsPool.PEASANT, NpcClass.CIVILIAN_XP, Routine.TIMID_DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
@@ -72,7 +88,8 @@ public class RohirricNpcClassPool {
                     .add(ToolItemsME.BRONZE_AXE, 3)
                     .add(Items.IRON_SPEAR, 2)
                     .add(Items.IRON_SWORD)
-                    .add(Items.IRON_AXE))
+                    .add(Items.IRON_AXE)
+                    .add(WeaponItemsME.ROHIRRIC_DAGGER))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.KITE_SHIELD)
                     .add(WeaponItemsME.HEATER_SHIELD)
@@ -81,16 +98,8 @@ public class RohirricNpcClassPool {
 
     public static final RegistryKey<NpcClass> SOLDIER = POOL.define("soldier", NpcClass.builder(RaceRegistry.HUMAN, RohanTexturePresetsPool.SOLDIER, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
-                .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.ROHIRRIC_MILITIA_HELMET, 6)
-                    .add(EquipmentItemsME.LEATHER_SKULLCAP, 2)
-                    .add(EquipmentItemsME.ROHIRRIC_BRACED_MILITIA_HELMET, 3)
-                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_MILITIA_HELMET, 3)
-                    .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_MILITIA_HELMET))
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .addEach(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, COLORS)
-                    .addEach(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, COLORS)
-                    .addEach(EquipmentItemsME.ROHIRRIC_GAMBESON, COLORS))
+                .add(EquipmentSlot.HEAD, SOLDIER_HEAD)
+                .add(EquipmentSlot.CHEST, SOLDIER_CHEST)
                 .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_SPEAR, 3)
@@ -103,7 +112,14 @@ public class RohirricNpcClassPool {
                     .add(WeaponItemsME.ROHIRRIC_HORSE_HEAD_SHIELD)
                     .add(WeaponItemsME.ROHIRRIC_PLAINSMAN_SHIELD)
                     .add(WeaponItemsME.ROHIRRIC_TWIN_HORSES_SHIELD)
-                    .none(10))));
+                    .none(10)), 5)
+            .gear(Gear.builder()
+                .add(EquipmentSlot.HEAD, SOLDIER_HEAD)
+                .add(EquipmentSlot.CHEST, SOLDIER_CHEST)
+                .add(EquipmentSlot.FEET, FEET)
+                .add(EquipmentSlot.MAINHAND, Gear.pool()
+                    .add(WeaponItemsME.ROHIRRIC_BOW, 3)
+                    .add(WeaponItemsME.ROHIRRIC_LONGBOW))));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, RohanTexturePresetsPool.SOLDIER, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -122,9 +138,10 @@ public class RohirricNpcClassPool {
                     .addEach(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, RED_COLORS))
                 .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.ROHIRRIC_SWORD)
-                    .add(WeaponItemsME.ROHIRRIC_AXE)
-                    .add(WeaponItemsME.ROHIRRIC_SPEAR))
+                    .add(WeaponItemsME.ROHIRRIC_SWORD, 3)
+                    .add(WeaponItemsME.ROHIRRIC_AXE, 3)
+                    .add(WeaponItemsME.ROHIRRIC_SPEAR, 3)
+                    .add(WeaponItemsME.ROHIRRIC_LONGSWORD))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_SHIELD, 3)
                     .add(WeaponItemsME.ROHIRRIC_BUCKING_HORSE_SHIELD)
@@ -136,15 +153,20 @@ public class RohirricNpcClassPool {
     public static final RegistryKey<NpcClass> ROYAL_GUARD = POOL.define("royal_guard", NpcClass.builder(RaceRegistry.HUMAN, RohanTexturePresetsPool.SOLDIER, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, EquipmentItemsME.ROHIRRIC_ROYAL_GUARD_HELMET)
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.ROHIRRIC_SCALE_HAUBERK, 6)
-                    .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_SCALE_HAUBERK))
+                .add(EquipmentSlot.CHEST, ROYAL_GUARD_CHEST)
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.ROHIRRIC_SCALE_JACKET)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.HIGH_CUT_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_NOBLE_SPEAR, 6)
-                    .add(WeaponItemsME.ROHIRRIC_NOBLE_SWORD))
-                .add(EquipmentSlot.OFFHAND, WeaponItemsME.ROHIRRIC_ROYAL_GUARD_SHIELD)));
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_SWORD)
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_AXE))
+                .add(EquipmentSlot.OFFHAND, WeaponItemsME.ROHIRRIC_ROYAL_GUARD_SHIELD), 8)
+            .gear(Gear.builder()
+                .add(EquipmentSlot.HEAD, EquipmentItemsME.ROHIRRIC_ROYAL_GUARD_HELMET)
+                .add(EquipmentSlot.CHEST, ROYAL_GUARD_CHEST)
+                .add(EquipmentSlot.LEGS, EquipmentItemsME.ROHIRRIC_SCALE_JACKET)
+                .add(EquipmentSlot.FEET, EquipmentItemsME.HIGH_CUT_BOOTS)
+                .add(EquipmentSlot.MAINHAND, WeaponItemsME.ROHIRRIC_NOBLE_BOW)));
 
     public static final RegistryKey<NpcClass> EORLING_MARSHAL = POOL.define("eorling_marshal", NpcClass.builder(RaceRegistry.HUMAN, RohanTexturePresetsPool.LORD, NpcClass.VETERAN_XP, Routine.DAY)
             .gear(Gear.builder()
@@ -153,10 +175,13 @@ public class RohirricNpcClassPool {
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.EORLING_MARSHAL_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.EORLING_MARSHAL_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.ROHIRRIC_NOBLE_SWORD, 3)
-                    .add(WeaponItemsME.ROHIRRIC_NOBLE_SPEAR))
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_SWORD, 6)
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_SPEAR, 2)
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_LONGSWORD)
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_AXE))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_EORLING_SHIELD)
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_DAGGER)
                     .none(3))));
 
     public static final RegistryKey<NpcClass> HORSE_LORD = POOL.define("horse_lord", NpcClass.builder(RaceRegistry.HUMAN, RohanTexturePresetsPool.LORD, NpcClass.LEADER_XP, Routine.DAY)
@@ -165,8 +190,11 @@ public class RohirricNpcClassPool {
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.HORSE_LORD_CHESTPLATE)
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.HORSE_LORD_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.HORSE_LORD_BOOTS)
-                .add(EquipmentSlot.MAINHAND, WeaponItemsME.ROHIRRIC_NOBLE_SWORD)
+                .add(EquipmentSlot.MAINHAND, Gear.pool()
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_SWORD, 4)
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_LONGSWORD))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.ROHIRRIC_ORNAMENTED_SHIELD)
+                    .add(WeaponItemsME.ROHIRRIC_NOBLE_DAGGER)
                     .none(3))));
 }

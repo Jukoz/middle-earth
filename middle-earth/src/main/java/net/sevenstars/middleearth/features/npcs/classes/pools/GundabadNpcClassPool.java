@@ -64,7 +64,8 @@ public class GundabadNpcClassPool {
         .add(WeaponItemsME.GUNDABAD_FALCHION, 3)
         .add(WeaponItemsME.GUNDABAD_AXE, 3)
         .add(WeaponItemsME.GUNDABAD_ELITE_BATTLEAXE)
-        .add(WeaponItemsME.GUNDABAD_ELITE_CLEAVER);
+        .add(WeaponItemsME.GUNDABAD_ELITE_CLEAVER)
+        .add(WeaponItemsME.GUNDABAD_WARBLADE);
 
     public static final RegistryKey<NpcClass> GOBLIN = POOL.define("goblin", NpcClass.builder(RaceRegistry.GOBLIN, GundabadTexturePresetsPool.GOBLIN, NpcClass.CIVILIAN_XP, Routine.DAY)
             .gear(Gear.builder()
@@ -123,8 +124,9 @@ public class GundabadNpcClassPool {
                 .add(EquipmentSlot.LEGS, LEGGINGS_LEGS)
                 .add(EquipmentSlot.FEET, FEET)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.GUNDABAD_BOW, 2)
-                    .add(WeaponItemsME.ORCISH_BOW)))
+                    .add(WeaponItemsME.GUNDABAD_BOW, 4)
+                    .add(WeaponItemsME.ORCISH_BOW, 2)
+                    .add(WeaponItemsME.GUNDABAD_LONGBOW)))
             .shunningSun());
 
     public static final RegistryKey<NpcClass> RIDER = POOL.define("rider", NpcClass.builder(RaceRegistry.GOBLIN, GundabadTexturePresetsPool.GOBLIN, NpcClass.KNIGHT_XP, Routine.DAY)
@@ -219,8 +221,9 @@ public class GundabadNpcClassPool {
                     .add(WeaponItemsME.GUNDABAD_ELITE_CLEAVER, 2)
                     .add(WeaponItemsME.GUNDABAD_FALCHION))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.GUNDABAD_HEAVY_SHIELD)
-                    .add(WeaponItemsME.GUNDABAD_REINFORCED_SHIELD)
-                    .none(2)))
+                    .add(WeaponItemsME.GUNDABAD_HEAVY_SHIELD, 2)
+                    .add(WeaponItemsME.GUNDABAD_REINFORCED_SHIELD, 2)
+                    .add(WeaponItemsME.GUNDABAD_ELITE_DAGGER)
+                    .none(4)))
             .shunningSun());
 }

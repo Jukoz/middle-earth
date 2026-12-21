@@ -158,9 +158,10 @@ public class GondorianNpcClassPool {
                     .none(2))
                 .add(EquipmentSlot.FEET, EquipmentItemsME.TRAVELLING_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.GONDORIAN_LONGBOW, 3)
-                    .add(WeaponItemsME.GONDORIAN_BOW, 2)
-                    .add(Items.IRON_SWORD))
+                    .add(WeaponItemsME.GONDORIAN_LONGBOW, 6)
+                    .add(WeaponItemsME.GONDORIAN_BOW, 4)
+                    .add(Items.IRON_SWORD, 2)
+                    .add(WeaponItemsME.GONDORIAN_NOBLE_LONGBOW))
                 .none(EquipmentSlot.OFFHAND)));
 
     public static final RegistryKey<NpcClass> KNIGHT = POOL.define("knight", NpcClass.builder(RaceRegistry.HUMAN, GondorTexturePresetsPool.SOLDIER, NpcClass.SOLDIER_XP, Routine.SHIFTS)
@@ -243,6 +244,7 @@ public class GondorianNpcClassPool {
                 .add(EquipmentSlot.FEET, EquipmentItemsME.GONDORIAN_KINGS_GUARD_BOOTS)
                 .add(EquipmentSlot.MAINHAND, NOBLE_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.GONDORIAN_HERO_SHIELD)
-                    .add(WeaponItemsME.GONDORIAN_ORNAMENTED_KNIGHT_SHIELD))));
+                    .add(WeaponItemsME.GONDORIAN_HERO_SHIELD, 2)
+                    .add(WeaponItemsME.GONDORIAN_ORNAMENTED_KNIGHT_SHIELD, 2)
+                    .add(WeaponItemsME.GONDORIAN_NOBLE_DAGGER))));
 }

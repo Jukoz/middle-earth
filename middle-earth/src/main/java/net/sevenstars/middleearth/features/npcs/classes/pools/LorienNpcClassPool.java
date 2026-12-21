@@ -24,9 +24,10 @@ public class LorienNpcClassPool {
     public static final NpcClassPool POOL = new NpcClassPool(FactionRegistry.LOTHLORIEN);
 
     private static final GearPool WARRIOR_MAINHAND = Gear.pool()
-        .add(WeaponItemsME.LORIEN_GLAIVE)
-        .add(WeaponItemsME.LORIEN_SPEAR)
-        .add(WeaponItemsME.LORIEN_SWORD);
+        .add(WeaponItemsME.LORIEN_GLAIVE, 3)
+        .add(WeaponItemsME.LORIEN_SPEAR, 3)
+        .add(WeaponItemsME.LORIEN_SWORD, 3)
+        .add(WeaponItemsME.LORIEN_AXE);
 
     private static final GearPool WARRIOR_OFFHAND = Gear.pool()
         .add(WeaponItemsME.LORIEN_SHIELD)
@@ -161,5 +162,6 @@ public class LorienNpcClassPool {
                     .add(WeaponItemsME.LORIEN_NOBLE_SPEAR))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.GALADHRIM_LORD_SHIELD, 3)
-                    .add(WeaponItemsME.GALADHRIM_SHIELD))));
+                    .add(WeaponItemsME.GALADHRIM_SHIELD)
+                    .add(WeaponItemsME.LORIEN_NOBLE_DAGGER))));
 }

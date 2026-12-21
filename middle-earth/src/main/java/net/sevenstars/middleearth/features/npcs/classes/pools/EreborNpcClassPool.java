@@ -107,12 +107,14 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.LEGS, SOLDIER_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.EREBOR_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.EREBOR_SWORD)
-                    .add(WeaponItemsME.EREBOR_AXE)
-                    .add(WeaponItemsME.EREBOR_SPEAR))
+                    .add(WeaponItemsME.EREBOR_SWORD, 3)
+                    .add(WeaponItemsME.EREBOR_AXE, 3)
+                    .add(WeaponItemsME.EREBOR_SPEAR, 3)
+                    .add(WeaponItemsME.EREBOR_LONGSWORD))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_SHIELD, 4)
                     .add(WeaponItemsME.EREBOR_CROSS_SHIELD)
+                    .add(WeaponItemsME.EREBOR_PLATED_SHIELD)
                     .add(WeaponItemsME.ROUND_SHIELD)
                     .add(WeaponItemsME.HEATER_SHIELD))));
 
@@ -125,7 +127,9 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_CROSSBOW, 7)
                     .add(WeaponItemsME.EREBOR_BOW, 3)
-                    .add(Items.BOW))));
+                    .add(Items.BOW)
+                    .add(WeaponItemsME.EREBOR_NOBLE_CROSSBOW)
+                    .add(WeaponItemsME.EREBOR_NOBLE_BOW))));
 
     public static final RegistryKey<NpcClass> ELITE = POOL.define("elite", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -150,6 +154,8 @@ public class EreborNpcClassPool {
                     .add(WeaponItemsME.EREBOR_REINFORCED_SHIELD, 5)
                     .add(WeaponItemsME.EREBOR_SHIELD, 4)
                     .add(WeaponItemsME.EREBOR_CROSS_SHIELD)
+                    .add(WeaponItemsME.EREBOR_ORNAMENTED_SHIELD)
+                    .add(WeaponItemsME.EREBOR_TOWER_SHIELD)
                     .none(5))));
 
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.VETERAN_XP, Routine.SHIFTS)
@@ -167,8 +173,11 @@ public class EreborNpcClassPool {
                 .add(EquipmentSlot.FEET, NOBLE_FEET)
                 .add(EquipmentSlot.MAINHAND, NOBLE_MAINHAND)
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
-                    .add(WeaponItemsME.EREBOR_REINFORCED_TOWER_SHIELD)
-                    .add(WeaponItemsME.EREBOR_REINFORCED_SHIELD, 5))));
+                    .add(WeaponItemsME.EREBOR_REINFORCED_TOWER_SHIELD, 2)
+                    .add(WeaponItemsME.EREBOR_REINFORCED_SHIELD, 10)
+                    .add(WeaponItemsME.RAVENHILL_TOWER_SHIELD)
+                    .add(WeaponItemsME.RAVENHILL_REINFORCED_TOWER_SHIELD)
+                    .add(WeaponItemsME.RAVENHILL_ORNAMENTED_TOWER_SHIELD))));
 
     public static final RegistryKey<NpcClass> GATEWARDEN = POOL.define("gatewarden", NpcClass.builder(RaceRegistry.DWARF, EreborTexturePresetsPool.DWARF_SOLDIER, NpcClass.VETERAN_XP, Routine.SHIFTS)
             .gear(Gear.builder()
@@ -207,5 +216,6 @@ public class EreborNpcClassPool {
                     .add(WeaponItemsME.EREBOR_NOBLE_LONGSWORD))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.EREBOR_ORNAMENTED_TOWER_SHIELD, 3)
-                    .add(WeaponItemsME.EREBOR_BUCKLER_SHIELD))));
+                    .add(WeaponItemsME.EREBOR_BUCKLER_SHIELD)
+                    .add(WeaponItemsME.EREBOR_NOBLE_DAGGER))));
 }

@@ -42,8 +42,12 @@ public class MordorNpcClassPool {
         .add(EquipmentItemsME.ORCISH_BROWN_FUR_BOOTS);
 
     private static final GearPool ELITE_MAINHAND = Gear.pool()
-        .add(WeaponItemsME.MORDOR_ELITE_CLEAVER)
-        .add(WeaponItemsME.MORDOR_ELITE_WARBLADE);
+        .add(WeaponItemsME.MORDOR_ELITE_CLEAVER, 4)
+        .add(WeaponItemsME.MORDOR_ELITE_WARBLADE, 4)
+        .add(WeaponItemsME.MORDOR_ELITE_AXE)
+        .add(WeaponItemsME.MORDOR_ELITE_SPEAR)
+        .add(WeaponItemsME.MORDOR_ELITE_DAGGER)
+        .add(WeaponItemsME.MORDOR_ELITE_LONGBOW);
 
     private static final GearPool ELITE_OFFHAND = Gear.pool()
         .add(WeaponItemsME.MORDOR_PAINTED_HEAVY_SHIELD, 3)
@@ -55,11 +59,14 @@ public class MordorNpcClassPool {
         .add(WeaponItemsME.DOL_GULDUR_AXE, 2);
 
     private static final GearPool DOL_GULDUR_OFFHAND = Gear.pool()
-        .add(WeaponItemsME.DOL_GULDUR_PAVISE)
-        .add(WeaponItemsME.DOL_GULDUR_SHIELD)
-        .add(WeaponItemsME.DOL_GULDUR_ARMRUST_SHIELD)
-        .add(WeaponItemsME.DOL_GULDUR_HEAVY_SHIELD)
-        .none();
+        .add(WeaponItemsME.DOL_GULDUR_PAVISE, 2)
+        .add(WeaponItemsME.DOL_GULDUR_SHIELD, 2)
+        .add(WeaponItemsME.DOL_GULDUR_ARMRUST_SHIELD, 2)
+        .add(WeaponItemsME.DOL_GULDUR_HEAVY_SHIELD, 2)
+        .add(WeaponItemsME.DOL_GULDUR_HEAVY_SKULL_SHIELD)
+        .add(WeaponItemsME.DOL_GULDUR_ANCIENT_FLANGED_SHIELD)
+        .add(WeaponItemsME.RUSTED_DOL_GULDUR_ANCIENT_FLANGED_SHIELD)
+        .none(2);
 
     public static final RegistryKey<NpcClass> SNAGA = POOL.define("snaga", NpcClass.builder(RaceRegistry.SNAGA, MordorTexturePresetsPool.ORC, NpcClass.CIVILIAN_XP, Routine.DAY)
             .gear(Gear.builder()
@@ -138,7 +145,8 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.ORC_SPEAR, 2)
                     .add(WeaponItemsME.ORC_AXE, 2)
                     .add(WeaponItemsME.CRUDE_FALCHION, 3)
-                    .add(WeaponItemsME.ORC_SWORD, 2))
+                    .add(WeaponItemsME.ORC_SWORD, 2)
+                    .add(WeaponItemsME.ORC_BROADBLADE))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.MORDOR_ROUND_SHIELD, 3)
                     .add(WeaponItemsME.MORDOR_PAINTED_ROUND_SHIELD, 2)
@@ -176,7 +184,9 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.MORDOR_FALCHION, 2)
                     .add(WeaponItemsME.ORC_SWORD, 2)
                     .add(WeaponItemsME.ORC_AXE, 2)
-                    .add(WeaponItemsME.ORC_SPEAR, 2))
+                    .add(WeaponItemsME.ORC_SPEAR, 2)
+                    .add(WeaponItemsME.MORDOR_SCIMITAR)
+                    .add(WeaponItemsME.MORDOR_DAGGER))
                 .add(EquipmentSlot.OFFHAND, Gear.pool()
                     .add(WeaponItemsME.MORDOR_BRACED_SHIELD, 3)
                     .add(WeaponItemsME.MORDOR_BLACK_BRACED_SHIELD, 2)
@@ -220,9 +230,11 @@ public class MordorNpcClassPool {
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
-                    .add(WeaponItemsME.BLACK_NUMENOREAN_SPEAR)
-                    .add(WeaponItemsME.BLACK_NUMENOREAN_SWORD)
-                    .add(WeaponItemsME.BLACK_NUMENOREAN_AXE))
+                    .add(WeaponItemsME.BLACK_NUMENOREAN_SPEAR, 3)
+                    .add(WeaponItemsME.BLACK_NUMENOREAN_SWORD, 3)
+                    .add(WeaponItemsME.BLACK_NUMENOREAN_AXE, 3)
+                    .add(WeaponItemsME.BLACK_NUMENOREAN_LONGSWORD)
+                    .add(WeaponItemsME.BLACK_NUMENOREAN_DAGGER))
                 .add(EquipmentSlot.OFFHAND, WeaponItemsME.BLACK_NUMENOREAN_TOWER_SHIELD))
             .shunningSun());
 
