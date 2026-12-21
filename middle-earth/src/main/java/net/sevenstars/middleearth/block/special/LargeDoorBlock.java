@@ -257,6 +257,7 @@ public class LargeDoorBlock extends Block {
         BlockPos blockPos1 = blockPos;
 
         if(canToggle(blockPos,state,world)){
+            boolean opening = !isOpen(state);
             //Remove blocks
             for (int j = 0; j < doorWidth; j++){
                 for (int k = 0; k < doorHeight; k++) {
@@ -280,11 +281,7 @@ public class LargeDoorBlock extends Block {
             for (int i = 0; i < doorWidth; i++){
                 int partIndex = doorHeight * i;
                 for (int j = 0; j < doorHeight; j++) {
-                    if(state.get(OPEN)){
-                        world.setBlockState(blockPos, state.with(OPEN, false).with(getPart(), partIndex), 3);
-                    } else {
-                        world.setBlockState(blockPos, state.with(OPEN, true).with(getPart(), partIndex), 3);
-                    }
+                    world.setBlockState(blockPos, state.with(OPEN, opening).with(getPart(), partIndex), 3);
                     blockPos = blockPos.up();
                     partIndex++;
                 }
@@ -300,8 +297,8 @@ public class LargeDoorBlock extends Block {
                     }
                 }
             }
-            this.playOpenCloseSound(player, world, pos, (Boolean)state.get(OPEN));
-            world.emitGameEvent(player, this.isOpen(state) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+            this.playOpenCloseSound(player, world, pos, opening);
+            world.emitGameEvent(player, opening ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         } else {
             player.sendMessage(Text.translatable("alert.%s.large_door.blocked".formatted(MiddleEarth.MOD_ID)), true);
         }
