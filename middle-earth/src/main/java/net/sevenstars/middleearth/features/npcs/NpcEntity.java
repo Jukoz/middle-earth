@@ -623,14 +623,14 @@ public class NpcEntity extends PathAwareEntity {
         return false;
     }
 
-    // Two npcs that meet on a stair or ladder push each other to a stop, so walking npcs don't collide
     private boolean isPassing() {
         return getTarget() == null && !getNavigation().isIdle();
     }
 
+    // Two npcs that meet on a stair or ladder push each other to a stop, and one at work in the cell before a door pushes a walker off the doorway for good
     // A horse in its stall has nowhere to yield to, and would pen in the groom who walked in beside it
     private boolean walksPast(Entity entity) {
-        return isPassing() && (entity instanceof NpcEntity other && other.isPassing() || entity instanceof AbstractHorseEntity && !entity.hasPassengers());
+        return isPassing() && (entity instanceof NpcEntity || entity instanceof AbstractHorseEntity && !entity.hasPassengers());
     }
 
     @Override
