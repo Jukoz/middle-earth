@@ -247,9 +247,9 @@ public class Residents {
 
     // Floor on every side of its middle, within a step down: the top of a stair counts and the edge of a vertical slab over a drop does not, as for the path maker
     private static boolean isHeldUp(NpcEntity npc, Vec3d spot) {
-        for(double x = -MIDDLE; x <= MIDDLE; x += 2 * MIDDLE)
-            for(double z = -MIDDLE; z <= MIDDLE; z += 2 * MIDDLE)
-                if(npc.getEntityWorld().isSpaceEmpty(npc, new Box(spot.x + x, spot.y - npc.getStepHeight(), spot.z + z, spot.x + x, spot.y, spot.z + z).expand(FLOOR / 2, 0, FLOOR / 2)))
+        for(int x = -1; x <= 1; x += 2)
+            for(int z = -1; z <= 1; z += 2)
+                if(npc.getEntityWorld().isSpaceEmpty(npc, new Box(spot.x + x * MIDDLE, spot.y - npc.getStepHeight(), spot.z + z * MIDDLE, spot.x + x * MIDDLE, spot.y, spot.z + z * MIDDLE).expand(FLOOR / 2, 0, FLOOR / 2)))
                     return false;
         return true;
     }
