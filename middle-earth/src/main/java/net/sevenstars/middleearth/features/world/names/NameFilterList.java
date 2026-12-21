@@ -27,7 +27,7 @@ public record NameFilterList(List<Blocked> blocked, List<String> allowed) {
 
         @Override
         public String asString() {
-            return name().toLowerCase();
+            return name().toLowerCase(java.util.Locale.ROOT);
         }
     }
 }

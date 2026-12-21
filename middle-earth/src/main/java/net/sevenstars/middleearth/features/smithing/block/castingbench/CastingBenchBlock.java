@@ -103,7 +103,7 @@ public class CastingBenchBlock extends BlockWithEntity {
         return item(state.get(STONE));
     }
 
-    // --- grouping ---
+    // grouping
 
     public static boolean isBench(WorldView world, BlockPos pos) {
         return world.getBlockState(pos).getBlock() instanceof CastingBenchBlock;
@@ -221,7 +221,7 @@ public class CastingBenchBlock extends BlockWithEntity {
         return true;
     }
 
-    // --- the block entity: the cast and its cooling ---
+    // the block entity: the cast and its cooling
 
     @Override
     public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {

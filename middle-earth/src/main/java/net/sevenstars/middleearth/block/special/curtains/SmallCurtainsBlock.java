@@ -21,6 +21,8 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class SmallCurtainsBlock extends HorizontalFacingBlock {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final BooleanProperty OPEN;
     public static final MapCodec<SmallCurtainsBlock> CODEC = createCodec(SmallCurtainsBlock::new);
 
@@ -48,6 +50,11 @@ public class SmallCurtainsBlock extends HorizontalFacingBlock {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch (state.get(Properties.HORIZONTAL_FACING)) {
             case WEST -> Block.createCuboidShape(14, 2, 0, 16, 16, 16);
             case EAST -> Block.createCuboidShape(0, 2, 0, 2, 16, 16);

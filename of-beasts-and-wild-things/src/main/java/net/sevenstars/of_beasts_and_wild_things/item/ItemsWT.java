@@ -38,6 +38,24 @@ public class ItemsWT {
 
     public static final Item SWAN_EGG = registerItem("swan_egg",
             SwanEggItem::new, new Item.Settings().maxCount(16));
+    public static final Item RAW_DUCK = registerItem("raw_duck",
+            Item::new,new Item.Settings()
+                    .food(new FoodComponent.Builder().nutrition(2).saturationModifier(0.3F).build(), ConsumableComponents.RAW_CHICKEN));
+    public static final Item COOKED_DUCK = registerItem("cooked_duck",
+            Item::new,new Item.Settings()
+                    .food(new FoodComponent.Builder().nutrition(6).saturationModifier(0.7F).build()));
+    public static final Item RAW_GOOSE = registerItem("raw_goose",
+            Item::new,new Item.Settings()
+                    .food(new FoodComponent.Builder().nutrition(3).saturationModifier(0.4F).build(), ConsumableComponents.RAW_CHICKEN));
+    public static final Item COOKED_GOOSE = registerItem("cooked_goose",
+            Item::new,new Item.Settings()
+                    .food(new FoodComponent.Builder().nutrition(8).saturationModifier(0.8F).build()));
+    public static final Item DUCK_FEATHER = registerItem("duck_feather",
+            Item::new, new Item.Settings());
+    public static final Item DUCK_EGG = registerItem("duck_egg",
+            Item::new, new Item.Settings().maxCount(16));
+    public static final Item GOOSE_EGG = registerItem("goose_egg",
+            Item::new, new Item.Settings().maxCount(16));
 
     private static Item registerItem(String idPath, Function<Item.Settings, Item> factory, Item.Settings settings) {
         Item item = factory.apply(settings.registryKey(keyOfItem(idPath)));

@@ -1,22 +1,28 @@
 package net.sevenstars.middleearth.features.world.economy;
 
+import net.sevenstars.middleearth.config.GameplayConfigME;
+
 import java.util.ArrayList;
 import java.util.List;
 
-/** Coin amounts are kept as copper and split into the fewest coins: 12 copper make a silver, 20 silver a gold. */
+/** Coin amounts are kept as copper and split into the fewest coins; the server config sets how many make the next coin up. */
 public record Coins(long gold, long silver, long copper) {
-    public static final int COPPER_PER_SILVER = 12;
-    public static final int SILVER_PER_GOLD = 20;
-    public static final int COPPER_PER_GOLD = COPPER_PER_SILVER * SILVER_PER_GOLD;
+    public static int copperPerSilver() {
+        return GameplayConfigME.COPPER_PER_SILVER;
+    }
+
+    public static int copperPerGold() {
+        return GameplayConfigME.COPPER_PER_SILVER * GameplayConfigME.SILVER_PER_GOLD;
+    }
 
     public static Coins split(long copper) {
         long sign = copper < 0 ? -1 : 1;
-        long left = Math.abs(copper);
-        return new Coins(sign * (left / COPPER_PER_GOLD), sign * (left % COPPER_PER_GOLD / COPPER_PER_SILVER), sign * (left % COPPER_PER_SILVER));
+        long left = Math.abs(copper), silver = copperPerSilver(), gold = copperPerGold();
+        return new Coins(sign * (left / gold), sign * (left % gold / silver), sign * (left % silver));
     }
 
     public static long of(long gold, long silver, long copper) {
-        return gold * COPPER_PER_GOLD + silver * COPPER_PER_SILVER + copper;
+        return gold * copperPerGold() + silver * copperPerSilver() + copper;
     }
 
     public static String format(long copper) {

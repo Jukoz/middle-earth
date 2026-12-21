@@ -43,6 +43,8 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 public final class PointedStoneBlock extends Block implements Falling, Waterloggable {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$cullingShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final MapCodec<PointedStoneBlock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Registries.BLOCK.getCodec().fieldOf("base").forGetter(block -> block.base), createSettingsCodec()).apply(instance, PointedStoneBlock::new));
     // the stone it grows from, as dripstone grows from dripstone blocks
@@ -203,6 +205,11 @@ public final class PointedStoneBlock extends Block implements Falling, Waterlogg
     }
 
     protected VoxelShape getCullingShape(BlockState state) {
+        VoxelShape shape = middleearth$cullingShapeMemo.get(state);
+        return shape != null ? shape : middleearth$cullingShapeMemo.put(state, middleearth$computeCullingShape(state));
+    }
+
+    private VoxelShape middleearth$computeCullingShape(BlockState state) {
         return VoxelShapes.empty();
     }
 

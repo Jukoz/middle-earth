@@ -40,6 +40,8 @@ import org.jetbrains.annotations.Nullable;
 
 /** A placed beam lamp (standing, hanging or wall) that throws a level beam where it faces; right-click toggles it. */
 public class BeamLampBlock extends BlockWithEntity implements Waterloggable {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final EnumProperty<BlockFace> FACE = Properties.BLOCK_FACE;
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = Properties.LIT;
@@ -148,6 +150,11 @@ public class BeamLampBlock extends BlockWithEntity implements Waterloggable {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch (state.get(FACE)) {
             case FLOOR -> Block.createCuboidShape(5, 0, 5, 11, 12, 11);
             case CEILING -> Block.createCuboidShape(5, 0, 5, 11, 16, 11);

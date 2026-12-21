@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "middle-earth:item/vessel/icon/wooden_tankard",
+    "layer1": "middle-earth:item/vessel/icon/wooden_tankard_liquid",
+    "layer2": "middle-earth:item/vessel/icon/wooden_tankard_bubbles"
+  }
+}

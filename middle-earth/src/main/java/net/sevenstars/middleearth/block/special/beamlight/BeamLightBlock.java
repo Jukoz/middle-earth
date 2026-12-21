@@ -18,6 +18,9 @@ import net.sevenstars.middleearth.light.BeamLights;
 
 /** Invisible light block placed where held or beam light falls; removes itself once no longer refreshed. */
 public class BeamLightBlock extends Block {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$collisionShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final MapCodec<BeamLightBlock> CODEC = createCodec(BeamLightBlock::new);
     public static final IntProperty LEVEL = Properties.LEVEL_15;
     public static final int CHECK_TICKS = 10;
@@ -44,11 +47,21 @@ public class BeamLightBlock extends Block {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return VoxelShapes.empty();
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$collisionShapeMemo.get(state);
+        return shape != null ? shape : middleearth$collisionShapeMemo.put(state, middleearth$computeCollisionShape(state));
+    }
+
+    private VoxelShape middleearth$computeCollisionShape(BlockState state) {
         return VoxelShapes.empty();
     }
 

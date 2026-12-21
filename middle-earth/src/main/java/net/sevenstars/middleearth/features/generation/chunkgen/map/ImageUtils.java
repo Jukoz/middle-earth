@@ -24,7 +24,7 @@ public final class ImageUtils {
                      -2f,  12f, -2f,
                      -1f, -2f, -1f};
     private static final float GAUSSIAN_SIGMA = 3.81f;
-    public static final float MAX_DEPTH = 64;
+    public static final float MAX_DEPTH = 192;
 
     public static BufferedImage fetchResourceImage(String path) throws IOException {
         URL resource = ImageUtils.class.getClassLoader().getResource(path);
@@ -235,7 +235,7 @@ public final class ImageUtils {
         }
     }
 
-    // Depth of the world's bottom from the map biomes, as grey levels of 0 to 64 blocks. A max filter keeps a range's
+    // Depth of the world's bottom from the map biomes, as grey levels of 0 to 192 blocks. A max filter keeps a range's
     // core at full depth, then a wide gaussian slopes the floor out under the foothills. The result is averaged down by step.
     public static BufferedImage depth(BufferedImage biomes, int dilation, float sigma, float cutoff, int step) {
         int width = biomes.getWidth();

@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.block.registration;
 
+import net.sevenstars.middleearth.block.special.skull.OrcSkullBlockEntity;
 import net.sevenstars.middleearth.features.storage.StorageBlocks;
 
 
@@ -46,6 +47,10 @@ public class BlockEntityRegistryME {
 
 
     public static BlockEntityType<OldSkullBlockEntity> OLD_SKULL = register("old_skull", OldSkullBlockEntity::new, DecorativeBlockRegistryME.OLD_SKULL);
+    public static BlockEntityType<OrcSkullBlockEntity> ORC_SKULL = register("orc_skull", OrcSkullBlockEntity::new, DecorativeBlockRegistryME.ORC_SKULL);
+    public static BlockEntityType<net.sevenstars.middleearth.block.special.remains.RemainsBlockEntity> SKELETON = register("skeleton",
+            (pos, state) -> new net.sevenstars.middleearth.block.special.remains.RemainsBlockEntity(BlockEntityRegistryME.SKELETON, pos, state),
+            DecorativeBlockRegistryME.SKELETON, DecorativeBlockRegistryME.ORC_SKELETON);
 
 
     /*public static BlockEntityType<CrockpotBlockEntity> CROCKPOT = register("crockpot", CrockpotBlockEntity::new,
@@ -79,6 +84,7 @@ public class BlockEntityRegistryME {
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.GRAY_POT);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.LARGE_JUG);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.GRAY_VASE);
+        BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.DWARVEN_VASE);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.BROWN_JAR);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.CLAY_JAR);
         BlockEntityType.DECORATED_POT.addSupportedBlock(DecorativeBlockRegistryME.GRAY_JAR);
@@ -94,6 +100,8 @@ public class BlockEntityRegistryME {
         BlockEntityType.TRIAL_SPAWNER.addSupportedBlock(DecorativeBlockRegistryME.SPIDER_TRIAL_SPAWNER);
         BlockEntityType.VAULT.addSupportedBlock(DecorativeBlockRegistryME.BRIGAND_VAULT);
         BlockEntityType.VAULT.addSupportedBlock(DecorativeBlockRegistryME.SPIDER_VAULT);
+        BlockEntityType.TRIAL_SPAWNER.addSupportedBlock(DecorativeBlockRegistryME.BARROW_SARCOPHAGUS_SPAWNER);
+        BlockEntityType.VAULT.addSupportedBlock(DecorativeBlockRegistryME.BARROW_VAULT);
     }
 
     public static <T extends BlockEntity> BlockEntityType<T> register(String name,

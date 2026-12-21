@@ -172,6 +172,15 @@ public class DataComponentTypesME {
     public static final ComponentType<net.minecraft.util.Unit> NO_CRUCIBLE = register("no_crucible", builder -> builder
         .codec(net.minecraft.util.Unit.CODEC).packetCodec(net.minecraft.network.codec.PacketCodec.unit(net.minecraft.util.Unit.INSTANCE)));
 
+    // a plain cooking-pot stew's ingredients, for its tooltip
+    public static final ComponentType<net.sevenstars.middleearth.features.cooking.brew.BrewContents> BREW = register("brew", (builder) ->
+            builder.codec(net.sevenstars.middleearth.features.cooking.brew.BrewContents.CODEC).packetCodec(net.sevenstars.middleearth.features.cooking.brew.BrewContents.PACKET_CODEC));
+    public static final ComponentType<net.sevenstars.middleearth.features.cooking.brew.KegContents> KEG_CONTENTS = register("keg_contents", (builder) ->
+            builder.codec(net.sevenstars.middleearth.features.cooking.brew.KegContents.CODEC).packetCodec(net.sevenstars.middleearth.features.cooking.brew.KegContents.PACKET_CODEC));
+    public static final ComponentType<java.util.List<net.minecraft.item.Item>> STEW_INGREDIENTS = register("stew_ingredients", (builder) ->
+            builder.codec(Registries.ITEM.getCodec().listOf()).packetCodec(net.minecraft.network.codec.PacketCodecs.registryValue(net.minecraft.registry.RegistryKeys.ITEM)
+                    .collect(net.minecraft.network.codec.PacketCodecs.toList())));
+
     private static <T> ComponentType<T> register(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.DATA_COMPONENT_TYPE, id));
         return Registry.register(Registries.DATA_COMPONENT_TYPE, Identifier.of(MiddleEarth.MOD_ID, id), ((ComponentType.Builder)builderOperator.apply(ComponentType.builder())).build());

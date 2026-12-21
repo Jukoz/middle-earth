@@ -64,6 +64,9 @@ public class NpcPartySpawner {
             for(int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
                 int x = leaderPos.getX() + random.nextBetween(-radius, radius);
                 int z = leaderPos.getZ() + random.nextBetween(-radius, radius);
+                // Reading an unready column would generate it on the main thread
+                if(!RoutineSites.isLoaded(world, x >> 4, z >> 4))
+                    continue;
                 BlockPos pos = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
                 if(Math.abs(pos.getY() - leaderPos.getY()) > MAXIMUM_HEIGHT_DIFFERENCE)
                     continue;

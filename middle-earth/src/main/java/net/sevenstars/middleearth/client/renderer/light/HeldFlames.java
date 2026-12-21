@@ -1,6 +1,8 @@
 package net.sevenstars.middleearth.client.renderer.light;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +24,7 @@ import net.minecraft.particle.ParticlesMode;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -85,6 +88,14 @@ public final class HeldFlames {
     private static final Map<ItemStack, Seen> THIRD_PERSON = new WeakHashMap<>();
     private static final Map<ItemStack, Seen> WORN = new WeakHashMap<>();
     private static final List<Flame> FLAMES = new ArrayList<>();
+    // live flames per owner and wick, kept in step with FLAMES so kindle needn't scan it
+    private static final Map<Object, int[]> LIVE = new IdentityHashMap<>();
+    private static ClientWorld flamesWorld;
+    // Kind per data entry; the entries are fixed until the next join, so it is cleared then
+    private static final Map<HeldLightData, Kind> KINDS = new IdentityHashMap<>();
+    private static final Kind NO_KIND = new Kind(new Vector3f(), 0, new Vector3f(), 0, List.of(), ParticleTypes.SMALL_FLAME, 0, -1, false);
+    private static final double WORN_RANGE = 48;
+    private static long wornNoted = Long.MIN_VALUE / 2;
 
     public static boolean hasWornFlames(ItemStack stack) {
         HeldLightData data = HeldLights.wornData(true, stack);
@@ -106,10 +117,15 @@ public final class HeldFlames {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(HeldFlames::tick);
         WorldRenderEvents.END_EXTRACTION.register(HeldFlames::anchor);
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> HeldLights.load(handler.getRegistryManager(), true));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            KINDS.clear();
+            HeldLights.load(handler.getRegistryManager(), true);
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             HeldLights.clear(true);
             FLAMES.clear();
+            LIVE.clear();
+            KINDS.clear();
         });
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
             if (HeldLights.of(true, stack) instanceof HeldLight light && light.toggled()) {
@@ -126,7 +142,22 @@ public final class HeldFlames {
         if (!(HeldLights.active(true, stack) instanceof HeldLight.Glow glow) || !glow.flame()) {
             return null;
         }
-        return Kind.of(HeldLights.data(true, stack));
+        return cachedKind(HeldLights.data(true, stack));
+    }
+
+    private static @Nullable Kind cachedKind(@Nullable HeldLightData data) {
+        if (data == null) {
+            return null;
+        }
+        Kind kind = KINDS.get(data);
+        if (kind == null) {
+            kind = Kind.of(data);
+            if (kind == null) {
+                kind = NO_KIND;
+            }
+            KINDS.put(data, kind);
+        }
+        return kind == NO_KIND ? null : kind;
     }
 
     /** Flame tips from the hand matrix through the held model's display transform. */
@@ -165,7 +196,8 @@ public final class HeldFlames {
             Vector3f at = matrix.transformPosition(new Vector3f(wick).div(16));
             offsets.add(camera.add(at.x - x, at.y - y, at.z - z));
         }
-        WORN.put(stack, new Seen(offsets, Util.getMeasuringTimeMs()));
+        wornNoted = Util.getMeasuringTimeMs();
+        WORN.put(stack, new Seen(offsets, wornNoted));
     }
 
     private static void tick(MinecraftClient client) {
@@ -173,7 +205,20 @@ public final class HeldFlames {
         if (world == null || client.isPaused()) {
             return;
         }
-        FLAMES.removeIf(flame -> !flame.particle().isAlive());
+        // a new world drops every particle without killing it, which would leave its flames counted for good
+        if (world != flamesWorld) {
+            flamesWorld = world;
+            FLAMES.clear();
+            LIVE.clear();
+        }
+        Iterator<Flame> flames = FLAMES.iterator();
+        while (flames.hasNext()) {
+            Flame flame = flames.next();
+            if (!flame.particle().isAlive()) {
+                flames.remove();
+                uncount(flame);
+            }
+        }
         if (client.options.getParticles().getValue() == ParticlesMode.MINIMAL) {
             return;
         }
@@ -194,16 +239,57 @@ public final class HeldFlames {
                 kindleAll(client, stack, THIRD_PERSON, player, kind, now);
             }
         }
-        for (Entity entity : world.getEntities()) {
-            if (!(entity instanceof LivingEntity living) || living.isInvisible() || living.isSpectator()) {
+        // worn lights are noted as they render, so with none drawn lately there is nothing to scan for
+        if (now - wornNoted > FRESH_MS) {
+            return;
+        }
+        Vec3d camera = client.gameRenderer.getCamera().getCameraPos();
+        for (Entity entity : world.getOtherEntities(null, Box.of(camera, WORN_RANGE * 2, WORN_RANGE * 2, WORN_RANGE * 2),
+                e -> e instanceof LivingEntity)) {
+            LivingEntity living = (LivingEntity) entity;
+            if (living.isInvisible() || living.isSpectator()) {
                 continue;
             }
             ItemStack head = living.getEquippedStack(EquipmentSlot.HEAD);
-            Kind worn = Kind.of(HeldLights.wornData(true, head));
+            if (head.isEmpty()) {
+                continue;
+            }
+            Kind worn = cachedKind(HeldLights.wornData(true, head));
             if (worn != null) {
                 kindleAll(client, head, WORN, living, worn, now);
             }
         }
+    }
+
+    private static int live(Object owner, int wick) {
+        int[] counts = LIVE.get(owner);
+        return counts == null || wick >= counts.length ? 0 : counts[wick];
+    }
+
+    private static void count(Flame flame) {
+        int[] counts = LIVE.get(flame.owner());
+        if (counts == null || flame.wick() >= counts.length) {
+            counts = counts == null ? new int[flame.wick() + 1] : Arrays.copyOf(counts, flame.wick() + 1);
+            LIVE.put(flame.owner(), counts);
+        }
+        counts[flame.wick()]++;
+    }
+
+    private static void uncount(Flame flame) {
+        int[] counts = LIVE.get(flame.owner());
+        if (counts == null || flame.wick() >= counts.length) {
+            return;
+        }
+        if (counts[flame.wick()] > 0) {
+            counts[flame.wick()]--;
+        }
+        for (int c : counts) {
+            if (c > 0) {
+                return;
+            }
+        }
+        // drop the owner so the map never pins a stack that has gone
+        LIVE.remove(flame.owner());
     }
 
     private static void kindleAll(MinecraftClient client, ItemStack stack, Map<ItemStack, Seen> source, Entity holder, Kind kind, long now) {
@@ -220,12 +306,7 @@ public final class HeldFlames {
     /** Keeps one or two short flames on a wick; overlapping sizes and a little jitter read as flicker. */
     private static void kindle(MinecraftClient client, Object owner, @Nullable Map<ItemStack, Seen> source, @Nullable Entity holder,
                                int wick, Kind kind, Vec3d at, long now) {
-        int live = 0;
-        for (Flame flame : FLAMES) {
-            if (flame.owner() == owner && flame.wick() == wick) {
-                live++;
-            }
-        }
+        int live = live(owner, wick);
         boolean candle = kind.small();
         if (live == 0 || (live < 2 && RANDOM.nextInt(2) == 0)) {
             Particle particle = client.particleManager.addParticle(kind.particle(), at.x, at.y, at.z, 0, 0, 0);
@@ -244,7 +325,9 @@ public final class HeldFlames {
                 particle.scale(size);
                 double spread = JITTER * (candle ? 0.6 : 1);
                 Vec3d jitter = new Vec3d((RANDOM.nextDouble() - 0.5) * 2 * spread, 0, (RANDOM.nextDouble() - 0.5) * 2 * spread);
-                FLAMES.add(new Flame(particle, owner, source, holder, wick, jitter, RISE * (candle ? 0.6 : 1), now, life * 50));
+                Flame flame = new Flame(particle, owner, source, holder, wick, jitter, RISE * (candle ? 0.6 : 1), now, life * 50);
+                FLAMES.add(flame);
+                count(flame);
             }
         }
         if (RANDOM.nextInt(12) == 0) {
@@ -270,6 +353,7 @@ public final class HeldFlames {
             if (at == null) {
                 flame.particle().markDead();
                 flames.remove();
+                uncount(flame);
                 continue;
             }
             float grown = Math.min(1, (now - flame.born()) / (float) flame.lifeMs());

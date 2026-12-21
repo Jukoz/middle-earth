@@ -85,4 +85,8 @@ public class SmithingBlocks {
             settings -> new LeveledCauldronBlock(Biome.Precipitation.NONE,
                     OilCauldron.BEHAVIOR, settings),
             AbstractBlock.Settings.copy(Blocks.CAULDRON).lootTable(Blocks.CAULDRON.getLootTableKey()));
+
+    public static final Block QUENCHING_BARREL = BlockRegistrar.register("quenching_barrel",
+            net.sevenstars.middleearth.features.smithing.block.QuenchingBarrelBlock::new,
+            AbstractBlock.Settings.copy(Blocks.BARREL).strength(2.0f).nonOpaque());
 }

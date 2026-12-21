@@ -1,0 +1,18 @@
+{
+  "biomes": [
+    "middle-earth:morgul_vale",
+    "middle-earth:morgul_forest",
+    "middle-earth:morgul_river"
+  ],
+  "coverage": 0.9,
+  "darkness": 0.65,
+  "tint": [
+    0.7,
+    0.82,
+    0.72
+  ],
+  "base": 290,
+  "thickness": 120,
+  "mist": 0.8,
+  "gloom": 0.7
+}

@@ -80,6 +80,7 @@ interface TravelMode {
         // Multiples of the normal wander speed
         private static final double FOLLOW_SPEED = 1.15;
         private static final double CATCH_UP_SPEED = 1.4;
+        private static final double KEEP_PATH = 2;
 
         private final Journey journey;
 
@@ -110,6 +111,12 @@ interface TravelMode {
         public void begin(NpcEntity npc, Leg leg) {
             if(leg.leaderPos() == null) {
                 journey.begin(npc, leg);
+                return;
+            }
+            // The slot moves with every step the leader takes; a path still ending near it is kept, not searched again
+            Path current = npc.getNavigation().getCurrentPath();
+            if(current != null && !current.isFinished() && current.getTarget().isWithinDistance(leg.target(), KEEP_PATH)) {
+                npc.getNavigation().setSpeed(NpcBrain.WALK_SPEED * leg.speedFactor());
                 return;
             }
             if(walk(npc, leg))

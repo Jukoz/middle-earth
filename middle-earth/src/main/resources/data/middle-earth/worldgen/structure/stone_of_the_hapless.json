@@ -1,0 +1,10 @@
+{
+  "type": "middle-earth:island_ruin",
+  "biomes": "#middle-earth:has_structure/stone_of_the_hapless",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "kind": "hapless_stone",
+  "site_x": 1424,
+  "site_z": 19312
+}

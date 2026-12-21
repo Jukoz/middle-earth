@@ -1,0 +1,6 @@
+{
+  "parent": "middle-earth:block/sway_tinted_cross_lower",
+  "textures": {
+    "cross": "middle-earth:block/feather_grass_bottom"
+  }
+}

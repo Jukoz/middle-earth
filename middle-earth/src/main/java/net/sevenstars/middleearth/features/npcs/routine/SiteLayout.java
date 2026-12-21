@@ -92,7 +92,7 @@ class SiteLayout {
         BlockPos best = null;
         for(List<BlockPos> table : tables) {
             for(BlockPos seat : table) {
-                if(seat.equals(besides) || !seat.isWithinDistance(place, range) || !world.isChunkLoaded(seat.getX() >> 4, seat.getZ() >> 4) || !SeatBlock.isFree(world, seat))
+                if(seat.equals(besides) || !seat.isWithinDistance(place, range) || !RoutineSites.isLoaded(world, seat.getX() >> 4, seat.getZ() >> 4) || !SeatBlock.isFree(world, seat))
                     continue;
                 if(best == null || seat.getSquaredDistance(place) < best.getSquaredDistance(place))
                     best = seat;
@@ -191,7 +191,7 @@ class SiteLayout {
             int freeSeats = 0;
             int loaded = 0;
             for(BlockPos seat : table) {
-                if(!world.isChunkLoaded(seat.getX() >> 4, seat.getZ() >> 4))
+                if(!RoutineSites.isLoaded(world, seat.getX() >> 4, seat.getZ() >> 4))
                     continue;
                 loaded++;
                 if(SeatBlock.isFree(world, seat)) {

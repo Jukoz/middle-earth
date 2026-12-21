@@ -1,5 +1,6 @@
 repositories {
     maven { url "https://maven.shedaniel.me" }
+    maven { url "https://maven.terraformersmc.com/releases/" }
     mavenCentral()
 }
 
@@ -8,23 +9,39 @@ dependencies {
     implementation project(path: ':of-beasts-and-wild-things', configuration: 'dev')
     modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:21.11.816"
     modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-fabric:21.11.816"
+    // Mod Menu's config button (MeModMenu); only its API interfaces are compiled against
+    modCompileOnly "com.terraformersmc:modmenu:15.0.2"
     modImplementation(include("me.lucko:fabric-permissions-api:0.6.1"))
+    // xz decoder for the packed relief data (public domain)
+    implementation(include("org.tukaani:xz:1.10"))
 }
 
 // World Update automated in-game tests (Minecraft's GameTest system): src/gametest, run with runGameTest.
-// Not part of the shipped mod.
+// runClientGameTest drives a real client from the same source set (fabric-client-gametest entrypoints) in its own
+// fresh run directory, build/run/clientGameTest, and leaves its screenshots there. Not part of the shipped mod.
 fabricApi {
     configureTests {
         createSourceSet = true
         modId = "middle-earth-test"
         enableGameTests = true
-        enableClientGameTests = false
+        enableClientGameTests = true
         eula = true
     }
 }
 
 loom {
     runs {
+        // Java 21's G1 can throw a false OutOfMemoryError while native code holds the GC locker; retry longer
+        client {
+            vmArgs "-XX:+UnlockDiagnosticVMOptions", "-XX:GCLockerRetryAllocationCount=100"
+        }
+        server {
+            vmArgs "-XX:+UnlockDiagnosticVMOptions", "-XX:GCLockerRetryAllocationCount=100"
+        }
+        clientGameTest {
+            vmArgs "-Xmx4G", "-XX:+UnlockDiagnosticVMOptions", "-XX:GCLockerRetryAllocationCount=100"
+            programArgs "--width", "1280", "--height", "720"
+        }
         datagenClient {
             inherit client
             name "Data Generation"
@@ -60,4 +77,59 @@ tasks.withType(Jar).configureEach {
 // remapJar is not a Jar task since Loom 1.17
 tasks.withType(AbstractArchiveTask).configureEach {
     zip64 = true
+}
+
+// Bundled first-launch map. packMapBundle packs a finished bake (run/data/me/<map data version>, made by launching the
+// game once) into src/main/resources/assets/middle-earth/map_bundle/<map data version>.mebundle, which is committed
+// and ships in the jar; the game unpacks it on first launch instead of baking. Run it by hand after any change to the
+// terrain code or the map image, then commit the new bundle. -PmapData=<suffix> packs another data version (as
+// -Dmiddleearth.mapData), -PmapBake=<folder> reads a bake from elsewhere. checkMapBundle unpacks the bundle into
+// build/tmp and compares it pixel by pixel with the bake (or -PmapReference=<folder>).
+sourceSets {
+    mapbundle {
+        java {
+            srcDir 'src/mapbundle/java'
+            srcDir 'src/main/java'
+            include 'net/sevenstars/middleearth/mapbundle/**'
+            include 'net/sevenstars/middleearth/features/generation/map/MapBundleCodec.java'
+        }
+    }
+}
+
+dependencies {
+    mapbundleImplementation "org.tukaani:xz:1.10"
+}
+
+def meModVersion = providers.fileContents(layout.projectDirectory.file('src/main/java/net/sevenstars/middleearth/MiddleEarth.java')).asText
+        .map { (it =~ /MOD_VERSION\s*=\s*"([^"]+)"/)[0][1] }.get()
+def meMapDataVersion = meModVersion + '-' + providers.gradleProperty('mapData').getOrElse('relief1')
+def meMapBake = file(providers.gradleProperty('mapBake').getOrElse("run/data/me/${meMapDataVersion}"))
+def meMapBundle = file("src/main/resources/assets/middle-earth/map_bundle/${meMapDataVersion}.mebundle")
+
+tasks.register('packMapBundle', JavaExec) {
+    group = 'middle-earth'
+    description = 'Packs the baked map in run/data/me into the bundled first-launch map (run by hand after terrain changes).'
+    classpath = sourceSets.mapbundle.runtimeClasspath
+    mainClass = 'net.sevenstars.middleearth.mapbundle.MapBundlePacker'
+    maxHeapSize = '10g'
+    args 'pack', meMapBake.absolutePath, file('src/main/resources/assets/middle-earth/textures/map.png').absolutePath, meMapDataVersion, meMapBundle.absolutePath
+    def bake = meMapBake
+    def version = meMapDataVersion
+    doFirst {
+        if (!new File(bake, 'heights').isDirectory())
+            throw new GradleException("No map bake for ${version} in ${bake}. Launch the game once (:middle-earth:runServer) so it bakes the map, then run packMapBundle again.")
+    }
+}
+
+tasks.register('checkMapBundle', JavaExec) {
+    group = 'middle-earth'
+    description = 'Unpacks the bundled map into build/tmp and compares it pixel by pixel with the bake.'
+    classpath = sourceSets.mapbundle.runtimeClasspath
+    mainClass = 'net.sevenstars.middleearth.mapbundle.MapBundlePacker'
+    maxHeapSize = '4g'
+    def scratch = layout.buildDirectory.dir('tmp/mapBundleCheck').get().asFile
+    args 'check', meMapBundle.absolutePath, file(providers.gradleProperty('mapReference').getOrElse(meMapBake.path)).absolutePath, scratch.absolutePath
+    doFirst {
+        scratch.deleteDir()
+    }
 }

@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.generation.worldfeatures.tree.proced
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -26,19 +27,38 @@ public record TreeAltitude(int from, int to, float min) {
             Codec.floatRange(0.1f, 1f).fieldOf("min").forGetter(TreeAltitude::min)
     ).apply(instance, TreeAltitude::new));
 
-    public static final TreeAltitude DEFAULT = new TreeAltitude(110, 200, 0.3f);
-    public static final TreeAltitude HIGHLAND = new TreeAltitude(150, 240, 0.45f);
+    public static final TreeAltitude DEFAULT = new TreeAltitude(95, 180, 0.25f);
+    public static final TreeAltitude HIGHLAND = new TreeAltitude(120, 210, 0.35f);
     public static final TagKey<Biome> HIGHLAND_BIOMES = TagKey.of(RegistryKeys.BIOME, Identifier.of(MiddleEarth.MOD_ID, "tree_altitude/highland"));
+    // the eldest forests (Fangorn): every tree is full-grown (ForestAge), this much taller and this much thicker than
+    // elsewhere, and keeps its full size higher up
+    public static final TagKey<Biome> ELDER_FORESTS = TagKey.of(RegistryKeys.BIOME, Identifier.of(MiddleEarth.MOD_ID, "tree_size/elder"));
+    public static final float ELDER_STATURE = 1.8f;
+    public static final float ELDER_GIRTH = 1.7f;
+    public static final TreeAltitude ELDER = new TreeAltitude(150, 230, 0.5f);
 
     public float factor(int y) {
         float t = MathHelper.clamp((y - from) / (float) Math.max(1, to - from), 0f, 1f);
         return MathHelper.lerp(t, 1f, min);
     }
 
-    // How much of its full height a tree at this spot may reach
+    // How much of its full height a tree at this spot may reach (above 1 in an elder forest)
     public static float factor(TestableWorld world, BlockPos pos, @Nullable TreeAltitude species) {
         TreeAltitude curve = species != null ? species : DEFAULT;
-        if (world instanceof WorldView view && view.getBiome(pos).isIn(HIGHLAND_BIOMES)) curve = HIGHLAND;
-        return curve.factor(pos.getY());
+        float stature = 1f;
+        if (world instanceof WorldView view) {
+            RegistryEntry<Biome> biome = view.getBiome(pos);
+            if (biome.isIn(HIGHLAND_BIOMES)) curve = HIGHLAND;
+            if (biome.isIn(ELDER_FORESTS)) {
+                curve = ELDER;
+                stature = ELDER_STATURE;
+            }
+        }
+        return curve.factor(pos.getY()) * stature;
+    }
+
+    // How much thicker than usual a tree at this spot grows
+    public static float girth(TestableWorld world, BlockPos pos) {
+        return world instanceof WorldView view && view.getBiome(pos).isIn(ELDER_FORESTS) ? ELDER_GIRTH : 1f;
     }
 }

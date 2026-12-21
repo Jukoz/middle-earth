@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "keystone=false": {
+      "model": "middle-earth:block/cracked_ceiling"
+    },
+    "keystone=true": {
+      "model": "middle-earth:block/cracked_ceiling"
+    }
+  }
+}

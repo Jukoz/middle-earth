@@ -403,13 +403,17 @@ public class BlockModelProvider extends FabricModelProvider {
             // east-west and up-down arms are a hair thinner, so arms crossing at the centre never share a face plane
             WeightedVariant armX = createWeightedVariant((bough ? ModelsME.BOUGH_ARM_X : ModelsME.BRANCH_ARM_X).upload(branch, textures, blockStateModelGenerator.modelCollector));
             WeightedVariant armY = createWeightedVariant((bough ? ModelsME.BOUGH_ARM_Y : ModelsME.BRANCH_ARM_Y).upload(branch, textures, blockStateModelGenerator.modelCollector));
+            // the second arm on each axis maps the other half of the log texture, so a straight run reads as one log
+            WeightedVariant armFar = createWeightedVariant((bough ? ModelsME.BOUGH_ARM_FAR : ModelsME.BRANCH_ARM_FAR).upload(branch, textures, blockStateModelGenerator.modelCollector));
+            WeightedVariant armXFar = createWeightedVariant((bough ? ModelsME.BOUGH_ARM_X_FAR : ModelsME.BRANCH_ARM_X_FAR).upload(branch, textures, blockStateModelGenerator.modelCollector));
+            WeightedVariant armYFar = createWeightedVariant((bough ? ModelsME.BOUGH_ARM_Y_FAR : ModelsME.BRANCH_ARM_Y_FAR).upload(branch, textures, blockStateModelGenerator.modelCollector));
             Identifier inventory = (bough ? ModelsME.BOUGH_INVENTORY : ModelsME.BRANCH_INVENTORY).upload(branch, textures, blockStateModelGenerator.modelCollector);
             blockStateModelGenerator.blockStateCollector.accept(MultipartBlockModelDefinitionCreator.create(branch).with(core)
                     .with(createMultipartConditionBuilder().put(Properties.NORTH, true), arm)
-                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), armX.apply(ROTATE_Y_90))
-                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), arm.apply(ROTATE_Y_180))
+                    .with(createMultipartConditionBuilder().put(Properties.EAST, true), armXFar.apply(ROTATE_Y_90))
+                    .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), armFar.apply(ROTATE_Y_180))
                     .with(createMultipartConditionBuilder().put(Properties.WEST, true), armX.apply(ROTATE_Y_270))
-                    .with(createMultipartConditionBuilder().put(Properties.UP, true), armY.apply(ROTATE_X_270))
+                    .with(createMultipartConditionBuilder().put(Properties.UP, true), armYFar.apply(ROTATE_X_270))
                     .with(createMultipartConditionBuilder().put(Properties.DOWN, true), armY.apply(ROTATE_X_90)));
             blockStateModelGenerator.registerParentedItemModel(branch, inventory);
         }

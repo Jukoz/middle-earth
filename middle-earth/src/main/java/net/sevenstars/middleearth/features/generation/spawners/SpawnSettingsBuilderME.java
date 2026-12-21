@@ -31,6 +31,12 @@ public class SpawnSettingsBuilderME {
     public static void addRareWarg(SpawnSettings.Builder builder){
         builder.spawn(SpawnGroup.CREATURE, 3,  new SpawnSettings.SpawnEntry(EntitiesME.WARG, 1, 3));
     }
+    public static void addGaurhoth(SpawnSettings.Builder builder){
+        builder.spawn(SpawnGroup.MONSTER, 6, new SpawnSettings.SpawnEntry(EntitiesME.GAURHOTH, 1, 2));
+    }
+    public static void addRareGaurhoth(SpawnSettings.Builder builder){
+        builder.spawn(SpawnGroup.MONSTER, 1, new SpawnSettings.SpawnEntry(EntitiesME.GAURHOTH, 1, 2));
+    }
     public static void addUncommonWarg(SpawnSettings.Builder builder){
         builder.spawn(SpawnGroup.CREATURE, 6,new SpawnSettings.SpawnEntry(EntitiesME.WARG,  1, 3));
     }
@@ -50,6 +56,10 @@ public class SpawnSettingsBuilderME {
 
     public static void addUncommonBats(SpawnSettings.Builder builder){
     builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.BAT, 2, 4));
+    }
+
+    public static void addSteppeHorses(SpawnSettings.Builder builder, int weight) {
+        builder.spawn(SpawnGroup.CREATURE, weight, new SpawnSettings.SpawnEntry(EntityType.HORSE, 2, 6));
     }
 
     public static void addPlainsMobs(SpawnSettings.Builder builder) {
@@ -127,6 +137,10 @@ public class SpawnSettingsBuilderME {
 
     public static void addSwan(SpawnSettings.Builder builder) {
         builder.spawn(SpawnGroup.CREATURE, 7, new SpawnSettings.SpawnEntry(EntitiesWT.SWAN, 1, 3));
+    }
+
+    public static void addSheep(SpawnSettings.Builder builder) {
+        builder.spawn(SpawnGroup.CREATURE, 8, new SpawnSettings.SpawnEntry(EntityType.SHEEP, 2, 4));
     }
 
     public static void addDeer(SpawnSettings.Builder builder) {

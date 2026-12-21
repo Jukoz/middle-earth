@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "middle-earth:tol_fuin_watch_tower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 7,
+    "salt": 887930
+  }
+}

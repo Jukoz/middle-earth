@@ -53,7 +53,7 @@ class SiteClaims {
         candidates.sort((a, b) -> Double.compare(a.pos().getSquaredDistance(near), b.pos().getSquaredDistance(near)));
         for(StructureFeatureData.Bed bed : candidates) {
             BlockPos pos = bed.pos();
-            if(!world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4))
+            if(!RoutineSites.isLoaded(world, pos.getX() >> 4, pos.getZ() >> 4))
                 continue;
             BlockState state = world.getBlockState(pos);
             if(!isFree(world, bedClaims.get(pos), npc) || !(state.getBlock() instanceof BedBlock) || state.get(BedBlock.OCCUPIED) || NestSurvey.standFor(world, pos) == null)

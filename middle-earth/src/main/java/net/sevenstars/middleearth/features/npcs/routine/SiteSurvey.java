@@ -153,7 +153,7 @@ class SiteSurvey {
         int[][] spots = {{center.getX(), center.getZ()}, {box.getMinX(), box.getMinZ()}, {box.getMinX(), box.getMaxZ()},
                 {box.getMaxX(), box.getMinZ()}, {box.getMaxX(), box.getMaxZ()}};
         for(int[] spot : spots) {
-            if(world.isChunkLoaded(spot[0] >> 4, spot[1] >> 4) && !isEnclosed(world, spot[0], spot[1], box.getMaxY()))
+            if(RoutineSites.isLoaded(world, spot[0] >> 4, spot[1] >> 4) && !isEnclosed(world, spot[0], spot[1], box.getMaxY()))
                 return false;
         }
         return true;
@@ -231,7 +231,7 @@ class SiteSurvey {
             }
             int x = centerX + Math.round(SAMPLES[sample] * sampleScale);
             int z = centerZ + Math.round(SAMPLES[sample + 1] * sampleScale);
-            if(world.isChunkLoaded(x >> 4, z >> 4))
+            if(RoutineSites.isLoaded(world, x >> 4, z >> 4))
                 scanSample(world, x, z);
             else
                 missedSamples.add(sample);
@@ -389,8 +389,8 @@ class SiteSurvey {
 
     // Reads neighbouring columns, which could load a chunk at the edge of the loaded ones
     private static boolean isAroundLoaded(ServerWorld world, int x, int z) {
-        return world.isChunkLoaded((x - 1) >> 4, (z - 1) >> 4) && world.isChunkLoaded((x + 1) >> 4, (z - 1) >> 4)
-                && world.isChunkLoaded((x - 1) >> 4, (z + 1) >> 4) && world.isChunkLoaded((x + 1) >> 4, (z + 1) >> 4);
+        return RoutineSites.isLoaded(world, (x - 1) >> 4, (z - 1) >> 4) && RoutineSites.isLoaded(world, (x + 1) >> 4, (z - 1) >> 4)
+                && RoutineSites.isLoaded(world, (x - 1) >> 4, (z + 1) >> 4) && RoutineSites.isLoaded(world, (x + 1) >> 4, (z + 1) >> 4);
     }
 
     private void scanShore(ServerWorld world, int waterX, int waterZ, int waterY) {
@@ -419,7 +419,7 @@ class SiteSurvey {
 
     // Sets probeY to the first free block's height
     private int classify(ServerWorld world, int x, int z) {
-        if(!world.isChunkLoaded(x >> 4, z >> 4))
+        if(!RoutineSites.isLoaded(world, x >> 4, z >> 4))
             return UNLOADED;
         probeY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
         probe.set(x, probeY - 1, z);
@@ -453,7 +453,7 @@ class SiteSurvey {
         for(int sample : samplesLeft) {
             int x = centerX + Math.round(SAMPLES[sample] * sampleScale);
             int z = centerZ + Math.round(SAMPLES[sample + 1] * sampleScale);
-            if(world.isChunkLoaded(x >> 4, z >> 4))
+            if(RoutineSites.isLoaded(world, x >> 4, z >> 4))
                 scanSample(world, x, z);
             else
                 missedSamples.add(sample);

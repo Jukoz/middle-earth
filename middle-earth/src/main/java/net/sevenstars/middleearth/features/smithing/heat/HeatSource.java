@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.smithing.heat;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Block;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -48,13 +49,22 @@ public record HeatSource(List<Block> blocks, List<TagKey<Block>> blockTags, Map<
     ).apply(i, HeatSource::new));
 
     public static @Nullable HeatSource at(World world, BlockPos pos) {
-        var state = world.getBlockState(pos);
-        for (HeatSource source : world.getRegistryManager().getOrThrow(DynamicRegistriesME.HEAT_SOURCE)) {
-            if (ActionWheel.blockFits(source.blocks, source.blockTags, source.properties, state)) {
-                return source;
+        return of(world, world.getBlockState(pos));
+    }
+
+    // the source each block state matches, per registry (client and server each have one; a reload makes a new one)
+    private static final Map<Object, Map<BlockState, java.util.Optional<HeatSource>>> BY_STATE =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    public static @Nullable HeatSource of(World world, BlockState state) {
+        var registry = world.getRegistryManager().getOrThrow(DynamicRegistriesME.HEAT_SOURCE);
+        Map<BlockState, java.util.Optional<HeatSource>> cache = BY_STATE.computeIfAbsent(registry, r -> new java.util.concurrent.ConcurrentHashMap<>());
+        return cache.computeIfAbsent(state, s -> {
+            for (HeatSource source : registry) {
+                if (ActionWheel.blockFits(source.blocks, source.blockTags, source.properties, s)) return java.util.Optional.of(source);
             }
-        }
-        return null;
+            return java.util.Optional.empty();
+        }).orElse(null);
     }
 
     /** Heat after one more tick here: it climbs toward the cap and never drops. */

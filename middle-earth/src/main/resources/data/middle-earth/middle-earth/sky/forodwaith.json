@@ -1,0 +1,21 @@
+{
+  "biomes": [
+    "middle-earth:forodwaith",
+    "middle-earth:southern_forochel",
+    "middle-earth:tundra",
+    "middle-earth:frozen_ocean",
+    "middle-earth:frozen_pond",
+    "middle-earth:northern_wastelands"
+  ],
+  "coverage": 0.85,
+  "darkness": 0.2,
+  "tint": [
+    0.92,
+    0.95,
+    1.0
+  ],
+  "base": 260,
+  "thickness": 120,
+  "mist": 0.7,
+  "cold": 1.0
+}

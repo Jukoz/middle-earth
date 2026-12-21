@@ -31,8 +31,15 @@ public class BiomesME {
         createAnorienBiome(context, BiomeKeyRegistryME.ANORIEN_FOOTHILLS);
         createBarrowDownsBiome(context, BiomeKeyRegistryME.BARROW_DOWNS);
         createBeleriandIslandBiome(context, BiomeKeyRegistryME.BELERIAND_ISLAND);
+        createTolMorwenBiome(context, BiomeKeyRegistryME.TOL_MORWEN);
+        createTolFuinHighlandsBiome(context, BiomeKeyRegistryME.TOL_FUIN_HIGHLANDS);
+        createTaurNuFuinBiome(context, BiomeKeyRegistryME.TAUR_NU_FUIN);
+        createHimlingBiome(context, BiomeKeyRegistryME.HIMLING_SLOPES, false);
+        createHimlingBiome(context, BiomeKeyRegistryME.HIMLING_CROWN, true);
         createBelfalasBiome(context, BiomeKeyRegistryME.BELFALAS, 0);
         createBelfalasShoresBiome(context, BiomeKeyRegistryME.BELFALAS_BEACH);
+        createWesternShoresBiome(context, BiomeKeyRegistryME.WESTERN_SHORES);
+        createNorthernShingleBiome(context, BiomeKeyRegistryME.NORTHERN_SHINGLE);
         createBelfalasBiome(context, BiomeKeyRegistryME.BELFALAS_HILLS, 1);
         createBelfalasBiome(context, BiomeKeyRegistryME.BELFALAS_FOREST, 2);
         createBlackRootVale(context, BiomeKeyRegistryME.BLACKROOT_VALE, false);
@@ -117,6 +124,9 @@ public class BiomesME {
         createHaradBiome(context, BiomeKeyRegistryME.HARAD, 0);
         createHaradBiome(context, BiomeKeyRegistryME.HARAD_WOODS, 1);
         createHaradDesertBiome(context, BiomeKeyRegistryME.HARAD_DESERT);
+        createHaradDesertBiome(context, BiomeKeyRegistryME.HARAD_GREAT_DUNES);
+        createHaradBadlandsBiome(context, BiomeKeyRegistryME.HARAD_STONE_BADLANDS);
+        createOasisBiome(context, BiomeKeyRegistryME.HARAD_OASIS);
         createHarondorBiome(context, BiomeKeyRegistryME.HARONDOR);
         createHillsOfEvendim(context, BiomeKeyRegistryME.HILLS_OF_EVENDIM);
         createIronHillsBiome(context, BiomeKeyRegistryME.IRON_HILLS, false);
@@ -132,6 +142,9 @@ public class BiomesME {
         createIthilienBiome(context, BiomeKeyRegistryME.ITHILIEN_GLADE, false, true);
         createIthilienBiome(context, BiomeKeyRegistryME.ITHILIEN_WASTES, true, false);
         createIthilienBiome(context, BiomeKeyRegistryME.ITHILIEN_WASTES_GLADE, true, true);
+        createKhandBiome(context, BiomeKeyRegistryME.KHAND, 0);
+        createKhandBiome(context, BiomeKeyRegistryME.KHAND_SCRUB, 1);
+        createKhandBiome(context, BiomeKeyRegistryME.KHAND_UPLANDS, 2);
         createLamedonBiome(context, BiomeKeyRegistryME.LAMEDON, 0);
         createLamedonBiome(context, BiomeKeyRegistryME.LAMEDON_HILLS, 1);
         createLebennin(context, BiomeKeyRegistryME.LEBENNIN, 0);
@@ -149,6 +162,7 @@ public class BiomesME {
         createLonelyMountainBiome(context, BiomeKeyRegistryME.LONELY_MOUNTAIN_PEAKS, 2);
         createLonelyMountainBiome(context, BiomeKeyRegistryME.LONELY_MOUNTAIN_TAIGA, 3);
         createLakeBiome(context, BiomeKeyRegistryME.LONG_LAKE);
+        createLakeBiome(context, BiomeKeyRegistryME.LAKE_EVENDIM);
         createLakeBiome(context, BiomeKeyRegistryME.LONG_LAKE_SHORES);
         createMirkwoodSwampBiome(context, BiomeKeyRegistryME.LONG_MARSHES, 3);
         createLossarnach(context, BiomeKeyRegistryME.LOSSARNACH, 0);
@@ -239,6 +253,12 @@ public class BiomesME {
         createRivendellFoothillsBiome(context, BiomeKeyRegistryME.HIGH_MOOR_HILLS);
         createRiverBiome(context, BiomeKeyRegistryME.RIVER);
         createRiverBiome(context, BiomeKeyRegistryME.RIVER_RUNNING);
+        createStyledRiverBiome(context, BiomeKeyRegistryME.MOUNTAIN_STREAM, 0);
+        createStyledRiverBiome(context, BiomeKeyRegistryME.WOODLAND_RIVER, 1);
+        createStyledRiverBiome(context, BiomeKeyRegistryME.MARSH_RIVER, 2);
+        createStyledRiverBiome(context, BiomeKeyRegistryME.SOUTHERN_RIVER, 3);
+        createStyledRiverBiome(context, BiomeKeyRegistryME.COLD_RIVER, 4);
+        createStyledRiverBiome(context, BiomeKeyRegistryME.BLIGHTED_RIVER, 5);
         createRohanBiome(context, BiomeKeyRegistryME.ROHAN, 0);
         createRohanBiome(context, BiomeKeyRegistryME.ROHAN_FOREST, 1);
         createRohanBiome(context, BiomeKeyRegistryME.ROHAN_FIELD, 2);
@@ -254,6 +274,7 @@ public class BiomesME {
         createSoutheastRhovanionBiome(context, BiomeKeyRegistryME.SOUTHEAST_RHOVANION, 0);
         createSoutheastRhovanionBiome(context, BiomeKeyRegistryME.SOUTHEAST_RHOVANION_FIELD, 1);
         createSouthernForochelBiome(context, BiomeKeyRegistryME.SOUTHERN_FOROCHEL);
+        createTundraBiome(context, BiomeKeyRegistryME.TUNDRA);
         createTheAngleBiome(context, BiomeKeyRegistryME.THE_ANGLE);
         createTheOldForestBiome(context, BiomeKeyRegistryME.THE_OLD_FOREST);
         createTheWhiteDownsBiome(context, BiomeKeyRegistryME.THE_WHITE_DOWNS);
@@ -404,6 +425,105 @@ public class BiomesME {
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
     }
 
+    // Tol Morwen: a bare, salt-bitten isle of grass and heather over grey rock, no trees, the Stone of the Hapless on its crown
+    public static void createTolMorwenBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        BiomeFeaturesME.addDisks(undergroundOres);
+        BiomeFeaturesME.addGrass(vegetation);
+        BiomeFeaturesME.addDryGrass(vegetation);
+        BiomeFeaturesME.addBeachGrass(vegetation);
+        BiomeFeaturesME.addHeather(vegetation);
+        BiomeFeaturesME.addGravelOre(vegetation);
+        BiomeFeaturesME.addGneissBoulder(vegetation);
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
+    }
+
+    // Tol Fuin's stony rim and ridge: the great pines of the old highlands, boulders and bracken, deer and sheep
+    public static void createTolFuinHighlandsBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        SpawnSettingsBuilderME.addDeer(spawnSettings);
+        SpawnSettingsBuilderME.addSheep(spawnSettings);
+        SpawnSettingsBuilderME.addRareWolves(spawnSettings);
+        SpawnSettingsBuilderME.addRareGaurhoth(spawnSettings);
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        addArthedainVegetation(generationSettings);
+        BiomeFeaturesME.addCoarseDirtOre(vegetation);
+        BiomeFeaturesME.addAbundantTuffOre(vegetation);
+        BiomeFeaturesME.addGneissBoulder(vegetation);
+        BiomeFeaturesME.addMossyBoulder(vegetation);
+        BiomeFeaturesME.addBracken(vegetation);
+        BiomeFeaturesME.addFalseOatgrass(vegetation);
+        BiomeFeaturesME.addThonVelegTrees(vegetation);
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
+    }
+
+    // the dark forest at Tol Fuin's heart: dense Delduwath pines, nightshade beneath, no farm beasts, spiders and wolves
+    public static void createTaurNuFuinBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        SpawnSettingsBuilderME.addWolves(spawnSettings);
+        SpawnSettingsBuilderME.addMirkwoodSpider(spawnSettings);
+        SpawnSettingsBuilderME.addUncommonBats(spawnSettings);
+        SpawnSettingsBuilderME.addRareWarg(spawnSettings);
+        SpawnSettingsBuilderME.addGaurhoth(spawnSettings);
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        BiomeFeaturesME.addDisks(undergroundOres);
+        BiomeFeaturesME.addGrass(vegetation);
+        BiomeFeaturesME.addTuftGrass(vegetation);
+        vegetation.add(VegetationPlacedFeatures.PATCH_LARGE_FERN);
+        vegetation.add(VegetationPlacedFeatures.BROWN_MUSHROOM_NORMAL);
+        BiomeFeaturesME.addForestCoarseLoamOre(vegetation);
+        BiomeFeaturesME.addAbundantOldPodzolOre(vegetation);
+        BiomeFeaturesME.addCoarseDirtOre(vegetation);
+        BiomeFeaturesME.addMirkwoodRoots(vegetation);
+        BiomeFeaturesME.addCorruptedMoss(vegetation);
+        BiomeFeaturesME.addShriveledShrubs(vegetation);
+        BiomeFeaturesME.addThornyGrowth(vegetation);
+        BiomeFeaturesME.addNettles(vegetation);
+        BiomeFeaturesME.addRareMorsel(vegetation);
+        BiomeFeaturesME.addRareWhiteMushroom(vegetation);
+        BiomeFeaturesME.addNightshade(vegetation);
+        BiomeFeaturesME.addDelduwathPineTrees(vegetation);
+        BiomeFeaturesME.addSparseThonVelegTrees(vegetation);
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
+    }
+
+    // Himling: windy heath with aeglos thickets on the slopes, a bald stony crown with seregon spreading over the rock
+    public static void createHimlingBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, boolean crown) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        if (crown) {
+            SpawnSettingsBuilderME.addMountainsMobs(spawnSettings);
+        } else {
+            SpawnSettingsBuilderME.addNordicMobs(spawnSettings);
+            SpawnSettingsBuilderME.addSheep(spawnSettings);
+        }
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        BiomeFeaturesME.addDisks(undergroundOres);
+        BiomeFeaturesME.addGrass(vegetation);
+        BiomeFeaturesME.addGneissBoulder(vegetation);
+        if (crown) {
+            BiomeFeaturesME.addGravelOre(vegetation);
+            BiomeFeaturesME.addAbundantTuffOre(vegetation);
+            BiomeFeaturesME.addCoarseDirtOre(vegetation);
+            BiomeFeaturesME.addSeregon(vegetation);
+        } else {
+            BiomeFeaturesME.addWildGrass(vegetation);
+            BiomeFeaturesME.addDryGrass(vegetation);
+            BiomeFeaturesME.addHeather(vegetation);
+            BiomeFeaturesME.addAeglos(vegetation);
+            BiomeFeaturesME.addSparsePineTrees(vegetation);
+        }
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
+    }
+
     public static void createBelfalasBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int step) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addPlainsMobs(spawnSettings);
@@ -450,6 +570,25 @@ public class BiomesME {
         }
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
+    }
+
+    public static void createWesternShoresBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        BiomeFeaturesME.addBeachGrass(vegetation);
+        BiomeFeaturesME.addStoneBoulder(vegetation);
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
+    }
+
+    public static void createNorthernShingleBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        BiomeFeaturesME.addStoneBoulder(vegetation);
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, 0.0f, true);
     }
 
     public static void createBelfalasShoresBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
@@ -1066,7 +1205,7 @@ public class BiomesME {
         BiomeFeaturesME.addLilyPads(undergroundOres);
         BiomeFeaturesME.addSmallLilyPads(undergroundOres);
 
-        vegetation.add(VegetationPlacedFeatures.TREES_MANGROVE);
+        BiomeFeaturesME.addSparseMangroveTrees(vegetation);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
     }
@@ -1189,7 +1328,7 @@ public class BiomesME {
         BiomeFeaturesME.addMossyBoulder(vegetation);
         BiomeFeaturesME.addForestMoss(vegetation);
         BiomeFeaturesME.addForestBlockMoss(vegetation);
-        BiomeFeaturesME.addOldPodzolOre(vegetation);
+        BiomeFeaturesME.addAbundantOldPodzolOre(vegetation);
         BiomeFeaturesME.addGravelOre(vegetation);
         BiomeFeaturesME.addWildGrass(vegetation);
         BiomeFeaturesME.addRareMorsel(vegetation);
@@ -1200,6 +1339,7 @@ public class BiomesME {
         BiomeFeaturesME.addMegaBirchCommonTrees(vegetation);
         BiomeFeaturesME.addMegaDarkOakCommonTrees(vegetation);
         BiomeFeaturesME.addMegaOakCommonTrees(vegetation);
+        addEntwoodTrees(vegetation);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
     }
@@ -1516,6 +1656,7 @@ public class BiomesME {
             BiomeFeaturesME.addBeechTrees(vegetation);
             BiomeFeaturesME.addOakTrees(vegetation);
             BiomeFeaturesME.addRareOakTrees(vegetation);
+            BiomeFeaturesME.addHaradSpiceTrees(vegetation);
             BiomeFeaturesME.addFalseOatgrass(vegetation);
             vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
         }
@@ -1556,6 +1697,21 @@ public class BiomesME {
         addHaradDesertVegetation(generationSettings);
         vegetation.add(VegetationPlacedFeatures.PATCH_DEAD_BUSH_2);
         vegetation.add(VegetationPlacedFeatures.PATCH_CACTUS_DESERT);
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, 0.8f, false);
+    }
+
+    // the desert's rocky ground: the dune sea's plants, and the only Harad desert with loose boulders
+    public static void createHaradBadlandsBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        SpawnSettingsBuilderME.addHaradMobs(spawnSettings);
+        SpawnSettingsBuilderME.addCamel(spawnSettings);
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        addHaradDesertVegetation(generationSettings);
+        vegetation.add(VegetationPlacedFeatures.PATCH_DEAD_BUSH_2);
+        vegetation.add(BoulderPlacedFeatureRegistryME.SMALL_BOULDER_SANDSTONE);
+        vegetation.add(BoulderPlacedFeatureRegistryME.MEDIUM_BOULDER_SANDSTONE);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, 0.8f, false);
     }
@@ -1920,7 +2076,7 @@ public class BiomesME {
             vegetation.add(VegetationPlacedFeatures.PATCH_LEAF_LITTER);
             vegetation.add(TreePlacedFeatureRegistryME.FALLEN_BIRCH_PLACED_TREE_KEY);
             vegetation.add(VegetationPlacedFeatures.FLOWER_CHERRY);
-            vegetation.add(VegetationPlacedFeatures.TREES_CHERRY);
+            BiomeFeaturesME.addCherryGroveTrees(vegetation);
         } else if(step == 5) { // Meadow
             vegetation.add(TreePlacedFeatureRegistryME.PLAINS_PLACED_TREES_KEY);
             BiomeFeaturesME.addSparseFieldDeadNormalHeather(vegetation);
@@ -1943,8 +2099,27 @@ public class BiomesME {
 
         addLothlorienVegetation(generationSettings);
         BiomeFeaturesME.addMallornTrees(vegetation);
+        BiomeFeaturesME.addEdgeSmallMallornTrees(vegetation);
+        BiomeFeaturesME.addBeechTrees(vegetation);
+        BiomeFeaturesME.addOakTrees(vegetation);
+        BiomeFeaturesME.addSparseBirchTrees(vegetation);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
+    }
+
+    // The kinds of tree Treebeard's Ents resembled at the Entmoot (chestnut, ash, fir, birch, rowan, linden) with beech
+    // and oak, young and old, for the forests the Ents still walk
+    private static void addEntwoodTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        BiomeFeaturesME.addBeechTrees(vegetation);
+        BiomeFeaturesME.addChestnutTrees(vegetation);
+        BiomeFeaturesME.addFirTrees(vegetation);
+        BiomeFeaturesME.addBirchTrees(vegetation);
+        BiomeFeaturesME.addAshTrees(vegetation);
+        BiomeFeaturesME.addLindenTrees(vegetation);
+        BiomeFeaturesME.addRowanTrees(vegetation);
+        BiomeFeaturesME.addMegaBeechTrees(vegetation);
+        BiomeFeaturesME.addMegaChestnutTrees(vegetation);
+        BiomeFeaturesME.addMegaFirTrees(vegetation);
     }
 
     public static void createLothlorienBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int step) {
@@ -1956,10 +2131,13 @@ public class BiomesME {
 
         addLothlorienVegetation(generationSettings);
         BiomeFeaturesME.addRareAzureBluetFlower(vegetation);
+        BiomeFeaturesME.addRiversideWillowTrees(vegetation);
 
         if(step == 0) { // Forest
+            BiomeFeaturesME.addMallornTrees(vegetation);
             BiomeFeaturesME.addSmallMallornTress(vegetation);
             BiomeFeaturesME.addOakTrees(vegetation);
+            BiomeFeaturesME.addBeechTrees(vegetation);
             BiomeFeaturesME.addSparseBirchTrees(vegetation);
             BiomeFeaturesME.addMegaMallornTrees(vegetation);
             BiomeFeaturesME.addFallenMallornLeaves(vegetation);
@@ -1969,6 +2147,7 @@ public class BiomesME {
             BiomeFeaturesME.addYellowFlowers(vegetation);
             BiomeFeaturesME.addSedumYellow(vegetation);
             BiomeFeaturesME.addMallornTrees(vegetation);
+            BiomeFeaturesME.addSmallMallornTress(vegetation);
             BiomeFeaturesME.addMallornFloweringBushes(vegetation);
             BiomeFeaturesME.addYellowFlowerGrowth(vegetation);
             BiomeFeaturesME.addBigleafHydrangeas(vegetation);
@@ -1977,6 +2156,7 @@ public class BiomesME {
             BiomeFeaturesME.addSmallMallornTress(vegetation);
             BiomeFeaturesME.addMallornFloweringBushes(vegetation);
             BiomeFeaturesME.addOakTrees(vegetation);
+            BiomeFeaturesME.addBeechTrees(vegetation);
             BiomeFeaturesME.addSparseBirchTrees(vegetation);
             BiomeFeaturesME.addCherryBlossomTrees(vegetation);
             BiomeFeaturesME.addPinkFlowers(vegetation);
@@ -2072,7 +2252,8 @@ public class BiomesME {
         BiomeFeaturesME.addTuftGrass(vegetation);
         BiomeFeaturesME.addPinkFlowers(vegetation);
         BiomeFeaturesME.addPinkFlowerGrowth(vegetation);
-        vegetation.add(VegetationPlacedFeatures.TREES_CHERRY);
+        BiomeFeaturesME.addAncientCherryTrees(vegetation);
+        BiomeFeaturesME.addCherryGroveTrees(vegetation);
         vegetation.add(VegetationPlacedFeatures.FLOWER_CHERRY);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
@@ -3226,6 +3407,39 @@ public class BiomesME {
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
     }
 
+    /** Khand, land of the Variags south-east of Mordor: dry steppe on sandstone between Rhûn and Near Harad. 0 steppe, 1 thorn scrub, 2 stony uplands. */
+    public static void createKhandBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int step) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        SpawnSettingsBuilderME.addHaradMobs(spawnSettings);
+        SpawnSettingsBuilderME.addSteppeHorses(spawnSettings, step == 1 ? 3 : 6);
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        BiomeFeaturesME.addDisks(undergroundOres);
+        BiomeFeaturesME.addDryDirtOre(vegetation);
+        BiomeFeaturesME.addCoarseDirtOre(vegetation);
+        BiomeFeaturesME.addGrass(vegetation);
+        BiomeFeaturesME.addDryGrass(vegetation);
+        BiomeFeaturesME.addSmallDryShrub(vegetation);
+        BiomeFeaturesME.addSandStoneBoulder(vegetation);
+
+        if(step == 0) { // Steppe
+            SpawnSettingsBuilderME.addRabbits(spawnSettings);
+            BiomeFeaturesME.addSparseGrass(vegetation);
+            BiomeFeaturesME.addSparseWheatGrass(vegetation);
+            BiomeFeaturesME.addThistle(vegetation);
+        } else if(step == 1) { // Thorn scrub
+            SpawnSettingsBuilderME.addCamel(spawnSettings);
+            vegetation.add(VegetationPlacedFeatures.PATCH_DEAD_BUSH_2);
+            BiomeFeaturesME.addScorchedShrub(vegetation);
+            BiomeFeaturesME.addRareAcaciaTrees(vegetation);
+        } else { // Stony uplands
+            BiomeFeaturesME.addGravelOre(vegetation);
+            BiomeFeaturesME.addDryHeather(vegetation);
+        }
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, 0.8f, false);
+    }
+
     public static void createRhunBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int step) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addPlainsMobs(spawnSettings);
@@ -3282,7 +3496,7 @@ public class BiomesME {
             BiomeFeaturesME.addHeath(vegetation);
             BiomeFeaturesME.addYellowFlowerGrowth(vegetation);
             vegetation.add(VegetationPlacedFeatures.FLOWER_CHERRY);
-            vegetation.add(VegetationPlacedFeatures.TREES_CHERRY);
+            BiomeFeaturesME.addCherryGroveTrees(vegetation);
         }
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
@@ -3613,6 +3827,35 @@ public class BiomesME {
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, -0.4f, true);
     }
 
+    // the cold open land between northern Lindon, Arthedain and Forochel: grass broken by coarse ground, gravel and moss,
+    // low shrubs and heather, birch scrub and a few stunted spruce
+    public static void createTundraBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        SpawnSettingsBuilderME.addNordicMobs(spawnSettings);
+        SpawnSettingsBuilderME.addWolves(spawnSettings);
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        BiomeFeaturesME.addDisks(undergroundOres);
+        vegetation.add(VegetationPlacedFeatures.PATCH_GRASS_TAIGA);
+        vegetation.add(VegetationPlacedFeatures.PATCH_BERRY_RARE);
+        BiomeFeaturesME.addCoarseDirtOre(vegetation);
+        BiomeFeaturesME.addGravelOre(vegetation);
+        BiomeFeaturesME.addMoss(vegetation);
+        BiomeFeaturesME.addSparseGrass(vegetation);
+        BiomeFeaturesME.addRareHeather(vegetation);
+        BiomeFeaturesME.addSmallDryShrub(vegetation);
+        BiomeFeaturesME.addFrozenShrub(vegetation);
+        BiomeFeaturesME.addFrozenGrass(vegetation);
+        BiomeFeaturesME.addSpruceBushes(vegetation);
+        BiomeFeaturesME.addRareBirchTrees(vegetation);
+        BiomeFeaturesME.addVeryRareSpruceTrees(vegetation);
+        BiomeFeaturesME.addBlueTuffBoulder(vegetation);
+        BiomeFeaturesME.addMossyBoulder(vegetation);
+        BiomeFeaturesME.addWildPotato(vegetation);
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, -0.2f, true);
+    }
+
     public static void createTheAngleBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addEriadorMobs(spawnSettings);
@@ -3649,7 +3892,7 @@ public class BiomesME {
         BiomeFeaturesME.addNettles(vegetation);
         BiomeFeaturesME.addForestMoss(vegetation);
         BiomeFeaturesME.addForestBlockMoss(vegetation);
-        BiomeFeaturesME.addOldPodzolOre(vegetation);
+        BiomeFeaturesME.addAbundantOldPodzolOre(vegetation);
         BiomeFeaturesME.addGravelOre(vegetation);
         BiomeFeaturesME.addRareMorsel(vegetation);
         BiomeFeaturesME.addRareWhiteMushroom(vegetation);
@@ -3658,6 +3901,9 @@ public class BiomesME {
         BiomeFeaturesME.addMegaBirchCommonTrees(vegetation);
         BiomeFeaturesME.addMegaDarkOakCommonTrees(vegetation);
         BiomeFeaturesME.addMegaOakCommonTrees(vegetation);
+        addEntwoodTrees(vegetation);
+        BiomeFeaturesME.addDarkOakTrees(vegetation);
+        BiomeFeaturesME.addRiversideWillowTrees(vegetation);
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
     }
@@ -3799,11 +4045,49 @@ public class BiomesME {
             BiomeFeaturesME.addRareBirchTrees(vegetation);
             BiomeFeaturesME.addOakTrees(vegetation);
             BiomeFeaturesME.addCommonOakTrees(vegetation);
+            BiomeFeaturesME.addUmbarSpiceTrees(vegetation);
             vegetation.add(VegetationPlacedFeatures.TREES_SPARSE_JUNGLE);
             BiomeFeaturesME.addBamboo(vegetation);
         }
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
+    }
+
+    // 0 mountain, 1 woodland, 2 marsh, 3 southern, 4 cold, 5 blighted (see RiverStyles)
+    public static void createStyledRiverBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int style) {
+        SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        if (style != 5) SpawnSettingsBuilderME.addRiverAnimals(spawnSettings);
+        if (style == 2) SpawnSettingsBuilderME.addSwampMobs(spawnSettings);
+        GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
+
+        switch (style) {
+            case 0 -> {
+                BiomeFeaturesME.addRiverDisks(undergroundOres);
+                BiomeFeaturesME.addStoneBoulder(vegetation);
+            }
+            case 1 -> {
+                BiomeFeaturesME.addRiverDisks(undergroundOres);
+                vegetation.add(OceanPlacedFeatures.SEAGRASS_NORMAL);
+                BiomeFeaturesME.addGrass(vegetation);
+                BiomeFeaturesME.addReedsFoliage(vegetation);
+            }
+            case 2 -> {
+                vegetation.add(OceanPlacedFeatures.SEAGRASS_NORMAL);
+                vegetation.add(VegetationPlacedFeatures.PATCH_WATERLILY);
+                vegetation.add(VegetationPlacedFeatures.PATCH_SUGAR_CANE_SWAMP);
+                BiomeFeaturesME.addReedsFoliage(vegetation);
+            }
+            case 3 -> {
+                BiomeFeaturesME.addRiverDisks(undergroundOres);
+                vegetation.add(VegetationPlacedFeatures.PATCH_SUGAR_CANE);
+                BiomeFeaturesME.addReedsFoliage(vegetation);
+            }
+            case 4 -> BiomeFeaturesME.addRiverDisks(undergroundOres);
+            default -> {
+            }
+        }
+
+        registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, style == 4 ? 0.0f : 0.5f, true);
     }
 
     public static void createRiverBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
@@ -4083,7 +4367,7 @@ public class BiomesME {
         BiomeFeaturesME.addBulrushAndCattail(undergroundOres);
         BiomeFeaturesME.addDuckweed(undergroundOres);
         BiomeFeaturesME.addWheatGrass(undergroundOres);
-        vegetation.add(VegetationPlacedFeatures.TREES_MANGROVE);
+        BiomeFeaturesME.addSparseMangroveTrees(vegetation);
         vegetation.add(VegetationPlacedFeatures.PATCH_SUGAR_CANE_SWAMP);
         BiomeFeaturesME.addCommonWillowTrees(vegetation);
 
@@ -4230,7 +4514,6 @@ public class BiomesME {
         BiomeFeaturesME.addGrass(vegetation);
         BiomeFeaturesME.addDryGrass(vegetation);
         BiomeFeaturesME.addSmallDryShrub(vegetation);
-        BiomeFeaturesME.addSandStoneBoulder(vegetation);
     }
 
     public static void addLothlorienVegetation(GenerationSettings.LookupBackedBuilder generationSettings) {
@@ -4277,9 +4560,9 @@ public class BiomesME {
         BiomeFeaturesME.addMirkwoodVines(vegetation);
         BiomeFeaturesME.addShriveledShrubs(vegetation);
         BiomeFeaturesME.addFallenMirkwoodLeaves(vegetation);
-        BiomeFeaturesME.addCoarseDirtOre(vegetation);
+        BiomeFeaturesME.addForestCoarseLoamOre(vegetation);
         BiomeFeaturesME.addFalseOatgrass(vegetation);
-        BiomeFeaturesME.addOldPodzolOre(vegetation);
+        BiomeFeaturesME.addAbundantOldPodzolOre(vegetation);
         BiomeFeaturesME.addWildGrass(vegetation);
         BiomeFeaturesME.addOakBushes(vegetation);
         BiomeFeaturesME.addWildFlax(vegetation);
@@ -4434,6 +4717,7 @@ public class BiomesME {
     }
 
     public static void registerBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, SpawnSettings.Builder spawnSettings, GenerationSettings.LookupBackedBuilder generationSettings, float temperature, boolean precipitation, boolean... removeDefaultOres) {
+        net.sevenstars.middleearth.features.generation.worldfeatures.tree.FruitTrees.add(biomeRegistryKey, vegetation);
         if(removeDefaultOres.length == 0) {
             undergroundOres.add(OrePlacedFeatures.ORE_DIRT);
             undergroundOres.add(OrePlacedFeatures.ORE_GRAVEL);

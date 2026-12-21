@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "middle-earth:green_beans",
+  "result": {
+    "id": "middle-earth:cooked_green_beans"
+  }
+}

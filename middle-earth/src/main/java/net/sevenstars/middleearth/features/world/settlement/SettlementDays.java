@@ -148,13 +148,15 @@ public final class SettlementDays {
 
     /** A job with stations or markers works only if the survey found one; open-air jobs (hunter, miner) always do. */
     public static boolean canWork(MinecraftServer server, SettlementRecord record, String job) {
-        if (!record.residentsCounted())
-            return true;
+        return !record.residentsCounted() || hasWorkplace(server, job, record.staff().workplaces());
+    }
+
+    public static boolean hasWorkplace(MinecraftServer server, String job, Collection<String> workplaces) {
         NpcJob found = NpcJobs.get(server.getRegistryManager(), MiddleEarth.id(job));
         if (found == null)
             found = NpcJobs.get(MiddleEarth.id(job));
         return found == null || worksWith(found.stations().stream().map(StationKind::asString).toList(),
-                found.stationMarkers().stream().map(MarkerKind::asString).toList(), record.staff().workplaces());
+                found.stationMarkers().stream().map(MarkerKind::asString).toList(), workplaces);
     }
 
     public static boolean worksWith(List<String> stations, List<String> markers, Collection<String> workplaces) {
@@ -172,7 +174,7 @@ public final class SettlementDays {
         if (record.beds() > 0)
             expected = Math.min(expected, record.beds());
         int jobs = expected == 0 ? t.jobsMax() : (int) (t.jobsMax() * Math.min(1.0, residents / (double) expected));
-        int safety = t.safetyByTitle().getOrDefault(title(record, rules).name().toLowerCase(), 0);
+        int safety = t.safetyByTitle().getOrDefault(title(record, rules).name().toLowerCase(java.util.Locale.ROOT), 0);
         double neededSpare = residents * t.housingSpareShare();
         int housing = record.beds() == 0 || neededSpare <= 0 ? 0
                 : (int) (t.housingMax() * Math.clamp((record.beds() - residents) / neededSpare, 0.0, 1.0));

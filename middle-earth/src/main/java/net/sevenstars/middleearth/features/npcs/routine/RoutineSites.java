@@ -51,6 +51,12 @@ public class RoutineSites {
     private static final int ROUTINE_STARTS = 1;
     private static final int ENTITY_SEARCHES = 1;
 
+    // isChunkLoaded only checks the ticket level, so a chunk still generating passes it and the
+    // next read generates it on the main thread. True only once the chunk is ready; never loads
+    public static boolean isLoaded(ServerWorld world, int chunkX, int chunkZ) {
+        return world.getChunkManager().getWorldChunk(chunkX, chunkZ) != null;
+    }
+
     private static final int WILD_CELL_SIZE = 48;
     private static final int DESTINATION_RANGE = 320;
     private static final int DESTINATION_MINIMUM = 40;
@@ -95,7 +101,7 @@ public class RoutineSites {
                 BlockPos faced = marker.pos().offset(marker.facing());
                 noEntry.add(faced.asLong());
                 noEntry.add(faced.up().asLong());
-                if(!world.isChunkLoaded(faced.getX() >> 4, faced.getZ() >> 4))
+                if(!isLoaded(world, faced.getX() >> 4, faced.getZ() >> 4))
                     continue;
                 BlockState state = world.getBlockState(faced);
                 if(state.getBlock() instanceof NpcDoor door)
@@ -231,7 +237,7 @@ public class RoutineSites {
 
     // Null while the manager's chunk, or its structure's centre chunk, isn't loaded
     public static @Nullable RoutineSite forManager(ServerWorld world, BlockPos managerPos) {
-        if(!world.isChunkLoaded(managerPos.getX() >> 4, managerPos.getZ() >> 4))
+        if(!isLoaded(world, managerPos.getX() >> 4, managerPos.getZ() >> 4))
             return null;
         WorldSites sites = of(world);
         long key = managerPos.asLong();
@@ -251,7 +257,7 @@ public class RoutineSites {
     }
 
     public static @Nullable RoutineSite forWild(ServerWorld world, BlockPos home, @Nullable Identifier factionId) {
-        if(!world.isChunkLoaded(home.getX() >> 4, home.getZ() >> 4))
+        if(!isLoaded(world, home.getX() >> 4, home.getZ() >> 4))
             return null;
         WorldSites sites = of(world);
 
@@ -267,7 +273,7 @@ public class RoutineSites {
         int cellZ = Math.floorDiv(home.getZ(), WILD_CELL_SIZE);
         int centerX = cellX * WILD_CELL_SIZE + WILD_CELL_SIZE / 2;
         int centerZ = cellZ * WILD_CELL_SIZE + WILD_CELL_SIZE / 2;
-        if(!world.isChunkLoaded(centerX >> 4, centerZ >> 4))
+        if(!isLoaded(world, centerX >> 4, centerZ >> 4))
             return null;
         boolean underground = RoutineSite.isEnclosed(world, centerX, centerZ, home.getY());
         long wildKey = BlockPos.asLong(cellX, underground ? UNDERGROUND_KEY_Y : WILD_KEY_Y, cellZ);
@@ -291,7 +297,7 @@ public class RoutineSites {
         if(site != null)
             return site;
 
-        if(!world.isChunkLoaded(center.getX() >> 4, center.getZ() >> 4))
+        if(!isLoaded(world, center.getX() >> 4, center.getZ() >> 4))
             return null;
 
         List<BlockBox> pieces = new ArrayList<>();
@@ -387,7 +393,7 @@ public class RoutineSites {
         ChunkPos center = new ChunkPos(pos);
         for(int x = -STRUCTURE_SEARCH_CHUNKS; x <= STRUCTURE_SEARCH_CHUNKS; x++) {
             for(int z = -STRUCTURE_SEARCH_CHUNKS; z <= STRUCTURE_SEARCH_CHUNKS; z++) {
-                if(!world.isChunkLoaded(center.x + x, center.z + z))
+                if(!isLoaded(world, center.x + x, center.z + z))
                     continue;
                 List<StructureStart> starts = world.getStructureAccessor().getStructureStarts(new ChunkPos(center.x + x, center.z + z), structure -> {
                     var entry = structures.getEntry(structure);

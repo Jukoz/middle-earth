@@ -1,0 +1,6 @@
+{
+  "parent": "middle-earth:block/sway_cross_upper",
+  "textures": {
+    "cross": "middle-earth:block/feather_grass_top"
+  }
+}

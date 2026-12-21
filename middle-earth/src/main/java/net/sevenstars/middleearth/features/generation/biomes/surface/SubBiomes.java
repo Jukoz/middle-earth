@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.generation.biomes.surface;
 
 import net.sevenstars.middleearth.features.generation.biomes.BiomeKeyRegistryME;
+import net.sevenstars.middleearth.features.generation.chunkgen.map.HaradDesert;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.biome.Biome;
 
@@ -186,11 +187,19 @@ public class SubBiomes {
                 .addSubBiomeData(0.22f, 0.45f, BiomeKeyRegistryME.RHUN_FOREST)
                 .addSubBiomeData(0.45f, 2.0f, BiomeKeyRegistryME.RHUN_HIDDEN_BLOSSOM));
 
+        subBiomesMap.put(BiomeKeyRegistryME.KHAND, new SubBiome(56, 1.1f)
+                .addSubBiomeData(-2.0f, -0.30f, BiomeKeyRegistryME.KHAND_SCRUB)
+                .addSubBiomeData(0.25f, 2.01f, BiomeKeyRegistryME.KHAND_UPLANDS, true));
+
         subBiomesMap.put(BiomeKeyRegistryME.UMBAR, new SubBiome()
                 .addSubBiomeData(-1.0f, -0.36f, BiomeKeyRegistryME.UMBAR_WOODS));
         subBiomesMap.put(BiomeKeyRegistryME.HARAD, new SubBiome()
                 .addSubBiomeData(-1.0f, -0.37f, BiomeKeyRegistryME.HARAD_WOODS)
                 .addSubBiomeData(0.36f, 1.0f, BiomeKeyRegistryME.HARAD_WOODS));
+        // Saharan dunes are the desert itself; its oases are points, see HaradDesert
+        subBiomesMap.put(BiomeKeyRegistryME.HARAD_DESERT, new SubBiome(56, HaradDesert.FREQUENCY)
+                .addSubBiomeData(-2.0f, HaradDesert.BADLANDS_BELOW, BiomeKeyRegistryME.HARAD_STONE_BADLANDS)
+                .addSubBiomeData(HaradDesert.GREAT_FROM, 2.0f, BiomeKeyRegistryME.HARAD_GREAT_DUNES));
     }
 
     public static boolean isSubBiome(RegistryKey<Biome> biomeRegistryKey) {

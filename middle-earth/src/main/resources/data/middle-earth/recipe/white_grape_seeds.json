@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:white_grapes"
+  ],
+  "result": {
+    "id": "middle-earth:white_grape_seeds",
+    "count": 1
+  }
+}

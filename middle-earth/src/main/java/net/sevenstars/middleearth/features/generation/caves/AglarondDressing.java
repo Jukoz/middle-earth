@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.generation.caves;
 
 import net.minecraft.block.AmethystClusterBlock;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.PillarBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -11,10 +12,12 @@ import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.block.special.pointedBlocks.PointedStoneBlock;
 import net.sevenstars.middleearth.block.registration.OreStoneSetRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
+import net.sevenstars.middleearth.features.crystals.LuminousBlocks;
 import net.sevenstars.middleearth.features.generation.noise.SimplexNoise;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static net.sevenstars.middleearth.features.generation.caves.MistyCaves.mix;
 import static net.sevenstars.middleearth.features.generation.caves.MistyCaves.sq;
@@ -37,8 +40,9 @@ final class AglarondDressing {
     // white, saffron and dawn-rose, white most of all
     private static final BlockState[] COLUMN_COLOURS = {CALCITE, CALCITE, TRAVERTINE, QUARTZITE, CALCITE, CHALK};
 
-    private static final float FORMATIONS = 0.03f; // drip points per square block of floor, at full richness
-    private static final float STRAWS = 0.04f;
+    private static final float FORMATIONS = 0.05f; // drip points per square block of floor, at full richness
+    private static final float STRAWS = 0.06f;
+    private static final float OUTCROPS = 0.012f; // luminous outcrops per square block of a hall, at full richness
     private static final float HANG = 0.6f; // stalactites hang this share of the drop that set them
     private static final int SPIKE = 2; // every stalactite ends in at least this much pointed calcite
     private static final float THIN = 1; // narrower than this a formation is one block wide, a thread of pointed calcite
@@ -76,11 +80,11 @@ final class AglarondDressing {
             if (!c.box.touchesChunk(startX, startZ)) continue;
             List<Pool> pools = pools(at, c);
             curtains(at, c);
-            formations(at, c, pools);
+            List<float[]> stands = formations(at, c, pools);
             straws(at, c);
             if (c.kind != Aglarond.Chamber.Kind.OUTER) {
                 rimstone(at, c, pools);
-                vugs(at, c);
+                outcrops(at, c, pools, stands);
             }
         }
         for (Aglarond.Avenue way : caves.stream) {
@@ -186,7 +190,8 @@ final class AglarondDressing {
 
     // THE FORMATIONS: every stalagmite stands under the stalactite that fed it, and where the two meet, a column
 
-    private static void formations(Context at, Aglarond.Chamber c, List<Pool> pools) {
+    private static List<float[]> formations(Context at, Aglarond.Chamber c, List<Pool> pools) {
+        List<float[]> stands = new ArrayList<>();
         int count = Math.round(c.rx * c.rz * FORMATIONS * c.richness);
         for (int i = 0; i < count; i++) {
             int h = mix(c.hash, 100 + i, 0);
@@ -199,6 +204,7 @@ final class AglarondDressing {
             int bed = bed(at.caves, px, c.floor, pz);
             int gap = top - c.floor + 1;
             if (gap < 4) continue;
+            stands.add(p);
             float u1 = (mix(h, 1, 1) & 0xFF) / 255f;
             float u2 = (mix(h, 2, 2) & 0xFF) / 255f;
             float u3 = (mix(h, 3, 3) & 0xFF) / 255f;
@@ -213,6 +219,7 @@ final class AglarondDressing {
                 shape.stalagmite(at, bed, c.floor, stand, MathHelper.clamp(0.65f + 0.1f * stand, 0.65f, 2.8f));
             }
         }
+        return stands;
     }
 
     // a formation's place, its banding and its flutes
@@ -416,59 +423,102 @@ final class AglarondDressing {
         }
     }
 
-    // pockets of crystal in the walls
-    private static void vugs(Context at, Aglarond.Chamber c) {
-        int count = 1 + Math.round(3 * c.richness);
+    // THE CRYSTALS: luminous outcrops as in the Izheraban caves, on floors and ceilings, more in the richer halls. A patch
+    // of Luminous Izheraban, crystal columns 1-3 tall capped with clusters or large buds, small and medium buds between.
+    // Decided from the carving alone (never the placed blocks), so neighbouring chunks agree.
+
+    private static void outcrops(Context at, Aglarond.Chamber c, List<Pool> pools, List<float[]> stands) {
+        int count = Math.max(1, Math.round(c.rx * c.rz * OUTCROPS * c.richness));
         for (int i = 0; i < count; i++) {
-            int h = mix(c.hash, 900 + i, 0);
-            float angle = (float) (Math.PI * 2 * (h & 0xFFFF) / 65536f);
-            int y = c.floor + 2 + Math.round((mix(h, 1, 1) & 0xFF) / 255f * c.height * 0.4f);
-            float dx = MathHelper.cos(angle);
-            float dz = MathHelper.sin(angle);
-            float step = 0;
-            while (step < 60 && at.caves.carves((int) Math.floor(c.x + dx * step), y, (int) Math.floor(c.z + dz * step))) step += 0.5f;
-            if (step >= 60) continue;
-            Vug vug = new Vug(c.x + dx * (step + 1.4f), y + 0.5f, c.z + dz * (step + 1.4f));
-            for (int x = (int) vug.x - 3; x <= (int) vug.x + 3; x++) {
-                for (int z = (int) vug.z - 3; z <= (int) vug.z + 3; z++) {
-                    if (!at.inside(x, z)) continue;
-                    for (int by = y - 3; by <= y + 3; by++) {
-                        boolean hollow = vug.hollow(x, by, z);
-                        if (hollow) {
-                            if (!at.air.at(x, by, z)) at.blocks.put(x, by, z, AIR);
-                        } else if (vug.lining(at.air, x, by, z)) {
-                            at.blocks.put(x, by, z, Blocks.AMETHYST_BLOCK.getDefaultState());
-                        } else {
-                            continue;
-                        }
-                        if (!hollow || (mix(x, by, z ^ h) & 3) == 0) continue;
-                        // crystals grow inward off the lining
-                        for (Direction toward : Direction.values()) {
-                            if (!vug.lining(at.air, x - toward.getOffsetX(), by - toward.getOffsetY(), z - toward.getOffsetZ())) continue;
-                            BlockState crystal = (mix(x, by, z ^ h) & 4) == 0 ? Blocks.AMETHYST_CLUSTER.getDefaultState() : Blocks.MEDIUM_AMETHYST_BUD.getDefaultState();
-                            at.blocks.put(x, by, z, crystal.with(AmethystClusterBlock.FACING, toward));
-                            break;
-                        }
+            int h = mix(c.hash, 1300 + i, 0);
+            float[] p = pointIn(c, h, 0.9f);
+            if (p == null || corridor(at.caves, p[0], p[1], CORRIDOR) || nearPool(pools, p[0], p[1], 2.5f)) continue;
+            boolean clear = true;
+            for (float[] s : stands) clear &= sq(s[0] - p[0]) + sq(s[1] - p[1]) > 4.5f * 4.5f;
+            if (clear) outcrop(at, c, (int) Math.floor(p[0]), (int) Math.floor(p[1]), h, (mix(h, 1, 3) & 1) == 0);
+        }
+    }
+
+    private static void outcrop(Context at, Aglarond.Chamber c, int ax, int az, int h, boolean up) {
+        CarveMask air = at.air;
+        Direction grow = up ? Direction.UP : Direction.DOWN;
+        int g = up ? 1 : -1;
+        int ay = up ? floorCell(at, c, ax, az) : ceiling(air, c, ax, az);
+        if (ay == Integer.MIN_VALUE || !air.at(ax, ay, az) || air.at(ax, ay - g, az)) return;
+        for (int k = 1; k < 4; k++) if (!air.at(ax, ay + g * k, az)) return;
+        Random random = new Random(h);
+        int r = 2 + random.nextInt(2);
+        List<int[]> cells = new ArrayList<>();
+        List<Float> dists = new ArrayList<>();
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > r * r + random.nextInt(2)) continue;
+                for (int k = 2; k >= -2; k--) {
+                    int x = ax + dx, y = ay + g * k, z = az + dz;
+                    if (air.at(x, y, z) && !air.at(x, y - g, z) && !at.caves.water(x, y, z)) {
+                        cells.add(new int[]{x, y, z});
+                        dists.add((float) Math.sqrt(dx * dx + dz * dz));
+                        break;
                     }
                 }
             }
         }
+        if (cells.size() < 5) return;
+        BlockState luminous = LuminousBlocks.LUMINOUS_IZHERABAN.getDefaultState();
+        for (int[] q : cells) {
+            put(at, q[0], q[1] - g, q[2], luminous);
+            int deeper = q[1] - 2 * g;
+            boolean wrap = random.nextBoolean();
+            if (wrap && !air.at(q[0], deeper, q[2]) && (air.at(q[0] + 1, deeper, q[2]) || air.at(q[0] - 1, deeper, q[2])
+                    || air.at(q[0], deeper, q[2] + 1) || air.at(q[0], deeper, q[2] - 1))) put(at, q[0], deeper, q[2], luminous);
+        }
+        boolean[] used = new boolean[cells.size()];
+        int columns = 3 + random.nextInt(4);
+        for (int attempt = 0; attempt < columns * 4 && columns > 0; attempt++) {
+            int i = random.nextInt(cells.size());
+            if (used[i]) continue;
+            used[i] = true;
+            columns--;
+            float d = dists.get(i);
+            int height = 1 + random.nextInt(d <= 1 ? 3 : d <= 2 ? 2 : 1);
+            int[] q = cells.get(i);
+            int top = Integer.MIN_VALUE;
+            for (int j = 0; j < height; j++) {
+                int y = q[1] + g * j;
+                if (!air.at(q[0], y, q[2])) break;
+                boolean stoneFoot = j == 0 && height > 1 && random.nextInt(3) == 0;
+                put(at, q[0], y, q[2], stoneFoot ? luminous : LuminousBlocks.LUMINOUS_CRYSTAL_BLOCK.getDefaultState().with(PillarBlock.AXIS, Direction.Axis.Y));
+                top = y;
+            }
+            boolean capped = random.nextInt(10) < 7;
+            boolean cluster = random.nextInt(5) < 3;
+            if (top != Integer.MIN_VALUE && capped && air.at(q[0], top + g, q[2])) {
+                put(at, q[0], top + g, q[2], bud(cluster ? LuminousBlocks.LUMINOUS_CRYSTAL_CLUSTER : LuminousBlocks.LARGE_LUMINOUS_BUD, grow));
+            }
+        }
+        for (int i = 0; i < cells.size(); i++) {
+            boolean budded = random.nextInt(100) < 45;
+            boolean small = random.nextInt(5) < 3;
+            if (used[i] || !budded) continue;
+            int[] q = cells.get(i);
+            put(at, q[0], q[1], q[2], bud(small ? LuminousBlocks.SMALL_LUMINOUS_BUD : LuminousBlocks.MEDIUM_LUMINOUS_BUD, grow));
+        }
     }
 
-    // decided from the shape and the carving alone, so neighbouring chunks agree
-    private record Vug(float x, float y, float z) {
-        float distance(int bx, int by, int bz) {
-            return (float) Math.sqrt(sq(bx + 0.5f - x) + sq(by + 0.5f - y) + sq(bz + 0.5f - z));
+    // the lowest open block over a hall's floor at a column, MIN_VALUE where there is none near the floor
+    private static int floorCell(Context at, Aglarond.Chamber c, int x, int z) {
+        for (int y = c.floor - 3; y <= c.floor + 4; y++) {
+            if (at.air.at(x, y, z) && !at.air.at(x, y - 1, z)) return y;
         }
+        return Integer.MIN_VALUE;
+    }
 
-        boolean hollow(int bx, int by, int bz) {
-            return distance(bx, by, bz) < 1.4f;
-        }
+    private static BlockState bud(net.minecraft.block.Block block, Direction facing) {
+        return block.getDefaultState().with(AmethystClusterBlock.FACING, facing);
+    }
 
-        boolean lining(CarveMask air, int bx, int by, int bz) {
-            float d = distance(bx, by, bz);
-            return d >= 1.4f && d < 2.4f && !air.at(bx, by, bz);
-        }
+    private static void put(Context at, int x, int y, int z, BlockState state) {
+        if (at.inside(x, z)) at.blocks.put(x, y, z, state);
     }
 
     // the Deeping-stream, in a groove down the middle of each way from the great hall to the mouth

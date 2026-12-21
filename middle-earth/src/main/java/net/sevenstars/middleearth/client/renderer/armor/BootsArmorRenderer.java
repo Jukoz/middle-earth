@@ -33,8 +33,8 @@ public class BootsArmorRenderer implements ArmorRenderer {
                 dyeable = true;
             }
 
-            String texture = "textures/models/armor/" + Registries.ITEM.getId(stack.getItem()).getPath() + ".png";
-            CustomArmorRenderer.renderArmor(matrices, queue, light, stack, customBootsModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, texture), dyeable);
+            String texture = ArmorTextureIds.armorPath(stack.getItem());
+            CustomArmorRenderer.renderArmor(matrices, queue, light, stack, customBootsModel, state, contextModel, ArmorTextureIds.id(texture), dyeable);
         }
     }
 }

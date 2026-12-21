@@ -1,0 +1,80 @@
+{
+ "texture_size": [
+  64,
+  64
+ ],
+ "textures": {
+  "0": "middle-earth:block/orc_skull",
+  "particle": "middle-earth:block/orc_skull"
+ },
+ "elements": [
+  {
+   "from": [
+    4.5,
+    0,
+    4.5
+   ],
+   "to": [
+    11.5,
+    7,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.0,
+      2.0,
+      3.75,
+      3.75
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      2.0,
+      1.75,
+      3.75
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      2.0,
+      7.75,
+      3.75
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      4.0,
+      2.0,
+      5.75,
+      3.75
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      2.0,
+      2.25,
+      0.25
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      6.0,
+      0.0,
+      4.25,
+      1.75
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

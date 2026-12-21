@@ -38,6 +38,7 @@ public class OrePlacedFeatureRegistryME {
     public static final RegistryKey<PlacedFeature> RARE_CALCITE_ORE = registerKey("rare_calcite_ore");
     public static final RegistryKey<PlacedFeature> COARSE_DIRT_ORE = registerKey("coarse_dirt_ore");
     public static final RegistryKey<PlacedFeature> COARSE_LOAM_ORE = registerKey("coarse_loam_ore");
+    public static final RegistryKey<PlacedFeature> FOREST_COARSE_LOAM_ORE = registerKey("forest_coarse_loam_ore");
     public static final RegistryKey<PlacedFeature> COARSE_CHALKSOIL_ORE = registerKey("coarse_chalksoil_ore");
     public static final RegistryKey<PlacedFeature> COARSE_PEAT_ORE = registerKey("coarse_peat_ore");
     public static final RegistryKey<PlacedFeature> COARSE_SILT_ORE = registerKey("coarse_silt_ore");
@@ -70,6 +71,7 @@ public class OrePlacedFeatureRegistryME {
     public static final RegistryKey<PlacedFeature> SAND_TO_GRASS_ORE = registerKey("sand_to_grass_ore");
     public static final RegistryKey<PlacedFeature> STONE_GRASS_ABUNDANT_ORE = registerKey("stone_grass_abundant_ore");
     public static final RegistryKey<PlacedFeature> OLD_PODZOL_ORE = registerKey("old_podzol_ore");
+    public static final RegistryKey<PlacedFeature> ABUNDANT_OLD_PODZOL_ORE = registerKey("abundant_old_podzol_ore");
     public static final RegistryKey<PlacedFeature> STONE_OLD_PODZOL_ORE = registerKey("stone_old_podzol_ore");
     public static final RegistryKey<PlacedFeature> LIMESTONE_ORE = registerKey("limestone_ore");
     public static final RegistryKey<PlacedFeature> LORIEN_PODZOL_ORE = registerKey("lorien_podzol_ore");
@@ -115,6 +117,7 @@ public class OrePlacedFeatureRegistryME {
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> coarseDirt = registryEntryLookup.getOrThrow(OreConfiguredFeatureRegistryME.COARSE_DIRT_ORE);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> coarseChalksoil = registryEntryLookup.getOrThrow(OreConfiguredFeatureRegistryME.COARSE_CHALKSOIL_ORE);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> coarseLoam = registryEntryLookup.getOrThrow(OreConfiguredFeatureRegistryME.COARSE_LOAM_ORE);
+        RegistryEntry.Reference<ConfiguredFeature<?, ?>> forestCoarseLoam = registryEntryLookup.getOrThrow(OreConfiguredFeatureRegistryME.FOREST_COARSE_LOAM_ORE);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> coarsePeat = registryEntryLookup.getOrThrow(OreConfiguredFeatureRegistryME.COARSE_PEAT_ORE);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> coarseSilt = registryEntryLookup.getOrThrow(OreConfiguredFeatureRegistryME.COARSE_SILT_ORE);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> corruptedMoss = registryEntryLookup.getOrThrow(OreConfiguredFeatureRegistryME.CORRUPTED_MOSS_DISK);
@@ -213,6 +216,8 @@ public class OrePlacedFeatureRegistryME {
                 SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, COARSE_LOAM_ORE, coarseLoam, common,
                 SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
+        PlacedFeatures.register(featureRegisterable, FOREST_COARSE_LOAM_ORE, forestCoarseLoam, abundant,
+                SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, COARSE_PEAT_ORE, coarsePeat, common,
                 SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, COARSE_SILT_ORE, coarseSilt, common,
@@ -276,6 +281,8 @@ public class OrePlacedFeatureRegistryME {
         PlacedFeatures.register(featureRegisterable, SAND_TO_GRASS_ORE, sandToGrass, veryCommon,
                 SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, OLD_PODZOL_ORE, oldPodzol, veryCommon,
+                SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
+        PlacedFeatures.register(featureRegisterable, ABUNDANT_OLD_PODZOL_ORE, oldPodzol, abundant,
                 SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, STONE_OLD_PODZOL_ORE, stoneOldPodzol, common,
                 SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());

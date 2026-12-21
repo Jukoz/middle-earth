@@ -1,0 +1,9 @@
+{
+  "type": "middle-earth:butchering",
+  "tool": "#middle-earth:daggers",
+  "ingredient": "middle-earth:raw_poultry_leg",
+  "result": {
+    "count": 2,
+    "id": "middle-earth:raw_poultry_nibbles"
+  }
+}

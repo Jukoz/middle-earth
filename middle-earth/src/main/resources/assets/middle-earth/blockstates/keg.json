@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "middle-earth:block/keg"},
+    "facing=east": {"model": "middle-earth:block/keg", "y": 90},
+    "facing=south": {"model": "middle-earth:block/keg", "y": 180},
+    "facing=west": {"model": "middle-earth:block/keg", "y": 270}
+  }
+}

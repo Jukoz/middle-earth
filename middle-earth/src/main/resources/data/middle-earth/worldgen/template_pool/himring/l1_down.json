@@ -1,0 +1,15 @@
+{
+  "name": "middle-earth:himring/l1_down",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l1/stairwell",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    }
+  ]
+}

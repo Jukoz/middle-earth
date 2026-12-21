@@ -14,6 +14,7 @@ import net.sevenstars.middleearth.features.generation.biomes.caves.DeepThemes;
 import net.sevenstars.middleearth.features.generation.biomes.caves.DepthBands;
 import net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator;
 import net.sevenstars.middleearth.features.generation.chunkgen.ProceduralStructures;
+import net.sevenstars.middleearth.features.generation.chunkgen.map.HaradDesert;
 import net.sevenstars.middleearth.features.generation.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.features.generation.map.MiddleEarthMapRuntime;
 import net.minecraft.registry.RegistryKey;
@@ -78,6 +79,7 @@ public class BiomeSourceME extends BiomeSource {
     }
 
     private RegistryKey<Biome> getSubBiome(int x, int z, BiomeData surfaceBiome) {
+        if (surfaceBiome.getBiomeRegistryKey() == BiomeKeyRegistryME.HARAD_DESERT && HaradDesert.inOasis(x, z)) return BiomeKeyRegistryME.HARAD_OASIS;
         SubBiome subBiome = SubBiomes.getSubBiome(surfaceBiome.getBiomeRegistryKey());
         if(subBiome != null) {
             double perlin = getSubBiomeNoise(x, z, subBiome.getFrequency());
@@ -164,7 +166,16 @@ public class BiomeSourceME extends BiomeSource {
         BiomeData biome = biomeHeightData.getBiome();
 
         float height = MiddleEarthChunkGenerator.DIRT_HEIGHT + MiddleEarthHeightMap.getCachedHeight(i, k);
-        column.caveBelow = height - 16;
+        int waterY = Math.max(MiddleEarthHeightMap.waterHeight(biomeHeightData, i, k), MiddleEarthHeightMap.riverWaterY(i, k));
+        // from the lowest ground the cell (and the game's fuzzy biome lookup, a cell either side) can reach: on a steep
+        // slope the ground a few blocks off lies more than 16 below this corner, and cave biomes grew spikes on the surface
+        float lowest = height;
+        for (int dx = -4; dx <= 8; dx += 6) {
+            for (int dz = -4; dz <= 8; dz += 6) {
+                lowest = Math.min(lowest, MiddleEarthChunkGenerator.DIRT_HEIGHT + MiddleEarthHeightMap.getCachedHeight(i + dx, k + dz));
+            }
+        }
+        column.caveBelow = lowest - 16;
         long seed = MiddleEarthHeightMap.getSeed();
         column.edges = DepthBands.Edges.of((int) height, DepthBands.deepFloor(middleEarthMapRuntime, i, k, seed), MiddleEarthChunkGenerator.caveBlendNoise(i, k, seed));
 
@@ -174,8 +185,11 @@ public class BiomeSourceME extends BiomeSource {
                 column.marshCaveBelow = height - 20;
                 if(height < MiddleEarthChunkGenerator.WATER_HEIGHT) column.surfaceBiome = MapBasedBiomePool.deadMarshesWater.getBiomeKey();
                 else column.surfaceBiome = MapBasedBiomePool.deadMarshes.getBiomeKey();
-            } else if(height <= biomeHeightData.getWaterHeight() + 1.25f) { // TODO : This is really rough, need to be more dynamic
-                if(MapBasedBiomePool.coastalBiomes.contains(biomeRegistryKey)){
+            } else if(height <= waterY + Coasts.WATER_RISE) { // TODO : This is really rough, need to be more dynamic
+                RegistryKey<Biome> sea = Coasts.seaAt(middleEarthMapRuntime, i, k);
+                if(sea != null) {
+                    column.surfaceBiome = sea;
+                } else if(MapBasedBiomePool.coastalBiomes.contains(biomeRegistryKey)){
                     column.surfaceBiome = MapBasedBiomePool.oceanCoast.getBiomeKey();
                 } else if(MapBasedBiomePool.wastePondBiomes.contains(biomeRegistryKey)) {
                     column.surfaceBiome = MapBasedBiomePool.wastePond.getBiomeKey();
@@ -192,12 +206,18 @@ public class BiomeSourceME extends BiomeSource {
                 } else {
                     column.surfaceBiome = MapBasedBiomePool.pond.getBiomeKey();
                 }
+            } else if(height <= waterY + Coasts.BEACH_RISE && Coasts.seaAt(middleEarthMapRuntime, i, k) != null) {
+                column.surfaceBiome = Coasts.shoreOf(biomeRegistryKey).biome;
             } else if(biome.getBiomeRegistryKey().isOf(BiomeKeyRegistryME.NAN_CURUNIR.getRegistryRef()) && ProceduralStructures.isInsideIsengard(i, k)) {
                 column.surfaceBiome = BiomeKeyRegistryME.ISENGARD;
+            } else if(biomeRegistryKey == BiomeKeyRegistryME.GREAT_RIVER) { // dry ground beside the Great River's cut channel
+                column.surfaceBiome = RiverStyles.landAt(middleEarthMapRuntime, i, k, biomeRegistryKey);
             } else {
                 column.surfaceBiome = getSubBiome(i, k, biome);
             }
-        } else column.surfaceBiome = biome.getBiomeRegistryKey();
+        } else if(RiverStyles.styled(biome.getBiomeRegistryKey()) && height > waterY + Coasts.WATER_RISE) {
+            column.surfaceBiome = RiverStyles.landAt(middleEarthMapRuntime, i, k, biome.getBiomeRegistryKey());
+        } else column.surfaceBiome = RiverStyles.styleAt(middleEarthMapRuntime, i, k, biome.getBiomeRegistryKey());
     }
 
     private RegistryEntry<Biome> toEntry(RegistryKey<Biome> key) {

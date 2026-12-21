@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** The World Update's small world-wide file: pending player changes, settlement names in use, running time, faction tithes, war data from stage 6. */
+/** The World Update's small world-wide file: pending player changes, settlement names in use, running time, faction tithes and war data. */
 public class WorldState extends PersistentState {
     public record PendingChange(Identifier type, NbtCompound data) {
         public static final Codec<PendingChange> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -85,7 +85,7 @@ public class WorldState extends PersistentState {
         return running;
     }
 
-    /** Copper a faction has taken from its settlements' tax, kept for the war stage. */
+    /** Copper a faction has taken from its settlements' tax, kept for faction wars. */
     public long tithes(Identifier faction) {
         return tithes.getOrDefault(faction, 0L);
     }

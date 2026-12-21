@@ -10,6 +10,7 @@ import net.sevenstars.api.SevenStarsApi;
 public class SchedulesAPI {
     public static final EnvironmentAttribute<Activity> DEFAULT_SLEEP = register("default_sleep", Activity.IDLE);
     public static final EnvironmentAttribute<Activity> DEFAULT_BABY  = register("default_baby", ActivitiesAPI.BABY_IDLE);
+    public static final EnvironmentAttribute<Activity> NOCTURNAL = register("nocturnal", Activity.REST);
     public static final EnvironmentAttribute<Activity> EMPTY = register("empty", Activity.IDLE);
 
     private static EnvironmentAttribute<Activity> register(String id, Activity defaultValue) {

@@ -1,0 +1,24 @@
+{
+  "biomes": [
+    "middle-earth:harad",
+    "middle-earth:harad_desert",
+    "middle-earth:harad_great_dunes",
+    "middle-earth:harad_stone_badlands",
+    "middle-earth:harad_oasis",
+    "middle-earth:harad_woods",
+    "middle-earth:oasis",
+    "middle-earth:harondor",
+    "middle-earth:torogwaith"
+  ],
+  "coverage": 0.08,
+  "darkness": 0.0,
+  "tint": [
+    1.0,
+    0.96,
+    0.86
+  ],
+  "base": 400,
+  "thickness": 50,
+  "haze": 0.7,
+  "dust": 1.0
+}

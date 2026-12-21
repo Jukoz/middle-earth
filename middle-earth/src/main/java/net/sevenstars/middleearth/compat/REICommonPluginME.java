@@ -29,6 +29,7 @@ public class REICommonPluginME implements REICommonPlugin {
         REICommonPlugin.super.registerDisplaySerializer(registry);
         registry.register(MiddleEarth.id("artisan_table"), ArtisanTableDisplay.SERIALIZER);
         registry.register(MiddleEarth.id("forge"), AlloyingDisplay.SERIALIZER);
+        registry.register(MiddleEarth.id("cooking"), net.sevenstars.middleearth.features.cooking.compat.CookingDisplay.SERIALIZER);
     }
 
     @Override
@@ -50,5 +51,7 @@ public class REICommonPluginME implements REICommonPlugin {
                 registry.add(new AlloyingDisplay(inputs, alloyRecipe.output, alloyRecipe.amount));
             }
         }
+
+        net.sevenstars.middleearth.features.cooking.compat.CookingDisplays.register(registry, GameInstance.getServer());
     }
 }

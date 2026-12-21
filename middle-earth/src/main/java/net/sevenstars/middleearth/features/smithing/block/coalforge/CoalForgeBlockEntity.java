@@ -19,6 +19,8 @@ import net.sevenstars.middleearth.features.smithing.SmithingBlockEntities;
 import net.sevenstars.middleearth.features.smithing.block.forge.ForgeStation;
 import net.sevenstars.middleearth.features.smithing.block.forge.FuelBox;
 import net.sevenstars.middleearth.features.smithing.block.forge.HeatBed;
+import net.sevenstars.middleearth.features.cooking.CookingItems;
+import net.sevenstars.middleearth.features.cooking.hearth.HearthGrille;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -26,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * blew. A joined pair shares the one bellows (either half counts as blown when the other was) and one fuelbox, kept
  * by the half at the lower position.
  */
-public class CoalForgeBlockEntity extends BlockEntity implements ForgeStation {
+public class CoalForgeBlockEntity extends BlockEntity implements ForgeStation, net.sevenstars.middleearth.features.cooking.pot.PotHolder {
     public static final int PIECES = 4;
     private static final int BOOST_TICKS = 40;
     private static final double[][] PLACES = {{5, 5}, {11, 5}, {5, 11}, {11, 11}};
@@ -36,6 +38,9 @@ public class CoalForgeBlockEntity extends BlockEntity implements ForgeStation {
     private final FuelBox fuel = new FuelBox(this::changed);
     private long lastPump = Long.MIN_VALUE / 2;
     private @Nullable net.sevenstars.middleearth.features.smithing.item.CrucibleLoad crucible;
+    private @Nullable HearthGrille grille;
+    private @Nullable net.sevenstars.middleearth.features.cooking.pot.PotKind potKind;
+    private @Nullable net.sevenstars.middleearth.features.cooking.pot.CookPot pot;
 
     public CoalForgeBlockEntity(BlockPos pos, BlockState state) {
         super(SmithingBlockEntities.COAL_FORGE, pos, state);
@@ -99,6 +104,73 @@ public class CoalForgeBlockEntity extends BlockEntity implements ForgeStation {
         float step = 10F / (bellowsBoosted() ? SET_DOWN_BLOWN_TICKS : SET_DOWN_TICKS);
         crucible = new net.sevenstars.middleearth.features.smithing.item.CrucibleLoad(crucible.inputs(), crucible.storage(), crucible.metal(), Math.min(CRUCIBLE_CAP, heat + step), now);
         return true;
+    }
+
+    /** A cooking grille laid over the coals, or null. */
+    public @Nullable HearthGrille grille() {
+        return grille;
+    }
+
+    public void setGrille(@Nullable HearthGrille grille) {
+        this.grille = grille;
+        changed();
+    }
+
+    // food on a grille or in a pot keeps the fire going: cooking, then holding it warm
+    @Override
+    public boolean hasWork(net.minecraft.world.World world) {
+        return ForgeStation.super.hasWork(world) || grille != null && !grille.isEmpty()
+            || pot != null && (pot.cooking() || !pot.dish().isEmpty());
+    }
+
+    @Override
+    public @Nullable net.sevenstars.middleearth.features.cooking.pot.CookPot pot() {
+        return pot;
+    }
+
+    @Override
+    public @Nullable net.sevenstars.middleearth.features.cooking.pot.PotKind potKind() {
+        return potKind;
+    }
+
+    /** Sets a pot of this kind in the coals, or takes it out with null. */
+    public void setPot(@Nullable net.sevenstars.middleearth.features.cooking.pot.PotKind kind) {
+        potKind = kind;
+        pot = kind == null ? null : new net.sevenstars.middleearth.features.cooking.pot.CookPot();
+        changed();
+    }
+
+    @Override
+    public boolean potHeated() {
+        return burning();
+    }
+
+    /** How far the pot's model is lifted (in pixels): standing on a grille's bars, else a pixel down in the coals. */
+    public float potLift() {
+        if (potKind == null) return 0;
+        return grille != null ? (float) HearthGrille.TOP - potKind.foot : CoalForgeBlock.BED - 1 - potKind.foot;
+    }
+
+    @Override
+    public Vec3d potSurface() {
+        float y = potKind == null ? CoalForgeBlock.BED : potLift()
+            + net.sevenstars.middleearth.features.cooking.pot.CookingPotBlockEntity.liquidY(potKind, pot.fill());
+        return Vec3d.of(pos).add(0.5, y / 16, 0.5);
+    }
+
+    @Override
+    public boolean potLiftable() {
+        return true;
+    }
+
+    @Override
+    public void liftPot() {
+        setPot(null);
+    }
+
+    @Override
+    public void potChanged() {
+        changed();
     }
 
     @Override
@@ -185,6 +257,10 @@ public class CoalForgeBlockEntity extends BlockEntity implements ForgeStation {
         boolean changed = burning() ? bed.heat(ForgeStation.setDownRate(bellowsBoosted()))
             : world.getTime() % 20 == 0 && bed.cool(world);
         if (heatCrucible(world)) changed = true;
+        if (grille != null && grille.tick(world, burning(), bellowsBoosted())) changed = true;
+        if (pot != null && pot.tick(world, potSurface(), burning(), potKind.speed)) changed = true;
+        else if (pot != null && pot.cooking()) markDirty();
+        else if (grille != null && !grille.isEmpty()) markDirty();
         if (changed || lightChanged) changed();
         CoalForgeBlock.Fire fire = fuel.hasFuel(world) ? CoalForgeBlock.Fire.LIT
             : fuel.isEmpty() ? CoalForgeBlock.Fire.EMPTY : CoalForgeBlock.Fire.COAL;
@@ -218,6 +294,14 @@ public class CoalForgeBlockEntity extends BlockEntity implements ForgeStation {
         fuel.write(view);
         view.putLong("last_pump", lastPump);
         if (crucible != null) view.put("crucible", net.sevenstars.middleearth.features.smithing.item.CrucibleLoad.CODEC, crucible);
+        if (grille != null) {
+            view.putBoolean("grille", true);
+            grille.write(view);
+        }
+        if (potKind != null && pot != null) {
+            view.putString("pot_kind", potKind.asString());
+            pot.write(view);
+        }
     }
 
     @Override
@@ -227,6 +311,15 @@ public class CoalForgeBlockEntity extends BlockEntity implements ForgeStation {
         fuel.read(view);
         lastPump = view.getLong("last_pump", Long.MIN_VALUE / 2);
         crucible = view.read("crucible", net.sevenstars.middleearth.features.smithing.item.CrucibleLoad.CODEC).orElse(null);
+        grille = HearthGrille.read(view);
+        String kind = view.getString("pot_kind", "");
+        // retired pot kinds are dropped with their contents
+        potKind = net.sevenstars.middleearth.features.cooking.pot.PotKind.byName(kind);
+        pot = null;
+        if (potKind != null) {
+            pot = new net.sevenstars.middleearth.features.cooking.pot.CookPot();
+            pot.read(view);
+        }
     }
 
     @Override
@@ -239,6 +332,14 @@ public class CoalForgeBlockEntity extends BlockEntity implements ForgeStation {
                 net.sevenstars.middleearth.features.smithing.item.CrucibleLoad kept = crucible.keptOnBreak(world, pos);
                 if (!kept.isEmpty()) pot.set(net.sevenstars.middleearth.item.DataComponentTypesME.CRUCIBLE_LOAD, kept);
                 Block.dropStack(world, pos, pot);
+            }
+            if (grille != null) {
+                grille.food().forEach(stack -> Block.dropStack(world, pos, stack));
+                Block.dropStack(world, pos, new ItemStack(CookingItems.HEARTH_GRILLE));
+            }
+            if (pot != null && potKind != null) {
+                pot.empty().forEach(stack -> Block.dropStack(world, pos, stack));
+                Block.dropStack(world, pos, new ItemStack(potKind.block()));
             }
         }
         super.onBlockReplaced(pos, oldState);

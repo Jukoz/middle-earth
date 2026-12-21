@@ -5,7 +5,8 @@ import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.features.generation.biomes.BiomeKeyRegistryME;
 import net.sevenstars.middleearth.features.generation.noise.BlendedNoise;
 
-// which deep biome a column belongs to, biome source and chunk generation both ask, so they agree
+// which deep biome a column belongs to, biome source and chunk generation both ask, so they agree. Regions have no
+// walls between them: within BLEND of a border both regions' caves run into each other
 public final class DeepThemes {
     public enum Theme {
         WET(BiomeKeyRegistryME.NAMELESS_DEEPS),
@@ -26,13 +27,10 @@ public final class DeepThemes {
     private static final double GNAWED_FROM = 0.125;
     private static final long GROTTO_OFFSET = 71003;
     private static final long REGION_OFFSET = 9000;
-    private static final int WALL = 4; // blocks either side of a border
-
-    private static final double PASSAGE_SCALE = 48;
-    private static final double PASSAGE_FROM = 0.62;
-    private static final long PASSAGE_OFFSET = 33517;
-    private static final int PASSAGE_HEIGHT = 4;
-    private static final int PASSAGE_CLEARANCE = 10; // above the floor and below the top of the deeps
+    public static final float BLEND = 16;
+    private static final float FAR = BLEND + 1;
+    private static final float BORDER = 3; // kept clear by lakes and their rivers
+    private static final int SLOPE_STEP = 2;
 
     private static final double ISLAND_SCALE = 22;
     private static final double ISLAND_FROM = 0.35;
@@ -47,20 +45,44 @@ public final class DeepThemes {
         return Theme.WET;
     }
 
-    // true within a few blocks of the border between two themes
     public static boolean border(int x, int z, long seed) {
-        Theme here = at(x, z, seed);
-        return at(x + WALL, z, seed) != here || at(x - WALL, z, seed) != here || at(x, z + WALL, seed) != here || at(x, z - WALL, seed) != here;
+        return borderDistance(x, z, seed) < BORDER;
     }
 
-    // sparse slit through a border's rock wall, at a height that follows the column's own deeps
-    public static boolean passage(int x, int y, int z, DepthBands.Edges edges, long seed) {
-        if(BlendedNoise.noise((x + seed + PASSAGE_OFFSET) / PASSAGE_SCALE, (z + seed + PASSAGE_OFFSET) / PASSAGE_SCALE) <= PASSAGE_FROM) return false;
-        int room = edges.top(DepthBands.Band.DEEPS) - edges.floor() - 2 * PASSAGE_CLEARANCE;
-        if(room <= 0) return false;
-        double level = BlendedNoise.noise((x + seed + PASSAGE_OFFSET) / (PASSAGE_SCALE * 2), (z + seed + PASSAGE_OFFSET + 500) / (PASSAGE_SCALE * 2)) * 0.5 + 0.5;
-        int low = edges.floor() + PASSAGE_CLEARANCE + (int) (level * room);
-        return y >= low && y < low + PASSAGE_HEIGHT;
+    // the region across the nearest border, or the column's own when none lies within BLEND
+    public static Theme across(int x, int z, long seed) {
+        Theme own = at(x, z, seed);
+        for (float r = BLEND / 2; r <= BLEND; r += BLEND / 2) {
+            for (int i = 0; i < 8; i++) {
+                double angle = i * Math.PI / 4;
+                Theme other = at(x + (int) Math.round(Math.cos(angle) * r), z + (int) Math.round(Math.sin(angle) * r), seed);
+                if (other != own) return other;
+            }
+        }
+        return own;
+    }
+
+    // blocks to the nearest border, from each field's distance to its threshold over its slope; capped past BLEND
+    public static float borderDistance(int x, int z, long seed) {
+        float grotto = grottoDistance(x, z, seed);
+        if (field(x, z, seed, GROTTO_OFFSET, GROTTO_SCALE) > GROTTO_FROM) return grotto;
+        return Math.min(grotto, distanceTo(x, z, seed, REGION_OFFSET, REGION_SCALE, GNAWED_FROM));
+    }
+
+    public static float grottoDistance(int x, int z, long seed) {
+        return distanceTo(x, z, seed, GROTTO_OFFSET, GROTTO_SCALE, GROTTO_FROM);
+    }
+
+    private static double field(int x, int z, long seed, long offset, double scale) {
+        return BlendedNoise.noise((x + seed + offset) / scale, (z + seed + offset) / scale);
+    }
+
+    private static float distanceTo(int x, int z, long seed, long offset, double scale, double from) {
+        double gx = (field(x + SLOPE_STEP, z, seed, offset, scale) - field(x - SLOPE_STEP, z, seed, offset, scale)) / (2 * SLOPE_STEP);
+        double gz = (field(x, z + SLOPE_STEP, seed, offset, scale) - field(x, z - SLOPE_STEP, seed, offset, scale)) / (2 * SLOPE_STEP);
+        double slope = Math.sqrt(gx * gx + gz * gz);
+        double over = Math.abs(field(x, z, seed, offset, scale) - from);
+        return slope < 1e-7 ? FAR : (float) Math.min(FAR, over / slope);
     }
 
     // stone showing through the shallow water of the grotto

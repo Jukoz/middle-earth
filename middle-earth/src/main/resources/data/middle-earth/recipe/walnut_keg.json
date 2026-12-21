@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VSV",
+    "VNV",
+    "VSV"
+  ],
+  "key": {
+    "V": "middle-earth:walnut_vertical_slab",
+    "S": "middle-earth:walnut_slab",
+    "N": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "middle-earth:keg",
+    "count": 1,
+    "components": {
+      "middle-earth:keg_wood": "middle-earth:walnut"
+    }
+  }
+}

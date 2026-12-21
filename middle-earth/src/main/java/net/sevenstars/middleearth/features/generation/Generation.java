@@ -6,12 +6,15 @@ import net.sevenstars.middleearth.features.generation.biomes.surface.MapBiomeDat
 import net.sevenstars.middleearth.features.generation.caves.Caves;
 import net.sevenstars.middleearth.features.generation.dimension.DimensionRegistryME;
 import net.sevenstars.middleearth.features.generation.gen.CustomWorldGeneration;
-import net.sevenstars.middleearth.features.generation.map.MiddleEarthMapGeneration;
+import net.sevenstars.middleearth.features.generation.map.MapPreparation;
+import net.sevenstars.middleearth.features.generation.ruins.Ruins;
 
 public class Generation {
     public static void register() {
         StartInMiddleEarth.register();
         Caves.register();
+        Ruins.register();
+        DeepSpawner.register();
 
         DimensionRegistryME.register();
         MapBiomeData.loadBiomes();
@@ -20,10 +23,11 @@ public class Generation {
 
         CustomWorldGeneration.generateModWorldGen();
 
-        try {
-            new MiddleEarthMapGeneration();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        // the client prepares the map once its window is up (MiddleEarthClient), showing progress on first launch
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.SERVER) {
+            MapPreparation.run();
         }
+        // a world never starts before the map data is ready
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(server -> MapPreparation.awaitReady());
     }
 }

@@ -7,17 +7,7 @@
     "RRR"
   ],
   "key": {
-    "R": {
-      "fabric:type": "fabric:difference",
-      "base": "middle-earth:raw_adamant",
-      "subtracted": {
-        "fabric:type": "fabric:components",
-        "base":  "middle-earth:raw_adamant",
-        "components": {
-          "minecraft:max_damage": 2
-        }
-      }
-    }
+    "R": "middle-earth:raw_adamant"
   },
   "result": {
     "id": "middle-earth:adamant_block",

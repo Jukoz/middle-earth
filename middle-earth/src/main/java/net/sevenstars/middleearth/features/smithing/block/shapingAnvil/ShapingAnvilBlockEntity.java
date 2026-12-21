@@ -194,7 +194,7 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements ExtendedScre
             // soft metal never works slower hot than cold
             if (metal != null && metal.soft()) strike = Math.max(strike, roll(world, COLD_MIN, COLD_MAX, blessing));
         }
-        world.spawnParticles(ParticleTypeRegistryME.ANVIL_SPARK_PARTICLE, pos.getX() + 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f, Math.max(temperature / 10, 3), 0.0, 0.0, 0.0, 0.0);
+        world.spawnParticles(ParticleTypeRegistryME.ANVIL_SPARK_PARTICLE, pos.getX() + 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f, Math.min(Math.max(temperature / 10, 3), 6), 0.0, 0.0, 0.0, 0.0);
 
         ItemStack piece = input;
         if (progress == null) {

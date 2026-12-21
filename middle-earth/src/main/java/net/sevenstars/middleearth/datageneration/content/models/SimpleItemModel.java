@@ -103,6 +103,7 @@ public class SimpleItemModel {
             add(FoodItemsME.CRAM);
             add(FoodItemsME.MAGGOTY_BREAD);
             add(FoodItemsME.TOUGH_BERRIES);
+            add(FoodItemsME.NIGHTSHADE_BERRIES);
             add(FoodItemsME.STRAWBERRIES);
 
             add(ResourceItemsME.GLOWWORM_BOTTLE);
@@ -141,11 +142,13 @@ public class SimpleItemModel {
             add(ResourceItemsME.RAW_LEAD);
             add(ResourceItemsME.RAW_SILVER);
             add(ResourceItemsME.RAW_MITHRIL);
+            add(ResourceItemsME.ITHILDIN_DUST);
 
 
             add(ResourceItemsME.PEBBLE);
             add(ResourceItemsME.PINECONE);
             add(ResourceItemsME.LIT_PINECONE);
+            add(ResourceItemsME.BARROW_WIGHT_HAND);
 
             add(DecorativeBlockRegistryME.SMALL_BRONZE_CHANDELIER.asItem());
             add(DecorativeBlockRegistryME.SMALL_BRASS_CHANDELIER.asItem());

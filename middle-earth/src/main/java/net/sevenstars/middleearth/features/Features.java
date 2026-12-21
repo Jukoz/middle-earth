@@ -8,6 +8,7 @@ import net.sevenstars.middleearth.features.inscription.Inscription;
 import net.sevenstars.middleearth.features.artisan.Artisan;
 import net.sevenstars.middleearth.features.farming.Farming;
 import net.sevenstars.middleearth.features.world.WorldUpdate;
+import net.sevenstars.middleearth.features.crystals.LuminousCrystals;
 
 import java.util.List;
 
@@ -20,6 +21,14 @@ public class Features {
             new Inscription(),
             new Artisan(),
             new Farming(),
-            new WorldUpdate()
+            new WorldUpdate(),
+            new net.sevenstars.middleearth.features.wildlife.Wildlife(),
+            new net.sevenstars.middleearth.features.deepcreatures.DeepCreatures(),
+            new LuminousCrystals(),
+            new net.sevenstars.middleearth.features.dunes.Dunes(),
+            new net.sevenstars.middleearth.features.barrows.Barrows(),
+            new net.sevenstars.middleearth.features.carving.StoneCarvings(),
+            new net.sevenstars.middleearth.features.khand.Khand(),
+            new net.sevenstars.middleearth.features.water.ice.WaterIce()
     );
 }

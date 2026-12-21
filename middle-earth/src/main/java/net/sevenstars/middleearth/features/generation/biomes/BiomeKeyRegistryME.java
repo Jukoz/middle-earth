@@ -18,10 +18,17 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     public static final RegistryKey<Biome> ANORIEN_FOOTHILLS = register("anorien_foothills");
     public static final RegistryKey<Biome> BARROW_DOWNS = register("barrow_downs");
     public static final RegistryKey<Biome> BELERIAND_ISLAND = register("beleriand_island");
+    public static final RegistryKey<Biome> TOL_MORWEN = register("tol_morwen");
+    public static final RegistryKey<Biome> TOL_FUIN_HIGHLANDS = register("tol_fuin_highlands");
+    public static final RegistryKey<Biome> TAUR_NU_FUIN = register("taur_nu_fuin");
+    public static final RegistryKey<Biome> HIMLING_SLOPES = register("himling_slopes");
+    public static final RegistryKey<Biome> HIMLING_CROWN = register("himling_crown");
     public static final RegistryKey<Biome> BELFALAS = register("belfalas");
     public static final RegistryKey<Biome> BELFALAS_FOREST = register("belfalas_forest");
     public static final RegistryKey<Biome> BELFALAS_HILLS = register("belfalas_hills");
     public static final RegistryKey<Biome> BELFALAS_BEACH = register("belfalas_beach");
+    public static final RegistryKey<Biome> WESTERN_SHORES = register("western_shores");
+    public static final RegistryKey<Biome> NORTHERN_SHINGLE = register("northern_shingle");
     public static final RegistryKey<Biome> BLACKROOT_VALE = register("blackroot_vale");
     public static final RegistryKey<Biome> BLACKROOT_FOREST = register("blackroot_forest");
     public static final RegistryKey<Biome> BLUE_MOUNTAINS_FOOTHILLS = register("blue_mountains_foothills");
@@ -105,6 +112,9 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     public static final RegistryKey<Biome> GREY_PLAINS = register("grey_plains");
     public static final RegistryKey<Biome> HARAD = register("harad");
     public static final RegistryKey<Biome> HARAD_DESERT = register("harad_desert");
+    public static final RegistryKey<Biome> HARAD_GREAT_DUNES = register("harad_great_dunes");
+    public static final RegistryKey<Biome> HARAD_STONE_BADLANDS = register("harad_stone_badlands");
+    public static final RegistryKey<Biome> HARAD_OASIS = register("harad_oasis");
     public static final RegistryKey<Biome> HARAD_WOODS = register("harad_woods");
     public static final RegistryKey<Biome> HARONDOR = register("harondor");
     public static final RegistryKey<Biome> HIGH_MOOR_VALE = register("high_moor_vale");
@@ -126,6 +136,9 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     public static final RegistryKey<Biome> ITHILIEN_GLADE = register("ithilien_glade");
     public static final RegistryKey<Biome> ITHILIEN_WASTES = register("ithilien_wastes");
     public static final RegistryKey<Biome> ITHILIEN_WASTES_GLADE = register("ithilien_wastes_glade");
+    public static final RegistryKey<Biome> KHAND = register("khand");
+    public static final RegistryKey<Biome> KHAND_SCRUB = register("khand_scrub");
+    public static final RegistryKey<Biome> KHAND_UPLANDS = register("khand_uplands");
     public static final RegistryKey<Biome> LAMEDON = register("lamedon");
     public static final RegistryKey<Biome> LAMEDON_HILLS = register("lamedon_hills");
     public static final RegistryKey<Biome> LEBENNIN = register("lebennin");
@@ -141,6 +154,7 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     public static final RegistryKey<Biome> LONELY_MOUNTAIN_PEAKS = register("lonely_mountain_peaks");
     public static final RegistryKey<Biome> LONELY_MOUNTAIN_TAIGA = register("lonely_mountain_taiga");
     public static final RegistryKey<Biome> LONG_LAKE = register("long_lake");
+    public static final RegistryKey<Biome> LAKE_EVENDIM = register("lake_evendim");
     public static final RegistryKey<Biome> LONG_LAKE_SHORES = register("long_lake_shores");
     public static final RegistryKey<Biome> LONG_MARSHES = register("long_marshes");
     public static final RegistryKey<Biome> LORIEN_EDGE = register("lorien_edge");
@@ -230,6 +244,12 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     public static final RegistryKey<Biome> SEA_OF_RHUN = register("sea_of_rhun");
     public static final RegistryKey<Biome> RIVER = register("river");
     public static final RegistryKey<Biome> RIVER_RUNNING = register("river_running");
+    public static final RegistryKey<Biome> MOUNTAIN_STREAM = register("mountain_stream");
+    public static final RegistryKey<Biome> WOODLAND_RIVER = register("woodland_river");
+    public static final RegistryKey<Biome> MARSH_RIVER = register("marsh_river");
+    public static final RegistryKey<Biome> SOUTHERN_RIVER = register("southern_river");
+    public static final RegistryKey<Biome> COLD_RIVER = register("cold_river");
+    public static final RegistryKey<Biome> BLIGHTED_RIVER = register("blighted_river");
     public static final RegistryKey<Biome> ROHAN = register("rohan");
     public static final RegistryKey<Biome> ROHAN_FOREST = register("rohan_forest");
     public static final RegistryKey<Biome> ROHAN_FIELD = register("rohan_field");
@@ -243,6 +263,7 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     public static final RegistryKey<Biome> SOUTHEAST_RHOVANION = register("southeast_rhovanion");
     public static final RegistryKey<Biome> SOUTHEAST_RHOVANION_FIELD = register("southeast_rhovanion_field");
     public static final RegistryKey<Biome> SOUTHERN_FOROCHEL = register("southern_forochel");
+    public static final RegistryKey<Biome> TUNDRA = register("tundra");
     public static final RegistryKey<Biome> THE_ANGLE = register("the_angle");
     public static final RegistryKey<Biome> THE_OLD_FOREST = register("the_old_forest");
     public static final RegistryKey<Biome> THE_WHITE_DOWNS = register("the_white_downs");

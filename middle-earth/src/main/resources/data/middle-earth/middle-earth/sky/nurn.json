@@ -1,0 +1,22 @@
+{
+  "biomes": [
+    "middle-earth:nurn",
+    "middle-earth:nurn_forest",
+    "middle-earth:nurn_hill",
+    "middle-earth:nurn_edge",
+    "middle-earth:nurn_edge_woods",
+    "middle-earth:nurn_river",
+    "middle-earth:nurn_sea",
+    "middle-earth:eastern_nurn"
+  ],
+  "coverage": 0.55,
+  "darkness": 0.25,
+  "tint": [
+    0.88,
+    0.84,
+    0.78
+  ],
+  "base": 330,
+  "thickness": 120,
+  "haze": 0.3
+}

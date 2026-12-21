@@ -1,0 +1,18 @@
+{
+  "biomes": [
+    "middle-earth:lothlorien",
+    "middle-earth:lothlorien_glade",
+    "middle-earth:lothlorien_blossom",
+    "middle-earth:lorien_edge"
+  ],
+  "coverage": 0.18,
+  "darkness": 0.0,
+  "tint": [
+    1.0,
+    0.97,
+    0.85
+  ],
+  "base": 360,
+  "thickness": 50,
+  "wisps": 0.9
+}

@@ -1,0 +1,8 @@
+{
+  "biomes": [
+    "middle-earth:morgul_river",
+    "middle-earth:morgul_vale"
+  ],
+  "start": 0.0,
+  "end": 0.5
+}

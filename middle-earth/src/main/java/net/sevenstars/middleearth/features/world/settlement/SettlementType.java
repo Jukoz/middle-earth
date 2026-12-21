@@ -67,7 +67,7 @@ public record SettlementType(Identifier faction, Kind kind, List<Identifier> str
 
         @Override
         public String asString() {
-            return name().toLowerCase();
+            return name().toLowerCase(java.util.Locale.ROOT);
         }
     }
 }

@@ -17,22 +17,35 @@ import java.awt.image.WritableRaster;
 public final class MiddleEarthMapRegion {
     public final static int CALC_REGION_SIZE = MiddleEarthMapConfigs.REGION_SIZE * MiddleEarthMapConfigs.PIXEL_WEIGHT;
     public final Vector2i coordinate;
+    // System.nanoTime of a recent lookup, for the runtime's least-recently-used eviction
+    volatile long lastUse;
+    int hits;
     private final BufferedImage biomeImage;
     private final BufferedImage heightImage;
     private final Pixels biomePixels;
     private final Pixels heightPixels;
+    // the images baked to a mapped file (MapRegionStore); null keeps them decoded on the heap as before
+    private final MapRegionStore store;
 
     public MiddleEarthMapRegion(Vector2i coordinate){
         this.coordinate = coordinate;
         String biomePath = MiddleEarthMapConfigs.BIOME_PATH.formatted(MiddleEarthMapConfigs.MAP_ITERATION) + MiddleEarthMapConfigs.IMAGE_NAME.formatted(coordinate.x,coordinate.y);
         String heightPath = MiddleEarthMapConfigs.HEIGHT_PATH + MiddleEarthMapConfigs.IMAGE_NAME.formatted(coordinate.x, coordinate.y);
-        biomeImage = FileUtils.getInstance().getRunImage(biomePath);
-        heightImage = FileUtils.getInstance().getRunImage(heightPath);
+        lastUse = System.nanoTime();
+        store = MAPPED ? MapRegionStore.open(biomePath, heightPath, coordinate.x, coordinate.y) : null;
+        if (MAPPED) MapRegionStore.touched(coordinate.x, coordinate.y);
+        biomeImage = store != null ? null : FileUtils.getInstance().getRunImage(biomePath);
+        heightImage = store != null ? null : FileUtils.getInstance().getRunImage(heightPath);
         biomePixels = biomeImage == null ? null : new Pixels(biomeImage);
         heightPixels = heightImage == null ? null : new Pixels(heightImage);
     }
 
+    // -Dmiddleearth.mappedRegions=false keeps every region's images on the heap
+    private static final boolean MAPPED = !"false".equals(System.getProperty("middleearth.mappedRegions"));
+
+
     public MapBasedCustomBiome getBiome(int imageX, int imageY){
+        if (store != null) return store.hasBiomes() ? store.biome(imageX, imageY) : MapBasedBiomePool.defaultBiome;
         try {
             if(biomeImage != null){
                 return MapBasedBiomePool.getBiomeByColor(biomePixels.rgb(imageX, imageY));
@@ -44,10 +57,16 @@ public final class MiddleEarthMapRegion {
     }
 
     public int getHeightRgb(int imageX, int imageY) {
+        if (store != null && store.hasHeights()) return store.heightRgb(imageX, imageY);
         if(heightImage != null){
             return heightPixels.rgb(imageX, imageY);
         }
         return new Color(Math.abs(MapBasedBiomePool.defaultBiome.getHeight()), 1, 0).getRGB();
+    }
+
+    /** backed by a mapped file: costs next to no heap, so it never needs purging */
+    boolean mapped() {
+        return store != null;
     }
 
     public boolean isInRange(Vector2i playerCoord) {

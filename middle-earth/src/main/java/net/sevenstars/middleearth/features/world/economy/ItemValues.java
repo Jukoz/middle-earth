@@ -86,9 +86,9 @@ public final class ItemValues {
         if (item == ResourceItemsME.COPPER_COIN)
             return 1;
         if (item == ResourceItemsME.SILVER_COIN)
-            return Coins.COPPER_PER_SILVER;
+            return Coins.copperPerSilver();
         if (item == ResourceItemsME.GOLD_COIN)
-            return Coins.COPPER_PER_GOLD;
+            return Coins.copperPerGold();
         return 0;
     }
 

@@ -28,6 +28,6 @@
     }
   },
   "textures": {
-    "all": "middle-earth:block/held/shaded_soul_lantern"
+    "all": "minecraft:block/soul_lantern"
   }
 }

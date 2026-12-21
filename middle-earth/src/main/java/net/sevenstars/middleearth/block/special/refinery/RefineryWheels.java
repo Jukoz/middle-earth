@@ -85,12 +85,12 @@ public final class RefineryWheels {
             }
             for (RecipeEntry<AlloyingRecipe> entry : hearth.alloyRecipes()) {
                 MetalTypes metal = RefineryCrucible.metal(entry.value().getAlloyResult());
-                if (metal == null || metal.getIngot() == null) {
+                if (metal == null || metal.getIcon() == null) {
                     continue;
                 }
-                ItemStack icon = new ItemStack(metal.getIngot());
+                ItemStack icon = new ItemStack(metal.getIcon());
                 String id = entry.id().getValue().toString();
-                nodes.add(WheelNode.leaf(id, icon, metal.getIngot().getName(), plan(context, ingredients(entry.value())) != null,
+                nodes.add(WheelNode.leaf(id, icon, metal.getIcon().getName(), plan(context, ingredients(entry.value())) != null,
                     call("refinery_load_alloy", "recipe", id)));
             }
             return nodes;
@@ -253,7 +253,8 @@ public final class RefineryWheels {
                 var ringMetal = RefineryMelt.ringMetal(metal);
                 yield new HudView(items, ringMetal == null ? List.of() : List.of(hot(ToolItemsME.ring(ringMetal, 0, 0))), null, text);
             }
-            case ALLOY -> new HudView(items, metal.getIngot() == null ? List.of() : List.of(hot(new ItemStack(metal.getIngot()))), null, text);
+            case ALLOY -> new HudView(items, metal.isPowder() ? List.of(new ItemStack(metal.getIcon()))
+                : metal.getIngot() == null ? List.of() : List.of(hot(new ItemStack(metal.getIngot()))), null, text);
         };
     }
 

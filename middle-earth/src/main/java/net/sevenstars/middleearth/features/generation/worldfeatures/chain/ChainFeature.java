@@ -28,13 +28,19 @@ public class ChainFeature extends Feature<ChainFeatureConfig> {
         int maxDistance = config.maxLength;
         Direction direction = config.direction;
 
-        this.setBlockState(structureWorldAccess, blockPos, config.startBlock);
+        // a block of the chain already standing at its top (placed by the structure, so turned with it) sets the whole
+        // chain's state: a talan's rope ladder hangs against its floor whichever way the talan faces
+        BlockState placed = structureWorldAccess.getBlockState(blockPos);
+        boolean own = placed.isOf(config.chainBlock.getBlock());
+        BlockState startBlock = own ? placed : config.startBlock, chainBlock = own ? placed : config.chainBlock, endBlock = own ? placed : config.endBlock;
+        this.setBlockState(structureWorldAccess, blockPos, startBlock);
         for(int i = 1; i <= maxDistance; i++) {
             BlockState mutableBlockState = structureWorldAccess.getBlockState(blockPos.mutableCopy().offset(direction, i));
-            if(mutableBlockState.isOf(Blocks.AIR) || mutableBlockState.isIn(BlockTags.REPLACEABLE_BY_TREES)) {
-                this.setBlockState(structureWorldAccess, blockPos.mutableCopy().offset(direction, i), config.chainBlock);
+            // runs on through leaves, plants and litter, stopping only at the ground or something solid
+            if(mutableBlockState.isOf(Blocks.AIR) || mutableBlockState.isIn(BlockTags.REPLACEABLE_BY_TREES) || mutableBlockState.isReplaceable()) {
+                this.setBlockState(structureWorldAccess, blockPos.mutableCopy().offset(direction, i), chainBlock);
             } else {
-                this.setBlockState(structureWorldAccess, blockPos.mutableCopy().offset(direction, Math.max(0, i - 1)), config.endBlock);
+                this.setBlockState(structureWorldAccess, blockPos.mutableCopy().offset(direction, Math.max(0, i - 1)), endBlock);
                 break;
             }
         }

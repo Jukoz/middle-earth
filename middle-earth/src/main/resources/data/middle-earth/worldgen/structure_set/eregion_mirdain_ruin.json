@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "middle-earth:eregion_mirdain_ruin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 18,
+    "salt": 915523403
+  }
+}

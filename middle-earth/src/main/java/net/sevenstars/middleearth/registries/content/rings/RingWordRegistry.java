@@ -81,7 +81,7 @@ public class RingWordRegistry {
             Map.entry(PRESERVATION, THEME_TAGS),
             Map.entry(NATURE, List.of(SINDARIN_WORDS, BLACK_SPEECH_WORDS)));
 
-    /** Each word's romanised form in Sindarin, Khuzdul, Adûnaic and Black Speech (docs/ring_word_analogues.md). */
+    /** Each word's romanised form in Sindarin, Khuzdul, Adûnaic and Black Speech. */
     private static final Map<RegistryKey<RingWord>, List<String>> FORMS = Map.ofEntries(
             Map.entry(NOURISHMENT, List.of("math", "a'mâd", "barakh", "throk")),
             Map.entry(MORTALITY, List.of("gurth", "amrâd", "agan", "maturm")),
@@ -118,7 +118,7 @@ public class RingWordRegistry {
     private static final RegistryKey<Structure> SPIDER_BURROW = structure("mirkwood_spider_burrow");
 
     /**
-     * Stand-in places until each word's real source exists (design doc, 19 Nov). Flame waits for the Khazad-dûm Balrog,
+     * Stand-in places until each word's real source exists. Flame waits for the Khazad-dûm Balrog,
      * Command and Kinship for the faction reputation reward, so they drop nowhere yet.
      */
     private static final Map<RegistryKey<RingWord>, RingWordSources> SOURCES = Map.ofEntries(

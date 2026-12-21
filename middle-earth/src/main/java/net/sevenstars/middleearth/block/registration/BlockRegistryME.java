@@ -560,6 +560,11 @@ public class BlockRegistryME {
 
     public static final Block ASH_BLOCK = registerMiscBlock("ash_block",
             (settings) -> new ColoredFallingBlock(new ColorCode(-8356741), settings), AbstractBlock.Settings.copy(Blocks.SAND).strength(DIRT_STRENGTH).sounds(BlockSoundGroup.SAND), true);
+    // the pale ash and cinder that blanket Orodruin's skirt
+    public static final Block PALE_ASH = registerMiscBlock("pale_ash",
+            (settings) -> new ColoredFallingBlock(new ColorCode(-8882830), settings), AbstractBlock.Settings.copy(Blocks.SAND).strength(DIRT_STRENGTH).sounds(BlockSoundGroup.SAND), true);
+    public static final Block PALE_ASH_LAYER = registerMiscBlock("pale_ash_layer",
+            (settings) -> new LayersBlock(settings, PALE_ASH), AbstractBlock.Settings.copy(PALE_ASH), false);
 
     //region VANILLA SLABS
     public static final Block DIRT_SLAB = registerMiscBlock("dirt_slab",
@@ -832,5 +837,7 @@ public class BlockRegistryME {
 
     public static void registerModBlocks() {
         MiddleEarth.LOGGER.logDebugMsg("Registering ModBlocks for " + MiddleEarth.MOD_ID);
+        StoneGravelsME.register();
+        StoneTransitionsME.register();
     }
 }

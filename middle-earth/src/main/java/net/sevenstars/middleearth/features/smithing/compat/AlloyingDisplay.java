@@ -41,7 +41,7 @@ public class AlloyingDisplay extends BasicDisplay {
     );
 
     public AlloyingDisplay(List<EntryIngredient> inputs, String output, int amount) {
-        super(inputs, List.of(EntryIngredients.of(new ItemStack(MetalTypes.fromValue(output).getIngot()))));
+        super(inputs, List.of(EntryIngredients.of(new ItemStack(MetalTypes.fromValue(output).getIcon()))));
         this.output = output;
         this.amount = amount;
     }

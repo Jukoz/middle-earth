@@ -114,6 +114,15 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             }
         }
 
+        // stone gravels drop like vanilla gravel: flint by chance, the block itself with silk touch
+        RegistryWrapper.Impl<Enchantment> gravelEnchantments = this.registries.getOrThrow(RegistryKeys.ENCHANTMENT);
+        for (StoneGravelsME.Gravel g : StoneGravelsME.ALL) {
+            Block gravel = g.gravel();
+            addDrop(gravel, dropsWithSilkTouch(gravel, addSurvivesExplosionCondition(gravel, ItemEntry.builder(Items.FLINT)
+                    .conditionally(TableBonusLootCondition.builder(gravelEnchantments.getOrThrow(Enchantments.FORTUNE), 0.1F, 0.14285715F, 0.25F, 1.0F))
+                    .alternatively(ItemEntry.builder(gravel)))));
+        }
+
         for (Block part : net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts.parts()) {
             addDrop(part, treePartDrops(part, net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts.logForPart(part)));
         }

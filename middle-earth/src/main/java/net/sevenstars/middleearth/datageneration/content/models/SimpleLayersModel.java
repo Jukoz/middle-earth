@@ -14,9 +14,11 @@ public class SimpleLayersModel {
             add(new Layers(BlockRegistryME.BLACK_SAND, BlockRegistryME.BLACK_SAND_LAYER));
             add(new Layers(BlockRegistryME.WHITE_SAND, BlockRegistryME.WHITE_SAND_LAYER));
             add(new Layers(BlockRegistryME.ASHEN_SAND, BlockRegistryME.ASHEN_SAND_LAYER));
+            add(new Layers(BlockRegistryME.PALE_ASH, BlockRegistryME.PALE_ASH_LAYER));
             add(new Layers(BlockRegistryME.ASHEN_GRAVEL, BlockRegistryME.ASHEN_GRAVEL_LAYER));
             add(new Layers(BlockRegistryME.SKELETAL_PILE, BlockRegistryME.SKELETAL_PILE_LAYER));
             add(new Layers(BlockRegistryME.WASTE_PILE, BlockRegistryME.WASTE_PILE_LAYER));
+            for (var g : net.sevenstars.middleearth.block.registration.StoneGravelsME.ALL) add(new Layers(g.gravel(), g.layer()));
         }
     };
 

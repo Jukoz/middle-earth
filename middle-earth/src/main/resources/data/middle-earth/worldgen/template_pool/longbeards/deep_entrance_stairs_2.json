@@ -8,7 +8,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "middle-earth:longbeards/deep_entrance_stairs_2",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging"
       }
     }

@@ -14,12 +14,19 @@ import net.sevenstars.middleearth.MiddleEarth;
 import org.jetbrains.annotations.Nullable;
 
 public class ThinBarrelBlock extends BarrelBlock {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public ThinBarrelBlock(Settings settings) {
         super(settings);
     }
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch (state.get(FACING)){
             case UP,DOWN -> Block.createCuboidShape(1, 0, 1, 15, 16, 15);
             case NORTH,SOUTH -> Block.createCuboidShape(1, 0, 0, 15, 14, 16);

@@ -9,8 +9,20 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.gen.feature.*;
+import net.minecraft.block.Block;
+import net.minecraft.util.math.intprovider.ConstantIntProvider;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.gen.blockpredicate.BlockPredicate;
+import net.minecraft.world.gen.placementmodifier.BiomePlacementModifier;
+import net.minecraft.world.gen.placementmodifier.BlockFilterPlacementModifier;
 import net.minecraft.world.gen.placementmodifier.PlacementModifier;
+import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.world.gen.placementmodifier.CountPlacementModifier;
+import net.minecraft.world.gen.placementmodifier.RandomOffsetPlacementModifier;
+import net.minecraft.world.gen.placementmodifier.SurfaceWaterDepthFilterPlacementModifier;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TreePlacedFeatureRegistryME {
@@ -39,6 +51,8 @@ public class TreePlacedFeatureRegistryME {
     public static final RegistryKey<PlacedFeature> VERY_RARE_ASPEN_PLACED_TREE_KEY = registerKey("super_rare_aspen_tree");
     
     public static final RegistryKey<PlacedFeature> RARE_CHERRY_BLOSSOM_PLACED_TREE_KEY = registerKey("rare_cherry_blossom_tree");
+    public static final RegistryKey<PlacedFeature> CHERRY_GROVE_PLACED_TREE_KEY = registerKey("cherry_grove_trees");
+    public static final RegistryKey<PlacedFeature> ANCIENT_CHERRY_PLACED_TREE_KEY = registerKey("ancient_cherry_tree");
     public static final RegistryKey<PlacedFeature> CHESTNUT_PLACED_TREE_KEY = registerKey("chestnut_tree");
     public static final RegistryKey<PlacedFeature> DARK_OAK_PLACED_TREE_KEY = registerKey("dark_oak_tree");
     public static final RegistryKey<PlacedFeature> COMMON_DARK_OAK_PLACED_TREE_KEY = registerKey("common_dark_oak_tree");
@@ -53,6 +67,9 @@ public class TreePlacedFeatureRegistryME {
     public static final RegistryKey<PlacedFeature> VERY_RARE_FIR_PLACED_TREE_KEY = registerKey("very_rare_fir_tree");
     public static final RegistryKey<PlacedFeature> HOLLY_PLACED_TREE_KEY = registerKey("holly_tree");
     public static final RegistryKey<PlacedFeature> COMMON_HOLLY_PLACED_TREE_KEY = registerKey("common_holly_tree");
+    public static final RegistryKey<PlacedFeature> CINNAMON_PLACED_TREE_KEY = registerKey("cinnamon_tree");
+    public static final RegistryKey<PlacedFeature> CLOVE_PLACED_TREE_KEY = registerKey("clove_tree");
+    public static final RegistryKey<PlacedFeature> NUTMEG_PLACED_TREE_KEY = registerKey("nutmeg_tree");
     public static final RegistryKey<PlacedFeature> COMMON_LARCH_PLACED_TREE_KEY = registerKey("abundant_larch_tree");
     public static final RegistryKey<PlacedFeature> LARCH_PLACED_TREE_KEY = registerKey("larch_tree");
     public static final RegistryKey<PlacedFeature> SPARSE_LARCH_PLACED_TREE_KEY = registerKey("sparse_larch_tree");
@@ -66,6 +83,7 @@ public class TreePlacedFeatureRegistryME {
     public static final RegistryKey<PlacedFeature> VERY_RARE_BLACK_LEBETHRON_PLACED_TREE_KEY = registerKey("very_rare_black_lebethron_tree");
     public static final RegistryKey<PlacedFeature> MALLORN_PLACED_TREE_KEY = registerKey("mallorn_tree");
     public static final RegistryKey<PlacedFeature> SMALL_MALLORN_PLACED_TREE_KEY = registerKey("small_mallorn_tree");
+    public static final RegistryKey<PlacedFeature> EDGE_SMALL_MALLORN_PLACED_TREE_KEY = registerKey("edge_small_mallorn_trees");
     public static final RegistryKey<PlacedFeature> MALLORN_BUSH_PLACED_TREE_KEY = registerKey("mallorn_bush");
     public static final RegistryKey<PlacedFeature> MALLORN_FLOWERING_BUSH_PLACED_TREE_KEY = registerKey("mallorn_flowering_bush");
     public static final RegistryKey<PlacedFeature> MEGA_MALLORN_PLACED_TREE_KEY = registerKey("mega_mallorn_tree");
@@ -137,6 +155,11 @@ public class TreePlacedFeatureRegistryME {
     public static final RegistryKey<PlacedFeature> DEAD_BLACK_PINE_PLACED_TREE_KEY = registerKey("dead_black_pine_tree");
     public static final RegistryKey<PlacedFeature> COMMON_DEAD_BLACK_PINE_PLACED_TREE_KEY = registerKey("common_dead_black_pine_tree");
     public static final RegistryKey<PlacedFeature> ABUNDANT_DEAD_BLACK_PINE_PLACED_TREE_KEY = registerKey("abundant_dead_black_pine_tree");
+    public static final RegistryKey<PlacedFeature> DELDUWATH_PINE_PLACED_TREE_KEY = registerKey("delduwath_pine_tree");
+    public static final RegistryKey<PlacedFeature> DEAD_DELDUWATH_PINE_PLACED_TREE_KEY = registerKey("dead_delduwath_pine_tree");
+    public static final RegistryKey<PlacedFeature> THON_VELEG_PLACED_TREE_KEY = registerKey("thon_veleg_tree");
+    public static final RegistryKey<PlacedFeature> MEGA_THON_VELEG_PLACED_TREE_KEY = registerKey("mega_thon_veleg_tree");
+    public static final RegistryKey<PlacedFeature> SPARSE_THON_VELEG_PLACED_TREE_KEY = registerKey("sparse_thon_veleg_tree");
     public static final RegistryKey<PlacedFeature> ROTTEN_TREE_KEY = registerKey("rotten_tree");
     public static final RegistryKey<PlacedFeature> SCORCHED_TREE_PLACED_TREE_KEY = registerKey("scorched_tree");
     public static final RegistryKey<PlacedFeature> COMMON_SCORCHED_TREE_PLACED_TREE_KEY = registerKey("common_scorched_tree");
@@ -166,6 +189,14 @@ public class TreePlacedFeatureRegistryME {
 
     public static final RegistryKey<PlacedFeature> WILLOW_PLACED_TREE_KEY = registerKey("willow_tree");
     public static final RegistryKey<PlacedFeature> COMMON_WILLOW_PLACED_TREE_KEY = registerKey("common_willow_tree");
+    public static final RegistryKey<PlacedFeature> RIVERSIDE_WILLOW_PLACED_TREE_KEY = registerKey("riverside_willow_tree");
+    public static final RegistryKey<PlacedFeature> SPARSE_MANGROVE_PLACED_TREE_KEY = registerKey("sparse_mangrove_tree");
+    public static final RegistryKey<PlacedFeature> ASH_PLACED_TREE_KEY = registerKey("ash_tree");
+    public static final RegistryKey<PlacedFeature> LINDEN_PLACED_TREE_KEY = registerKey("linden_tree");
+    public static final RegistryKey<PlacedFeature> ROWAN_PLACED_TREE_KEY = registerKey("rowan_tree");
+    public static final RegistryKey<PlacedFeature> MEGA_BEECH_PLACED_TREE_KEY = registerKey("mega_beech_tree");
+    public static final RegistryKey<PlacedFeature> MEGA_CHESTNUT_PLACED_TREE_KEY = registerKey("mega_chestnut_tree");
+    public static final RegistryKey<PlacedFeature> MEGA_FIR_PLACED_TREE_KEY = registerKey("mega_fir_tree");
 
     public static final RegistryKey<PlacedFeature> PALE_OAK_PLACED_TREE_KEY = registerKey("pale_oak_tree");
 
@@ -185,6 +216,8 @@ public class TreePlacedFeatureRegistryME {
 
     public static void bootstrap(Registerable<PlacedFeature> context) {
         var configuredFeatureRegistryEntryLookup = context.getRegistryLookup(RegistryKeys.CONFIGURED_FEATURE);
+        ForestFloors.bootstrapPlaced(context);
+        FruitTrees.bootstrapPlaced(context);
         register(context, ACACIA_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatures.ACACIA),
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(scarceTree,
                         Blocks.ACACIA_SAPLING));
@@ -239,9 +272,14 @@ public class TreePlacedFeatureRegistryME {
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(frequentTree,
                         NatureBlockRegistryME.ASPEN_SAPLING));
 
-        register(context, RARE_CHERRY_BLOSSOM_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatures.CHERRY_BEES_005),
+        register(context, RARE_CHERRY_BLOSSOM_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.BEES_CHERRY_TREE_KEY),
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(rareTree,
                         Blocks.CHERRY_SAPLING));
+        register(context, CHERRY_GROVE_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.BEES_CHERRY_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(4, 0.5f, 1),
+                        Blocks.CHERRY_SAPLING));
+        register(context, ANCIENT_CHERRY_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.ANCIENT_CHERRY_TREE_KEY),
+                chunkCentreTree(PlacedFeatures.createCountExtraModifier(0, 1f / 6, 1), Blocks.CHERRY_SAPLING));
 
         register(context, CHESTNUT_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.CHESTNUT_TREE_KEY),
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(rareTree,
@@ -299,6 +337,13 @@ public class TreePlacedFeatureRegistryME {
         register(context, HOLLY_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.HOLLY_TREE_KEY),
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(scarceTree,
                         NatureBlockRegistryME.HOLLY_SAPLING));
+        // spice trees stay rare in the wild, so spice stays a trade good
+        register(context, CINNAMON_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.CINNAMON_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(rareTree, NatureBlockRegistryME.CINNAMON_SAPLING));
+        register(context, CLOVE_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.CLOVE_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(rareTree, NatureBlockRegistryME.CLOVE_SAPLING));
+        register(context, NUTMEG_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.NUTMEG_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(rareTree, NatureBlockRegistryME.NUTMEG_SAPLING));
         register(context, COMMON_HOLLY_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.HOLLY_TREE_KEY),
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(commonTree,
                         NatureBlockRegistryME.HOLLY_SAPLING));
@@ -339,14 +384,15 @@ public class TreePlacedFeatureRegistryME {
                         NatureBlockRegistryME.LEBETHRON_SAPLING));
 
         register(context, MALLORN_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.MALLORN_TREE_KEY),
-                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(13, 0.2f, 2),
-                        NatureBlockRegistryME.MALLORN_SAPLING));
+                nearChunkCentreTree(NatureBlockRegistryME.MALLORN_SAPLING));
         register(context, SMALL_MALLORN_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.SMALL_MALLORN_TREE_KEY),
-                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(4, 0.25f, 1),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(4, 0.5f, 2),
+                        NatureBlockRegistryME.MALLORN_SAPLING));
+        register(context, EDGE_SMALL_MALLORN_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.SMALL_MALLORN_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(7, 0.5f, 3),
                         NatureBlockRegistryME.MALLORN_SAPLING));
         register(context, MEGA_MALLORN_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.MEGA_MALLORN_TREE_KEY),
-                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(7, 0.2f, 1),
-                        NatureBlockRegistryME.MALLORN_SAPLING));
+                chunkCentreTree(PlacedFeatures.createCountExtraModifier(0, 1f / 3, 1), NatureBlockRegistryME.MALLORN_SAPLING));
         register(context, MEGA_MALLORN_STRUCTURE_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.MEGA_MALLORN_STRUCTURE_TREE_KEY),
                 List.of());
         register(context, MALLORN_BUSH_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.MALLORN_BUSH_KEY),
@@ -552,6 +598,24 @@ public class TreePlacedFeatureRegistryME {
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(abundantTree,
                         NatureBlockRegistryME.PINE_SAPLING));
 
+        // Taur-nu-Fuin is packed tight, about one tree in five dead; Dorthonion's pines stand in open groves
+        register(context, DELDUWATH_PINE_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.DELDUWATH_PINE_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(10, 0.5f, 2),
+                        NatureBlockRegistryME.DELDUWATH_PINE_SAPLING));
+        register(context, DEAD_DELDUWATH_PINE_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.DEAD_DELDUWATH_PINE_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(2, 0.5f, 1),
+                        NatureBlockRegistryME.DELDUWATH_PINE_SAPLING));
+        register(context, THON_VELEG_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.THON_VELEG_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(frequentTree,
+                        NatureBlockRegistryME.THON_VELEG_SAPLING));
+        register(context, MEGA_THON_VELEG_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.MEGA_THON_VELEG_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(scarceTree,
+                        NatureBlockRegistryME.THON_VELEG_SAPLING));
+        // a third of a tree a chunk: Thôn Veleg straying down into Taur-nu-Fuin
+        register(context, SPARSE_THON_VELEG_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.THON_VELEG_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(PlacedFeatures.createCountExtraModifier(0, 1f / 3, 1),
+                        NatureBlockRegistryME.THON_VELEG_SAPLING));
+
         register(context, ROTTEN_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.ROTTEN_TREE_KEY),
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(uncommonTree,
                         NatureBlockRegistryME.PINE_SAPLING));
@@ -637,11 +701,29 @@ public class TreePlacedFeatureRegistryME {
                         NatureBlockRegistryME.WHITE_SPRUCE_SAPLING));
 
         register(context, WILLOW_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.WILLOW_TREE_KEY),
-                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(uncommonTree,
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(scarceTree,
                         NatureBlockRegistryME.WILLOW_SAPLING));
         register(context, COMMON_WILLOW_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.WILLOW_TREE_KEY),
-                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(commonTree,
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(uncommonTree,
                         NatureBlockRegistryME.WILLOW_SAPLING));
+        register(context, RIVERSIDE_WILLOW_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.WILLOW_TREE_KEY),
+                riverside(VegetationPlacedFeatures.treeModifiersWithWouldSurvive(frequentTree, NatureBlockRegistryME.WILLOW_SAPLING)));
+        // vanilla's mangrove swamp packs 25 a chunk; a delta wants a scattering of them in the shallows
+        register(context, SPARSE_MANGROVE_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatures.MANGROVE),
+                List.of(frequentTree, net.minecraft.world.gen.placementmodifier.SquarePlacementModifier.of(), SurfaceWaterDepthFilterPlacementModifier.of(5),
+                        PlacedFeatures.OCEAN_FLOOR_HEIGHTMAP, BiomePlacementModifier.of(), PlacedFeatures.wouldSurvive(Blocks.MANGROVE_PROPAGULE)));
+        register(context, ASH_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.ASH_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(rareTree, NatureBlockRegistryME.ASH_SAPLING));
+        register(context, LINDEN_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.LINDEN_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(rareTree, NatureBlockRegistryME.LINDEN_SAPLING));
+        register(context, ROWAN_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.ROWAN_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(scarceTree, NatureBlockRegistryME.ROWAN_SAPLING));
+        register(context, MEGA_BEECH_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.MEGA_BEECH_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(uncommonTree, NatureBlockRegistryME.BEECH_SAPLING));
+        register(context, MEGA_CHESTNUT_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.MEGA_CHESTNUT_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(uncommonTree, NatureBlockRegistryME.CHESTNUT_SAPLING));
+        register(context, MEGA_FIR_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatureRegistryME.MEGA_FIR_TREE_KEY),
+                VegetationPlacedFeatures.treeModifiersWithWouldSurvive(scarceTree, NatureBlockRegistryME.FIR_SAPLING));
 
         register(context, PALE_OAK_PLACED_TREE_KEY, configuredFeatureRegistryEntryLookup.getOrThrow(TreeConfiguredFeatures.PALE_OAK),
                 VegetationPlacedFeatures.treeModifiersWithWouldSurvive(megaRareTree,
@@ -655,5 +737,31 @@ public class TreePlacedFeatureRegistryME {
     private static void register(Registerable<PlacedFeature> context, RegistryKey<PlacedFeature> key, RegistryEntry<ConfiguredFeature<?, ?>> configuration,
                                  List<PlacementModifier> modifiers) {
         context.register(key, new PlacedFeature(configuration, List.copyOf(modifiers)));
+    }
+
+    // Only on dry ground with water within four blocks around and a block or two down: a river or pond bank
+    private static List<PlacementModifier> riverside(List<PlacementModifier> modifiers) {
+        List<BlockPredicate> water = new ArrayList<>();
+        for (int x = -4; x <= 4; x += 2) {
+            for (int z = -4; z <= 4; z += 2) {
+                for (int y = -2; y <= -1; y++) water.add(BlockPredicate.matchingFluids(new Vec3i(x, y, z), Fluids.WATER));
+            }
+        }
+        List<PlacementModifier> result = new ArrayList<>(modifiers);
+        result.add(BlockFilterPlacementModifier.of(BlockPredicate.anyOf(water)));
+        return result;
+    }
+
+    // A tree whose crown is wider than worldgen may write from a random spot: it always starts at its chunk's centre,
+    // which leaves it room for about 24 blocks every way
+    // One tree within 4 blocks of the chunk's centre: crowns up to 17 blocks out still stay inside what worldgen may write
+    private static List<PlacementModifier> nearChunkCentreTree(Block sapling) {
+        return List.of(CountPlacementModifier.of(1), RandomOffsetPlacementModifier.horizontally(UniformIntProvider.create(4, 12)), SurfaceWaterDepthFilterPlacementModifier.of(0),
+                PlacedFeatures.OCEAN_FLOOR_HEIGHTMAP, BiomePlacementModifier.of(), PlacedFeatures.wouldSurvive(sapling));
+    }
+
+    private static List<PlacementModifier> chunkCentreTree(PlacementModifier count, Block sapling) {
+        return List.of(count, RandomOffsetPlacementModifier.horizontally(ConstantIntProvider.create(8)), SurfaceWaterDepthFilterPlacementModifier.of(0),
+                PlacedFeatures.OCEAN_FLOOR_HEIGHTMAP, BiomePlacementModifier.of(), PlacedFeatures.wouldSurvive(sapling));
     }
 }

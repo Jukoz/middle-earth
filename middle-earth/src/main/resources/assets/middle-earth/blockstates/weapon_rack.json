@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middle-earth:block/weapon_rack"
+    },
+    "facing=east": {
+      "model": "middle-earth:block/weapon_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middle-earth:block/weapon_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middle-earth:block/weapon_rack",
+      "y": 270
+    }
+  }
+}

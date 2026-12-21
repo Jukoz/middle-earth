@@ -45,7 +45,7 @@ public final class CrucibleRecipes {
     }
 
     public static @Nullable MetalTypes metal(AlloyingRecipe recipe) {
-        return MetalTypes.fromValue(recipe.output.toLowerCase());
+        return MetalTypes.fromValue(recipe.output.toLowerCase(java.util.Locale.ROOT));
     }
 
     /** Whether each item can take a different one of the ingredients (items may be fewer than ingredients). */
@@ -103,6 +103,8 @@ public final class CrucibleRecipes {
     /** What one pour of this metal into the mould casts (several for the nugget mould), hot; empty if it can't. */
     public static ItemStack cast(World world, MetalTypes metal, CrucibleMould mould) {
         if (metal == null || metal == MetalTypes.EMPTY) return ItemStack.EMPTY;
+        // a powder (ithildin) only takes the nugget mould and comes out cold
+        if (metal.isPowder()) return mould == CrucibleMould.NUGGET ? new ItemStack(metal.getNugget(), 9) : ItemStack.EMPTY;
         ItemStack out;
         if (metal == MetalTypes.CHICKEN_NUGGY) {
             out = switch (mould) {

@@ -1,6 +1,10 @@
 package net.sevenstars.middleearth.features.smithing.client;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,6 +28,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -56,6 +61,12 @@ public final class HeatParticles {
     public static final int SMOKE_COLOR = 0x96928C;
     private static final int SEARING = 0xFF8C1E, BLAZING = 0xFFD23C, WHITE_HOT = 0xFFF0A0;
     private static final double RANGE = 48;
+    private static final int SCAN_EVERY = 4, ANVIL_SCAN_EVERY = 20;
+    private static final List<Source> SOURCES = new ArrayList<>();
+    private static final List<ShapingAnvilBlockEntity> ANVILS = new ArrayList<>();
+    private static int ticks;
+    @Nullable
+    private static ClientWorld lastWorld;
     // one item pixel, in blocks, as each place draws the item: on an anvil (0.75), set down / dropped / framed (0.5),
     // in hand (tongs' first person 0.5, third person 0.6)
     private static final float PX = 1F / 16, ON_ANVIL = 0.75F * PX, LAID = 0.5F * PX, OWN_HAND = 0.5F * PX, HELD = 0.6F * PX;
@@ -79,40 +90,85 @@ public final class HeatParticles {
         ClientTickEvents.END_WORLD_TICK.register(HeatParticles::tick);
     }
 
+    /**
+     * Hot pieces are found every few ticks (anvils less often still) and kept in a short list that emits every tick,
+     * so the rates stay smooth while the entity and chunk scans run rarely.
+     */
     private static void tick(ClientWorld world) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.isPaused()) return;
-        Vec3d eye = client.player.getEyePos();
+        if (client.player == null) {
+            forget();
+            return;
+        }
+        if (client.isPaused()) return;
+        if (world != lastWorld) {
+            forget();
+            lastWorld = world;
+        }
+        if (ticks % ANVIL_SCAN_EVERY == 0) findAnvils(world, client);
+        if (ticks % SCAN_EVERY == 0) findSources(world, client);
+        ticks++;
         Random random = world.random;
-        for (Entity entity : world.getEntities()) {
+        for (Source source : SOURCES) {
+            if (!source.gone().getAsBoolean()) emit(world, random, source.stack().get(), source.where(), source.pixel());
+        }
+    }
+
+    private static void forget() {
+        SOURCES.clear();
+        ANVILS.clear();
+        lastWorld = null;
+        ticks = 0;
+    }
+
+    private static boolean carrier(Entity entity) {
+        return entity instanceof SetDownPieceEntity || entity instanceof ItemEntity || entity instanceof ItemFrameEntity || entity instanceof PlayerEntity;
+    }
+
+    private static void findSources(ClientWorld world, MinecraftClient client) {
+        SOURCES.clear();
+        Vec3d eye = client.player.getEyePos();
+        for (Entity entity : world.getOtherEntities(null, Box.of(eye, RANGE * 2, RANGE * 2, RANGE * 2), HeatParticles::carrier)) {
             if (entity.squaredDistanceTo(eye) > RANGE * RANGE) continue;
             if (entity instanceof SetDownPieceEntity piece) {
-                emit(world, random, piece.getPiece(), r -> setDownAt(client, piece, r), LAID);
+                add(piece::isRemoved, piece::getPiece, r -> setDownAt(client, piece, r), LAID);
             } else if (entity instanceof ItemEntity item) {
-                emit(world, random, item.getStack(), r -> item.getEntityPos().add(spread(r, 0.2), 0.15 + r.nextDouble() * 0.2, spread(r, 0.2)), LAID);
+                add(item::isRemoved, item::getStack, r -> item.getEntityPos().add(spread(r, 0.2), 0.15 + r.nextDouble() * 0.2, spread(r, 0.2)), LAID);
             } else if (entity instanceof ItemFrameEntity frame) {
-                emit(world, random, frame.getHeldItemStack(), r -> inFrame(frame, r), LAID);
+                add(frame::isRemoved, frame::getHeldItemStack, r -> inFrame(frame, r), LAID);
             } else if (entity instanceof PlayerEntity player && !TongsPose.gripping(player)) {
                 boolean mine = player == client.player && client.options.getPerspective().isFirstPerson();
                 for (Hand hand : Hand.values()) {
-                    ItemStack stack = player.getStackInHand(hand);
-                    emit(world, random, stack, r -> handAt(client, player, hand, stack, r), mine ? OWN_HAND : HELD);
+                    add(player::isRemoved, () -> player.getStackInHand(hand),
+                        r -> handAt(client, player, hand, player.getStackInHand(hand), r), mine ? OWN_HAND : HELD);
                 }
             }
         }
-        // anvils within a few chunks
+        for (ShapingAnvilBlockEntity anvil : ANVILS) {
+            if (!anvil.isRemoved()) add(anvil::isRemoved, () -> anvil.getStack(0), r -> onAnvil(client, anvil, r), ON_ANVIL);
+        }
+    }
+
+    private static void add(BooleanSupplier gone, Supplier<ItemStack> stack, Function<Random, Vec3d> where, float pixel) {
+        if (heat(stack.get()) > 0) SOURCES.add(new Source(gone, stack, where, pixel));
+    }
+
+    /** Anvils within a few chunks. */
+    private static void findAnvils(ClientWorld world, MinecraftClient client) {
+        ANVILS.clear();
         ChunkPos centre = client.player.getChunkPos();
         for (int cx = -3; cx <= 3; cx++) {
             for (int cz = -3; cz <= 3; cz++) {
                 WorldChunk chunk = (WorldChunk) world.getChunkManager().getChunk(centre.x + cx, centre.z + cz, ChunkStatus.FULL, false);
                 if (chunk == null) continue;
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
-                    if (be instanceof ShapingAnvilBlockEntity anvil) {
-                        emit(world, random, anvil.getStack(0), r -> onAnvil(client, anvil, r), ON_ANVIL);
-                    }
+                    if (be instanceof ShapingAnvilBlockEntity anvil) ANVILS.add(anvil);
                 }
             }
         }
+    }
+
+    private record Source(BooleanSupplier gone, Supplier<ItemStack> stack, Function<Random, Vec3d> where, float pixel) {
     }
 
     private static double spread(Random random, double width) {

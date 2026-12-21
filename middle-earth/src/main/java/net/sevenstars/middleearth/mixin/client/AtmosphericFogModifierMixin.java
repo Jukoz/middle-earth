@@ -12,7 +12,9 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.biome.Biome;
-import net.sevenstars.middleearth.features.generation.biomes.BiomeAmbianceME;
+import net.sevenstars.middleearth.client.clouds.FogProfiles;
+import net.sevenstars.middleearth.client.settings.MeOptions;
+import net.sevenstars.middleearth.common.weather.BiomeFogData;
 import net.sevenstars.middleearth.features.generation.dimension.DimensionRegistryME;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -44,6 +46,8 @@ public class AtmosphericFogModifierMixin {
     private static final float UNDERGROUND_BLEND_SPEED = 0.02f;
     @Unique
     private static float undergroundBlend = 0;
+    @Unique
+    private static BiomeFogData.Underground undergroundFog = new BiomeFogData.Underground(50, 105);
 
     @Inject(method = "applyStartEndModifier", at = @At("TAIL"))
     private void applyBiomeFog(FogData data, Camera camera, ClientWorld world, float viewDistance, RenderTickCounter tickCounter, CallbackInfo ci) {
@@ -55,15 +59,19 @@ public class AtmosphericFogModifierMixin {
 
         float deltaTicks = tickCounter.getDynamicDeltaTicks();
         Optional<RegistryKey<Biome>> biome = world.getBiome(camera.getBlockPos()).getKey();
-        undergroundBlend = approach(undergroundBlend, biome.isPresent() && BiomeAmbianceME.hasUndergroundFog(biome.get()) ? 1 : 0, deltaTicks * UNDERGROUND_BLEND_SPEED);
+        BiomeFogData.Underground cave = biome.map(FogProfiles::underground).orElse(null);
+        // the last cave's fog stays while it fades out
+        if(cave != null)
+            undergroundFog = cave;
+        undergroundBlend = approach(undergroundBlend, cave != null ? 1 : 0, deltaTicks * UNDERGROUND_BLEND_SPEED);
         if(undergroundBlend > 0) {
-            float undergroundEnd = Math.min(BiomeAmbianceME.UNDERGROUND_FOG_END, viewDistance);
+            float scale = MeOptions.fogDistance();
+            float undergroundEnd = Math.min(undergroundFog.end() * scale, viewDistance);
             float vanillaEnd = Math.min(data.environmentalEnd, viewDistance);
-            data.environmentalStart = MathHelper.lerp(undergroundBlend, Math.min(data.environmentalStart, vanillaEnd), Math.min(BiomeAmbianceME.UNDERGROUND_FOG_START, undergroundEnd * 0.5f));
+            data.environmentalStart = MathHelper.lerp(undergroundBlend, Math.min(data.environmentalStart, vanillaEnd), Math.min(undergroundFog.start() * scale, undergroundEnd * 0.5f));
             data.environmentalEnd = MathHelper.lerp(undergroundBlend, vanillaEnd, undergroundEnd);
         }
-        BiomeAmbianceME ambiance = biome.map(BiomeAmbianceME::of).orElse(null);
-        BiomeAmbianceME.Fog biomeFog = ambiance == null ? null : ambiance.getFog();
+        BiomeFogData.Fog biomeFog = biome.map(FogProfiles::surface).orElse(null);
         // rain/Snow thickens the fog
         float wetness = world.getRainGradient(tickCounter.getTickProgress(false));
         float targetStart = biomeFog == null ? 0 : MathHelper.lerp(wetness, biomeFog.clearStart(), biomeFog.start());
@@ -80,12 +88,33 @@ public class AtmosphericFogModifierMixin {
             }
             blend = approach(blend, 1, deltaTicks * BLEND_SPEED);
         }
-        if(blend <= 0)
-            return;
+        if(blend > 0) {
+            float start = data.environmentalStart, end = data.environmentalEnd;
+            applyBiomeBlend(data, viewDistance);
+            // the lava's heat keeps Orodruin's crater clear of the ash fog, thinning it with depth toward the lava
+            net.minecraft.util.math.Vec3d eye = camera.getCameraPos();
+            float clear = net.sevenstars.middleearth.client.clouds.AshFall.craterClear(eye.x, eye.y, eye.z);
+            if(clear > 0) {
+                data.environmentalStart = MathHelper.lerp(clear, data.environmentalStart, start);
+                data.environmentalEnd = MathHelper.lerp(clear, data.environmentalEnd, end);
+            }
+        }
+        // a blizzard closes the fog in to ~16-24 blocks at its worst, the gusts opening and closing it
+        float b = net.sevenstars.middleearth.client.clouds.Blizzard.strength();
+        if(b > 0.01f) {
+            float k = b * b * (3 - 2 * b);
+            float end = 16 + 14 * (1 - net.sevenstars.middleearth.client.clouds.Blizzard.gust());
+            data.environmentalStart = MathHelper.lerp(k, data.environmentalStart, 0);
+            data.environmentalEnd = MathHelper.lerp(k, data.environmentalEnd, Math.min(end, data.environmentalEnd));
+        }
+    }
 
+    @Unique
+    private static void applyBiomeBlend(FogData data, float viewDistance) {
         float renderDistanceFogLength = MathHelper.clamp(viewDistance / 10.0F, 4.0F, 64.0F);
-        float biomeFogStart = (viewDistance - renderDistanceFogLength) * fogStartMultiplier;
-        float biomeFogEnd = viewDistance * fogEndMultiplier;
+        float scale = MeOptions.fogDistance();
+        float biomeFogStart = (viewDistance - renderDistanceFogLength) * fogStartMultiplier * scale;
+        float biomeFogEnd = viewDistance * fogEndMultiplier * scale;
         // rain may already bring the vanilla fog closer than the biome does
         if(biomeFogEnd >= data.environmentalEnd)
             return;
@@ -99,8 +128,26 @@ public class AtmosphericFogModifierMixin {
     // there the colour is the biome's own, eased with the underground fog; the renderer's clear colour comes from here too
     @Inject(method = "getFogColor", at = @At("RETURN"), cancellable = true)
     private void undergroundFogColor(ClientWorld world, Camera camera, int viewDistance, float tickProgress, CallbackInfoReturnable<Integer> cir) {
-        if(undergroundBlend <= 0)
+        // a blizzard's fog goes flat grey-white, as bright as the sky behind it, so the night stays dark
+        float b = net.sevenstars.middleearth.client.clouds.Blizzard.strength();
+        if(b > 0.01f && undergroundBlend <= 0) {
+            int c = cir.getReturnValueI();
+            float lum = (0.3f * ColorHelper.getRed(c) + 0.59f * ColorHelper.getGreen(c) + 0.11f * ColorHelper.getBlue(c)) / 255f;
+            int v = Math.min(255, Math.round(lum * 1.12f * 255));
+            int white = ColorHelper.getArgb(ColorHelper.getAlpha(c), Math.round(v * 0.97f), Math.round(v * 0.98f), v);
+            cir.setReturnValue(ColorHelper.lerp(Math.min(1, b * 1.2f), c, white));
             return;
+        }
+        if(undergroundBlend <= 0) {
+            // deep in Orodruin's crater what haze is left glows faintly with the lava
+            net.minecraft.util.math.Vec3d eye = camera.getCameraPos();
+            float clear = net.sevenstars.middleearth.client.clouds.AshFall.craterClear(eye.x, eye.y, eye.z);
+            if(clear > 0) {
+                int c = cir.getReturnValueI();
+                cir.setReturnValue(ColorHelper.lerp(clear * 0.3f, c, ColorHelper.getArgb(ColorHelper.getAlpha(c), 120, 40, 14)));
+            }
+            return;
+        }
         int biomeColor = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.FOG_COLOR_VISUAL, tickProgress);
         cir.setReturnValue(ColorHelper.lerp(undergroundBlend, cir.getReturnValueI(), biomeColor));
     }

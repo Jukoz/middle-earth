@@ -9,6 +9,7 @@ import net.sevenstars.middleearth.features.generation.caves.Aglarond;
 import net.sevenstars.middleearth.features.generation.caves.BlockBuffer;
 import net.sevenstars.middleearth.features.generation.caves.Entrance;
 import net.sevenstars.middleearth.features.generation.caves.Galleries;
+import net.sevenstars.middleearth.features.generation.caves.Labyrinths;
 import net.sevenstars.middleearth.features.generation.caves.MistyCaveDecorator;
 import net.sevenstars.middleearth.features.generation.caves.Lake;
 import net.sevenstars.middleearth.features.generation.caves.LavaTubes;
@@ -16,6 +17,8 @@ import net.sevenstars.middleearth.features.generation.caves.MistyCaves;
 import net.sevenstars.middleearth.features.generation.caves.RiverCaves;
 import net.sevenstars.middleearth.features.generation.caves.Shaft;
 import net.sevenstars.middleearth.features.generation.caves.Worm;
+import net.sevenstars.middleearth.features.generation.chunkgen.map.HelmsDeep;
+import net.sevenstars.middleearth.features.generation.chunkgen.map.LoreStreams;
 import net.sevenstars.middleearth.features.generation.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.features.generation.map.MiddleEarthMapRuntime;
 import net.sevenstars.middleearth.features.generation.noise.SimplexNoise;
@@ -35,6 +38,8 @@ final class CaveSampler {
     private static final int CAVE_STRETCH_H = 60;
     private static final int SPAGHETTI_CAVE_STRETCH_H = 90;
     private static final int CAVE_STRETCH_V = 50;
+    // the thin tunnels stretch taller than wide, so most read as canyon-like rifts and some as shafts, as surveyed caves do
+    private static final int SPAGHETTI_STRETCH_V = 110;
     private static final int CELL = 2;
     private static final int CORNERS = CHUNK_SIZE / CELL + 1;
     private static final int VALUES = 6;
@@ -49,6 +54,10 @@ final class CaveSampler {
     private static final float CULL_MARGIN = 1e-4f;
     private static final int ISLAND_BLOCKS = 12;
     private static final int ISLAND_REACH = 12; // blocks beyond the width of a ravine that are looked at
+    private static final float BLEND_EASE = 0.5f; // how much a region's openings shrink as the other region takes over
+    private static final float BLEND_FADE = 1.2f; // the other region's openings fade out by this at the edge of the blend
+    private static final float WORM_MARGIN_SCALE = 6; // blocks of worm margin to one unit of chamber noise margin
+    private static final float GNAWED_SOLID_BLEND = 0.2f; // nearer a border than this, the gnawed rock lets other caves in
     private static final int ISLAND_SURFACE_GAP = 12;
     private static final int ISLAND_AIR = 1;
     private static final int ISLAND_ROCK = 2;
@@ -90,6 +99,10 @@ final class CaveSampler {
     private final Aglarond aglarond; // null where the Glittering Caves are far off
     private final LavaTubes.Near tubes; // null away from the tubes of Gorgoroth
     private final RiverCaves.Near rivers; // null away from the river caves
+    private final boolean loreStreams; // a lore stream's cave may reach this chunk
+    private final int[] helmsCeiling; // per column, from where Helm's Deep keeps caves out; null away from it
+    private final boolean orodruin; // Orodruin's cone and its stair keep other caves out
+    private final Labyrinths.Near labyrinths; // orc tunnels and lurker bores, null where none reach the chunk
     private final float[] streamGates; // the stream's 2D noise per corner, NaN until needed
     private final float[][] mistyPages;
     private final boolean[] mistyDone;
@@ -100,7 +113,8 @@ final class CaveSampler {
     private final int[] surfaceY;
     private final DepthBands.Edges[] cornerEdges; // null where the weight is 0
     private final DeepThemes.Theme[] cornerThemes;
-    private final boolean[] cornerBorders;
+    private final DeepThemes.Theme[] cornerOther; // the region across a border close by, or null
+    private final float[] cornerBlend; // its share there, up to a half on the border itself
     private Worm[] worms; // only when a corner of the chunk lies in the gnawed deeps
     private int chamberMinY = Integer.MAX_VALUE;
     private int chamberMaxY = Integer.MIN_VALUE;
@@ -122,6 +136,10 @@ final class CaveSampler {
     private float columnWeight;
     private int zoneStamp;
     private int columnZone;
+    private static final float FROZEN_FROM = 0.3f; // Misty weight where the layer starts, and where it reaches its full depth
+    private static final float FROZEN_FULL = 0.8f;
+    private static final int FROZEN_LIFT = 96;
+    private static final int FROZEN_ROUGH = 6;
     private final int[] baseStamp;
     private final float[] baseBlend;
     private int[] mistyStamp;
@@ -185,6 +203,15 @@ final class CaveSampler {
         this.aglarond = glittering.touchesChunk(startX, startZ) ? glittering : null;
         this.tubes = LavaTubes.mayTouchChunk(startX, startZ) ? LavaTubes.of(seed).near(startX, startZ) : null;
         this.rivers = RiverCaves.mayTouchChunk(startX, startZ) ? RiverCaves.of(seed).near(startX, startZ) : null;
+        this.loreStreams = LoreStreams.nearChunk(startX, startZ);
+        this.orodruin = OrodruinCrater.nearChunk(startX, startZ);
+        this.labyrinths = deepHere ? Labyrinths.near(seed, map, startX, startZ) : null;
+        if (HelmsDeep.nearChunk(startX, startZ)) {
+            this.helmsCeiling = new int[CHUNK_SIZE * CHUNK_SIZE];
+            Arrays.fill(helmsCeiling, Integer.MIN_VALUE);
+        } else {
+            this.helmsCeiling = null;
+        }
         if (!any && !deepHere && tunnels.length == 0) {
             this.misty = null;
             this.mistyWeight = null;
@@ -198,7 +225,8 @@ final class CaveSampler {
             this.surfaceY = entrances.length > 0 ? new int[CHUNK_SIZE * CHUNK_SIZE] : null;
             this.cornerEdges = null;
             this.cornerThemes = null;
-            this.cornerBorders = null;
+            this.cornerOther = null;
+            this.cornerBlend = null;
             return;
         }
         this.misty = candidate;
@@ -212,16 +240,17 @@ final class CaveSampler {
         this.shafts = misty.shaftsNear(map, startX, startZ);
         this.shaftColumns = new float[shafts.length][CORNERS * CORNERS * 2];
         this.lakes = any ? misty.lakesNear(map, startX, startZ) : tunnels;
-        this.lakeWobble = new float[lakes.length][CHUNK_SIZE * CHUNK_SIZE * 2];
+        this.lakeWobble = new float[lakes.length][CHUNK_SIZE * CHUNK_SIZE * MistyCaves.LAKE_COLUMN_VALUES];
         for (int i = 0; i < lakes.length; i++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
-                for (int z = 0; z < CHUNK_SIZE; z++) misty.lakeColumn(lakes[i], startX + x, startZ + z, lakeWobble[i], (x * CHUNK_SIZE + z) * 2);
+                for (int z = 0; z < CHUNK_SIZE; z++) misty.lakeColumn(lakes[i], startX + x, startZ + z, lakeWobble[i], (x * CHUNK_SIZE + z) * MistyCaves.LAKE_COLUMN_VALUES);
             }
         }
         this.surfaceY = new int[CHUNK_SIZE * CHUNK_SIZE];
         this.cornerEdges = new DepthBands.Edges[CORNERS * CORNERS];
         this.cornerThemes = new DeepThemes.Theme[CORNERS * CORNERS];
-        this.cornerBorders = new boolean[CORNERS * CORNERS];
+        this.cornerOther = new DeepThemes.Theme[CORNERS * CORNERS];
+        this.cornerBlend = new float[CORNERS * CORNERS];
         int ratio = MISTY_LATTICE / CELL;
         for (int cornerX = 0; cornerX < CORNERS; cornerX++) {
             for (int cornerZ = 0; cornerZ < CORNERS; cornerZ++) {
@@ -245,8 +274,15 @@ final class CaveSampler {
                         cornerFloor, caveBlendNoise(cornerWorldX, cornerWorldZ, seed));
                 cornerEdges[corner] = edges;
                 cornerThemes[corner] = deep ? DeepThemes.at(cornerWorldX, cornerWorldZ, seed) : DeepThemes.Theme.WET;
-                cornerBorders[corner] = deep && DeepThemes.border(cornerWorldX, cornerWorldZ, seed);
-                if (cornerThemes[corner] == DeepThemes.Theme.GNAWED) {
+                if (deep) {
+                    float toBorder = DeepThemes.borderDistance(cornerWorldX, cornerWorldZ, seed);
+                    DeepThemes.Theme other = toBorder < DeepThemes.BLEND ? DeepThemes.across(cornerWorldX, cornerWorldZ, seed) : cornerThemes[corner];
+                    if (other != cornerThemes[corner]) {
+                        cornerOther[corner] = other;
+                        cornerBlend[corner] = 0.5f * (1 - toBorder / DeepThemes.BLEND);
+                    }
+                }
+                if (cornerThemes[corner] == DeepThemes.Theme.GNAWED || cornerOther[corner] == DeepThemes.Theme.GNAWED) {
                     if (worms == null) worms = misty.wormsNear(startX, startZ);
                     chamberMinY = Math.min(chamberMinY, MistyCaves.chamberBottom(edges));
                     chamberMaxY = Math.max(chamberMaxY, edges.top(DepthBands.Band.DEEPS));
@@ -271,6 +307,10 @@ final class CaveSampler {
             shaftMaxY = range[1];
         }
         if (lakes.length > 0) lakeMinY = MistyCaves.lakeMinY(lakes);
+    }
+
+    void dressLabyrinths(Chunk chunk, BlockBuffer blocks) {
+        if (labyrinths != null) labyrinths.dress(chunk, blocks);
     }
 
     void release() {
@@ -306,11 +346,19 @@ final class CaveSampler {
 
     int sample(int x, int y, int z) {
         selectColumn(x - startX, z - startZ);
+        // the crater is carved after the columns, so nothing else opens inside the cone
+        if (orodruin && OrodruinCrater.guards(x, y, z)) return STONE;
+        if (loreStreams) {
+            int lore = LoreStreams.caveState(x, y, z);
+            if (lore == LoreStreams.AIR) return AIR;
+            if (lore == LoreStreams.WATER) return WATER;
+        }
         if (aglarond != null) {
             if (aglarond.carves(x, y, z)) return AIR;
             if (aglarond.water(x, y, z)) return WATER;
             if (aglarond.quiet(x, y, z)) return STONE;
         }
+        if (helmsCeiling != null && y >= helmsCeilingAt(x, z)) return STONE;
         if (tubes != null) {
             if (tubes.carves(x, y, z)) return AIR;
             if (tubes.quiet(x, y, z)) return STONE;
@@ -323,20 +371,33 @@ final class CaveSampler {
         }
         if (misty == null) return otherOpeningAt(x, y, z) || !baseSolid(x, y, z) ? AIR : galleryWater(x, y, z) ? WATER : STONE;
         if (lakes.length > 0 && y >= lakeMinY && y <= MistyCaves.lakeMaxY()) {
-            int column = ((x - startX) * CHUNK_SIZE + (z - startZ)) * 2;
+            int column = ((x - startX) * CHUNK_SIZE + (z - startZ)) * MistyCaves.LAKE_COLUMN_VALUES;
+            // one lake's water or air wins over another's shell, so a river may spill into a neighbouring dome
+            boolean shell = false;
             for (int i = 0; i < lakes.length; i++) {
-                int state = MistyCaves.lakeState(lakes[i], lakeWobble[i][column], lakeWobble[i][column + 1], x, y, z);
-                if (state == MistyCaves.LAKE_STONE) return STONE;
+                int state = MistyCaves.lakeState(lakes[i], lakeWobble[i], column, x, y, z);
                 if (state == MistyCaves.LAKE_WATER) return WATER;
                 if (state == MistyCaves.LAKE_AIR) return AIR;
+                shell |= state == MistyCaves.LAKE_STONE;
             }
+            if (shell) return STONE;
             for (Lake lake : lakes) {
                 if (MistyCaves.inLakeTunnel(lake, x, y, z)) return AIR;
             }
         }
+        if (labyrinths != null && labyrinths.carves(x, y, z)) return AIR;
         if (otherOpeningAt(x, y, z)) return AIR;
         if (galleryWater(x, y, z)) return WATER;
         return (gnawedRock(y) || frozenLayer(x, y, z) || baseSolid(x, y, z)) && mistySolid(x, y, z) ? STONE : AIR;
+    }
+
+    private int helmsCeilingAt(int x, int z) {
+        int dx = x - startX, dz = z - startZ;
+        if (dx < 0 || dz < 0 || dx >= CHUNK_SIZE || dz >= CHUNK_SIZE) return HelmsDeep.caveCeiling(x, z);
+        int i = dx * CHUNK_SIZE + dz;
+        int v = helmsCeiling[i];
+        if (v == Integer.MIN_VALUE) helmsCeiling[i] = v = HelmsDeep.caveCeiling(x, z);
+        return v;
     }
 
     private boolean galleryWater(int x, int y, int z) {
@@ -349,7 +410,9 @@ final class CaveSampler {
     }
 
     boolean openingAt(int x, int y, int z) {
-        return aglarond != null && aglarond.carves(x, y, z) || tubes != null && tubes.carves(x, y, z)
+        if (orodruin && OrodruinCrater.guards(x, y, z)) return OrodruinCrater.opens(x, y, z);
+        return loreStreams && LoreStreams.caveState(x, y, z) != LoreStreams.NONE
+                || aglarond != null && aglarond.carves(x, y, z) || tubes != null && tubes.carves(x, y, z)
                 || rivers != null && rivers.state(x, y, z) != RiverCaves.NONE || otherOpeningAt(x, y, z);
     }
 
@@ -358,14 +421,19 @@ final class CaveSampler {
         return entrances.length > 0 && entranceAt(x, y, z) || !galleries.isEmpty() && galleries.carves(x, y, z);
     }
 
-    // the layer under the Misty surface, where only the halls and tunnels open
+    // the layer under the Misty surface, where only the halls and tunnels open. Its bottom climbs toward the edge of the
+    // range and is roughened, so caves running out from under the mountains pinch shut instead of meeting a sheer cut
     private boolean frozenLayer(int x, int y, int z) {
-        if (weight() < 0.5f) return false;
+        float w = weight();
+        if (w <= FROZEN_FROM) return false;
         if (zoneStamp != stamp) {
-            columnZone = Galleries.zoneBottom(misty, x, z, (int) (DIRT_HEIGHT + MiddleEarthHeightMap.getCachedHeight(x, z)));
+            int lift = Math.round((1 - MistyCaves.smoothstep(FROZEN_FROM, FROZEN_FULL, w)) * FROZEN_LIFT);
+            columnZone = Galleries.zoneBottom(misty, x, z, (int) (DIRT_HEIGHT + MiddleEarthHeightMap.getCachedHeight(x, z))) + lift;
             zoneStamp = stamp;
         }
-        return y >= columnZone;
+        if (y < columnZone - FROZEN_ROUGH) return false;
+        if (y >= columnZone + FROZEN_ROUGH) return true;
+        return y + FROZEN_ROUGH * SimplexNoise.noise(x / 13.0, y / 9.0, z / 13.0) >= columnZone;
     }
 
     // loose lumps of rock beside a ravine or abyss (under ISLAND_BLOCKS blocks, all neighbours air) are removed
@@ -629,7 +697,7 @@ final class CaveSampler {
         int x = startX + corner / CORNERS * CELL;
         int z = startZ + corner % CORNERS * CELL;
         float w = mistyWeight[corner];
-        out[offset + MistyCaves.CHAMBER] = chamber && (w > 0 || cornerThemes[corner] == DeepThemes.Theme.GNAWED) ? chamberMargin(corner, x, y, z, w) : -1;
+        out[offset + MistyCaves.CHAMBER] = chamber && (w > 0 || cornerThemes[corner] == DeepThemes.Theme.GNAWED || cornerOther[corner] == DeepThemes.Theme.GNAWED) ? chamberMargin(corner, x, y, z, w) : -1;
         float shaftMargin = -1;
         if (shaft && w > 0) {
             for (int i = 0; i < shafts.length; i++) {
@@ -664,14 +732,21 @@ final class CaveSampler {
     // the base caves leave the gnawed deeps to the worms
     private boolean gnawedRock(int y) {
         int corner = (cellX + (fx >= 0.5f ? 1 : 0)) * CORNERS + cellZ + (fz >= 0.5f ? 1 : 0);
-        return cornerThemes[corner] == DeepThemes.Theme.GNAWED && y < cornerEdges[corner].top(DepthBands.Band.DEEPS);
+        return cornerThemes[corner] == DeepThemes.Theme.GNAWED && cornerBlend[corner] < GNAWED_SOLID_BLEND && y < cornerEdges[corner].top(DepthBands.Band.DEEPS);
     }
 
-    // the deep chambers of a region, its worm-bored tunnels, or nothing on a border
+    // the deep chambers of a region or its worm-bored tunnels; near a border both regions' openings run into each other
     private float chamberMargin(int corner, int x, int y, int z, float weight) {
-        if (cornerBorders[corner]) return -1;
-        return switch (cornerThemes[corner]) {
-            case GNAWED -> MistyCaves.wormMargin(worms, x, y, z, 1f, cornerEdges[corner]); // whatever the Misty weight
+        float own = themeMargin(cornerThemes[corner], corner, x, y, z, weight);
+        DeepThemes.Theme other = cornerOther[corner];
+        if (other == null) return own;
+        float share = cornerBlend[corner];
+        return Math.max(own - share * BLEND_EASE, themeMargin(other, corner, x, y, z, weight) - share * BLEND_EASE - (1 - 2 * share) * BLEND_FADE);
+    }
+
+    private float themeMargin(DeepThemes.Theme theme, int corner, int x, int y, int z, float weight) {
+        return switch (theme) {
+            case GNAWED -> MistyCaves.wormMargin(worms, x, y, z, 1f, cornerEdges[corner]) / WORM_MARGIN_SCALE; // whatever the Misty weight
             case GROTTO -> misty.chamberMargin(x, y, z, weight, cornerEdges[corner], true);
             default -> misty.chamberMargin(x, y, z, weight, cornerEdges[corner], false);
         };
@@ -819,6 +894,7 @@ final class CaveSampler {
         final float y2;
         final float y3;
         final float y4;
+        final float y5;
 
         // everything in a LayerY depends on y alone, so one per height is shared by all chunks
         private static final int TABLE_OFFSET = 2048;
@@ -837,6 +913,7 @@ final class CaveSampler {
             this.y2 = (float) y / 60;
             this.y3 = (float) y / 30;
             this.y4 = (float) y / CAVE_STRETCH_V;
+            this.y5 = (float) y / SPAGHETTI_STRETCH_V;
         }
     }
 
@@ -857,11 +934,11 @@ final class CaveSampler {
         // 3D simplex, each shifted so the three stay unrelated to each other and the noises above. 3D swings wider than a 4D slice,
         // so the scale keeps the same share of rock inside the thin tunnels
         out[offset + 3] = SPAGHETTI_SCALE * (float) SimplexNoise.noise(
-                (float) x / (SPAGHETTI_CAVE_STRETCH_H * 1.5f) + 5714.2f, layerY.y4 + 214.7f, (float) z / (SPAGHETTI_CAVE_STRETCH_H * 1.5f) + 321.9f);
+                (float) x / (SPAGHETTI_CAVE_STRETCH_H * 1.5f) + 5714.2f, layerY.y5 + 214.7f, (float) z / (SPAGHETTI_CAVE_STRETCH_H * 1.5f) + 321.9f);
         out[offset + 4] = SPAGHETTI_SCALE * (float) SimplexNoise.noise(
-                (float) (98153 + z) / SPAGHETTI_CAVE_STRETCH_H, layerY.y4 + 77.7f, (float) x / SPAGHETTI_CAVE_STRETCH_H);
+                (float) (98153 + z) / SPAGHETTI_CAVE_STRETCH_H, layerY.y5 + 77.7f, (float) x / SPAGHETTI_CAVE_STRETCH_H);
         out[offset + 5] = SPAGHETTI_SCALE * (float) SimplexNoise.noise(
-                (float) (1243624 + z) / (SPAGHETTI_CAVE_STRETCH_H * 0.5f), layerY.y4 + 193.3f, (float) x / (SPAGHETTI_CAVE_STRETCH_H * 0.5f));
+                (float) (1243624 + z) / (SPAGHETTI_CAVE_STRETCH_H * 0.5f), layerY.y5 + 193.3f, (float) x / (SPAGHETTI_CAVE_STRETCH_H * 0.5f));
     }
 
     // probe only: the same corner, evaluated alone

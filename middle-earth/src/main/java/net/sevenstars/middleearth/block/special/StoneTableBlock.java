@@ -25,6 +25,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.stream.Stream;
 
 public class StoneTableBlock extends Block implements Waterloggable {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
 
     public StoneTableBlock(Settings settings) {
@@ -58,6 +60,11 @@ public class StoneTableBlock extends Block implements Waterloggable {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return Stream.of(
                 Block.createCuboidShape(2, 0, 2, 14, 4, 14),
                 Block.createCuboidShape(0, 13, 0, 16, 16, 16),

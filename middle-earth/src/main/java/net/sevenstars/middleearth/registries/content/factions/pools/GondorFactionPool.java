@@ -55,7 +55,7 @@ public class GondorFactionPool {
                         new BannerData.BannerPatternWithColor(BannerPatternsME.TREE, DyeColor.WHITE)
                 )),
                 new SpawnDataHandler(List.of(
-                        new SpawnData(MiddleEarth.idAggregate(FACTION_PATH,  "minas_tirith"),  new Vector2d(1945, 1785)),
+                        new SpawnData(MiddleEarth.idAggregate(FACTION_PATH,  "minas_tirith"),  new Vector2d(1935, 1785)),
                         new SpawnData(MiddleEarth.idAggregate(FACTION_PATH,  "anorien"),  new Vector2d(1930, 1735)),
                         new SpawnData(MiddleEarth.idAggregate(FACTION_PATH,  "ithilien"),  new Vector2d(1975, 1700)), // Henneth Annun
                         new SpawnData(MiddleEarth.idAggregate(FACTION_PATH,  "lossarnach"),  new Vector2d(1895, 1792)), // Erui Source

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:unwrapped_lembas",
+    "middle-earth:mallorn_leaves"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:lembas"
+  }
+}

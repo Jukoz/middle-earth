@@ -1,0 +1,12 @@
+{
+  "input": "wild-things:raw_poultry",
+  "portion": {
+    "id": "middle-earth:cooked_poultry_leg"
+  },
+  "portions": 3,
+  "time": 1200,
+  "roasted": {
+    "id": "wild-things:cooked_poultry"
+  },
+  "model": "pheasant"
+}

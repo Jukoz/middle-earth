@@ -35,6 +35,9 @@ public enum MetalTypes implements StringIdentifiable {
 
     ZINC(16, "zinc", ResourceItemsME.ZINC_INGOT, ResourceItemsME.ZINC_NUGGET, false, 8425116),
     BRASS(17, "brass", ResourceItemsME.BRASS_INGOT, ResourceItemsME.BRASS_NUGGET, false, 13146686),
+
+    // a powder: no ingot, casts only in the nugget mould, and cold
+    ITHILDIN(18, "ithildin", null, ResourceItemsME.ITHILDIN_DUST, false, 0xCFE3FF),
     ;
 
     public static final Codec<MetalTypes> CODEC = StringIdentifiable.createCodec(MetalTypes::values);
@@ -90,6 +93,16 @@ public enum MetalTypes implements StringIdentifiable {
 
     public Item getNugget() {
         return nugget;
+    }
+
+    /** A metal with a nugget but no ingot (ithildin dust). */
+    public boolean isPowder() {
+        return ingot == null && nugget != null;
+    }
+
+    /** The item shown for this metal: its ingot, or its nugget when it has none. */
+    public Item getIcon() {
+        return ingot != null ? ingot : nugget;
     }
 
     public static MetalTypes getValue(int value) {

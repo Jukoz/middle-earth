@@ -1,0 +1,19 @@
+{
+  "type": "middle-earth:artisan_table",
+  "category": "leggings",
+  "disposition": "neutral",
+  "ingredients": [
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:leather",
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:leather",
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:leather",
+    "minecraft:leather"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:gaurhoth_pelt_leggings"
+  },
+  "xp": 1
+}

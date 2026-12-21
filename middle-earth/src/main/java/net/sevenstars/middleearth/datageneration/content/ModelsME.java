@@ -48,11 +48,17 @@ public class ModelsME {
     public static final Model BRANCH_ARM;
     public static final Model BRANCH_ARM_X;
     public static final Model BRANCH_ARM_Y;
+    public static final Model BRANCH_ARM_FAR;
+    public static final Model BRANCH_ARM_X_FAR;
+    public static final Model BRANCH_ARM_Y_FAR;
     public static final Model BRANCH_INVENTORY;
     public static final Model BOUGH_CORE;
     public static final Model BOUGH_ARM;
     public static final Model BOUGH_ARM_X;
     public static final Model BOUGH_ARM_Y;
+    public static final Model BOUGH_ARM_FAR;
+    public static final Model BOUGH_ARM_X_FAR;
+    public static final Model BOUGH_ARM_Y_FAR;
     public static final Model BOUGH_INVENTORY;
 
     public static final Model THICK_LADDER;
@@ -92,11 +98,17 @@ public class ModelsME {
         BRANCH_ARM = block("template_branch_arm", "_arm", TextureKey.SIDE, TextureKey.END);
         BRANCH_ARM_X = block("template_branch_arm_x", "_arm_x", TextureKey.SIDE, TextureKey.END);
         BRANCH_ARM_Y = block("template_branch_arm_y", "_arm_y", TextureKey.SIDE, TextureKey.END);
+        BRANCH_ARM_FAR = block("template_branch_arm_far", "_arm_far", TextureKey.SIDE, TextureKey.END);
+        BRANCH_ARM_X_FAR = block("template_branch_arm_x_far", "_arm_x_far", TextureKey.SIDE, TextureKey.END);
+        BRANCH_ARM_Y_FAR = block("template_branch_arm_y_far", "_arm_y_far", TextureKey.SIDE, TextureKey.END);
         BRANCH_INVENTORY = block("template_branch_inventory", "_inventory", TextureKey.SIDE, TextureKey.END);
         BOUGH_CORE = block("template_bough_core", "_core", TextureKey.SIDE, TextureKey.END);
         BOUGH_ARM = block("template_bough_arm", "_arm", TextureKey.SIDE, TextureKey.END);
         BOUGH_ARM_X = block("template_bough_arm_x", "_arm_x", TextureKey.SIDE, TextureKey.END);
         BOUGH_ARM_Y = block("template_bough_arm_y", "_arm_y", TextureKey.SIDE, TextureKey.END);
+        BOUGH_ARM_FAR = block("template_bough_arm_far", "_arm_far", TextureKey.SIDE, TextureKey.END);
+        BOUGH_ARM_X_FAR = block("template_bough_arm_x_far", "_arm_x_far", TextureKey.SIDE, TextureKey.END);
+        BOUGH_ARM_Y_FAR = block("template_bough_arm_y_far", "_arm_y_far", TextureKey.SIDE, TextureKey.END);
         BOUGH_INVENTORY = block("template_bough_inventory", "_inventory", TextureKey.SIDE, TextureKey.END);
 
         WOOD_STOOL = block("wood_stool_template", TextureKey.ALL, TextureKey.PARTICLE);

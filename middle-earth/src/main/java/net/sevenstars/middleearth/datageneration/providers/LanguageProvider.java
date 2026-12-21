@@ -33,6 +33,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Nurgon", "Núrgon");
         specialNames.put("Zigilaban", "Zigil'Aban");
         specialNames.put("Simbelmyne", "Simbelmynë");
+        specialNames.put("Taur Nu Fuin", "Taur-nu-Fuin");
         specialNames.put("Numenorean", "Númenórean");
         specialNames.put("Uruk Hai", "Uruk-Hai");
         specialNames.put("Burzum Steel", "Búrzum-Steel");
@@ -41,6 +42,8 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Khazad Steel", "Khazâd-Steel");
         specialNames.put("Thikil Mahalul", "Thikil-Mahalul");
         specialNames.put("Druwaith", "Drúwaith");
+        specialNames.put("Delduwath", "Deldúwath");
+        specialNames.put("Thon Veleg", "Thôn Veleg");
         specialNames.put("Lothlorien", "Lothlórien");
         specialNames.put("Elvenkings Halls", "Elvenking's Halls");
         specialNames.put("Nurn", "Núrn");
@@ -53,8 +56,15 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Capital", "Dale Capital");
         specialNames.put("Kings Guard", "King's Guard");
         specialNames.put("Weaver Sting", "Weaver's Sting");
+        specialNames.put("Hobbit Barbers Kit", "Hobbit Barber's Kit");
+        specialNames.put("Mannish Barbers Set", "Mannish Barber's Set");
         specialNames.put("Coal Forge", "Forge Hearth");
         specialNames.put("Crucible Tongs", "Locking Crucible Tongs");
+        specialNames.put("Noldorin Statue Aged", "Aged Noldorin Statue");
+        specialNames.put("Feanorian Star Brooch", "Fëanorian Star Brooch");
+        specialNames.put("Noldorin Statue Cracked", "Cracked Noldorin Statue");
+        specialNames.put("Noldorin Statue Mossy", "Mossy Noldorin Statue");
+        specialNames.put("Noldorin Statue Ruined", "Ruined Noldorin Statue");
     }
 
     @Override
@@ -102,7 +112,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         }
 
         for (DispositionType dispositionType : DispositionType.values()){
-            createTranslation(translationBuilder, "disposition", dispositionType.name().toLowerCase());
+            createTranslation(translationBuilder, "disposition", dispositionType.name().toLowerCase(java.util.Locale.ROOT));
         }
 
         TranslationEntries.factionEntries.forEach(faction -> {
@@ -134,6 +144,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);
+        net.sevenstars.middleearth.datageneration.content.AppearanceTranslations.ENTRIES.forEach(translationBuilder::add);
         GemTranslations.ENTRIES.forEach(translationBuilder::add);
         RingTranslations.ENTRIES.forEach(translationBuilder::add);
 
@@ -218,6 +229,7 @@ public class LanguageProvider extends FabricLanguageProvider {
             }
         }
 
+        result = result.replace(" Flecked ", "-flecked ");
         result = result.replace(" Of ", " of ");
         result = result.replace(" The ", " the ");
 

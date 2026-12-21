@@ -157,7 +157,7 @@ public class LargeForgeBlockEntity extends BlockEntity implements ForgeStation {
 
     /** How far the round now melting has got, 0..1, or -1 when nothing melts. */
     public float meltProgress() {
-        return progress <= 0 ? -1 : (float) progress / CrucibleBlockEntity.MAX_PROGRESS;
+        return progress <= 0 ? -1 : (float) progress / CrucibleBlockEntity.maxProgress();
     }
 
     @Override
@@ -198,7 +198,7 @@ public class LargeForgeBlockEntity extends BlockEntity implements ForgeStation {
             return had;
         }
         progress += bellowsBoosted() ? MELT_BOOST : 1;
-        if (progress < CrucibleBlockEntity.MAX_PROGRESS) return world.getTime() % 20 == 0;
+        if (progress < CrucibleBlockEntity.maxProgress()) return world.getTime() % 20 == 0;
         progress = 0;
         crucible = CrucibleInputs.meltRound(world, crucible, entry, Vec3d.of(pos).add(crucibleAt()).add(0.5, 0.6, 0.5));
         world.playSound(null, pos, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.6F, 0.9F);

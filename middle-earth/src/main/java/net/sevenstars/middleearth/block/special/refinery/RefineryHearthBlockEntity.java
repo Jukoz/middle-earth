@@ -39,6 +39,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
+import net.sevenstars.middleearth.client.particle.ParticleBudget;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.ToolItemsME;
@@ -280,7 +281,7 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         if (held.storage() > 0) {
             MetalTypes metal = MetalTypes.fromValue(held.metal());
             int ingots = held.storage() / INGOT_MB, nuggets = held.storage() % INGOT_MB / NUGGET_MB;
-            if (metal == null || metal.getIngot() == null || metal.getNugget() == null || ingots + nuggets <= 0) {
+            if (metal == null || metal.getIngot() == null && !metal.isPowder() || metal.getNugget() == null || ingots + nuggets <= 0) {
                 return "message.middle-earth.refinery.pot_unfit";
             }
             melt = RefineryMelt.molten(metal, ingots, nuggets, held.heatAt(world.getTime()), world.getTime());
@@ -488,32 +489,34 @@ public class RefineryHearthBlockEntity extends BlockEntity {
     }
 
     /** The melt's heat while the lid hides it, by {@link RefineryMelt#heatStage()}. */
-    private static void lidOnCues(World world, BlockPos pos, Direction front, double stage) {
+    private static void lidOnCues(World world, BlockPos pos, Direction front, double stage, boolean particles) {
         Random random = world.random;
         if (stage < 1) {
             return;
         }
         boolean hot = stage >= 2, burning = stage >= 3;
-        if (random.nextFloat() < (burning ? 0.5F : hot ? 0.25F : 0.08F)) {
-            Vec3d at = RefineryLayout.toWorld(pos, front, 20 + random.nextDouble() * 8, 20 + random.nextDouble() * 2, 20 + random.nextDouble() * 8);
-            world.addParticleClient(ParticleTypeRegistryME.HEAT_SMOKE, at.x, at.y, at.z, 1 / 16.0, 0, 0);
-        }
-        if (hot && random.nextFloat() < (burning ? 0.8F : 0.25F)) {
-            double[] p = rim(random, 17, 31, 18, 30);
-            Vec3d at = RefineryLayout.toWorld(pos, front, p[0], 16.2, p[1]);
-            world.addParticleClient(burning && random.nextBoolean() ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME,
-                at.x, at.y, at.z, 0, 0.01 + random.nextDouble() * 0.015, 0);
-        }
-        if (hot && random.nextFloat() < (burning ? 0.6F : 0.08F)) {
-            double[] p = rim(random, 18, 30, 19, 29);
-            Vec3d at = RefineryLayout.toWorld(pos, front, p[0], 15.5, p[1]);
-            Vec3d centre = RefineryLayout.toWorld(pos, front, 24, 15.5, 24);
-            Vec3d out = at.subtract(centre).normalize().multiply(0.04 + random.nextDouble() * 0.04);
-            world.addParticleClient(ParticleTypeRegistryME.MOLTEN_SPARK, at.x, at.y, at.z, out.x, 0.05 + random.nextDouble() * 0.04, out.z);
-        }
-        if (burning && random.nextFloat() < 0.1F) {
-            Vec3d at = RefineryLayout.toWorld(pos, front, 24, 16, 24);
-            world.addParticleClient(ParticleTypes.LAVA, at.x, at.y, at.z, 0, 0, 0);
+        if (particles) {
+            if (random.nextFloat() < (burning ? 0.5F : hot ? 0.25F : 0.08F)) {
+                Vec3d at = RefineryLayout.toWorld(pos, front, 20 + random.nextDouble() * 8, 20 + random.nextDouble() * 2, 20 + random.nextDouble() * 8);
+                world.addParticleClient(ParticleTypeRegistryME.HEAT_SMOKE, at.x, at.y, at.z, 1 / 16.0, 0, 0);
+            }
+            if (hot && random.nextFloat() < (burning ? 0.8F : 0.25F)) {
+                double[] p = rim(random, 17, 31, 18, 30);
+                Vec3d at = RefineryLayout.toWorld(pos, front, p[0], 16.2, p[1]);
+                world.addParticleClient(burning && random.nextBoolean() ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME,
+                    at.x, at.y, at.z, 0, 0.01 + random.nextDouble() * 0.015, 0);
+            }
+            if (hot && random.nextFloat() < (burning ? 0.6F : 0.08F)) {
+                double[] p = rim(random, 18, 30, 19, 29);
+                Vec3d at = RefineryLayout.toWorld(pos, front, p[0], 15.5, p[1]);
+                Vec3d centre = RefineryLayout.toWorld(pos, front, 24, 15.5, 24);
+                Vec3d out = at.subtract(centre).normalize().multiply(0.04 + random.nextDouble() * 0.04);
+                world.addParticleClient(ParticleTypeRegistryME.MOLTEN_SPARK, at.x, at.y, at.z, out.x, 0.05 + random.nextDouble() * 0.04, out.z);
+            }
+            if (burning && random.nextFloat() < 0.1F) {
+                Vec3d at = RefineryLayout.toWorld(pos, front, 24, 16, 24);
+                world.addParticleClient(ParticleTypes.LAVA, at.x, at.y, at.z, 0, 0, 0);
+            }
         }
         Vec3d pot = RefineryLayout.toWorld(pos, front, 24, 15.5, 24);
         if (burning) {
@@ -580,13 +583,14 @@ public class RefineryHearthBlockEntity extends BlockEntity {
                 24 + (world.random.nextDouble() - 0.5) * 0.3).subtract(0.5, 0, 0.5);
             world.addParticleClient(ParticleTypeRegistryME.MOLTEN_SPARK, lip.x, lip.y, lip.z, out.x, 0.03 + world.random.nextDouble() * 0.02, out.z);
         }
+        BlockState bars = world.getBlockState(RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(BARS)));
+        boolean fire = bars.getBlock() instanceof RefineryPartBlock && bars.get(RefineryPartBlock.LIT);
         if (hearth.melt != null) {
-            BlockState bars = world.getBlockState(RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(BARS)));
-            boolean fire = bars.getBlock() instanceof RefineryPartBlock && bars.get(RefineryPartBlock.LIT);
             hearth.melt.stepHeat(0.05, fire);
             hearth.melt.work(0.05, time);
-            if (time - hearth.pourAt >= POUR_TICKS + LID_DROP && time - hearth.lowerAt >= SINK_END) {
-                lidOnCues(world, pos, front, hearth.melt.heatStage());
+            if (time - hearth.pourAt >= POUR_TICKS + LID_DROP && time - hearth.lowerAt >= SINK_END
+                    && ParticleBudget.near(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, ParticleBudget.CUE_RANGE)) {
+                lidOnCues(world, pos, front, hearth.melt.heatStage(), !ParticleBudget.minimal());
             }
         }
         long slagged = time - hearth.slagAt;
@@ -603,8 +607,7 @@ public class RefineryHearthBlockEntity extends BlockEntity {
                     0.15F, 1.8F, false);
             }
         }
-        BlockState bars = world.getBlockState(RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(BARS)));
-        if (bars.getBlock() instanceof RefineryPartBlock && bars.get(RefineryPartBlock.LIT)) {
+        if (fire) {
             chimneySmoke(world, RefineryLayout.at(pos, front, RefineryLayout.PARTS.get(CHIMNEY)));
         }
         if (!hearth.mould.isEmpty() && time % 8 == 0) {
@@ -621,9 +624,11 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             world.playSoundClient(chimney.getX() + 0.5, chimney.getY() + 0.5, chimney.getZ() + 0.5, SoundEvents.BLOCK_CAMPFIRE_CRACKLE,
                 SoundCategory.BLOCKS, 0.5F + random.nextFloat(), random.nextFloat() * 0.7F + 0.6F, false);
         }
-        if (random.nextFloat() < 0.11F) {
+        if (random.nextFloat() < 0.05F
+                && random.nextFloat() < ParticleBudget.scale(chimney.getX() + 0.5, chimney.getY() + 1, chimney.getZ() + 0.5, ParticleBudget.SMOKE_RANGE)
+                && ParticleBudget.takeSmoke(world)) {
             for (int i = random.nextInt(2) + 2; i > 0; i--) {
-                world.addImportantParticleClient(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true,
+                world.addImportantParticleClient(ParticleTypes.CAMPFIRE_COSY_SMOKE, true,
                     chimney.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.3, chimney.getY() + 1.05 + random.nextDouble() * 0.5,
                     chimney.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.3, 0, 0.07, 0);
             }
@@ -922,7 +927,8 @@ public class RefineryHearthBlockEntity extends BlockEntity {
             }
         } else {
             ItemStack ingot = melt.pour();
-            if (ingot != null) {
+            // a powder (ithildin dust) cools as it leaves the mould, so it is never hot
+            if (ingot != null && !melt.metal.isPowder()) {
                 ingot.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(HOT));
             }
             mould = ingot == null ? ItemStack.EMPTY : ingot;

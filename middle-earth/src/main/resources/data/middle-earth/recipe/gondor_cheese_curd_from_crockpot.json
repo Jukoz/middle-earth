@@ -1,0 +1,20 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [
+    "#middle-earth:salt",
+    "middle-earth:thyme",
+    "middle-earth:sage"
+  ],
+  "liquid": "middle-earth:milk",
+  "full_pot": true,
+  "output": {
+    "count": 1,
+    "id": "middle-earth:cheese_curd",
+    "components": {
+      "middle-earth:brew": {
+        "brew": "middle-earth:gondor_cheese"
+      }
+    }
+  }
+}

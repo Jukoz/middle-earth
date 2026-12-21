@@ -1,6 +1,11 @@
 package net.sevenstars.middleearth.compat;
 
 import net.sevenstars.middleearth.features.artisan.ArtisanBlocks;
+import net.sevenstars.middleearth.features.cooking.CookingBlocks;
+import net.sevenstars.middleearth.features.cooking.CookingItems;
+import net.sevenstars.middleearth.features.cooking.brew.BrewItems;
+import net.sevenstars.middleearth.features.cooking.compat.CookingCategory;
+import net.sevenstars.middleearth.features.cooking.compat.CookingDisplays;
 
 import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
 
@@ -34,8 +39,22 @@ public class REIClientPluginME implements REIClientPlugin {
         registry.add(new ArtisanTableCategory());
         registry.add(new AlloyingCategory());
         registry.addWorkstations(REICommonPluginME.ARTISAN_TABLE_CATEGORY, EntryStacks.of(ArtisanBlocks.ARTISAN_TABLE));
+        registerCooking(registry);
         registry.addWorkstations(REICommonPluginME.FORGE_CATEGORY, EntryStacks.of(SmithingBlocks.FOUNDRY), EntryStacks.of(SmithingBlocks.DWARVEN_FOUNDRY),
                 EntryStacks.of(SmithingBlocks.ELVEN_FOUNDRY), EntryStacks.of(SmithingBlocks.ORCISH_FOUNDRY));
+    }
+
+    private static void registerCooking(CategoryRegistry registry) {
+        String lang = "rei." + net.sevenstars.middleearth.MiddleEarth.MOD_ID + ".category.";
+        registry.add(new CookingCategory(CookingDisplays.CROCKPOT, net.minecraft.text.Text.translatable(lang + "crockpot"), CookingBlocks.CROCKPOT));
+        registry.add(new CookingCategory(CookingDisplays.SPIT, net.minecraft.text.Text.translatable(lang + "roasting_spit"), CookingBlocks.ROASTING_SPIT));
+        registry.add(new CookingCategory(CookingDisplays.BUTCHERING, net.minecraft.text.Text.translatable(lang + "butchering"), net.minecraft.item.Items.CRAFTING_TABLE));
+        registry.add(new CookingCategory(CookingDisplays.KEG, net.minecraft.text.Text.translatable(lang + "keg"), BrewItems.KEG));
+        registry.addWorkstations(CookingDisplays.CROCKPOT, EntryStacks.of(CookingBlocks.CROCKPOT));
+        registry.addWorkstations(CookingDisplays.SPIT, EntryStacks.of(CookingBlocks.ROASTING_SPIT));
+        registry.addWorkstations(CookingDisplays.BUTCHERING, EntryStacks.of(net.minecraft.item.Items.CRAFTING_TABLE));
+        registry.addWorkstations(CookingDisplays.KEG, EntryStacks.of(BrewItems.KEG), EntryStacks.of(BrewItems.BIG_KEG));
+        registry.addWorkstations(CookingDisplays.CAMPFIRE, EntryStacks.of(CookingItems.HEARTH_GRILLE));
     }
 
     @Override

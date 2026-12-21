@@ -137,6 +137,19 @@ public class EquipmentItemsME {
     public static final Item WHITE_FUR = registerBackAttachment("white_fur",
             ArmorMaterialsME.FUR_T0, BackAttachmentsME.WHITE_FUR, new Item.Settings());
 
+    // Gaurhoth pelt: the werewolves' hide, the set that passes for one of them in Taur-nu-Fuin
+    public static final Item GAURHOTH_PELT = registerGeneratedItem("gaurhoth_pelt", Item::new, new Item.Settings());
+    public static final Item GAURHOTH_HOOD = registerHelmetAttachment("gaurhoth_hood",
+            ArmorMaterialsME.FUR_T0, HelmetAttachmentsME.GAURHOTH_HOOD, new Item.Settings());
+    public static final Item GAURHOTH_CLOAK = registerBackAttachment("gaurhoth_cloak",
+            ArmorMaterialsME.FUR_T0, BackAttachmentsME.GAURHOTH_CLOAK, new Item.Settings());
+    public static final Item GAURHOTH_PELT_JERKIN = registerArmorPiece("gaurhoth_pelt_jerkin",
+            CustomChestplateItem::new, ArmorMaterialsME.GAURHOTH_PELT, new Item.Settings());
+    public static final Item GAURHOTH_PELT_LEGGINGS = registerArmorPiece("gaurhoth_pelt_leggings",
+            CustomLeggingsItem::new, ArmorMaterialsME.GAURHOTH_PELT, new Item.Settings());
+    public static final Item GAURHOTH_PELT_BOOTS = registerArmorPiece("gaurhoth_pelt_boots",
+            CustomBootsItem::new, ArmorMaterialsME.GAURHOTH_PELT, new Item.Settings());
+
     public static final Item BAGGY_HAT = registerCustomModelArmorPiece("baggy_hat",
             CustomHelmetItem::new, ArmorMaterialsME.LEATHER_T1, new Item.Settings());
     public static final Item CHAPERON = registerCustomModelArmorPiece("chaperon",
@@ -815,6 +828,30 @@ public class EquipmentItemsME {
 
     public static final Item LORIEN_HORSE_ARMOR = registerGeneratedItem("lorien_horse_armor",
             Item::new, mountArmor(ItemSettingsME::horseArmor, ArmorMaterialsME.LORIEN_HORSE_ARMOR, FactionRegistry.LOTHLORIEN));
+    //endregion
+
+    //region NOLDORIN RELICS
+    // drowned Noldorin gear from the sunken ruins off the Beleriand islands
+    public static final Item SUNK_NOLDOR_HELMET = registerCustomModelArmorPiece("sunk_noldor_helmet",
+            CustomHelmetItem::new, ArmorMaterialsME.ELVEN_STEEL_T4, new Item.Settings());
+    public static final Item SUNK_NOLDOR_CHESTPLATE = registerArmorPiece("sunk_noldor_chestplate",
+            CustomChestplateItem::new, ArmorMaterialsME.ELVEN_STEEL_T4, new Item.Settings());
+    public static final Item SUNK_NOLDOR_LEGGINGS = registerArmorPiece("sunk_noldor_leggings",
+            CustomLeggingsItem::new, ArmorMaterialsME.ELVEN_STEEL_T4, new Item.Settings());
+    public static final Item SUNK_NOLDOR_BOOTS = registerArmorPiece("sunk_noldor_boots",
+            CustomBootsItem::new, ArmorMaterialsME.ELVEN_STEEL_T4, new Item.Settings());
+
+    // Second Age Lindon and Eregion war-gear, a rare find in the ruins of Ost-in-Edhil
+    public static final Item SECOND_AGE_LINDON_HELMET = registerCustomModelArmorPiece("second_age_lindon_helmet",
+            CustomHelmetItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, new Item.Settings());
+    public static final Item SECOND_AGE_LINDON_CHESTPLATE = registerArmorPiece("second_age_lindon_chestplate",
+            CustomChestplateItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, new Item.Settings());
+    public static final Item SECOND_AGE_LINDON_LEGGINGS = registerArmorPiece("second_age_lindon_leggings",
+            CustomLeggingsItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, new Item.Settings());
+    public static final Item SECOND_AGE_LINDON_BOOTS = registerArmorPiece("second_age_lindon_boots",
+            CustomBootsItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, new Item.Settings());
+    public static final Item SECOND_AGE_LINDON_CAPE = registerBackAttachment("second_age_lindon_cape",
+            ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.SECOND_AGE_LINDON_CAPE, new Item.Settings());
     //endregion
 
     //region WOODLAND_REALM

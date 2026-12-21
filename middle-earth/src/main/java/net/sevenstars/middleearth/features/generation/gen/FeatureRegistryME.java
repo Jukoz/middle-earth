@@ -10,6 +10,7 @@ import net.sevenstars.middleearth.features.generation.worldfeatures.deltas.Delta
 import net.sevenstars.middleearth.features.generation.worldfeatures.growth.MultifaceStateFeature;
 import net.sevenstars.middleearth.features.generation.worldfeatures.growth.MultifaceStateFeatureConfig;
 import net.sevenstars.middleearth.features.generation.worldfeatures.ores.FastOreFeature;
+import net.sevenstars.middleearth.features.generation.worldfeatures.ores.LocalGravelOreFeature;
 import net.sevenstars.middleearth.features.generation.worldfeatures.ores.OreFeature;
 import net.sevenstars.middleearth.features.generation.worldfeatures.ores.OreFeatureConfigME;
 import net.sevenstars.middleearth.features.generation.worldfeatures.ores.SurfaceOreFeature;
@@ -36,6 +37,7 @@ public class FeatureRegistryME {
     public static Feature<ColumnsFeatureConfig> COLUMNS = register("columns", new ColumnsFeature(ColumnsFeatureConfig.CODEC));
     public static Feature<BigBoulderFeatureConfig> BIG_BOULDER = register("big_boulder", new BigBoulderFeature(BigBoulderFeatureConfig.CODEC));
     public static Feature<OreFeatureConfig> FAST_ORE = register("fast_ore", new FastOreFeature(OreFeatureConfig.CODEC));
+    public static Feature<OreFeatureConfig> LOCAL_GRAVEL_ORE = register("local_gravel_ore", new LocalGravelOreFeature(OreFeatureConfig.CODEC));
     public static Feature<OreFeatureConfigME> ORE = register("ore", new OreFeature(OreFeatureConfigME.CODEC));
     public static Feature<ChainFeatureConfig> CHAIN = register("chain", new ChainFeature(ChainFeatureConfig.CODEC));
     public static Feature<PlatedFoodFeatureConfig> PLATED_FOOD = register("plated_food", new PlatedFoodFeature(PlatedFoodFeatureConfig.CODEC));

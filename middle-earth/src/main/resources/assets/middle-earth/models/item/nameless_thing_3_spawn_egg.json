@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "middle-earth:item/nameless_thing_3_spawn_egg"
+  }
+}

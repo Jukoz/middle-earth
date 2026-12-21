@@ -7,14 +7,16 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.structure.Structure;
 import net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator;
+import net.sevenstars.middleearth.features.generation.chunkgen.map.MiddleEarthHeightMap;
 
 import java.util.Optional;
 
-// Structures in the keeps_off_water tag off water
+// Keeps every structure on Middle-earth ground off water: the sea, lakes, and rivers standing above sea level
 public final class StructureWater {
     // Small pieces of water are fine
     private static final int MAXIMUM_WATER_DEPTH = 2;
-    private static final int SAMPLE_STEP = 8;
+    // a stream a few blocks wide slips between wider samples
+    private static final int SAMPLE_STEP = 4;
     private static final int BURIED_DEPTH = 4;
 
     private StructureWater() {}
@@ -29,7 +31,6 @@ public final class StructureWater {
                 : Optional.of(new Structure.StructurePosition(planned.get().position(), Either.right(pieces)));
     }
 
-    // Every 8 blocks and the far edges
     private static boolean isFlooded(Structure.Context context, BlockBox box) {
         for(int x = box.getMinX(); x < box.getMaxX() + SAMPLE_STEP; x += SAMPLE_STEP) {
             for(int z = box.getMinZ(); z < box.getMaxZ() + SAMPLE_STEP; z += SAMPLE_STEP) {
@@ -40,10 +41,12 @@ public final class StructureWater {
         return false;
     }
 
+    // the same water level the chunk generator fills a column to
     private static boolean isFlooded(Structure.Context context, BlockBox box, int x, int z) {
         int ground = context.chunkGenerator().getHeight(x, z, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig());
-        // Water fills up to sea level
-        int waterDepth = context.chunkGenerator().getSeaLevel() + 1 - ground;
-        return box.getMaxY() >= ground - BURIED_DEPTH && waterDepth > MAXIMUM_WATER_DEPTH;
+        if(box.getMaxY() < ground - BURIED_DEPTH)
+            return false;
+        int water = Math.max(MiddleEarthHeightMap.waterHeight(MiddleEarthHeightMap.getBiomeFromMap(x, z), x, z), MiddleEarthHeightMap.riverWaterY(x, z));
+        return water + 1 - ground > MAXIMUM_WATER_DEPTH;
     }
 }

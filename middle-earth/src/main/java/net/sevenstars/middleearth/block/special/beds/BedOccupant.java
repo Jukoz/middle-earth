@@ -6,6 +6,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.world.ServerWorld;
+import net.sevenstars.middleearth.features.npcs.routine.RoutineSites;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -116,7 +117,7 @@ public record BedOccupant(Group group, Identifier place, String nestKind, String
         Map<Identifier, Integer> counts = new LinkedHashMap<>();
         for(int x = fromX; x <= toX; x++) {
             for(int z = fromZ; z <= toZ; z++) {
-                if(!world.isChunkLoaded(x, z))
+                if(!RoutineSites.isLoaded(world, x, z))
                     continue;
                 for(BlockEntity blockEntity : world.getChunk(x, z).getBlockEntities().values()) {
                     BlockPos at = blockEntity.getPos();

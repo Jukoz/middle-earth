@@ -1,0 +1,8 @@
+{
+  "biomes": [
+    "middle-earth:mirkwood_marshes",
+    "middle-earth:webbed_woods"
+  ],
+  "start": 0.1,
+  "end": 0.6
+}

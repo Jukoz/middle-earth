@@ -4,9 +4,12 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SnowBlock;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.Chunk;
+import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
+import net.sevenstars.middleearth.block.special.pointedBlocks.PointedStoneBlock;
 import net.sevenstars.middleearth.features.generation.biomes.caves.DepthBands;
 import net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator;
 import net.sevenstars.middleearth.features.generation.map.MiddleEarthMapRuntime;
@@ -23,6 +26,14 @@ public final class MistyCaveDecorator {
     private static final float WORM_CLUSTER_SCALE = 11;
     private static final int WORM_HASH_SALT = 4801;
     private static final int WORM_MAX_LENGTH = 6;
+
+    private static final float STALACTITE_INNER = 0.85f; // squared share of the lake radius
+    private static final int STALACTITE_CHANCE = 18; // out of 256
+    private static final int STALACTITE_SALT = 6151;
+    private static final int STALACTITE_MIN = 3;
+    private static final int STALACTITE_MAX = 9;
+    private static final int STALACTITE_CLEAR = 3; // blocks kept between a tip and the water
+    private static final float FLOW_REACH = 2; // blocks below a step that still count as its foot
 
     private static final float ICE_SHEET = 10; // noise scale, so ice comes in sheets
     private static final float ICE_SPREAD = 1.7f;
@@ -44,7 +55,11 @@ public final class MistyCaveDecorator {
         int startX = chunk.getPos().getStartX();
         int startZ = chunk.getPos().getStartZ();
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        for (Lake lake : lakes) glowWorms(chunk, blocks, caves, lake, startX, startZ, pos);
+        for (Lake lake : lakes) {
+            stalactites(chunk, blocks, caves, lake, startX, startZ, pos);
+            glowWorms(chunk, blocks, caves, lake, startX, startZ, pos);
+            riverFlow(chunk, blocks, lake, startX, startZ, pos);
+        }
         DepthBands.Edges[] edges = new DepthBands.Edges[CHUNK * CHUNK];
         for (int lx = 0; lx < CHUNK; lx++) {
             for (int lz = 0; lz < CHUNK; lz++) {
@@ -57,6 +72,49 @@ public final class MistyCaveDecorator {
             }
         }
         new MistyCaveSetPieces(chunk, blocks, caves, surfaceY, weights, edges).place();
+    }
+
+    // long basalt stalactites hanging from the dome, kept clear of the water
+    private static void stalactites(Chunk chunk, BlockBuffer blocks, MistyCaves caves, Lake lake, int startX, int startZ, BlockPos.Mutable pos) {
+        PointedStoneBlock basalt = (PointedStoneBlock) BlockRegistryME.POINTED_BASALT;
+        int top = lake.waterTop + (int) lake.ceilingMax() + 2;
+        for (int lx = 0; lx < CHUNK; lx++) {
+            for (int lz = 0; lz < CHUNK; lz++) {
+                int x = startX + lx;
+                int z = startZ + lz;
+                if (sq((x - lake.x) / lake.rx) + sq((z - lake.z) / lake.rz) > STALACTITE_INNER) continue;
+                int h = MistyCaves.mix(x + caves.offsetZ, z + caves.offsetX, STALACTITE_SALT);
+                if ((h & 0xFF) >= STALACTITE_CHANCE) continue;
+                int y = lake.waterTop + 1;
+                while (y <= top && blocks.get(x, y, z).isAir()) y++;
+                if (y > top || y - 1 - lake.waterTop < STALACTITE_CLEAR + 2) continue;
+                BlockState ceiling = blocks.get(x, y, z);
+                if (!ceiling.getFluidState().isEmpty() || ceiling.getBlock() instanceof PointedStoneBlock || !ceiling.isFullCube(chunk, pos.set(x, y, z))) continue;
+                int run = Math.min(STALACTITE_MIN + ((h >>> 8) & 0xFF) % (STALACTITE_MAX - STALACTITE_MIN + 1), y - 1 - lake.waterTop - STALACTITE_CLEAR);
+                for (int i = 0; i < run; i++) {
+                    blocks.put(x, y - 1 - i, z, basalt.pointing(Direction.DOWN, run - 1 - i, run));
+                }
+            }
+        }
+    }
+
+    // each one-block step of a river gets a fluid tick, so its water spills on down the channel as it is loaded
+    private static void riverFlow(Chunk chunk, BlockBuffer blocks, Lake lake, int startX, int startZ, BlockPos.Mutable pos) {
+        float[] place = new float[2];
+        for (int i = 0; i < lake.rivers; i++) {
+            for (int lx = 0; lx < CHUNK; lx++) {
+                for (int lz = 0; lz < CHUNK; lz++) {
+                    int x = startX + lx;
+                    int z = startZ + lz;
+                    lake.riverPlace(i, x + 0.5f, z + 0.5f, place);
+                    if (Float.isNaN(place[1]) || place[0] < 0 || Math.abs(place[1]) >= lake.riverHalfWidth(i, place[0])) continue;
+                    int surface = lake.riverSurface(place[0]);
+                    if (surface == lake.riverSurface(place[0] - FLOW_REACH)) continue;
+                    if (blocks.get(x, surface, z).getFluidState().isEmpty()) continue;
+                    chunk.markBlockForPostProcessing(pos.set(x, surface, z));
+                }
+            }
+        }
     }
 
     private static void glowWorms(Chunk chunk, BlockBuffer blocks, MistyCaves caves, Lake lake, int startX, int startZ, BlockPos.Mutable pos) {

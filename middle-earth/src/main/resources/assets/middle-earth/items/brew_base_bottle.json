@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "middle-earth:item/brew_base_bottle",
+    "tints": [{"type": "minecraft:dye", "default": -1}]
+  }
+}

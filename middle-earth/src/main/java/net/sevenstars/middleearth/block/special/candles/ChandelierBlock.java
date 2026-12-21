@@ -93,37 +93,35 @@ public class ChandelierBlock extends Block {
         return ActionResult.SUCCESS;
     }
 
+    private static final double WICK_Y = 12.5 * 0.0625;
+    private static final Vec3d[] WICKS_1 = {
+        new Vec3d(0.5, WICK_Y, -0.375), new Vec3d(0.5, WICK_Y, 1.375), new Vec3d(-0.375, WICK_Y, 0.5), new Vec3d(1.375, WICK_Y, 0.5),
+        new Vec3d(-0.125, WICK_Y, -0.125), new Vec3d(-0.125, WICK_Y, 1.125), new Vec3d(1.125, WICK_Y, -0.125), new Vec3d(1.125, WICK_Y, 1.125)
+    };
+    private static final Vec3d[] WICKS_2 = {
+        new Vec3d(-0.25, WICK_Y, -0.25), new Vec3d(-0.25, WICK_Y, 1.25), new Vec3d(1.25, WICK_Y, -0.25), new Vec3d(1.25, WICK_Y, 1.25),
+        new Vec3d(-0.25, WICK_Y, 0.5), new Vec3d(0.5, WICK_Y, 1.25), new Vec3d(0.5, WICK_Y, -0.25), new Vec3d(1.25, WICK_Y, 0.5)
+    };
+
+    // a few random wicks a call and at most one crackle, rather than every wick rolling its own sound
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (state.get(LIT)) {
-            if(state.get(VARIANT) == 1) {
-                spawnCandleParticles(world, pos.toCenterPos().add(0.5, 12.5 * 0.0625, -0.375), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(0.5, 12.5 * 0.0625, 1.375), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(-0.375, 12.5 * 0.0625, 0.5), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(1.375, 12.5 * 0.0625, 0.5), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(-0.125, 12.5 * 0.0625, -0.125), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(-0.125, 12.5 * 0.0625, 1.125), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(1.125, 12.5 * 0.0625, -0.125), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(1.125, 12.5 * 0.0625, 1.125), random);
-            } else if(state.get(VARIANT) == 2) {
-                spawnCandleParticles(world, pos.toCenterPos().add(-0.25, 12.5 * 0.0625, -0.25), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(-0.25, 12.5 * 0.0625, 1.25), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(1.25, 12.5 * 0.0625, -0.25), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(1.25, 12.5 * 0.0625, 1.25), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(-0.25, 12.5 * 0.0625, 0.5), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(0.5, 12.5 * 0.0625, 1.25), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(0.5, 12.5 * 0.0625, -0.25), random);
-                spawnCandleParticles(world, pos.toCenterPos().add(1.25, 12.5 * 0.0625, 0.5), random);
+            Vec3d[] wicks = state.get(VARIANT) == 1 ? WICKS_1 : WICKS_2;
+            Vec3d centre = pos.toCenterPos();
+            boolean sound = random.nextFloat() < 0.3F;
+            for (int n = 3 + random.nextInt(2); n > 0; n--) {
+                spawnCandleParticles(world, centre.add(wicks[random.nextInt(wicks.length)]), random, sound);
+                sound = false;
             }
         }
     }
 
-    protected static void spawnCandleParticles(World world, Vec3d vec3d, Random random) {
-        float f = random.nextFloat();
-        if (f < 0.3F) {
+    protected static void spawnCandleParticles(World world, Vec3d vec3d, Random random, boolean sound) {
+        if (sound) {
+            world.playSoundClient(vec3d.x, vec3d.y, vec3d.z, SoundEvents.BLOCK_CANDLE_AMBIENT, SoundCategory.BLOCKS, 1.0F + random.nextFloat(), random.nextFloat() * 0.7F + 0.3F, false);
+        }
+        if (random.nextFloat() < 0.3F) {
             world.addParticleClient(ParticleTypes.SMOKE, vec3d.x - 0.5f, vec3d.y - 0.5f, vec3d.z - 0.5f, 0.0, 0.0, 0.0);
-            if (f < 0.17F) {
-                world.playSoundClient(vec3d.x, vec3d.y, vec3d.z, SoundEvents.BLOCK_CANDLE_AMBIENT, SoundCategory.BLOCKS, 1.0F + random.nextFloat(), random.nextFloat() * 0.7F + 0.3F, false);
-            }
         }
         world.addParticleClient(ParticleTypes.SMALL_FLAME, vec3d.x - 0.5f, vec3d.y - 0.5f, vec3d.z - 0.5f, 0.0, 0.0, 0.0);
     }

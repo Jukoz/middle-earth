@@ -1,0 +1,22 @@
+{
+  "biomes": [
+    "middle-earth:grey_mountains",
+    "middle-earth:grey_mountains_base",
+    "middle-earth:grey_mountains_peaks",
+    "middle-earth:grey_ashen_woods",
+    "middle-earth:grey_forest",
+    "middle-earth:grey_plains"
+  ],
+  "coverage": 0.75,
+  "darkness": 0.35,
+  "tint": [
+    0.88,
+    0.9,
+    0.95
+  ],
+  "base": 390,
+  "thickness": 120,
+  "caps": 1.0,
+  "mist": 0.4,
+  "cold": 0.75
+}

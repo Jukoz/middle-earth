@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.block.registration;
 
+import net.sevenstars.middleearth.block.special.skull.OrcSkullBlock;
 import net.sevenstars.middleearth.features.storage.block.CrateBlock;
 import net.sevenstars.middleearth.features.storage.block.ThinBarrelBlock;
 
@@ -124,10 +125,19 @@ public class DecorativeBlockRegistryME {
             TrialSpawnerBlock::new, AbstractBlock.Settings.copy(Blocks.TRIAL_SPAWNER));
     public static final Block SPIDER_VAULT = registerBlock("spider_vault",
             VaultBlock::new, AbstractBlock.Settings.copy(Blocks.VAULT).nonOpaque());
+    public static final Block BARROW_SARCOPHAGUS_SPAWNER = registerBlock("barrow_sarcophagus_spawner",
+            net.sevenstars.middleearth.block.special.trial.BarrowTrialSpawner::new, AbstractBlock.Settings.copy(Blocks.TRIAL_SPAWNER));
+    public static final Block BARROW_VAULT = registerBlock("barrow_vault",
+            VaultBlock::new, AbstractBlock.Settings.copy(Blocks.VAULT).nonOpaque());
 
     public static final Block OLD_SKULL = registerBlockWithItem("old_skull",
             OldSkullBlock::new, AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).nonOpaque().sounds(BlockSoundGroup.BONE));
     public static final Block SKELETON = registerBlockWithItem("skeleton",
+            SkeletonBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.PALE_YELLOW)
+                    .instrument(NoteBlockInstrument.XYLOPHONE).strength(0.5F).sounds(BlockSoundGroup.BONE));
+    public static final Block ORC_SKULL = registerBlockWithItem("orc_skull",
+            OrcSkullBlock::new, AbstractBlock.Settings.copy(Blocks.SKELETON_SKULL).nonOpaque().sounds(BlockSoundGroup.BONE));
+    public static final Block ORC_SKELETON = registerBlockWithItem("orc_skeleton",
             SkeletonBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.PALE_YELLOW)
                     .instrument(NoteBlockInstrument.XYLOPHONE).strength(0.5F).sounds(BlockSoundGroup.BONE));
 
@@ -173,6 +183,18 @@ public class DecorativeBlockRegistryME {
             FlipStatueBlock::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque().requiresTool());
     public static final Block GALONN_STATUE = registerBlock("galonn_statue",
             StatueBlock::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque().requiresTool());
+    // the galonn statue in white marble, for First Age elven ruins
+    public static final Block NOLDORIN_STATUE = registerBlock("noldorin_statue",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
+    // weathered versions for the ruins: aged, cracked, mossy, and broken with its head on the ground
+    public static final Block NOLDORIN_STATUE_AGED = registerBlock("noldorin_statue_aged",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
+    public static final Block NOLDORIN_STATUE_CRACKED = registerBlock("noldorin_statue_cracked",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
+    public static final Block NOLDORIN_STATUE_MOSSY = registerBlock("noldorin_statue_mossy",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
+    public static final Block NOLDORIN_STATUE_RUINED = registerBlock("noldorin_statue_ruined",
+            StatueBlock::new, AbstractBlock.Settings.copy(Blocks.CALCITE).nonOpaque().requiresTool());
     public static final Block KHAGALABAN_STATUE = registerBlock("khagalaban_statue",
             StatueBlock::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque().requiresTool());
     public static final Block MEDGON_SPIKE = registerBlock("medgon_spike",
@@ -195,6 +217,11 @@ public class DecorativeBlockRegistryME {
 
     public static final Block TAPPER = registerBlock("tapper",
             TapperBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD).breakInstantly().nonOpaque());
+
+    public static final Block BEAM_AGED_WOOD = registerBlockWithItem("beam_aged_wood",
+            WoodBeam::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD));
+    public static final Block BEAM_TREATED_WOOD = registerBlockWithItem("beam_treated_wood",
+            WoodBeam::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD));
 
     public static final Block WOOD_FRAMED_WINDOW = registerBlockWithItem("wood_framed_window",
             TransparentBlock::new, AbstractBlock.Settings.copy(Blocks.GLASS));
@@ -459,6 +486,12 @@ public class DecorativeBlockRegistryME {
             WateringCanBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).nonOpaque().requiresTool());
     public static final Block POTTED_ASPEN_SAPLING = registerBlock("potted_aspen_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.ASPEN_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_ASH_SAPLING = registerBlock("potted_ash_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.ASH_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_LINDEN_SAPLING = registerBlock("potted_linden_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.LINDEN_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_ROWAN_SAPLING = registerBlock("potted_rowan_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.ROWAN_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_BEECH_SAPLING = registerBlock("potted_beech_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.BEECH_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_CHESTNUT_SAPLING = registerBlock("potted_chestnut_sapling",
@@ -489,6 +522,10 @@ public class DecorativeBlockRegistryME {
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.PINE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_BLACK_PINE_SAPLING = registerBlock("potted_black_pine_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.BLACK_PINE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_DELDUWATH_PINE_SAPLING = registerBlock("potted_delduwath_pine_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.DELDUWATH_PINE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_THON_VELEG_SAPLING = registerBlock("potted_thon_veleg_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.THON_VELEG_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_WHITE_SPRUCE_SAPLING = registerBlock("potted_white_spruce_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.WHITE_SPRUCE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_WILLOW_SAPLING = registerBlock("potted_willow_sapling",
@@ -554,6 +591,8 @@ public class DecorativeBlockRegistryME {
     public static final Block BROWN_AMPHORA = registerBlockWithItem("brown_amphora",
             AmphoraBlock::new, AbstractBlock.Settings.copy(Blocks.DECORATED_POT).nonOpaque());
     public static final Block GRAY_VASE = registerBlockWithItem("gray_vase",
+            AmphoraBlock::new, AbstractBlock.Settings.copy(Blocks.DECORATED_POT).nonOpaque());
+    public static final Block DWARVEN_VASE = registerBlockWithItem("dwarven_vase",
             AmphoraBlock::new, AbstractBlock.Settings.copy(Blocks.DECORATED_POT).nonOpaque());
 
     public static final Block BROWN_JAR = registerBlockWithItem("brown_jar",
@@ -780,6 +819,15 @@ public class DecorativeBlockRegistryME {
             AbstractBlock.Settings.create().replaceable().noCollision().dropsNothing().nonOpaque().noBlockBreakParticles()
                     .luminance(state -> state.get(BeamLightBlock.LEVEL))
                     .pistonBehavior(PistonBehavior.DESTROY));
+
+    // mended from finds in the island ruins
+    public static final Block NOLDORIN_VASE = registerBlockWithItem("noldorin_vase",
+            net.sevenstars.middleearth.block.special.relics.NoldorinVaseBlock::new, AbstractBlock.Settings.create().strength(0.6f).sounds(BlockSoundGroup.DECORATED_POT).nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block NOLDORIN_MOSAIC = registerBlockWithItem("noldorin_mosaic",
+            Block::new, AbstractBlock.Settings.copy(Blocks.CALCITE).requiresTool());
+    // Opens the customisation screen for every race
+    public static final Block STANDING_MIRROR = registerBlockWithItem("standing_mirror",
+            net.sevenstars.middleearth.block.special.StandingMirrorBlock::new, AbstractBlock.Settings.create().strength(1.5f).sounds(BlockSoundGroup.WOOD).nonOpaque().pistonBehavior(PistonBehavior.DESTROY), new Item.Settings().maxCount(1));
 
     public static Block registerBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings) {
         return BlockRegistrar.register(name, factory, settings);

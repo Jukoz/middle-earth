@@ -1,0 +1,80 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "middle-earth:brew",
+    "on_true": {
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:condition",
+            "property": "minecraft:custom_model_data",
+            "index": 1,
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "middle-earth:item/vessel/icon/gold_cup_sparkling",
+              "tints": [
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                },
+                {
+                  "type": "minecraft:dye",
+                  "default": -1
+                },
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                }
+              ]
+            },
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "middle-earth:item/vessel/icon/gold_cup_filled",
+              "tints": [
+                {
+                  "type": "minecraft:constant",
+                  "value": -1
+                },
+                {
+                  "type": "minecraft:dye",
+                  "default": -1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/vessel/gold_cup_filled",
+        "tints": [
+          {
+            "type": "minecraft:dye",
+            "default": -1
+          }
+        ]
+      }
+    },
+    "on_false": {
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/vessel/icon/gold_cup"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/vessel/gold_cup"
+      }
+    }
+  }
+}

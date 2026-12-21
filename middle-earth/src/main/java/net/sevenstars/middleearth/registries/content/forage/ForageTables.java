@@ -37,7 +37,7 @@ public class ForageTables {
         land("forest", ConventionalBiomeTags.IS_FOREST, LAND, "minecraft:brown_mushroom", "minecraft:red_mushroom", "minecraft:sweet_berries", "strawberries", "wild_garlic", "nettles", "minecraft:stick");
         land("hill", ConventionalBiomeTags.IS_HILL, LAND, "heather", "thistle", "wild_garlic", "wild_onion", "tough_berries");
         land("river", ConventionalBiomeTags.IS_RIVER, LAND, "reeds", "rushes", "wild_leek", "minecraft:brown_mushroom");
-        land("beach", ConventionalBiomeTags.IS_BEACH, LAND, "minecraft:kelp", "wild_leek", "rushes", "swan_feather");
+        land("beach", ConventionalBiomeTags.IS_BEACH, LAND, "minecraft:kelp", "wild_leek", "rushes", "swan_feather", "salt", "raw_crab_claw");
         land("savanna", ConventionalBiomeTags.IS_SAVANNA, LAND, "wild_tomato", "wild_bell_pepper", "wild_cucumber", "thistle");
         land("taiga", ConventionalBiomeTags.IS_TAIGA, HARSH_LAND, "minecraft:sweet_berries", "tough_berries", "minecraft:brown_mushroom", "heather", "minecraft:stick");
         land("swamp", ConventionalBiomeTags.IS_SWAMP, HARSH_LAND, "reeds", "rushes", "minecraft:brown_mushroom", "minecraft:red_mushroom", "wild_garlic");
@@ -52,8 +52,12 @@ public class ForageTables {
         realm("lothlorien", List.of("lorien_edge"), "elanor", "niphredil", "mallos", "strawberries", "minecraft:sweet_berries");
         // Evermind grows on the burial mounds of the kings
         realm("rohan", List.of("the_wold"), "simbelmyne", "wild_wheat", "wild_onion", "wild_carrot", "heather");
-        realm("ithilien", "athelas", "lavender", "wild_garlic", "wild_onion", "thistle", "strawberries");
-        realm("gondor", List.of("anorien", "lebennin", "lossarnach", "lamedon", "belfalas", "pelennor", "osgiliath"), "athelas", "wild_wheat", "wild_lettuce", "wild_onion", "lavender");
+        realm("ithilien", "athelas", "lavender", "wild_garlic", "wild_onion", "thistle", "strawberries", "red_grapes");
+        realm("dorwinion", "red_grapes", "red_grapes", "white_grapes", "lavender", "wild_onion", "strawberries");
+        realm("lindon", "white_grapes", "white_grapes", "red_grapes", "lavender", "strawberries", "minecraft:apple");
+        // the shores keep the beach finds rather than Lindon's grapes
+        realm("lindon_shores", "minecraft:kelp", "wild_leek", "rushes", "swan_feather", "salt", "raw_crab_claw");
+        realm("gondor", List.of("anorien", "lebennin", "lossarnach", "lamedon", "belfalas", "pelennor", "osgiliath"), "athelas", "wild_wheat", "wild_lettuce", "wild_onion", "lavender", "red_grapes", "white_grapes");
         realm("mirkwood", "minecraft:brown_mushroom", "minecraft:red_mushroom", "ghostshroom", "nettles", "minecraft:stick");
         realm("mordor", List.of("gorgoroth", "udun", "nurn", "morgul", "mount_doom"), "thistle", "minecraft:bone", "minecraft:dead_bush");
     }

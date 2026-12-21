@@ -4,6 +4,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
 import net.minecraft.server.world.ServerWorld;
+import net.sevenstars.middleearth.features.npcs.routine.RoutineSites;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -37,7 +38,7 @@ final class TravelTargets {
             return null;
         int blockX = MathHelper.floor(x);
         int blockZ = MathHelper.floor(z);
-        if(!world.isChunkLoaded(blockX >> 4, blockZ >> 4))
+        if(!RoutineSites.isLoaded(world, blockX >> 4, blockZ >> 4))
             return null;
         BlockPos pos = new BlockPos(blockX, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockX, blockZ), blockZ);
         if(!world.getFluidState(pos).isEmpty() || !world.getFluidState(pos.down()).isEmpty())

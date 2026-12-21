@@ -23,6 +23,7 @@ import net.sevenstars.middleearth.features.world.settlement.CommandSettlement;
 import net.sevenstars.middleearth.features.world.settlement.SettlementDays;
 import net.sevenstars.middleearth.features.world.settlement.SettlementTicks;
 import net.sevenstars.middleearth.features.world.settlement.Settlements;
+import net.sevenstars.middleearth.features.world.structure.RegionalStone;
 
 /** The World Update feature: registers its data, saves, player data, events, performance tools, settlements and prices, and fellowships. */
 public class WorldUpdate implements Feature {
@@ -38,6 +39,7 @@ public class WorldUpdate implements Feature {
         PathQueue.register();
         CommandRegistrationCallback.EVENT.register(CommandWorldPerformance::register);
         Settlements.register();
+        RegionalStone.register();
         SettlementTicks.register();
         SettlementDays.register();
         NameFilter.register();

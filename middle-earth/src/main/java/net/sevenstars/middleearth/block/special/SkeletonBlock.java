@@ -4,7 +4,12 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.Waterloggable;
+import net.minecraft.block.entity.BlockEntity;
+import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
+import net.sevenstars.middleearth.block.special.remains.RemainsBlockEntity;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -31,8 +36,11 @@ import net.minecraft.world.tick.ScheduledTickView;
 
 import java.util.Objects;
 
-// waterloggable, so flowing water fills around it instead of washing it away
-public class SkeletonBlock extends Block implements Waterloggable {
+// waterloggable, so flowing water fills around it instead of washing it away; wears gear (RemainsBlockEntity):
+// right-click with gear puts it on, an empty hand takes the last piece off, sneak + empty hand cycles the pose
+public class SkeletonBlock extends Block implements Waterloggable, BlockEntityProvider {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     private static final int MAX_POSES = 9;
     public static final IntProperty POSE = IntProperty.of("pose", 1, MAX_POSES);
     public static final EnumProperty<Direction> HORIZONTAL_FACING = Properties.HORIZONTAL_FACING;
@@ -49,13 +57,25 @@ public class SkeletonBlock extends Block implements Waterloggable {
     }
 
     @Override
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return RemainsBlockEntity.useWithItem(stack, world, pos, player);
+    }
+
+    @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (world.isClient()) {
-            return ActionResult.SUCCESS;
-        }  else {
-            world.setBlockState(pos, state.cycle(POSE));
+        if (!player.isSneaking()) return RemainsBlockEntity.useEmpty(world, pos, player);
+        if (!player.getMainHandStack().isEmpty()) return ActionResult.PASS;
+        if (!world.isClient()) {
+            BlockState next = state.cycle(POSE);
+            if (world.getBlockEntity(pos) instanceof RemainsBlockEntity remains) remains.shed(world, next);
+            world.setBlockState(pos, next);
         }
         return ActionResult.SUCCESS;
+    }
+
+    @Override
+    public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new RemainsBlockEntity(BlockEntityRegistryME.SKELETON, pos, state);
     }
 
     public BlockState getPlacementState(ItemPlacementContext ctx) {
@@ -89,6 +109,11 @@ public class SkeletonBlock extends Block implements Waterloggable {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         int pose = state.get(POSE);
         if(pose == 1 || pose == 2 || pose == 9) return Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
         else if(pose == 6 || pose == 7) return Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 4.0, 14.0);

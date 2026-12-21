@@ -475,7 +475,8 @@ public final class RefineryMelt {
         }
         purity = (int) Math.max(0, Math.min(100, Math.round(100 - remaining - loss)));
         double fraction = all <= 0 ? 1 : cleared / all;
-        left = mode == RefineryCrucible.Mode.RING ? 1 : (int) Math.floor(baseCount + baseCount * fraction);
+        // ithildin dust takes no clearing bonus: one pour is always 9 dust
+        left = mode == RefineryCrucible.Mode.RING ? 1 : metal.isPowder() ? baseCount : (int) Math.floor(baseCount + baseCount * fraction);
     }
 
     public @Nullable ItemStack pour() {
@@ -491,7 +492,8 @@ public final class RefineryMelt {
             nuggets = 0;
             return new ItemStack(metal.getNugget(), count);
         }
-        return new ItemStack(metal.getIngot());
+        // a powder has no ingot: each piece is a nugget mould's 9
+        return metal.isPowder() ? new ItemStack(metal.getNugget(), 9) : new ItemStack(metal.getIngot());
     }
 
     public @Nullable RegistryKey<RingMetal> ringMetal() {

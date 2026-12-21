@@ -1,0 +1,69 @@
+{
+  "name": "middle-earth:himring/l1_rooms",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l1/storeroom",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l1/cellar",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l1/armoury",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l1/barracks",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l1/guardpost",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l1/cells",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l1/scriptorium",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    }
+  ]
+}

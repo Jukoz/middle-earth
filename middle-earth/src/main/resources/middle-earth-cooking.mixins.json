@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.sevenstars.middleearth.mixin.cooking",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "WaybreadExhaustionMixin",
+    "WaybreadRegenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -52,9 +52,9 @@ public class PalmFoliagePlacer extends FoliagePlacer {
     protected void generate(TestableWorld world, BlockPlacer placer, Random random, TreeFeatureConfig config, int trunkHeight, TreeNode treeNode, int foliageHeight, int radius, int offset) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        int count = 6 + (int) (Math.random() * 2);
+        int count = 6 + (int) (random.nextDouble() * 2);
         double angle = (float) (360 / count);
-        double offsetAngle = Math.random() * 20;
+        double offsetAngle = random.nextDouble() * 20;
 
         for (int i = 0; i < count; i++) {
             createArcBranch(world, placer, random, mutable, config, treeNode.getCenter().add(0, offset, 0), this.baseHeight,
@@ -63,7 +63,7 @@ public class PalmFoliagePlacer extends FoliagePlacer {
 
         count--;
         angle = (float) (360 / count);
-        offsetAngle += Math.random() * 20;
+        offsetAngle += random.nextDouble() * 20;
         for (int i = 0; i < count; i++) {
             createArcBranch(world, placer, random, mutable, config, treeNode.getCenter().add(0, offset, 0), this.baseHeight,
                     (angle * i) + offsetAngle, this.acceleration - 0.05f, this.velocity + 0.85f);

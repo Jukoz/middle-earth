@@ -44,7 +44,8 @@ public class AnvilBonkParticle extends BillboardParticle {
         super.tick();
         if (!this.dead) {
             float f = (float) this.age / (float) this.maxAge;
-            if (this.random.nextFloat() > f) {
+            // a puff every third tick keeps the trail without a smoke particle per spark per tick
+            if (this.age % 3 == 0 && this.random.nextFloat() > f) {
                 this.world.addParticleClient(ParticleTypes.SMOKE, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
             }
             this.updateSprite(spriteProvider);

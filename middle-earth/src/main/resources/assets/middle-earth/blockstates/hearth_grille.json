@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "joined=none": {
+   "model": "middle-earth:block/hearth_grille"
+  },
+  "joined=north": {
+   "model": "middle-earth:block/hearth_grille_joined"
+  },
+  "joined=east": {
+   "model": "middle-earth:block/hearth_grille_joined",
+   "y": 90
+  },
+  "joined=south": {
+   "model": "middle-earth:block/hearth_grille_joined",
+   "y": 180
+  },
+  "joined=west": {
+   "model": "middle-earth:block/hearth_grille_joined",
+   "y": 270
+  }
+ }
+}

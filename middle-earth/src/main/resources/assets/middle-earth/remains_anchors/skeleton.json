@@ -1,0 +1,258 @@
+{
+  "poses": {
+    "1": {
+      "heads": [
+        {
+          "at": [8.0, 11.222, 13.364],
+          "rotation": [-45, 0, 0],
+          "scale": 1.025
+        }
+      ],
+      "chest": {
+        "at": [8, 12, 13.9],
+        "rotation": [0, 0, 0],
+        "right_arm": [-20, 0, 0],
+        "left_arm": [-20, 0, 0],
+        "right_leg": [-90, 0, 0],
+        "left_leg": [-90, 0, 0]
+      },
+      "props": [
+        {
+          "at": [14, 0, 5],
+          "yaw": 15,
+          "blade": "stuck",
+          "shield": "upright"
+        },
+        {
+          "at": [2, 0, 6],
+          "yaw": -60,
+          "blade": "flat",
+          "shield": "flat"
+        }
+      ]
+    },
+    "2": {
+      "heads": [
+        {
+          "at": [4.0, 1.9, 11.0],
+          "rotation": [0, 0, 0],
+          "scale": 1.025
+        }
+      ],
+      "chest": {
+        "at": [4, 5, 13],
+        "rotation": [0, 0, 90],
+        "right_arm": [-90, 0, 0],
+        "left_arm": [-60, 0, 0],
+        "right_leg": [-90, 0, 0],
+        "left_leg": [-90, 0, 0]
+      },
+      "props": [
+        {
+          "at": [8, 0, 3],
+          "yaw": 80,
+          "blade": "flat",
+          "shield": "flat"
+        },
+        {
+          "at": [12, 0, 3],
+          "yaw": -20,
+          "blade": "stuck",
+          "shield": "upright"
+        }
+      ]
+    },
+    "3": {
+      "heads": [
+        {
+          "at": [8.0, 1.636, 14.222],
+          "rotation": [45, 0, 0],
+          "scale": 1.025
+        }
+      ],
+      "chest": {
+        "at": [8, 2.1, 14],
+        "rotation": [90, 0, 0],
+        "right_arm": [0, 0, 0],
+        "left_arm": [0, 0, 0],
+        "right_leg": [0, 0, 0],
+        "left_leg": [0, 0, 0]
+      },
+      "props": [
+        {
+          "at": [14, 0, 8],
+          "yaw": 90,
+          "blade": "flat",
+          "shield": "flat"
+        },
+        {
+          "at": [2, 0, 3],
+          "yaw": 0,
+          "blade": "stuck",
+          "shield": "upright"
+        }
+      ]
+    },
+    "4": {
+      "heads": [
+        {
+          "at": [11.657, 1.377, 10.0],
+          "rotation": [0, 0, -22.5],
+          "scale": 1.025
+        }
+      ],
+      "chest": {
+        "at": [5, 3, 14],
+        "rotation": [90, 0, 0],
+        "right_arm": [0, 0, 0],
+        "left_arm": [0, 0, 0]
+      },
+      "props": [
+        {
+          "at": [13, 0, 3],
+          "yaw": 60,
+          "blade": "flat",
+          "shield": "flat"
+        },
+        {
+          "at": [2, 0, 15],
+          "yaw": 0,
+          "blade": "stuck",
+          "shield": "upright"
+        }
+      ]
+    },
+    "5": {
+      "heads": [],
+      "chest": {
+        "at": [5, 3, 14],
+        "rotation": [90, 0, 0],
+        "right_arm": [0, 0, 0],
+        "left_arm": [0, 0, 0]
+      },
+      "props": [
+        {
+          "at": [13, 0, 3],
+          "yaw": 60,
+          "blade": "flat",
+          "shield": "flat"
+        },
+        {
+          "at": [2, 0, 15],
+          "yaw": 0,
+          "blade": "stuck",
+          "shield": "upright"
+        }
+      ]
+    },
+    "6": {
+      "heads": [],
+      "chest": {
+        "at": [8, 2.1, 14],
+        "rotation": [90, 0, 0]
+      },
+      "props": [
+        {
+          "at": [14, 0, 8],
+          "yaw": 90,
+          "blade": "flat",
+          "shield": "flat"
+        },
+        {
+          "at": [2, 0, 3],
+          "yaw": 0,
+          "blade": "stuck",
+          "shield": "upright"
+        }
+      ]
+    },
+    "7": {
+      "heads": [],
+      "props": [
+        {
+          "at": [8, 0, 8],
+          "yaw": 35,
+          "blade": "flat",
+          "shield": "flat"
+        },
+        {
+          "at": [3, 0, 4],
+          "yaw": 0,
+          "blade": "stuck",
+          "shield": "upright"
+        }
+      ]
+    },
+    "8": {
+      "heads": [
+        {
+          "at": [11.0, -0.1, 5.0],
+          "rotation": [0, -17.5, 0],
+          "scale": 1.025
+        },
+        {
+          "at": [5.0, 0, 12.0],
+          "rotation": [0, 12.5, 0],
+          "scale": 1.0
+        }
+      ],
+      "props": [
+        {
+          "at": [3, 0, 3],
+          "yaw": 0,
+          "blade": "stuck",
+          "shield": "upright"
+        },
+        {
+          "at": [12, 0, 13],
+          "yaw": -30,
+          "blade": "flat",
+          "shield": "flat"
+        }
+      ]
+    },
+    "9": {
+      "heads": [
+        {
+          "at": [14.0, -0.1, 3.0],
+          "rotation": [0, -17.5, 0],
+          "scale": 1.025
+        },
+        {
+          "at": [5.0, -0.1, 14.0],
+          "rotation": [0, 12.5, 0],
+          "scale": 1.025
+        },
+        {
+          "at": [14.0, 0, 14.0],
+          "rotation": [0, -42.5, 0],
+          "scale": 1.0
+        },
+        {
+          "at": [9.0, 8, 8.0],
+          "rotation": [0, 12.5, 0],
+          "scale": 1.0
+        },
+        {
+          "at": [5.0, 0, 4.0],
+          "rotation": [0, 42.5, 0],
+          "scale": 1.0
+        }
+      ],
+      "props": [
+        {
+          "at": [15, 0, 8],
+          "yaw": 0,
+          "blade": "stuck",
+          "shield": "upright"
+        },
+        {
+          "at": [2, 0, 2],
+          "yaw": 45,
+          "blade": "leaning",
+          "shield": "flat"
+        }
+      ]
+    }
+  }
+}

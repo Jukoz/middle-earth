@@ -1,0 +1,14 @@
+{
+  "color": 13624280,
+  "strength": 0,
+  "nutrition": 1,
+  "saturation": 0.4,
+  "hot": true,
+  "effects": [
+    {
+      "id": "minecraft:resistance",
+      "duration": 300,
+      "amplifier": 0
+    }
+  ]
+}

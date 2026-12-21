@@ -1,32 +1,32 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=north,place=stand": {
+      "model": "middle-earth:block/crockpot"
+    },
+    "facing=east,place=stand": {
       "model": "middle-earth:block/crockpot",
       "y": 90
     },
-    "facing=north": {
-      "model": "middle-earth:block/crockpot"
-    },
-    "facing=south": {
+    "facing=south,place=stand": {
       "model": "middle-earth:block/crockpot",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,place=stand": {
       "model": "middle-earth:block/crockpot",
       "y": 270
     },
-    "facing=east,hanging=true": {
+    "facing=north,place=hanging": {
+      "model": "middle-earth:block/crockpot_hanging"
+    },
+    "facing=east,place=hanging": {
       "model": "middle-earth:block/crockpot_hanging",
       "y": 90
     },
-    "facing=north,hanging=true": {
-      "model": "middle-earth:block/crockpot_hanging"
-    },
-    "facing=south,hanging=true": {
+    "facing=south,place=hanging": {
       "model": "middle-earth:block/crockpot_hanging",
       "y": 180
     },
-    "facing=west,hanging=true": {
+    "facing=west,place=hanging": {
       "model": "middle-earth:block/crockpot_hanging",
       "y": 270
     }

@@ -48,7 +48,8 @@ public final class BiomeAmbianceME {
     // Marshes, troll country & the pools of the wastes under cloud
     public static final BiomeAmbianceME OVERCAST = sky(0x9CA8AB, 0x8D999B)
             .withParticles(Particles.MIST);
-    public static final BiomeAmbianceME SNOWSTORM = sky(0xB4C0CC, 0xC6D0D8).withFog(0.0f, 0.35f)
+    // the whiteout comes only with the storm; under a clear sky the summit keeps a light high haze and its view
+    public static final BiomeAmbianceME SNOWSTORM = sky(0xB4C0CC, 0xC6D0D8).withWeatherFog(0.0f, 0.35f, 0.5f, 1.0f)
             .withParticles(Particles.SNOW_HEAVY);
     public static final BiomeAmbianceME GREY = sky(0xB9B9B9, 0x817770);
     public static final BiomeAmbianceME GUNDABAD = sky(0xACA9B1, 0xA5A5B1);
@@ -65,6 +66,11 @@ public final class BiomeAmbianceME {
     public static final BiomeAmbianceME DARK_MIRKWOOD = sky(0x50698C, 0x49584B);
     public static final BiomeAmbianceME MIRKWOOD_MARSH = sky(0x6A87A0, 0x869CA2)
             .withParticles(Particles.MIST);
+    // Taur-nu-Fuin: Sauron's mist lies on the pines always, rain or none
+    public static final BiomeAmbianceME TAUR_NU_FUIN = sky(0x3A4250, 0x262C2A).withFog(-0.05f, 0.3f)
+            .withParticles(Particles.MIST_THICK)
+            .withSounds(Sounds.MIRKWOOD)
+            .withGloom(0.55f);
     public static final BiomeAmbianceME DOL_GULDUR = sky(0x383A70, 0x4D4955)
             .withParticles(Particles.CINDERS)
             .withSounds(Sounds.HAUNTED);
@@ -126,12 +132,22 @@ public final class BiomeAmbianceME {
     @Nullable
     private final Sounds sounds;
 
+    // share of the daylight that reaches the ground under a lasting shroud, 1 for none
+    private final float gloom;
+
     private BiomeAmbianceME(int skyColor, int fogColor, @Nullable Fog fog, @Nullable Particles particles, @Nullable Sounds sounds) {
+        this(skyColor, fogColor, fog, particles, sounds, 1);
+    }
+
+    private BiomeAmbianceME(int skyColor, int fogColor, @Nullable Fog fog, @Nullable Particles particles, @Nullable Sounds sounds, float gloom) {
         this.skyColor = requireColor("sky", skyColor);
         this.fogColor = requireColor("fog", fogColor);
         this.fog = fog;
         this.particles = particles;
         this.sounds = sounds;
+        if(!(gloom > 0 && gloom <= 1))
+            throw new IllegalArgumentException("The gloom %s must be above 0 and at most 1".formatted(gloom));
+        this.gloom = gloom;
     }
 
     public static BiomeAmbianceME sky(int skyColor, int fogColor) {
@@ -139,36 +155,41 @@ public final class BiomeAmbianceME {
     }
 
     public BiomeAmbianceME withSky(int skyColor, int fogColor) {
-        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, sounds);
+        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, sounds, gloom);
     }
 
     // Both values are fractions of the view distance. A negative start thickens the fog at the camera
     public BiomeAmbianceME withFog(float start, float end) {
-        return new BiomeAmbianceME(skyColor, fogColor, new Fog(start, end), particles, sounds);
+        return new BiomeAmbianceME(skyColor, fogColor, new Fog(start, end), particles, sounds, gloom);
     }
 
     public BiomeAmbianceME withWeatherFog(float start, float end, float clearStart, float clearEnd) {
-        return new BiomeAmbianceME(skyColor, fogColor, new Fog(start, end, clearStart, clearEnd), particles, sounds);
+        return new BiomeAmbianceME(skyColor, fogColor, new Fog(start, end, clearStart, clearEnd), particles, sounds, gloom);
     }
 
     public BiomeAmbianceME withoutFog() {
-        return new BiomeAmbianceME(skyColor, fogColor, null, particles, sounds);
+        return new BiomeAmbianceME(skyColor, fogColor, null, particles, sounds, gloom);
     }
 
     public BiomeAmbianceME withParticles(Particles particles) {
-        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, sounds);
+        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, sounds, gloom);
     }
 
     public BiomeAmbianceME withoutParticles() {
-        return new BiomeAmbianceME(skyColor, fogColor, fog, null, sounds);
+        return new BiomeAmbianceME(skyColor, fogColor, fog, null, sounds, gloom);
     }
 
     public BiomeAmbianceME withSounds(Sounds sounds) {
-        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, sounds);
+        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, sounds, gloom);
+    }
+
+    // dims the light of the sky on the ground, by day and night alike; the block light of torches is untouched
+    public BiomeAmbianceME withGloom(float gloom) {
+        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, sounds, gloom);
     }
 
     public BiomeAmbianceME withoutSounds() {
-        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, null);
+        return new BiomeAmbianceME(skyColor, fogColor, fog, particles, null, gloom);
     }
 
     public int getSkyColor() {
@@ -198,6 +219,8 @@ public final class BiomeAmbianceME {
     public void applyTo(Biome.Builder biome) {
         biome.setEnvironmentAttribute(EnvironmentAttributes.SKY_COLOR_VISUAL, ColorHelper.fullAlpha(skyColor))
                 .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, ColorHelper.fullAlpha(fogColor));
+        if(gloom < 1)
+            biome.setEnvironmentAttribute(EnvironmentAttributes.SKY_LIGHT_FACTOR_VISUAL, gloom);
         if(particles != null)
             biome.setEnvironmentAttribute(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, AmbientParticle.of(particles.particle(), particles.probability()));
         if(sounds == null) {

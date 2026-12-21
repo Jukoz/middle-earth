@@ -1,0 +1,14 @@
+{
+  "color": 15265525,
+  "strength": 0,
+  "nutrition": 1,
+  "saturation": 0.4,
+  "hot": true,
+  "effects": [
+    {
+      "id": "minecraft:night_vision",
+      "duration": 600,
+      "amplifier": 0
+    }
+  ]
+}

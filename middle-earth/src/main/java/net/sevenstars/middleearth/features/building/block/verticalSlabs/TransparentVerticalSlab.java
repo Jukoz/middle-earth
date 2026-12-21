@@ -11,6 +11,8 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 
 public class TransparentVerticalSlab extends VerticalSlabBlock{
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$cameraCollisionShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     protected MapCodec<? extends TransparentVerticalSlab> getCodec() {
         return createCodec(TransparentVerticalSlab::new);
     }
@@ -28,6 +30,11 @@ public class TransparentVerticalSlab extends VerticalSlabBlock{
     }
 
     protected VoxelShape getCameraCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$cameraCollisionShapeMemo.get(state);
+        return shape != null ? shape : middleearth$cameraCollisionShapeMemo.put(state, middleearth$computeCameraCollisionShape(state));
+    }
+
+    private VoxelShape middleearth$computeCameraCollisionShape(BlockState state) {
         return VoxelShapes.empty();
     }
 

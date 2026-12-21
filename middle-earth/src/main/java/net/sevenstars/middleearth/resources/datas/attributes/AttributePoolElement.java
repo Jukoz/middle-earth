@@ -115,6 +115,15 @@ public class AttributePoolElement {
         return random.nextDouble(value, valueMax);
     }
 
+    /** The lowest value this element can roll (its fixed value when it has no range). */
+    public double getMinValue(){
+        return this.value;
+    }
+
+    public double getMaxValue(){
+        return this.valueMax == null ? this.value : this.valueMax;
+    }
+
     public boolean hasModifiers(){
         return this.modifiers != null && !this.modifiers.isEmpty();
     }

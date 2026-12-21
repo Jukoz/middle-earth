@@ -17,16 +17,18 @@ import static net.sevenstars.middleearth.features.generation.chunkgen.MiddleEart
 // Laid out once per world seed
 public final class Aglarond {
     // the mouth, in the cliff at the head of the Deep, facing back down it
-    private static final int MOUTH_X = 46850;
-    private static final int MOUTH_Z = 50494;
+    // (laid out on the iteration-3 map; positions move with the map size, the caves keep their own size)
+    private static final int SCALE = 1 << (net.sevenstars.middleearth.features.generation.map.MiddleEarthMapConfigs.MAP_ITERATION - 3);
+    private static final int MOUTH_X = 46850 * SCALE;
+    private static final int MOUTH_Z = 50494 * SCALE;
     private static final int OUTSIDE = 12; // the way in starts this far out over the Deep's floor
     // the halls stay under the massif
-    private static final int MIN_X = 46640;
-    private static final int MAX_X = 47260;
-    private static final int MIN_Z = 50505;
-    private static final int MAX_Z = 50860;
-    private static final float CENTRE_X = 46960; // the chain leans toward the middle of the massif
-    private static final float CENTRE_Z = 50700;
+    private static final int MIN_X = MOUTH_X - 210;
+    private static final int MAX_X = MOUTH_X + 410;
+    private static final int MIN_Z = MOUTH_Z + 11;
+    private static final int MAX_Z = MOUTH_Z + 366;
+    private static final float CENTRE_X = MOUTH_X + 110; // the chain leans toward the middle of the massif
+    private static final float CENTRE_Z = MOUTH_Z + 206;
     private static final float LEAN = 0.4f;
     private static final int COVER = 14;
     private static final int MAIN_HALLS = 8;

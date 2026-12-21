@@ -87,6 +87,7 @@ public class CaveBiomesME {
         mistyCaves.addCave(new CaveBiomeDTO(BiomeKeyRegistryME.DRIPSTONE_CAVE, new Vec2f(0.6f,0.3f), DepthBands.Band.UPPER));
         mistyCaves.addCave(new CaveBiomeDTO(BiomeKeyRegistryME.MOUNTAIN_CAVE, new Vec2f(0.0f,-0.6f), DepthBands.Band.UPPER));
         mistyCaves.addCave(new CaveBiomeDTO(BiomeKeyRegistryME.IZHERABAN_CAVE, new Vec2f(-1.0f,1.0f), DepthBands.Band.MIDDLE));
+        mistyCaves.addCave(new CaveBiomeDTO(BiomeKeyRegistryME.IZHERABAN_CAVE, new Vec2f(-1.0f,0.0f), DepthBands.Band.MIDDLE));
         mistyCaves.addCave(new CaveBiomeDTO(BiomeKeyRegistryME.LIMESTONE_CAVE, new Vec2f(0.0f,1.0f), DepthBands.Band.MIDDLE));
         mistyCaves.addCave(new CaveBiomeDTO(BiomeKeyRegistryME.DOLOMITE_CAVE, new Vec2f(1.0f,1.0f), DepthBands.Band.MIDDLE));
         mistyCaves.addCave(new CaveBiomeDTO(BiomeKeyRegistryME.DRIPSTONE_CAVE, new Vec2f(1.0f,0.0f), DepthBands.Band.MIDDLE));
@@ -497,7 +498,6 @@ public class CaveBiomesME {
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_SILVER);
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_JADE);
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_GOLD);
-        undergroundOres.add(CavesPlacedFeatureRegistryME.SPRING_LAVA);
         undergroundOres.add(MiscPlacedFeatures.SPRING_WATER);
         undergroundOres.add(CavesPlacedFeatureRegistryME.ORE_TUFF);
         if(hot) {

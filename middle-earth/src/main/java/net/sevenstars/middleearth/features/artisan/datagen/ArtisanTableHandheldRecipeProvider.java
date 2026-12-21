@@ -400,6 +400,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                         Items.NETHERITE_HOE.getDefaultStack(),
                         Optional.empty(), DispositionType.NEUTRAL);
 
+                createArtisanTableChiselRecipe(itemLookup, exporter, MetalTypes.BRONZE, ResourceItemsME.BRONZE_NUGGET, ToolItemsME.BRONZE_CHISEL.getDefaultStack());
                 createArtisanTableChiselRecipe(itemLookup, exporter, MetalTypes.IRON, Items.IRON_NUGGET, ToolItemsME.IRON_CHISEL.getDefaultStack());
                 createArtisanTableChiselRecipe(itemLookup, exporter, MetalTypes.STEEL, Items.GOLD_NUGGET, ToolItemsME.STEEL_CHISEL.getDefaultStack());
                 createArtisanTableChiselRecipe(itemLookup, exporter, MetalTypes.KHAZAD_STEEL, Items.GOLD_NUGGET, ToolItemsME.STEEL_CHISEL.getDefaultStack());

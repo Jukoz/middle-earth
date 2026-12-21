@@ -1,0 +1,29 @@
+{
+  "blocks": [
+    "middle-earth:keg",
+    "middle-earth:big_keg",
+    "middle-earth:big_keg_part"
+  ],
+  "title": "wheel.middle-earth.keg.title",
+  "options": [
+    {
+      "id": "empty",
+      "icon": "minecraft:bucket",
+      "label": "wheel.middle-earth.keg.empty",
+      "condition": {
+        "type": "middle-earth:keg_not_empty"
+      },
+      "action": {
+        "type": "middle-earth:keg_empty"
+      }
+    },
+    {
+      "id": "exit",
+      "icon": "minecraft:barrier",
+      "label": "wheel.middle-earth.keg.exit",
+      "action": {
+        "type": "middle-earth:keg_exit"
+      }
+    }
+  ]
+}

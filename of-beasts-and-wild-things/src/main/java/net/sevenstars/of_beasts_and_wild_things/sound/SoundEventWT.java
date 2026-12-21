@@ -18,6 +18,9 @@ public class SoundEventWT {
     public static SoundEvent SWAN_STEP = registerSoundEvent("swan_step");
     public static SoundEvent SWAN_DEATH = registerSoundEvent("swan_death");
 
+    // DUCK
+    public static SoundEvent DUCK_IDLE = registerSoundEvent("duck_idle");
+
     private static SoundEvent registerSoundEvent(String name) {
         Identifier id = Identifier.of(OfBeastsAndWildThings.MOD_ID, name);
         return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));

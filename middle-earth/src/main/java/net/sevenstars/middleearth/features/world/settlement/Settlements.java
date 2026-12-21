@@ -209,9 +209,11 @@ public final class Settlements {
                 Registry<JobOutput> outputs = registries.getOrThrow(WorldRegistries.JOB_OUTPUT);
                 given = fillBeds(new ArrayList<>(openNests.keySet()), counted, type.staffingAt(record.stage()),
                         job -> isFoodJob(outputs.get(MiddleEarth.id(job))),
+                        // A bed only takes a job this place has a workplace for, so a quarters smith never lands where no forge rolled
                         (bed, job) -> {
                             String nestKind = openNests.get(bed);
-                            return NpcJobs.fits(registries, MiddleEarth.id(job), BedTag.folkOf(registries, nestKind), nestKind);
+                            return SettlementDays.hasWorkplace(world.getServer(), job, record.staff().workplaces())
+                                    && NpcJobs.fits(registries, MiddleEarth.id(job), BedTag.folkOf(registries, nestKind), nestKind);
                         });
                 record.staff().setBedJobs(given);
             }

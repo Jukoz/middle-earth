@@ -16,5 +16,7 @@ public class CookingRecipes {
         CROCKPOT = Registry.register(Registries.RECIPE_TYPE,
                 MiddleEarth.id(CrockpotRecipe.Type.ID),
                 CrockpotRecipe.Type.INSTANCE);
+        Registry.register(Registries.RECIPE_SERIALIZER, MiddleEarth.id("butchering"),
+                net.sevenstars.middleearth.features.cooking.recipe.ButcheringRecipe.SERIALIZER);
     }
 }

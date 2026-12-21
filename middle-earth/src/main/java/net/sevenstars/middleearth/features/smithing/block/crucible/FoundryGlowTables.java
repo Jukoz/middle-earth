@@ -1,7 +1,7 @@
 package net.sevenstars.middleearth.features.smithing.block.crucible;
 
 /**
- * Generated from the Foundry concept (scratchpad crucible/glow_tables.py): the fixed per-pixel inputs to its glow maths,
+ * Tables precomputed from the glow curves in FoundryGlow: the fixed per-pixel inputs to its glow maths,
  * row by row (v), 16 texels each (u). Coal: 0 crevice, 1 shaded lump edge, 2 lit edge or face, with each lump's
  * flicker. Pot noise by the side's name length (up 2, down/east/west 4, north/south 5). Pot faces: side (0 down, 1 up,
  * 2 north, 3 south, 4 west, 5 east) then the box, in pixels from the hearth's corner, the pot sat in the hearth.

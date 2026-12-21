@@ -25,7 +25,7 @@ import java.util.List;
 
 // vanilla's OreFeature with identical random calls and blocks. Only the bookkeeping differs: rule verdicts are cached
 // per block state, the visited set is a reused array, and section lookups and air checks do not allocate
-public final class FastOreFeature extends Feature<OreFeatureConfig> {
+public class FastOreFeature extends Feature<OreFeatureConfig> {
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final int MAX_CACHED_TARGETS = 64;
     private static final int CACHE_SIZE = 8;

@@ -20,11 +20,11 @@ public class LivingEntityRenderStateMixin extends EntityRenderState implements A
 
     @Override
     public ItemStack getMainHandStack() {
-        return mainHandStack.copy();
+        return mainHandStack; // read-only for the arm-pose hooks; copying cost several stack copies per biped per frame
     }
     @Override
     public ItemStack getOffHandStack() {
-        return offHandStack.copy();
+        return offHandStack;
     }
     @Override
     public ItemStack getOffHandStackItself() {

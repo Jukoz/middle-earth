@@ -33,6 +33,11 @@ final class MineSession {
     record Opening(BlockPos pos, Direction facing) {
     }
 
+    // a mine grown somewhere other than the Misty Mountains says itself where its pieces may lie
+    interface Bounds {
+        boolean outOfBounds(BlockBox box);
+    }
+
     final Structure.Context context;
     final CaveProbe probe;
     final BlockBox window;
@@ -42,10 +47,21 @@ final class MineSession {
     private final Map<Long, DepthBands.Edges> edges = new HashMap<>();
     private final Map<PoolStructurePiece, List<Opening>> openings = new IdentityHashMap<>();
 
+    private final Bounds bounds;
+
     MineSession(Structure.Context context, CaveProbe probe, MistyCaves caves) {
+        this(context, probe, caves, null);
+    }
+
+    MineSession(Structure.Context context, CaveProbe probe, Bounds bounds) {
+        this(context, probe, null, bounds);
+    }
+
+    private MineSession(Structure.Context context, CaveProbe probe, MistyCaves caves, Bounds bounds) {
         this.context = context;
         this.probe = probe;
         this.caves = caves;
+        this.bounds = bounds;
         ChunkPos chunk = context.chunkPos();
         this.window = new BlockBox((chunk.x - WINDOW_CHUNKS) << 4, context.world().getBottomY(), (chunk.z - WINDOW_CHUNKS) << 4,
                 ((chunk.x + WINDOW_CHUNKS) << 4) + 15, context.world().getTopYInclusive(), ((chunk.z + WINDOW_CHUNKS) << 4) + 15);
@@ -83,6 +99,7 @@ final class MineSession {
     // the piece has to lie inside the window and between the top of the middle band and the bottom of the mithril band
     boolean outOfBounds(BlockBox box) {
         if (box.getMinX() < window.getMinX() || box.getMaxX() > window.getMaxX() || box.getMinZ() < window.getMinZ() || box.getMaxZ() > window.getMaxZ()) return true;
+        if (bounds != null) return bounds.outOfBounds(box);
         int x = (box.getMinX() + box.getMaxX()) / 2;
         int z = (box.getMinZ() + box.getMaxZ()) / 2;
         DepthBands.Edges column = edges.computeIfAbsent(ChunkPos.toLong(x >> 4, z >> 4), key -> caves.edgesAt(MiddleEarthMapRuntime.getInstance(), x, z));

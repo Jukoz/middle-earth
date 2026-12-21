@@ -1,0 +1,123 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:candles",
+    "#minecraft:lanterns",
+    "#minecraft:campfires",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch",
+    "minecraft:copper_torch",
+    "minecraft:copper_wall_torch",
+    "minecraft:jack_o_lantern",
+    "minecraft:sea_lantern",
+    "minecraft:glowstone",
+    "minecraft:shroomlight",
+    "minecraft:redstone_lamp",
+    {
+      "id": "middle-earth:crude_lantern",
+      "required": false
+    },
+    {
+      "id": "middle-earth:crude_lantern_wall",
+      "required": false
+    },
+    {
+      "id": "middle-earth:dwarven_lantern",
+      "required": false
+    },
+    {
+      "id": "middle-earth:dwarven_lantern_wall",
+      "required": false
+    },
+    {
+      "id": "middle-earth:elven_lantern",
+      "required": false
+    },
+    {
+      "id": "middle-earth:elven_lantern_wall",
+      "required": false
+    },
+    {
+      "id": "middle-earth:lead_lantern",
+      "required": false
+    },
+    {
+      "id": "middle-earth:lead_lantern_wall",
+      "required": false
+    },
+    {
+      "id": "middle-earth:silver_lantern",
+      "required": false
+    },
+    {
+      "id": "middle-earth:silver_lantern_wall",
+      "required": false
+    },
+    {
+      "id": "middle-earth:treated_steel_lantern",
+      "required": false
+    },
+    {
+      "id": "middle-earth:treated_steel_lantern_wall",
+      "required": false
+    },
+    {
+      "id": "middle-earth:crystal_lamp",
+      "required": false
+    },
+    {
+      "id": "middle-earth:crystal_lamp_wall",
+      "required": false
+    },
+    {
+      "id": "middle-earth:sconce",
+      "required": false
+    },
+    {
+      "id": "middle-earth:wall_sconce",
+      "required": false
+    },
+    {
+      "id": "middle-earth:gilded_sconce",
+      "required": false
+    },
+    {
+      "id": "middle-earth:gilded_wall_sconce",
+      "required": false
+    },
+    {
+      "id": "middle-earth:orcish_sconce",
+      "required": false
+    },
+    {
+      "id": "middle-earth:orcish_wall_sconce",
+      "required": false
+    },
+    {
+      "id": "middle-earth:small_brazier",
+      "required": false
+    },
+    {
+      "id": "middle-earth:big_brazier",
+      "required": false
+    },
+    {
+      "id": "middle-earth:gilded_small_brazier",
+      "required": false
+    },
+    {
+      "id": "middle-earth:gilded_big_brazier",
+      "required": false
+    },
+    {
+      "id": "middle-earth:ceramic_lamp",
+      "required": false
+    },
+    {
+      "id": "middle-earth:candle_heap",
+      "required": false
+    }
+  ]
+}

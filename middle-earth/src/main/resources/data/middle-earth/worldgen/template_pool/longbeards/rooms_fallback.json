@@ -5,10 +5,46 @@
     {
       "weight": 1,
       "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/alcove_stores",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_alcove_stores",
+        "priority": true
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/alcove_tools",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_alcove_tools",
+        "priority": true
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "middle-earth:rule_pool_element",
+        "location": "middle-earth:longbeards/rooms/alcove_shrine",
+        "projection": "rigid",
+        "processors": "middle-earth:longbeards_regional",
+        "override_liquid_settings": "ignore_waterlogging",
+        "name": "longbeards_alcove_shrine",
+        "priority": true
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "middle-earth:longbeards/rooms/fallback",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging"
       }
     }

@@ -31,6 +31,8 @@ import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.sevenstars.middleearth.item.FoodItemsME;
 
 public class TapperBlock extends HorizontalFacingBlock {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final int FULL_TAP_LEVEL = 5;
     public static final IntProperty TAP_LEVEL = IntProperty.of("tap_level", 0, FULL_TAP_LEVEL);
     public static final int RANDOM_TICK_CHANCE = 7;
@@ -64,6 +66,11 @@ public class TapperBlock extends HorizontalFacingBlock {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch (state.get(FACING)) {
             case SOUTH -> Block.createCuboidShape(4.0, 0.0, 0.0, 12.0, 10.0, 8.0);
             default -> Block.createCuboidShape(4.0, 0.0, 8.0, 12.0, 10.0, 16.0);

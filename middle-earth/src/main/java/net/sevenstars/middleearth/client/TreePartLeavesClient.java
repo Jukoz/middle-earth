@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockStateModel;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.renderer.v1.mesh.QuadTransform;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
@@ -15,6 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import net.sevenstars.middleearth.features.generation.worldfeatures.tree.parts.TreeParts;
+import net.sevenstars.middleearth.client.trees.LeafDetail;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
@@ -32,6 +34,7 @@ public final class TreePartLeavesClient {
     }
 
     public static void register() {
+        LeafDetail.register();
         ModelLoadingPlugin.register(context -> context.modifyBlockModelAfterBake().register((model, ctx) ->
                 TreeParts.isTreePart(ctx.state()) ? new LeafOverlayModel(model) : model));
 
@@ -44,13 +47,16 @@ public final class TreePartLeavesClient {
     }
 
     // The most common leaves on the six faces, or null when fewer than MIN_LEAF_NEIGHBOURS faces touch leaves
+    // (per-thread scratch: chunk meshing runs this for every branch piece, so it must not allocate)
     @Nullable
     static BlockState neighbourLeaves(BlockRenderView view, BlockPos pos) {
-        BlockState[] found = new BlockState[6];
-        int[] counts = new int[6];
+        Scratch scratch = SCRATCH.get();
+        BlockState[] found = scratch.found;
+        int[] counts = scratch.counts;
+        java.util.Arrays.fill(counts, 0);
         int kinds = 0, total = 0;
-        BlockPos.Mutable side = new BlockPos.Mutable();
-        for (Direction direction : Direction.values()) {
+        BlockPos.Mutable side = scratch.neighbourSide;
+        for (Direction direction : DIRECTIONS) {
             BlockState state = view.getBlockState(side.set(pos, direction));
             if (!(state.getBlock() instanceof LeavesBlock)) continue;
             total++;
@@ -64,7 +70,40 @@ public final class TreePartLeavesClient {
         for (int i = 1; i < kinds; i++) {
             if (counts[i] > counts[best]) best = i;
         }
-        return found[best];
+        BlockState leaves = found[best];
+        java.util.Arrays.fill(found, null);
+        return leaves;
+    }
+
+    private static final Direction[] DIRECTIONS = Direction.values();
+    private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
+
+    // Reused per meshing thread. The overlay's transform and cull test are fields here rather than lambdas so a
+    // branch piece costs no new objects; emitQuads is never re-entered on one thread, neighbourLeaves runs inside it
+    // but uses its own fields.
+    private static final class Scratch {
+        final BlockState[] found = new BlockState[6];
+        final int[] counts = new int[6];
+        final BlockPos.Mutable neighbourSide = new BlockPos.Mutable();
+        final BlockPos.Mutable overlaySide = new BlockPos.Mutable();
+        int hidden;
+        BlockRenderLayer layer;
+        final QuadTransform transform = quad -> {
+            quad.renderLayer(layer);
+            quad.cullFace(null); // culling is decided in emitQuads, the renderer must not cull again by the wood
+            // push the faces a hair out from the centre so they never sit flush with the wood's faces
+            for (int i = 0; i < 4; i++) {
+                quad.pos(i, inflate(quad.x(i)), inflate(quad.y(i)), inflate(quad.z(i)));
+            }
+            return true;
+        };
+        final Predicate<@Nullable Direction> cull = direction -> direction != null && (hidden & (1 << direction.ordinal())) != 0;
+    }
+
+    private static final float INFLATE = 1.004f; // each face moves out 0.002 of a block
+
+    private static float inflate(float coordinate) {
+        return 0.5f + (coordinate - 0.5f) * INFLATE;
     }
 
     private static final class LeafOverlayModel extends WrapperBlockStateModel {
@@ -82,30 +121,20 @@ public final class TreePartLeavesClient {
 
             // A leaf face is hidden only where it meets leaves or another leaf-filled piece (or a full opaque block,
             // where it could never be seen); the wood block's own culling would drop faces that should show
-            boolean[] hidden = new boolean[6];
-            BlockPos.Mutable side = new BlockPos.Mutable();
-            for (Direction direction : Direction.values()) {
+            Scratch scratch = SCRATCH.get();
+            BlockPos.Mutable side = scratch.overlaySide;
+            int hidden = 0;
+            for (Direction direction : DIRECTIONS) {
                 side.set(pos, direction);
-                hidden[direction.ordinal()] = hidesLeafFace(view, side, view.getBlockState(side));
+                if (hidesLeafFace(view, side, view.getBlockState(side))) hidden |= 1 << direction.ordinal();
             }
 
-            emitter.pushTransform(quad -> {
-                quad.renderLayer(BlockRenderLayer.CUTOUT);
-                quad.cullFace(null); // culling is decided above, the renderer must not cull again by the wood
-                // push the faces a hair out from the centre so they never sit flush with the wood's faces
-                for (int i = 0; i < 4; i++) {
-                    quad.pos(i, inflate(quad.x(i)), inflate(quad.y(i)), inflate(quad.z(i)));
-                }
-                return true;
-            });
-            leafModel.emitQuads(emitter, view, pos, leaves, random, direction -> direction != null && hidden[direction.ordinal()]);
+            LeafDetail.Build build = LeafDetail.current();
+            scratch.layer = build == null ? BlockRenderLayer.CUTOUT : LeafDetail.leafLayer(build, pos);
+            scratch.hidden = hidden;
+            emitter.pushTransform(scratch.transform);
+            leafModel.emitQuads(emitter, view, pos, leaves, random, scratch.cull);
             emitter.popTransform();
-        }
-
-        private static final float INFLATE = 1.004f; // each face moves out 0.002 of a block
-
-        private static float inflate(float coordinate) {
-            return 0.5f + (coordinate - 0.5f) * INFLATE;
         }
 
         private static boolean hidesLeafFace(BlockRenderView view, BlockPos neighbourPos, BlockState neighbour) {

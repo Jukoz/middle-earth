@@ -80,13 +80,15 @@ public abstract class LivingEntityMixin extends Entity {
         }
     }
 
-    @Inject(method = "getEquippedStack", at = @At("HEAD"), cancellable = true)
-    public void getEquippedStack(EquipmentSlot slot, CallbackInfoReturnable<ItemStack> cir) {
-        if (slot != EquipmentSlot.OFFHAND) return;
+    // one of the hottest entity calls, so no callback object per call
+    @com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getEquippedStack", at = @At("RETURN"))
+    public ItemStack middleearth$twoHandedOffhand(ItemStack stack, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) EquipmentSlot slot) {
+        if (slot != EquipmentSlot.OFFHAND) return stack;
         if (TwoHandedItems.isTwoHanded(this.equipment.get(EquipmentSlot.MAINHAND))
                 || TwoHandedItems.isTwoHanded(this.equipment.get(EquipmentSlot.OFFHAND))) {
-            cir.setReturnValue(ItemStack.EMPTY);
+            return ItemStack.EMPTY;
         }
+        return stack;
     }
 
     @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",

@@ -1,0 +1,20 @@
+{
+  "type": "middle-earth:artisan_table",
+  "category": "chestplate",
+  "disposition": "neutral",
+  "ingredients": [
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:leather",
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:leather",
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:leather",
+    "middle-earth:gaurhoth_pelt",
+    "minecraft:leather"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:gaurhoth_pelt_jerkin"
+  },
+  "xp": 1
+}

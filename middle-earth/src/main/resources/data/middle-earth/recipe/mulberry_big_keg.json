@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KKK",
+    "KKK",
+    "RRR"
+  ],
+  "key": {
+    "K": {
+      "fabric:type": "fabric:components",
+      "base": "middle-earth:keg",
+      "components": {
+        "middle-earth:keg_wood": "middle-earth:mulberry"
+      }
+    },
+    "R": {
+      "fabric:type": "fabric:components",
+      "base": "middle-earth:large_rod",
+      "components": {
+        "minecraft:trim": {
+          "material": "middle-earth:steel",
+          "pattern": "middle-earth:smithing_part"
+        }
+      }
+    }
+  },
+  "result": {
+    "id": "middle-earth:big_keg",
+    "count": 1,
+    "components": {
+      "middle-earth:keg_wood": "middle-earth:mulberry"
+    }
+  }
+}

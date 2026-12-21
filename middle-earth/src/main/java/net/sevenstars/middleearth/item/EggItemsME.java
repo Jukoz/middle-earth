@@ -32,6 +32,9 @@ public class EggItemsME {
     public static final Item WARG_SPAWN_EGG = registerItem("warg_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.WARG)), new Item.Settings());
 
+    public static final Item GAURHOTH_SPAWN_EGG = registerItem("gaurhoth_spawn_egg",
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.GAURHOTH)), new Item.Settings());
+
     public static final Item STONE_TROLL_SPAWN_EGG = registerItem("stone_troll_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.STONE_TROLL)), new Item.Settings());
 
@@ -46,6 +49,10 @@ public class EggItemsME {
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SHELOBITE_SCUTTLER)), new Item.Settings());
     public static final Item SHELOBITE_SPAWN_SPAWN_EGG = registerItem("spawn_of_shelob_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SPAWN_OF_SHELOB)), new Item.Settings());
+    public static final Item BARROW_WIGHT_SPAWN_EGG = registerItem("barrow_wight_spawn_egg",
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.BARROW_WIGHT)), new Item.Settings());
+    public static final Item BARROW_WIGHT_ENCHANTER_SPAWN_EGG = registerItem("barrow_wight_enchanter_spawn_egg",
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.BARROW_WIGHT_ENCHANTER)), new Item.Settings());
 
     // Npcs
     public static final Item NPC_SPAWN_EGG = registerSpecialEgg("npc_spawn_egg",

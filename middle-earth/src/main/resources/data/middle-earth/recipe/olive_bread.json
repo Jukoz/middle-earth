@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "minecraft:wheat",
+    "middle-earth:olives",
+    "middle-earth:olive_oil"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:olive_bread"
+  }
+}

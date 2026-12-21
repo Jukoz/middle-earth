@@ -588,7 +588,7 @@ public class NpcRoutine {
     }
 
     static boolean isLoaded(ServerWorld world, BlockPos pos) {
-        return world.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4);
+        return RoutineSites.isLoaded(world, pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     static boolean isUnderCover(ServerWorld world, BlockPos pos) {

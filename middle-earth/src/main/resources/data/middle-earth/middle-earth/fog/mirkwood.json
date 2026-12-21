@@ -1,0 +1,9 @@
+{
+  "biomes": [
+    "middle-earth:mirkwood",
+    "middle-earth:northern_mirkwood_marshes",
+    "middle-earth:northern_mirkwood_swamp"
+  ],
+  "start": 0.1,
+  "end": 0.7
+}

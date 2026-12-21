@@ -39,6 +39,7 @@ public class TintableCrossModel {
             add(NatureBlockRegistryME.NOBLEWHITE);
 
             add(NatureBlockRegistryME.ELANOR);
+            add(NatureBlockRegistryME.SEREGON);
             add(NatureBlockRegistryME.MALLOS);
             add(NatureBlockRegistryME.NIPHREDIL);
             add(NatureBlockRegistryME.SIMBELMYNE);

@@ -39,7 +39,7 @@ public class CloakCapeModel extends ChestplateAddonModel {
             degree = Math.max(0.0F, degree);
             degree = Math.min(MAX_ANGLE_CLOAK, degree);
 
-            double result = renderStateAccess.getVelocity().dotProduct(currentVelocity);
+            double result = currentVelocity.dotProduct(currentVelocity);  // the state can lose its velocity between frames
 
             if(result > 0) {
                 this.cape.pitch = ToRad.ex(degree);

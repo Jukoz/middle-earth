@@ -67,7 +67,7 @@ public final class RefineryMeltHud {
         }
     }
 
-    // ---- what the crosshair is on
+    // what the crosshair is on
 
     private record Aim(RefineryHearthBlockEntity hearth, boolean chain) {
     }
@@ -120,7 +120,7 @@ public final class RefineryMeltHud {
         return bars.getBlock() instanceof RefineryPartBlock && bars.get(RefineryPartBlock.LIT);
     }
 
-    // ---- left of the crosshair: next step and rounds
+    // left of the crosshair: next step and rounds
 
     private record Step(ItemStack icon, Text text) {
     }
@@ -198,13 +198,13 @@ public final class RefineryMeltHud {
         if (melt.mode == RefineryCrucible.Mode.RING && melt.ringMetal() != null) {
             stack = ToolItemsME.ring(melt.ringMetal(), 100, melt.polarity);
         } else {
-            stack = melt.metal.getIngot() == null ? new ItemStack(Items.IRON_INGOT) : new ItemStack(melt.metal.getIngot());
+            stack = melt.metal.getIcon() == null ? new ItemStack(Items.IRON_INGOT) : new ItemStack(melt.metal.getIcon());
         }
-        stack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
+        if (!melt.metal.isPowder()) stack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
         return stack;
     }
 
-    // ---- the pull chain
+    // the pull chain
 
     private static void chainHud(DrawContext context, MinecraftClient client, RefineryHearthBlockEntity hearth) {
         RefineryMelt melt = hearth.melt();

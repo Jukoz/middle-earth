@@ -323,7 +323,7 @@ class RoutineWalker {
             float radians = (heading + detour) * MathHelper.RADIANS_PER_DEGREE;
             int x = MathHelper.floor(mover.getX() + MathHelper.cos(radians) * length);
             int z = MathHelper.floor(mover.getZ() + MathHelper.sin(radians) * length);
-            if(!world.isChunkLoaded(x >> 4, z >> 4))
+            if(!RoutineSites.isLoaded(world, x >> 4, z >> 4))
                 continue;
             BlockPos ground = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             if(Math.abs(ground.getY() - mover.getY()) > MAXIMUM_HEIGHT_CHANGE || (routine.site != null && routine.site.isBuilding(x, ground.getY(), z)))

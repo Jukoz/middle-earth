@@ -1,0 +1,249 @@
+{
+ "texture_size": [
+  64,
+  64
+ ],
+ "textures": {
+  "0": "middle-earth:item/roast/venison_haunch",
+  "particle": "middle-earth:item/roast/venison_haunch"
+ },
+ "elements": [
+  {
+   "from": [
+    5.5,
+    4.0,
+    8
+   ],
+   "to": [
+    10.5,
+    8.0,
+    10
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      4.25,
+      5.25,
+      5.5,
+      5.75
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "down": {
+     "uv": [
+      5.75,
+      5.25,
+      7.0,
+      5.75
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      7.25,
+      5.25,
+      7.75,
+      6.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "west": {
+     "uv": [
+      8.0,
+      5.25,
+      8.5,
+      6.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "south": {
+     "uv": [
+      8.75,
+      5.25,
+      10.0,
+      6.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "north": {
+     "uv": [
+      10.25,
+      5.25,
+      11.5,
+      6.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    4.5,
+    10
+   ],
+   "to": [
+    9.5,
+    7.5,
+    14
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      11.75,
+      5.25,
+      12.5,
+      6.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "down": {
+     "uv": [
+      12.75,
+      5.25,
+      13.5,
+      6.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      13.75,
+      5.25,
+      14.75,
+      6.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "west": {
+     "uv": [
+      15.0,
+      5.25,
+      16.0,
+      6.0
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "south": {
+     "uv": [
+      0.0,
+      6.5,
+      0.75,
+      7.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "north": {
+     "uv": [
+      1.0,
+      6.5,
+      1.75,
+      7.25
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    4,
+    4
+   ],
+   "to": [
+    8,
+    8,
+    17
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      2.0,
+      6.5,
+      5.25,
+      7.5
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    },
+    "east": {
+     "uv": [
+      5.25,
+      6.5,
+      2.0,
+      7.5
+     ],
+     "texture": "#0",
+     "tintindex": 0
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    6,
+    4
+   ],
+   "to": [
+    10,
+    6,
+    17
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2.0,
+      7.5,
+      5.25,
+      6.5
+     ],
+     "texture": "#0",
+     "tintindex": 0,
+     "rotation": 90
+    },
+    "down": {
+     "uv": [
+      2.0,
+      6.5,
+      5.25,
+      7.5
+     ],
+     "texture": "#0",
+     "tintindex": 0,
+     "rotation": 90
+    }
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    -90,
+    0
+   ],
+   "translation": [
+    1,
+    2,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ }
+}

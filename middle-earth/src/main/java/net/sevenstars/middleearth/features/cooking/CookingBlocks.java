@@ -6,6 +6,9 @@ import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.features.cooking.block.CandleLayeredCakeBlock;
 import net.sevenstars.middleearth.features.cooking.block.LayeredCakeBlock;
 import net.sevenstars.middleearth.features.cooking.block.plate.PlateBlock;
+import net.sevenstars.middleearth.features.cooking.pot.CookingPotBlock;
+import net.sevenstars.middleearth.features.cooking.pot.PotKind;
+
 
 public class CookingBlocks {
     public static final Block CERAMIC_PLATE = DecorativeBlockRegistryME.registerBlockWithItem("ceramic_plate",
@@ -16,6 +19,30 @@ public class CookingBlocks {
 
     public static final Block SILVER_PLATE = DecorativeBlockRegistryME.registerBlockWithItem("silver_plate",
             PlateBlock::new, AbstractBlock.Settings.copy(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE).breakInstantly());
+
+    // the one cooking pot: hangs over a campfire, stands anywhere else, or goes into a coal forge
+    public static final Block CROCKPOT = DecorativeBlockRegistryME.registerBlockWithItem("crockpot",
+            settings -> new CookingPotBlock(settings, PotKind.CROCKPOT), AbstractBlock.Settings.copy(Blocks.CAULDRON).nonOpaque());
+
+    public static final Block GINGER_CROP = net.sevenstars.middleearth.block.registration.NatureBlockRegistryME.registerBlock("ginger_crop",
+            net.sevenstars.middleearth.features.cooking.block.GingerCropBlock::new, AbstractBlock.Settings.copy(Blocks.POTATOES), false);
+    // ginger growing wild in the warm south, the only source of the first root
+    public static final Block WILD_GINGER = net.sevenstars.middleearth.block.registration.NatureBlockRegistryME.registerBlock("wild_ginger",
+            net.sevenstars.middleearth.block.special.plants.WildCropBlock::new,
+            AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(net.minecraft.sound.BlockSoundGroup.CROP), true);
+
+    // two blocks long over its own fire bed; the head keeps fuel and roast
+    public static final Block ROASTING_SPIT = DecorativeBlockRegistryME.registerBlockWithItem("roasting_spit",
+            net.sevenstars.middleearth.features.cooking.spit.RoastingSpitBlock::new, AbstractBlock.Settings.copy(Blocks.COBBLESTONE).nonOpaque()
+                    .luminance(state -> state.get(net.sevenstars.middleearth.features.cooking.spit.RoastingSpitBlock.FIRE)
+                            == net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock.Fire.LIT ? 13 : 0));
+    // the turning rod and crank, drawn by the spit's renderer
+    public static final Block ROASTING_SPIT_ROD = BlockRegistryME.registerTablessBlock("roasting_spit_rod",
+            Block::new, AbstractBlock.Settings.copy(Blocks.IRON_BARS).nonOpaque(), false);
+
+    // model holder for the coal forge renderer; never placed, the grille itself is an item
+    public static final Block HEARTH_GRILLE = BlockRegistryME.registerTablessBlock("hearth_grille",
+            net.sevenstars.middleearth.features.cooking.hearth.HearthGrilleModelBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BARS).nonOpaque(), false);
 
     public static final Block LAYERED_CAKE = BlockRegistryME.registerTablessBlock("layered_cake",
             LayeredCakeBlock::new, AbstractBlock.Settings.copy(Blocks.CAKE), false);

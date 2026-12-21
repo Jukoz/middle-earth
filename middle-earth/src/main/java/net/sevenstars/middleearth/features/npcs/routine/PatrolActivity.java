@@ -121,7 +121,7 @@ class PatrolActivity extends RoutineActivity {
             return point;
         int x = MathHelper.floor(point.getX() + outX / length * RIDER_MARGIN);
         int z = MathHelper.floor(point.getZ() + outZ / length * RIDER_MARGIN);
-        if(!world.isChunkLoaded(x >> 4, z >> 4))
+        if(!RoutineSites.isLoaded(world, x >> 4, z >> 4))
             return point;
         BlockPos ground = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         boolean open = Math.abs(ground.getY() - point.getY()) <= MAXIMUM_HEIGHT_CHANGE && world.getFluidState(ground.down()).isEmpty() && !routine.site.isBuilding(x, ground.getY(), z);

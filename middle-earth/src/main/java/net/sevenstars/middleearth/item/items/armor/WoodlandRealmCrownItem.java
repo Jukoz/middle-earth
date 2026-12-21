@@ -68,7 +68,7 @@ public class WoodlandRealmCrownItem extends CustomHelmetItem {
         if(newSeason != SeasonDataComponent.Season.DEAD) {
             itemModelName += "_" + newSeason;
         }
-        stack.set(DataComponentTypes.ITEM_MODEL, Identifier.of(MiddleEarth.MOD_ID, itemModelName.toLowerCase()));
+        stack.set(DataComponentTypes.ITEM_MODEL, Identifier.of(MiddleEarth.MOD_ID, itemModelName.toLowerCase(java.util.Locale.ROOT)));
         stack.set(DataComponentTypesME.SEASON_DATA, new SeasonDataComponent(newSeason));
     }
 

@@ -1,0 +1,18 @@
+{
+  "biomes": [
+    "middle-earth:tol_fuin_highlands",
+    "middle-earth:taur_nu_fuin"
+  ],
+  "coverage": 0.9,
+  "darkness": 0.7,
+  "tint": [
+    0.72,
+    0.74,
+    0.82
+  ],
+  "base": 280,
+  "thickness": 130,
+  "mist": 0.9,
+  "sea": 0.5,
+  "gloom": 1.0
+}

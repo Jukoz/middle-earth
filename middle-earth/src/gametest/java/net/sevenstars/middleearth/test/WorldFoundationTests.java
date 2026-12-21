@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** World Update stage 0 tests. */
+/** Tests for the data checker, region and player saves, pending changes, kill events and the auto preset. */
 public class WorldFoundationTests {
     private static final String DATA = "data/middle-earth-test/middle-earth/";
     private static final WorldPlayerData.Section<Integer> COUNTER =

@@ -30,7 +30,7 @@ public record Region(Optional<Identifier> faction, Kind kind, List<Area> areas) 
 
         @Override
         public String asString() {
-            return name().toLowerCase();
+            return name().toLowerCase(java.util.Locale.ROOT);
         }
     }
 

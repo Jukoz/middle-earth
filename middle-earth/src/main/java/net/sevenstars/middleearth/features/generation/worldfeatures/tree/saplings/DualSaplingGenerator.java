@@ -17,7 +17,7 @@ public class DualSaplingGenerator {
     }
 
     protected RegistryKey<ConfiguredFeature<?, ?>> getTreeFeature(Random random, boolean bees) {
-        if(Math.random() < weight) {
+        if(random.nextDouble() < weight) {
             return treeKey1;
         }
         return treeKey2;

@@ -1,0 +1,13 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [
+    "middle-earth:blackberries",
+    "middle-earth:blackberries",
+    "minecraft:sugar"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:blackberry_jam"
+  }
+}

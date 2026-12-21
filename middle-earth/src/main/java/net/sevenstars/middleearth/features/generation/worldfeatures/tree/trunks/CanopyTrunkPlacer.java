@@ -93,7 +93,7 @@ public class CanopyTrunkPlacer extends TrunkPlacer {
         float direction = 0;
         float velocity = 0;
         if(straight_trunk == 0) {
-            direction = (float) (Math.random() * (360 / Math.PI));
+            direction = (float) (random.nextDouble() * (360 / Math.PI));
             velocity = this.velocity;
         }
         FoliagePlacer.TreeNode treeNode = new FoliagePlacer.TreeNode(createBranch(world, replacer, random, mutable, config,
@@ -126,14 +126,14 @@ public class CanopyTrunkPlacer extends TrunkPlacer {
                 BlockPos newTopPos = topBranchBlock;
                 int count = 2;
                 double angle = (float) (360 / count);
-                double offsetAngle = Math.random() * 180;
+                double offsetAngle = random.nextDouble() * 180;
                 if (i == 0) {
-                    count = Math.max(1, 5 + (int) (Math.random() * 2));
+                    count = Math.max(1, 5 + (int) (random.nextDouble() * 2));
                 }
 
                 for (int k = 0; k < count; k++) {
                     if(i == 0) {
-                        newTopPos = new BlockPos(topBranchBlock).add(0, (int) (-2 + (Math.random() * 5)), 0);
+                        newTopPos = new BlockPos(topBranchBlock).add(0, (int) (-2 + (random.nextDouble() * 5)), 0);
                     }
                     double angle2 = (angle * k) + offsetAngle;
                     if(currentRadiusA <= 1) {
@@ -144,7 +144,7 @@ public class CanopyTrunkPlacer extends TrunkPlacer {
                             currentHeight, angle2, this.velocity, currentRadiusA, currentRadiusB));
                     }
 
-                    if (Math.random() < 0.4f) {
+                    if (random.nextDouble() < 0.4f) {
                         int index = currentTopBranches.size() - 1;
                         treeNodes.add(new FoliagePlacer.TreeNode(currentTopBranches.get(index), 0, false));
                         currentTopBranches.remove(index);
@@ -162,12 +162,12 @@ public class CanopyTrunkPlacer extends TrunkPlacer {
 
     protected void createRoots(TestableWorld world, BiConsumer<BlockPos, BlockState> replacer, Random random, BlockPos.Mutable mutable,
                                TreeFeatureConfig config, BlockPos startPos, int height, float radiusA, float radiusB) {
-        int rootsNb = 5 + (int)(Math.random() * 2);
+        int rootsNb = 5 + (int)(random.nextDouble() * 2);
         startPos = startPos.add(0, (int) (height * 0.6f), 0);
-        double direction = Math.random() * (360/Math.PI);
+        double direction = random.nextDouble() * (360/Math.PI);
         for (int i = 0; i < rootsNb; i++) {
             createBranch(world, replacer, random, mutable, config, startPos, -height, direction, this.velocity / 2, radiusA, radiusB);
-            direction = direction + (float)(360 / (rootsNb + 1)) -5 + (Math.random() * 10);
+            direction = direction + (float)(360 / (rootsNb + 1)) -5 + (random.nextDouble() * 10);
         }
     }
 
@@ -211,7 +211,7 @@ public class CanopyTrunkPlacer extends TrunkPlacer {
                     double dx = x;
                     double dz = z;
                     double distanceSquared = x * x + z * z;
-                    distanceSquared += (Math.random() * this.trunk_noise);
+                    distanceSquared += (random.nextDouble() * this.trunk_noise);
 
                     if (distanceSquared <= radius * radius) {
                         dx += offsetX;

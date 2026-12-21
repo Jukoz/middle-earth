@@ -44,6 +44,8 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 public class PointedGalonnBlock extends Block implements Falling, Waterloggable {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$cullingShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final MapCodec<PointedGalonnBlock> CODEC = createCodec(PointedGalonnBlock::new);
     public static final EnumProperty<Direction> VERTICAL_DIRECTION;
     public static final EnumProperty<Thickness> THICKNESS;
@@ -218,6 +220,11 @@ public class PointedGalonnBlock extends Block implements Falling, Waterloggable 
     }
 
     protected VoxelShape getCullingShape(BlockState state) {
+        VoxelShape shape = middleearth$cullingShapeMemo.get(state);
+        return shape != null ? shape : middleearth$cullingShapeMemo.put(state, middleearth$computeCullingShape(state));
+    }
+
+    private VoxelShape middleearth$computeCullingShape(BlockState state) {
         return VoxelShapes.empty();
     }
 

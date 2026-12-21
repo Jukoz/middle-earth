@@ -7,6 +7,8 @@
     "minecraft:mutton",
     "minecraft:rabbit",
     "wild-things:raw_swan",
-    "middle-earth:raw_horse"
+    "middle-earth:raw_horse",
+    "wild-things:raw_duck",
+    "wild-things:raw_goose"
   ]
 }

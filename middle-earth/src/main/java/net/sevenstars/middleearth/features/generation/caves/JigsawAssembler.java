@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.PoolStructurePiece;
@@ -37,6 +38,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.UnaryOperator;
 
 // jigsaw assembly for the mines: vanilla placement rules, but a candidate only avoids the boxes of placed pieces
 // (shrunk by one block, so walls can touch) and passes the caller's own test. No free-space shapes
@@ -53,6 +55,7 @@ final class JigsawAssembler {
     private final Fit accept;
     private final Fit acceptEnd;
     private final List<BlockBox> boxes;
+    private final UnaryOperator<RegistryKey<StructurePool>> poolMap;
     private final Map<StructurePoolElement, Variant[]> variants = new IdentityHashMap<>();
 
     // box, origin and the floor blocks of the template as x, y, z offsets from the origin
@@ -69,7 +72,8 @@ final class JigsawAssembler {
     private record Queued(PoolStructurePiece piece, int depth) {
     }
 
-    private JigsawAssembler(Structure.Context context, Random random, Fit accept, Fit acceptEnd, List<BlockBox> taken) {
+    private JigsawAssembler(Structure.Context context, Random random, Fit accept, Fit acceptEnd, List<BlockBox> taken, UnaryOperator<RegistryKey<StructurePool>> poolMap) {
+        this.poolMap = poolMap;
         this.manager = context.structureTemplateManager();
         this.pools = context.dynamicRegistryManager().getOrThrow(RegistryKeys.TEMPLATE_POOL);
         this.random = random;
@@ -82,7 +86,14 @@ final class JigsawAssembler {
     // fallback-pool pieces are dead ends someone may stand in, so they pass acceptEnd. Empty when the first doesn't fit
     static List<StructurePiece> assemble(Structure.Context context, RegistryEntry<StructurePool> pool, Optional<Identifier> startJigsaw, Optional<Direction> startFacing,
                                          BlockPos pos, int size, int limit, List<BlockBox> taken, Fit accept, Fit acceptEnd, Random random) {
-        JigsawAssembler assembler = new JigsawAssembler(context, random, accept, acceptEnd, taken);
+        return assemble(context, pool, startJigsaw, startFacing, pos, size, limit, taken, accept, acceptEnd, random, UnaryOperator.identity());
+    }
+
+    // the same, with the pools the pieces' jigsaws name swapped for others (one set of templates, another mine's pools)
+    static List<StructurePiece> assemble(Structure.Context context, RegistryEntry<StructurePool> pool, Optional<Identifier> startJigsaw, Optional<Direction> startFacing,
+                                         BlockPos pos, int size, int limit, List<BlockBox> taken, Fit accept, Fit acceptEnd, Random random,
+                                         UnaryOperator<RegistryKey<StructurePool>> poolMap) {
+        JigsawAssembler assembler = new JigsawAssembler(context, random, accept, acceptEnd, taken, poolMap);
         return assembler.run(pool, startJigsaw, startFacing, pos, size, limit);
     }
 
@@ -128,7 +139,7 @@ final class JigsawAssembler {
     }
 
     private PoolStructurePiece attach(Queued parent, StructureTemplate.JigsawBlockInfo jigsaw, int size) {
-        Optional<? extends RegistryEntry<StructurePool>> target = pools.getOptional(jigsaw.pool());
+        Optional<? extends RegistryEntry<StructurePool>> target = pools.getOptional(poolMap.apply(jigsaw.pool()));
         if (target.isEmpty()) return null;
         RegistryEntry<StructurePool> fallback = target.get().value().getFallback();
         List<StructurePoolElement> candidates = new ArrayList<>();

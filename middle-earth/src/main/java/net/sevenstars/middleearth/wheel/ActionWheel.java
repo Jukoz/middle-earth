@@ -50,8 +50,15 @@ public record ActionWheel(List<Block> blocks, List<TagKey<Block>> blockTags, Map
 
     /** Shared with crosshair huds: the block is listed or tagged, and has every wanted property value. */
     public static boolean blockFits(List<Block> blocks, List<TagKey<Block>> blockTags, Map<String, String> properties, BlockState state) {
-        if (!blocks.contains(state.getBlock()) && blockTags.stream().noneMatch(state::isIn)) {
-            return false;
+        if (!blocks.contains(state.getBlock())) {
+            boolean tagged = false;
+            for (TagKey<Block> tag : blockTags) {
+                if (state.isIn(tag)) {
+                    tagged = true;
+                    break;
+                }
+            }
+            if (!tagged) return false;
         }
         for (Map.Entry<String, String> wanted : properties.entrySet()) {
             Property<?> property = state.getBlock().getStateManager().getProperty(wanted.getKey());

@@ -25,6 +25,7 @@ import java.util.List;
  * (repeat an entry in "leaves" to give it more weight).
  */
 public class ClusterFoliagePlacer extends FoliagePlacer {
+    private static final int MAX_STEPS = 5;
     public static final MapCodec<ClusterFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(instance ->
             fillFoliagePlacerFields(instance)
                     .and(Codec.floatRange(0.2f, 1.5f).fieldOf("flatness").forGetter(p -> p.flatness))
@@ -71,7 +72,8 @@ public class ClusterFoliagePlacer extends FoliagePlacer {
         int sizeX = reach * 2 + 1, sizeY = up + down + 1;
         boolean[] kept = new boolean[sizeX * sizeY * sizeX];
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        int maxSteps = reach * 2 + Math.max(up, down);
+        // never more than MAX_STEPS from the branch, so vanilla leaves (which count only the six faces) stay held
+        int maxSteps = Math.min(MAX_STEPS, reach * 2 + Math.max(up, down));
         for (int steps = 0; steps <= maxSteps; steps++) {
             for (int dx = -reach; dx <= reach; dx++) {
                 for (int dz = -reach; dz <= reach; dz++) {

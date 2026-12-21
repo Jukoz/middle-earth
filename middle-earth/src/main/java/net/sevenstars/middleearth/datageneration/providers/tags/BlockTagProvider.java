@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.datageneration.providers.tags;
 
+import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 
 import net.sevenstars.middleearth.features.artisan.ArtisanBlocks;
@@ -41,6 +42,8 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup arg) {
+        // bees work the island flowers too
+        valueLookupBuilder(BlockTags.BEE_ATTRACTIVE).add(NatureBlockRegistryME.SEREGON, NatureBlockRegistryME.AEGLOS_BUSH);
         var mineablePickaxe = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "mineable/pickaxe")));
         var mineableAxe = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "mineable/axe")));
         var mineableShovel = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("mineable/shovel")));
@@ -399,6 +402,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         mineablePickaxe.add(DecorativeBlockRegistryME.GOLDEN_CHALICE);
         mineablePickaxe.add(DecorativeBlockRegistryME.REFINERY_HEARTH);
         DecorativeBlockRegistryME.REFINERY_PARTS.forEach(mineablePickaxe::add);
+        mineablePickaxe.add(net.sevenstars.middleearth.features.cooking.salt.SaltBlocks.WHITE_ROCK_SALT, net.sevenstars.middleearth.features.cooking.salt.SaltBlocks.PINK_ROCK_SALT);
 
         mineablePickaxe.add(DecorativeBlockRegistryME.ARKENSTONE);
         mineablePickaxe.add(DecorativeBlockRegistryME.WALL_ARKENSTONE);

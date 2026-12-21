@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.gen.trunk.TrunkPlacerType;
@@ -43,7 +44,8 @@ public class BroadleafTrunkPlacer extends ProceduralTreePlacer {
                     Codec.floatRange(0f, 1f).fieldOf("droop").forGetter(p -> p.droop),
                     Codec.floatRange(0f, 1f).fieldOf("low_branch_chance").forGetter(p -> p.lowBranchChance),
                     Codec.floatRange(0f, 1f).optionalFieldOf("split_chance", 0f).forGetter(p -> p.splitChance),
-                    Codec.floatRange(0f, 1f).optionalFieldOf("column", 0f).forGetter(p -> p.column)
+                    Codec.floatRange(0f, 1f).optionalFieldOf("column", 0f).forGetter(p -> p.column),
+                    Codec.floatRange(0f, 0.9f).optionalFieldOf("low_crown", 0f).forGetter(p -> p.lowCrown)
             ).apply(instance, BroadleafTrunkPlacer::new));
 
     protected final float trunkRatio;
@@ -56,11 +58,21 @@ public class BroadleafTrunkPlacer extends ProceduralTreePlacer {
     protected final float lowBranchChance;
     protected final float splitChance;
     protected final float column;
+    // how much of the bare trunk a full-grown tree gives over to crown (0 = none); phases in from age 0.3 to 0.7
+    protected final float lowCrown;
 
     public BroadleafTrunkPlacer(int baseHeight, int firstRandomHeight, int secondRandomHeight, Growth growth, float trunkRatio, float lean,
                                 float kink, float crownRadius, float crownHeight, int attractors, float droop, float lowBranchChance,
                                 float splitChance, float column) {
+        this(baseHeight, firstRandomHeight, secondRandomHeight, growth, trunkRatio, lean, kink, crownRadius, crownHeight, attractors, droop,
+                lowBranchChance, splitChance, column, 0f);
+    }
+
+    public BroadleafTrunkPlacer(int baseHeight, int firstRandomHeight, int secondRandomHeight, Growth growth, float trunkRatio, float lean,
+                                float kink, float crownRadius, float crownHeight, int attractors, float droop, float lowBranchChance,
+                                float splitChance, float column, float lowCrown) {
         super(baseHeight, firstRandomHeight, secondRandomHeight, growth);
+        this.lowCrown = lowCrown;
         this.trunkRatio = trunkRatio;
         this.lean = lean;
         this.kink = kink;
@@ -84,13 +96,25 @@ public class BroadleafTrunkPlacer extends ProceduralTreePlacer {
         return TreeGenerationME.BROADLEAF_TRUNK_PLACER;
     }
 
+    // the trunk only ever narrows going up, so no thick stretch sits on a thinner one (parents come before children)
+    @Override
+    protected void shapeRadii(TreeSkeleton tree, Shape shape, double maxRadius) {
+        for (Node node : tree.nodes) {
+            if (node.trunk && node.parent != null && node.parent.trunk) node.radius = Math.min(node.radius, node.parent.radius);
+        }
+    }
+
     @Override
     protected Shape grow(TreeSkeleton tree, Random random, int height, BlockPos start, float age) {
         // the crown scales with the grown height; branch spacing stays fixed, so the point count follows the crown's spread
         double size = size(height);
         float radius = (float) Math.min(MAX_REACH, crownRadius * size);
         float crownH = (float) (crownHeight * size);
-        int count = (int) Math.round(attractors * Math.pow(Math.min(size, 3), 1.2));
+        // older trees with a low crown: a shorter bare trunk, and the crown stretched down over the difference
+        double mature = MathHelper.clamp((age - 0.3) / 0.4, 0, 1);
+        float ratio = (float) (trunkRatio * (1 - lowCrown * mature * mature * (3 - 2 * mature)));
+        crownH += (float) ((trunkRatio - ratio) * height);
+        int count = (int) Math.round(attractors * Math.pow(Math.min(size, 3), 1.2) * crownH / Math.max(0.01, crownHeight * size));
 
         // one stream per stage, so an older tree of the same seed keeps its trunk and crown layout, just larger
         Random trunkRandom = Random.create(random.nextLong()), domeRandom = Random.create(random.nextLong());
@@ -98,7 +122,7 @@ public class BroadleafTrunkPlacer extends ProceduralTreePlacer {
         random = Random.create(random.nextLong());
 
         Vec3d base = new Vec3d(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
-        List<Node> tops = growTrunk(tree, trunkRandom, height, base);
+        List<Node> tops = growTrunk(tree, trunkRandom, height, base, ratio);
         Vec3d top = Vec3d.ZERO;
         for (Node node : tops) top = top.add(node.pos);
         top = top.multiply(1.0 / tops.size());
@@ -119,11 +143,11 @@ public class BroadleafTrunkPlacer extends ProceduralTreePlacer {
     }
 
     // Leaning random walk with kinks; may fork low into two or three leaders. Returns the leader tops.
-    private List<Node> growTrunk(TreeSkeleton tree, Random random, int height, Vec3d base) {
+    private List<Node> growTrunk(TreeSkeleton tree, Random random, int height, Vec3d base, float ratio) {
         double angle = random.nextDouble() * Math.PI * 2;
         Vec3d leanDir = horizontal(angle).multiply(lean * (0.4 + 0.6 * random.nextDouble()));
         Node root = tree.add(base, null, true);
-        int length = Math.max(2, Math.round(height * trunkRatio));
+        int length = Math.max(2, Math.round(height * ratio));
         List<Node> tops = new ArrayList<>();
         // fractions rather than bounded ints, and a stream per leader, so a taller replan forks at the same place
         boolean split = random.nextFloat() < splitChance;
@@ -207,21 +231,31 @@ public class BroadleafTrunkPlacer extends ProceduralTreePlacer {
         // at most two shoots from any point (a trunk node already has its own continuation), so limbs don't tangle
         Map<Node, Integer> shoots = new HashMap<>();
         for (Node node : nodes) if (node.parent != null) shoots.merge(node.parent, 1, Integer::sum);
-        for (int step = 0; step < MAX_GROWTH_STEPS && !points.isEmpty() && nodes.size() < MAX_NODES; step++) {
-            Vec3d[] pull = new Vec3d[nodes.size()];
-            for (Vec3d point : points) {
-                int nearest = -1;
-                double best = influenceSq;
-                for (int i = 0; i < nodes.size(); i++) {
-                    double d = nodes.get(i).pos.squaredDistanceTo(point);
-                    if (d < best) {
-                        best = d;
-                        nearest = i;
+        // nodes are only ever added, so each point's nearest node is kept and checked against the new ones alone
+        int count = points.size();
+        Vec3d[] pts = points.toArray(new Vec3d[0]);
+        int[] nearest = new int[count];
+        double[] best = new double[count];
+        java.util.Arrays.fill(nearest, -1);
+        java.util.Arrays.fill(best, influenceSq);
+        int measured = 0;
+        for (int step = 0; step < MAX_GROWTH_STEPS && count > 0 && nodes.size() < MAX_NODES; step++) {
+            for (int p = 0; p < count; p++) {
+                for (int i = measured; i < nodes.size(); i++) {
+                    double d = nodes.get(i).pos.squaredDistanceTo(pts[p]);
+                    if (d < best[p]) {
+                        best[p] = d;
+                        nearest[p] = i;
                     }
                 }
-                if (nearest < 0) continue;
-                Vec3d toward = point.subtract(nodes.get(nearest).pos).normalize();
-                pull[nearest] = pull[nearest] == null ? toward : pull[nearest].add(toward);
+            }
+            measured = nodes.size();
+            Vec3d[] pull = new Vec3d[nodes.size()];
+            for (int p = 0; p < count; p++) {
+                int near = nearest[p];
+                if (near < 0) continue;
+                Vec3d toward = pts[p].subtract(nodes.get(near).pos).normalize();
+                pull[near] = pull[near] == null ? toward : pull[near].add(toward);
             }
             int before = nodes.size();
             for (int i = 0; i < before && nodes.size() < MAX_NODES; i++) {
@@ -239,13 +273,20 @@ public class BroadleafTrunkPlacer extends ProceduralTreePlacer {
                 shoots.merge(from, 1, Integer::sum);
             }
             if (nodes.size() == before) break;
-            points.removeIf(point -> {
-                for (int i = before; i < nodes.size(); i++) {
-                    if (nodes.get(i).pos.squaredDistanceTo(point) < killSq) return true;
-                }
-                return false;
-            });
+            int kept = 0;
+            for (int p = 0; p < count; p++) {
+                boolean reached = false;
+                for (int i = before; i < nodes.size() && !reached; i++) reached = nodes.get(i).pos.squaredDistanceTo(pts[p]) < killSq;
+                if (reached) continue;
+                pts[kept] = pts[p];
+                nearest[kept] = nearest[p];
+                best[kept] = best[p];
+                kept++;
+            }
+            count = kept;
         }
+        points.clear();
+        for (int p = 0; p < count; p++) points.add(pts[p]);
     }
 
     // A node growing into the same spot as one made this step would close a loop

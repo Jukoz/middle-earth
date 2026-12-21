@@ -235,6 +235,11 @@ public class BiomeDataConfigsME {
             .addSlopeData(25, Blocks.GRASS_BLOCK)
             .addSlopeData(36, Blocks.COARSE_DIRT)
             .addSlopeData(MAX_ANGLE, Blocks.STONE);
+    // Dale's vale: farmland and meadow, so its gentle swells stay grass and only real crags show rock
+    public static SlopeMap valeGrass = new SlopeMap()
+            .addSlopeData(40, Blocks.GRASS_BLOCK)
+            .addSlopeData(48, Blocks.COARSE_DIRT)
+            .addSlopeData(MAX_ANGLE, Blocks.STONE);
     public static SlopeMap loamPlains = new SlopeMap()
             .addSlopeData(25, BlockRegistryME.LOAM_GRASS_BLOCK)
             .addSlopeData(35, BlockRegistryME.COARSE_LOAM)
@@ -269,6 +274,42 @@ public class BiomeDataConfigsME {
             .addSlopeData(30, Blocks.SANDSTONE)
             .addSlopeData(36, Blocks.COARSE_DIRT)
             .addSlopeData(MAX_ANGLE, Blocks.STONE);
+    // grey sand of Eriador's and Enedwaith's sea coasts, gravel where it steepens
+    public static SlopeMap westernShores = new SlopeMap()
+            .addSlopeData(24, BlockRegistryME.RIVER_SAND)
+            .addSlopeData(30, Blocks.GRAVEL)
+            .addSlopeData(36, Blocks.COARSE_DIRT)
+            .addSlopeData(MAX_ANGLE, Blocks.STONE);
+    // cold northern strands: shingle and bare rock
+    public static SlopeMap northernShingle = new SlopeMap()
+            .addSlopeData(26, Blocks.GRAVEL)
+            .addSlopeData(33, Blocks.COBBLESTONE)
+            .addSlopeData(MAX_ANGLE, StoneBlockSetRegistryME.SCHIST_SET.baseBlocks.base());
+    // river beds by style (see RiverStyles)
+    public static SlopeMap mountainStream = new SlopeMap()
+            .addSlopeData(22, Blocks.GRAVEL)
+            .addSlopeData(30, Blocks.COBBLESTONE)
+            .addSlopeData(MAX_ANGLE, Blocks.STONE);
+    public static SlopeMap woodlandRiver = new SlopeMap()
+            .addSlopeData(22, Blocks.CLAY)
+            .addSlopeData(30, BlockRegistryME.RIVER_SAND)
+            .addSlopeData(36, Blocks.DIRT)
+            .addSlopeData(MAX_ANGLE, Blocks.STONE);
+    public static SlopeMap marshRiver = new SlopeMap()
+            .addSlopeData(26, Blocks.MUD)
+            .addSlopeData(34, Blocks.DIRT)
+            .addSlopeData(MAX_ANGLE, Blocks.STONE);
+    public static SlopeMap southernRiver = new SlopeMap()
+            .addSlopeData(26, Blocks.SAND)
+            .addSlopeData(34, Blocks.SANDSTONE)
+            .addSlopeData(MAX_ANGLE, Blocks.STONE);
+    public static SlopeMap coldRiver = new SlopeMap()
+            .addSlopeData(28, Blocks.GRAVEL)
+            .addSlopeData(MAX_ANGLE, StoneBlockSetRegistryME.SCHIST_SET.baseBlocks.base());
+    public static SlopeMap blightedRiver = new SlopeMap()
+            .addSlopeData(26, BlockRegistryME.ASHEN_GRAVEL)
+            .addSlopeData(36, Blocks.BASALT)
+            .addSlopeData(MAX_ANGLE, Blocks.BLACKSTONE);
     public static SlopeMap river = new SlopeMap()
             .addSlopeData(30, BlockRegistryME.RIVER_SAND)
             .addSlopeData(36, Blocks.DIRT)
@@ -298,6 +339,12 @@ public class BiomeDataConfigsME {
             .addSlopeData(36, BlockRegistryME.DRY_DIRT)
             .addSlopeData(44, Blocks.SANDSTONE)
             .addSlopeData(56, Blocks.STONE)
+            .addSlopeData(MAX_ANGLE, Blocks.TERRACOTTA);
+    // Khand's dry steppe: thin grass on the flats, dry and coarse dirt, sandstone on the breaks
+    public static SlopeMap khandSteppe = new SlopeMap().addSlopeData(24, BlockRegistryME.SILT_GRASS_BLOCK)
+            .addSlopeData(34, BlockRegistryME.DRY_DIRT)
+            .addSlopeData(42, Blocks.COARSE_DIRT)
+            .addSlopeData(54, Blocks.SANDSTONE)
             .addSlopeData(MAX_ANGLE, Blocks.TERRACOTTA);
     public static SlopeMap corsairCoasts = new SlopeMap().addSlopeData(32, BlockRegistryME.CHALKSOIL_GRASS_BLOCK)
             .addSlopeData(36, BlockRegistryME.COARSE_CHALKSOIL)
@@ -338,10 +385,22 @@ public class BiomeDataConfigsME {
     public static BlocksLayeringData frozenLayers = new BlocksLayeringData().addLayerData(1.0f, Blocks.STONE);
 
     public static BlocksLayeringData gonluinLayers = new BlocksLayeringData()
-            .addLayerData(0.34f, StoneBlockSetRegistryME.SLATE_SET.baseBlocks.base())
-            .addLayerData(0.1f, Blocks.STONE)
+            .addLayerData(0.31f, StoneBlockSetRegistryME.SLATE_SET.baseBlocks.base())
+            .addLayerData(0.04f, StoneBlockSetRegistryME.LIMESTONE_SET.baseBlocks.base())
+            .addLayerData(0.09f, Blocks.STONE)
             .addLayerData(0.01f, StoneBlockSetRegistryME.BLUE_TUFF_SET.baseBlocks.base())
             .addLayerData(0.55f, StoneBlockSetRegistryME.KHAGALABAN_SET.baseBlocks.base());
+
+    // Erebor: limestone under the mountain, cut by granite cores that ring it with green marble
+    public static BlocksLayeringData lonelyMountainLayers = new BlocksLayeringData()
+            .addLayerData(0.3f, StoneBlockSetRegistryME.SLATE_SET.baseBlocks.base())
+            .addLayerData(0.14f, StoneBlockSetRegistryME.LIMESTONE_SET.baseBlocks.base())
+            .addLayerData(0.56f, Blocks.STONE);
+
+    public static BlocksLayeringData evendimLayers = new BlocksLayeringData()
+            .addLayerData(0.3f, StoneBlockSetRegistryME.SLATE_SET.baseBlocks.base())
+            .addLayerData(0.4f, Blocks.STONE)
+            .addLayerData(0.3f, StoneBlockSetRegistryME.ARENITE_SET.baseBlocks.base());
 
     public static BlocksLayeringData chalkLayers = new BlocksLayeringData()
             .addLayerData(0.34f, StoneBlockSetRegistryME.SLATE_SET.baseBlocks.base())
@@ -363,7 +422,8 @@ public class BiomeDataConfigsME {
             .addLayerData(0.1f, StoneBlockSetRegistryME.TRAVERTINE_SET.baseBlocks.base());
 
     public static BlocksLayeringData sandstoneLayers = new BlocksLayeringData()
-            .addLayerData(0.1f, Blocks.SANDSTONE)
+            .addLayerData(0.05f, StoneBlockSetRegistryME.ARENITE_SET.baseBlocks.base())
+            .addLayerData(0.05f, Blocks.SANDSTONE)
             .addLayerData(0.85f, Blocks.STONE)
             .addLayerData(0.05f, Blocks.SANDSTONE);
 
@@ -372,7 +432,8 @@ public class BiomeDataConfigsME {
             .addLayerData(0.55f, Blocks.STONE)
             .addLayerData(0.1f, StoneBlockSetRegistryME.LIMESTONE_SET.baseBlocks.base())
             .addLayerData(0.18f, StoneBlockSetRegistryME.TRAVERTINE_SET.baseBlocks.base())
-            .addLayerData(0.07f, Blocks.SANDSTONE);
+            .addLayerData(0.03f, StoneBlockSetRegistryME.ARENITE_SET.baseBlocks.base())
+            .addLayerData(0.04f, Blocks.SANDSTONE);
 
     public static BlocksLayeringData gondorLayers = new BlocksLayeringData()
             .addLayerData(0.55f, Blocks.CALCITE)
@@ -388,7 +449,7 @@ public class BiomeDataConfigsME {
     public static BlocksLayeringData ironhills = new BlocksLayeringData()
             .addLayerData(0.55f, StoneBlockSetRegistryME.IRONSTONE_SET.baseBlocks.base())
             .addLayerData(0.15f, StoneBlockSetRegistryME.HEMATITE_SET.baseBlocks.base())
-            .addLayerData(0.3f, Blocks.STONE);
+            .addLayerData(0.3f, StoneBlockSetRegistryME.BURZULABAN_SET.baseBlocks.base());
 
     public static BlocksLayeringData greyMountainsLayers = new BlocksLayeringData()
             .addLayerData(0.03f, Blocks.SMOOTH_BASALT)
@@ -425,6 +486,7 @@ public class BiomeDataConfigsME {
     private static final double MOUNTAIN_PEAKS_HEIGHT_MODIFIER = 0.55f;
 
     public static BiomeGenerationData landModifier = new BiomeGenerationData().expansionWeight(LAND_WEIGHT).noiseModifier(0.46f).heightModifier(0.33f);
+    public static BiomeGenerationData valeModifier = new BiomeGenerationData().expansionWeight(LAND_WEIGHT).noiseModifier(0.15f).heightModifier(0.33f);
     public static BiomeGenerationData plainsModifier = new BiomeGenerationData().expansionWeight(LAND_WEIGHT).noiseModifier(PLAINS_NOISE_MODIFIER).heightModifier(LAND_HEIGHT_MODIFIER);
     public static BiomeGenerationData riverModifier = new BiomeGenerationData().expansionWeight(RIVER_WEIGHT).noiseModifier(WATER_NOISE_MODIFIER).heightModifier(WATER_HEIGHT_MODIFIER);
     public static BiomeGenerationData smallRiverModifier = new BiomeGenerationData().expansionWeight(RIVER_WEIGHT).noiseModifier(0.05f).heightModifier(0.05f);
@@ -433,8 +495,8 @@ public class BiomeDataConfigsME {
     public static BiomeGenerationData foothillModifier = new BiomeGenerationData().expansionWeight(MOUNTAIN_WEIGHT).noiseModifier(FOOTHILL_NOISE_MODIFIER).heightModifier(FOOTHILL_HEIGHT_MODIFIER);
     public static BiomeGenerationData shireModifier = new BiomeGenerationData().expansionWeight(LAND_WEIGHT).noiseModifier(FOOTHILL_NOISE_MODIFIER).heightModifier(FOOTHILL_HEIGHT_MODIFIER);
     public static BiomeGenerationData mountainModifier = new BiomeGenerationData().expansionWeight(MOUNTAIN_WEIGHT).noiseModifier(MOUNTAIN_NOISE_MODIFIER).heightModifier(MOUNTAIN_HEIGHT_MODIFIER);
-    // the ranges the Dwarves delved in go all the way down
-    public static final int RANGE_DEPTH = 64;
+    // the ranges the Dwarves delved in go all the way down, to -256 under the Misty Mountains
+    public static final int RANGE_DEPTH = 192;
     public static BiomeGenerationData mistyModifier = mountainModifier.ridges(RidgeAxis.NORTH_SOUTH, 13.7f).extraDepth(RANGE_DEPTH);
     public static BiomeGenerationData moriaModifier = mountainModifier.ridges(RidgeAxis.NORTH_SOUTH, 13.6f).extraDepth(RANGE_DEPTH);
     public static BiomeGenerationData ephelModifier = mountainModifier.ridges(RidgeAxis.NORTH_SOUTH, 12.5f);

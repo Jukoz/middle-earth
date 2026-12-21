@@ -1,0 +1,16 @@
+{
+  "biomes": [
+    "middle-earth:rohan",
+    "middle-earth:rohan_forest",
+    "middle-earth:rohan_field"
+  ],
+  "coverage": 0.4,
+  "darkness": 0.05,
+  "tint": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "base": 340,
+  "thickness": 160
+}

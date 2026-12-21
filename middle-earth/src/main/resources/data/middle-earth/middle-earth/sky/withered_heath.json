@@ -1,0 +1,17 @@
+{
+  "biomes": [
+    "middle-earth:withered_heath"
+  ],
+  "coverage": 0.7,
+  "darkness": 0.45,
+  "tint": [
+    0.85,
+    0.75,
+    0.62
+  ],
+  "base": 300,
+  "thickness": 110,
+  "haze": 0.6,
+  "dust": 0.3,
+  "cold": 0.4
+}

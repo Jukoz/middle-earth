@@ -13,6 +13,7 @@ public final class Worm {
     static final float WORM_MAX_RADIUS = 3.6f;
     static final float WORM_WAVE = 9;
     static final float WORM_WAVELENGTH = 55;
+    static final float MAX_REACH = WORM_HALF + 2 * WORM_WAVE + WORM_MAX_RADIUS; // largest reach any worm can have
 
     final float cx, cy, cz; // middle of the axis
     final float dx, dy, dz; // along it

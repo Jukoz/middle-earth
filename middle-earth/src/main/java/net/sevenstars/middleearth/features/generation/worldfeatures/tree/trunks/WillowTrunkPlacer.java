@@ -88,6 +88,8 @@ public class WillowTrunkPlacer extends BroadleafTrunkPlacer {
                 foliage.add(new FoliagePlacer.TreeNode(BlockPos.ofFloored(node.pos), -1, false));
             } else if (node.pos.y >= shape.leafLine()) {
                 if (node.children == 0) foliage.add(new FoliagePlacer.TreeNode(BlockPos.ofFloored(node.pos), 0, false));
+                // the leaders inside the crown carry leaves too, so the middle never opens up
+                else if (node.trunk && ((int) node.pos.y) % 2 == 0) foliage.add(new FoliagePlacer.TreeNode(BlockPos.ofFloored(node.pos), 0, false));
                 else if (!node.trunk && node.radius < growth.twigRadius() * 1.8 && node.depth % 2 == 0) {
                     foliage.add(new FoliagePlacer.TreeNode(BlockPos.ofFloored(node.pos), -1, false));
                 }

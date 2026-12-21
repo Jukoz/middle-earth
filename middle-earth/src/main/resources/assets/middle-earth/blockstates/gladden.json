@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "half=lower": { "model": "middle-earth:block/gladden_bottom" },
+    "half=upper": { "model": "middle-earth:block/gladden_top" }
+  }
+}

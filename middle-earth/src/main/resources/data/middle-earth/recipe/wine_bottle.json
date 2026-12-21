@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:green_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:wine_bottle"
+  }
+}

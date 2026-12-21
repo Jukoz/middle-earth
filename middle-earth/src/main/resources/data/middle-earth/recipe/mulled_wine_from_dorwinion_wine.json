@@ -1,0 +1,20 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [
+    "middle-earth:cinnamon",
+    "middle-earth:cloves",
+    "minecraft:apple"
+  ],
+  "liquid": "middle-earth:dorwinion_vintage",
+  "full_pot": true,
+  "output": {
+    "count": 1,
+    "id": "middle-earth:brew_base_bottle",
+    "components": {
+      "middle-earth:brew": {
+        "brew": "middle-earth:mulled_wine"
+      }
+    }
+  }
+}

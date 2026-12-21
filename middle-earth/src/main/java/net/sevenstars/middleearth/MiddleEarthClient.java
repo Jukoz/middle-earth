@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth;
 
+import net.sevenstars.middleearth.block.special.skull.OrcSkullBlockEntityRenderer;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.resource.ResourceType;
@@ -65,12 +66,14 @@ import net.sevenstars.middleearth.dev.NpcDebugRenderer;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.EntityModelsME;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntityRenderer;
+import net.sevenstars.middleearth.entity.wight.BarrowWightRenderer;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatRenderer;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollRenderer;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornRenderer;
 import net.sevenstars.middleearth.entity.beasts.trolls.petrified.PetrifiedTrollRenderer;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollRenderer;
-import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollRenderer;
+import net.sevenstars.middleearth.entity.stone_troll.StoneTrollRenderer;
+import net.sevenstars.middleearth.entity.beasts.warg.GaurhothRenderer;
 import net.sevenstars.middleearth.entity.beasts.warg.WargRenderer;
 import net.sevenstars.middleearth.features.npcs.renderer.NpcEntityRenderer;
 import net.sevenstars.middleearth.entity.projectile.boulder.BoulderEntityRenderer;
@@ -97,6 +100,7 @@ import net.sevenstars.middleearth.network.ClientNetworkHandlerME;
 import net.sevenstars.api.network.connections.ConnectionToServer;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.particles.custom.BiomeFogParticle;
+import net.sevenstars.middleearth.particles.custom.MistField;
 import net.sevenstars.middleearth.registries.AtlasesME;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.render.item.property.numeric.NumericProperties;
@@ -142,10 +146,12 @@ public class MiddleEarthClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+		net.sevenstars.middleearth.client.GameplayConfigClientSync.register();
         if(NpcDebug.ENABLED)
             NpcDebugRenderer.register();
         BuildersToolRenderer.register();
         BuildersToolSelection.register();
+        net.sevenstars.middleearth.client.settings.OptionsScreenButton.register();
         net.sevenstars.middleearth.features.smithing.client.SoftMetalTooltip.register();
         net.sevenstars.middleearth.features.smithing.client.AnvilGripClient.register();
         AtlasesME.registerAtlas();
@@ -162,7 +168,13 @@ public class MiddleEarthClient implements ClientModInitializer {
         KeyInputHandler.register();
         ActionWheelClient.register();
         CrosshairHudClient.register();
+        // the map is prepared off the render thread once the window is up; first launches show its progress
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(
+                client -> net.sevenstars.middleearth.features.generation.map.MapPreparation.start());
+        ClientTickEvents.END_CLIENT_TICK.register(net.sevenstars.middleearth.client.MapPreparationScreen::tick);
         ClientTickEvents.END_CLIENT_TICK.register(OnboardingFactionScreenController::tickPendingMandatory);
+        ClientTickEvents.END_CLIENT_TICK.register(MistField::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(net.sevenstars.middleearth.client.render.WaterAmbience::tick);
 
         // Register configs after client language files are loaded, and refresh comments on language switch
         Identifier configReloaderId = MiddleEarth.id("config_localization_reloader");
@@ -173,6 +185,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         });
         clientResourceLoader.addReloaderOrdering(ResourceReloaderKeys.Client.LANGUAGES, configReloaderId);
         TrollRiderCamera.register();
+        net.sevenstars.middleearth.client.light.LightColours.register();
 
         EntityModelsME.getModels();
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("sneak_attack"), SneakAttackProperty.CODEC);
@@ -191,10 +204,13 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesME.CAVE_TROLL, CaveTrollRenderer::new);
         EntityRendererRegistry.register(EntitiesME.STONE_TROLL, StoneTrollRenderer::new);
         EntityRendererRegistry.register(EntitiesME.PETRIFIED_TROLL, PetrifiedTrollRenderer::new);
+        EntityRendererRegistry.register(EntitiesME.BARROW_WIGHT, BarrowWightRenderer::new);
+        EntityRendererRegistry.register(EntitiesME.BARROW_WIGHT_ENCHANTER, BarrowWightRenderer::new);
 
         EntityRendererRegistry.register(EntitiesME.BROADHOOF_GOAT, BroadhoofGoatRenderer::new);
         EntityRendererRegistry.register(EntitiesME.GREAT_HORN, GreatHornRenderer::new);
         EntityRendererRegistry.register(EntitiesME.WARG, WargRenderer::new);
+        EntityRendererRegistry.register(EntitiesME.GAURHOTH, GaurhothRenderer::new);
 
         EntityRendererRegistry.register(EntitiesME.REINFORCED_BARREL, BarrelEntityRenderer::new);
 
@@ -233,6 +249,11 @@ public class MiddleEarthClient implements ClientModInitializer {
         RefineryPreview.register();
         HeldFlames.register();
         BlockEntityRendererFactories.register(BlockEntityRegistryME.OLD_SKULL, OldSkullBlockEntityRenderer::new);
+        BlockEntityRendererFactories.register(BlockEntityRegistryME.ORC_SKULL, OrcSkullBlockEntityRenderer::new);
+        // gear worn by skeletons and skulls
+        BlockEntityRendererFactories.register(BlockEntityRegistryME.SKELETON, net.sevenstars.middleearth.client.renderer.remains.SkeletonRemainsRenderer::new);
+        net.sevenstars.middleearth.client.renderer.remains.RemainsAnchors.register();
+        net.sevenstars.middleearth.client.renderer.remains.RemainsGearRenderer.register();
         //BlockEntityRendererFactories.register(ModBlockEntities.CROCKPOT, CrockpotEntityRenderer::new);
         BlockEntityRendererFactories.register(BlockEntityType.DECORATED_POT, LootablePotBlockEntityRenderer::new);
 
@@ -323,6 +344,9 @@ public class MiddleEarthClient implements ClientModInitializer {
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.TAN_SHRUB, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.STRAWBERRY_BUSH, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.TOUGH_BERRY_BUSH, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(NatureBlockRegistryME.NIGHTSHADE, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(NatureBlockRegistryME.SEREGON, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(NatureBlockRegistryME.AEGLOS_BUSH, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.YELLOW_FLOWER, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.BLUE_GENTIAN, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(NatureBlockRegistryME.GREEN_JEWEL_CORNFLOWER, BlockRenderLayer.CUTOUT);
@@ -696,6 +720,9 @@ public class MiddleEarthClient implements ClientModInitializer {
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.FAT_POT, BlockRenderLayer.CUTOUT);
 
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.SKELETON, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.ORC_SKELETON, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.BARROW_SARCOPHAGUS_SPAWNER, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.BARROW_VAULT, BlockRenderLayer.CUTOUT);
 
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.CANDLESTICK, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.CERAMIC_LAMP, BlockRenderLayer.CUTOUT);
@@ -736,6 +763,11 @@ public class MiddleEarthClient implements ClientModInitializer {
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.PUMICE_STATUE, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.GABBRO_STATUE, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.GALONN_STATUE, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.NOLDORIN_STATUE, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.NOLDORIN_STATUE_AGED, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.NOLDORIN_STATUE_CRACKED, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.NOLDORIN_STATUE_MOSSY, BlockRenderLayer.CUTOUT);
+        BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.NOLDORIN_STATUE_RUINED, BlockRenderLayer.CUTOUT);
 
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.ARKENSTONE, BlockRenderLayer.TRANSLUCENT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.WALL_ARKENSTONE, BlockRenderLayer.TRANSLUCENT);

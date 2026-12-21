@@ -67,6 +67,8 @@ public class SmithingItems {
             (settings) -> new BlockItem(SmithingBlocks.ORCISH_TREATED_ANVIL, settings), new Item.Settings());
     public static final Item BELLOWS = DECORATIVES.register("bellows",
             (settings) -> new BlockItem(SmithingBlocks.BELLOWS, settings), new Item.Settings());
+    public static final Item QUENCHING_BARREL = DECORATIVES.register("quenching_barrel",
+            (settings) -> new BlockItem(SmithingBlocks.QUENCHING_BARREL, settings), new Item.Settings());
 
     public static final Item CRUCIBLE_TONGS = TOOLS.register("crucible_tongs", CrucibleTongsItem::new, new Item.Settings().maxCount(1));
 

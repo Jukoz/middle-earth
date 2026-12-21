@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "half=lower": { "model": "middle-earth:block/feather_grass_bottom" },
+    "half=upper": { "model": "middle-earth:block/feather_grass_top" }
+  }
+}

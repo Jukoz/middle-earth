@@ -71,6 +71,35 @@ public class ForgeRenderer<T extends BlockEntity & ForgeStation> implements Bloc
         }
         state.tongs.clear();
         state.held.clear();
+        grille(forge, state, world);
+    }
+
+    // a cooking grille over a coal forge's coals and the food on it; it meets a partner's grille as one grate
+    private void grille(T forge, State state, @Nullable World world) {
+        net.sevenstars.middleearth.features.cooking.hearth.HearthGrille grille =
+            forge instanceof net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlockEntity coal ? coal.grille() : null;
+        state.grille = null;
+        state.cookPot = null;
+        if (forge instanceof net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlockEntity coal && coal.pot() != null && coal.potKind() != null) {
+            state.cookPot = coal.potKind().block().getDefaultState()
+                .with(net.sevenstars.middleearth.features.cooking.pot.CookingPotBlock.PLACE, net.sevenstars.middleearth.features.cooking.pot.CookingPotBlock.Place.STAND);
+            state.potLift = coal.potLift();
+            net.sevenstars.middleearth.features.cooking.pot.PotContents.update(state.potLook, coal.pot(), coal.potKind(), coal.potLift(),
+                itemModelManager, world, 0, (int) forge.getPos().asLong());
+        }
+        if (grille == null) return;
+        net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock.Side joined =
+            forge.getCachedState().getOrEmpty(net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock.JOINED)
+                .orElse(net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock.Side.NONE);
+        if (joined.side != null && !(world != null && world.getBlockEntity(forge.getPos().offset(joined.side))
+            instanceof net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlockEntity partner && partner.grille() != null)) {
+            joined = net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock.Side.NONE;
+        }
+        state.grille = net.sevenstars.middleearth.features.cooking.CookingBlocks.HEARTH_GRILLE.getDefaultState()
+            .with(net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock.JOINED, joined);
+        for (int i = 0; i < state.food.length; i++) {
+            itemModelManager.clearAndUpdate(state.food[i], grille.get(i), ItemDisplayContext.FIXED, world, null, 100 + i);
+        }
     }
 
     @Override
@@ -92,6 +121,29 @@ public class ForgeRenderer<T extends BlockEntity & ForgeStation> implements Bloc
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
             state.pieces[i].render(matrices, queue, state.light, OverlayTexture.DEFAULT_UV, 0);
             matrices.pop();
+        }
+        if (state.cookPot != null) {
+            matrices.push();
+            matrices.translate(0, state.potLift / 16, 0);
+            queue.submitBlockStateModel(matrices, net.minecraft.client.render.RenderLayers.entityCutoutNoCull(net.minecraft.client.texture.SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE),
+                MinecraftClient.getInstance().getBlockRenderManager().getModel(state.cookPot), 1F, 1F, 1F, state.light, OverlayTexture.DEFAULT_UV, 0);
+            matrices.pop();
+            net.sevenstars.middleearth.features.cooking.pot.PotContents.render(state.potLook, matrices, queue, sprites, state.light);
+        }
+        if (state.grille != null) {
+            queue.submitBlockStateModel(matrices, net.minecraft.client.render.RenderLayers.entityCutoutNoCull(net.minecraft.client.texture.SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE),
+                MinecraftClient.getInstance().getBlockRenderManager().getModel(state.grille), 1F, 1F, 1F, state.light, OverlayTexture.DEFAULT_UV, 0);
+            for (int i = 0; i < state.food.length; i++) {
+                if (state.food[i].isEmpty()) continue;
+                Vec3d at = net.sevenstars.middleearth.features.cooking.hearth.HearthGrille.place(i);
+                matrices.push();
+                matrices.translate(at.x, at.y, at.z);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(net.sevenstars.middleearth.features.cooking.hearth.HearthGrille.yaw(i)));
+                matrices.scale(0.4F, 0.4F, 0.4F);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
+                state.food[i].render(matrices, queue, state.light, OverlayTexture.DEFAULT_UV, 0);
+                matrices.pop();
+            }
         }
         if (state.tongs.isEmpty()) return;
         ShapingAnvilEntityRenderer.renderTongs(matrices, queue, state.tongs, state.tip, state.hold, state.light);
@@ -121,12 +173,18 @@ public class ForgeRenderer<T extends BlockEntity & ForgeStation> implements Bloc
         final Vector3f potAt = new Vector3f();
         float potScale = 1;
         CrucibleVesselRenderer.Look look = CrucibleVesselRenderer.Look.NONE;
+        net.minecraft.block.@Nullable BlockState grille;
+        net.minecraft.block.@Nullable BlockState cookPot;
+        float potLift;
+        final net.sevenstars.middleearth.features.cooking.pot.PotContents.Look potLook = new net.sevenstars.middleearth.features.cooking.pot.PotContents.Look();
+        final ItemRenderState[] food = new ItemRenderState[net.sevenstars.middleearth.features.cooking.hearth.HearthGrille.SPOTS];
 
         State() {
             for (int i = 0; i < MAX_PIECES; i++) {
                 pieces[i] = new ItemRenderState();
                 places[i] = new Vector3f();
             }
+            for (int i = 0; i < food.length; i++) food[i] = new ItemRenderState();
         }
     }
 }

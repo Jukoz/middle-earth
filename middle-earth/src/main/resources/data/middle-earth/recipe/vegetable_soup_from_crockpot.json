@@ -1,0 +1,14 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 4,
+  "ingredients": [
+    "minecraft:carrot",
+    "minecraft:potato",
+    "middle-earth:tomato",
+    "middle-earth:bell_pepper"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:vegetable_soup"
+  }
+}

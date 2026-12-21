@@ -32,6 +32,11 @@ import java.util.function.BiConsumer;
  * Everything uses the feature's seeded random, so a seed always gives the same tree.
  */
 public abstract class ProceduralTreePlacer extends TrunkPlacer {
+    private static final int SNAG_SMOOTHING = 4; // passes, against limbs winding back and forth
+    private static final double JUVENILE_RADIUS = 0.5;
+    private static final double SNAG_LIMB = 0.45; // the thinnest wood a dead tree keeps (drawn as logs)
+    private static final int SNAG_STUB_ONE_IN = 3;
+
     private static final double PIPE_EXPONENT = 2.6;
     // worldgen may only write a little over a chunk away from the tree, so crowns stay inside this
     protected static final float MAX_REACH = 14f;
@@ -74,7 +79,10 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
                 ? Math.max(3, Math.round(growth.heightAt(age) * (0.92f + 0.16f * jitter)))
                 : Math.max(4, Math.round(height * Growth.scale(age, 0.6f, 1.15f)));
         // shorter up high (see TreeAltitude)
-        grownHeight = Math.max(3, Math.round(grownHeight * TreeAltitude.factor(world, startPos, growth.altitude().orElse(null))));
+        // (a tree a structure plants must still fit that structure)
+        if (!placedByStructure()) grownHeight = Math.max(3, Math.round(grownHeight * TreeAltitude.factor(world, startPos, growth.altitude().orElse(null))));
+        Integer juvenile = Growth.juvenileHeight();
+        if (juvenile != null) grownHeight = Math.max(2, juvenile);
 
         // the skeleton and the extras draw from their own streams, so an older replan of the same seed keeps
         // the same layout instead of shifting every later draw
@@ -83,16 +91,20 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
         Random snagRandom = Random.create(random.nextLong()), rootRandom = Random.create(random.nextLong());
         TreeSkeleton tree = new TreeSkeleton();
         Shape shape = grow(tree, shapeRandom, grownHeight, startPos, age);
-        tree.smoothBranches(2);
+        tree.smoothBranches(growth.snag() ? SNAG_SMOOTHING : 2);
         breakSnagTop(tree, snagRandom, shape);
         addStubs(tree, extrasRandom, age, shape);
         addTwigs(tree, extrasRandom, shape);
         breakOldBranches(tree, extrasRandom, age);
-        double maxRadius = growth.maxRadius() * Growth.scale(age, 0.5f, 1.1f);
+        double maxRadius = growth.maxRadius() * Growth.scale(age, 0.5f, 1.1f) * (placedByStructure() ? 1f : TreeAltitude.girth(world, startPos));
         if (growth.slenderness() > 0) maxRadius = Math.min(maxRadius, grownHeight * growth.slenderness());
+        // an understory pole or whip is a single stem
+        if (juvenile != null) maxRadius = Math.min(maxRadius, JUVENILE_RADIUS);
         tree.assignRadii(growth.twigRadius(), maxRadius, PIPE_EXPONENT);
         fitClearBand(tree, shape);
         capLimbs(tree);
+        shapeRadii(tree, shape, maxRadius);
+        if (growth.snag()) shedTwigs(tree);
         if (thinTrunkSway() < 1) tree.stiffenThinTrunk(1.0, thinTrunkSway());
         addRoots(world, tree, rootRandom, age);
         List<FoliagePlacer.TreeNode> foliage = growth.snag() ? List.of() : leafNodes(tree, shape);
@@ -104,6 +116,8 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
             if (node.parent != null && !node.removed && !node.leafOnly && !node.parent.leafOnly) blocks.segment(node.parent.pos, node.pos, node.radius);
         }
         decorate(world, random, tree, shape, blocks, age);
+        double[] band = clearBand();
+        if (band != null) blocks.clipToCore(startPos, (int) band[0] - 1, (int) band[1] + 1);
         blocks.place(world, replacer);
         return foliage;
     }
@@ -130,8 +144,8 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
         return band != null && y >= band[0] - 1 && y <= band[1] + 1;
     }
 
-    // Through a clear band the trunk is exactly BAND_CORE thick (a plus of five logs, as the talan builds around it), never
-    // thicker above it, and narrows to it over the few blocks below
+    // Through a clear band the trunk is exactly BAND_CORE thick (a plus of five logs, as the talan builds around it), widens
+    // again above it, and narrows to it over the few blocks below
     private void fitClearBand(TreeSkeleton tree, Shape shape) {
         double[] band = clearBand();
         if (band == null) return;
@@ -139,7 +153,7 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
             if (!node.trunk) continue;
             double y = node.pos.y - shape.base().y;
             if (y >= band[0] - 1 && y <= band[1] + 1) node.radius = BAND_CORE;
-            else if (y > band[1]) node.radius = Math.min(node.radius, BAND_CORE);
+            else if (y > band[1]) node.radius = Math.min(node.radius, BAND_CORE + (y - band[1] - 1) * 0.5);
             else node.radius = Math.min(node.radius, BAND_CORE + (band[0] - 1 - y) * 0.35);
         }
     }
@@ -164,6 +178,34 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
         }
     }
 
+    // A dead tree has lost its fine wood: only limbs thick enough to stand as logs remain, ending where they thin out or
+    // in a one-block broken stub, so a snag reads as a few stark limbs rather than a tangle of branches
+    private static void shedTwigs(TreeSkeleton tree) {
+        Set<Node> stubs = new HashSet<>();
+        for (Node node : tree.nodes) {
+            if (node.trunk || node.parent == null) continue;
+            // nothing grows on from a stub
+            if (node.parent.removed || stubs.contains(node.parent)) {
+                node.removed = true;
+                continue;
+            }
+            if (node.radius >= SNAG_LIMB) continue;
+            boolean stub = node.parent.radius >= SNAG_LIMB && !node.parent.trunk
+                    && Math.floorMod(MathHelper.hashCode(BlockPos.ofFloored(node.pos)), SNAG_STUB_ONE_IN) == 0;
+            if (!stub) {
+                node.removed = true;
+                continue;
+            }
+            node.radius = SNAG_LIMB;
+            node.bare = true;
+            stubs.add(node);
+        }
+    }
+
+    // Families may reshape the finished radii here (a taper), after the pipe model and the limb caps
+    protected void shapeRadii(TreeSkeleton tree, Shape shape, double maxRadius) {
+    }
+
     // Families add extra pieces here (roots, collars) before the blocks are placed
     protected void decorate(TestableWorld world, Random random, TreeSkeleton tree, Shape shape, TreeVoxelizer blocks, float age) {
     }
@@ -186,12 +228,14 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
     private void breakSnagTop(TreeSkeleton tree, Random random, Shape shape) {
         float roll = random.nextFloat(), at = random.nextFloat();
         if (!growth.snag() || roll >= 0.6f) return;
+        // measured against the whole tree, not just the trunk: a broadleaf trunk ends where its crown starts, and
+        // breaking it there would take the whole crown off and leave a post
         double top = shape.base().y;
-        for (Node node : tree.nodes) if (node.trunk) top = Math.max(top, node.pos.y);
+        for (Node node : tree.nodes) top = Math.max(top, node.pos.y);
         double cutY = shape.base().y + (top - shape.base().y) * (0.5 + 0.35 * at);
         Set<Node> cuts = new HashSet<>();
         for (Node node : tree.nodes) {
-            if (node.trunk && node.parent != null && node.parent.trunk && node.pos.y > cutY && node.parent.pos.y <= cutY) cuts.add(node);
+            if (node.parent != null && node.pos.y > cutY && node.parent.pos.y <= cutY) cuts.add(node);
         }
         tree.cut(cuts);
     }
@@ -199,8 +243,12 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
     // Roots spread from the foot of a grown trunk and run down into the ground: a low flare (root_arch 0) that
     // leaves the trunk about its own width up, or tall arches (root_arch 1) that leave it higher and stay level
     // before plunging. They get their radius here, after the pipe model, so they never thicken the trunk.
+    // A species with no roots of its own still shows a few short, low ones once its trunk is a real tube (middle age on).
     private void addRoots(TestableWorld world, TreeSkeleton tree, Random random, float age) {
-        int count = Math.round(growth.roots() * Growth.scale(age, 0.2f, 1f));
+        boolean subtle = growth.roots() == 0;
+        double[] fixedAngles = rootAngles();
+        int count = Growth.juvenileHeight() != null ? 0 : fixedAngles != null ? fixedAngles.length
+                : subtle ? (age < 0.35f ? 0 : age < 0.75f ? 3 : 4) : Math.round(growth.roots() * Growth.scale(age, 0.2f, 1f));
         double startAngle = random.nextDouble() * Math.PI * 2;
         long seed = random.nextLong();
         Node foot = tree.nodes.get(0), stem = null;
@@ -210,14 +258,15 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
                 break;
             }
         }
-        if (count == 0 || stem == null || stem.radius < 0.6) return;
-        double r = stem.radius, arch = growth.rootArch();
+        if (count == 0 || stem == null || stem.radius < (subtle ? 1.0 : 0.6)) return;
+        double r = stem.radius, arch = growth.rootArch(), fin = buttress();
         for (int k = 0; k < count; k++) {
             Random root = Random.create(seed + (k + 1) * 0x9E3779B97F4A7C15L);
-            double angle = startAngle + Math.PI * 2 * k / count + (root.nextDouble() - 0.5) * 0.8;
+            double spread = (root.nextDouble() - 0.5) * 0.8;
+            double angle = fixedAngles != null ? fixedAngles[k] : startAngle + Math.PI * 2 * k / count + spread;
             Vec3d out = new Vec3d(Math.cos(angle), 0, Math.sin(angle));
-            double reach = r + 1.5 + root.nextDouble() * 1.5 + arch * 1.5;
-            double rise = r * 0.5 + 0.5 + arch * (1.2 + r * 0.5) * (0.8 + 0.4 * root.nextDouble());
+            double reach = subtle ? r + 0.8 + root.nextDouble() : r + 1.5 + root.nextDouble() * 1.5 + arch * 1.5 + fin;
+            double rise = subtle ? r * 0.35 + 0.3 : r * (0.5 + 0.9 * fin) + 0.5 + arch * (1.2 + r * 0.5) * (0.8 + 0.4 * root.nextDouble());
             Node anchor = foot;
             for (Node node : tree.nodes) {
                 if (node.trunk && Math.abs(node.pos.y - foot.pos.y - rise) < Math.abs(anchor.pos.y - foot.pos.y - rise)) anchor = node;
@@ -230,14 +279,25 @@ public abstract class ProceduralTreePlacer extends TrunkPlacer {
             Node prev = anchor;
             for (int i = 1; i <= steps; i++) {
                 double t = (double) i / steps;
-                double h = (startY - endY) * MathHelper.lerp(arch, (1 - t) * (1 - t), 1 - t * t * t * t);
+                double h = (startY - endY) * MathHelper.lerp(arch, Math.pow(1 - t, 2 + fin), 1 - t * t * t * t);
                 Vec3d pos = new Vec3d(anchor.pos.x, endY + h, anchor.pos.z).add(out.multiply(r * 0.5 + (reach - r * 0.5) * t));
                 Node node = tree.add(pos, prev, false);
                 node.bare = true;
-                node.radius = MathHelper.lerp(t, Math.min(1.0, r * 0.4), growth.twigRadius() * 1.5);
+                double thick = subtle ? Math.min(0.7, r * 0.35) : MathHelper.lerp(fin, Math.min(1.0, r * 0.4), r * 0.6);
+                node.radius = MathHelper.lerp(t, thick, growth.twigRadius() * 1.5);
                 prev = node;
             }
         }
+    }
+
+    // Exact root directions (radians, x = cos, z = sin) for a tree a structure needs kept clear on some sides; null for free roots
+    protected double[] rootAngles() {
+        return null;
+    }
+
+    // How much the roots stand up as fins against the trunk foot before dropping to the ground (0 = none, 1 = full buttresses)
+    protected double buttress() {
+        return 0;
     }
 
     // Height of the top of the first solid block at or below fromY (water, plants and leaves don't count), or minY

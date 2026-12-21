@@ -605,6 +605,11 @@ public class CommandStructureEdit {
         return saved.written().size();
     }
 
+    // A loaded template brings its entities (armour stands, item frames, paintings), so saving it again keeps them
+    public static StructurePlacementData loadPlacement() {
+        return new StructurePlacementData().setIgnoreEntities(false);
+    }
+
     private static int load(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerCommandSource source = context.getSource();
         ServerPlayerEntity player = source.getPlayerOrThrow();
@@ -622,8 +627,7 @@ public class CommandStructureEdit {
         Vec3i size = template.getSize();
         BlockPos origin = originInFront(player, size);
 
-        StructurePlacementData placement = new StructurePlacementData().setIgnoreEntities(true);
-        template.place(world, origin, origin, placement, world.getRandom(), Block.NOTIFY_LISTENERS);
+        template.place(world, origin, origin, loadPlacement(), world.getRandom(), Block.NOTIFY_LISTENERS);
 
         BlockPos saveBlock = origin.subtract(SAVE_OFFSET);
         if(!BuildSectionEditing.place(world, player, id, BlockBox.create(origin, origin.add(size).add(-1, -1, -1)), saveBlock)) {
@@ -730,7 +734,7 @@ public class CommandStructureEdit {
             return;
         try {
             Path target = sources.copyTemplate(id, file);
-            source.sendFeedback(() -> Text.literal("Copied it over the mod template " + ModSources.shown(target) + ". Rerun datagen."), false);
+            source.sendFeedback(() -> Text.literal("Copied it over the mod template " + ModSources.shown(target) + ". No datagen needed: the next build that packs resources uses it."), false);
         } catch (IOException e) {
             source.sendError(Text.literal("Could not copy it to " + ModSources.shown(sources.targetOf(id)) + ": " + e.getMessage()));
         }

@@ -47,7 +47,7 @@ public class OreStoneSetRegistryME {
             Arrays.asList(ORES.TIN_ORE, ORES.ZINC_ORE, ORES.LEAD_ORE, ORES.SILVER_ORE, ORES.GOLD_ORE, ORES.IRON_ORE, ORES.MITHRIL_ORE), StoneBlockSetRegistryME.NURGON_SET.baseBlocks.base());
 
     public static OreRockSet MEDGON = registerOreSet("medgon_", MEDGON_STRENGTH,
-            Arrays.asList(ORES.LEAD_ORE, ORES.SILVER_ORE, ORES.GOLD_ORE, ORES.IRON_ORE, ORES.MITHRIL_ORE), StoneBlockSetRegistryME.MEDGON_SET.baseBlocks.base());
+            Arrays.asList(ORES.ZINC_ORE, ORES.LEAD_ORE, ORES.SILVER_ORE, ORES.GOLD_ORE, ORES.IRON_ORE, ORES.MITHRIL_ORE), StoneBlockSetRegistryME.MEDGON_SET.baseBlocks.base());
 
     public static OreRockSet[] sets = new OreRockSet[] {
             STONE,

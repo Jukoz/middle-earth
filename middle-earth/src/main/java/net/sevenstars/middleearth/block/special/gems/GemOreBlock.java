@@ -18,6 +18,7 @@ import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import java.lang.ref.WeakReference;
 import java.util.Optional;
 import net.sevenstars.middleearth.client.particle.GemSparks;
 import net.sevenstars.middleearth.resources.datas.gems.GemType;
@@ -33,6 +34,11 @@ public class GemOreBlock extends ExperienceDroppingBlock implements BeamLitBlock
     private static final float DISPLAY_TICKS_PER_SECOND = 0.46F;
     private static final float FULL_LIGHT = 15;
     private static final float DIMMEST = 0.2F;
+    private static final int MAX_SPARKS_PER_CALL = 3;
+
+    // gem types by GemKind ordinal for the registries they came from; client thread only
+    private static WeakReference<Object> cachedFor = new WeakReference<>(null);
+    private static Optional<GemType>[] cachedTypes;
 
     public GemOreBlock(Settings settings) {
         super(UniformIntProvider.create(3, 7), settings);
@@ -72,21 +78,49 @@ public class GemOreBlock extends ExperienceDroppingBlock implements BeamLitBlock
         glint(world, pos, state, random, SPARKS_PER_TICK_AT_FULL_LIGHT * GLEAM_SHARE * DISPLAY_TICKS_PER_SECOND / 20);
     }
 
+    @SuppressWarnings("unchecked")
+    private static Optional<GemType> gemType(World world, GemKind kind) {
+        var registries = world.getRegistryManager();
+        if (cachedFor.get() != registries) {
+            cachedFor = new WeakReference<>(registries);
+            cachedTypes = new Optional[GemKind.values().length];
+        }
+        Optional<GemType> type = cachedTypes[kind.ordinal()];
+        if (type == null) {
+            type = GemTypeRegistry.get(registries, kind.key());
+            cachedTypes[kind.ordinal()] = type;
+        }
+        return type;
+    }
+
     @Environment(EnvType.CLIENT)
     private static void glint(World world, BlockPos pos, BlockState state, Random random, float atFullLight) {
         if (!world.isClient()) {
             return;
         }
-        Optional<GemType> gemType =
-            GemTypeRegistry.get(world.getRegistryManager(), state.get(GEM).key());
+        Optional<GemType> gemType = null;
+        int left = MAX_SPARKS_PER_CALL;
+        BlockPos.Mutable open = new BlockPos.Mutable();
         for (Direction face : Direction.values()) {
-            BlockPos open = pos.offset(face);
-            if (world.getBlockState(open).isOpaqueFullCube()) {
+            if (left <= 0) {
+                return;
+            }
+            open.set(pos, face);
+            // light first: a dark face never sparks, so it needs no block state lookup
+            int level = world.getLightLevel(open);
+            if (level <= 0 || world.getBlockState(open).isOpaqueFullCube()) {
                 continue;
             }
-            float light = Math.min(world.getLightLevel(open), FULL_LIGHT) / FULL_LIGHT;
+            float light = Math.min(level, FULL_LIGHT) / FULL_LIGHT;
             float expected = atFullLight * light;
-            int sparks = (int) expected + (random.nextFloat() < expected - (int) expected ? 1 : 0);
+            int sparks = Math.min(left, (int) expected + (random.nextFloat() < expected - (int) expected ? 1 : 0));
+            if (sparks <= 0) {
+                continue;
+            }
+            left -= sparks;
+            if (gemType == null) {
+                gemType = gemType(world, state.get(GEM));
+            }
             float brightness = DIMMEST + (1 - DIMMEST) * light;
             for (int i = 0; i < sparks; i++) {
                 int rgb = gemType.map(type -> type.sparkRgb(random)).orElse(0xFFFFFF);

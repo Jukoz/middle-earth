@@ -1,0 +1,10 @@
+{
+  "biomes": [
+    "middle-earth:gorgoroth",
+    "middle-earth:gorgoroth_ashen_woods",
+    "middle-earth:gorgoroth_delta",
+    "middle-earth:udun"
+  ],
+  "start": 0.1,
+  "end": 0.6
+}

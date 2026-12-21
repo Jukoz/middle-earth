@@ -1,0 +1,63 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "middle-earth:block/quenching_barrel"
+   }
+  },
+  {
+   "when": {
+    "content": "water",
+    "level": "1"
+   },
+   "apply": {
+    "model": "middle-earth:block/quenching_barrel_water_level1"
+   }
+  },
+  {
+   "when": {
+    "content": "water",
+    "level": "2"
+   },
+   "apply": {
+    "model": "middle-earth:block/quenching_barrel_water_level2"
+   }
+  },
+  {
+   "when": {
+    "content": "water",
+    "level": "3"
+   },
+   "apply": {
+    "model": "middle-earth:block/quenching_barrel_water_level3"
+   }
+  },
+  {
+   "when": {
+    "content": "oil",
+    "level": "1"
+   },
+   "apply": {
+    "model": "middle-earth:block/quenching_barrel_oil_level1"
+   }
+  },
+  {
+   "when": {
+    "content": "oil",
+    "level": "2"
+   },
+   "apply": {
+    "model": "middle-earth:block/quenching_barrel_oil_level2"
+   }
+  },
+  {
+   "when": {
+    "content": "oil",
+    "level": "3"
+   },
+   "apply": {
+    "model": "middle-earth:block/quenching_barrel_oil_level3"
+   }
+  }
+ ]
+}

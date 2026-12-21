@@ -63,11 +63,11 @@ public class WoodlandCrownRenderer implements ArmorRenderer {
 
             texture += ".png";
 
-            CustomArmorRenderer.renderArmor(matrices, queue, light, stack, customHelmetModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, texture), dyeable);
+            CustomArmorRenderer.renderArmor(matrices, queue, light, stack, customHelmetModel, state, contextModel, ArmorTextureIds.id(texture), dyeable);
             if (this.helmetAddonModel != null) {
                 this.helmetAddonModel.setVisible(false);
                 this.helmetAddonModel.head.visible = true;
-                CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.helmetAddonModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, texture.replaceAll(".png", "_addition.png")), dyeable);
+                CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.helmetAddonModel, state, contextModel, ArmorTextureIds.id(ArmorTextureIds.replaceAll(texture, ".png", "_addition.png")), dyeable);
             }
 
             HelmetAttachmentDataComponent hoodDataComponent = stack.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA);
@@ -76,11 +76,11 @@ public class WoodlandCrownRenderer implements ArmorRenderer {
                 Identifier textureHelmetAttachment;
                 HelmetAddonModel helmetAttachmentModel;
                 if (hoodDataComponent.down()){
-                    textureHelmetAttachment = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + hoodDataComponent.helmetAttachment().getName().toLowerCase() + "_down.png");
-                    helmetAttachmentModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(hoodDataComponent.helmetAttachment().getName().toUpperCase()).getModel().getArmoredDownModel();
+                    textureHelmetAttachment = ArmorTextureIds.id("textures/models/helmet_attachment/" + hoodDataComponent.helmetAttachment().getName().toLowerCase(java.util.Locale.ROOT) + "_down.png");
+                    helmetAttachmentModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(hoodDataComponent.helmetAttachment().getName().toUpperCase(java.util.Locale.ROOT)).getModel().getArmoredDownModel();
                 } else {
-                    textureHelmetAttachment = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + hoodDataComponent.helmetAttachment().getName().toLowerCase() + ".png");
-                    helmetAttachmentModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(hoodDataComponent.helmetAttachment().getName().toUpperCase()).getModel().getArmoredModel();
+                    textureHelmetAttachment = ArmorTextureIds.id("textures/models/helmet_attachment/" + hoodDataComponent.helmetAttachment().getName().toLowerCase(java.util.Locale.ROOT) + ".png");
+                    helmetAttachmentModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(hoodDataComponent.helmetAttachment().getName().toUpperCase(java.util.Locale.ROOT)).getModel().getArmoredModel();
                 }
                 helmetAttachmentModel.setVisible(false);
                 helmetAttachmentModel.head.visible = true;
@@ -88,7 +88,7 @@ public class WoodlandCrownRenderer implements ArmorRenderer {
                 if (DyeablePiecesME.dyeableHelmetAttachments.containsKey(hoodDataComponent.getHelmetAttachment())) {
                     HelmetAttachmentRenderer.renderDyeableHelmetAttachment(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, textureHelmetAttachment, true);
                     if (DyeablePiecesME.dyeableHelmetAttachments.get(hoodDataComponent.helmetAttachment())){
-                        CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, textureHelmetAttachment.getPath().replaceAll(".png", "_overlay.png")));
+                        CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, ArmorTextureIds.id(ArmorTextureIds.replaceAll(textureHelmetAttachment.getPath(), ".png", "_overlay.png")));
                     }
                 } else {
                     CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, textureHelmetAttachment);

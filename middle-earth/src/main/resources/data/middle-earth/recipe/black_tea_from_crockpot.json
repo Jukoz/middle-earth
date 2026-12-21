@@ -1,0 +1,18 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 2,
+  "ingredients": [
+    "middle-earth:black_tea_leaves",
+    "middle-earth:black_tea_leaves"
+  ],
+  "full_pot": true,
+  "output": {
+    "count": 1,
+    "id": "middle-earth:brew_base_bottle",
+    "components": {
+      "middle-earth:brew": {
+        "brew": "middle-earth:black_tea"
+      }
+    }
+  }
+}

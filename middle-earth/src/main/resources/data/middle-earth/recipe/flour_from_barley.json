@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:barley"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:flour"
+  }
+}

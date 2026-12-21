@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class MiddleEarthMapRuntime {
     private static volatile MiddleEarthMapRuntime instance;
@@ -28,12 +27,13 @@ public class MiddleEarthMapRuntime {
     private final MiddleEarthMapUtils middleEarthMapUtils;
 
     private volatile int latestValidationTick;
-    private final AtomicInteger currentValidationBlockCount = new AtomicInteger();
     private final AtomicBoolean purging = new AtomicBoolean();
 
     public static MiddleEarthMapRuntime getInstance() {
         MiddleEarthMapRuntime runtime = instance;
         if (runtime == null) {
+            // the map's files may still be unpacking or baking on the client's first launch
+            MapPreparation.awaitReady();
             synchronized (MiddleEarthMapRuntime.class) {
                 runtime = instance;
                 if (runtime == null) instance = runtime = new MiddleEarthMapRuntime();
@@ -131,32 +131,134 @@ public class MiddleEarthMapRuntime {
         int x = Integer.MIN_VALUE;
         int z;
         int epoch;
-        MiddleEarthMapRegion region;
+        // weak: an idle thread must not keep an evicted region's images alive
+        java.lang.ref.WeakReference<MiddleEarthMapRegion> region;
+        int hits;
+        long windowStart;
+        int built;
+    }
+
+    // resident regions, least recently used out first: a quarter of the heap at ~64 MB a region (what one costs when its
+    // images stay decoded on the heap; a mapped region costs almost nothing), 16 to 256. 12 GB of heap keeps 48
+    private static final int MAX_REGIONS = (int) Math.max(16, Math.min(256, Runtime.getRuntime().maxMemory() / 4 / (64L << 20)));
+    // regions whose disk cache failed decode onto the heap: those alone get a sixth of the heap (5 on a 2 GB heap),
+    // not the 16 the floor above allows, which would be ~1 GB and run a default launcher out of memory
+    private static final int HEAP_REGIONS = (int) Math.max(2, Math.min(MAX_REGIONS, Runtime.getRuntime().maxMemory() / 6 / (64L << 20)));
+    private static volatile boolean heapWarned;
+    // a thread loading this many regions within SCAN_WINDOW ms is walking the map: map-wide readers belong on MapSampler
+    private static final int SCAN_LIMIT = 24;
+    private static final long SCAN_WINDOW = 5000;
+    private static final boolean STRICT_SCANS = Boolean.getBoolean("middleearth.strictMapScans");
+    private static final org.slf4j.Logger SCAN_LOG = org.slf4j.LoggerFactory.getLogger("middle-earth/map");
+    private static volatile boolean scanWarned;
+    private final Object evictLock = new Object();
+
+    private static final int SIDE = MiddleEarthMapConfigs.FULL_MAP_SIZE / (MiddleEarthMapConfigs.REGION_SIZE * MiddleEarthMapConfigs.PIXEL_WEIGHT);
+    private final java.util.concurrent.atomic.AtomicReferenceArray<MiddleEarthMapRegion> slots = new java.util.concurrent.atomic.AtomicReferenceArray<>(SIDE * SIDE);
+
+    private static int slot(int rx, int rz) {
+        return rx >= 0 && rz >= 0 && rx < SIDE && rz < SIDE ? rx * SIDE + rz : -1;
+    }
+
+    private void clearSlot(Vector2i key, MiddleEarthMapRegion region) {
+        int s = slot(key.x, key.y);
+        if (s >= 0) slots.compareAndSet(s, region, null);
     }
 
     private static final ThreadLocal<LastRegion> LAST_REGION = ThreadLocal.withInitial(LastRegion::new);
-    private volatile int purgeEpoch;
+    private final java.util.concurrent.atomic.AtomicInteger purgeEpoch = new java.util.concurrent.atomic.AtomicInteger();
 
     private MiddleEarthMapRegion regionAt(int posX, int posZ) {
         // truncating division twice, as getRegionByWorldCoordinate
         int regionX = posX / MiddleEarthMapConfigs.PIXEL_WEIGHT / MiddleEarthMapConfigs.REGION_SIZE;
         int regionZ = posZ / MiddleEarthMapConfigs.PIXEL_WEIGHT / MiddleEarthMapConfigs.REGION_SIZE;
         purgeRegions();
+        // the map is a small grid of regions: a plain slot per region beats a per-thread lookup on every height sample
+        int slot = slot(regionX, regionZ);
+        if (slot >= 0) {
+            MiddleEarthMapRegion fast = slots.get(slot);
+            if (fast != null) {
+                if ((++fast.hits & 1023) == 0) fast.lastUse = System.nanoTime();
+                return fast;
+            }
+        }
         LastRegion last = LAST_REGION.get();
-        int epoch = purgeEpoch;
-        if (last.region != null && last.x == regionX && last.z == regionZ && last.epoch == epoch) return last.region;
-        MiddleEarthMapRegion region = regions.computeIfAbsent(new Vector2i(regionX, regionZ), MiddleEarthMapRegion::new);
+        int epoch = purgeEpoch.get();
+        MiddleEarthMapRegion cached = last.region == null ? null : last.region.get();
+        if (cached != null && last.x == regionX && last.z == regionZ && last.epoch == epoch) {
+            // the use stamp is refreshed sparsely: a shared field written on every lookup would make threads fight over it
+            if ((++last.hits & 1023) == 0) cached.lastUse = System.nanoTime();
+            return cached;
+        }
+        MiddleEarthMapRegion region = regions.computeIfAbsent(new Vector2i(regionX, regionZ), key -> {
+            noteLoad(last);
+            return new MiddleEarthMapRegion(key);
+        });
+        region.lastUse = System.nanoTime();
+        if (regions.size() > MAX_REGIONS || (!region.mapped() && heapRegions() > HEAP_REGIONS)) evict(region);
+        if (slot >= 0) {
+            slots.set(slot, region);
+            // evicted meanwhile: don't keep it reachable from the slot
+            if (regions.get(new Vector2i(regionX, regionZ)) != region) slots.compareAndSet(slot, region, null);
+        }
         last.x = regionX;
         last.z = regionZ;
         last.epoch = epoch;
-        last.region = region;
+        last.region = new java.lang.ref.WeakReference<>(region);
         return region;
     }
 
-    private void purgeRegions() {
-        if(currentValidationBlockCount.incrementAndGet() < MiddleEarthMapConfigs.BIOME_VALIDATION_BLOCK_DELAY) return;
-        currentValidationBlockCount.set(0);
+    private int heapRegions() {
+        int n = 0;
+        for (MiddleEarthMapRegion r : regions.values()) if (!r.mapped()) n++;
+        return n;
+    }
 
+    private void evict(MiddleEarthMapRegion keep) {
+        synchronized (evictLock) {
+            while (true) {
+                boolean overall = regions.size() > MAX_REGIONS;
+                boolean heap = heapRegions() > HEAP_REGIONS;
+                if (!overall && !heap) return;
+                if (heap && !heapWarned) {
+                    heapWarned = true;
+                    SCAN_LOG.warn("Map regions can't be cached to disk; keeping at most {} on the heap (~64 MB each), so far travel reloads them", HEAP_REGIONS);
+                }
+                Map.Entry<Vector2i, MiddleEarthMapRegion> oldest = null;
+                for (Map.Entry<Vector2i, MiddleEarthMapRegion> e : regions.entrySet()) {
+                    if (e.getValue() == keep) continue;
+                    // over the heap budget only a heap region frees anything
+                    if (heap && !overall && e.getValue().mapped()) continue;
+                    if (oldest == null || e.getValue().lastUse < oldest.getValue().lastUse) oldest = e;
+                }
+                if (oldest == null) return;
+                regions.remove(oldest.getKey(), oldest.getValue());
+                clearSlot(oldest.getKey(), oldest.getValue());
+                purgeEpoch.incrementAndGet();
+            }
+        }
+    }
+
+    private static void noteLoad(LastRegion last) {
+        long now = System.currentTimeMillis();
+        if (now - last.windowStart > SCAN_WINDOW) {
+            last.windowStart = now;
+            last.built = 0;
+        }
+        if (++last.built != SCAN_LIMIT) return;
+        IllegalStateException scan = new IllegalStateException(("Map-wide scan: thread %s loaded %d map regions in %d s (each ~64 MB of heap). "
+                + "Read map-wide through MapSampler instead.").formatted(Thread.currentThread().getName(), SCAN_LIMIT, SCAN_WINDOW / 1000));
+        if (STRICT_SCANS) throw scan;
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()) SCAN_LOG.error("{}", scan.getMessage(), scan);
+        else if (!scanWarned) {
+            scanWarned = true;
+            SCAN_LOG.warn("{}", scan.getMessage(), scan);
+        }
+    }
+
+    private void purgeRegions() {
+        // a read-only tick check first: a shared counter written on every lookup by every generation thread
+        // was the hottest line of world generation, the threads fighting over its cache line
         int serverTick = middleEarthMapUtils.getTick();
         if(serverTick - latestValidationTick < MiddleEarthMapConfigs.BIOME_VALIDATION_TICK_DELAY) return;
         // only one generation thread purges
@@ -181,14 +283,15 @@ public class MiddleEarthMapRuntime {
                         break;
                     }
                 }
-                if(!hasPlayerInRange)
+                if(!hasPlayerInRange && !value.mapped())
                     toPurge.add(key);
             });
 
             for (Vector2i region : toPurge){
-                regions.remove(region);
+                MiddleEarthMapRegion removed = regions.remove(region);
+                if (removed != null) clearSlot(region, removed);
             }
-            if (!toPurge.isEmpty()) purgeEpoch++;
+            if (!toPurge.isEmpty()) purgeEpoch.incrementAndGet();
         } catch(Exception exception){
             MiddleEarth.LOGGER.logError("%s : %s".formatted(toString(), exception.getMessage()));
         } finally {

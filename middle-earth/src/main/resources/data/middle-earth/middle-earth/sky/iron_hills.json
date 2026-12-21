@@ -1,0 +1,20 @@
+{
+  "biomes": [
+    "middle-earth:iron_foothills",
+    "middle-earth:iron_hills_base",
+    "middle-earth:iron_hills",
+    "middle-earth:iron_hills_peaks"
+  ],
+  "coverage": 0.55,
+  "darkness": 0.2,
+  "tint": [
+    0.95,
+    0.97,
+    1.0
+  ],
+  "base": 380,
+  "thickness": 110,
+  "caps": 0.8,
+  "mist": 0.4,
+  "cold": 0.6
+}

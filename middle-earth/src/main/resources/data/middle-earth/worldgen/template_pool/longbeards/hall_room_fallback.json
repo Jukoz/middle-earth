@@ -8,7 +8,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "middle-earth:longbeards/hall_room_fallback",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "middle-earth:longbeards_regional"
       }
     }
   ]

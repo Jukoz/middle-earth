@@ -1,0 +1,22 @@
+{
+  "biomes": [
+    "middle-earth:dark_mirkwood",
+    "middle-earth:dark_mirkwood_edge",
+    "middle-earth:dol_guldur",
+    "middle-earth:dol_guldur_hill",
+    "middle-earth:webbed_woods",
+    "middle-earth:webbed_dark_woods",
+    "middle-earth:dark_anduin_vales"
+  ],
+  "coverage": 0.97,
+  "darkness": 0.8,
+  "tint": [
+    0.62,
+    0.66,
+    0.62
+  ],
+  "base": 270,
+  "thickness": 150,
+  "mist": 0.7,
+  "gloom": 1.0
+}

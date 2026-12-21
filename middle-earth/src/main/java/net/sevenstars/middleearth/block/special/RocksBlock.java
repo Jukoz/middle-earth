@@ -24,6 +24,8 @@ import net.minecraft.world.tick.ScheduledTickView;
 import org.jetbrains.annotations.Nullable;
 
 public class RocksBlock extends HorizontalFacingBlock implements Waterloggable {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final IntProperty STAGE = IntProperty.of("stage", 0, 3);
 
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
@@ -82,6 +84,11 @@ public class RocksBlock extends HorizontalFacingBlock implements Waterloggable {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch (state.get(STAGE)) {
             case 3 -> Block.createCuboidShape(0, 0, 0, 16, 10, 16);
             case 2 -> Block.createCuboidShape(0, 0, 0, 16, 8, 16);

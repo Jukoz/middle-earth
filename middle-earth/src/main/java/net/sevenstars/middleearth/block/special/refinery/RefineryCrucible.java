@@ -115,7 +115,8 @@ public class RefineryCrucible extends SimpleInventory {
             return MetalTypes.COPPER;
         }
         for (MetalTypes metal : MetalTypes.values()) {
-            if (metal == MetalTypes.EMPTY || metal == MetalTypes.CHICKEN_NUGGY) {
+            // ithildin dust never melts back
+            if (metal == MetalTypes.EMPTY || metal == MetalTypes.CHICKEN_NUGGY || metal.isPowder()) {
                 continue;
             }
             if (metal.getIngot() != null && stack.isOf(metal.getIngot()) || metal.getNugget() != null && stack.isOf(metal.getNugget())) {

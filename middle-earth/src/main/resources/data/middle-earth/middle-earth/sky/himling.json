@@ -1,0 +1,18 @@
+{
+  "biomes": [
+    "middle-earth:himling_slopes",
+    "middle-earth:himling_crown",
+    "middle-earth:beleriand_island"
+  ],
+  "coverage": 0.25,
+  "darkness": 0.0,
+  "tint": [
+    0.96,
+    0.98,
+    1.0
+  ],
+  "base": 350,
+  "thickness": 60,
+  "wisps": 0.8,
+  "sea": 0.7
+}

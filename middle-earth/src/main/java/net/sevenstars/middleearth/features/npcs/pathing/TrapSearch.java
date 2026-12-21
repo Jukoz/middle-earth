@@ -25,6 +25,8 @@ final class TrapSearch {
     private static final int BESIDE_DISTANCE = 1;
     private static final byte TRAP = 1;
     private static final byte OPEN = 2;
+    // Per-cell answers, each worked out once per path search: known/answer bit pairs
+    private static final byte WALK_KNOWN = 1, WALKED = 2, WATER_KNOWN = 4, WATER = 8, LADDER_KNOWN = 16, LADDER = 32;
 
     private final PathTerrain terrain;
     private final LadderRules ladders;
@@ -32,6 +34,7 @@ final class TrapSearch {
     private final Long2ObjectOpenHashMap<Long2ByteOpenHashMap> known = new Long2ObjectOpenHashMap<>();
     private final LongOpenHashSet seen = new LongOpenHashSet();
     private final LongArrayFIFOQueue open = new LongArrayFIFOQueue();
+    private final Long2ByteOpenHashMap cells = new Long2ByteOpenHashMap();
 
     TrapSearch(PathTerrain terrain, LadderRules ladders) {
         this.terrain = terrain;
@@ -40,6 +43,7 @@ final class TrapSearch {
 
     void clear() {
         known.clear();
+        cells.clear();
     }
 
     // Don't step down into a pit or cellar with no way back up
@@ -80,7 +84,7 @@ final class TrapSearch {
             int z = BlockPos.unpackLongZ(cell);
             if(y >= from.y && Math.abs(x - from.x) <= BESIDE_DISTANCE && Math.abs(z - from.z) <= BESIDE_DISTANCE)
                 return false;
-            if(isWater(x, y + 1, z) || ladders.isLadderCell(x, y + 1, z))
+            if(isWater(x, y + 1, z) || isLadderCell(x, y + 1, z))
                 visit(x, y + 1, z);
             for(Direction side : Direction.Type.HORIZONTAL) {
                 int nextX = x + side.getOffsetX();
@@ -112,6 +116,33 @@ final class TrapSearch {
     }
 
     private boolean isWalkedThrough(int x, int y, int z) {
+        return cell(x, y, z, WALK_KNOWN, WALKED);
+    }
+
+    private boolean isWater(int x, int y, int z) {
+        return cell(x, y, z, WATER_KNOWN, WATER);
+    }
+
+    private boolean isLadderCell(int x, int y, int z) {
+        return cell(x, y, z, LADDER_KNOWN, LADDER);
+    }
+
+    private boolean cell(int x, int y, int z, byte knownBit, byte answerBit) {
+        long key = BlockPos.asLong(x, y, z);
+        byte flags = cells.get(key);
+        if((flags & knownBit) == 0) {
+            boolean answer = knownBit == WALK_KNOWN ? walkedThrough(x, y, z)
+                    : knownBit == WATER_KNOWN ? terrain.stateAt(x, y, z).getFluidState().isIn(FluidTags.WATER)
+                    : ladders.isLadderCell(x, y, z);
+            flags |= knownBit;
+            if(answer)
+                flags |= answerBit;
+            cells.put(key, flags);
+        }
+        return (flags & answerBit) != 0;
+    }
+
+    private boolean walkedThrough(int x, int y, int z) {
         BlockState state = terrain.stateAt(x, y, z);
         if(terrain.isLockedShut(state, x, y, z))
             return false;
@@ -123,7 +154,4 @@ final class TrapSearch {
         return shape.isEmpty() || shape.getMax(Direction.Axis.Y) <= PathTerrain.LOW_STEP;
     }
 
-    private boolean isWater(int x, int y, int z) {
-        return terrain.stateAt(x, y, z).getFluidState().isIn(FluidTags.WATER);
-    }
 }

@@ -207,6 +207,16 @@ public final class TreeVoxelizer {
         return new Piece(rank, state.with(TreeParts.TREE_PART, true));
     }
 
+    // Between these layers (inclusive) keep only the plus of five cells around the foot's column, trimming any rounded
+    // tube end that bulges into a structure's clear band
+    public void clipToCore(BlockPos foot, int fromY, int toY) {
+        pieces.keySet().removeIf((long key) -> {
+            int y = BlockPos.unpackLongY(key) - foot.getY();
+            int dx = BlockPos.unpackLongX(key) - foot.getX(), dz = BlockPos.unpackLongZ(key) - foot.getZ();
+            return y >= fromY && y <= toY && Math.abs(dx) + Math.abs(dz) > 1;
+        });
+    }
+
     public void place(TestableWorld world, BiConsumer<BlockPos, BlockState> replacer) {
         connectThinPieces(world);
         if (barkEnds) coverLogEnds(world);
@@ -256,12 +266,18 @@ public final class TreeVoxelizer {
                 long key = entry.getLongKey();
                 int mask = links.get(key);
                 BlockPos pos = BlockPos.fromLong(key);
+                int arms = 0;
+                boolean upright = false;
                 for (Direction side : Direction.values()) {
                     boolean joined = (mask >> side.getIndex() & 1) != 0 && pieces.containsKey(pos.offset(side).asLong());
                     state = state.with(BranchBlock.FACING_PROPERTIES.get(side), joined);
+                    if (joined) arms++;
+                    if (joined && side.getAxis() == Direction.Axis.Y) upright = true;
                 }
-                // a branch with ground right under it, upright or lying along it, reaches down so it rests on the ground
-                if (onGround(world, pos)) state = state.with(BranchBlock.DOWN, true);
+                // on the ground: an upright piece and a root's tip always reach down to it, a piece lying along it only now and then
+                if (onGround(world, pos) && (upright || arms <= 1 || Math.floorMod(MathHelper.hashCode(pos.getX(), pos.getY(), pos.getZ()), 5) == 0)) {
+                    state = state.with(BranchBlock.DOWN, true);
+                }
                 entry.setValue(new Piece(entry.getValue().rank, state));
                 continue;
             }

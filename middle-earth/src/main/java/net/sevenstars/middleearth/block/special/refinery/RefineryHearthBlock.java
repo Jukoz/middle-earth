@@ -49,6 +49,9 @@ import net.minecraft.registry.RegistryKey;
  * until the base blocks decide it.
  */
 public class RefineryHearthBlock extends BlockWithEntity {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$cullingShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final MapCodec<RefineryHearthBlock> CODEC = createCodec(RefineryHearthBlock::new);
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty FORMED = BooleanProperty.of("formed");
@@ -90,6 +93,11 @@ public class RefineryHearthBlock extends BlockWithEntity {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return state.get(FORMED) ? RefineryPartBlock.solid(state.get(THEME), 0, state.get(FACING)) : VoxelShapes.fullCube();
     }
 
@@ -100,6 +108,11 @@ public class RefineryHearthBlock extends BlockWithEntity {
 
     @Override
     protected VoxelShape getCullingShape(BlockState state) {
+        VoxelShape shape = middleearth$cullingShapeMemo.get(state);
+        return shape != null ? shape : middleearth$cullingShapeMemo.put(state, middleearth$computeCullingShape(state));
+    }
+
+    private VoxelShape middleearth$computeCullingShape(BlockState state) {
         return state.get(FORMED) ? VoxelShapes.empty() : VoxelShapes.fullCube();
     }
 

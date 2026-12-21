@@ -185,6 +185,37 @@ public class RegistriesME {
 
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.LEBETHRON_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.BERRY_HOLLY_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.CLOVE_BUD_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.NUTMEG_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.OLIVE_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.OLIVE_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.APPLE_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.APPLE_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.PEAR_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.PEAR_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.PLUM_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.PLUM_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.CHERRY_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.CHERRY_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.CHERRY_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.ALMOND_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.ALMOND_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.BAY_LAUREL_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.BAY_LAUREL_FRESH_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.DATE_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.DATE_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.FIG_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.FIG_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.LEMON_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.LEMON_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.POMEGRANATE_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.POMEGRANATE_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.APRICOT_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.APRICOT_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.WALNUT_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.WALNUT_FRUIT_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.MULBERRY_BLOSSOM_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.MULBERRY_FRUIT_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.DRY_LARCH_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.FLOWERING_MALLORN_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.ORANGE_MAPLE_LEAVES, 30, 60);
@@ -648,6 +679,11 @@ public class RegistriesME {
 
         registry.add(NatureBlockRegistryME.ASPEN_SAPLING, 0.3F);
         registry.add(NatureBlockRegistryME.BEECH_SAPLING, 0.3F);
+        registry.add(NatureBlockRegistryME.ROWAN_SAPLING, 0.3F);
+        registry.add(NatureBlockRegistryME.DELDUWATH_PINE_SAPLING, 0.3F);
+        registry.add(NatureBlockRegistryME.THON_VELEG_SAPLING, 0.3F);
+        registry.add(NatureBlockRegistryME.LINDEN_SAPLING, 0.3F);
+        registry.add(NatureBlockRegistryME.ASH_SAPLING, 0.3F);
 
         LeavesSets.getWoodSetLeaves().forEach(block -> {
             registry.add(block, 0.3F);
@@ -655,6 +691,37 @@ public class RegistriesME {
 
         registry.add(NatureBlockRegistryME.LEBETHRON_LEAVES, 0.3F);
         registry.add(NatureBlockRegistryME.BERRY_HOLLY_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.CLOVE_BUD_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.NUTMEG_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.OLIVE_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.OLIVE_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.APPLE_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.APPLE_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.PEAR_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.PEAR_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.PLUM_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.PLUM_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.CHERRY_LEAVES, 0.3F);
+        registry.add(NatureBlockRegistryME.CHERRY_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.CHERRY_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.ALMOND_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.ALMOND_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.BAY_LAUREL_LEAVES, 0.3F);
+        registry.add(NatureBlockRegistryME.BAY_LAUREL_FRESH_LEAVES, 0.3F);
+        registry.add(NatureBlockRegistryME.DATE_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.DATE_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.FIG_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.FIG_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.LEMON_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.LEMON_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.POMEGRANATE_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.POMEGRANATE_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.APRICOT_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.APRICOT_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.WALNUT_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.WALNUT_FRUIT_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.MULBERRY_BLOSSOM_LEAVES, 0.4F);
+        registry.add(NatureBlockRegistryME.MULBERRY_FRUIT_LEAVES, 0.4F);
         registry.add(NatureBlockRegistryME.DRY_LARCH_LEAVES, 0.2F);
 
         registry.add(NatureBlockRegistryME.FLOWERING_MALLORN_LEAVES, 0.4F);

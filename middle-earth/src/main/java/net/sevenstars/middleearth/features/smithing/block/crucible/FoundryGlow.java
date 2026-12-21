@@ -13,11 +13,11 @@ import net.sevenstars.middleearth.MiddleEarth;
 import java.util.Arrays;
 
 /**
- * One Foundry's glow, drawn live into a small texture of 16 px tiles by the concept's own formulas (scratchpad
- * crucible/hearth.py), so it matches the test renders at any heat and any moment of the pour: the coal embers, pit
+ * One Foundry's glow, drawn live into a small texture of 16 px tiles from the glow curves below,
+ * at any heat and any moment of the pour: the coal embers, pit
  * walls, rim, outer walls' top row, the lid's underside and sides, the pot's six sides, the fuel door's slots, and
- * the warm halo the molten metal leaves on the flue plate and the mould. Each texel is the colour and opacity the
- * concept lays full-bright over the block; it is only redrawn when what it shows changes.
+ * the warm halo the molten metal leaves on the flue plate and the mould. Each texel is the colour and opacity laid
+ * full-bright over the block; it is only redrawn when what it shows changes.
  */
 @Environment(EnvType.CLIENT)
 public final class FoundryGlow implements AutoCloseable {
@@ -26,7 +26,7 @@ public final class FoundryGlow implements AutoCloseable {
     static final int COLUMNS = 5, W = COLUMNS * 16, H = 4 * 16;
     private static int next;
 
-    /** What the glow shows: heat, pot depth (up 1 raised), lid height, tip, metal (0..1 of a full pot), concept frame. */
+    /** What the glow shows: heat, pot depth (up 1 raised), lid height, tip, metal (0..1 of a full pot), animation frame. */
     public record Params(float heat, float potUp, float lidUp, float tip, float metal, float frame, float streamHeat,
                   long flueHot, boolean[] benchHot) {
         boolean same(Params o) {
@@ -154,8 +154,6 @@ public final class FoundryGlow implements AutoCloseable {
         }
         texture.upload();
     }
-
-    // --- the concept's formulas ---
 
     /** Heat h reaching a pixel by share g: the colour and opacity a heated item shows there, at most 45 % opaque. */
     private static int glow(float h, float g) {

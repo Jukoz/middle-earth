@@ -537,6 +537,9 @@ public class RecipeProvider extends FabricRecipeProvider {
                 createLayerRecipe(exporter, BlockRegistryME.WHITE_SAND.asItem(), BlockRegistryME.WHITE_SAND_LAYER);
                 createLayerRecipe(exporter, BlockRegistryME.ASHEN_SAND.asItem(), BlockRegistryME.ASHEN_SAND_LAYER);
                 createLayerRecipe(exporter, BlockRegistryME.ASHEN_GRAVEL.asItem(), BlockRegistryME.ASHEN_GRAVEL_LAYER);
+                for (var g : net.sevenstars.middleearth.block.registration.StoneGravelsME.ALL) {
+                    createLayerRecipe(exporter, g.gravel().asItem(), g.layer());
+                }
                 createLayerRecipe(exporter, BlockRegistryME.SKELETAL_PILE.asItem(), BlockRegistryME.SKELETAL_PILE_LAYER);
                 createLayerRecipe(exporter, BlockRegistryME.WASTE_PILE.asItem(), BlockRegistryME.WASTE_PILE_LAYER);
 
@@ -1069,6 +1072,57 @@ public class RecipeProvider extends FabricRecipeProvider {
                 createMetalsRecipe(exporter, ResourceItemsME.EDHEL_STEEL_NUGGET, ResourceItemsME.EDHEL_STEEL_INGOT, BlockRegistryME.EDHEL_STEEL_BLOCK);
                 createMetalsRecipe(exporter, ResourceItemsME.KHAZAD_STEEL_NUGGET, ResourceItemsME.KHAZAD_STEEL_INGOT, BlockRegistryME.KHAZAD_STEEL_BLOCK);
 
+                // The Dwarven Grooming Kit: shears, a bone comb, rings of gold and a leather roll to keep them in.
+                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.TOOLS, ResourceItemsME.DWARVEN_GROOMING_KIT)
+                        .input(Items.SHEARS)
+                        .input(Items.BONE)
+                        .input(Items.GOLD_NUGGET)
+                        .input(Items.GOLD_NUGGET)
+                        .input(Items.LEATHER)
+                        .criterion(hasItem(Items.SHEARS), conditionsFromItem(Items.SHEARS))
+                        .offerTo(exporter);
+                // The other races' kits: each its people's comb, blade and trimmings in a roll.
+                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.TOOLS, ResourceItemsME.ELVEN_GROOMING_SET)
+                        .input(Items.SHEARS)
+                        .input(ResourceItemsME.SILVER_NUGGET)
+                        .input(ResourceItemsME.SILVER_NUGGET)
+                        .input(Items.STRING)
+                        .input(Items.LEATHER)
+                        .criterion(hasItem(Items.SHEARS), conditionsFromItem(Items.SHEARS))
+                        .offerTo(exporter);
+                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.TOOLS, ResourceItemsME.HOBBIT_BARBERS_KIT)
+                        .input(Items.SHEARS)
+                        .input(Items.STICK)
+                        .input(ResourceItemsME.BRONZE_NUGGET)
+                        .input(Items.LEATHER)
+                        .criterion(hasItem(Items.SHEARS), conditionsFromItem(Items.SHEARS))
+                        .offerTo(exporter);
+                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.TOOLS, ResourceItemsME.MANNISH_BARBERS_SET)
+                        .input(Items.SHEARS)
+                        .input(Items.BONE)
+                        .input(Items.IRON_NUGGET)
+                        .input(Items.IRON_NUGGET)
+                        .input(Items.LEATHER)
+                        .criterion(hasItem(Items.SHEARS), conditionsFromItem(Items.SHEARS))
+                        .offerTo(exporter);
+                ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.TOOLS, ResourceItemsME.CRUDE_GROOMING_TOOLS)
+                        .input(Items.FLINT)
+                        .input(Items.BONE)
+                        .input(Items.STRING)
+                        .input(Items.LEATHER)
+                        .criterion(hasItem(Items.FLINT), conditionsFromItem(Items.FLINT))
+                        .offerTo(exporter);
+                // The standing mirror: glass silvered on the back, in a wooden frame.
+                ShapedRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.DECORATIONS, DecorativeBlockRegistryME.STANDING_MIRROR)
+                        .pattern("SGS")
+                        .pattern("SGS")
+                        .pattern("SNS")
+                        .input('S', Items.STICK)
+                        .input('G', Items.GLASS)
+                        .input('N', ResourceItemsME.SILVER_NUGGET)
+                        .criterion(hasItem(ResourceItemsME.SILVER_NUGGET), conditionsFromItem(ResourceItemsME.SILVER_NUGGET))
+                        .offerTo(exporter);
+
                 ShapelessRecipeJsonBuilder.create(this.itemLookup, RecipeCategory.MISC, ResourceItemsME.RAW_ADAMANT, 9)
                         .input(BlockRegistryME.ADAMANT_BLOCK)
                         .criterion(hasItem(BlockRegistryME.ADAMANT_BLOCK),
@@ -1202,6 +1256,16 @@ public class RecipeProvider extends FabricRecipeProvider {
                                 conditionsFromItem(ResourceItemsME.MITHRIL_INGOT))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "thikil_mahalul" + "_from_alloying_tags")));
 
+                // Ithildin: one nugget mould's worth (9 dust) in any heated crucible, no people gate
+                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, "ithildin", INGOT_LIQUID_VALUE, 5)
+                        .input(ResourceItemsME.MITHRIL_NUGGET)
+                        .input(ResourceItemsME.MITHRIL_NUGGET)
+                        .input(ResourceItemsME.EDHEL_STEEL_NUGGET)
+                        .input(ResourceItemsME.KHAZAD_STEEL_NUGGET)
+                        .criterion(hasItem(ResourceItemsME.MITHRIL_NUGGET),
+                                conditionsFromItem(ResourceItemsME.MITHRIL_NUGGET))
+                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "ithildin" + "_from_alloying")));
+
                 AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, "edhel_steel", INGOT_LIQUID_VALUE * 3, 3)
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
@@ -1284,6 +1348,17 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('T', ResourceItemsME.TIN_INGOT)
                         .criterion(hasItem(ResourceItemsME.TIN_INGOT),
                                 conditionsFromItem(ResourceItemsME.TIN_INGOT))
+                        .offerTo(exporter);
+
+                // rods are one item told apart by their metal trim, so "tin or steel" is a component match on either
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.DECORATIONS, SmithingItems.QUENCHING_BARREL, 1)
+                        .pattern("WWW")
+                        .pattern("TTT")
+                        .pattern("WWW")
+                        .input('W', ingredientFromTag(ItemTags.PLANKS))
+                        .input('T', net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients.any(
+                                metalRod("tin"), metalRod("steel")))
+                        .criterion(hasItem(ResourceItemsME.ROD), conditionsFromItem(ResourceItemsME.ROD))
                         .offerTo(exporter);
 
                 createWattleRecipes(exporter, Items.BRICKS,
@@ -1653,6 +1728,12 @@ public class RecipeProvider extends FabricRecipeProvider {
 
                 createGenericRecipes(GenericBlockSetRegistryME.AGED_WOOD_GILDED_TRIM);
                  //endregion
+
+                ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.MISC, Items.RED_DYE, 1)
+                        .input(NatureBlockRegistryME.SEREGON)
+                        .group("red_dye")
+                        .criterion(hasItem(NatureBlockRegistryME.SEREGON), conditionsFromItem(NatureBlockRegistryME.SEREGON))
+                        .offerTo(exporter, "red_dye_from_seregon");
 
                 ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.OLD_SKULL, 1)
                         .input(Items.SKELETON_SKULL)
@@ -2040,9 +2121,9 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('N', ResourceItemsME.BRONZE_NUGGET)
                         .input('I', ResourceItemsME.BRONZE_INGOT)
                         .input('L', TagKey.of(RegistryKeys.ITEM, Identifier.of("candles")))
-                        .input('G', ResourceItemsME.QUARTZ_SHARD)
-                        .criterion(hasItem(ResourceItemsME.QUARTZ_SHARD),
-                                conditionsFromItem(ResourceItemsME.QUARTZ_SHARD))
+                        .input('G', net.sevenstars.middleearth.features.crystals.LuminousBlocks.LUMINOUS_SHARD)
+                        .criterion(hasItem(net.sevenstars.middleearth.features.crystals.LuminousBlocks.LUMINOUS_SHARD),
+                                conditionsFromItem(net.sevenstars.middleearth.features.crystals.LuminousBlocks.LUMINOUS_SHARD))
                         .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeItemsME.SCONCE, 4)
@@ -3569,6 +3650,13 @@ public class RecipeProvider extends FabricRecipeProvider {
                     createColdStockRecipe(exporter, raw, 2, ResourceItemsME.ARMOR_PLATE, 1, 80, "armor_plate_from_2_" + name);
                     createColdStockRecipe(exporter, raw, 3, ResourceItemsME.LARGE_ROD, 1, 110, "large_rod_from_3_" + name);
                 });
+            }
+
+            private Ingredient metalRod(String metal) {
+                return net.fabricmc.fabric.api.recipe.v1.ingredient.DefaultCustomIngredients.components(
+                        Ingredient.ofItem(ResourceItemsME.ROD),
+                        net.minecraft.component.ComponentChanges.builder().add(DataComponentTypes.TRIM,
+                                net.sevenstars.middleearth.recipe.lapidary.LapidaryRecipeLayouts.trim(registries, metal)).build());
             }
 
             private void createColdStockRecipe(RecipeExporter exporter, Ingredient input, int count, Item output, int outputCount, int amount, String id) {

@@ -107,7 +107,8 @@ final class ColumnWriter implements BlockBuffer {
 
     @Override
     public BlockState get(int x, int y, int z) {
-        if (chunk.isOutOfHeightLimit(y)) return Blocks.VOID_AIR.getDefaultState();
+        // this chunk only: a decoration reading past its edge sees nothing there rather than crashing generation
+        if (chunk.isOutOfHeightLimit(y) || ((x - startX) & ~15) != 0 || ((z - startZ) & ~15) != 0) return Blocks.VOID_AIR.getDefaultState();
         if (!direct) return chunk.getBlockState(pos.set(x, y, z));
         int index = chunk.getSectionIndex(y);
         if (buffered) {
@@ -120,6 +121,7 @@ final class ColumnWriter implements BlockBuffer {
 
     @Override
     public void put(int x, int y, int z, BlockState state) {
+        if (((x - startX) & ~15) != 0 || ((z - startZ) & ~15) != 0) return;
         set(x - startX, y, z - startZ, state);
     }
 

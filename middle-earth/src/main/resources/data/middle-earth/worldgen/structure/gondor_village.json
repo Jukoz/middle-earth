@@ -3,6 +3,7 @@
   "biomes": "#middle-earth:has_structure/gondor_biomes",
   "step": "top_layer_modification",
   "spawn_overrides": {},
+  "middle-earth:max_site_slope": 6,
   "terrain_adaptation": "beard_box",
   "start_pool": "middle-earth:gondor_village",
   "size": 12,

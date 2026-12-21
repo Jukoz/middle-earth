@@ -1,0 +1,10 @@
+{
+  "x": 67200,
+  "z": 68800,
+  "radius": [28000, 30000],
+  "blend": 16000,
+  "from": 280,
+  "variability": 50,
+  "strength": 1.0,
+  "season_shift": 6000
+}

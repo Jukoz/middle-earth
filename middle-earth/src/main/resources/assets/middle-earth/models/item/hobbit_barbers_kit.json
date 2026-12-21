@@ -1,0 +1,8 @@
+{
+  "parent": "middle-earth:item/dwarven_grooming_kit",
+  "textures": {
+    "front": "middle-earth:item/hobbit_barbers_kit",
+    "back": "middle-earth:item/hobbit_barbers_kit_back",
+    "particle": "middle-earth:item/hobbit_barbers_kit"
+  }
+}

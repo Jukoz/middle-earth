@@ -51,6 +51,8 @@ public class CommandConfig {
 
         if (isOp) {
             ServerConfigME.reload();
+            net.sevenstars.middleearth.config.GameplayConfigME.reload();
+            net.sevenstars.middleearth.config.WeatherConfigME.reload();
             if (player != null) {
                 source.sendMessage(Text.literal("Reloaded Middle-earth CLIENT and SERVER configs."));
             } else {
@@ -76,6 +78,8 @@ public class CommandConfig {
 
         if (isOp) {
             ServerConfigME.reset();
+            net.sevenstars.middleearth.config.GameplayConfigME.reset();
+            net.sevenstars.middleearth.config.WeatherConfigME.reset();
             if (player != null) {
                 source.sendMessage(Text.literal("Reset Middle-earth CLIENT and SERVER configs."));
             } else {

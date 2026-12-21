@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "middle-earth:block/glowmoss_block"
+  }
+}

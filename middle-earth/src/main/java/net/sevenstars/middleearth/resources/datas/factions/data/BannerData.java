@@ -116,12 +116,12 @@ public class BannerData {
             return Optional.empty();
 
         NbtCompound nbt = new NbtCompound();
-        nbt.putString("base_color",  getBaseDye().name().toLowerCase());
+        nbt.putString("base_color",  getBaseDye().name().toLowerCase(java.util.Locale.ROOT));
         NbtList list = new NbtList();
         for(BannerPatternWithColor pattern : bannerPatternWithColors){
             NbtCompound compound = new NbtCompound();
             compound.putString("id", pattern.id.toString());
-            compound.putString("dye_color",  pattern.color.name().toLowerCase());
+            compound.putString("dye_color",  pattern.color.name().toLowerCase(java.util.Locale.ROOT));
             list.add(compound);
         }
         nbt.put("patterns", list);

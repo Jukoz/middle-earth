@@ -28,8 +28,8 @@ public record Growth(float ageMin, float ageMax, float twigRadius, float maxRadi
             // caps the radius at this much per block of height, so short trees stay thin; 0 = no cap
             Codec.floatRange(0f, 0.3f).optionalFieldOf("slenderness", 0f).forGetter(Growth::slenderness),
             // grown height in blocks at age 0 and age 1; 0 keeps the trunk placer's own height
-            Codec.floatRange(0f, 80f).optionalFieldOf("height_young", 0f).forGetter(Growth::heightYoung),
-            Codec.floatRange(0f, 80f).optionalFieldOf("height_old", 0f).forGetter(Growth::heightOld),
+            Codec.floatRange(0f, 120f).optionalFieldOf("height_young", 0f).forGetter(Growth::heightYoung),
+            Codec.floatRange(0f, 120f).optionalFieldOf("height_old", 0f).forGetter(Growth::heightOld),
             // roots a full-grown tree spreads at its foot (fewer when young), and how high they leave the trunk: 0 a low
             // flare running into the ground, 1 tall arches with room under them
             Codec.intRange(0, 8).optionalFieldOf("roots", 0).forGetter(Growth::roots),
@@ -45,6 +45,8 @@ public record Growth(float ageMin, float ageMax, float twigRadius, float maxRadi
     private static final ThreadLocal<Float> LAST_AGE = ThreadLocal.withInitial(() -> 0f);
     // set while worldgen places a tree: how mature the forest around it is (see ForestAge)
     private static final ThreadLocal<Float> MATURITY = new ThreadLocal<>();
+    // set while the forest understory plants a pole or whip: its height in blocks, under the species' wild youngest
+    private static final ThreadLocal<Integer> JUVENILE_HEIGHT = new ThreadLocal<>();
 
     public static void setGrowingSapling(boolean sapling) {
         SAPLING.set(sapling);
@@ -56,6 +58,15 @@ public record Growth(float ageMin, float ageMax, float twigRadius, float maxRadi
 
     public static void forceAge(@Nullable Float age) {
         FORCED_AGE.set(age);
+    }
+
+    public static void forceJuvenileHeight(@Nullable Integer height) {
+        JUVENILE_HEIGHT.set(height);
+    }
+
+    @Nullable
+    public static Integer juvenileHeight() {
+        return JUVENILE_HEIGHT.get();
     }
 
     // The age the last tree on this thread was grown at
@@ -73,6 +84,10 @@ public record Growth(float ageMin, float ageMax, float twigRadius, float maxRadi
 
     public Growth withRoots(int roots, float rootArch) {
         return new Growth(ageMin, ageMax, twigRadius, maxRadius, stubChance, twigChance, snag, slenderness, heightYoung, heightOld, roots, rootArch, altitude);
+    }
+
+    public Growth withoutStubs() {
+        return new Growth(ageMin, ageMax, twigRadius, maxRadius, 0f, twigChance, snag, slenderness, heightYoung, heightOld, roots, rootArch, altitude);
     }
 
     // Wild trees: mean of two draws, so mid-range ages are commonest. Saplings: the lower of two draws,

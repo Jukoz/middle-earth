@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.entity;
 
+import net.sevenstars.middleearth.block.special.skull.OrcSkullBlockEntityRenderer;
 import net.sevenstars.middleearth.features.storage.block.coffers.CofferModels;
 
 import com.google.common.collect.ImmutableMap;
@@ -55,6 +56,7 @@ public class EntityModelsME {
         builder.put(EntityModelLayersME.OAK_COFFER, CofferModels.oak());
         builder.put(EntityModelLayersME.WILLOW_COFFER, CofferModels.willow());
         builder.put(EntityModelLayersME.OLD_SKULL, OldSkullBlockEntityRenderer.getTexturedModelData());
+        builder.put(EntityModelLayersME.ORC_SKULL, OrcSkullBlockEntityRenderer.getTexturedModelData());
         builder.put(EntityModelLayersME.REINFORCED_BARREL, BarrelEntityModel.getTexturedModelData());
         builder.put(EntityModelLayersME.REINFORCED_BARREL_WATER_MASK, BarrelEntityModel.getBaseTexturedModelData());
 

@@ -1,5 +1,8 @@
 package net.sevenstars.middleearth.item;
 
+import java.util.List;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.consume.ApplyEffectsConsumeEffect;
 import net.sevenstars.middleearth.features.farming.FarmingBlocks;
 
 import net.sevenstars.middleearth.common.registration.ItemRegistrar;
@@ -39,7 +42,7 @@ public class FoodItemsME {
                     .food(new FoodComponent.Builder().nutrition(20).saturationModifier(1).build()));
     public static final Item CRAM = registerItem("cram",
             Item::new,new Item.Settings()
-                    .food(new FoodComponent.Builder().nutrition(2).saturationModifier(0.2F).build()));
+                    .food(new FoodComponent.Builder().nutrition(5).saturationModifier(0.9F).build()));
 
     public static final Item RAW_HORSE = registerItem("raw_horse",
             Item::new,new Item.Settings()
@@ -53,6 +56,13 @@ public class FoodItemsME {
                     .food(new FoodComponent.Builder().nutrition(5).saturationModifier(1.2f).build()));
     public static final Item TOUGH_BERRIES = registerItem("tough_berries",
             (settings) -> new BlockItem(NatureBlockRegistryME.TOUGH_BERRY_BUSH, settings), new Item.Settings());
+    // deadly nightshade berries: plant them to grow the bush, eat them and be poisoned
+    public static final Item NIGHTSHADE_BERRIES = registerItem("nightshade_berries",
+            (settings) -> new BlockItem(NatureBlockRegistryME.NIGHTSHADE, settings), new Item.Settings()
+                    .food(new FoodComponent.Builder().nutrition(1).saturationModifier(0.1f).alwaysEdible().build(),
+                            ConsumableComponents.food().consumeEffect(new ApplyEffectsConsumeEffect(List.of(
+                                    new StatusEffectInstance(StatusEffects.POISON, 300, 1),
+                                    new StatusEffectInstance(StatusEffects.NAUSEA, 300, 0)))).build()));
     public static final Item STRAWBERRIES = registerItem("strawberries",
             (settings) -> new BlockItem(NatureBlockRegistryME.STRAWBERRY_BUSH, settings), new Item.Settings()
                     .food(new FoodComponent.Builder().nutrition(2).saturationModifier(0.1f).build()));

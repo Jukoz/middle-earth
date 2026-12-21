@@ -1,0 +1,12 @@
+{
+  "input": "middle-earth:whole_pig",
+  "portion": {
+    "id": "minecraft:cooked_porkchop"
+  },
+  "portions": 6,
+  "time": 2400,
+  "roasted": {
+    "id": "minecraft:cooked_porkchop"
+  },
+  "model": "pig"
+}

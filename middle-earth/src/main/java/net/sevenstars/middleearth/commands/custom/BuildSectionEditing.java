@@ -88,7 +88,8 @@ public class BuildSectionEditing {
             return false;
         block.setMode(StructureBlockMode.SAVE);
         block.setTemplateName(id);
-        block.setIgnoreEntities(true);
+        // The template's entities are placed with it, so the save block keeps them too
+        block.setIgnoreEntities(false);
         block.setAuthor(player);
         setBox(world, block, box);
         return true;

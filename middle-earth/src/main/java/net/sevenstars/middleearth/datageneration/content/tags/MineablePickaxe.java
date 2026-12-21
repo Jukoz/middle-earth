@@ -19,12 +19,27 @@ public class MineablePickaxe {
 
     public static List<Block> blocks = new ArrayList<>() {
         {
+            for (var t : net.sevenstars.middleearth.block.registration.StoneTransitionsME.ALL) {
+                add(t.block());
+                baseStoneOverworld.add(t.block());
+            }
+            for (Block marble : List.of(net.sevenstars.middleearth.block.registration.StoneTransitionsME.BLUE_MARBLE,
+                    net.sevenstars.middleearth.block.registration.StoneTransitionsME.GREEN_MARBLE,
+                    net.sevenstars.middleearth.block.registration.StoneTransitionsME.RED_MARBLE)) {
+                add(marble);
+                baseStoneOverworld.add(marble);
+            }
             add(BlockRegistryME.POINTED_GALONN);
             add(BlockRegistryME.POINTED_CALCITE);
             add(BlockRegistryME.POINTED_BASALT);
             add(BlockRegistryME.POINTED_LIMESTONE);
             add(BlockRegistryME.POINTED_DOLOMITE);
             add(BlockRegistryME.POINTED_IZHERABAN);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.LOOSE_FLAGSTONE);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.DART_SLIT);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.SLUICE_GRATE);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.CRACKED_CEILING);
+            add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.ROTTEN_FLOOR);
 
             add(DecorativeBlockRegistryME.STONE_LECTERN);
             add(DecorativeBlockRegistryME.CHISELED_DOLOMITE_BOOKSHELF);
@@ -36,6 +51,12 @@ public class MineablePickaxe {
             add(DecorativeBlockRegistryME.DIORITE_STATUE);
             add(DecorativeBlockRegistryME.GABBRO_STATUE);
             add(DecorativeBlockRegistryME.GALONN_STATUE);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE_AGED);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE_CRACKED);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE_MOSSY);
+            add(DecorativeBlockRegistryME.NOLDORIN_STATUE_RUINED);
+            add(DecorativeBlockRegistryME.NOLDORIN_MOSAIC);
             add(DecorativeBlockRegistryME.KHAGALABAN_STATUE);
             add(DecorativeBlockRegistryME.MEDGON_SPIKE);
             add(DecorativeBlockRegistryME.PUMICE_STATUE);

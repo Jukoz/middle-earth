@@ -154,7 +154,7 @@ public class CoalForgeBlock extends BlockWithEntity {
         return stack;
     }
 
-    // --- placing: the stone comes from the item; a lone forge of the same stone beside it joins, whichever way either faces ---
+    // placing: the stone comes from the item; a lone forge of the same stone beside it joins, whichever way either faces
 
     @Override
     public @Nullable BlockState getPlacementState(ItemPlacementContext ctx) {
@@ -215,7 +215,7 @@ public class CoalForgeBlock extends BlockWithEntity {
         return item(state.get(STONE));
     }
 
-    // --- the block entity: fuelbox, pieces, the last bellows pump ---
+    // the block entity: fuelbox, pieces, the last bellows pump
 
     @Override
     public @Nullable BlockEntity createBlockEntity(BlockPos pos, BlockState state) {

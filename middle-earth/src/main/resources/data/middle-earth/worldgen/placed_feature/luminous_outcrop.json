@@ -1,0 +1,9 @@
+{
+  "feature": "middle-earth:luminous_outcrop",
+  "placement": [
+    {"type": "minecraft:count", "count": 8},
+    {"type": "minecraft:in_square"},
+    {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"above_bottom": 8}, "max_inclusive": {"below_top": 32}}},
+    {"type": "minecraft:biome"}
+  ]
+}

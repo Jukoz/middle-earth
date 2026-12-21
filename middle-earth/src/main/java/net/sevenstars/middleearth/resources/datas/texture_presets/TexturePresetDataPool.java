@@ -43,6 +43,11 @@ public class TexturePresetDataPool {
         presetsByCategory = sourceDatas;
     }
 
+    /** The presets of one category (null when the pool has none), as rolled for NPCs and offered to players. */
+    public WeightedPool<WeightedTexturePresetHolder> getPresets(EntityCategories category) {
+        return presetsByCategory == null ? null : presetsByCategory.get(category);
+    }
+
     public static Identifier buildId(Identifier pattern, Identifier material) {
         if(pattern == null || material == null)
             return null;

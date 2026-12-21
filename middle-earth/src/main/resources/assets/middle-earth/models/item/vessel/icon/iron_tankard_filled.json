@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "middle-earth:item/vessel/icon/iron_tankard",
+    "layer1": "middle-earth:item/vessel/icon/iron_tankard_liquid"
+  }
+}

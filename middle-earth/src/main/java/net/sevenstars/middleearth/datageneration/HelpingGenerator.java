@@ -115,7 +115,9 @@ public class HelpingGenerator {
                     case REDSTONE_BLOCKS -> woodRedstoneBlocks(set.redstoneBlocks, set.planksBlocks.base());
                     case LEAVES -> {
                         if (!Objects.equals(Registries.BLOCK.getId(set.leaves).getNamespace(), "minecraft")){
-                            if (set.setName.contains("beech")){
+                            // greyscale leaf textures, coloured by BlockColorsME through the tinted leaves model
+                            if (set.setName.equals("beech") || set.setName.equals("ash") || set.setName.equals("linden")
+                                    || set.setName.equals("cinnamon") || set.setName.equals("clove") || set.setName.equals("nutmeg")){
                                 LeavesSets.grayscaleLeaves.add(set.leaves);
                             } else {
                                 LeavesSets.leaves.add(set.leaves);

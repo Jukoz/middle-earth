@@ -48,6 +48,8 @@ import net.sevenstars.middleearth.wheel.WheelTarget;
  * cell feed it.
  */
 public class RefineryPartBlock extends Block {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$cullingShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final MapCodec<RefineryPartBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         RefineryTheme.CODEC.fieldOf("theme").forGetter(b -> b.theme), createSettingsCodec()).apply(i, RefineryPartBlock::new));
     public static final EnumProperty<RefineryCell> PART = EnumProperty.of("part", RefineryCell.class, RefineryCell::isPart);
@@ -177,6 +179,11 @@ public class RefineryPartBlock extends Block {
 
     @Override
     protected VoxelShape getCullingShape(BlockState state) {
+        VoxelShape shape = middleearth$cullingShapeMemo.get(state);
+        return shape != null ? shape : middleearth$cullingShapeMemo.put(state, middleearth$computeCullingShape(state));
+    }
+
+    private VoxelShape middleearth$computeCullingShape(BlockState state) {
         return VoxelShapes.empty();
     }
 

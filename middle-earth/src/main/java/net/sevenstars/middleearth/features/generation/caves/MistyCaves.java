@@ -128,14 +128,36 @@ public final class MistyCaves {
                 }
             }
         }
-        return worms;
+        // keep the worms that can reach the chunk (with a margin for corner samples), lowest first, so a sample only
+        // looks at worms within reach of its height
+        float nearMinX = startX - 16, nearMaxX = startX + 32, nearMinZ = startZ - 16, nearMaxZ = startZ + 32;
+        int kept = 0;
+        for (int i = 0; i < count; i++) {
+            Worm worm = worms[i];
+            float ox = Math.max(0, Math.max(nearMinX - worm.cx, worm.cx - nearMaxX));
+            float oz = Math.max(0, Math.max(nearMinZ - worm.cz, worm.cz - nearMaxZ));
+            if (ox * ox + oz * oz <= worm.reach * worm.reach) worms[kept++] = worm;
+        }
+        Worm[] near = java.util.Arrays.copyOf(worms, kept);
+        java.util.Arrays.sort(near, (a, b) -> Float.compare(a.cy, b.cy));
+        return near;
     }
 
     // open where positive: the radius of the nearest bore less the distance to it, so the tunnels are round with
     // rounded ends and no thin sheets, and closed under the floor of the deeps and below the top of the band
     public static float wormMargin(Worm[] worms, int x, int y, int z, float weight, DepthBands.Edges edges) {
         float best = -WORM_MAX_RADIUS;
-        for (Worm worm : worms) {
+        // worms are sorted by height; any further than the largest reach above or below can't count
+        int lo = 0, hi = worms.length;
+        float low = y - Worm.MAX_REACH - 1;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (worms[mid].cy < low) lo = mid + 1; else hi = mid;
+        }
+        float high = y + Worm.MAX_REACH + 1;
+        for (int i = lo; i < worms.length; i++) {
+            Worm worm = worms[i];
+            if (worm.cy > high) break;
             float px = x - worm.cx;
             float py = y - worm.cy;
             float pz = z - worm.cz;
@@ -292,7 +314,7 @@ public final class MistyCaves {
         return envelope;
     }
 
-    // lakes whose chamber or tunnel touches the chunk, or an empty array
+    // lakes whose chamber, tunnel or rivers touch the chunk, or an empty array
     public Lake[] lakesNear(MiddleEarthMapRuntime map, int startX, int startZ) {
         int minCellX = Math.floorDiv(startX - LAKE_REACH, LAKE_CELL);
         int maxCellX = Math.floorDiv(startX + 15 + LAKE_REACH, LAKE_CELL);
@@ -302,73 +324,135 @@ public final class MistyCaves {
         for (int cellX = minCellX; cellX <= maxCellX; cellX++) {
             for (int cellZ = minCellZ; cellZ <= maxCellZ; cellZ++) {
                 int h = mix(cellX + offsetZ, cellZ + offsetX, offsetY + 977);
-                if ((h & 0xFF) >= LAKE_CHANCE) continue;
                 int span = LAKE_CELL - 2 * LAKE_EDGE;
                 int x = cellX * LAKE_CELL + LAKE_EDGE + (mix(h, 1, 0) & 0xFFFF) % span;
                 int z = cellZ * LAKE_CELL + LAKE_EDGE + (mix(h, 2, 0) & 0xFFFF) % span;
-                Lake lake = new Lake(this, x, z, h);
+                if ((h & 0xFF) >= (nearPeaks(x, z) ? LAKE_CHANCE_PEAKS : LAKE_CHANCE)) continue;
+                // the tier the hash picks, or the other when that one has no room
+                boolean deep = (mix(h, 3, 0) & 1) == 1;
+                Lake lake = new Lake(this, x, z, h, deep);
                 if (!lake.touches(startX, startZ)) continue;
-                if (!lakeFits(map, lake)) continue;
+                int rivers = lakeFits(map, lake);
+                if (rivers < 0) {
+                    lake = new Lake(this, x, z, h, !deep);
+                    rivers = lakeFits(map, lake);
+                }
+                if (rivers < 0) continue;
+                lake.keepRivers(rivers);
                 found.add(lake);
             }
         }
         return found.isEmpty() ? NO_LAKES : found.toArray(NO_LAKES);
     }
 
-    private static final int FIT_CACHE_SIZE = 256;
+    // /middle_earth lakes: every lake candidate within the given cells of a point, with the check that stopped each tier
+    public List<String> lakeReport(MiddleEarthMapRuntime map, int px, int pz, int cells) {
+        List<String> out = new ArrayList<>();
+        int centreX = Math.floorDiv(px, LAKE_CELL), centreZ = Math.floorDiv(pz, LAKE_CELL);
+        for (int cellX = centreX - cells; cellX <= centreX + cells; cellX++) {
+            for (int cellZ = centreZ - cells; cellZ <= centreZ + cells; cellZ++) {
+                int h = mix(cellX + offsetZ, cellZ + offsetX, offsetY + 977);
+                int span = LAKE_CELL - 2 * LAKE_EDGE;
+                int x = cellX * LAKE_CELL + LAKE_EDGE + (mix(h, 1, 0) & 0xFFFF) % span;
+                int z = cellZ * LAKE_CELL + LAKE_EDGE + (mix(h, 2, 0) & 0xFFFF) % span;
+                if ((h & 0xFF) >= (nearPeaks(x, z) ? LAKE_CHANCE_PEAKS : LAKE_CHANCE)) continue;
+                if (weight(map, x, z) < LAKE_RIM_WEIGHT) continue;
+                boolean deep = (mix(h, 3, 0) & 1) == 1;
+                out.add(x + " " + z + "  " + (deep ? "deep" : "medgon") + ": " + why(map, new Lake(this, x, z, h, deep))
+                        + "  | " + (deep ? "medgon" : "deep") + ": " + why(map, new Lake(this, x, z, h, !deep)));
+            }
+        }
+        return out;
+    }
+
+    private String why(MiddleEarthMapRuntime map, Lake lake) {
+        if (weight(map, lake.x, lake.z) < LAKE_MIN_WEIGHT) return "too near the range edge";
+        if (!open(lake.x, lake.z)) return "centre on a region border";
+        int reach = (int) (Math.max(lake.rx, lake.rz) * (1 + LAKE_WOBBLE)) + LAKE_SHELL + LAKE_ABYSS_GAP;
+        if (abyssNear(map, lake.x - reach, lake.z - reach, lake.x + reach, lake.z + reach)) return "abyss nearby";
+        float limit = lake.waterTop + lake.ceilingMax() + 1 + LAKE_SURFACE_CLEARANCE;
+        if (surface(lake.x, lake.z) < limit) return "surface too low (" + (int) surface(lake.x, lake.z) + " < " + (int) limit + ")";
+        if (!rimFits(map, lake, limit)) return "rim fails";
+        if (!basinFits(map, lake)) return "basin hits the deep floor (floor " + DepthBands.deepFloor(map, lake.x, lake.z, seed) + ")";
+        if (!tunnelFits(map, lake)) return "tunnel fails";
+        int rivers = 0;
+        for (int i = 0; i < lake.rivers; i++) {
+            if (riverFits(map, lake, i)) rivers++;
+        }
+        return "LAKE, water y " + lake.waterTop + ", " + rivers + "/" + lake.rivers + " rivers";
+    }
+
+    // Gundabad and Moria's three mountains (Caradhras, Celebdil, Fanuidhol)
+    private static final int[][] PEAKS = {{50550, 20010}, {48464, 35970}, {48376, 36657}, {49197, 36254}};
+    private static final int PEAK_REACH = 2500;
+
+    private static boolean nearPeaks(int x, int z) {
+        for (int[] peak : PEAKS) {
+            if ((long) (x - peak[0]) * (x - peak[0]) + (long) (z - peak[1]) * (z - peak[1]) < (long) PEAK_REACH * PEAK_REACH) return true;
+        }
+        return false;
+    }
+
+    private static final int FIT_CACHE_SIZE = 2048;
     private static final float[] LAKE_FIT_SHARES = {0, 0.4f, 0.7f, 0.95f};
-    private record FitKey(long seed, int x, int z) {
+    private record FitKey(long seed, int x, int z, boolean deep) {
     }
 
     // guarded by its own lock, since chunks generate in parallel
-    private static final Map<FitKey, Boolean> FITS = new LinkedHashMap<>() {
+    private static final Map<FitKey, Integer> FITS = new LinkedHashMap<>() {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<FitKey, Boolean> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<FitKey, Integer> eldest) {
             return size() > FIT_CACHE_SIZE;
         }
     };
 
-    // the footprint must be Misty, with solid rock between the dome and the surface, the shell clear of the deep floor
-    // and the tunnel clear of it all the way up
-    private boolean lakeFits(MiddleEarthMapRuntime map, Lake lake) {
-        FitKey key = new FitKey(seed, lake.x, lake.z);
+    // -1 when the lake has no room, else a bit for each of its rivers that does. The footprint must be Misty, with
+    // solid rock between the dome and the surface, the shell clear of the deep floor and the tunnel clear of it all the way up
+    private int lakeFits(MiddleEarthMapRuntime map, Lake lake) {
+        FitKey key = new FitKey(seed, lake.x, lake.z, lake.deep);
         synchronized (FITS) {
-            Boolean known = FITS.get(key);
+            Integer known = FITS.get(key);
             if (known != null) return known;
         }
-        boolean fits = computeFits(map, lake);
+        int fits = computeFits(map, lake);
         synchronized (FITS) {
             FITS.put(key, fits);
         }
         return fits;
     }
 
-    // lakes belong to the wet deeps alone, clear of the rock walls between regions
-    private boolean wet(int x, int z) {
-        return DeepThemes.at(x, z, seed) == DeepThemes.Theme.WET && !DeepThemes.border(x, z, seed);
+    // clear of the rock walls between deep regions
+    private boolean open(int x, int z) {
+        return !DeepThemes.border(x, z, seed);
     }
 
-    // an abyss runs through the basin or close to it
-    private boolean abyssBeside(MiddleEarthMapRuntime map, Lake lake) {
-        int reach = (int) (Math.max(lake.rx, lake.rz) * (1 + LAKE_WOBBLE)) + LAKE_SHELL + LAKE_ABYSS_GAP;
-        int minCellX = Math.floorDiv(lake.x - reach - ABYSS_MAX_REACH, ABYSS_CELL);
-        int maxCellX = Math.floorDiv(lake.x + reach + ABYSS_MAX_REACH, ABYSS_CELL);
-        int minCellZ = Math.floorDiv(lake.z - reach - ABYSS_MAX_REACH, ABYSS_CELL);
-        int maxCellZ = Math.floorDiv(lake.z + reach + ABYSS_MAX_REACH, ABYSS_CELL);
+    // an abyss runs through the box or close to it
+    private boolean abyssNear(MiddleEarthMapRuntime map, int minX, int minZ, int maxX, int maxZ) {
+        int minCellX = Math.floorDiv(minX - ABYSS_MAX_REACH, ABYSS_CELL);
+        int maxCellX = Math.floorDiv(maxX + ABYSS_MAX_REACH, ABYSS_CELL);
+        int minCellZ = Math.floorDiv(minZ - ABYSS_MAX_REACH, ABYSS_CELL);
+        int maxCellZ = Math.floorDiv(maxZ + ABYSS_MAX_REACH, ABYSS_CELL);
+        int size = Math.max(maxX - minX, maxZ - minZ) + 1;
         for (int cellX = minCellX; cellX <= maxCellX; cellX++) {
             for (int cellZ = minCellZ; cellZ <= maxCellZ; cellZ++) {
-                Shaft shaft = shaftInCell(map, cellX, cellZ, lake.x - 8, lake.z - 8, reach + ABYSS_MAX_REACH, true);
-                if (shaft != null && shaft.touches(lake.x - reach, lake.z - reach, 2 * reach + 1)) return true;
+                Shaft shaft = shaftInCell(map, cellX, cellZ, minX, minZ, size + ABYSS_MAX_REACH, true);
+                if (shaft != null && shaft.touches(minX, minZ, size)) return true;
             }
         }
         return false;
     }
 
-    private boolean computeFits(MiddleEarthMapRuntime map, Lake lake) {
-        if (weight(map, lake.x, lake.z) < LAKE_MIN_WEIGHT || !wet(lake.x, lake.z)) return false;
-        if (abyssBeside(map, lake)) return false;
+    private int computeFits(MiddleEarthMapRuntime map, Lake lake) {
+        if (weight(map, lake.x, lake.z) < LAKE_MIN_WEIGHT || !open(lake.x, lake.z)) return -1;
+        int reach = (int) (Math.max(lake.rx, lake.rz) * (1 + LAKE_WOBBLE)) + LAKE_SHELL + LAKE_ABYSS_GAP;
+        if (abyssNear(map, lake.x - reach, lake.z - reach, lake.x + reach, lake.z + reach)) return -1;
         float limit = lake.waterTop + lake.ceilingMax() + 1 + LAKE_SURFACE_CLEARANCE;
-        return surface(lake.x, lake.z) >= limit && rimFits(map, lake, limit) && basinFits(map, lake) && tunnelFits(map, lake);
+        if (surface(lake.x, lake.z) < limit || !rimFits(map, lake, limit) || !basinFits(map, lake) || !tunnelFits(map, lake)) return -1;
+        int rivers = 0;
+        for (int i = 0; i < lake.rivers; i++) {
+            if (riverFits(map, lake, i)) rivers |= 1 << i;
+        }
+        return rivers;
     }
 
     // twelve points around the widest outline
@@ -377,12 +461,12 @@ public final class MistyCaves {
             double angle = i * Math.PI / 6;
             int x = lake.x + (int) (Math.cos(angle) * lake.rx * (1 + LAKE_WOBBLE));
             int z = lake.z + (int) (Math.sin(angle) * lake.rz * (1 + LAKE_WOBBLE));
-            if (weight(map, x, z) < LAKE_RIM_WEIGHT || surface(x, z) < limit || !wet(x, z)) return false;
+            if (weight(map, x, z) < LAKE_RIM_WEIGHT || surface(x, z) < limit || !open(x, z)) return false;
         }
         return true;
     }
 
-    // the shell bottom, along eight spokes, stays clear of the deep floor
+    // the shell bottom, along eight spokes, stays clear of the deep floor and its basement
     private boolean basinFits(MiddleEarthMapRuntime map, Lake lake) {
         for (int i = 0; i < 8; i++) {
             double angle = i * Math.PI / 4;
@@ -391,7 +475,7 @@ public final class MistyCaves {
                 int z = lake.z + (int) (Math.sin(angle) * lake.rz * share);
                 float inner = share / (1 - LAKE_WOBBLE);
                 float bottom = lake.waterTop - (lake.depth + LAKE_SHELL) * (float) Math.sqrt(Math.max(0, 1 - inner * inner));
-                if (bottom < DepthBands.deepFloor(map, x, z, seed) + LAKE_FLOOR_CLEARANCE || !wet(x, z)) return false;
+                if (bottom < DepthBands.deepFloor(map, x, z, seed) + LAKE_FLOOR_CLEARANCE || !open(x, z)) return false;
             }
         }
         return true;
@@ -403,11 +487,32 @@ public final class MistyCaves {
             int z = (int) (lake.tunnelZ + lake.tunnelDz * along);
             float y = lake.tunnelY + LAKE_TUNNEL_SLOPE * along - LAKE_TUNNEL_RADIUS;
             if (y < DepthBands.deepFloor(map, x, z, seed) + DepthBands.BOTTOM_BAND + 3) return false;
-            if (y < DepthBands.MITHRIL_BOTTOM + 5 && !wet(x, z)) return false;
+            if (y < DepthBands.MITHRIL_BOTTOM + 5 && !open(x, z)) return false;
         }
         int endX = (int) (lake.tunnelX + lake.tunnelDx * LAKE_TUNNEL_LENGTH);
         int endZ = (int) (lake.tunnelZ + lake.tunnelDz * LAKE_TUNNEL_LENGTH);
         return surface(endX, endZ) >= lake.tunnelY + LAKE_TUNNEL_SLOPE * LAKE_TUNNEL_LENGTH + 20;
+    }
+
+    // a river stays under the range, off the walls between regions, clear of the deep floor and of any abyss
+    private boolean riverFits(MiddleEarthMapRuntime map, Lake lake, int i) {
+        int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (float along = 0; along <= lake.riverLength[i]; along += RIVER_STEP) {
+            float ramp = MathHelper.clamp(along / RIVER_STRAIGHT, 0, 1);
+            float offset = lake.riverAmp[i] * ramp * MathHelper.sin(along * TURN / lake.riverWave[i] + lake.riverPhase[i]);
+            int x = (int) (lake.riverX[i] + lake.riverDx[i] * along - lake.riverDz[i] * offset);
+            int z = (int) (lake.riverZ[i] + lake.riverDz[i] * along + lake.riverDx[i] * offset);
+            int water = lake.riverSurface(along);
+            if (weight(map, x, z) < LAKE_RIM_WEIGHT || !open(x, z)) return false;
+            if (water - RIVER_WATER_DEPTH - RIVER_SHELL < DepthBands.deepFloor(map, x, z, seed) + LAKE_FLOOR_CLEARANCE) return false;
+            if (surface(x, z) < water + RIVER_ROOF + LAKE_SURFACE_CLEARANCE) return false;
+            minX = Math.min(minX, x);
+            minZ = Math.min(minZ, z);
+            maxX = Math.max(maxX, x);
+            maxZ = Math.max(maxZ, z);
+        }
+        int pad = (int) RIVER_HALF_WIDTH + RIVER_SHELL + LAKE_ABYSS_GAP;
+        return !abyssNear(map, minX - pad, minZ - pad, maxX + pad, maxZ + pad);
     }
 
     private static float surface(int x, int z) {
@@ -433,33 +538,79 @@ public final class MistyCaves {
         return MathHelper.clamp(1 + LAKE_WOBBLE * n, 1 - LAKE_WOBBLE, 1 + LAKE_WOBBLE);
     }
 
-    // out: outline multiplier and dome height multiplier of one column
-    public void lakeColumn(Lake lake, int x, int z, float[] out, int index) {
-        out[index] = outline(lake.wobble, x, z);
-        float dome = (float) SimplexNoise.noise((x + offsetX) / 36f + lake.wobble, (z + offsetZ) / 36f - lake.wobble);
-        out[index + 1] = 1 + LAKE_DOME_WOBBLE * MathHelper.clamp(dome, -1, 1);
-    }
+    public static final int LAKE_COLUMN_VALUES = 3 + 2 * RIVER_MAX;
 
-    // chamber, pillars, islands and the solid shell below and around the water. The tunnel is checked on its own
-    public static int lakeState(Lake lake, float wobble, float dome, int x, int y, int z) {
-        int top = lake.waterTop;
-        float height = lake.height * dome;
-        if (y > top + height + 1 || y < top - lake.depth - LAKE_SHELL) return LAKE_NONE;
+    // out, from index: outline multiplier, dome height multiplier (the low stretch folded in), how far the column is on
+    // the ledge side, then for each river its distance upstream and across
+    public void lakeColumn(Lake lake, int x, int z, float[] out, int index) {
+        float wobble = outline(lake.wobble, x, z);
+        out[index] = wobble;
+        float dome = 1 + LAKE_DOME_WOBBLE * MathHelper.clamp((float) SimplexNoise.noise((x + offsetX) / 36f + lake.wobble, (z + offsetZ) / 36f - lake.wobble), -1, 1);
         float nx = (x - lake.x) / lake.rx;
         float nz = (z - lake.z) / lake.rz;
-        float h2 = nx * nx + nz * nz;
-        float shellLimit = wobble + LAKE_SHELL / Math.min(lake.rx, lake.rz);
-        if (h2 >= shellLimit * shellLimit) return LAKE_NONE;
-        boolean up = y > top;
-        float e = up ? (y - top - 0.5f) / height : (top + 0.5f - y) / lake.depth;
-        float inner = h2 / (wobble * wobble);
-        if (inner + e * e < 1) {
-            if (onIsland(lake, x, y, z) || inPillar(lake, x, y, z, height, inner)) return LAKE_STONE;
-            return up ? LAKE_AIR : LAKE_WATER;
+        float outer = smoothstep(0.15f, 0.4f, (nx * nx + nz * nz) / (wobble * wobble));
+        float angle = (float) Math.atan2(z - lake.z, x - lake.x);
+        float low = Lake.sector(angle, lake.lowAngle(), LOW_SPAN) * outer;
+        out[index + 1] = MathHelper.lerp(low, dome, LOW_ROOF / lake.height);
+        out[index + 2] = Lake.sector(angle, lake.ledgeAngle, LEDGE_SPAN);
+        float[] place = new float[2];
+        for (int i = 0; i < RIVER_MAX; i++) {
+            if (i < lake.rivers) {
+                lake.riverPlace(i, x + 0.5f, z + 0.5f, place);
+                out[index + 3 + 2 * i] = place[0];
+                out[index + 4 + 2 * i] = place[1];
+            } else {
+                out[index + 4 + 2 * i] = Float.NaN;
+            }
         }
-        if (up) return LAKE_NONE;
-        float es = (top + 0.5f - y) / (lake.depth + LAKE_SHELL);
-        return h2 / (shellLimit * shellLimit) + es * es < 1 ? LAKE_STONE : LAKE_NONE;
+    }
+
+    // chamber, pillars, islet and boulder, shelves, the ledge path, the rivers and the solid shell that holds all the
+    // water in. The tunnel is checked on its own
+    public static int lakeState(Lake lake, float[] column, int index, int x, int y, int z) {
+        int top = lake.waterTop;
+        float wobble = column[index];
+        float height = lake.height * column[index + 1];
+        boolean shell = false;
+        if (y <= top + height + 1 && y >= top - lake.depth - LAKE_SHELL) {
+            float nx = (x - lake.x) / lake.rx;
+            float nz = (z - lake.z) / lake.rz;
+            float h2 = nx * nx + nz * nz;
+            float shellLimit = wobble + LAKE_SHELL / Math.min(lake.rx, lake.rz);
+            if (h2 < shellLimit * shellLimit) {
+                boolean up = y > top;
+                float e = up ? (y - top - 0.5f) / height : (top + 0.5f - y) / lake.depth;
+                float inner = h2 / (wobble * wobble);
+                if (inner + e * e < 1) {
+                    if (onIsland(lake, x, y, z) || inPillar(lake, x, y, z, height, inner)) return LAKE_STONE;
+                    if (up) return LAKE_AIR;
+                    if (column[index + 2] > 0.5f && inner > LEDGE_INNER) return LAKE_STONE;
+                    if (inner > SHELF_INNER && y <= top - SHELF_DEPTH) return LAKE_STONE;
+                    return LAKE_WATER;
+                }
+                if (!up) {
+                    float es = (top + 0.5f - y) / (lake.depth + LAKE_SHELL);
+                    shell = h2 / (shellLimit * shellLimit) + es * es < 1;
+                }
+            }
+        }
+        boolean riverShell = false;
+        for (int i = 0; i < lake.rivers; i++) {
+            float across = column[index + 4 + 2 * i];
+            if (Float.isNaN(across)) continue;
+            float along = column[index + 3 + 2 * i];
+            float half = lake.riverHalfWidth(i, along);
+            int surface = lake.riverSurface(along);
+            float a = Math.abs(across);
+            if (y > surface) {
+                float roof = RIVER_ROOF * (0.5f + 0.5f * half / RIVER_HALF_WIDTH);
+                if (half > 0 && sq(a / (half + 1)) + sq((y - surface - 0.5f) / roof) < 1) return LAKE_AIR;
+            } else if (y > surface - RIVER_WATER_DEPTH) {
+                if (a < half - (y < surface ? 0.7f : 0)) return LAKE_WATER;
+            }
+            if (y <= surface && y > surface - RIVER_WATER_DEPTH - RIVER_SHELL && a < half + RIVER_SHELL) riverShell = true;
+        }
+        return shell || riverShell ? LAKE_STONE : LAKE_NONE;
     }
 
     private static boolean onIsland(Lake lake, int x, int y, int z) {
@@ -468,7 +619,9 @@ public final class MistyCaves {
             float dz = z - lake.islandZ[i];
             float d2 = dx * dx + dz * dz;
             float r = lake.islandRadius[i];
-            if (d2 < r * r && y <= lake.waterTop + (d2 < 0.36f * r * r ? 1 : 0)) return true;
+            // the first islet carries a flat-topped boulder
+            int rise = i == 0 && d2 < 0.2f * r * r ? lake.boulder : d2 < 0.36f * r * r ? 1 : 0;
+            if (d2 < r * r && y <= lake.waterTop + rise) return true;
         }
         return false;
     }
@@ -531,7 +684,7 @@ public final class MistyCaves {
         return v * v;
     }
 
-    static float smoothstep(float edge0, float edge1, float x) {
+    public static float smoothstep(float edge0, float edge1, float x) {
         float t = MathHelper.clamp((x - edge0) / (edge1 - edge0), 0f, 1f);
         return t * t * (3 - 2 * t);
     }

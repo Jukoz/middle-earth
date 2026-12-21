@@ -41,10 +41,10 @@ public class RacePools {
                     .addElement(AttributePoolElement.create(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75))
                     .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.27)));
                 put(EntityCategories.MALE, new AttributePool()
-                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.75, 0.81))
+                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.759, 0.847))
                     .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 1.05, 1.1)));
                 put(EntityCategories.FEMALE, new AttributePool()
-                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.73, 0.79))
+                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.73, 0.772))
                     .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 1, 1.03)));
             }},
             List.of(), List.of());
@@ -64,10 +64,10 @@ public class RacePools {
                     .addElement(AttributePoolElement.create(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75))
                     .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.3)));
                 put(EntityCategories.MALE, new AttributePool()
-                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 1.02, 1.06))
+                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 1.017, 1.105))
                     .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.93, 0.97)));
                 put(EntityCategories.FEMALE, new AttributePool()
-                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 1.00, 1.03))
+                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.974, 1.039))
                     .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.91, 0.94)));
             }},
             List.of(), List.of());
@@ -102,10 +102,10 @@ public class RacePools {
                     .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.3))
                     .addElement(AttributePoolElement.create(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75)));
                 put(EntityCategories.FEMALE, new AttributePool()
-                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.95, 1.0))
+                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.903, 1.044))
                     .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.97, 1.01)));
                 put(EntityCategories.MALE, new AttributePool()
-                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.97, 1.01))
+                    .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.96, 1.072))
                     .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.96, 1)));
             }},
             List.of(), List.of());
@@ -123,7 +123,7 @@ public class RacePools {
                     .addElement(AttributePoolElement.create(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.75))
                     .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.3)));
                 put(EntityCategories.MALE, new AttributePool()
-                        .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.75, 0.8))
+                        .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.847, 0.96))
                         .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.95, 1.02)));
             }},
             List.of(), List.of());
@@ -143,6 +143,7 @@ public class RacePools {
                     .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.27))
                     .addElement(AttributePoolElement.create(EntityAttributes.STEP_HEIGHT, 0.70)));
                 put(EntityCategories.MALE, new AttributePool()
+                        .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.96, 1.072))
                         .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.95, 1.01)));
             }},
             List.of(), List.of());
@@ -164,7 +165,7 @@ public class RacePools {
                             .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.315))
                             .addElement(AttributePoolElement.create(EntityAttributesME.CLIMBING_STRENGTH, 80)));
                     put(EntityCategories.MALE, new AttributePool()
-                            .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.72, 0.76))
+                            .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.734, 0.847))
                             .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.96, 1.02)));
                 }},
                 List.of(), List.of());
@@ -182,7 +183,7 @@ public class RacePools {
                             .addElement(AttributePoolElement.create(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.5))
                             .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.315)));
                     put(EntityCategories.MALE, new AttributePool()
-                            .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.68, 0.72))
+                            .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.677, 0.79))
                             .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.96, 1.01)));
                 }},
                 List.of(), List.of());

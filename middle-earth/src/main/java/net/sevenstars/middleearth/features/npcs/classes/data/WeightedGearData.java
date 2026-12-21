@@ -31,7 +31,7 @@ public class WeightedGearData extends WeightedItem<HashMap<EquipmentSlot, GearSl
     }
 
     private void addSlot(NbtCompound gearNbt, EquipmentSlot equipmentSlot) {
-        if(gearNbt.get(equipmentSlot.asString().toLowerCase()) != null){
+        if(gearNbt.get(equipmentSlot.asString().toLowerCase(java.util.Locale.ROOT)) != null){
             NbtElement element = gearNbt.get(equipmentSlot.asString());
             this.item.put(equipmentSlot, GearSlotPool.readNbt(element));
         }
@@ -65,7 +65,7 @@ public class WeightedGearData extends WeightedItem<HashMap<EquipmentSlot, GearSl
             nbt = new NbtCompound();
 
         for(EquipmentSlot slot : item.keySet()){
-            nbt.asCompound().get().put(slot.getName().toLowerCase(), GearSlotPool.createNbt(item.get(slot)));
+            nbt.asCompound().get().put(slot.getName().toLowerCase(java.util.Locale.ROOT), GearSlotPool.createNbt(item.get(slot)));
         }
         return nbt;
     }

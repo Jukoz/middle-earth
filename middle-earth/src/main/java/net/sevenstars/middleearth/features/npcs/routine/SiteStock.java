@@ -62,7 +62,7 @@ public final class SiteStock {
         }
         List<Holding> counted = new ArrayList<>();
         for(BlockPos place : places) {
-            if(!world.isChunkLoaded(place.getX() >> 4, place.getZ() >> 4))
+            if(!RoutineSites.isLoaded(world, place.getX() >> 4, place.getZ() >> 4))
                 continue;
             Inventory inventory = RoutineStores.inventoryAt(world, place);
             if(inventory == null)

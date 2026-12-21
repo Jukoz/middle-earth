@@ -1,7 +1,10 @@
 package net.sevenstars.middleearth.client;
 
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.client.color.world.BiomeColors;
+import net.minecraft.client.render.BlockRenderLayer;
+import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
 import net.minecraft.world.biome.FoliageColors;
 import net.minecraft.world.biome.GrassColors;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
@@ -11,11 +14,21 @@ import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 public class BlockColorsME {
 
     public static void initializeBlockColors() {
+        // quenching barrel: water takes the biome's water colour (only the water surface has a tint index), the
+        // translucent layer lets the water show through like a water cauldron
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> view != null && pos != null
+            ? BiomeColors.getWaterColor(view, pos) : 0x3F76E4, SmithingBlocks.QUENCHING_BARREL);
+        BlockRenderLayerMap.putBlock(SmithingBlocks.QUENCHING_BARREL, BlockRenderLayer.TRANSLUCENT);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x677006, WoodBlockSetRegistryME.BEECH_SET.leaves);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x5a7a34, WoodBlockSetRegistryME.ASH_SET.leaves);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x80a443, WoodBlockSetRegistryME.LINDEN_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x758f28, WoodBlockSetRegistryME.LARCH_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x628842, WoodBlockSetRegistryME.CHESTNUT_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x46684a, WoodBlockSetRegistryME.FIR_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x3f5f3f, WoodBlockSetRegistryME.HOLLY_SET.leaves);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x3b5e2b, WoodBlockSetRegistryME.CINNAMON_SET.leaves);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x4a7a3a, WoodBlockSetRegistryME.CLOVE_SET.leaves);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x3a6338, WoodBlockSetRegistryME.NUTMEG_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xffe45a, NatureBlockRegistryME.FLOWERING_MALLORN_LEAVES);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xffe45a, WoodBlockSetRegistryME.MALLORN_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x9c802a, WoodBlockSetRegistryME.MAPLE_SET.leaves);
@@ -23,12 +36,16 @@ public class BlockColorsME {
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x6c8031, WoodBlockSetRegistryME.PALM_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x41461c, WoodBlockSetRegistryME.PINE_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x324931, WoodBlockSetRegistryME.BLACK_PINE_SET.leaves);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x1d2a1f, WoodBlockSetRegistryME.DELDUWATH_PINE_SET.leaves);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x2f5a52, WoodBlockSetRegistryME.THON_VELEG_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x415730, WoodBlockSetRegistryME.WILLOW_SET.leaves);
 
         // These leaf models are not tinted, the colour only reaches their falling leaf particles
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xd3ab11, WoodBlockSetRegistryME.ASPEN_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x4a6052, WoodBlockSetRegistryME.WHITE_SPRUCE_SET.leaves);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x446344, NatureBlockRegistryME.BERRY_HOLLY_LEAVES);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x4a7a3a, NatureBlockRegistryME.CLOVE_BUD_LEAVES);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x3a6338, NatureBlockRegistryME.NUTMEG_FRUIT_LEAVES);
 
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x876b00, NatureBlockRegistryME.DRY_LARCH_LEAVES);
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x5b4f2c, NatureBlockRegistryME.DRY_PINE_LEAVES);

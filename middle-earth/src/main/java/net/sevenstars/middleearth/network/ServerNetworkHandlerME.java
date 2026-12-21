@@ -31,6 +31,7 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         PayloadTypeRegistry.playS2C().register(ShapingAnvilRecipePacket.ID, ShapingAnvilRecipePacket.CODEC);
         PayloadTypeRegistry.playS2C().register(ArtisanRecipePacket.ID, ArtisanRecipePacket.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketOpenMapScreen.ID, PacketOpenMapScreen.CODEC);
+        PayloadTypeRegistry.playS2C().register(PacketOpenAppearanceScreen.ID, PacketOpenAppearanceScreen.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketOpenActionWheel.ID, PacketOpenActionWheel.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketConfigAction.ID, PacketConfigAction.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketJigsawFits.ID, PacketJigsawFits.CODEC);
@@ -59,6 +60,7 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         PayloadTypeRegistry.playC2S().register(ArtisanIndexPacket.ID, ArtisanIndexPacket.CODEC);
         PayloadTypeRegistry.playC2S().register(ArtisanTableTabPacket.ID, ArtisanTableTabPacket.CODEC);
         PayloadTypeRegistry.playC2S().register(HoodStateTogglePacket.ID, PacketCodecs.codec(MapCodec.unit(new HoodStateTogglePacket()).codec()));
+        PayloadTypeRegistry.playC2S().register(PacketSetAppearance.ID, PacketSetAppearance.CODEC);
         PayloadTypeRegistry.playC2S().register(PacketActionWheelRequest.ID, PacketActionWheelRequest.CODEC);
         PayloadTypeRegistry.playC2S().register(net.sevenstars.middleearth.network.packets.client2server.PacketAnvilGrip.ID,
             net.sevenstars.middleearth.network.packets.client2server.PacketAnvilGrip.CODEC);
@@ -90,6 +92,7 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         ServerPlayNetworking.registerGlobalReceiver(ArtisanIndexPacket.ID, wrapServerHandler(connection, ArtisanIndexPacket::process));
         ServerPlayNetworking.registerGlobalReceiver(ArtisanTableTabPacket.ID, wrapServerHandler(connection, ArtisanTableTabPacket::process));
         ServerPlayNetworking.registerGlobalReceiver(HoodStateTogglePacket.ID, wrapServerHandler(connection, HoodStateTogglePacket::process));
+        ServerPlayNetworking.registerGlobalReceiver(PacketSetAppearance.ID, wrapServerHandler(connection, PacketSetAppearance::process));
         ServerPlayNetworking.registerGlobalReceiver(PacketActionWheelRequest.ID, wrapServerHandler(connection, PacketActionWheelRequest::process));
         ServerPlayNetworking.registerGlobalReceiver(net.sevenstars.middleearth.network.packets.client2server.PacketAnvilGrip.ID,
             wrapServerHandler(connection, net.sevenstars.middleearth.network.packets.client2server.PacketAnvilGrip::process));

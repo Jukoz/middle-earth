@@ -6,6 +6,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.chunk.Chunk;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.block.special.SkeletonBlock;
+import net.sevenstars.middleearth.block.special.remains.ArmedRemains;
 import net.sevenstars.middleearth.features.generation.biomes.caves.DepthBands;
 
 // the remains of those who came this way: skull piles, bone piles, and someone sat down against a wall
@@ -159,6 +160,10 @@ final class MistyCaveSetPieces {
     private boolean place(int x, int y, int z, BlockState state) {
         if (!air(x, y, z)) return false;
         blocks.put(x, y, z, state);
+        // lost dwarves' gear, rolled when the chunk is first sent
+        if (state.getBlock() instanceof SkeletonBlock) {
+            ArmedRemains.mark(chunk, pos.set(x, y, z), state, ArmedRemains.DWARF_MINE, MistyCaves.mix(x + caves.offsetX, z + caves.offsetZ, 7100 + y));
+        }
         return true;
     }
 }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "middle-earth:raw_poultry_leg",
+  "result": {
+    "id": "middle-earth:cooked_poultry_leg"
+  }
+}

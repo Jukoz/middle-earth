@@ -8,7 +8,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_corridor_straight",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_lower_hub",
         "max_count": 1,
@@ -21,7 +21,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_corridor_left",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_lower_hub",
         "max_count": 1,
@@ -34,7 +34,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_corridor_right",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_lower_hub",
         "max_count": 1,
@@ -47,7 +47,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_gallery",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_lower_hub",
         "max_count": 1,
@@ -60,7 +60,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_corridor_straight",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_corridor",
         "max_count": 10
@@ -72,7 +72,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_corridor_left",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_corridor",
         "max_count": 10
@@ -84,7 +84,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_corridor_right",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_corridor",
         "max_count": 10
@@ -96,7 +96,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_corridor_bridge",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_corridor",
         "max_count": 10
@@ -108,19 +108,19 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_lower_gallery",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_corridor",
         "max_count": 10
       }
     },
     {
-      "weight": 3,
+      "weight": 4,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "middle-earth:longbeards/rooms/miner_quarters",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging"
       }
     },
@@ -130,17 +130,17 @@
         "element_type": "minecraft:single_pool_element",
         "location": "middle-earth:longbeards/rooms/storage_room",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging"
       }
     },
     {
-      "weight": 1,
+      "weight": 2,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "middle-earth:longbeards/rooms/quarters",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging"
       }
     },
@@ -150,7 +150,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/rooms/smith_room",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_smithy",
         "max_count": 3
@@ -162,7 +162,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/rooms/great_forge",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_great_forge",
         "max_count": 1,
@@ -175,7 +175,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/rooms/mine_entrance",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_mine_entrance",
         "max_count": 2,
@@ -188,7 +188,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/rooms/vault",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_vault",
         "max_count": 1,
@@ -201,7 +201,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/rooms/herb_cellar",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_herb_cellar",
         "max_count": 1

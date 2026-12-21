@@ -1,0 +1,47 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "middle-earth:brew",
+    "on_true": {
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/vessel/icon/wide_bottle"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/vessel/wide_bottle_filled",
+        "tints": [
+          {
+            "type": "minecraft:dye",
+            "default": -1
+          }
+        ]
+      }
+    },
+    "on_false": {
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/vessel/icon/wide_bottle"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "middle-earth:item/vessel/wide_bottle"
+      }
+    }
+  }
+}

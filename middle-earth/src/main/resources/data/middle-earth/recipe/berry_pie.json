@@ -5,7 +5,7 @@
     "#middle-earth:berries",
     "minecraft:wheat",
     "minecraft:sugar",
-    "minecraft:egg"
+    "#middle-earth:eggs"
   ],
   "result": {
     "count": 1,

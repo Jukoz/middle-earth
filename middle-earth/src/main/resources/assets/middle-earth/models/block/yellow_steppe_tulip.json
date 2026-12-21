@@ -1,0 +1,4 @@
+{
+  "parent": "middle-earth:block/tinted_cross_flowers",
+  "textures": { "cross": "middle-earth:block/yellow_steppe_tulip", "flowers": "middle-earth:block/yellow_steppe_tulip_flowers" }
+}

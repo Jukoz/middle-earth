@@ -6,9 +6,9 @@
       "weight": 1,
       "element": {
         "element_type": "minecraft:single_pool_element",
-        "location": "middle-earth:longbeards/deep_well_pit",
+        "location": "middle-earth:longbeards/deep_well_pit_short",
         "projection": "rigid",
-        "processors": "minecraft:empty",
+        "processors": "middle-earth:longbeards_regional",
         "override_liquid_settings": "ignore_waterlogging"
       }
     }

@@ -47,8 +47,8 @@ public class ChestplateArmorRenderer implements ArmorRenderer {
                 dyeable = true;
             }
 
-            String texture = "textures/models/armor/" + Registries.ITEM.getId(stack.getItem()).getPath() + ".png";
-            CustomArmorRenderer.renderArmor(matrices, queue, light, stack, customChestplateModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, texture), dyeable);
+            String texture = ArmorTextureIds.armorPath(stack.getItem());
+            CustomArmorRenderer.renderArmor(matrices, queue, light, stack, customChestplateModel, state, contextModel, ArmorTextureIds.id(texture), dyeable);
 
             if (this.chestplateAddonModel != null) {
                 this.chestplateAddonModel.setVisible(false);
@@ -56,15 +56,15 @@ public class ChestplateArmorRenderer implements ArmorRenderer {
                 this.chestplateAddonModel.rightArm.visible = true;
                 this.chestplateAddonModel.leftArm.visible = true;
                 if(texture.contains("_chestplate.png")){
-                    CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.chestplateAddonModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, texture.replaceAll("_chestplate.png", "_addition.png")), dyeable);
+                    CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.chestplateAddonModel, state, contextModel, ArmorTextureIds.id(ArmorTextureIds.replaceAll(texture, "_chestplate.png", "_addition.png")), dyeable);
                 } else {
-                    CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.chestplateAddonModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, texture.replaceAll(".png", "_addition.png")), dyeable);
+                    CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.chestplateAddonModel, state, contextModel, ArmorTextureIds.id(ArmorTextureIds.replaceAll(texture, ".png", "_addition.png")), dyeable);
                 }
             }
 
             BackAttachmentDataComponent capeDataComponent = stack.get(DataComponentTypesME.BACK_ATTACHMENT_DATA);
             if (capeDataComponent != null) {
-                ChestplateAddonModel capeModel = ArmorModelsME.CustomBackAttachmentPairedModels.valueOf(capeDataComponent.backAttachment().getName().toUpperCase()).getModel().getArmoredModel();
+                ChestplateAddonModel capeModel = ArmorModelsME.CustomBackAttachmentPairedModels.valueOf(capeDataComponent.backAttachment().getName().toUpperCase(java.util.Locale.ROOT)).getModel().getArmoredModel();
                 capeModel.setVisible(false);
                 capeModel.body.visible = true;
                 capeModel.rightArm.visible = true;
@@ -73,12 +73,12 @@ public class ChestplateArmorRenderer implements ArmorRenderer {
                 capeModel.leftLeg.visible = true;
 
                 if (DyeablePiecesME.dyeableBackAttachments.containsKey(capeDataComponent.getBackAttachment())) {
-                    BackAttachmentRenderer.renderDyeableBackAttachment(matrices, queue, light, stack, capeModel, state, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + ".png"), true);
+                    BackAttachmentRenderer.renderDyeableBackAttachment(matrices, queue, light, stack, capeModel, state, ArmorTextureIds.id("textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + ".png"), true);
                     if (DyeablePiecesME.dyeableBackAttachments.get(capeDataComponent.backAttachment()).booleanValue()){
-                        CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, capeModel, state, null, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + "_overlay.png"));
+                        CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, capeModel, state, null, ArmorTextureIds.id("textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + "_overlay.png"));
                     }
                 } else {
-                    CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, capeModel, state, null, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + ".png"));
+                    CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, capeModel, state, null, ArmorTextureIds.id("textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + ".png"));
                 }}
         }
     }

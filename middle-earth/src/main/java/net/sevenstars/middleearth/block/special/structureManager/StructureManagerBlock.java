@@ -19,6 +19,8 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class StructureManagerBlock extends BlockWithEntity implements BlockEntityProvider {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
 
     public StructureManagerBlock(Settings settings) {
@@ -66,6 +68,11 @@ public class StructureManagerBlock extends BlockWithEntity implements BlockEntit
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch (state.get(FACING)){
             case DOWN, UP -> null;
             case NORTH -> Block.createCuboidShape(0, 0, 2, 16, 16, 16);

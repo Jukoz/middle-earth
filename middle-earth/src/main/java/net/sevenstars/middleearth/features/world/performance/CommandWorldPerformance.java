@@ -25,7 +25,7 @@ public final class CommandWorldPerformance {
                 .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .executes(CommandWorldPerformance::show);
         for (PerformancePreset preset : PerformancePreset.values())
-            performance.then(literal(preset.name().toLowerCase()).executes(c -> setPreset(c, preset)));
+            performance.then(literal(preset.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> setPreset(c, preset)));
         performance.then(literal("auto")
                 .then(literal("on").executes(c -> setAuto(c, true)))
                 .then(literal("off").executes(c -> setAuto(c, false))));

@@ -1,0 +1,10 @@
+{
+  "biomes": [
+    "middle-earth:lonely_mountain_foothills",
+    "middle-earth:lonely_mountain_base",
+    "middle-earth:lonely_mountain",
+    "middle-earth:lonely_mountain_peaks",
+    "middle-earth:lonely_mountain_taiga"
+  ],
+  "snow_line": 420
+}

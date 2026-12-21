@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeveledCauldronBlock;
+import net.sevenstars.middleearth.features.smithing.block.QuenchingBarrelBlock;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.entity.player.PlayerEntity;
@@ -375,7 +376,8 @@ public class RefineryTongsItem extends Item {
         if (state.getBlock() instanceof AbstractShapingAnvilBlock && world.getBlockEntity(pos) instanceof ShapingAnvilBlockEntity anvil) {
             return anvil(world, pos, anvil, tongs, piece);
         }
-        if ((state.isOf(Blocks.WATER_CAULDRON) || state.isOf(net.sevenstars.middleearth.features.smithing.SmithingBlocks.OIL_CAULDRON)) && isHot(piece)) {
+        if ((state.isOf(Blocks.WATER_CAULDRON) || state.isOf(net.sevenstars.middleearth.features.smithing.SmithingBlocks.OIL_CAULDRON)
+            || QuenchingBarrelBlock.filled(state)) && isHot(piece)) {
             if (world instanceof ServerWorld server) {
                 quench(server, pos, state, tongs, piece, player);
             }
@@ -413,7 +415,8 @@ public class RefineryTongsItem extends Item {
      */
     private static void quench(ServerWorld world, BlockPos pos, BlockState state, ItemStack tongs, ItemStack piece, PlayerEntity player) {
         int heat = temperature(piece);
-        boolean oil = state.isOf(net.sevenstars.middleearth.features.smithing.SmithingBlocks.OIL_CAULDRON);
+        boolean barrel = state.getBlock() instanceof QuenchingBarrelBlock;
+        boolean oil = state.isOf(net.sevenstars.middleearth.features.smithing.SmithingBlocks.OIL_CAULDRON) || QuenchingBarrelBlock.oil(state);
         var progress = piece.get(DataComponentTypesME.SHAPING_PROGRESS);
         if (progress != null && progress.needed() > 0 && progress.done() >= progress.needed()) {
             piece = progress.target().copy();
@@ -421,7 +424,8 @@ public class RefineryTongsItem extends Item {
         piece.remove(DataComponentTypesME.TEMPERATURE_DATA);
         tongs.remove(DataComponentTypes.CONTAINER);
         player.getInventory().offerOrDrop(piece);
-        if (!oil) LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
+        if (barrel) QuenchingBarrelBlock.drainWater(world, pos, state);
+        else if (!oil) LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
         float strength = Math.min(1F, heat / 120F);
         double x = pos.getX() + 0.5, y = pos.getY() + 0.95, z = pos.getZ() + 0.5;
         world.playSound(null, pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.4F + 0.8F * strength, 1.3F - 0.5F * strength);

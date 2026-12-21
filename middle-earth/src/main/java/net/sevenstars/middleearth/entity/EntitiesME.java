@@ -19,7 +19,11 @@ import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.petrified.PetrifiedTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollEntity;
-import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollEntity;
+import net.sevenstars.middleearth.entity.stone_troll.StoneTrollEntity;
+import net.sevenstars.middleearth.entity.wight.BarrowWightEnchanterEntity;
+import net.sevenstars.middleearth.entity.wight.BarrowWightEntity;
+import net.sevenstars.middleearth.entity.beasts.warg.GaurhothEntity;
+import net.sevenstars.middleearth.entity.beasts.warg.GaurhothPelt;
 import net.sevenstars.middleearth.entity.beasts.warg.WargEntity;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.entity.projectile.WebbedEntity;
@@ -44,6 +48,7 @@ public class EntitiesME {
 
     // Mounts
     public static final EntityType<WargEntity> WARG = register("warg", EntityType.Builder.create(WargEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 1.4f));
+    public static final EntityType<GaurhothEntity> GAURHOTH = register("gaurhoth", EntityType.Builder.create(GaurhothEntity::new, SpawnGroup.MONSTER).dimensions(1.4f, 1.4f).notAllowedInPeaceful().maxTrackingRange(10));
     public static final EntityType<BroadhoofGoatEntity> BROADHOOF_GOAT = register("broadhoof_goat", EntityType.Builder.create(BroadhoofGoatEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 1.4f));
     public static final EntityType<GreatHornEntity> GREAT_HORN = register("great_horn", EntityType.Builder.create(GreatHornEntity::new, SpawnGroup.CREATURE).dimensions(1.3f, 1.8f));
 
@@ -67,6 +72,10 @@ public class EntitiesME {
             EntityType.Builder.create(StoneTrollEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 3.4f));
     public static final EntityType<PetrifiedTrollEntity> PETRIFIED_TROLL = register("petrified_troll",
             EntityType.Builder.create(PetrifiedTrollEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 3.4f));
+    public static final EntityType<BarrowWightEntity> BARROW_WIGHT = register("barrow_wight",
+            EntityType.Builder.create(BarrowWightEntity::new, SpawnGroup.MONSTER).dimensions(0.7f, 1.95f));
+    public static final EntityType<BarrowWightEnchanterEntity> BARROW_WIGHT_ENCHANTER = register("barrow_wight_enchanter",
+            EntityType.Builder.create(BarrowWightEnchanterEntity::new, SpawnGroup.MONSTER).dimensions(0.7f, 1.95f));
 
     ///* Weapons *///
     public static final EntityType<FireOfOrthancEntity> FIRE_OF_ORTHANC = registerEntity("fire_of_orthanc", FireOfOrthancEntity::new, SpawnGroup.MISC, 0.65F, 0.65F);
@@ -116,15 +125,19 @@ public class EntitiesME {
 
     public static void registerModEntities() {
         MiddleEarth.LOGGER.logDebugMsg("Registering Mod Entities for " + MiddleEarth.MOD_ID);
+        GaurhothPelt.register();
 
         FabricDefaultAttributeRegistry.register(STONE_TROLL, StoneTrollEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(PETRIFIED_TROLL, PetrifiedTrollEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(SNOW_TROLL, SnowTrollEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(CAVE_TROLL, CaveTrollEntity.setAttributes());
+        FabricDefaultAttributeRegistry.register(BARROW_WIGHT, BarrowWightEntity.setAttributes());
+        FabricDefaultAttributeRegistry.register(BARROW_WIGHT_ENCHANTER, BarrowWightEnchanterEntity.setAttributes());
 
         FabricDefaultAttributeRegistry.register(BROADHOOF_GOAT, BroadhoofGoatEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(GREAT_HORN, GreatHornEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(WARG, WargEntity.setAttributes());
+        FabricDefaultAttributeRegistry.register(GAURHOTH, GaurhothEntity.setAttributes());
 
         FabricDefaultAttributeRegistry.register(SHELOBITE_LARVA, ShelobiteLarvaEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(SHELOBITE_SCUTTLER, ShelobiteScuttlerEntity.setAttributes());
@@ -147,6 +160,7 @@ public class EntitiesME {
         SpawnRestriction.register(SHELOBITE_SCUTTLER, onGroundLocation, heightmapType, ShelobiteScuttlerEntity::canSpawn);
         SpawnRestriction.register(SPAWN_OF_SHELOB, onGroundLocation, heightmapType, SpawnOfShelobEntity::canSpawn);
 
+        SpawnRestriction.register(GAURHOTH, onGroundLocation, heightmapType, GaurhothEntity::canSpawn);
         SpawnRestriction.register(CAVE_TROLL, onGroundLocation, heightmapType, CaveTrollEntity::canSpawn);
         SpawnRestriction.register(NPC, onGroundLocation, heightmapType, NpcEntity::canSpawn);
     }

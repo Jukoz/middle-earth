@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "middle-earth:harad_desert",
+    "middle-earth:harad_oasis",
+    "middle-earth:harad_great_dunes",
+    "middle-earth:harad_stone_badlands",
     "middle-earth:harad",
     "middle-earth:harad_woods",
     "middle-earth:umbar",
@@ -25,6 +28,9 @@
     "middle-earth:nurn_edge_woods",
     "middle-earth:eastern_nurn",
     "middle-earth:torogwaith",
-    "middle-earth:gorgoroth"
+    "middle-earth:gorgoroth",
+    "middle-earth:khand",
+    "middle-earth:khand_scrub",
+    "middle-earth:khand_uplands"
     ]
 }

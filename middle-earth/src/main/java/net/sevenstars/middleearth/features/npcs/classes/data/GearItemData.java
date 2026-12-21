@@ -215,7 +215,7 @@ public class GearItemData {
             noCape = nbt.getBoolean("no_cape").get();
         }
         if(nbt.get("cape") != null){
-            cape = BackAttachmentsME.valueOf(nbt.getString("cape").get().toUpperCase());
+            cape = BackAttachmentsME.valueOf(nbt.getString("cape").get().toUpperCase(java.util.Locale.ROOT));
 
             if(nbt.getInt("cape_color").isPresent()){
                 capeColor = nbt.getInt("cape_color").get();
@@ -234,7 +234,7 @@ public class GearItemData {
             noHood = nbt.getBoolean("no_hood").get();
         }
         if(nbt.get("hood") != null){
-            hood = HelmetAttachmentsME.valueOf(nbt.getString("hood").get().toUpperCase());
+            hood = HelmetAttachmentsME.valueOf(nbt.getString("hood").get().toUpperCase(java.util.Locale.ROOT));
             if(nbt.get("hood_is_down") != null)
                 isDown = nbt.getBoolean("hood_is_down").get();
 
@@ -269,7 +269,7 @@ public class GearItemData {
             nbt.putBoolean("no_cape", noCape);
 
         if(cape != null){
-            nbt.putString("cape", cape.getName().toLowerCase());
+            nbt.putString("cape", cape.getName().toLowerCase(java.util.Locale.ROOT));
             if(capeColor != null)
                 nbt.putInt("cape_color", capeColor);
 
@@ -284,7 +284,7 @@ public class GearItemData {
             nbt.putBoolean("no_hood", noHood);
 
         if(hood != null){
-            nbt.putString("hood", hood.getName().toLowerCase());
+            nbt.putString("hood", hood.getName().toLowerCase(java.util.Locale.ROOT));
             if(isDown != null)
                 nbt.putBoolean("hood_is_down", isDown);
         }

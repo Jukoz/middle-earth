@@ -97,6 +97,9 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<HeatSource>> HEAT_SOURCE = RegistryKey.ofRegistry(MiddleEarth.id("heat_source"));
     public static final RegistryKey<Registry<SmithingMetal>> SMITHING_METAL = RegistryKey.ofRegistry(MiddleEarth.id("smithing_metal"));
 
+    public static final RegistryKey<Registry<net.sevenstars.middleearth.features.cooking.brew.Brew>> BREW = RegistryKey.ofRegistry(MiddleEarth.id("brew"));
+    public static final RegistryKey<Registry<net.sevenstars.middleearth.features.cooking.spit.SpitRoast>> SPIT_ROAST = RegistryKey.ofRegistry(MiddleEarth.id("spit_roast"));
+
     public static final RegistryKey<Registry<HeldLightData>> HELD_LIGHT = RegistryKey.ofRegistry(MiddleEarth.id("held_light"));
 
     public static void register() {
@@ -131,6 +134,9 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         DynamicRegistries.registerSynced(SPIDER_VARIANTS, SpiderVariant.CODEC);
         DynamicRegistries.registerSynced(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC);
         DynamicRegistries.registerSynced(HELD_LIGHT, HeldLightData.CODEC);
+        // synced: the client checks what can go on a spit before it clicks
+        DynamicRegistries.registerSynced(SPIT_ROAST, net.sevenstars.middleearth.features.cooking.spit.SpitRoast.CODEC);
+        DynamicRegistries.registerSynced(BREW, net.sevenstars.middleearth.features.cooking.brew.Brew.CODEC);
         // server only: players get resolved wheels in a packet
         DynamicRegistries.register(ACTION_WHEEL, ActionWheel.CODEC);
         DynamicRegistries.register(CROSSHAIR_HUD, CrosshairHud.CODEC);

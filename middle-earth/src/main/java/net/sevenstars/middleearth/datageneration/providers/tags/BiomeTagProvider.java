@@ -41,10 +41,13 @@ public class BiomeTagProvider extends FabricTagProvider<Biome> {
         }
 
         // mountain valleys whose trees keep a decent size despite the altitude
-        builder(TreeAltitude.HIGHLAND_BIOMES).add(BiomeKeyRegistryME.MISTY_MOUNTAINS_BASE, BiomeKeyRegistryME.MISTY_MOUNTAINS, BiomeKeyRegistryME.MISTY_MOUNTAINS_PEAKS);
+        builder(TreeAltitude.HIGHLAND_BIOMES).add(BiomeKeyRegistryME.MISTY_MOUNTAINS_BASE, BiomeKeyRegistryME.MISTY_MOUNTAINS, BiomeKeyRegistryME.MISTY_MOUNTAINS_PEAKS,
+                BiomeKeyRegistryME.TOL_FUIN_HIGHLANDS);
+        builder(TreeAltitude.ELDER_FORESTS).add(BiomeKeyRegistryME.FANGORN);
         builder(BiomeTagsME.ANCIENT_FORESTS).add(BiomeKeyRegistryME.FANGORN, BiomeKeyRegistryME.LOTHLORIEN, BiomeKeyRegistryME.LOTHLORIEN_BLOSSOM,
                 BiomeKeyRegistryME.LOTHLORIEN_GLADE, BiomeKeyRegistryME.MIRKWOOD, BiomeKeyRegistryME.DARK_MIRKWOOD, BiomeKeyRegistryME.WOODLAND_REALM,
-                BiomeKeyRegistryME.TROLLSHAWS, BiomeKeyRegistryME.THE_OLD_FOREST);
+                BiomeKeyRegistryME.TROLLSHAWS, BiomeKeyRegistryME.THE_OLD_FOREST, BiomeKeyRegistryME.DRUWAITH_IAUR,
+                BiomeKeyRegistryME.TOL_FUIN_HIGHLANDS, BiomeKeyRegistryME.TAUR_NU_FUIN);
         builder(BiomeTagsME.YOUNG_TREES).add(BiomeKeyRegistryME.MIRKWOOD_EDGE, BiomeKeyRegistryME.LORIEN_EDGE, BiomeKeyRegistryME.DARK_MIRKWOOD_EDGE,
                 BiomeKeyRegistryME.NURN_EDGE_WOODS);
     }

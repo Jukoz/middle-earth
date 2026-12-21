@@ -7,17 +7,7 @@
     "RRR"
   ],
   "key": {
-    "R": {
-      "fabric:type": "fabric:difference",
-      "base": "middle-earth:raw_ruby",
-      "subtracted": {
-        "fabric:type": "fabric:components",
-        "base":  "middle-earth:raw_ruby",
-        "components": {
-          "minecraft:max_damage": 2
-        }
-      }
-    }
+    "R": "middle-earth:raw_ruby"
   },
   "result": {
     "id": "middle-earth:ruby_block",

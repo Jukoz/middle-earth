@@ -48,9 +48,10 @@ public final class RiverHeads {
         return out;
     }
 
-    // redone from the painted map so instant-booted worlds have them too
+    // redone from the painted map so worlds whose map was unpacked rather than baked have them too
     public static synchronized List<Head> heads() {
         if (heads != null) return heads;
+        MapPreparation.awaitReady();
         heads = List.of();
         BufferedImage map = FileUtils.getInstance().getResourceImage(MiddleEarthMapConfigs.INITIAL_IMAGE);
         BufferedImage baseHeight = FileUtils.getInstance().getRunImage(MiddleEarthMapConfigs.BASE_HEIGHT_PATH + MiddleEarthMapConfigs.BASE_HEIGHT_IMAGE_NAME);

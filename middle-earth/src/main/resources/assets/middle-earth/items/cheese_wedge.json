@@ -1,0 +1,17 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "middle-earth:item/cheese_wedge",
+    "tints": [
+      {
+        "type": "minecraft:custom_model_data",
+        "index": 0,
+        "default": -1
+      },
+      {
+        "type": "minecraft:dye",
+        "default": -1
+      }
+    ]
+  }
+}

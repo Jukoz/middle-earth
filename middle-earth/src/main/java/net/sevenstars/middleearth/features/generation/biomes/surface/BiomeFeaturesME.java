@@ -92,6 +92,12 @@ public class BiomeFeaturesME {
     public static void addCherryBlossomTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.RARE_CHERRY_BLOSSOM_PLACED_TREE_KEY);
     }
+    public static void addCherryGroveTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.CHERRY_GROVE_PLACED_TREE_KEY);
+    }
+    public static void addAncientCherryTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.ANCIENT_CHERRY_PLACED_TREE_KEY);
+    }
     public static void addChestnutTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.CHESTNUT_PLACED_TREE_KEY);
     }
@@ -173,6 +179,9 @@ public class BiomeFeaturesME {
     }
     public static void addSmallMallornTress(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.SMALL_MALLORN_PLACED_TREE_KEY);
+    }
+    public static void addEdgeSmallMallornTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.EDGE_SMALL_MALLORN_PLACED_TREE_KEY);
     }
     public static void addMegaMallornTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.MEGA_MALLORN_PLACED_TREE_KEY);
@@ -295,6 +304,15 @@ public class BiomeFeaturesME {
     }
     public static void addRareSmallSwampOakTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.RARE_SMALL_SWAMP_OAK_PLACED_TREE_KEY);
+    }
+    // Harad spice trees: cinnamon and nutmeg in the inland woods, cinnamon and clove on the Umbar coast
+    public static void addHaradSpiceTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.CINNAMON_PLACED_TREE_KEY);
+        vegetation.add(TreePlacedFeatureRegistryME.NUTMEG_PLACED_TREE_KEY);
+    }
+    public static void addUmbarSpiceTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.CINNAMON_PLACED_TREE_KEY);
+        vegetation.add(TreePlacedFeatureRegistryME.CLOVE_PLACED_TREE_KEY);
     }
     public static void addRareOakTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.RARE_OAK_PLACED_TREE_KEY);
@@ -451,6 +469,54 @@ public class BiomeFeaturesME {
     }
     public static void addCommonWillowTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.COMMON_WILLOW_PLACED_TREE_KEY);
+    }
+
+    public static void addRiversideWillowTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.RIVERSIDE_WILLOW_PLACED_TREE_KEY);
+    }
+
+    public static void addSparseMangroveTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.SPARSE_MANGROVE_PLACED_TREE_KEY);
+    }
+
+    public static void addAshTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.ASH_PLACED_TREE_KEY);
+    }
+
+    public static void addLindenTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.LINDEN_PLACED_TREE_KEY);
+    }
+
+    public static void addRowanTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.ROWAN_PLACED_TREE_KEY);
+    }
+
+    // Taur-nu-Fuin: dense Deldúwath pines, about one in five dead
+    public static void addDelduwathPineTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.DELDUWATH_PINE_PLACED_TREE_KEY);
+        vegetation.add(TreePlacedFeatureRegistryME.DEAD_DELDUWATH_PINE_PLACED_TREE_KEY);
+    }
+
+    // Dorthonion highlands: open groves of Thôn Veleg with the odd giant
+    public static void addThonVelegTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.THON_VELEG_PLACED_TREE_KEY);
+        vegetation.add(TreePlacedFeatureRegistryME.MEGA_THON_VELEG_PLACED_TREE_KEY);
+    }
+
+    public static void addSparseThonVelegTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.SPARSE_THON_VELEG_PLACED_TREE_KEY);
+    }
+
+    public static void addMegaBeechTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.MEGA_BEECH_PLACED_TREE_KEY);
+    }
+
+    public static void addMegaChestnutTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.MEGA_CHESTNUT_PLACED_TREE_KEY);
+    }
+
+    public static void addMegaFirTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.MEGA_FIR_PLACED_TREE_KEY);
     }
 
     public static void addPaleOakTrees(List<RegistryKey<PlacedFeature>> vegetation) {
@@ -627,6 +693,15 @@ public class BiomeFeaturesME {
         vegetation.add(VegetationPlacedFeatureRegistryME.ABUNDANT_WATER_DELTA);
     }
 
+    public static void addNightshade(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(VegetationPlacedFeatureRegistryME.PATCH_NIGHTSHADE);
+    }
+    public static void addSeregon(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(VegetationPlacedFeatureRegistryME.PATCH_SEREGON);
+    }
+    public static void addAeglos(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(VegetationPlacedFeatureRegistryME.PATCH_AEGLOS);
+    }
     public static void addAthelas(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(VegetationPlacedFeatureRegistryME.FLOWER_ATHELAS);
     }
@@ -1215,6 +1290,9 @@ public class BiomeFeaturesME {
     public static void addCoarseChalksoilOre(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(OrePlacedFeatureRegistryME.COARSE_CHALKSOIL_ORE);
     }
+    public static void addForestCoarseLoamOre(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(OrePlacedFeatureRegistryME.FOREST_COARSE_LOAM_ORE);
+    }
     public static void addCoarseLoamOre(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(OrePlacedFeatureRegistryME.COARSE_LOAM_ORE);
     }
@@ -1321,6 +1399,9 @@ public class BiomeFeaturesME {
     }
     public static void addPowderSnowOre(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(OrePlacedFeatureRegistryME.POWDER_SNOW_ORE);
+    }
+    public static void addAbundantOldPodzolOre(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(OrePlacedFeatureRegistryME.ABUNDANT_OLD_PODZOL_ORE);
     }
     public static void addOldPodzolOre(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(OrePlacedFeatureRegistryME.OLD_PODZOL_ORE);

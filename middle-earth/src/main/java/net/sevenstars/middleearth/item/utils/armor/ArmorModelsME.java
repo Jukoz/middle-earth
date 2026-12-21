@@ -8,6 +8,7 @@ import net.sevenstars.middleearth.client.model.equipment.head.helmets.dwarves.Er
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.dwarves.EreborWingsHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.EgladilSentinelHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.LorienHelmetModel;
+import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.NoldorinHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.woodlandrealm.*;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.humans.dale.DaleFeatherHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.humans.dale.DaleHelmetModel;
@@ -99,6 +100,8 @@ public class ArmorModelsME {
         EGLADIL_SENTINEL_HELMET(EquipmentItemsME.EGLADIL_SENTINEL_HELMET, new EgladilSentinelHelmetModel(EgladilSentinelHelmetModel.getTexturedModelData().createModel())),
         EGLADIL_COMMANDER_HELMET(EquipmentItemsME.EGLADIL_COMMANDER_HELMET, new EgladilSentinelHelmetModel(EgladilSentinelHelmetModel.getTexturedModelData().createModel())),
         GALADHRIM_LORD_HELMET(EquipmentItemsME.GALADHRIM_LORD_HELMET, new LorienHelmetModel(LorienHelmetModel.getTexturedModelData().createModel())),
+        SUNK_NOLDOR_HELMET(EquipmentItemsME.SUNK_NOLDOR_HELMET, new NoldorinHelmetModel(NoldorinHelmetModel.getTexturedModelData().createModel())),
+        SECOND_AGE_LINDON_HELMET(EquipmentItemsME.SECOND_AGE_LINDON_HELMET, new NoldorinHelmetModel(NoldorinHelmetModel.getTexturedModelData().createModel())),
 
         WOODLAND_REALM_BRONZE_TRIMMED_RANGER(EquipmentItemsME.WOODLAND_REALM_BRONZE_TRIMMED_RANGER_HELMET, new WoodlandRealmRangerHelmetModel(WoodlandRealmRangerHelmetModel.getTexturedModelData().createModel())),
         WOODLAND_REALM_SILVER_TRIMMED_RANGER(EquipmentItemsME.WOODLAND_REALM_SILVER_TRIMMED_RANGER_HELMET, new WoodlandRealmRangerHelmetModel(WoodlandRealmRangerHelmetModel.getTexturedModelData().createModel())),
@@ -288,6 +291,7 @@ public class ArmorModelsME {
         GRAY_FUR_CLOAK(BackAttachmentsME.GRAY_FUR_CLOAK, BackAttachmentModelsME.FUR_MODELS),
         TAN_FUR_CLOAK(BackAttachmentsME.TAN_FUR_CLOAK, BackAttachmentModelsME.FUR_MODELS),
         WHITE_FUR_CLOAK(BackAttachmentsME.WHITE_FUR_CLOAK, BackAttachmentModelsME.FUR_MODELS),
+        GAURHOTH_CLOAK(BackAttachmentsME.GAURHOTH_CLOAK, BackAttachmentModelsME.FUR_MODELS),
 
         BLACK_FUR(BackAttachmentsME.BLACK_FUR, BackAttachmentModelsME.FUR_MODELS),
         BROWN_FUR(BackAttachmentsME.BROWN_FUR, BackAttachmentModelsME.FUR_MODELS),
@@ -327,6 +331,7 @@ public class ArmorModelsME {
         WOODLAND_REALM_SOLDIER_CAPE(BackAttachmentsME.WOODLAND_REALM_SOLDIER_CAPE, BackAttachmentModelsME.MEDIUM_MODELS),
 
         MANTLE_OF_YAVANNA(BackAttachmentsME.MANTLE_OF_YAVANNA, BackAttachmentModelsME.MEDIUM_MODELS),
+        SECOND_AGE_LINDON_CAPE(BackAttachmentsME.SECOND_AGE_LINDON_CAPE, BackAttachmentModelsME.WIDE_MODELS),
 
         ORCISH_CAPE(BackAttachmentsME.ORCISH_CAPE, BackAttachmentModelsME.MEDIUM_MODELS),
         ORCISH_LONG_CAPE(BackAttachmentsME.ORCISH_LONG_CAPE, BackAttachmentModelsME.MEDIUM_MODELS),
@@ -378,6 +383,7 @@ public class ArmorModelsME {
         GRAY_FUR_HOOD(HelmetAttachmentsME.GRAY_FUR_HOOD, HelmetAttachmentModelsME.FUR_MODELS),
         TAN_FUR_HOOD(HelmetAttachmentsME.TAN_FUR_HOOD, HelmetAttachmentModelsME.FUR_MODELS),
         WHITE_FUR_HOOD(HelmetAttachmentsME.WHITE_FUR_HOOD, HelmetAttachmentModelsME.FUR_MODELS),
+        GAURHOTH_HOOD(HelmetAttachmentsME.GAURHOTH_HOOD, HelmetAttachmentModelsME.FUR_MODELS),
 
         GONDORIAN_CITADEL_GUARD_HOOD(HelmetAttachmentsME.GONDORIAN_CITADEL_GUARD_HOOD, HelmetAttachmentModelsME.REGULAR_MODELS),
 

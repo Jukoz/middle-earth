@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * How mature the forest around a worldgen tree is, 0 (young) to 1 (ancient); a procedural tree draws its age
- * around this. Three parts: the biome's tier (ancient_forests ~0.8, ordinary forests 0.5, everything else and
+ * around this. Three parts: the biome's tier (elder forests ~0.95, ancient_forests ~0.8, ordinary forests 0.5, everything else and
  * young_trees ~0.2), how much of a ring 24 and 48 blocks out is the same biome (forest edges are younger than
  * cores), and a slow noise so old and young groves mix. Trees in a chunk an above-ground structure reaches stay sapling-sized (insideStructure keeps them off the pieces themselves).
  * Biomes far out are read from the biome source, since worldgen may only touch nearby chunks.
@@ -45,7 +45,8 @@ public final class ForestAge {
         RegistryEntry<Biome> here = biomeAt(biomes, sampler, pos.getX(), pos.getY(), pos.getZ());
 
         float maturity;
-        if (here.isIn(BiomeTagsME.ANCIENT_FORESTS)) maturity = 0.8f;
+        if (here.isIn(TreeAltitude.ELDER_FORESTS)) maturity = 1f;
+        else if (here.isIn(BiomeTagsME.ANCIENT_FORESTS)) maturity = 0.8f;
         else if (here.isIn(BiomeTagsME.YOUNG_TREES)) maturity = 0.2f;
         else if (here.isIn(ConventionalBiomeTags.IS_FOREST) || here.isIn(ConventionalBiomeTags.IS_TAIGA)) maturity = 0.5f;
         else maturity = 0.22f;

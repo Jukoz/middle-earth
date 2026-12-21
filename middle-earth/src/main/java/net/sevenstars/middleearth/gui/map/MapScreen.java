@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.gui.map;
 
+import net.sevenstars.middleearth.features.world.taurnufuin.TaurNuFuin;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
@@ -160,8 +161,10 @@ public class MapScreen extends Screen {
         drawMapOverlayToggleButton(context);
         drawRecenterButton(context);
         drawZoomButtons(context);
-        drawFellowship(context);
-        drawPlayer(context);
+        if (!bewildered()) {
+            drawFellowship(context);
+            drawPlayer(context);
+        }
     }
 
     private void renderNormal(DrawContext context) {
@@ -180,8 +183,15 @@ public class MapScreen extends Screen {
         drawMapOverlayToggleButton(context);
         drawRecenterButton(context);
         drawZoomButtons(context);
-        drawFellowship(context);
-        drawPlayer(context);
+        if (!bewildered()) {
+            drawFellowship(context);
+            drawPlayer(context);
+        }
+    }
+
+    // inside Taur-nu-Fuin the map opens but shows neither you nor your fellowship
+    private boolean bewildered() {
+        return client != null && client.player != null && TaurNuFuin.bewilders(client.world, client.player.getBlockPos());
     }
 
     // Fellowship members in this world as small dots, kept inside the map like the player marker
@@ -253,7 +263,7 @@ public class MapScreen extends Screen {
     }
 
     private void drawRecenterButton(DrawContext context){
-        recenterButton.active = playerIsInDimension;
+        recenterButton.active = playerIsInDimension && !bewildered();
 
         int recenterButtonUvY = (CustomWidget.isMouseOver(recenterButton) || recenterButton.isFocused()) ? 18 : 1;
         if(!recenterButton.active)

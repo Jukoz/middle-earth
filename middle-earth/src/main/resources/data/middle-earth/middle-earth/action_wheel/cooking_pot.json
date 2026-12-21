@@ -1,0 +1,50 @@
+{
+  "blocks": [
+    "middle-earth:crockpot",
+    "middle-earth:coal_forge"
+  ],
+  "title": "wheel.middle-earth.cooking_pot.title",
+  "options": [
+    {
+      "id": "take_last",
+      "icon": "minecraft:bowl",
+      "label": "wheel.middle-earth.cooking_pot.take_last",
+      "condition": {
+        "type": "middle-earth:pot_has_ingredients"
+      },
+      "action": {
+        "type": "middle-earth:pot_take_last"
+      }
+    },
+    {
+      "id": "empty",
+      "icon": "minecraft:bucket",
+      "label": "wheel.middle-earth.cooking_pot.empty",
+      "condition": {
+        "type": "middle-earth:pot_not_empty"
+      },
+      "action": {
+        "type": "middle-earth:pot_empty"
+      }
+    },
+    {
+      "id": "lift",
+      "icon": "middle-earth:crockpot",
+      "label": "wheel.middle-earth.cooking_pot.lift",
+      "condition": {
+        "type": "middle-earth:pot_liftable"
+      },
+      "action": {
+        "type": "middle-earth:pot_lift"
+      }
+    },
+    {
+      "id": "exit",
+      "icon": "minecraft:barrier",
+      "label": "wheel.middle-earth.cooking_pot.exit",
+      "action": {
+        "type": "middle-earth:pot_exit"
+      }
+    }
+  ]
+}

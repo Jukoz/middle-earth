@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "minecraft:chicken",
-    "wild-things:raw_swan"
+    "wild-things:raw_swan",
+    "wild-things:raw_duck",
+    "wild-things:raw_goose"
   ]
 }

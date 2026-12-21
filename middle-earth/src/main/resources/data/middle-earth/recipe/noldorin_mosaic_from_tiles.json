@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "middle-earth:noldorin_mosaic_tile"
+  },
+  "result": {
+    "id": "middle-earth:noldorin_mosaic",
+    "count": 1
+  }
+}

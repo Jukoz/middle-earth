@@ -1,15 +1,14 @@
 {
   "type": "middle-earth:crockpot",
-  "ingredients_amount": 5,
+  "ingredients_amount": 4,
   "ingredients": [
-    "minecraft:baked_potato",
     "minecraft:cooked_rabbit",
+    "minecraft:baked_potato",
     "minecraft:carrot",
-    "#middle-earth:mushroom_stew_ingredient",
-    "minecraft:water_bucket"
+    "#middle-earth:mushroom_stew_ingredient"
   ],
   "output": {
-    "count": 3,
+    "count": 1,
     "id": "minecraft:rabbit_stew"
   }
 }

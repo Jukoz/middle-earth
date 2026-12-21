@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "middle-earth:item/wormwood",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -4996702
+      }
+    ]
+  }
+}

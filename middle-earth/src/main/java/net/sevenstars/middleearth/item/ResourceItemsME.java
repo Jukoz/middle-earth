@@ -66,6 +66,21 @@ public class ResourceItemsME {
     public static final Item PLAYER_BOOK = registerItem("player_book",
             PlayerBookItem::new, new Item.Settings().maxCount(1));
 
+    public static final Item BARROW_WIGHT_HAND = registerItem("barrow_wight_hand",
+            Item::new, new Item.Settings());
+    public static final Item DWARVEN_GROOMING_KIT = registerItem("dwarven_grooming_kit",
+            settings -> new GroomingKitItem(settings, net.sevenstars.middleearth.resources.datas.common.RaceType.DWARF), new Item.Settings().maxCount(1));
+    public static final Item ELVEN_GROOMING_SET = registerItem("elven_grooming_set",
+            settings -> new GroomingKitItem(settings, net.sevenstars.middleearth.resources.datas.common.RaceType.ELF), new Item.Settings().maxCount(1));
+    public static final Item HOBBIT_BARBERS_KIT = registerItem("hobbit_barbers_kit",
+            settings -> new GroomingKitItem(settings, net.sevenstars.middleearth.resources.datas.common.RaceType.HOBBIT), new Item.Settings().maxCount(1));
+    public static final Item MANNISH_BARBERS_SET = registerItem("mannish_barbers_set",
+            settings -> new GroomingKitItem(settings, net.sevenstars.middleearth.resources.datas.common.RaceType.HUMAN), new Item.Settings().maxCount(1));
+    public static final Item CRUDE_GROOMING_TOOLS = registerItem("crude_grooming_tools",
+            settings -> new GroomingKitItem(settings, net.sevenstars.middleearth.resources.datas.common.RaceType.ORC,
+                    net.sevenstars.middleearth.resources.datas.common.RaceType.URUK, net.sevenstars.middleearth.resources.datas.common.RaceType.GOBLIN,
+                    net.sevenstars.middleearth.resources.datas.common.RaceType.SNAGA), new Item.Settings().maxCount(1));
+
 
     public static final Item REINFORCED_BARREL = registerItem("reinforced_barrel",
             (settings) -> {
@@ -145,6 +160,9 @@ public class ResourceItemsME {
             SmithingMaterialItem::new, new Item.Settings().fireproof());
     public static final Item THIKIL_MAHALUL_NUGGET = registerItem("thikil_mahalul_nugget",
             Item::new, new Item.Settings().fireproof());
+    // Ithildin: 2 mithril + 1 edhel steel + 1 Khazad steel nugget, poured in the nugget mould for 9 dust (no ingot)
+    public static final Item ITHILDIN_DUST = registerItem("ithildin_dust",
+            Item::new, new Item.Settings().fireproof());
 
     // Gems: one raw gem per gem type (replaces the old adamant/ruby/sapphire items, aliased), and one cut gem
     // item per cut whose gem type is a component on the stack.
@@ -217,6 +235,20 @@ public class ResourceItemsME {
 
     public static final Item DIRTY_BONE = registerItem("dirty_bone",
             Item::new, new Item.Settings());
+
+    // finds brushed out of the island ruins: shards mend into a Noldorin vase, tiles into a mosaic, fragments carry a lore line
+    public static final Item NOLDORIN_POTTERY_SHARD = registerItem("noldorin_pottery_shard",
+            Item::new, new Item.Settings());
+    public static final Item NOLDORIN_MOSAIC_TILE = registerItem("noldorin_mosaic_tile",
+            Item::new, new Item.Settings());
+    public static final Item FEANORIAN_STAR_BROOCH = registerItem("feanorian_star_brooch",
+            Item::new, relic("feanorian_star_brooch", Rarity.RARE));
+    public static final Item GOLDEN_FLOWER_CLASP = registerItem("golden_flower_clasp",
+            Item::new, relic("golden_flower_clasp", Rarity.RARE));
+    public static final Item SERPENT_TOKEN = registerItem("serpent_token",
+            Item::new, relic("serpent_token", Rarity.UNCOMMON));
+    public static final Item EREGION_SEAL = registerItem("eregion_seal",
+            Item::new, relic("eregion_seal", Rarity.RARE));
     public static final Item FANG = registerItem("fang",
             Item::new, new Item.Settings());
     public static final Item SPIDER_STINGER = registerItem("spider_stinger",
@@ -383,6 +415,11 @@ public class ResourceItemsME {
             HotChickenFoodItem::new, new Item.Settings());
     public static final Item SAUROPOD_NUGGET = registerHiddenItem("sauropod_nugget",
             HotChickenFoodItem::new, new Item.Settings().maxCount(16));
+
+    private static Item.Settings relic(String name, Rarity rarity) {
+        return new Item.Settings().maxCount(16).rarity(rarity).component(DataComponentTypes.LORE, new net.minecraft.component.type.LoreComponent(List.of(
+                net.minecraft.text.Text.translatable("tooltip.%s.%s_lore_0".formatted(MiddleEarth.MOD_ID, name)).formatted(net.minecraft.util.Formatting.GRAY, net.minecraft.util.Formatting.ITALIC))));
+    }
 
     private static Item registerItem(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
         return ItemRegistrar.register(name, factory, settings, ItemGroupsME.RESOURCES_CONTENTS);

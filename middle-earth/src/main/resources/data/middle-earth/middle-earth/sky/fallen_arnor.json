@@ -1,0 +1,32 @@
+{
+  "biomes": [
+    "middle-earth:old_arthedain",
+    "middle-earth:old_arthedain_forest",
+    "middle-earth:old_arthedain_meadow",
+    "middle-earth:old_arthedain_foothill",
+    "middle-earth:old_cardolan",
+    "middle-earth:old_cardolan_forest",
+    "middle-earth:old_cardolan_hill",
+    "middle-earth:old_rhudaur",
+    "middle-earth:old_rhudaur_forest",
+    "middle-earth:old_rhudaur_hill",
+    "middle-earth:north_downs",
+    "middle-earth:trollshaws",
+    "middle-earth:the_angle",
+    "middle-earth:hills_of_evendim",
+    "middle-earth:high_moor",
+    "middle-earth:high_moor_vale",
+    "middle-earth:high_moor_hills",
+    "middle-earth:the_white_downs"
+  ],
+  "coverage": 0.6,
+  "darkness": 0.25,
+  "tint": [
+    0.94,
+    0.95,
+    0.97
+  ],
+  "base": 310,
+  "thickness": 100,
+  "mist": 0.6
+}

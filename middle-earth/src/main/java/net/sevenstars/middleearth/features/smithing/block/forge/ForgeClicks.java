@@ -22,6 +22,9 @@ import net.sevenstars.middleearth.features.smithing.item.CrucibleLoad;
 import net.sevenstars.middleearth.features.smithing.item.CrucibleTongsItem;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock;
+import net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlockEntity;
+import net.sevenstars.middleearth.features.cooking.CookingItems;
+import net.sevenstars.middleearth.features.cooking.hearth.HearthCooking;
 import net.sevenstars.middleearth.item.items.rings.RefineryTongsItem;
 import net.sevenstars.middleearth.wheel.CrosshairHuds;
 import net.sevenstars.middleearth.wheel.HudView;
@@ -66,12 +69,14 @@ public final class ForgeClicks {
                 Text text = fuel.burning() ? Text.translatable(hud + "burning") : items.isEmpty() ? Text.translatable(hud + "no_fuel") : Text.empty();
                 return new HudView(items, List.of(), null, fuel.burning() ? fuel.burnLeft() : -1F, text);
             }
+            if (station instanceof CoalForgeBlockEntity forge && forge.pot() != null) return net.sevenstars.middleearth.features.cooking.pot.PotClicks.hud(forge, context.world());
+            if (station instanceof CoalForgeBlockEntity forge && forge.grille() != null) return HearthCooking.hud(forge);
             CrucibleLoad pot = station.crucible();
             if (pot != null && (station.crucibleAlone() || station.onCrucible(block.getPos()))) {
                 String crucible = "hud." + MiddleEarth.MOD_ID + ".crucible.";
                 List<ItemStack> items = pot.inputs().stream().map(ItemStack::copy).toList();
                 MetalTypes metal = pot.storage() > 0 ? MetalTypes.fromValue(pot.metal()) : null;
-                List<ItemStack> out = metal == null || metal == MetalTypes.EMPTY ? List.of() : List.of(new ItemStack(metal.getIngot()));
+                List<ItemStack> out = metal == null || metal == MetalTypes.EMPTY ? List.of() : List.of(new ItemStack(metal.getIcon()));
                 float heat = pot.heatAt(context.world().getTime());
                 String ingots = String.format("%.1f", pot.storage() / 144F);
                 float melt = station instanceof net.sevenstars.middleearth.features.smithing.block.largeforge.LargeForgeBlockEntity large ? large.meltProgress() : -1F;
@@ -124,6 +129,10 @@ public final class ForgeClicks {
         if (section == Section.FUEL) {
             if (!world.isClient()) station.fuel().open(player, station.fuelboxName());
             return true;
+        }
+        if (station instanceof CoalForgeBlockEntity forge) {
+            Boolean grille = HearthCooking.click(world, player, forge, hit);
+            if (grille != null) return grille;
         }
         HeatBed bed = station.bed();
         if (station.takesCrucible() && (CrucibleTongsItem.isCrucibleTongs(main) || main.isOf(SmithingItems.CRUCIBLE))) {
@@ -227,6 +236,8 @@ public final class ForgeClicks {
         if (station == null || section(world, hit.getBlockPos(), hit.getPos()) != Section.FIRE) return false;
         ItemStack main = player.getMainHandStack();
         if (CrucibleTongsItem.isCrucibleTongs(main) || main.isOf(SmithingItems.CRUCIBLE)) return false;
+        if (station instanceof CoalForgeBlockEntity forge && (forge.grille() != null || forge.pot() != null || main.isOf(CookingItems.HEARTH_GRILLE)
+            || net.sevenstars.middleearth.features.cooking.pot.PotKind.of(main) != null)) return false;
         if (FuelBox.isFuel(world, main) && !RefineryTongsItem.heatable(main) && station.fuel().fits(world, main)) return false;
         if (RefineryTongsItem.heatable(main) && !RefineryTongsItem.isTongs(main) && station.bed().free() >= 0) return false;
         return ForgeHold.canHold(player, ForgeHold.tongsHand(player));

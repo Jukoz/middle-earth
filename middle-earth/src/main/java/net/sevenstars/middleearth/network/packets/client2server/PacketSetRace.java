@@ -43,6 +43,8 @@ public class PacketSetRace extends ClientToServerPacket<PacketSetRace>
         server.execute(() -> {
             try{
                 RaceUtil.updateRace(context.player(), RaceLookup.getRace(context.player().getEntityWorld(), MiddleEarth.ofId(race)), true);
+                // Onboarding goes on to the customisation screen
+                net.sevenstars.middleearth.entity.appearance.PlayerAppearance.allowCustomising(context.player());
             } catch (Exception e){
                 MiddleEarth.LOGGER.logError("PacketSetRace::Tried setting race for player.", e);
             }

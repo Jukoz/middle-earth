@@ -18,7 +18,7 @@ public class CruciblePieceBlock extends Block {
 
         @Override
         public String asString() {
-            return name().toLowerCase();
+            return name().toLowerCase(java.util.Locale.ROOT);
         }
     }
 

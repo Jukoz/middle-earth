@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "half=lower": { "model": "middle-earth:block/fireweed_bottom" },
+    "half=upper": { "model": "middle-earth:block/fireweed_top" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "biomes": [
+    "middle-earth:pelennor_fields",
+    "middle-earth:pelennor_wheat_field",
+    "middle-earth:osgiliath"
+  ],
+  "coverage": 0.4,
+  "darkness": 0.1,
+  "tint": [
+    1.0,
+    0.97,
+    0.92
+  ],
+  "base": 340,
+  "thickness": 90
+}

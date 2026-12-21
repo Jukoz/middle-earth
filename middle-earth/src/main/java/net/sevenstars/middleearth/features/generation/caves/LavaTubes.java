@@ -7,6 +7,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 import net.sevenstars.middleearth.features.generation.biomes.BiomeKeyRegistryME;
 import net.sevenstars.middleearth.features.generation.biomes.surface.MapBasedCustomBiome;
+import net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator;
 import net.sevenstars.middleearth.features.generation.map.MiddleEarthMapRuntime;
 import net.sevenstars.middleearth.features.generation.noise.SimplexNoise;
 
@@ -24,9 +25,11 @@ import static net.sevenstars.middleearth.features.generation.caves.MistyCaves.sq
 // Gorgoroth's lava tubes: drained flows from Orodruin a few blocks under the ash, running downhill, branching,
 // and open where the roof fell in, a few near the Mountain still carry fire. Laid out once per world seed
 public final class LavaTubes {
-    private static final float ORODRUIN_X = 68208;
-    private static final float ORODRUIN_Z = 54896;
-    private static final int REACH = 1500; // no tube goes further from the Mountain
+    private static final float ORODRUIN_X = MiddleEarthChunkGenerator.mountDoom.x;
+    private static final float ORODRUIN_Z = MiddleEarthChunkGenerator.mountDoom.y;
+    // the tubes start on the plain past the foot of the Mountain's ash skirt
+    private static final int SKIRT_FOOT = 1000;
+    private static final int REACH = 2200; // no tube goes further from the Mountain
     private static final int BOUNDS = REACH + 40;
     private static final int MAIN_TUBES = 9;
     private static final float STEP = 3;
@@ -260,12 +263,12 @@ public final class LavaTubes {
             return b == null ? null : b.getBiomeKey();
         }
 
-        // where a bearing leaves the cone and the ground eases off
+        // where a bearing leaves the cone's skirt and the ground eases off
         float[] foot(float bearing) {
             float c = MathHelper.cos(bearing);
             float s = MathHelper.sin(bearing);
             boolean outside = false;
-            for (float r = 40; r < 700; r += 8) {
+            for (float r = SKIRT_FOOT; r < SKIRT_FOOT + 500; r += 8) {
                 float x = ORODRUIN_X + c * r;
                 float z = ORODRUIN_Z + s * r;
                 RegistryKey<Biome> key = biome(x, z);

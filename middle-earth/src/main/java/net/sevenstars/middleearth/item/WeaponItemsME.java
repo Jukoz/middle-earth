@@ -154,6 +154,17 @@ public class WeaponItemsME {
 
     //region MEN
 
+    //region ARNOR
+    public static final Item CARDOLAN_SWORD = registerItemWithModel("cardolan_sword",
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings(), true);
+    public static final Item CARDOLAN_LONGSWORD = registerItemWithModel("cardolan_longsword",
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings(), true);
+    public static final Item CARDOLAN_DAGGER = registerItemWithModel("cardolan_dagger",
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings(), false);
+    public static final Item CARDOLAN_AXE = registerItemWithModel("cardolan_axe",
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings(), true);
+    //endregion
+
     //region GONDOR
     public static final Item GONDORIAN_SWORD = registerItemWithModel("gondorian_sword",
             (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()

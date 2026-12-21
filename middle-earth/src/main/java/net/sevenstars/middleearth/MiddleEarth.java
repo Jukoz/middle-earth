@@ -59,7 +59,7 @@ import net.sevenstars.middleearth.wheel.CrosshairHuds;
 public class MiddleEarth implements ModInitializer {
 	public static final String MOD_ID = "middle-earth";
 	public static final String OLD_MOD_ID = "me";
-	public static final String MOD_VERSION = "1.0.0-1.21.8-beta";
+	public static final String MOD_VERSION = "1.1.0-1.21.11-xper";
 	public static final boolean IS_DEBUG = true;
 	public static final boolean ENABLE_INSTANT_BOOTING = true;
 	public static final ModLogger LOGGER = new ModLogger(MOD_ID, IS_DEBUG);
@@ -77,13 +77,19 @@ public class MiddleEarth implements ModInitializer {
 		LOGGER.logInfoMsg("");
 		LOGGER.logInfoMsg("================ MiddleEarth ================");
 
+		net.sevenstars.middleearth.perf.GenTraffic.init();
 		ServerNetworkHandlerME.register(new ConnectionToClient());
 		Npcs.register();
 		EventRegistryME.register();
+		net.sevenstars.middleearth.config.WeatherConfigME.load();
+		net.sevenstars.middleearth.config.GameplayConfigSync.register();
 		// register on server start
 		// *** FABRIC EVENT ***
 		ServerLifecycleEvents.SERVER_STARTING.register(
-				server -> ServerConfigME.registerConfigs()
+				server -> {
+					ServerConfigME.registerConfigs();
+					net.sevenstars.middleearth.config.GameplayConfigME.reload();
+				}
 		);
 
 		RecipesME.registerRecipes();
@@ -136,6 +142,7 @@ public class MiddleEarth implements ModInitializer {
 
 
 		EntitiesME.registerModEntities();
+		net.sevenstars.middleearth.loot.LootTablesME.registerModLootTables();
 
 		// Entity AI
 		SensorsME.registerModSensors();
@@ -167,6 +174,8 @@ public class MiddleEarth implements ModInitializer {
 		net.sevenstars.middleearth.features.smithing.block.forge.ForgeClicks.register();
 		net.sevenstars.middleearth.features.smithing.block.OilCauldron.register();
 		InscriptionWordBank.addWordsToBank();
+		net.sevenstars.middleearth.entity.beard.PlayerBeard.register();
+		net.sevenstars.middleearth.entity.appearance.PlayerAppearance.register();
 		HeldLights.registerDefaults();
 		BeamLights.register();
 		LanternToggling.register();
@@ -211,10 +220,19 @@ public class MiddleEarth implements ModInitializer {
 		String id = base.toString();
 		return Identifier.of(id + suffix);
 	}
+	// NPC layers ask for these every frame, so each prefixed id is built once
+	private static final java.util.Map<Identifier, java.util.Map<Identifier, Identifier>> PREFIXED = new java.util.concurrent.ConcurrentHashMap<>();
 	public static Identifier appendPrefix(Identifier base, Identifier prefixId) {
 		if(base == null)
 			return null;
-		return base.withPrefixedPath(String.format("%s/", prefixId.getPath()));
+		java.util.Map<Identifier, Identifier> byBase = PREFIXED.get(prefixId);
+		if (byBase == null) byBase = PREFIXED.computeIfAbsent(prefixId, k -> new java.util.concurrent.ConcurrentHashMap<>());
+		Identifier prefixed = byBase.get(base);
+		if (prefixed == null) {
+			prefixed = base.withPrefixedPath(prefixId.getPath() + "/");
+			byBase.put(base, prefixed);
+		}
+		return prefixed;
 	}
 
 	// Translation Keys

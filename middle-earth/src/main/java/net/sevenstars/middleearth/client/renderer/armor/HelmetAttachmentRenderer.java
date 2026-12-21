@@ -46,14 +46,14 @@ public class HelmetAttachmentRenderer implements ArmorRenderer {
         if (data == null) return;
 
         String name = data.helmetAttachment().getName();
-        HelmetAttachmentModelsME helmetAddonModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(name.toUpperCase()).getModel();
+        HelmetAttachmentModelsME helmetAddonModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(name.toUpperCase(java.util.Locale.ROOT)).getModel();
         Identifier texture;
         HelmetAddonModel helmetAttachmentModel;
         if (data.down()) {
-            texture = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + name.toLowerCase() + "_down.png");
+            texture = ArmorTextureIds.id("textures/models/helmet_attachment/" + name.toLowerCase(java.util.Locale.ROOT) + "_down.png");
             helmetAttachmentModel = helmetAddonModel.getUnarmoredDownModel();
         } else {
-            texture = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + name.toLowerCase() + ".png");
+            texture = ArmorTextureIds.id("textures/models/helmet_attachment/" + name.toLowerCase(java.util.Locale.ROOT) + ".png");
             helmetAttachmentModel = helmetAddonModel.getUnarmoredModel();
         }
 
@@ -65,7 +65,7 @@ public class HelmetAttachmentRenderer implements ArmorRenderer {
             renderDyeableHelmetAttachment(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, texture, false);
             if (DyeablePiecesME.dyeableHelmetAttachments.get(data.helmetAttachment())) {
                 CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel,
-                        Identifier.of(MiddleEarth.MOD_ID, texture.getPath().replaceAll(".png", "_overlay.png")));
+                        ArmorTextureIds.id(ArmorTextureIds.replaceAll(texture.getPath(), ".png", "_overlay.png")));
             }
         } else {
             CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, texture);

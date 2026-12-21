@@ -1,0 +1,94 @@
+{
+ "variants": {
+  "facing=north,fire=lit,part=head": {
+   "model": "middle-earth:block/roasting_spit/lit"
+  },
+  "facing=north,fire=lit,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail"
+  },
+  "facing=north,fire=coal,part=head": {
+   "model": "middle-earth:block/roasting_spit/coal"
+  },
+  "facing=north,fire=coal,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail"
+  },
+  "facing=north,fire=empty,part=head": {
+   "model": "middle-earth:block/roasting_spit/empty"
+  },
+  "facing=north,fire=empty,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail"
+  },
+  "facing=east,fire=lit,part=head": {
+   "model": "middle-earth:block/roasting_spit/lit",
+   "y": 90
+  },
+  "facing=east,fire=lit,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 90
+  },
+  "facing=east,fire=coal,part=head": {
+   "model": "middle-earth:block/roasting_spit/coal",
+   "y": 90
+  },
+  "facing=east,fire=coal,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 90
+  },
+  "facing=east,fire=empty,part=head": {
+   "model": "middle-earth:block/roasting_spit/empty",
+   "y": 90
+  },
+  "facing=east,fire=empty,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 90
+  },
+  "facing=south,fire=lit,part=head": {
+   "model": "middle-earth:block/roasting_spit/lit",
+   "y": 180
+  },
+  "facing=south,fire=lit,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 180
+  },
+  "facing=south,fire=coal,part=head": {
+   "model": "middle-earth:block/roasting_spit/coal",
+   "y": 180
+  },
+  "facing=south,fire=coal,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 180
+  },
+  "facing=south,fire=empty,part=head": {
+   "model": "middle-earth:block/roasting_spit/empty",
+   "y": 180
+  },
+  "facing=south,fire=empty,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 180
+  },
+  "facing=west,fire=lit,part=head": {
+   "model": "middle-earth:block/roasting_spit/lit",
+   "y": 270
+  },
+  "facing=west,fire=lit,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 270
+  },
+  "facing=west,fire=coal,part=head": {
+   "model": "middle-earth:block/roasting_spit/coal",
+   "y": 270
+  },
+  "facing=west,fire=coal,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 270
+  },
+  "facing=west,fire=empty,part=head": {
+   "model": "middle-earth:block/roasting_spit/empty",
+   "y": 270
+  },
+  "facing=west,fire=empty,part=tail": {
+   "model": "middle-earth:block/roasting_spit/tail",
+   "y": 270
+  }
+ }
+}

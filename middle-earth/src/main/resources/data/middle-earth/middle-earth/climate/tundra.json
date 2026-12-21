@@ -1,0 +1,8 @@
+{
+  "biomes": [
+    "middle-earth:tundra"
+  ],
+  "temperature_offset": 6,
+  "day_night_swing": 6,
+  "sea_air": -1
+}

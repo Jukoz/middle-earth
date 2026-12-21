@@ -100,9 +100,9 @@ public class Faction {
 
         this.translatableKey = "faction.".concat(this.id.toTranslationKey());
         this.joinable = joinable;
-        this.dispositionType = DispositionType.valueOf(disposition.toUpperCase());
+        this.dispositionType = DispositionType.valueOf(disposition.toUpperCase(java.util.Locale.ROOT));
 
-        this.factionType = FactionType.valueOf(factionType.toUpperCase());
+        this.factionType = FactionType.valueOf(factionType.toUpperCase(java.util.Locale.ROOT));
         this.parentFactionId = parentFaction.orElse(null);
 
         this.initialDiplomacies = initialDiplomaciesNbt;
@@ -117,7 +117,7 @@ public class Faction {
             NbtList list = npcs.get().getList("ranks").get();
             for(int i = 0; i < list.size(); i++){
                 NbtCompound rankCompound = list.getCompound(i).get();
-                String rankName = rankCompound.getString("rank").get().toUpperCase();
+                String rankName = rankCompound.getString("rank").get().toUpperCase(java.util.Locale.ROOT);
                 try{
                     NpcRank rank = NpcRank.valueOf(rankName);
                     NbtList npcDataList = rankCompound.getList("pool").get();
@@ -200,7 +200,7 @@ public class Faction {
         if(this.id.toString().contains("dorwinion")){
             throw new RuntimeException("There is no dorwinion in Middle-earth");
         }
-        if(this.id.toString().toLowerCase().contains("dorw")){
+        if(this.id.toString().toLowerCase(java.util.Locale.ROOT).contains("dorw")){
             throw new RuntimeException("Do not even try... We are watching you");
         }
 
@@ -290,7 +290,7 @@ public class Faction {
         NbtList ranks = new NbtList();
         for(NpcRank rank : this.npcDatasByRank.keySet()){
             NbtCompound rankNbt = new NbtCompound();
-            rankNbt.putString("rank", rank.toString().toUpperCase());
+            rankNbt.putString("rank", rank.toString().toUpperCase(java.util.Locale.ROOT));
             NbtList identifiers = new NbtList();
             for(Identifier npcDataIdentifier : this.npcDatasByRank.get(rank).stream().toList()) {
                 identifiers.add(NbtString.of(npcDataIdentifier.toString()));

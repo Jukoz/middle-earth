@@ -354,7 +354,7 @@ public class CrucibleRenderer implements BlockEntityRenderer<CrucibleBlockEntity
         matrices.pop();
     }
 
-    // --- the glow, each face showing its tile of the Foundry's glow texture as the concept maps it ---
+    // the glow: each face shows its tile of the Foundry glow texture
 
     private static void hearthGlow(VertexConsumer buffer, MatrixStack.Entry entry) {
         top(buffer, entry, FoundryGlow.COAL, 2, 2, 14, 14, 3.01F, 2, 2, 14, 14);

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 public class NpcClassLookup {
-    private static final Set<Identifier> missing = new HashSet<>();
+    private static final Set<Identifier> missing = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public static List<NpcClass> getAllNpcClasses(World world, List<Identifier> ids) {
         Registry<NpcClass> registry = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS);

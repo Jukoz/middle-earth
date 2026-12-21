@@ -1,0 +1,4 @@
+{
+  "parent": "middle-earth:block/tinted_cross_flowers",
+  "textures": { "cross": "middle-earth:block/sea_buckthorn_bush_stage1", "flowers": "middle-earth:block/sea_buckthorn_bush_stage1_flowers" }
+}

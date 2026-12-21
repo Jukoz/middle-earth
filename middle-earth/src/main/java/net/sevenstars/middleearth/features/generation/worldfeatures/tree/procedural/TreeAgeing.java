@@ -71,7 +71,7 @@ public final class TreeAgeing {
         return feature.config() instanceof TreeFeatureConfig config && config.trunkPlacer instanceof ProceduralTreePlacer && config.rootPlacer.isEmpty();
     }
 
-    // In Middle-earth a vanilla oak sapling grows ME's oak (bees oak for vanilla's bee variants); elsewhere nothing changes
+    // In Middle-earth vanilla oak and cherry saplings grow ME's oak and cherry (with bees for vanilla's bee variants); elsewhere nothing changes
     public static ConfiguredFeature<?, ?> middleEarthStandIn(ServerWorld world, ConfiguredFeature<?, ?> feature) {
         return middleEarthStandIn(world.getRegistryKey(), world.getRegistryManager().getOrThrow(RegistryKeys.CONFIGURED_FEATURE), feature);
     }
@@ -79,8 +79,16 @@ public final class TreeAgeing {
     public static ConfiguredFeature<?, ?> middleEarthStandIn(RegistryKey<World> dimension, Registry<ConfiguredFeature<?, ?>> registry, ConfiguredFeature<?, ?> feature) {
         if (dimension != DimensionRegistryME.ME_WORLD_KEY) return feature;
         Identifier id = registry.getId(feature);
-        if (id == null || !id.getNamespace().equals("minecraft") || !(id.getPath().startsWith("oak") || id.getPath().startsWith("fancy_oak"))) return feature;
-        RegistryKey<ConfiguredFeature<?, ?>> standIn = id.getPath().contains("bees") ? TreeConfiguredFeatureRegistryME.BEES_OAK_TREE_KEY : TreeConfiguredFeatureRegistryME.OAK_TREE_KEY;
+        if (id == null || !id.getNamespace().equals("minecraft")) return feature;
+        boolean bees = id.getPath().contains("bees");
+        RegistryKey<ConfiguredFeature<?, ?>> standIn;
+        if (id.getPath().startsWith("oak") || id.getPath().startsWith("fancy_oak")) {
+            standIn = bees ? TreeConfiguredFeatureRegistryME.BEES_OAK_TREE_KEY : TreeConfiguredFeatureRegistryME.OAK_TREE_KEY;
+        } else if (id.getPath().startsWith("cherry")) {
+            standIn = bees ? TreeConfiguredFeatureRegistryME.BEES_CHERRY_TREE_KEY : TreeConfiguredFeatureRegistryME.CHERRY_TREE_KEY;
+        } else {
+            return feature;
+        }
         return registry.getOptionalValue(standIn).orElse(feature);
     }
 
@@ -91,7 +99,8 @@ public final class TreeAgeing {
         TreePlan plan = TreePlan.of(config, pos, seed, null);
         if (plan.wood.isEmpty()) return false;
         for (BlockPos cell : plan.wood.keySet()) {
-            boolean trunk = Math.abs(cell.getX() - pos.getX()) <= 1 && Math.abs(cell.getZ() - pos.getZ()) <= 1;
+            // roots may push into the ground; only the trunk above it needs room
+            boolean trunk = cell.getY() >= pos.getY() && Math.abs(cell.getX() - pos.getX()) <= 1 && Math.abs(cell.getZ() - pos.getZ()) <= 1;
             if (trunk && !TreePlan.isFree(world.getBlockState(cell))) return false;
         }
         plan.place(world, null);

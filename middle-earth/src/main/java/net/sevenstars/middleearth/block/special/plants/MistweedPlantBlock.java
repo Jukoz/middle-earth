@@ -51,7 +51,7 @@ public class MistweedPlantBlock extends CustomPlantBlock implements Fertilizable
             double d = (double)pos.getX() + random.nextDouble() * 16.0 - 8.0;
             double e = (double)pos.getY() + random.nextDouble() * 5.0;
             double f = (double)pos.getZ() + random.nextDouble() * 16.0 - 8.0;
-            world.addImportantParticleClient(ParticleTypeRegistryME.BIOME_FOG_PARTICLE, true, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticleClient(ParticleTypeRegistryME.BIOME_FOG_PARTICLE, d, e, f, 0.0, 0.0, 0.0);
         }
         super.randomDisplayTick(state, world, pos, random);
     }

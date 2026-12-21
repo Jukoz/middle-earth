@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:block",
+  "pools": [ { "rolls": 1, "entries": [ { "type": "minecraft:item", "name": "middle-earth:purple_loosestrife" } ],
+    "conditions": [ { "condition": "minecraft:block_state_property", "block": "middle-earth:purple_loosestrife", "properties": { "half": "lower" } }, { "condition": "minecraft:survives_explosion" } ] } ],
+  "random_sequence": "middle-earth:blocks/purple_loosestrife"
+}

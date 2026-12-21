@@ -93,7 +93,7 @@ public final class NameFilter {
 
     // Lower case, accents dropped, look-alike digits and symbols turned into the letters they stand for
     static String normalize(String name) {
-        String plain = Normalizer.normalize(name.toLowerCase(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        String plain = Normalizer.normalize(name.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
         StringBuilder out = new StringBuilder(plain.length());
         for (char c : plain.toCharArray())
             out.append(switch (c) {

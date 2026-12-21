@@ -470,10 +470,10 @@ public class CavesPlacedFeatureRegistryME {
         PlacedFeatures.register(featureRegisterable, DEEPS_TUFF, deepsTuff, modifiersWithCount(10, deepsRange));
         PlacedFeatures.register(featureRegisterable, DEEPS_CALCITE, deepsCalcite, modifiersWithCount(8, deepsRange));
         PlacedFeatures.register(featureRegisterable, DEEPS_GRAVEL, deepsGravel, modifiersWithCount(6, deepsRange));
-        PlacedFeatures.register(featureRegisterable, DEEPS_POINTED_DRIPSTONE, pointedDripstone, CountPlacementModifier.of(UniformIntProvider.create(60, 100)), SquarePlacementModifier.of(), deepsRange,
+        PlacedFeatures.register(featureRegisterable, DEEPS_POINTED_DRIPSTONE, pointedBasalt, CountPlacementModifier.of(UniformIntProvider.create(60, 100)), SquarePlacementModifier.of(), deepsRange,
                 CountPlacementModifier.of(UniformIntProvider.create(1, 5)), RandomOffsetPlacementModifier.of(ClampedNormalIntProvider.of(0.0F, 3.0F, -10, 10), ClampedNormalIntProvider.of(0.0F, 0.6F, -2, 2)), BiomePlacementModifier.of());
 
-        PlacedFeatures.register(featureRegisterable, DEEPS_POINTED_CALCITE, pointedCalcite, CountPlacementModifier.of(UniformIntProvider.create(40, 64)), SquarePlacementModifier.of(), deepsRange,
+        PlacedFeatures.register(featureRegisterable, DEEPS_POINTED_CALCITE, pointedBasalt, CountPlacementModifier.of(UniformIntProvider.create(40, 64)), SquarePlacementModifier.of(), deepsRange,
                 CountPlacementModifier.of(UniformIntProvider.create(1, 3)), RandomOffsetPlacementModifier.of(ClampedNormalIntProvider.of(0.0F, 3.0F, -10, 10), ClampedNormalIntProvider.of(0.0F, 0.6F, -2, 2)), BiomePlacementModifier.of());
 
         PlacedFeatures.register(featureRegisterable, SPRING_LAVA, springLava, fire(modifiersWithCount(20, HeightRangePlacementModifier.trapezoid(YOffset.getBottom(), YOffset.fixed(MiddleEarthChunkGenerator.NURGON_LEVEL)) )));

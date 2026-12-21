@@ -1,0 +1,19 @@
+{
+	"textures": {
+		"particle": "#side"
+	},
+	"elements": [
+		{
+			"name": "Arm, north: block face to centre, so opposite arms and neighbouring blocks meet on the same texture row; far half: rows 16 to 8, so with the near half a straight run shows the whole 16-pixel log texture",
+			"from": [4, 4, 0],
+			"to": [12, 12, 8],
+			"faces": {
+				"north": {"uv": [4, 4, 12, 12], "texture": "#end", "cullface": "north"},
+				"east": {"uv": [4, 16, 12, 8], "texture": "#side", "rotation": 90},
+				"west": {"uv": [4, 16, 12, 8], "texture": "#side", "rotation": 90},
+				"up": {"uv": [4, 16, 12, 8], "texture": "#side"},
+				"down": {"uv": [4, 16, 12, 8], "texture": "#side"}
+			}
+		}
+	]
+}

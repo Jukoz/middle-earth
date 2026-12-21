@@ -1,0 +1,86 @@
+{
+  "values": [
+    "minecraft:river",
+    "minecraft:swamp",
+    {
+      "id": "middle-earth:river",
+      "required": false
+    },
+    {
+      "id": "middle-earth:woodland_river",
+      "required": false
+    },
+    {
+      "id": "middle-earth:marsh_river",
+      "required": false
+    },
+    {
+      "id": "middle-earth:southern_river",
+      "required": false
+    },
+    {
+      "id": "middle-earth:anorien_riverside",
+      "required": false
+    },
+    {
+      "id": "middle-earth:dale_riverside",
+      "required": false
+    },
+    {
+      "id": "middle-earth:great_river",
+      "required": false
+    },
+    {
+      "id": "middle-earth:long_lake_shores",
+      "required": false
+    },
+    {
+      "id": "middle-earth:lake_evendim",
+      "required": false
+    },
+    {
+      "id": "middle-earth:pond",
+      "required": false
+    },
+    {
+      "id": "middle-earth:nindalf",
+      "required": false
+    },
+    {
+      "id": "middle-earth:long_marshes",
+      "required": false
+    },
+    {
+      "id": "middle-earth:ethir_anduin",
+      "required": false
+    },
+    {
+      "id": "middle-earth:ethir_anduin_river_delta",
+      "required": false
+    },
+    {
+      "id": "middle-earth:nen_hithoel_shores",
+      "required": false
+    },
+    {
+      "id": "middle-earth:anduin_vales",
+      "required": false
+    },
+    {
+      "id": "middle-earth:sarn_gebir_shores",
+      "required": false
+    },
+    {
+      "id": "middle-earth:shire",
+      "required": false
+    },
+    {
+      "id": "middle-earth:shire_edge",
+      "required": false
+    },
+    {
+      "id": "middle-earth:shire_hills",
+      "required": false
+    }
+  ]
+}

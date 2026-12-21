@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.features.generation.noise.BlendedNoise;
 
 public final class DepthBands {
     public static final int SHALLOW_FLOOR = -64;
-    public static final int DEEP_FLOOR = -128;
+    public static final int DEEP_FLOOR = -256;
     public static final int BOTTOM_BAND = 4; // the depth of the bottom fluid of the wet deeps as well
     public static final int SHALLOW_WATER = 2;
 

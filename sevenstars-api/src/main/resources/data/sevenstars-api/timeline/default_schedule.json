@@ -7,6 +7,12 @@
         { "ticks": 12000, "value": "minecraft:rest" }
       ]
     },
+    "sevenstars-api:nocturnal": {
+      "keyframes": [
+        { "ticks": 10, "value": "minecraft:rest" },
+        { "ticks": 12000, "value": "minecraft:idle" }
+      ]
+    },
     "sevenstars-api:default_baby": {
       "keyframes": [
         { "ticks": 10, "value": "minecraft:baby_idle" },

@@ -1,0 +1,10 @@
+{
+  "type": "middle-earth:island_ruin",
+  "biomes": "#middle-earth:has_structure/tarn_aeluin_shrine",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "kind": "aeluin_shrine",
+  "site_x": 8784,
+  "site_z": 16016
+}

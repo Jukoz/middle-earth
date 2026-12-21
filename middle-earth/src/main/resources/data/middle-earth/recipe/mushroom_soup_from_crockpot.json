@@ -1,13 +1,12 @@
 {
   "type": "middle-earth:crockpot",
-  "ingredients_amount": 3,
+  "ingredients_amount": 2,
   "ingredients": [
-    "minecraft:brown_mushroom",
-    "minecraft:red_mushroom",
-    "minecraft:water_bucket"
+    "#middle-earth:mushroom_stew_ingredient",
+    "#middle-earth:mushroom_stew_ingredient"
   ],
   "output": {
-    "count": 3,
+    "count": 1,
     "id": "minecraft:mushroom_stew"
   }
 }

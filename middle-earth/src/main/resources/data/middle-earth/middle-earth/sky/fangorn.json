@@ -1,0 +1,16 @@
+{
+  "biomes": [
+    "middle-earth:fangorn",
+    "middle-earth:fangorn_foothills"
+  ],
+  "coverage": 0.75,
+  "darkness": 0.3,
+  "tint": [
+    0.9,
+    0.95,
+    0.9
+  ],
+  "base": 290,
+  "thickness": 100,
+  "mist": 0.9
+}

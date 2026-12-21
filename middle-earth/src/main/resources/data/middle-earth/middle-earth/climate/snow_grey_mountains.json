@@ -1,0 +1,12 @@
+{
+  "biomes": [
+    "middle-earth:grey_mountains",
+    "middle-earth:grey_mountains_base",
+    "middle-earth:grey_mountains_peaks",
+    "middle-earth:mount_gundabad_base",
+    "middle-earth:mount_gundabad",
+    "middle-earth:mount_gundabad_peaks",
+    "middle-earth:withered_heath"
+  ],
+  "snow_line": 534
+}

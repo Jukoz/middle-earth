@@ -23,6 +23,8 @@ public class CommandRegistryME {
         CommandRegistrationCallback.EVENT.register(CommandLocateBiome::register);
         CommandRegistrationCallback.EVENT.register(CommandConfig::register);
         CommandRegistrationCallback.EVENT.register(CommandStructureEdit::register);
+        CommandRegistrationCallback.EVENT.register(CommandStructureFit::register);
+        CommandRegistrationCallback.EVENT.register(CommandLakes::register);
 
         if(NpcDebug.ENABLED)
             NpcFailureRecorder.register();

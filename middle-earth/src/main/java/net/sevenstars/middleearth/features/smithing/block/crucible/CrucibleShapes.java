@@ -3,7 +3,7 @@ package net.sevenstars.middleearth.features.smithing.block.crucible;
 import net.sevenstars.middleearth.features.smithing.block.SmithingStyle;
 
 /**
- * Generated from the Foundry's block models (scratchpad crucible/shapes_gen.py): each part's elements as boxes
+ * Generated from the Foundry's block models: each part's elements as boxes
  * {x0, y0, z0, x1, y1, z1} in pixels from the hearth block's corner, at rest; a box turned about z adds
  * {degrees, origin x, y, z}. The pot, lid, crank and gears are where their pieces are modelled, before they move.
  */

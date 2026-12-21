@@ -104,7 +104,9 @@ public class WateringCanItem extends BlockItem {
         }
 
         int elapsedTicks = MAX_USE_TIME_TICKS - remainingUseTicks;
-        spawnWaterParticles(serverWorld, user);
+        if (elapsedTicks % 2 == 0) {
+            spawnWaterParticles(serverWorld, user, elapsedTicks % 4 == 0);
+        }
 
         if (elapsedTicks % WATERING_INTERVAL_TICKS == 0) {
             waterPlants(serverWorld, user);
@@ -164,7 +166,8 @@ public class WateringCanItem extends BlockItem {
         return true;
     }
 
-    private void spawnWaterParticles(ServerWorld world, LivingEntity user) {
+    /** One packet every other tick, splash and falling water by turns, two of each, instead of two packets a tick. */
+    private void spawnWaterParticles(ServerWorld world, LivingEntity user, boolean splash) {
         Vec3d look = user.getRotationVec(1.0F).normalize();
         Vec3d side = look.crossProduct(new Vec3d(0.0D, 1.0D, 0.0D));
         if (side.lengthSquared() < 1.0E-4D) {
@@ -181,8 +184,11 @@ public class WateringCanItem extends BlockItem {
                 .add(0.0D, -0.3D, 0.0D);
         Vec3d streamCenter = origin.add(look.multiply(0.75D)).add(0.0D, -0.2D, 0.0D);
 
-        world.spawnParticles(ParticleTypes.SPLASH, streamCenter.x, streamCenter.y, streamCenter.z, 1, 0.08D, 0.05D, 0.08D, 0.01D);
-        world.spawnParticles(ParticleTypes.FALLING_WATER, streamCenter.x, streamCenter.y, streamCenter.z, 1, 0.08D, 0.08D, 0.08D, 0.02D);
+        if (splash) {
+            world.spawnParticles(ParticleTypes.SPLASH, streamCenter.x, streamCenter.y, streamCenter.z, 2, 0.08D, 0.05D, 0.08D, 0.01D);
+        } else {
+            world.spawnParticles(ParticleTypes.FALLING_WATER, streamCenter.x, streamCenter.y, streamCenter.z, 2, 0.08D, 0.08D, 0.08D, 0.02D);
+        }
     }
 
     private void waterPlants(ServerWorld world, LivingEntity user) {

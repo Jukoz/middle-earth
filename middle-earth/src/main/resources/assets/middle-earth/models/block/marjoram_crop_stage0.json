@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "middle-earth:block/marjoram_crop_stage0"
+  }
+}

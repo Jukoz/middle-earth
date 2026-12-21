@@ -131,7 +131,7 @@ public final class CrucibleWheels {
             net.sevenstars.middleearth.features.smithing.item.CrucibleLoad load = vessel.load();
             List<ItemStack> items = load.inputs().stream().map(ItemStack::copy).toList();
             MetalTypes metal = load.storage() > 0 ? MetalTypes.fromValue(load.metal()) : null;
-            List<ItemStack> out = metal == null || metal == MetalTypes.EMPTY ? List.of() : List.of(new ItemStack(metal.getIngot()));
+            List<ItemStack> out = metal == null || metal == MetalTypes.EMPTY ? List.of() : List.of(new ItemStack(metal.getIcon()));
             float heat = load.heatAt(context.world().getTime());
             String ingots = String.format("%.1f", load.storage() / 144F);
             Text text = load.storage() > 0 ? Text.translatable(HUD + (heat > 0 ? "molten" : "cooled"), ingots)
@@ -157,19 +157,19 @@ public final class CrucibleWheels {
             if (section == CrucibleSection.WINCH || section == CrucibleSection.FLUE) {
                 ItemStack mould = icon(crucible.mould());
                 if (crucible.storage() <= 0) return new HudView(List.of(), List.of(mould), null, Text.translatable(HUD + "nothing_to_pour"));
-                return new HudView(List.of(new ItemStack(crucible.metal().getIngot())), List.of(mould), null, Text.translatable(HUD + "pour",
+                return new HudView(List.of(new ItemStack(crucible.metal().getIcon())), List.of(mould), null, Text.translatable(HUD + "pour",
                     String.format("%.1f", crucible.storage() / 144F), Text.translatable(WHEEL + "mould." + crucible.mould().asString())));
             }
             if (!crucible.hasPot()) return new HudView(List.of(), List.of(), null, Text.translatable(HUD + "no_pot"));
             List<ItemStack> items = new ArrayList<>();
             for (ItemStack in : crucible.inputs()) items.add(in.copy());
-            List<ItemStack> out = crucible.storage() > 0 ? List.of(new ItemStack(crucible.metal().getIngot())) : List.of();
+            List<ItemStack> out = crucible.storage() > 0 ? List.of(new ItemStack(crucible.metal().getIcon())) : List.of();
             float progress = crucible.phase() == CrucibleBlockEntity.Phase.DOWN && crucible.hasInputs()
-                ? (float) crucible.progress() / CrucibleBlockEntity.MAX_PROGRESS : -1F;
+                ? (float) crucible.progress() / CrucibleBlockEntity.maxProgress() : -1F;
             if (out.isEmpty() && crucible.hasInputs()) {
                 RecipeEntry<AlloyingRecipe> recipe = crucible.recipe(context.world());
                 MetalTypes metal = recipe == null ? null : CrucibleRecipes.metal(recipe.value());
-                if (metal != null) out = List.of(new ItemStack(metal.getIngot()));
+                if (metal != null) out = List.of(new ItemStack(metal.getIcon()));
             }
             Text text = crucible.storage() > 0
                 ? Text.translatable(HUD + "molten", String.format("%.1f", crucible.storage() / 144F))
@@ -211,7 +211,7 @@ public final class CrucibleWheels {
             amounts.add(WheelNode.leaf(n, offer.items.getFirst(), Text.translatable(WHEEL + "load_" + n), have > 0,
                 new WheelCall(MiddleEarth.id("crucible_load"), call)).withIcons(offer.items).withStay(true));
         }
-        ItemStack ingot = new ItemStack(offer.metal.getIngot());
+        ItemStack ingot = new ItemStack(offer.metal.getIcon());
         // creative players have no end of anything
         Text name = Text.translatable(WHEEL + "recipe", ingot.getName(), have == Integer.MAX_VALUE ? "∞" : String.valueOf(have));
         return WheelNode.branch(offer.id.toString(), ingot, name, name, have > 0, amounts);
@@ -219,7 +219,7 @@ public final class CrucibleWheels {
 
     // a metal the inventory can't make yet: greyed, showing what goes into it
     private static WheelNode missing(ServerWorld world, MetalTypes metal, boolean melt) {
-        ItemStack ingot = new ItemStack(metal.getIngot());
+        ItemStack ingot = new ItemStack(metal.getIcon());
         List<ItemStack> icons = new ArrayList<>();
         for (RecipeEntry<AlloyingRecipe> entry : CrucibleRecipes.all(world)) {
             if (melt(entry.value()) == melt && CrucibleRecipes.metal(entry.value()) == metal && (!melt || entry.value().inputs.size() == 1)) {

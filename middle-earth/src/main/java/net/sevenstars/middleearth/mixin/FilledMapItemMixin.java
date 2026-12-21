@@ -9,6 +9,13 @@ import net.sevenstars.middleearth.MiddleEarth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
+import net.sevenstars.middleearth.features.world.taurnufuin.TaurNuFuin;
 
 @Mixin(FilledMapItem.class)
 public class FilledMapItemMixin {
@@ -23,6 +30,12 @@ public class FilledMapItemMixin {
         MapColor color = state.getMapColor(world, pos);
         //debug(state, world, pos);
         return color == null ? MapColor.CLEAR : color;
+    }
+
+    // Minecraft maps neither draw nor track anyone inside Taur-nu-Fuin
+    @Inject(method = "inventoryTick", at = @At("HEAD"), cancellable = true)
+    private void middleearth$bewilder(ItemStack stack, ServerWorld world, Entity entity, EquipmentSlot slot, CallbackInfo ci) {
+        if (TaurNuFuin.bewilders(world, entity.getBlockPos())) ci.cancel();
     }
 
     private void debug(BlockState state, BlockView world, BlockPos pos) {

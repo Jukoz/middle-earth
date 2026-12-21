@@ -17,6 +17,7 @@ public class SimpleDoubleBlockModel {
             add(NatureBlockRegistryME.TALL_TRUMPET_SHROOM);
 
             add(NatureBlockRegistryME.HOGWEED);
+            add(NatureBlockRegistryME.AEGLOS_BUSH);
 
             add(NatureBlockRegistryME.TALL_CATTAILS);
             add(NatureBlockRegistryME.TALL_BULRUSH);

@@ -1,0 +1,14 @@
+{
+  "color": 13208110,
+  "strength": 1,
+  "nutrition": 2,
+  "saturation": 0.5,
+  "hot": true,
+  "effects": [
+    {
+      "id": "minecraft:speed",
+      "duration": 300,
+      "amplifier": 0
+    }
+  ]
+}

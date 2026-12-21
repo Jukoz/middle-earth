@@ -39,6 +39,7 @@ public class OreConfiguredFeatureRegistryME {
     public static final RegistryKey<ConfiguredFeature<?, ?>> COARSE_DIRT_ORE = registerKey("coarse_dirt_ore");
     public static final RegistryKey<ConfiguredFeature<?, ?>> COARSE_CHALKSOIL_ORE = registerKey("coarse_chalksoil_ore");
     public static final RegistryKey<ConfiguredFeature<?, ?>> COARSE_LOAM_ORE = registerKey("coarse_loam_ore");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FOREST_COARSE_LOAM_ORE = registerKey("forest_coarse_loam_ore");
     public static final RegistryKey<ConfiguredFeature<?, ?>> COARSE_PEAT_ORE = registerKey("coarse_peat_ore");
     public static final RegistryKey<ConfiguredFeature<?, ?>> COARSE_SILT_ORE = registerKey("coarse_silt_ore");
     public static final RegistryKey<ConfiguredFeature<?, ?>> CORRUPTED_MOSS_DISK = registerKey("corrupted_moss_disk");
@@ -163,6 +164,9 @@ public class OreConfiguredFeatureRegistryME {
                 new OreFeatureConfig(chalkGrassTest, BlockRegistryME.COARSE_CHALKSOIL.getDefaultState(), 48, 0.4f));
         ConfiguredFeatures.register(featureRegisterable, COARSE_LOAM_ORE, FeatureRegistryME.FAST_ORE,
                 new OreFeatureConfig(loamGrassTest, BlockRegistryME.COARSE_LOAM.getDefaultState(), 48, 0.4f));
+        // coarse loam on plain grass and dirt, for forest floors
+        ConfiguredFeatures.register(featureRegisterable, FOREST_COARSE_LOAM_ORE, FeatureRegistryME.FAST_ORE,
+                new OreFeatureConfig(dirtTest, BlockRegistryME.COARSE_LOAM.getDefaultState(), 48, 0.4f));
         ConfiguredFeatures.register(featureRegisterable, COARSE_PEAT_ORE, FeatureRegistryME.FAST_ORE,
                 new OreFeatureConfig(peatGrassTest, BlockRegistryME.COARSE_PEAT.getDefaultState(), 48, 0.4f));
         ConfiguredFeatures.register(featureRegisterable, COARSE_SILT_ORE, FeatureRegistryME.FAST_ORE,
@@ -225,7 +229,7 @@ public class OreConfiguredFeatureRegistryME {
                 new DiskFeatureConfig(PredicatedStateProvider.of(NatureBlockRegistryME.FOREST_MOSS_BLOCK),
                         BlockPredicate.matchingBlocks(List.of(Blocks.GRASS_BLOCK, Blocks.STONE)), UniformIntProvider.create(1, 3), 1));
 
-        ConfiguredFeatures.register(featureRegisterable, GRAVEL_ORE, FeatureRegistryME.FAST_ORE,
+        ConfiguredFeatures.register(featureRegisterable, GRAVEL_ORE, FeatureRegistryME.LOCAL_GRAVEL_ORE,
                 new OreFeatureConfig(dirtTest, Blocks.GRAVEL.getDefaultState(), 48, 0.4f));
 
         ConfiguredFeatures.register(featureRegisterable, SNOWY_DIRT_ORE, FeatureRegistryME.FAST_ORE,

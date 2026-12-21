@@ -13,21 +13,30 @@ import net.minecraft.recipe.book.RecipeBookCategory;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.common.recipe.MultipleStackRecipeInput;
+import net.minecraft.util.Identifier;
 
 import java.util.List;
+import java.util.Optional;
 
-public class CrockpotRecipe implements Recipe<MultipleStackRecipeInput> {
+/**
+ * A set pot dish: its ingredients in any order, the liquid they cook in (water, or a finished brew such as red wine for
+ * mulled wine) and whether it needs a full pot of it (teas and mulled drinks do).
+ */
+public class CrockpotRecipe implements Recipe<PotRecipeInput> {
     public final int ingredientsAmount;
     public final List<Ingredient> inputs;
     public final ItemStack output;
+    public final Optional<Identifier> liquid;
+    public final boolean fullPot;
 
     private IngredientPlacement ingredientPlacement;
 
-    public CrockpotRecipe(int ingredientsAmount, List<Ingredient> inputs, ItemStack output) {
+    public CrockpotRecipe(int ingredientsAmount, List<Ingredient> inputs, ItemStack output, Optional<Identifier> liquid, boolean fullPot) {
         this.ingredientsAmount = ingredientsAmount;
         this.inputs = inputs;
         this.output = output;
+        this.liquid = liquid;
+        this.fullPot = fullPot;
     }
 
     public DefaultedList<Ingredient> getIngredients() {
@@ -41,35 +50,45 @@ public class CrockpotRecipe implements Recipe<MultipleStackRecipeInput> {
         return true;
     }
 
+    /** Shapeless: each ingredient matches one item put in, in any order, with nothing left over. */
     @Override
-    public boolean matches(MultipleStackRecipeInput input, World world) {
+    public boolean matches(PotRecipeInput input, World world) {
         if(world.isClient()) return false;
-        int i = 0;
+        if (!java.util.Objects.equals(liquid.orElse(null), input.liquid())) return false;
+        if (fullPot && input.servings() < net.sevenstars.middleearth.features.cooking.pot.CookPot.MAX_SERVINGS) return false;
+        java.util.List<ItemStack> left = new java.util.ArrayList<>();
         for (int j = 0; j < input.size(); j++) {
             ItemStack itemStack = input.getStackInSlot(j);
-            if (itemStack.isEmpty()) continue;
-            i++;
+            if (!itemStack.isEmpty()) left.add(itemStack);
         }
-        if(i != this.inputs.size()) return false;
+        if(left.size() != this.inputs.size()) return false;
+        return assign(0, left, new boolean[left.size()]);
+    }
 
-        for (int j = 0; j < inputs.size(); j++) {
-            if(!inputs.get(j).test(input.getStackInSlot(j))) return false;
+    // tries each item for each ingredient in turn, backing out of dead ends (tags can overlap)
+    private boolean assign(int ingredient, java.util.List<ItemStack> items, boolean[] used) {
+        if (ingredient == inputs.size()) return true;
+        for (int i = 0; i < items.size(); i++) {
+            if (used[i] || !inputs.get(ingredient).test(items.get(i))) continue;
+            used[i] = true;
+            if (assign(ingredient + 1, items, used)) return true;
+            used[i] = false;
         }
-        return true;
+        return false;
     }
 
     @Override
-    public ItemStack craft(MultipleStackRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
+    public ItemStack craft(PotRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
         return this.output.copy();
     }
 
     @Override
-    public RecipeSerializer<? extends Recipe<MultipleStackRecipeInput>> getSerializer() {
+    public RecipeSerializer<? extends Recipe<PotRecipeInput>> getSerializer() {
         return Serializer.INSTANCE;
     }
 
     @Override
-    public RecipeType<? extends Recipe<MultipleStackRecipeInput>> getType() {
+    public RecipeType<? extends Recipe<PotRecipeInput>> getType() {
         return Type.INSTANCE;
     }
 
@@ -103,7 +122,9 @@ public class CrockpotRecipe implements Recipe<MultipleStackRecipeInput> {
             this.codec = RecordCodecBuilder.mapCodec((instance) -> instance.group(
                     Codec.INT.fieldOf("ingredients_amount").forGetter(recipe -> recipe.ingredientsAmount),
                     Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.inputs),
-                    ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output)
+                    ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
+                    Identifier.CODEC.optionalFieldOf("liquid").forGetter(recipe -> recipe.liquid),
+                    Codec.BOOL.optionalFieldOf("full_pot", false).forGetter(recipe -> recipe.fullPot)
                     ).apply(instance, CrockpotRecipe::new));
 
             this.packetCodec = PacketCodec.ofStatic(Serializer::write, Serializer::read);
@@ -121,19 +142,23 @@ public class CrockpotRecipe implements Recipe<MultipleStackRecipeInput> {
 
         private static CrockpotRecipe read(RegistryByteBuf buf) {
             int ingredientsAmount = buf.readVarInt();
-            DefaultedList<Ingredient> ingredients = DefaultedList.ofSize(ingredientsAmount);
-            ingredients.replaceAll(empty -> Ingredient.PACKET_CODEC.decode(buf));
+            int count = buf.readVarInt();
+            List<Ingredient> ingredients = new java.util.ArrayList<>(count);
+            for (int i = 0; i < count; i++) ingredients.add(Ingredient.PACKET_CODEC.decode(buf));
             ItemStack output = ItemStack.PACKET_CODEC.decode(buf);
-            return new CrockpotRecipe(ingredientsAmount, ingredients, output);
+            Optional<Identifier> liquid = PacketCodecs.optional(Identifier.PACKET_CODEC).decode(buf);
+            return new CrockpotRecipe(ingredientsAmount, ingredients, output, liquid, buf.readBoolean());
         }
 
         private static void write(RegistryByteBuf buf, CrockpotRecipe recipe) {
-            PacketCodecs.INTEGER.encode(buf, recipe.ingredientsAmount);
+            buf.writeVarInt(recipe.ingredientsAmount);
             buf.writeVarInt(recipe.inputs.size());
             for (Ingredient ingredient : recipe.inputs) {
                 Ingredient.PACKET_CODEC.encode(buf, ingredient);
             }
             ItemStack.PACKET_CODEC.encode(buf, recipe.output);
+            PacketCodecs.optional(Identifier.PACKET_CODEC).encode(buf, recipe.liquid);
+            buf.writeBoolean(recipe.fullPot);
         }
     }
 }

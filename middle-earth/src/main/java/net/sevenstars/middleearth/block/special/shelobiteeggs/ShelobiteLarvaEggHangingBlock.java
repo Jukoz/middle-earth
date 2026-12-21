@@ -30,6 +30,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 
 public class ShelobiteLarvaEggHangingBlock extends AbstractShelobiteLarvaEgg {
+    private final net.sevenstars.middleearth.perf.ShapeMemo middleearth$outlineShapeMemo = new net.sevenstars.middleearth.perf.ShapeMemo();
+
     public static final EnumProperty<BlockHalf> BLOCK_HALF = Properties.BLOCK_HALF;
 
     public ShelobiteLarvaEggHangingBlock(Settings settings) {
@@ -106,6 +108,11 @@ public class ShelobiteLarvaEggHangingBlock extends AbstractShelobiteLarvaEgg {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        VoxelShape shape = middleearth$outlineShapeMemo.get(state);
+        return shape != null ? shape : middleearth$outlineShapeMemo.put(state, middleearth$computeOutlineShape(state));
+    }
+
+    private VoxelShape middleearth$computeOutlineShape(BlockState state) {
         return switch (state.get(BLOCK_HALF)) {
             case BOTTOM -> Block.createCuboidShape(4, 4, 4, 12, 16, 12);
             case TOP -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(0, 14, 0, 16, 16, 16), Block.createCuboidShape(5, 0, 5, 11, 14, 11), BooleanBiFunction.OR);

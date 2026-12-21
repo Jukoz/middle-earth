@@ -8,7 +8,7 @@
         "element_type": "middle-earth:rule_pool_element",
         "location": "middle-earth:longbeards/hold_main_corridor",
         "projection": "rigid",
-        "processors": "middle-earth:randomize_dolomite",
+        "processors": "middle-earth:longbeards_regional_dolomite",
         "override_liquid_settings": "ignore_waterlogging",
         "name": "longbeards_hold_lord_corridor",
         "max_count": 1

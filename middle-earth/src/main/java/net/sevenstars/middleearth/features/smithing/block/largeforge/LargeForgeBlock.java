@@ -27,6 +27,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.client.particle.ParticleBudget;
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
 import net.sevenstars.middleearth.features.smithing.block.forge.ForgeStation;
 
@@ -145,7 +146,8 @@ public class LargeForgeBlock extends HorizontalFacingBlock implements net.minecr
         Vec3d arch = at.add(ForgeStation.turn(3 + random.nextDouble() * 10, -15 + random.nextDouble() * 3, -0.3, facing));
         world.addParticleClient(ParticleTypes.FLAME, arch.x, arch.y, arch.z, 0, 0, 0);
         if (random.nextInt(3) == 0) world.addParticleClient(ParticleTypes.SMOKE, arch.x, arch.y + 0.1, arch.z, 0, 0, 0);
-        // the chimney's flue
+        // the chimney's flue; cosy smoke skips the Particles setting, so check it here
+        if (ParticleBudget.minimal()) return;
         Vec3d flue = at.add(ForgeStation.turn(8, 32, 24, facing));
         world.addImportantParticleClient(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, flue.x + (random.nextDouble() - 0.5) * 0.25, flue.y + random.nextDouble() * 0.3,
             flue.z + (random.nextDouble() - 0.5) * 0.25, 0, 0.07, 0);

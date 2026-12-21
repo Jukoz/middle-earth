@@ -1,0 +1,14 @@
+{
+  "biomes": [
+    "middle-earth:gorgoroth",
+    "middle-earth:gorgoroth_ashen_woods",
+    "middle-earth:gorgoroth_delta",
+    "middle-earth:mordor",
+    "middle-earth:mordor_ashen_forest",
+    "middle-earth:mordor_hill",
+    "middle-earth:mordor_wastes",
+    "middle-earth:udun"
+  ],
+  "temperature_offset": 6,
+  "day_night_swing": 8
+}

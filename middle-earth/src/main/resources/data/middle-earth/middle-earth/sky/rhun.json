@@ -1,0 +1,21 @@
+{
+  "biomes": [
+    "middle-earth:rhun",
+    "middle-earth:rhun_field",
+    "middle-earth:rhun_forest",
+    "middle-earth:rhun_hidden_blossom",
+    "middle-earth:sea_of_rhun",
+    "middle-earth:east_bight"
+  ],
+  "coverage": 0.25,
+  "darkness": 0.05,
+  "tint": [
+    1.0,
+    0.97,
+    0.9
+  ],
+  "base": 370,
+  "thickness": 70,
+  "haze": 0.4,
+  "dust": 0.25
+}

@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.generation.worldfeatures.vegetation;
 
+import net.sevenstars.middleearth.block.special.plants.NightshadeBushBlock;
 import net.minecraft.util.collection.WeightedPool;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
@@ -188,6 +189,9 @@ public class VegetationConfiguredFeatureRegistryME {
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_TEMPERATE_GRASS = registerKey("patch_temperate_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_SWEET_BERRY_BUSH = registerKey("patch_sweet_berry_bush");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_TOUGH_BERRY_BUSH = registerKey("patch_tough_berry_bush");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_NIGHTSHADE = registerKey("patch_nightshade");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_SEREGON = registerKey("patch_seregon");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_AEGLOS = registerKey("patch_aeglos");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_TUFT_GRASS = registerKey("patch_tuft_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_SPARSE_GRASS = registerKey("patch_sparse_grass");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PATCH_WHEAT_GRASS = registerKey("patch_wheat_grass");
@@ -711,6 +715,20 @@ public class VegetationConfiguredFeatureRegistryME {
                                 BlockRegistryME.LOAM_GRASS_BLOCK, BlockRegistryME.LOAM, BlockRegistryME.GRASSY_LOAM,
                                 BlockRegistryME.PEAT_GRASS_BLOCK, BlockRegistryME.PEAT, BlockRegistryME.GRASSY_PEAT,
                                 BlockRegistryME.SILT_GRASS_BLOCK, BlockRegistryME.SILT, BlockRegistryME.GRASSY_SILT)));
+
+        ConfiguredFeatures.register(featureRegisterable, PATCH_NIGHTSHADE, Feature.RANDOM_PATCH,
+                ConfiguredFeatures.createRandomPatchFeatureConfig(Feature.SIMPLE_BLOCK,
+                        new SimpleBlockFeatureConfig(new WeightedBlockStateProvider(WeightedPool.<BlockState>builder()
+                                .add(NatureBlockRegistryME.NIGHTSHADE.getDefaultState().with(NightshadeBushBlock.AGE, 1), 2)
+                                .add(NatureBlockRegistryME.NIGHTSHADE.getDefaultState().with(NightshadeBushBlock.AGE, 2), 2)
+                                .add(NatureBlockRegistryME.NIGHTSHADE.getDefaultState().with(NightshadeBushBlock.AGE, 3), 3))),
+                        List.of(Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.PODZOL, Blocks.COARSE_DIRT)));
+        ConfiguredFeatures.register(featureRegisterable, PATCH_SEREGON, Feature.FLOWER,
+                new RandomPatchFeatureConfig(48, 5, 2, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK,
+                        new SimpleBlockFeatureConfig(BlockStateProvider.of(NatureBlockRegistryME.SEREGON)))));
+        ConfiguredFeatures.register(featureRegisterable, PATCH_AEGLOS, Feature.FLOWER,
+                new RandomPatchFeatureConfig(24, 4, 2, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK,
+                        new SimpleBlockFeatureConfig(BlockStateProvider.of(NatureBlockRegistryME.AEGLOS_BUSH)))));
 
         ConfiguredFeatures.register(featureRegisterable, PATCH_TOUGH_BERRY_BUSH, Feature.RANDOM_PATCH,
                 ConfiguredFeatures.createRandomPatchFeatureConfig(Feature.SIMPLE_BLOCK,

@@ -10,6 +10,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.features.world.registry.WorldRegistries;
 import net.sevenstars.middleearth.features.world.settlement.*;
+import net.sevenstars.middleearth.features.generation.gen.structure.RulePoolElement;
+import net.sevenstars.middleearth.features.world.structure.KnockThrough;
+import net.sevenstars.middleearth.features.world.structure.RegionalStone;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -21,7 +24,7 @@ import java.io.Reader;
 import java.util.*;
 import java.util.function.Function;
 
-/** World Update stage 1 fixes: living residents, working stations, stage from size and staffing. */
+/** Settlement staffing: living residents, working stations, stage from size and staffing. */
 public class StaffingTests {
     private static final Identifier HALL = Identifier.of("middle-earth", "longbeards_hall");
     private static final Identifier HOLD = Identifier.of("middle-earth", "longbeards_hold");
@@ -185,6 +188,83 @@ public class StaffingTests {
         for (Identifier id : List.of(HALL, HOLD, DEEP))
             context.assertTrue(structures.getEntry(id).map(entry -> entry.isIn(tag)).orElse(false), id + " keeps geodes out");
         context.complete();
+    }
+
+    @GameTest
+    public void holdRollsItsThirdFloorOnce(TestContext context) {
+        String roll = "longbeards_hold_third_floor";
+        int third = 0, total = 4000;
+        for (int i = 0; i < total; i++) {
+            BlockPos start = new BlockPos(i * 977 - 50000, 40 + i % 60, i * 613 - 30000);
+            boolean once = RulePoolElement.Roll.rolls(start, roll, 0.4f);
+            context.assertTrue(once == RulePoolElement.Roll.rolls(start, roll, 0.4f), "the same Hold always rolls the same");
+            context.assertTrue(new RulePoolElement.Roll(roll, 0.4f, true).holds(List.of()) != new RulePoolElement.Roll(roll, 0.4f, false).holds(List.of()),
+                    "a third floor and a well-floor mine never both come true");
+            context.assertTrue(!RulePoolElement.Roll.rolls(start, roll, 0f) && RulePoolElement.Roll.rolls(start, roll, 1f), "0 never, 1 always");
+            if (once)
+                third++;
+        }
+        context.assertTrue(Math.abs(third / (float) total - 0.4f) < 0.03f, "about 40% of Holds get a third floor, got " + third);
+        context.complete();
+    }
+
+    @GameTest
+    public void ironHillsHallsUseLocalStone(TestContext context) {
+        TagKey<net.minecraft.world.biome.Biome> ironHills = TagKey.of(RegistryKeys.BIOME, Identifier.of("middle-earth", "regional_stone/iron_hills"));
+        var region = new RegionalStone.Region(ironHills, List.of(new RegionalStone.Swap("gilded_green_tuff", "hematite"),
+                new RegionalStone.Swap("green_tuff", "hematite"), new RegionalStone.Swap("dolomite", "ironstone")));
+        Map<String, String> expected = Map.of("dolomite", "ironstone", "chiseled_dolomite_tiles", "chiseled_ironstone_tiles",
+                "smooth_green_tuff_stairs", "smooth_hematite_stairs", "chiseled_gilded_green_tuff", "chiseled_hematite",
+                "chiseled_dolomite_bookshelf", "chiseled_dolomite_bookshelf", "izheraban", "izheraban");
+        expected.forEach((from, to) -> {
+            var block = Registries.BLOCK.get(Identifier.of("middle-earth", from));
+            context.assertEquals(Identifier.of("middle-earth", to), Registries.BLOCK.getId(region.swap(block)), from + " in the Iron Hills");
+        });
+        var biomes = context.getWorld().getRegistryManager().getOrThrow(RegistryKeys.BIOME);
+        context.assertTrue(biomes.getEntry(Identifier.of("middle-earth", "iron_hills_frontier")).map(e -> e.isIn(ironHills)).orElse(false), "the frontier is Iron Hills");
+        context.assertTrue(!biomes.getEntry(Identifier.of("middle-earth", "lonely_mountain_taiga")).map(e -> e.isIn(ironHills)).orElse(true), "Erebor keeps its stone");
+        context.assertTrue(context.getWorld().getRegistryManager().getOrThrow(RegistryKeys.PROCESSOR_LIST).containsId(Identifier.of("middle-earth", "longbeards_regional")), "the processor list loads");
+        context.complete();
+    }
+
+    @GameTest
+    public void walledOffCorridorsKnockThroughToNeighbours(TestContext context) {
+        var templates = context.getWorld().getServer().getStructureTemplateManager();
+        BlockPos capAt = new BlockPos(100, 64, 100);
+        var cap = piece(templates, "rooms/fallback", capAt);
+        // a store room whose open floor starts three blocks behind the cap: its outer wall and a wall-side block lie between
+        var near = piece(templates, "rooms/storage_room", new BlockPos(91, 64, 100));
+        var far = piece(templates, "rooms/storage_room", new BlockPos(80, 64, 100));
+        List<BlockPos> carve = KnockThrough.carve(cap, List.of(cap, near), templates);
+        context.assertEquals(18, carve.size(), "the cap's doorway and two blocks of wall behind it");
+        context.assertTrue(carve.contains(new BlockPos(100, 66, 102)) && carve.contains(new BlockPos(98, 68, 103)), "from the cap to the room's inner wall");
+        context.assertTrue(!carve.contains(new BlockPos(97, 66, 102)), "the room's open floor is left alone");
+        context.assertTrue(KnockThrough.carve(cap, List.of(cap, far), templates).isEmpty(), "too far away: the wall stays");
+        context.complete();
+    }
+
+    @GameTest
+    public void structureEditorLoadsArmourStands(TestContext context) {
+        var world = context.getWorld();
+        var template = world.getServer().getStructureTemplateManager().getTemplate(Identifier.of("middle-earth", "longbeards/rooms/smith_room")).orElseThrow();
+        BlockPos origin = context.getAbsolutePos(BlockPos.ORIGIN).up(40);
+        template.place(world, origin, origin, net.sevenstars.middleearth.commands.custom.CommandStructureEdit.loadPlacement(), world.getRandom(), net.minecraft.block.Block.NOTIFY_LISTENERS);
+        var box = new net.minecraft.util.math.Box(origin.toCenterPos(), origin.add(template.getSize()).toCenterPos());
+        var stands = world.getEntitiesByClass(net.minecraft.entity.decoration.ArmorStandEntity.class, box, stand -> true);
+        context.assertTrue(!stands.isEmpty(), "the smithy's armour stand comes with the room");
+        var stand = stands.getFirst();
+        context.assertTrue(!stand.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).isEmpty(), "still wearing its gambeson");
+        context.assertTrue(Math.abs(stand.getYaw() + 90f) < 1f, "faces the way it was saved, got yaw " + stand.getYaw() + " body " + stand.getBodyYaw());
+        stands.forEach(net.minecraft.entity.Entity::discard);
+        context.complete();
+    }
+
+    private static net.minecraft.structure.PoolStructurePiece piece(net.minecraft.structure.StructureTemplateManager templates, String room, BlockPos pos) {
+        var element = net.minecraft.structure.pool.StructurePoolElement.ofSingle("middle-earth:longbeards/" + room)
+                .apply(net.minecraft.structure.pool.StructurePool.Projection.RIGID);
+        var rotation = net.minecraft.util.BlockRotation.NONE;
+        return new net.minecraft.structure.PoolStructurePiece(templates, element, pos, 0, rotation, element.getBoundingBox(templates, pos, rotation),
+                net.minecraft.structure.StructureLiquidSettings.IGNORE_WATERLOGGING);
     }
 
     private static SettlementType longbeards(TestContext context) {

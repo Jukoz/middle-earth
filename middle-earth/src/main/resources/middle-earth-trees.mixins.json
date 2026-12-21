@@ -6,7 +6,13 @@
   "mixins": [
     "LeavesDistanceMixin",
     "SaplingGrowthMixin",
-    "ForestAgeMixin"
+    "ForestAgeMixin",
+    "TreePlacementMixin"
+  ],
+  "client": [
+    "client.LeafSectionBuildMixin",
+    "client.LeafLayerMixin",
+    "client.LeafFaceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

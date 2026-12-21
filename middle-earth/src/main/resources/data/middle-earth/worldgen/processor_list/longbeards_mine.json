@@ -1,0 +1,10 @@
+{
+  "processors": [
+    {
+      "processor_type": "middle-earth:mine_shell"
+    },
+    {
+      "processor_type": "middle-earth:longbeards_mine_dress"
+    }
+  ]
+}

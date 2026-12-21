@@ -20,6 +20,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.sevenstars.middleearth.features.smithing.block.SmithingStyle;
+import net.sevenstars.middleearth.client.particle.ParticleBudget;
 import net.sevenstars.middleearth.features.smithing.gui.fuelbox.FuelboxScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -36,6 +37,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.config.GameplayConfigME;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.features.smithing.SmithingBlockEntities;
 import net.sevenstars.middleearth.features.smithing.item.CrucibleLoad;
@@ -61,7 +63,17 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
     public enum Phase { IDLE, LOWERING, DOWN, POURING, RAISING }
 
     public static final int INPUTS = 4, FUEL_SLOTS = 5, SLOT_MAX = 64;
-    public static final int MAX_PROGRESS = 1200, MAX_BOOST = 10, MAX_STORAGE = 64 * 144;
+    public static final int MAX_BOOST = 10;
+
+    /** Progress one melting round needs. */
+    public static int maxProgress() {
+        return GameplayConfigME.CRUCIBLE_MELT_SECONDS * 20;
+    }
+
+    /** Molten metal the pot holds, 144 to an ingot. */
+    public static int maxStorage() {
+        return GameplayConfigME.CRUCIBLE_INGOTS * 144;
+    }
     // animation clock, in ticks: lid travel, tip, pour hold, tip back; the cast lands as the stream ends
     public static final int MOVE = 30, TIP = 16, HOLD = 40, UNTIP = 12, STREAM = 32;
     public static final int TIP_AT = MOVE, POUR_AT = MOVE + TIP, UNTIP_AT = POUR_AT + HOLD, BACK_AT = UNTIP_AT + UNTIP,
@@ -234,12 +246,13 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
             progressCarry += step * (speed() - 1F);
             progress += step + (int) progressCarry;
             progressCarry -= (int) progressCarry;
-            if (progress >= MAX_PROGRESS) {
+            if (progress >= maxProgress()) {
                 progress = 0;
                 AlloyingRecipe made = entry.value();
                 for (int i = 0; i < INPUTS; i++) inventory.get(i).decrement(1);
                 storage += made.amount;
                 metal = CrucibleRecipes.metal(made);
+                if (metal != null && metal.isPowder()) setMould(world, CrucibleMould.NUGGET);
                 recipeStale = true;
                 ExperienceOrbEntity.spawn(world, Vec3d.ofCenter(pos).add(0, 0.6, 0), made.getXp());
                 markDirty();
@@ -255,7 +268,7 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
 
     private boolean fits(AlloyingRecipe made) {
         MetalTypes out = CrucibleRecipes.metal(made);
-        return out != null && storage + made.amount <= MAX_STORAGE && (storage == 0 || out == metal);
+        return out != null && storage + made.amount <= maxStorage() && (storage == 0 || out == metal);
     }
 
     // the first fuel in the fuelbox, an eighth of its furnace time: coal burns 10 seconds
@@ -291,11 +304,13 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
     private void potSmoke(World world, Random random) {
         float up = potUp(phaseTick);
         if (up <= 0 || heat <= 0.05F || random.nextFloat() >= 0.14F * heat * up * (storage > 0 ? 1 : 0.5F)) return;
+        if (random.nextFloat() >= ParticleBudget.scale(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, ParticleBudget.SMOKE_RANGE)
+            || !ParticleBudget.takeSmoke(world)) return;
         float a = CrucibleSection.END * tip(phaseTick) * MathHelper.RADIANS_PER_DEGREE, r = 15 - CrucibleSection.POTY - CrucibleSection.PIVY;
         double x = 8 - r * MathHelper.sin(a), y = CrucibleSection.POTY + CrucibleSection.LIFT * up + CrucibleSection.PIVY + r * MathHelper.cos(a);
         for (int i = random.nextInt(2) + (storage > 0 ? 2 : 1); i > 0; i--) {
             Vec3d at = CrucibleBlock.toWorld(x + (random.nextDouble() - 0.5) * 5, y + random.nextDouble() * 4, 8 + (random.nextDouble() - 0.5) * 5, pos, facing());
-            world.addImportantParticleClient(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, at.x, at.y, at.z, 0, 0.07, 0);
+            world.addImportantParticleClient(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, at.x, at.y, at.z, 0, 0.07, 0);
         }
     }
 
@@ -488,7 +503,7 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
         }
         if (slotOf(item) < 0) slots.add(item.copyWithCount(1));
         int per = CrucibleRecipes.perItem(world, slots, storage > 0 ? metal : MetalTypes.EMPTY, style());
-        return per <= 0 ? 0 : (MAX_STORAGE - storage) / per - items;
+        return per <= 0 ? 0 : (maxStorage() - storage) / per - items;
     }
 
     private boolean canAdd(ServerWorld world, ItemStack item) {
@@ -539,7 +554,7 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
         for (ItemStack in : now) loaded += in.getCount();
         for (ItemStack item : items) kinds.add(item.copyWithCount(1));
         int per = CrucibleRecipes.perItem(world, kinds, storage > 0 ? metal : MetalTypes.EMPTY, style());
-        int room = per <= 0 ? 0 : ((MAX_STORAGE - storage) / per - loaded) / items.size();
+        int room = per <= 0 ? 0 : ((maxStorage() - storage) / per - loaded) / items.size();
         int n = Math.min(Math.min(rounds, room), Math.min(fit, CrucibleWheels.rounds(player, items)));
         if (n <= 0) return 0;
         for (ItemStack item : items) CrucibleWheels.take(player, item, n);
@@ -621,7 +636,7 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
         for (int i = INPUTS; i < held.inputs().size(); i++) ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, held.inputs().get(i).copy());
         storage = held.storage();
         metal = storage > 0 ? Objects.requireNonNullElse(MetalTypes.fromValue(held.metal()), MetalTypes.EMPTY) : MetalTypes.EMPTY;
-        if (storage > 0) setMould(world, storage >= CrucibleMould.INGOT.amount ? CrucibleMould.INGOT : CrucibleMould.NUGGET);
+        if (storage > 0) setMould(world, storage >= CrucibleMould.INGOT.amount && !metal.isPowder() ? CrucibleMould.INGOT : CrucibleMould.NUGGET);
         heat = held.heatAt(world.getTime());
         pot = true;
     }
@@ -653,6 +668,16 @@ public class CrucibleBlockEntity extends BlockEntity implements SidedInventory {
     /** Empty tongs take one cast piece; anything else on a hot mould burns. */
     public void takeCast(ServerWorld world, PlayerEntity player, ItemStack tongs) {
         if (cast.isEmpty()) return;
+        // a cold cast (ithildin dust) comes off whole by hand
+        if (!RefineryTongsItem.isHot(cast)) {
+            player.getInventory().offerOrDrop(cast);
+            cast = ItemStack.EMPTY;
+            world.playSound(null, CrucibleBlock.partPos(pos, facing(), CruciblePart.BENCH), SoundEvents.BLOCK_CHAIN_PLACE,
+                SoundCategory.BLOCKS, 0.6F, 1.3F);
+            markDirty();
+            sync();
+            return;
+        }
         if (tongs.isEmpty()) {
             RefineryTongsItem.burn(world, player);
             return;

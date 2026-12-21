@@ -270,9 +270,9 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         ArrayList<RecipeEntry<ArtisanRecipe>> filteredRecipes = new ArrayList<>();
         for(RecipeEntry<ArtisanRecipe> recipeEntry : this.availableRecipes) {
             if (recipeEntry.value().category.equals(currentCategory)){
-                if (DispositionType.valueOf(recipeEntry.value().disposition.toUpperCase()) == DispositionType.NEUTRAL){
+                if (DispositionType.valueOf(recipeEntry.value().disposition.toUpperCase(java.util.Locale.ROOT)) == DispositionType.NEUTRAL){
                     filteredRecipes.add(recipeEntry);
-                } else if(DispositionType.valueOf(recipeEntry.value().disposition.toUpperCase()) == DispositionType.valueOf(this.disposition.toUpperCase()) || this.isCreative) {
+                } else if(DispositionType.valueOf(recipeEntry.value().disposition.toUpperCase(java.util.Locale.ROOT)) == DispositionType.valueOf(this.disposition.toUpperCase(java.util.Locale.ROOT)) || this.isCreative) {
                     filteredRecipes.add(recipeEntry);
                 }
             }

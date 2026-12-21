@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,half=upper,waterlogged=false": {
+      "model": "middle-earth:block/standing_mirror_top"
+    },
+    "facing=north,half=upper,waterlogged=true": {
+      "model": "middle-earth:block/standing_mirror_top"
+    },
+    "facing=north,half=lower,waterlogged=false": {
+      "model": "middle-earth:block/standing_mirror_bottom"
+    },
+    "facing=north,half=lower,waterlogged=true": {
+      "model": "middle-earth:block/standing_mirror_bottom"
+    },
+    "facing=east,half=upper,waterlogged=false": {
+      "model": "middle-earth:block/standing_mirror_top",
+      "y": 90
+    },
+    "facing=east,half=upper,waterlogged=true": {
+      "model": "middle-earth:block/standing_mirror_top",
+      "y": 90
+    },
+    "facing=east,half=lower,waterlogged=false": {
+      "model": "middle-earth:block/standing_mirror_bottom",
+      "y": 90
+    },
+    "facing=east,half=lower,waterlogged=true": {
+      "model": "middle-earth:block/standing_mirror_bottom",
+      "y": 90
+    },
+    "facing=south,half=upper,waterlogged=false": {
+      "model": "middle-earth:block/standing_mirror_top",
+      "y": 180
+    },
+    "facing=south,half=upper,waterlogged=true": {
+      "model": "middle-earth:block/standing_mirror_top",
+      "y": 180
+    },
+    "facing=south,half=lower,waterlogged=false": {
+      "model": "middle-earth:block/standing_mirror_bottom",
+      "y": 180
+    },
+    "facing=south,half=lower,waterlogged=true": {
+      "model": "middle-earth:block/standing_mirror_bottom",
+      "y": 180
+    },
+    "facing=west,half=upper,waterlogged=false": {
+      "model": "middle-earth:block/standing_mirror_top",
+      "y": 270
+    },
+    "facing=west,half=upper,waterlogged=true": {
+      "model": "middle-earth:block/standing_mirror_top",
+      "y": 270
+    },
+    "facing=west,half=lower,waterlogged=false": {
+      "model": "middle-earth:block/standing_mirror_bottom",
+      "y": 270
+    },
+    "facing=west,half=lower,waterlogged=true": {
+      "model": "middle-earth:block/standing_mirror_bottom",
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "middle-earth:item/held/shaded_soul_lantern"
+    "layer0": "minecraft:item/soul_lantern"
   }
 }
