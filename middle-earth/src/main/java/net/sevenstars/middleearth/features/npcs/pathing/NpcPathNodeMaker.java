@@ -106,7 +106,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             return start;
         PathNode own = getStart(feet);
         PathNode landing = own.type == PathNodeType.OPEN ? getStart(feet.down()) : own;
-        if(canPathThrough(landing.getBlockPos()))
+        // On a pond's rim that is the water, with a bank beside it
+        if(landing.type != PathNodeType.WATER && canPathThrough(landing.getBlockPos()))
             return landing;
         if(start.penalty >= 0)
             return start;
@@ -188,7 +189,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return !VoxelShapes.matchesAnywhere(stairs, front, BooleanBiFunction.AND);
     }
 
-    // Where feet stand in a cell: the floor under it, or what lies in it up to a step. A bucket mid-cell just over a step is hopped on, which vanilla's bare floor would push against; a door's leaf is at the side. Over a gap that piece is the floor itself, a board over a pit included
+    // Where feet stand in a cell: the floor under it, or what lies in it up to a step. A bucket mid-cell just over a step is hopped on, which vanilla's bare floor would push against; a door's leaf is at the side.
     public static double floorY(BlockView world, BlockPos cell, double step) {
         VoxelShape own = world.getBlockState(cell).getCollisionShape(world, cell);
         double floor = getFeetY(world, cell);
@@ -197,8 +198,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         double top = own.getMax(Direction.Axis.Y);
         if(top > step && (top >= 1 || !coversMiddle(own, 0)))
             return floor;
-        BlockPos under = cell.down();
-        return (world.getBlockState(under).getCollisionShape(world, under).isEmpty() ? cell.getY() : floor) + top;
+        return Math.max(floor, cell.getY() + top);
     }
 
     // A diagonal step cuts through both cells beside it, and a door or trapdoor in either one blocks it
@@ -342,7 +342,10 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     // Floor under all four sides of the middle within a step of its top, and its top under the walker's body: a stair, not a piece of a well's rim
-    public static boolean holdsUp(VoxelShape shape, double width, double step) {
+    static boolean holdsUp(VoxelShape shape, double width, double step) {
+        // Most floors, and every open cell of a search asks
+        if(shape == VoxelShapes.fullCube())
+            return true;
         if(shape.isEmpty())
             return false;
         double top = shape.getMax(Direction.Axis.Y);

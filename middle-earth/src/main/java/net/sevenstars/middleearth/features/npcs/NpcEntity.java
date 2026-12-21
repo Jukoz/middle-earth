@@ -53,7 +53,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -76,6 +75,7 @@ import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcPathNodeMaker;
 import net.sevenstars.middleearth.features.npcs.pathing.Openable;
+import net.sevenstars.middleearth.features.npcs.pathing.WakeSpot;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
@@ -577,11 +577,9 @@ public class NpcEntity extends PathAwareEntity {
     // Beside the bed where there is room now, not vanilla's pick of a crate top
     @Override
     public void wakeUp() {
-        BlockPos bed = getSleepingPosition().orElse(null);
-        Direction facing = getSleepingDirection();
+        Optional<BlockPos> bed = getSleepingPosition();
         super.wakeUp();
-        if(bed != null && facing != null)
-            Residents.standBeside(this, bed, facing).ifPresent(this::setPosition);
+        bed.flatMap(at -> WakeSpot.beside(this, at)).ifPresent(this::setPosition);
     }
 
     // The bed's next resident is due after the delay when this one dies, is discarded or leaves the world; unloading changes nothing

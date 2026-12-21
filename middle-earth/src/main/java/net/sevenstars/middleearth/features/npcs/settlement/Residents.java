@@ -9,9 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.EntityPose;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -22,8 +20,6 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -31,7 +27,7 @@ import net.sevenstars.middleearth.features.npcs.NpcHousehold;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
-import net.sevenstars.middleearth.features.npcs.pathing.NpcPathNodeMaker;
+import net.sevenstars.middleearth.features.npcs.pathing.WakeSpot;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,7 +46,6 @@ public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     private static final int LOST_RADIUS = 96;
-    private static final double CARPET = 1 / 16.0;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
 
@@ -188,56 +183,9 @@ public class Residents {
             return;
         }
         // Moved beside the bed once its size is rolled: half the shipped beds have no headroom above them
-        standBeside(npc, bed, facing).ifPresentOrElse(spot -> npc.refreshPositionAndAngles(spot.x, spot.y, spot.z, npc.getYaw(), npc.getPitch()),
+        WakeSpot.beside(npc, bed).ifPresentOrElse(spot -> npc.refreshPositionAndAngles(spot.x, spot.y, spot.z, npc.getYaw(), npc.getPitch()),
                 () -> LOG.warn("No room beside bed {}", bed.toShortString()));
         LOG.debug("Resident {} at bed {}, refuge {}", npcClass.registryKey().getValue(), bed.toShortString(), refuge);
         set(world, bed, Either.left(npc.getUuid()));
-    }
-
-    // A spot right beside the bed where the body, at its own size, touches no block and has a floor under it
-    // Vanilla wakes sleepers by the size of their type, on top of crates or behind a wall
-    public static Optional<Vec3d> standBeside(NpcEntity npc, BlockPos bed, Direction facing) {
-        // The bed's level, then down to the floor under a bunk. A cell up last: the floor round a sunken bed, or else a crate's top
-        for(int[] levels : new int[][]{{0, -1, -2}, {1}}) {
-            Optional<Vec3d> closedIn = Optional.empty();
-            for(int level : levels)
-                for(BlockPos half : List.of(bed, bed.offset(facing.getOpposite())))
-                    for(Direction side : Direction.Type.HORIZONTAL) {
-                        BlockPos cell = half.offset(side).up(level);
-                        Optional<Vec3d> spot = standIn(npc, cell);
-                        if(spot.isPresent() && hasWayOn(npc, cell, spot.get().y))
-                            return spot;
-                        if(closedIn.isEmpty())
-                            closedIn = spot;
-                    }
-            if(closedIn.isPresent())
-                return closedIn;
-        }
-        return Optional.empty();
-    }
-
-    // A spot beside it, its floor within a step
-    private static boolean hasWayOn(NpcEntity npc, BlockPos cell, double floor) {
-        for(Direction side : Direction.Type.HORIZONTAL)
-            for(int level = -1; level <= 1; level++)
-                if(standIn(npc, cell.offset(side).up(level)).filter(next -> Math.abs(next.y - floor) <= npc.getStepHeight()).isPresent())
-                    return true;
-        return false;
-    }
-
-    // Feet on a carpet in the cell, else on what is under it. Furniture in the cell leaves no room, and a bed or a fence's top is no floor
-    private static Optional<Vec3d> standIn(NpcEntity npc, BlockPos cell) {
-        World world = npc.getEntityWorld();
-        VoxelShape own = world.getBlockState(cell).getCollisionShape(world, cell);
-        BlockState under = world.getBlockState(cell.down());
-        boolean carpet = !own.isEmpty() && own.getMax(Direction.Axis.Y) <= CARPET;
-        VoxelShape floor = carpet ? own : under.getCollisionShape(world, cell.down());
-        if(!carpet && (under.getBlock() instanceof BedBlock || floor.getMax(Direction.Axis.Y) > 1))
-            return Optional.empty();
-        // The path maker's floor, so it can walk off
-        if(!NpcPathNodeMaker.holdsUp(floor, npc.getWidth(), npc.getStepHeight()))
-            return Optional.empty();
-        Vec3d spot = new Vec3d(cell.getX() + 0.5, cell.getY() - (carpet ? 0 : 1) + floor.getMax(Direction.Axis.Y), cell.getZ() + 0.5);
-        return world.isSpaceEmpty(npc, npc.getDimensions(EntityPose.STANDING).getBoxAt(spot)) ? Optional.of(spot) : Optional.empty();
     }
 }
