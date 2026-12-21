@@ -30,12 +30,17 @@ public class NpcMoveControl extends MoveControl {
             boolean climbing = entity.isClimbing();
             boolean dropping = targetY < entity.getY() - entity.getStepHeight();
             // On a ladder, or stepping down more than a step (a 9/16 bed is a step), the walk goes without the hop
-            if(climbing || dropping) {
+            if(climbing || dropping || besideLeaf()) {
                 walkWithoutHop(climbing, dropping);
                 return;
             }
         }
         super.tick();
+    }
+
+    // Vanilla spares doors and fences its hop but not trapdoors: in the cell of a hearth's upright fire guard the hop cleared the leaf and landed in the fire
+    private boolean besideLeaf() {
+        return targetY <= entity.getY() + entity.getStepHeight() && entity.getEntityWorld().getBlockState(entity.getBlockPos()).isIn(BlockTags.TRAPDOORS);
     }
 
     // Vanilla reads the target, and the navigation sets it again each tick
