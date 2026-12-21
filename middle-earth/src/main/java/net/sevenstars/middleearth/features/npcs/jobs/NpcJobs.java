@@ -42,7 +42,7 @@ public class NpcJobs {
         context.register(POTTER, tradeAt(StationKind.HEARTH));
         context.register(WOODCUTTER, tradeAt(StationKind.WOOD_PILE)
                 .gear(holding(Items.IRON_AXE)));
-        context.register(MINER, tradeAt()
+        context.register(MINER, tradeAt(StationKind.ROCK)
                 .gear(holding(Items.IRON_PICKAXE)));
         context.register(BEEKEEPER, tradeAt(StationKind.HIVE));
         context.register(INNKEEPER, tradeAt(StationKind.HEARTH, StationKind.OVEN));

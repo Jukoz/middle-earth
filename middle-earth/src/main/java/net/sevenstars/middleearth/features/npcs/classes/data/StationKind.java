@@ -12,6 +12,8 @@ public enum StationKind implements StringIdentifiable {
     WOOD_PILE,
     HIVE,
     GRINDSTONE,
+    // A rock face or an ore, never dug away
+    ROCK,
     // Worked where it lies, not at a bench
     FIELD,
     // The open cell an animal stands in. Its floor is what is worked
