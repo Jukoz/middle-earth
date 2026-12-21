@@ -211,7 +211,17 @@ public class Residents {
             }
         }
         BlockPos pastFoot = foot.offset(facing.getOpposite());
-        return nook != null ? Optional.of(nook) : Optional.of(pastFoot).filter(pos -> isFreeFloor(world, pos, true));
+        if(nook != null || isFreeFloor(world, pastFoot, true))
+            return Optional.of(nook != null ? nook : pastFoot);
+        // A bed sunk in the floor has that floor a cell up, round the open space over it or over the step down to its foot. On the bed the tallest orc has its head in a lean-to's thatch and cannot walk off
+        for(BlockPos over : new BlockPos[]{bed.up(), foot.up(), pastFoot.up()}) {
+            if(!world.getBlockState(over).getCollisionShape(world, over).isEmpty())
+                continue;
+            for(Direction side : Direction.Type.HORIZONTAL)
+                if(isFreeFloor(world, over.offset(side), false))
+                    return Optional.of(over.offset(side));
+        }
+        return Optional.empty();
     }
 
     // Feet on the floor or a carpet: a footboard's cell has a full-height shape vanilla would stand on top of
