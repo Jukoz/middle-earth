@@ -220,9 +220,7 @@ public class StructureEditSession {
             return null;
         }
 
-        SessionStore store = SessionStore.of(world.getServer());
-        int gap = store.gapOf(builder);
-        List<Piece> placed = PieceLayout.spread(assembled, gap);
+        List<Piece> placed = PieceLayout.spread(assembled, SessionStore.of(world.getServer()).gapOf(builder));
         BlockBox whole = PieceLayout.boundsOf(placed);
         BlockPos corner = cornerFor.apply(new Vec3i(whole.getBlockCountX(), whole.getBlockCountY(), whole.getBlockCountZ()));
         Vec3i move = new Vec3i(corner.getX() - whole.getMinX(), corner.getY() - whole.getMinY(), corner.getZ() - whole.getMinZ());
@@ -230,6 +228,16 @@ public class StructureEditSession {
         for(Piece piece : placed)
             pieces.add(new Piece(piece.template(), piece.origin().add(move), piece.rotation(), piece.box().offset(move.getX(), move.getY(), move.getZ()), piece.loaded()));
 
+        return open(world, builder, id, seed, pieces);
+    }
+
+    // One template alone. Unlike a structure block it keeps the animals and the open cells when saved
+    public static StructureEditSession loadPiece(ServerWorld world, UUID builder, Identifier id, StructureTemplate template, BlockPos corner) {
+        BlockBox box = TemplateSnapshot.boxOf(template, corner, BlockRotation.NONE);
+        return open(world, builder, id, 0, List.of(new Piece(id, corner, BlockRotation.NONE, box, new NbtCompound())));
+    }
+
+    private static StructureEditSession open(ServerWorld world, UUID builder, Identifier id, long seed, List<Piece> pieces) {
         close(world, builder);
         TemplateSnapshot.fill(world, PieceLayout.boundsOf(pieces), Blocks.AIR.getDefaultState());
         List<Piece> loaded = new ArrayList<>();
@@ -238,10 +246,11 @@ public class StructureEditSession {
         // A piece changes the blocks along its seam after the earlier one was read, so read them all again
         loaded.replaceAll(piece -> new Piece(piece.template(), piece.origin(), piece.rotation(), piece.box(), TemplateSnapshot.read(world, piece, null)));
         StructureEditSession session = new StructureEditSession(builder, world.getRegistryKey(), id, seed, loaded);
+        SessionStore store = SessionStore.of(world.getServer());
         store.put(session);
         BuilderSync.refresh(world.getServer(), builder);
         WorldFreeze.pause(world.getServer());
-        StructureEditing.log("loaded %s from the seed %d, %d apart, %d pieces in %s".formatted(id, seed, gap, loaded.size(), PieceLayout.boundsOf(loaded)));
+        StructureEditing.log("loaded %s from the seed %d, %d apart, %d pieces in %s".formatted(id, seed, store.gapOf(builder), loaded.size(), PieceLayout.boundsOf(loaded)));
         for(Piece piece : loaded)
             StructureEditing.log("  piece %s turned %s in %s".formatted(piece.template(), piece.rotation().asString(), piece.box()));
         return session;
