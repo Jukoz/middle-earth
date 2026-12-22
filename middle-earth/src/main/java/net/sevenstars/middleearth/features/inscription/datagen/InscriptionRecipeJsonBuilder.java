@@ -1,10 +1,6 @@
 package net.sevenstars.middleearth.features.inscription.datagen;
 
-import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementCriterion;
-import net.minecraft.advancement.AdvancementRequirements;
-import net.minecraft.advancement.AdvancementRewards;
-import net.minecraft.advancement.criterion.RecipeUnlockedCriterion;
 import net.minecraft.data.recipe.CraftingRecipeJsonBuilder;
 import net.minecraft.data.recipe.RecipeExporter;
 import net.minecraft.enchantment.Enchantment;
@@ -16,7 +12,6 @@ import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.features.inscription.recipe.InscriptionRecipe;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +26,6 @@ public class InscriptionRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     private List<String> inputWords;
     private Ingredient chiselInput;
     private int levelCost;
-    private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
     private String group;
 
     private final RegistryEntryLookup<Item> registryLookup;
@@ -65,13 +59,8 @@ public class InscriptionRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 
     @Override
     public void offerTo(RecipeExporter exporter, RegistryKey<Recipe<?>> recipeKey) {
-        this.validate(recipeKey);
-        Advancement.Builder builder = exporter.getAdvancementBuilder().criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeKey)).rewards(AdvancementRewards.Builder.recipe(recipeKey)).criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
-        Objects.requireNonNull(builder);
-        this.criteria.forEach(builder::criterion);
-        InscriptionRecipe inscriptionRecipeBuilder = new InscriptionRecipe(this.enchant, this.level, this.inputWords, this.chiselInput, this.levelCost);
-        exporter.accept(recipeKey, inscriptionRecipeBuilder, builder.build(MiddleEarth.idFilePath( "recipes",
-                this.category.getName(), "inscription%s%s".formatted(enchant.getKey().get().getValue().getPath(), level))));
+        // No unlock advancement, the recipe book ignores these
+        exporter.accept(recipeKey, new InscriptionRecipe(this.enchant, this.level, this.inputWords, this.chiselInput, this.levelCost), null);
     }
 
     public static InscriptionRecipeJsonBuilder createInscriptionRecipe(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, RegistryEntry<Enchantment> enchant, int level, int levelCost) {
@@ -86,13 +75,6 @@ public class InscriptionRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 
     @Override
     public InscriptionRecipeJsonBuilder criterion(String string, AdvancementCriterion<?> advancementCriterion) {
-        this.criteria.put(string, advancementCriterion);
         return this;
-    }
-
-    private void validate(RegistryKey<Recipe<?>> recipeKey) {
-        if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + recipeKey);
-        }
     }
 }
