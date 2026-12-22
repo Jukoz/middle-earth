@@ -40,7 +40,6 @@ import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.item.consume.UseAction;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
@@ -114,7 +113,7 @@ public class NpcEntity extends PathAwareEntity {
     private @Nullable UUID party;
     // A resident saved with a class the data no longer has: its bed is given up and it goes on its first tick
     private boolean classGone;
-    private Race.Intelligence band = Race.Intelligence.RASH;
+    private Race.Intelligence band = Race.Intelligence.CAREFUL;
     private boolean takesStairs;
     // What it swaps the weapon in its hand for, a blade beside a bow
     private ItemStack sidearm = ItemStack.EMPTY;
@@ -370,10 +369,10 @@ public class NpcEntity extends PathAwareEntity {
         }
     }
 
-    // Its trade's tool, in hand while it works and put away after. Nothing for one with no tool
+    // Its trade's tool, in hand while it works and put away after. Nothing for one with no work
     public void holdTool(boolean working) {
-        identity().job().flatMap(job -> job.value().tool())
-                .ifPresent(tool -> equipStack(EquipmentSlot.MAINHAND, working ? new ItemStack(tool) : ItemStack.EMPTY));
+        identity().job().flatMap(job -> job.value().work())
+                .ifPresent(work -> equipStack(EquipmentSlot.MAINHAND, working ? new ItemStack(work.tool()) : ItemStack.EMPTY));
     }
 
     // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders
@@ -443,17 +442,16 @@ public class NpcEntity extends PathAwareEntity {
             alarm.call(world, this, target);
     }
 
+    // Nor the mount of a player it can't target, one in creative
     @Override
     public boolean canTarget(LivingEntity target) {
-        return NpcSchedule.withinReach(this, target) && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target);
+        return NpcSchedule.withinReach(this, target) && NpcRelations.regards(this, target) == AffinityLevel.HOSTILE && super.canTarget(target)
+                && (!(target.getControllingPassenger() instanceof PlayerEntity rider) || super.canTarget(rider));
     }
 
-    // What it will walk into, set with the target so the path maker reads a field per node: its race's band while it fights,
-    // careful while it flees or stands, rash with no target
+    // The drop it takes, set with the target so the path maker reads a field per node: its race's while it fights
     private void judgeRisk() {
-        band = getTarget() == null ? Race.Intelligence.RASH
-                : fights() ? getRace().getIntelligence()
-                : Race.Intelligence.CAREFUL;
+        band = fights() ? getRace().getIntelligence() : Race.Intelligence.CAREFUL;
     }
 
     // A stroll goes down no drop of more than a block, so none it can't climb back up. Not once it has a target: the melee goal searches before the stroll stops
@@ -465,8 +463,8 @@ public class NpcEntity extends PathAwareEntity {
     public int getSafeFallDistance() {
         return switch(band) {
             case RECKLESS -> getEntityWorld().getHeight();
-            case RASH -> takesStairs && getTarget() == null ? 1 : super.getSafeFallDistance();
-            case CAREFUL -> getSafeFallDistance(0);
+            case RASH -> super.getSafeFallDistance();
+            case CAREFUL -> takesStairs && getTarget() == null ? 1 : getSafeFallDistance(0);
         };
     }
 
@@ -487,7 +485,7 @@ public class NpcEntity extends PathAwareEntity {
     // Arrows are never short. Vanilla loads a crossbow only from this, and a mob has no quiver to look in
     @Override
     public ItemStack getProjectileType(ItemStack weapon) {
-        return weapon.getItem() instanceof RangedWeaponItem ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
+        return Gear.isRanged(weapon) ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
     }
 
     // A spear's minimum reach is for a player's jab; a mob walks right up and could never strike
@@ -499,16 +497,12 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     public boolean holdsRanged() {
-        return isRanged(getMainHandStack());
+        return Gear.isRanged(getMainHandStack());
     }
 
     // A blade to its bow or a bow to its blade. A command can leave it with two of a kind, and those are not swapped
     public boolean hasSidearm() {
-        return !sidearm.isEmpty() && isRanged(sidearm) != holdsRanged();
-    }
-
-    private static boolean isRanged(ItemStack stack) {
-        return stack.getItem() instanceof RangedWeaponItem;
+        return !sidearm.isEmpty() && Gear.isRanged(sidearm) != holdsRanged();
     }
 
     public void setSidearm(ItemStack sidearm) {
@@ -519,6 +513,8 @@ public class NpcEntity extends PathAwareEntity {
         clearActiveItem();
         ItemStack held = getMainHandStack();
         equipStack(EquipmentSlot.MAINHAND, sidearm);
+        // Vanilla does this on the next tick, after a blow struck in this one
+        exchangeModifiers(held, getMainHandStack());
         sidearm = held;
     }
 
@@ -565,21 +561,11 @@ public class NpcEntity extends PathAwareEntity {
         return NpcRelations.regards(this, other).isFriendly();
     }
 
-    // Vanilla forgets the attacker after 5 seconds, a grudge lasts longer. Friends are forgiven, a player only so often
     @Override
     public void setAttacker(@Nullable LivingEntity attacker) {
         super.setAttacker(attacker);
-        if(attacker == null || !(getEntityWorld() instanceof ServerWorld world))
-            return;
-        if(NpcRelations.regards(this, attacker).isFriendly()) {
-            if(!(attacker instanceof PlayerEntity player))
-                return;
-            if(alarm.forgives(player, world.getTime())) {
-                NpcSpeech.tell(this, player, NpcSpeech.Tone.WRONGED);
-                return;
-            }
-        }
-        alarm.bearGrudge(attacker, world.getTime());
+        if(attacker != null && getEntityWorld() instanceof ServerWorld world)
+            alarm.struckBy(world, this, attacker);
     }
 
     // It turns to the player and says a word. Its walk ends, so that it stops to look.
@@ -646,11 +632,8 @@ public class NpcEntity extends PathAwareEntity {
         if(getVehicle() instanceof LivingEntity mount && mount.getControllingPassenger() == this)
             Mount.release(mount);
         super.onDeath(source);
-        // No slip: its site turns on a player it had no quarrel with. An enemy may still pick them off one by one
-        if(getEntityWorld() instanceof ServerWorld world && source.getAttacker() instanceof PlayerEntity player && !NpcRelations.isEnemy(this, player)) {
-            alarm.bearGrudge(player, world.getTime());
-            alarm.call(world, this, player);
-        }
+        if(getEntityWorld() instanceof ServerWorld world)
+            alarm.killedBy(world, this, source.getAttacker());
     }
 
     // Killed or discarded

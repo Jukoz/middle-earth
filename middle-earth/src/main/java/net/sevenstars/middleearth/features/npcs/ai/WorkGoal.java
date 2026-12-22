@@ -15,13 +15,13 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
-import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
-import java.util.List;
+import java.util.Optional;
 
-// At its station in work hours it faces the block and works it, a stroke on an interval, for a job with station kinds. Nothing is made
+// At its station in work hours it faces the block and works it, a stroke on an interval, for a job with work. Nothing is made
 // A stall is linked by the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
 // A goal and not a look set once a second, as the look control turns back to the body after two ticks
 public class WorkGoal extends Goal {
@@ -47,13 +47,13 @@ public class WorkGoal extends Goal {
     public boolean canStart() {
         if((npc.age + npc.getId()) % 20 != 0 || npc.getRandom().nextInt(3) != 0 || npc.hasVehicle() || !NpcSchedule.atLink(npc) || !npc.isInPositionTargetRange())
             return false;
-        List<StationKind> stations = npc.identity().job().map(job -> job.value().stations()).orElse(List.of());
-        if(stations.isEmpty())
+        Optional<NpcJob.Work> work = npc.identity().job().flatMap(job -> job.value().work());
+        if(work.isEmpty())
             return false;
         link = npc.getPositionTarget();
         World world = npc.getEntityWorld();
         // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
-        boolean stall = stations.contains(StationKind.STALL) && world.getBlockState(link).getCollisionShape(world, link).isEmpty();
+        boolean stall = work.get().stall() && world.getBlockState(link).getCollisionShape(world, link).isEmpty();
         if(stall && world.getEntitiesByClass(AnimalEntity.class, new Box(link).expand(STALL_REACH), Entity::isAlive).isEmpty())
             return false;
         block = stall ? link.down() : link;

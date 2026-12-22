@@ -15,68 +15,106 @@ import java.util.UUID;
 
 public class NpcAlarm {
     // Vanilla forgets attackers after 5 seconds, which would end fights with neutrals
-    private static final long GRUDGE_TICKS = SharedConstants.TICKS_PER_MINUTE;
-    // Blows of a friendly player let go within a grudge's time, as they can be a slip in a melee. The next one is a grudge
+    private static final long MEMORY_TICKS = SharedConstants.TICKS_PER_MINUTE;
+    // Blows of a friendly player let go within that time, as they can be a slip in a melee. More are a grudge
     private static final int FORGIVEN = 2;
 
-    // Offender to the tick the grudge ends, not saved
-    private final Map<UUID, Long> grudges = new HashMap<>();
-    // Friendly player to its blows so far, not saved
-    private final Map<UUID, Slips> slips = new HashMap<>();
-    // Last target called about or answered, until the tick the call may be made again: once per enemy a minute, and helpers do not call in turn
-    private @Nullable UUID raised;
-    private long raisedUntil;
+    // By offender, not saved
+    private final Map<UUID, Blows> blows = new HashMap<>();
+    // Enemy to the tick it may shout about it again, after its own shout or one in its hearing. Not saved
+    private final Map<UUID, Long> heard = new HashMap<>();
+    // Enemy to the tick it may call for help against it again, after its own call or one it came to. Not saved
+    private final Map<UUID, Long> called = new HashMap<>();
 
-    private record Slips(int blows, long end) {
-    }
-
-    public void bearGrudge(Entity offender, long now) {
-        grudges.values().removeIf(end -> end <= now);
-        grudges.put(offender.getUuid(), now + GRUDGE_TICKS);
+    private record Blows(int count, long lapse) {
+        // A slip does not put off the end of the others, a grudge starts its time again
+        Blows plus(Blows more) {
+            int sum = count + more.count;
+            return new Blows(sum, sum > FORGIVEN ? more.lapse : lapse);
+        }
     }
 
     public boolean hasGrudgeAgainst(Entity other, long now) {
-        return grudges.getOrDefault(other.getUuid(), 0L) > now;
+        Blows from = blows.get(other.getUuid());
+        return from != null && from.count > FORGIVEN && from.lapse > now;
     }
 
-    // Counts the blow, and says whether it is let go
-    public boolean forgives(PlayerEntity friend, long now) {
-        slips.values().removeIf(slip -> slip.end() <= now);
-        return slips.merge(friend.getUuid(), new Slips(1, now + GRUDGE_TICKS), (old, blow) -> new Slips(old.blows() + 1, blow.end())).blows() <= FORGIVEN;
+    public void bearGrudge(Entity offender, long now) {
+        count(offender, FORGIVEN + 1, now);
+    }
+
+    private void count(Entity offender, int count, long now) {
+        blows.values().removeIf(old -> old.lapse <= now);
+        blows.merge(offender.getUuid(), new Blows(count, now + MEMORY_TICKS), Blows::plus);
+    }
+
+    // Friends are forgiven, a player only so often
+    void struckBy(ServerWorld world, NpcEntity npc, LivingEntity attacker) {
+        long now = world.getTime();
+        Entity offender = NpcRelations.judged(attacker);
+        if(!NpcRelations.regards(npc, offender).isFriendly())
+            bearGrudge(offender, now);
+        else if(offender instanceof PlayerEntity player) {
+            count(player, 1, now);
+            if(!hasGrudgeAgainst(player, now))
+                NpcSpeech.tell(npc, player, NpcSpeech.Tone.WRONGED);
+        }
+    }
+
+    // No slip: its site turns on a player it had no quarrel with, called about before or not. An enemy may still pick them off one by one
+    void killedBy(ServerWorld world, NpcEntity npc, @Nullable Entity killer) {
+        if(killer == null || !(NpcRelations.judged(killer) instanceof PlayerEntity player) || NpcRelations.isEnemy(npc, player))
+            return;
+        bearGrudge(player, world.getTime());
+        raise(world, npc, player);
+    }
+
+    // Once a minute for each enemy
+    public void call(ServerWorld world, NpcEntity caller, LivingEntity target) {
+        if(isOver(called, NpcRelations.judged(target), world.getTime()))
+            raise(world, caller, target);
     }
 
     // Each helper is told the enemy struck it, and its revenge goal does the rest. A player with a grudge is called on
     // too when no faction makes it an enemy, and the helpers share the grudge, as it can be their friend
-    public void call(ServerWorld world, NpcEntity caller, LivingEntity target) {
+    private void raise(ServerWorld world, NpcEntity caller, LivingEntity target) {
         long now = world.getTime();
-        if(target.getUuid().equals(raised) && now < raisedUntil)
+        Entity offender = NpcRelations.judged(target);
+        remember(called, offender, now);
+        boolean wronged = offender instanceof PlayerEntity && hasGrudgeAgainst(offender, now);
+        if(!NpcRelations.isEnemy(caller, offender) && !wronged)
             return;
-        stamp(target, now);
-        boolean wronged = target instanceof PlayerEntity && hasGrudgeAgainst(target, now);
-        if(!NpcRelations.isEnemy(caller, target) && !wronged)
-            return;
-        // One voice for all who come, none if it was its death
-        if(target instanceof PlayerEntity player && caller.isAlive())
+        if(offender instanceof PlayerEntity player && isOver(heard, player, now))
             NpcSpeech.tell(caller, player, NpcSpeech.Tone.FOE);
+        remember(heard, offender, now);
         double range = caller.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
-        // One further from the enemy than it follows would drop it the next tick
-        for(NpcEntity helper : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> answers(other, caller) && follows(other, target))) {
-            helper.alarm().stamp(target, now);
-            if(wronged)
-                helper.alarm().bearGrudge(target, now);
-            helper.setAttacker(target);
+        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> isMate(other, caller))) {
+            // One voice for all, those who stay out of it too. They can still call for help when it is their turn
+            remember(mate.alarm().heard, offender, now);
+            LivingEntity fought = mate.getTarget();
+            // One in a fight of its own is left to it, and one further from the enemy than it follows would drop it the next tick
+            boolean comes = fought == null && mate.isFighter() && follows(mate, target);
+            if(wronged && (comes || fought != null && NpcRelations.judged(fought) == offender))
+                mate.alarm().bearGrudge(offender, now);
+            if(comes) {
+                remember(mate.alarm().called, offender, now);
+                mate.setAttacker(target);
+            }
         }
     }
 
-    private void stamp(LivingEntity target, long now) {
-        raised = target.getUuid();
-        raisedUntil = now + GRUDGE_TICKS;
+    private static void remember(Map<UUID, Long> ends, Entity enemy, long now) {
+        ends.values().removeIf(end -> end <= now);
+        ends.put(enemy.getUuid(), now + MEMORY_TICKS);
     }
 
-    // A friend of the same site or the same party, free to fight. One in a fight of its own is left to it
-    private static boolean answers(NpcEntity helper, NpcEntity caller) {
-        return helper != caller && helper.isFighter() && helper.getTarget() == null && helper.isTeammate(caller)
-                && (sameSite(helper, caller) || helper.party().equals(caller.party()));
+    private static boolean isOver(Map<UUID, Long> ends, Entity enemy, long now) {
+        return ends.getOrDefault(enemy.getUuid(), 0L) <= now;
+    }
+
+    // A friend of the same site or the same party
+    private static boolean isMate(NpcEntity npc, NpcEntity caller) {
+        return npc != caller && npc.isTeammate(caller) && (sameSite(npc, caller) || npc.party().equals(caller.party()));
     }
 
     private static boolean follows(NpcEntity helper, LivingEntity target) {

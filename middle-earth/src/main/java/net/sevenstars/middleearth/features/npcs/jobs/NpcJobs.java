@@ -1,17 +1,16 @@
 package net.sevenstars.middleearth.features.npcs.jobs;
 
-import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
-import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
 import net.sevenstars.middleearth.item.FoodItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
+import java.util.Optional;
 
 public class NpcJobs {
     // [TRADES]
@@ -33,37 +32,26 @@ public class NpcJobs {
     public static final RegistryKey<NpcJob> PRISONER = key("prisoner");
 
     public static void bootstrap(Registerable<NpcJob> context) {
-        context.register(FARMER, tradeAt(StationKind.FIELD)
-                .tool(Items.IRON_HOE));
-        context.register(BAKER, tradeAt(StationKind.OVEN)
-                // A peel, for the loaves
-                .tool(Items.WOODEN_SHOVEL));
-        context.register(SMITH, tradeAt(StationKind.FORGE, StationKind.GRINDSTONE)
-                .tool(SmithingItems.SMITHING_HAMMER));
-        context.register(COOK, tradeAt(StationKind.HEARTH, StationKind.OVEN)
-                .tool(Items.BOWL));
-        context.register(POTTER, tradeAt(StationKind.HEARTH)
-                .tool(Items.FLOWER_POT));
-        context.register(WOODCUTTER, tradeAt(StationKind.WOOD_PILE)
-                .tool(Items.IRON_AXE));
-        context.register(MINER, tradeAt(StationKind.ROCK)
-                .tool(Items.IRON_PICKAXE));
-        context.register(BEEKEEPER, tradeAt(StationKind.HIVE)
-                .tool(Items.SHEARS));
-        context.register(INNKEEPER, tradeAt(StationKind.HEARTH, StationKind.OVEN)
-                .tool(FoodItemsME.MEAT_BOWL));
-        context.register(STABLES_MASTER, tradeAt(StationKind.STALL)
-                .tool(FoodItemsME.SACK_OF_HORSEFEED));
+        context.register(FARMER, trade(Items.IRON_HOE));
+        // A peel, for the loaves
+        context.register(BAKER, trade(Items.WOODEN_SHOVEL));
+        context.register(SMITH, trade(SmithingItems.SMITHING_HAMMER));
+        context.register(COOK, trade(Items.BOWL));
+        context.register(POTTER, trade(Items.FLOWER_POT));
+        context.register(WOODCUTTER, trade(Items.IRON_AXE));
+        context.register(MINER, trade(Items.IRON_PICKAXE));
+        context.register(BEEKEEPER, trade(Items.SHEARS));
+        context.register(INNKEEPER, trade(FoodItemsME.MEAT_BOWL));
+        context.register(STABLES_MASTER, NpcJob.trade(Routine.TIMID_DAY, new NpcJob.Work(FoodItemsME.SACK_OF_HORSEFEED, true)));
         context.register(LORD, NpcJob.duty());
-        context.register(PRISONER, NpcJob.duty(Routine.DAY)
-                .gear(Gear.builder().none(EquipmentSlot.MAINHAND).none(EquipmentSlot.OFFHAND)));
+        context.register(PRISONER, new NpcJob(NpcJob.Category.DUTY, Optional.of(Routine.DAY), NpcJob.UNARMED, Optional.empty()));
     }
 
     private static RegistryKey<NpcJob> key(String name) {
         return RegistryKey.of(DynamicRegistriesME.NPC_JOB, MiddleEarth.id(name));
     }
 
-    private static NpcJob tradeAt(StationKind... stations) {
-        return NpcJob.trade(Routine.TIMID_DAY, stations);
+    private static NpcJob trade(Item tool) {
+        return NpcJob.trade(Routine.TIMID_DAY, new NpcJob.Work(tool, false));
     }
 }

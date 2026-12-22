@@ -9,53 +9,53 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.StringIdentifiable;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
-import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
 // Comes from the bed, on top of the class. Without a routine the npc keeps its class's.
-// The gear is only the slots the job overrides. The stations are what its work is done at, the tool what it holds there and nowhere else
-public record NpcJob(Category category, Optional<Routine> routine, Gear gear, List<StationKind> stations, Optional<Item> tool) {
+// The gear is only the slots the job overrides
+public record NpcJob(Category category, Optional<Routine> routine, Gear gear, Optional<Work> work) {
     public static final Codec<NpcJob> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Category.CODEC.fieldOf("category").forGetter(job -> job.category()),
             Routine.CODEC.optionalFieldOf("routine").forGetter(job -> job.routine()),
             Gear.CODEC.optionalFieldOf("gear", Gear.EMPTY).forGetter(job -> job.gear()),
-            StationKind.CODEC.listOf().optionalFieldOf("stations", List.of()).forGetter(job -> job.stations()),
-            Registries.ITEM.getCodec().optionalFieldOf("tool").forGetter(job -> job.tool())
-    ).apply(instance, (category, routine, gear, stations, tool) -> new NpcJob(category, routine, gear, stations, tool)));
+            Work.CODEC.optionalFieldOf("work").forGetter(job -> job.work())
+    ).apply(instance, (category, routine, gear, work) -> new NpcJob(category, routine, gear, work)));
 
     public static String nameKey(RegistryKey<NpcJob> key) {
         return key.getValue().toTranslationKey(DynamicRegistriesME.NPC_JOB.getValue().getPath());
     }
 
-    // A trade carries no weapon of its class
-    private static final Gear UNARMED = Gear.builder().none(EquipmentSlot.MAINHAND).build();
+    // Nothing of its class in either hand
+    public static final Gear UNARMED = Gear.builder().none(EquipmentSlot.MAINHAND).none(EquipmentSlot.OFFHAND).build();
 
+    // Putting the tool away would take a duty's weapon with it
     public NpcJob {
-        stations = List.copyOf(stations);
+        if(category == Category.DUTY && work.isPresent())
+            throw new IllegalArgumentException("A duty cannot have work, it carries its class's weapon");
     }
 
-    public static NpcJob trade(Routine routine, StationKind... stations) {
-        return new NpcJob(Category.TRADE, Optional.of(routine), UNARMED, List.of(stations), Optional.empty());
+    public static NpcJob trade(Routine routine, Work work) {
+        return new NpcJob(Category.TRADE, Optional.of(routine), UNARMED, Optional.of(work));
     }
 
     public static NpcJob duty() {
-        return new NpcJob(Category.DUTY, Optional.empty(), Gear.EMPTY, List.of(), Optional.empty());
+        return new NpcJob(Category.DUTY, Optional.empty(), Gear.EMPTY, Optional.empty());
     }
 
     public static NpcJob duty(Routine routine) {
-        return new NpcJob(Category.DUTY, Optional.of(routine), Gear.EMPTY, List.of(), Optional.empty());
+        return new NpcJob(Category.DUTY, Optional.of(routine), Gear.EMPTY, Optional.empty());
     }
 
-    public NpcJob gear(Gear.Builder gear) {
-        return new NpcJob(category, routine, gear.build(), stations, tool);
-    }
-
-    public NpcJob tool(Item tool) {
-        return new NpcJob(category, routine, gear, stations, Optional.of(tool));
+    // Done at the bed's links, the tool in hand there and nowhere else
+    // A stall is linked by the open cell its animal stands in, and its floor is what is worked
+    public record Work(Item tool, boolean stall) {
+        public static final Codec<Work> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Registries.ITEM.getCodec().fieldOf("tool").forGetter(work -> work.tool()),
+                Codec.BOOL.optionalFieldOf("stall", false).forGetter(work -> work.stall())
+        ).apply(instance, (tool, stall) -> new Work(tool, stall)));
     }
 
     // A trade replaces the class name (Shire Baker), a duty keeps it (Gondor Knight)

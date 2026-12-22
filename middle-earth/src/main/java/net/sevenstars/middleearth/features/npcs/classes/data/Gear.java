@@ -6,8 +6,10 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Util;
+import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.dynamic.Codecs;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -52,15 +54,26 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots, Opti
         });
         WeightedPool<List<ItemStack>> offHand = slots.get(EquipmentSlot.OFFHAND);
         if(offHand != null && !npc.holdsRanged() && !TwoHandedItems.isTwoHanded(npc.getMainHandStack())) {
-            ItemStack held = pick(offHand, npc);
-            if(!npc.getMainHandStack().isIn(ItemTags.SPEARS) || !held.contains(DataComponentTypes.WEAPON))
-                npc.equipStack(EquipmentSlot.OFFHAND, held.copy());
+            WeightedPool<List<ItemStack>> fitting = npc.getMainHandStack().isIn(ItemTags.SPEARS) ? withoutWeapons(offHand) : offHand;
+            if(!fitting.isEmpty())
+                npc.equipStack(EquipmentSlot.OFFHAND, pick(fitting, npc).copy());
         }
         npc.setSidearm(sidearm.filter(pool -> npc.holdsRanged()).map(pool -> pick(pool, npc).copy()).orElse(ItemStack.EMPTY));
     }
 
     private static ItemStack pick(WeightedPool<List<ItemStack>> pool, NpcEntity npc) {
         return Util.getRandom(pool.get(npc.getRandom()), npc.getRandom());
+    }
+
+    // A row keeps its weight for as long as one of its stacks is left
+    private static WeightedPool<List<ItemStack>> withoutWeapons(WeightedPool<List<ItemStack>> pool) {
+        return WeightedPool.of(pool.getEntries().stream()
+                .map(row -> new Weighted<>(row.value().stream().filter(stack -> !stack.contains(DataComponentTypes.WEAPON)).toList(), row.weight()))
+                .filter(row -> !row.value().isEmpty()).toList());
+    }
+
+    public static boolean isRanged(ItemStack stack) {
+        return stack.getItem() instanceof RangedWeaponItem;
     }
 
     public static Builder builder() {
@@ -97,11 +110,17 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots, Opti
         }
 
         public Builder sidearm(GearPool pool) {
+            if(sidearm.isPresent())
+                throw new IllegalStateException("Gear sidearm is set twice");
             sidearm = Optional.of(pool.build(EquipmentSlot.MAINHAND));
             return this;
         }
 
         public Gear build() {
+            WeightedPool<List<ItemStack>> mainHand = slots.get(EquipmentSlot.MAINHAND);
+            boolean ranged = mainHand != null && mainHand.getEntries().stream().flatMap(row -> row.value().stream()).anyMatch(Gear::isRanged);
+            if(ranged != sidearm.isPresent())
+                throw new IllegalStateException(ranged ? "Gear can roll a bow or a crossbow but has no sidearm" : "Gear has a sidearm but no bow or crossbow to go with it");
             return new Gear(slots, sidearm);
         }
     }

@@ -27,8 +27,10 @@ public class NpcSpeech {
         say(npc, player, raceLine(npc, tone));
     }
 
+    // The blow that kills comes here too
     private static void say(NpcEntity npc, PlayerEntity player, Text line) {
-        player.sendMessage(Text.translatable("chat.type.text", npc.getDisplayName(), line), true);
+        if(npc.isAlive())
+            player.sendMessage(Text.translatable("chat.type.text", npc.getDisplayName(), line), true);
     }
 
     public static Text line(NpcEntity npc, PlayerEntity player) {

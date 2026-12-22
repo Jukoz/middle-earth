@@ -22,7 +22,7 @@ public class Race {
     private static final String COMMAND_LEAVE_FIELD = "command_leave";
     private static final String INTELLIGENCE_FIELD = "intelligence";
 
-    // How much harm an npc of the race walks into to reach its target
+    // The drop an npc of the race takes to reach its target: any, one its health can bear, or none that hurts
     public enum Intelligence implements StringIdentifiable {
         RECKLESS, RASH, CAREFUL;
 

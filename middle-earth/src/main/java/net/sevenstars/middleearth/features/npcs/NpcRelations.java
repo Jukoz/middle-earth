@@ -22,9 +22,7 @@ public final class NpcRelations {
             return AffinityLevel.ALLY;
         if(!takeSides(npc, judged))
             return AffinityLevel.NEUTRAL;
-        // The blow may have come from the mount
-        long now = npc.getEntityWorld().getTime();
-        if(npc.alarm().hasGrudgeAgainst(judged, now) || npc.alarm().hasGrudgeAgainst(other, now))
+        if(npc.alarm().hasGrudgeAgainst(judged, npc.getEntityWorld().getTime()))
             return AffinityLevel.HOSTILE;
         return standing(npc, judged);
     }
@@ -39,8 +37,8 @@ public final class NpcRelations {
         return !standsApart(npc) && !(judged instanceof NpcEntity otherNpc && standsApart(otherNpc));
     }
 
-    // A mount is judged by its rider
-    private static Entity judged(Entity other) {
+    // A mount is judged by its rider, and its blows are the rider's
+    static Entity judged(Entity other) {
         Entity rider = other.getControllingPassenger();
         return rider != null && rider != other ? rider : other;
     }
@@ -71,7 +69,7 @@ public final class NpcRelations {
     }
 
     private static AffinityLevel ofPlayer(Faction own, PlayerEntity player) {
-        if(player.getEntityWorld().isClient() || !player.canTakeDamage())
+        if(player.getEntityWorld().isClient())
             return AffinityLevel.NEUTRAL;
         // Good factions leave a player with no faction alone
         return playerFaction(player).map(faction -> ofFaction(own, faction))

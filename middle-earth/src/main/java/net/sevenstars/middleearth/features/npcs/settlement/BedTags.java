@@ -20,7 +20,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.chunk.WorldChunk;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.features.npcs.classes.data.StationKind;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
@@ -178,13 +177,9 @@ public class BedTags {
         return classes(tag, nest.get()).stream().filter(key -> defined.getOptional(key).isEmpty()).findFirst().map(key -> "class " + key.getValue() + " is not defined");
     }
 
-    public static List<StationKind> stations(RegistryWrapper.WrapperLookup registries, BedTag tag) {
-        return job(registries, tag).map(job -> job.value().stations()).orElse(List.of());
-    }
-
-    // A job that works at stations, and nothing to work at. The resident still lives there
+    // A job with work, and nothing to work at. The resident still lives there
     public static boolean needsLinks(RegistryWrapper.WrapperLookup registries, BedTag tag) {
-        return tag.links().isEmpty() && !stations(registries, tag).isEmpty();
+        return tag.links().isEmpty() && job(registries, tag).flatMap(job -> job.value().work()).isPresent();
     }
 
     public static boolean rolls(RegistryWrapper.WrapperLookup registries, RegistryKey<Place> place, RegistryKey<NpcClass> npcClass) {

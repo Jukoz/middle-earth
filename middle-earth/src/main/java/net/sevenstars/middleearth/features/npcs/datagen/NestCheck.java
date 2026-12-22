@@ -103,14 +103,16 @@ public class NestCheck implements DataProvider {
         }
     }
 
-    // Data the game cannot use fails, and so does a watch that does not match the classes the nest can roll. A host needs a watch exactly when it can roll
-    // a class that is not flagged and keeps shifts, since a flagged class keeps night hours and never reads one
+    // Data the game cannot use fails, and so does a job with nowhere to do its work, and a watch that does not match the classes the nest can roll.
+    // A host needs a watch exactly when it can roll a class that is not flagged and keeps shifts, since a flagged class keeps night hours and never reads one
     private static void bedProblems(BedTag tag, String at, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
         Optional<String> unusable = BedTags.unusable(registries, tag);
         if(unusable.isPresent()) {
             failures.add(at + unusable.get());
             return;
         }
+        if(BedTags.needsLinks(registries, tag))
+            failures.add(at + "a " + BedTags.pretty(tag.job().orElseThrow()) + " with no link to work at");
         Optional<NpcJob> job = BedTags.job(registries, tag).map(RegistryEntry::value);
         RegistryWrapper.Impl<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
         boolean shifts = BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().map(key -> classes.getOrThrow(key).value())
