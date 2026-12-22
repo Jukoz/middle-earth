@@ -124,14 +124,13 @@ public class Residents {
     private static void tick(ServerWorld world) {
         Set<BlockPos> queued = world.getAttachedOrCreate(PENDING);
         long now = world.getTime();
-        // A due bed that is not loaded waits for its load event
         if(now % 20 == 0)
             record(world).forEach((bed, entry) -> entry.ifRight(due -> {
-                if(due <= now && world.isPosLoaded(bed))
+                if(due <= now && canSettle(world, bed))
                     queued.add(bed);
             }));
         for(BlockPos bed : List.copyOf(queued)) {
-            if(!world.isPosLoaded(bed))
+            if(!canSettle(world, bed))
                 continue;
             queued.remove(bed);
             Either<UUID, Long> entry = record(world).get(bed);
@@ -143,6 +142,11 @@ public class Residents {
             else if(tag == null && entry != null && entry.right().isPresent())
                 forget(world, bed);
         }
+    }
+
+    // Looking for a spot beside it would load the chunk next to its own
+    private static boolean canSettle(ServerWorld world, BlockPos bed) {
+        return world.isRegionLoaded(bed.getX() - WakeSpot.REACH, bed.getZ() - WakeSpot.REACH, bed.getX() + WakeSpot.REACH, bed.getZ() + WakeSpot.REACH);
     }
 
     // The bed lost its tag, so its resident goes: at once when it is loaded, otherwise it no longer holds the bed and leaves at its next check

@@ -16,7 +16,10 @@ import java.util.Optional;
 // Where a sleeper stands once out of bed: the body, at its own size, touches no block and has a floor under it
 // Vanilla goes by the size of the type, and wakes sleepers on top of crates or behind a wall
 public class WakeSpot {
+    // Lower than what the path maker walks over: nobody gets up onto a wood pile
     private static final double CARPET = 1 / 16.0;
+    // Blocks from the bed's head to the furthest one read: the way on from a spot past the foot, and vanilla's look round the body there
+    public static final int REACH = 4;
 
     public static Optional<Vec3d> beside(NpcEntity npc, BlockPos bed) {
         World world = npc.getEntityWorld();
@@ -63,12 +66,12 @@ public class WakeSpot {
         if(npc.getType().isInvalidSpawn(in) || npc.getType().isInvalidSpawn(under) || !in.getFluidState().isEmpty())
             return Optional.empty();
         VoxelShape own = in.getCollisionShape(world, cell);
-        boolean carpet = !own.isEmpty() && own.getMax(Direction.Axis.Y) <= CARPET;
-        VoxelShape floor = carpet ? own : under.getCollisionShape(world, cell.down());
-        if(!carpet && (under.getBlock() instanceof BedBlock || floor.getMax(Direction.Axis.Y) > 1))
-            return Optional.empty();
         // The path maker's floor, so it can walk off
-        return NpcPathNodeMaker.holdsUp(floor, npc.getWidth(), npc.getStepHeight()) ? fit(npc, carpet ? cell : cell.down(), floor) : Optional.empty();
+        if(own.getMax(Direction.Axis.Y) <= CARPET && NpcPathNodeMaker.holdsUp(own, npc.getWidth(), npc.getStepHeight()))
+            return fit(npc, cell, own);
+        VoxelShape floor = under.getCollisionShape(world, cell.down());
+        boolean stands = !(under.getBlock() instanceof BedBlock) && !NpcPathNodeMaker.isTooTall(floor) && NpcPathNodeMaker.holdsUp(floor, npc.getWidth(), npc.getStepHeight());
+        return stands ? fit(npc, cell.down(), floor) : Optional.empty();
     }
 
     // On top of the shape in that cell, if the body has room there

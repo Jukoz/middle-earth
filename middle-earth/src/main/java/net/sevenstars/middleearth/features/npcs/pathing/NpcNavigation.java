@@ -11,6 +11,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Set;
 
 public class NpcNavigation extends MobNavigation {
     // At 64 vanilla refused a 49 block path around a house
@@ -19,14 +20,17 @@ public class NpcNavigation extends MobNavigation {
     private static final float SEARCH = 4;
     // Blocks from the walker or its home point within which a block change may open or close its way
     private static final int NEARBY = 16;
+    // Ticks between replans, as vanilla
+    private static final int REPLAN_INTERVAL = 20;
 
     // World time of the last such change that was not a door or gate
     private long changedNearby;
-    // The length cap of each search that had one, by the path it found. Weak and by identity: a path's hash moves as it is walked
-    private final Map<Path, Integer> caps = new MapMaker().weakKeys().makeMap();
-    // The cap the path being walked was found with, 0 for none, and the one a replan under way searches with
-    private int walkedCap;
-    private int replanCap;
+    // What each path was searched with. Weak and by identity: a path's hash moves as it is walked
+    private final Map<Path, Search> searches = new MapMaker().weakKeys().makeMap();
+    // The one of the path last set off on. Vanilla keeps only its last search, walked or not
+    private @Nullable Search walked;
+
+    private record Search(BlockPos target, int distance, int length) {}
 
     public NpcNavigation(MobEntity mob, World world) {
         super(mob, world);
@@ -44,24 +48,30 @@ public class NpcNavigation extends MobNavigation {
     // Vanilla keeps a finished path when the new one has the same nodes, and a walker one step short would never set off
     @Override
     public boolean startMovingAlong(@Nullable Path path, double speed) {
+        // The path under way may be an older one with the same nodes
+        if(path != null && path != currentPath)
+            walked = searches.get(path);
         if(isIdle())
             stop();
-        walkedCap = path == null ? 0 : caps.getOrDefault(path, 0);
         return super.startMovingAlong(path, speed);
     }
 
+    // Vanilla hands back the path under way when the last search had this target, even one for somewhere else
     @Override
-    public @Nullable Path findPathTo(BlockPos target, int distance, int maxLength) {
-        Path path = super.findPathTo(target, distance, maxLength);
-        if(path != null)
-            caps.put(path, maxLength);
+    protected @Nullable Path findPathToAny(Set<BlockPos> targets, int range, boolean above, int distance, float length) {
+        Path underWay = currentPath;
+        if(walked == null || !targets.contains(walked.target()))
+            currentPath = null;
+        Path path = super.findPathToAny(targets, range, above, distance, length);
+        currentPath = underWay;
+        if(path != null && path != underWay)
+            searches.put(path, new Search(path.getTarget(), distance, (int) length));
         return path;
     }
 
-    // Vanilla replans with the full follow range, which would turn a short walk into a long one
     @Override
-    public @Nullable Path findPathTo(BlockPos target, int distance) {
-        return replanCap > 0 ? findPathTo(target, distance, replanCap) : super.findPathTo(target, distance);
+    public @Nullable BlockPos getTargetPos() {
+        return walked == null ? null : walked.target();
     }
 
     public long changedNearby() {
@@ -81,18 +91,16 @@ public class NpcNavigation extends MobNavigation {
         return replan;
     }
 
-    // Vanilla can't search in mid-air and drops the path, so wait until it lands. tick() retries
+    // Vanilla replans to its last search's target, with the full follow range, and even a walk that was stopped
+    // It can't search in mid-air and drops the path, so wait until it lands. tick() retries
     @Override
     public void recalculatePath() {
-        if(isAtValidPosition()) {
-            replanCap = walkedCap;
-            try {
-                super.recalculatePath();
-            } finally {
-                replanCap = 0;
-            }
-        } else
-            inRecalculationCooldown = true;
+        inRecalculationCooldown = !isAtValidPosition() || world.getTime() - lastRecalculateTime <= REPLAN_INTERVAL;
+        if(inRecalculationCooldown || currentPath == null || walked == null)
+            return;
+        currentPath = null;
+        currentPath = findPathTo(walked.target(), walked.distance(), walked.length());
+        lastRecalculateTime = world.getTime();
     }
 
     // Vanilla counts a node as reached from the cell before it or from a block below

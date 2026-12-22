@@ -292,10 +292,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         Openable kind = Openable.of(state);
         if(kind != Openable.GATE && kind != Openable.LARGE_DOOR || state.get(Properties.OPEN))
             return type;
-        BlockState below = context.getBlockState(probe.set(x, y - 1, z));
-        boolean floor = !below.getCollisionShape(context.getWorld(), probe).isEmpty()
-                && !(Openable.of(below) == Openable.GATE || below.isIn(BlockTags.FENCES) || below.isIn(BlockTags.WALLS));
-        return floor ? PathNodeType.WALKABLE_DOOR : type;
+        VoxelShape below = context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe);
+        return below.isEmpty() || isTooTall(below) ? type : PathNodeType.WALKABLE_DOOR;
     }
 
     @Override
@@ -317,8 +315,8 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         VoxelShape own = context.getBlockState(probe.set(x, y, z)).getCollisionShape(context.getWorld(), probe);
         VoxelShape below = context.getBlockState(probe.set(x, y - 1, z)).getCollisionShape(context.getWorld(), probe);
         if(!coversMiddle(own, 0)) {
-            // Never on a fence or a wall's top, which vanilla walks where a roof comes down to it
-            if(below.getMax(Direction.Axis.Y) > 1)
+            // Vanilla walks it where a roof comes down to it
+            if(isTooTall(below))
                 return PathNodeType.BLOCKED;
             // Vanilla takes an open trapdoor's leaf, a ladder's panel or a composter's rim for a floor
             if(!holdsUp(below, mob.getWidth(), mob.getStepHeight()))
@@ -341,6 +339,11 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         return type == PathNodeType.OPEN ? PathNodeType.BLOCKED : type;
     }
 
+    // A fence, a wall or a shut gate: no top to stand on
+    static boolean isTooTall(VoxelShape shape) {
+        return shape.getMax(Direction.Axis.Y) > 1;
+    }
+
     // Floor under all four sides of the middle within a step of its top, and its top under the walker's body: a stair, not a piece of a well's rim
     static boolean holdsUp(VoxelShape shape, double width, double step) {
         // Most floors, and every open cell of a search asks
@@ -350,12 +353,10 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
             return false;
         double top = shape.getMax(Direction.Axis.Y);
         for(int x = -1; x <= 1; x += 2)
-            for(int z = -1; z <= 1; z += 2) {
-                double px = 0.5 + x * MIDDLE;
-                double pz = 0.5 + z * MIDDLE;
-                if(!VoxelShapes.matchesAnywhere(shape, VoxelShapes.cuboid(px - EDGE, Math.max(top - step, 0), pz - EDGE, px + EDGE, top, pz + EDGE), BooleanBiFunction.AND))
+            for(int z = -1; z <= 1; z += 2)
+                // The axes after Y are z, then x
+                if(shape.getEndingCoord(Direction.Axis.Y, 0.5 + z * MIDDLE, 0.5 + x * MIDDLE) <= top - step)
                     return false;
-            }
         return inColumn(shape, width, top - EDGE, top);
     }
 

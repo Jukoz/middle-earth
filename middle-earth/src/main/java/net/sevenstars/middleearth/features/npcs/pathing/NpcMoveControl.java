@@ -73,10 +73,16 @@ public class NpcMoveControl extends MoveControl {
         entity.setSidewaysSpeed(0);
     }
 
+    // Within a step up or down: on a path or a slab the feet are inside the floor's own cell, and the cell to stand in is the one above
     private boolean hasFloor(float forward, float sideways) {
         Vec3d ahead = new Vec3d(sideways, 0, forward).normalize().multiply(LOOK_AHEAD).rotateY(-entity.getYaw() * MathHelper.RADIANS_PER_DEGREE);
-        BlockPos cell = BlockPos.ofFloored(entity.getEntityPos().add(ahead));
-        return entity.getNavigation().getNodeMaker().getDefaultNodeType(entity, cell) == PathNodeType.WALKABLE;
+        Vec3d at = entity.getEntityPos().add(ahead);
+        for(int y = MathHelper.ceil(at.y - entity.getStepHeight()); y <= MathHelper.floor(at.y + entity.getStepHeight()); y++) {
+            PathNodeType type = entity.getNavigation().getNodeMaker().getDefaultNodeType(entity, BlockPos.ofFloored(at.x, y, at.z));
+            if(type == PathNodeType.WALKABLE || type == PathNodeType.WATER_BORDER)
+                return true;
+        }
+        return false;
     }
 
     // The navigation sets the target again each tick
