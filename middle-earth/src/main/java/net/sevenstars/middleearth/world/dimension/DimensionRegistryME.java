@@ -60,12 +60,15 @@ public class DimensionRegistryME {
         ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
         player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
         if(setSpawnPoint){
-            ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), player.getYaw(), 0.0F), true);
-            player.setSpawnPoint(respawn, true);
+            setRespawnPoint(player, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), player.getYaw());
         }
         Race race = PlayerDataService.getPlayerRace(player, player.getEntityWorld());
         if(race != null)
             RaceUtil.updateRace(player, race, false);
+    }
+
+    public static void setRespawnPoint(ServerPlayerEntity player, BlockPos pos, float yaw) {
+        player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, pos, yaw, 0), true), true);
     }
 
     public static boolean isInMiddleEarth(World world){

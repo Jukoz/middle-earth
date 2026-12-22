@@ -4269,7 +4269,7 @@
   "command.middle-earth.set.spawn.overworld.success": "Votre nouveau point de retour dans le monde principal se trouve à [%s, %s, %s](xyz)",
   "command.middle-earth.teleport.player.spawn.middle_earth.no_spawn": "Aucun point d'apparition en Terre du Milieu n'est assigné à %s",
   "command.middle-earth.teleport.player.spawn.middle_earth.success": "%s a été téléporté à son point d'apparition en Terre du Milieu <%s> à [%s, %s, %s](xyz)",
-  "command.middle-earth.teleport.player.spawn.overworld.no_spawn": "Une erreur est survenue lors de la téléportation de %s vers son point de retour dans le monde principal",
+  "command.middle-earth.teleport.player.spawn.overworld.error": "Une erreur est survenue lors de la téléportation de %s vers son point de retour dans le monde principal",
   "command.middle-earth.teleport.player.spawn.overworld.success": "%s a été téléporté à son point de retour dans le monde principal à [%s, %s, %s](xyz)",
   "command.middle-earth.teleport.player.to.spawn.middle_earth.error": "%s n'a pas pu être téléporté à <%s>",
   "command.middle-earth.teleport.player.to.spawn.middle_earth.success": "%s a été téléporté à <%s> à [%s, %s, %s](xyz)",

@@ -6,6 +6,12 @@ import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
+import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.utils.ColorsME;
+import org.apache.commons.lang3.ArrayUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -23,6 +29,15 @@ public class CommandUtils {
             com = com.replace(COMMAND_PLAYER_REPLACEMENT, player.getName().getString());
             commandManager.parseAndExecute(commandSource, com);
         }
+    }
+
+    // Without a named player it's about whoever ran it. With one, the key gets ".player" and the name comes first
+    public static Text message(ColorsME color, String action, @Nullable ServerPlayerEntity named, String key, Object... args) {
+        String prefix = "command.%s.%s.".formatted(MiddleEarth.MOD_ID, action);
+        MutableText text = named == null
+                ? Text.translatable(prefix + key, args)
+                : Text.translatable(prefix + "player." + key, ArrayUtils.addFirst(args, named.getName()));
+        return text.withColor(color.color);
     }
 
     public static void simpleCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> executes, String player, LiteralArgumentBuilder<ServerCommandSource> executes2) {
