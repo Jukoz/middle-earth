@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import com.mojang.serialization.Codec;
 
 // What the builder's client needs from the server, as attachments on the player that are sent to that player only
 public class BuilderSync {
@@ -43,7 +44,7 @@ public class BuilderSync {
 
     // Created here so loading the class at mod init registers them on both sides
     public static final AttachmentType<Boolean> NO_CLIP = AttachmentRegistry.create(MiddleEarth.id("builder_no_clip"),
-            builder -> builder.copyOnDeath().syncWith(PacketCodecs.BOOLEAN, AttachmentSyncPredicate.targetOnly()));
+            builder -> builder.persistent(Codec.BOOL).copyOnDeath().syncWith(PacketCodecs.BOOLEAN, AttachmentSyncPredicate.targetOnly()));
     // The pieces of the builder's loaded structure in the dimension they are in
     public static final AttachmentType<List<ShownPiece>> PIECES = AttachmentRegistry.create(MiddleEarth.id("builder_pieces"),
             builder -> builder.syncWith(ShownPiece.CODEC.collect(PacketCodecs.toList()), AttachmentSyncPredicate.targetOnly()));
@@ -61,7 +62,10 @@ public class BuilderSync {
     private static final Identifier AFTER_COPY = MiddleEarth.id("structure_edit_after_copy");
 
     public static void register() {
-        ServerPlayerEvents.JOIN.register(BuilderSync::refresh);
+        ServerPlayerEvents.JOIN.register(player -> {
+            SessionStore.joined(player);
+            refresh(player);
+        });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> refresh(player));
         ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, AFTER_COPY);
         ServerPlayerEvents.AFTER_RESPAWN.register(AFTER_COPY, (old, respawned, alive) -> refresh(respawned));

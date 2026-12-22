@@ -328,7 +328,7 @@ public class CommandStructureEdit {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         int cleared = TestStructures.clearTests(source.getWorld(), player.getUuid());
         if(cleared == 0) {
-            source.sendError(Text.literal("Nothing to take away: no test structure of yours in this dimension since the server started"));
+            source.sendError(Text.literal("Nothing to take away: no test structure of yours in this dimension"));
             return 0;
         }
         int count = cleared;
@@ -555,7 +555,7 @@ public class CommandStructureEdit {
                 source.sendFeedback(() -> Text.literal("Took away %d generated structure%s, their blocks and the entities inside them".formatted(tests, tests == 1 ? "" : "s")), false);
                 return 1;
             }
-            if(single) {
+            if(single || WorldFreeze.endAbsentSingles(source.getServer())) {
                 source.sendFeedback(() -> Text.literal("The world runs again. The template stays where it was loaded"), false);
                 return 1;
             }

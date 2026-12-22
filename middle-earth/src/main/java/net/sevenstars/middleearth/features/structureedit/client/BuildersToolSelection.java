@@ -145,7 +145,7 @@ public class BuildersToolSelection {
                 .ifPresent(section -> client.setScreen(new BuildSectionScreen(section)));
     }
 
-    private static void unselect() {
+    public static void unselect() {
         boundsAnchor = null;
         boundsFirst = null;
         jigsaw = null;
