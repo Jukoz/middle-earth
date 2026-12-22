@@ -122,6 +122,12 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
         return this.interactionManager.getGameMode() == GameMode.CREATIVE;
     }
 
+    @Inject(method = "playerTick", at = @At("HEAD"), cancellable = true)
+    private void freezeInLimbo(CallbackInfo ci) {
+        if(DimensionRegistryME.isInLimbo(this.getEntityWorld()))
+            ci.cancel();
+    }
+
     @Inject(method = "tick", at = @At("HEAD"))
     public void tick(CallbackInfo ci) {
         PlayerMovementData.addAFKTime((IEntityDataSaver) this,1);

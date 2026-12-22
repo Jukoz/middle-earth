@@ -7,7 +7,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.world.dimension.DimensionTypes;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
@@ -83,15 +82,14 @@ public class FactionUtil {
         }
         if(!player.isCreative() && player.getMainHandStack().getItem() instanceof StarlightPhialItem)
             player.getMainHandStack().decrement(1);
-        if(DimensionRegistryME.isInOverworld(world))
-            PlayerDataService.setOrigin(player, world, DimensionTypes.OVERWORLD.getValue(), player.getBlockPos());
+        PlayerDataService.saveOrigin(player);
         teleportToFactionSpawn(player);
     }
 
     private static void sendTitle(ServerPlayerEntity player, Faction faction, String subtitleKey) {
         ServerPlayNetworking.send(player, new TitleMessagePacket(new TitleMessage(faction.getFullName(),
                 Text.translatable(subtitleKey.formatted(MiddleEarth.MOD_ID)),
-                TitleDivider.STAR, TitleTheme.of(faction.getDisposition()))));
+                TitleDivider.LOOP, TitleTheme.of(faction.getDisposition()))));
     }
 
     private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws SpawnIdentifierException {

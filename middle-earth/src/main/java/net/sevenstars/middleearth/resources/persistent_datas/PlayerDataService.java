@@ -143,6 +143,11 @@ public class PlayerDataService {
         }
         return new OriginAggregate(dimensionId, originPos);
     }
+    // Where returning to the overworld takes them
+    public static void saveOrigin(ServerPlayerEntity player) {
+        if(DimensionRegistryME.isInOverworld(player.getEntityWorld()))
+            setOrigin(player, player.getEntityWorld(), DimensionTypes.OVERWORLD.getValue(), player.getBlockPos());
+    }
     public static boolean setOrigin(ServerPlayerEntity player, World world, Identifier dimensionId, BlockPos originPos) {
         if(world.getRegistryManager().getOptional(RegistryKeys.DIMENSION_TYPE).get() instanceof Registry<DimensionType> registry){
             if(registry.get(dimensionId) != null){

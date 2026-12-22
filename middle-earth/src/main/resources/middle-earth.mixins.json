@@ -26,6 +26,7 @@
     "PlayerEntityMixin",
     "PotionEntityMixin",
     "PowderSnowBlockMixin",
+    "PrepareSpawnTaskMixin",
     "RepairItemRecipeMixin",
     "ServerPlayerEntityMixin",
     "ServerPlayNetworkHandlerMixin",

@@ -709,7 +709,7 @@ public class TranslationEntries {
             put(of(LangCategory.SCREEN, "button.zoom_out"), "Zoom In");
             put(of(LangCategory.SCREEN, "button.zoom_in"), "Zoom Out");
             put(of(LangCategory.SCREEN, "button.confirm"), "Confirm");
-            put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction , ");
+            put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction: ");
             put(of(LangCategory.SCREEN, "information.races"), "Race");
             put(of(LangCategory.SCREEN, "information.races.many"), "Races");
             put(of(LangCategory.SCREEN, "information.description"), "Description");

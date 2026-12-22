@@ -42,6 +42,10 @@ public class DimensionRegistryME {
     public static RegistryKey<World> OW_WORLD_KEY =
             RegistryKey.of(RegistryKeys.WORLD, OW_DIMENSION_KEY.getValue());
 
+    // An empty void where new players wait until they have picked a faction
+    public static final RegistryKey<World> LIMBO_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, MiddleEarth.id("limbo"));
+    public static final Vec3d LIMBO_POS = new Vec3d(0.5, 1, 0.5);
+
     public static void register() {
         Registry.register(Registries.CHUNK_GENERATOR, ME_DIMENSION_ID, MiddleEarthChunkGenerator.CODEC);
         ME_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, ME_DIMENSION_ID);
@@ -73,6 +77,10 @@ public class DimensionRegistryME {
 
     public static boolean isInMiddleEarth(World world){
         return world.getRegistryKey().getValue().equals(ME_DIMENSION_ID);
+    }
+
+    public static boolean isInLimbo(World world){
+        return world.getRegistryKey().equals(LIMBO_WORLD_KEY);
     }
 
     public static boolean isInOverworld(World world){

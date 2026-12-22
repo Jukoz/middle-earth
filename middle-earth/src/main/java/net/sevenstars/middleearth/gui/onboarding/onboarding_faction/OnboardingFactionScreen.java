@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.util.Window;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -32,6 +33,7 @@ import net.sevenstars.middleearth.gui.utils.widgets.SearchBarWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.map.FactionSelectionMapWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.text.TextBlockWidget;
 import net.sevenstars.middleearth.resources.datas.factions.data.BannerData;
+import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 import java.awt.*;
 import java.util.Arrays;
@@ -42,6 +44,15 @@ public class OnboardingFactionScreen extends Screen {
     private static final Identifier MAP_UI_IDENTIFIER = Identifier.of(MiddleEarth.MOD_ID,"textures/gui/faction_selection_map.png");
     private static final Identifier BUTTON_UI_IDENTIFIER = Identifier.of(MiddleEarth.MOD_ID,"textures/gui/faction_selection_buttons.png");
     private static final int TEXT_COLOR = Color.BLACK.getRGB();
+    private static final int BUTTON_WIDTH = 52;
+    private static final int BUTTON_HEIGHT = 18;
+    private static final int PANEL_WIDTH = 169;
+    private static final int PANEL_HEIGHT = 207;
+    private static final int PANEL_GAP = 3;
+    // From the panel's right edge to the banner's left
+    private static final int BANNER_INSET = 48;
+    // Information panel with a column on each side
+    private static final int LAYOUT_WIDTH = PANEL_WIDTH + 2 * (PANEL_GAP + CycledSelectionWidget.TOTAL_WIDTH);
 
     public class OnboardingFactionScreenElements {
         //region [Event Senders]
@@ -62,14 +73,14 @@ public class OnboardingFactionScreen extends Screen {
         //endregion
         //region [Text and Displays]
         public DrawablePanel informationPanel =
-                new DrawablePanel(169, 207, 0, 0, Identifier.of(MiddleEarth.MOD_ID,"textures/gui/faction_selection.png"));
+                new DrawablePanel(PANEL_WIDTH, PANEL_HEIGHT, 0, 0, Identifier.of(MiddleEarth.MOD_ID,"textures/gui/faction_selection.png"));
         public DrawablePanel mapPanel =
                 new DrawablePanel(124, 124, 0, 0, MAP_UI_IDENTIFIER);
 
         public ModelPart bannerField;
         public Text factionName;
         public Text subfactionName;
-        public TextBlockWidget raceList = new TextBlockWidget(0,0, informationPanel.width - 10, 30);
+        public TextBlockWidget raceList = new TextBlockWidget(0,0, informationPanel.width - BANNER_INSET - 8, 30);
         public TextBlockWidget descriptionTextBlock;
         public List<BannerData.BannerPatternWithColor> bannerComponents;
         public DyeColor bannerColor;
@@ -122,8 +133,7 @@ public class OnboardingFactionScreen extends Screen {
     // Esc opens the pause menu so they can still quit, and the screen comes back on resume
     @Override
     public void close() {
-        if(controller.isMandatory()){
-            controller.reopenWhenNoScreen();
+        if(DimensionRegistryME.isInLimbo(client.world)){
             this.client.setScreen(new GameMenuScreen(true));
             return;
         }
@@ -133,6 +143,7 @@ public class OnboardingFactionScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        shrinkToFit();
         elements = new OnboardingFactionScreenElements();
 
         elements.bannerField = this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.STANDING_BANNER_FLAG).getChild("flag");
@@ -171,7 +182,7 @@ public class OnboardingFactionScreen extends Screen {
 
         // PlayerFactionPayload Randomizer
         elements.npcRandomizerButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.faction_randomizer"),
-                x -> this.controller.randomizeNpc()).build();
+                x -> this.controller.randomizeNpc()).size(BUTTON_WIDTH, BUTTON_HEIGHT).build();
         addDrawableChild(elements.npcRandomizerButton);
 
         // Map Widget
@@ -207,11 +218,11 @@ public class OnboardingFactionScreen extends Screen {
 
         // Random spawn selection
         elements.fullRandomizerButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.full_randomizer"),
-                x -> controller.randomizeAll()).build();
+                x -> controller.randomizeAll()).size(BUTTON_WIDTH, BUTTON_HEIGHT).build();
         addDrawableChild(elements.fullRandomizerButton);
 
         elements.spawnConfirmButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.confirm"),
-                x -> controller.confirmSelection()).build();
+                x -> controller.confirmSelection()).size(BUTTON_WIDTH, BUTTON_HEIGHT).build();
         addDrawableChild(elements.spawnConfirmButton);
 
         elements.factionName = ((MutableText)Text.of("N/A")).formatted(Formatting.BOLD).formatted(Formatting.DARK_GRAY);
@@ -220,8 +231,25 @@ public class OnboardingFactionScreen extends Screen {
         elements.descriptionTextBlock = new TextBlockWidget(0,0, elements.informationPanel.width - 9,textRenderer.fontHeight * 10);
         elements.descriptionTextBlock.setText(List.of(Text.of("N/A")));
 
-        this.elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount());
+        this.elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount(), this.controller::assignNewSpawnIndex);
         Arrays.stream(this.elements.mapWidget.getButtons()).forEach(this::addDrawableChild);
+    }
+
+    // Lowers the GUI scale while open if the columns would be cut off
+    private void shrinkToFit() {
+        Window window = client.getWindow();
+        int fitting = Math.max(1, Math.min(window.getFramebufferWidth() / LAYOUT_WIDTH, window.getFramebufferHeight() / PANEL_HEIGHT));
+        if(fitting >= window.getScaleFactor()) return;
+        window.setScaleFactor(fitting);
+        width = window.getScaledWidth();
+        height = window.getScaledHeight();
+    }
+
+    @Override
+    public void removed() {
+        Window window = client.getWindow();
+        window.setScaleFactor(window.calculateScaleFactor(client.options.getGuiScale().getValue(), client.forcesUnicodeFont()));
+        super.removed();
     }
 
     //region [GUI Render]
@@ -247,7 +275,7 @@ public class OnboardingFactionScreen extends Screen {
         // Nothing
 
         // Display right panel
-        int rightPanelStartX = this.elements.informationPanel.startX + this.elements.informationPanel.width + 5;
+        int rightPanelStartX = this.elements.informationPanel.startX + this.elements.informationPanel.width + PANEL_GAP;
         int rightPanelStartY = this.elements.informationPanel.startY;
 
         this.elements.mapPanel.draw(context, rightPanelStartX, rightPanelStartY);
@@ -309,7 +337,7 @@ public class OnboardingFactionScreen extends Screen {
                 RegistryEntry<BannerPattern> pattern = bannerPatternRegistry.get().getEntry(entry.pattern);
                 bannerBuilder.add(pattern, entry.color);
             }
-            int bannerX = elements.informationPanel.startX + elements.informationPanel.width - 48;
+            int bannerX = elements.informationPanel.startX + elements.informationPanel.width - BANNER_INSET;
             int bannerY = elements.informationPanel.startY + 8;
             context.state.addSpecialElement(new BannerResultWithScaleGuiElementRenderState(this.elements.bannerField, DyeColor.GRAY, bannerBuilder.build(), bannerX, 0, bannerX + 40, bannerY + 80, 32f, context.scissorStack.peekLast()));
         }
@@ -359,7 +387,6 @@ public class OnboardingFactionScreen extends Screen {
         startY = this.elements.informationPanel.startY + this.elements.informationPanel.height - elements.fullRandomizerButton.getHeight();
 
         this.elements.fullRandomizerButton.setPosition(startX, startY);
-        this.elements.fullRandomizerButton.setDimensions(52, 18);
 
         context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
                 this.elements.fullRandomizerButton.getX(), this.elements.fullRandomizerButton.getY(), 103, this.elements.fullRandomizerButton.isFocused() || this.elements.fullRandomizerButton.isMouseOver(mouseX, mouseY) ? 129 : 111,
@@ -369,7 +396,6 @@ public class OnboardingFactionScreen extends Screen {
         startX = this.elements.mapPanel.startX + this.elements.mapPanel.width - this.elements.spawnConfirmButton.getWidth() - 4;
 
         this.elements.spawnConfirmButton.setPosition(startX, startY);
-        this.elements.spawnConfirmButton.setDimensions(52, 18);
 
         if(elements.spawnConfirmButton.active){
             context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
@@ -382,12 +408,12 @@ public class OnboardingFactionScreen extends Screen {
 
             Text delayText = Text.literal(String.valueOf(controller.getCurrentDelay()));
             context.drawText(textRenderer, delayText,
-                    this.elements.spawnConfirmButton.getX() + (52 / 2) - (textRenderer.getWidth(delayText) / 2),
+                    this.elements.spawnConfirmButton.getX() + (BUTTON_WIDTH / 2) - (textRenderer.getWidth(delayText) / 2),
                     this.elements.spawnConfirmButton.getY() + 5, Colors.LIGHT_RED, true);
         }
 
         // Left panel
-        startX = this.elements.informationPanel.startX - 6;
+        startX = this.elements.informationPanel.startX - PANEL_GAP;
         startY = this.elements.informationPanel.startY;
 
         int endY = (int) ((context.getScaledWindowHeight() / 2f) - (this.elements.informationPanel.height / 2f)) + this.elements.informationPanel.height;
@@ -414,7 +440,6 @@ public class OnboardingFactionScreen extends Screen {
         startX -= this.elements.subfactionSelectionWidget.TOTAL_WIDTH / 2;
         startY = this.elements.informationPanel.startY + this.elements.informationPanel.height - CycledSelectionWidget.TOTAL_HEIGHT;
 
-        this.elements.npcRandomizerButton.setDimensions(52, 18);
         this.elements.npcRandomizerButton.setPosition(startX - (this.elements.npcRandomizerButton.getWidth() / 2), startY);
 
         context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
