@@ -11,6 +11,7 @@ import com.mojang.brigadier.tree.ArgumentCommandNode;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -56,6 +57,8 @@ public class CommandStructureEdit {
     private static final String SAVE = "save";
     private static final String TEMPLATE = "template";
     private static final String STRUCTURE = "structure";
+    private static final String PIECE = "piece";
+    private static final String CORNER = "corner";
     private static final String SEED = "seed";
     private static final String CLOSE = "close";
     private static final String REMOVE = "remove";
@@ -101,6 +104,12 @@ public class CommandStructureEdit {
                         .then(CommandManager.argument(TEMPLATE, IdentifierArgumentType.identifier())
                                 .suggests(TEMPLATES)
                                 .executes(CommandStructureEdit::load)))
+                .then(CommandManager.literal(PIECE)
+                        .then(CommandManager.argument(TEMPLATE, IdentifierArgumentType.identifier())
+                                .suggests(TEMPLATES)
+                                .executes(context -> loadPiece(context, null))
+                                .then(CommandManager.argument(CORNER, BlockPosArgumentType.blockPos())
+                                        .executes(context -> loadPiece(context, BlockPosArgumentType.getLoadedBlockPos(context, CORNER))))))
                 .then(CommandManager.literal(STRUCTURE)
                         .then(CommandManager.argument(STRUCTURE, IdentifierArgumentType.identifier())
                                 .suggests(STRUCTURES)
@@ -179,11 +188,8 @@ public class CommandStructureEdit {
             source.sendError(Text.literal("No structure " + id));
             return 0;
         }
-        StructureEditSession before = SessionStore.of(source.getServer()).get(player.getUuid());
-        if(before != null && before.hasChanges(world.getServer())) {
-            source.sendError(Text.literal("The pieces of %s have changes that are not saved. /%s %s them or /%s %s first".formatted(before.getStructure(), COMMAND, SAVE, COMMAND, CLOSE)));
+        if(hasUnsaved(source, player))
             return 0;
-        }
         StructureEditSession session = StructureEditSession.load(world, player.getUuid(), structure, id, seed, size -> originInFront(player, size));
         if(session == null) {
             source.sendError(Text.literal("Could not put %s together from the seed %d. Another seed may do, and only structures made of jigsaw pieces can be loaded".formatted(id, seed)));
@@ -191,6 +197,33 @@ public class CommandStructureEdit {
         }
         source.sendFeedback(() -> Text.literal("Loaded %s from the seed %d: %d pieces, %d blocks apart. The world stands still until /%s %s. /%s %s writes the pieces that were changed. /%s %s %s %d shows it put together"
                 .formatted(id, seed, session.getPieces().size(), SessionStore.of(source.getServer()).gapOf(player.getUuid()), COMMAND, CLOSE, COMMAND, SAVE, COMMAND, TEST, id, seed)), false);
+        return 1;
+    }
+
+    private static boolean hasUnsaved(ServerCommandSource source, ServerPlayerEntity player) {
+        StructureEditSession before = SessionStore.of(source.getServer()).get(player.getUuid());
+        if(before == null || !before.hasChanges(source.getServer()))
+            return false;
+        source.sendError(Text.literal("The pieces of %s have changes that are not saved. /%s %s them or /%s %s first".formatted(before.getStructure(), COMMAND, SAVE, COMMAND, CLOSE)));
+        return true;
+    }
+
+    private static int loadPiece(CommandContext<ServerCommandSource> context, @Nullable BlockPos given) throws CommandSyntaxException {
+        ServerCommandSource source = context.getSource();
+        ServerPlayerEntity player = source.getPlayerOrThrow();
+        ServerWorld world = source.getWorld();
+        Identifier id = identifier(context, TEMPLATE);
+        if(hasUnsaved(source, player))
+            return 0;
+        StructureTemplate template = world.getStructureTemplateManager().getTemplate(id).orElse(null);
+        if(template == null) {
+            source.sendError(Text.literal("No structure template " + id));
+            return 0;
+        }
+        BlockPos corner = given != null ? given : originInFront(player, template.getSize());
+        StructureEditSession.loadPiece(world, player.getUuid(), id, template, corner);
+        source.sendFeedback(() -> Text.literal("Loaded %s from %s. The world stands still until /%s %s. /%s %s writes it if it was changed"
+                .formatted(id, corner.toShortString(), COMMAND, CLOSE, COMMAND, SAVE)), false);
         return 1;
     }
 

@@ -27,6 +27,8 @@ public class WorldFreeze {
         boolean editing = !SINGLES.isEmpty() || SessionStore.of(server).any();
         if(editing && !server.getTickManager().isFrozen()) {
             server.getTickManager().setFrozen(true);
+            // Read once a tick. Without this the rest of the current one still runs, and plates roll their food in it
+            server.getTickManager().step();
             froze = true;
             StructureEditing.log("the world stands still while pieces are edited");
         } else if(!editing && froze) {

@@ -32,7 +32,7 @@ import java.util.Optional;
 // on the first click. With a bed selected, click any other block to link or unlink it. Sneak-click a bed to clear it, the air to drop the selection and stamp
 public class TagWand {
     private static final int STATUS_EVERY = 20;
-    // A click's message stays this long before the status line takes the action bar back
+    // Server ticks, as world time stands still in /structedit. A click's message stays this long
     private static final int MESSAGE_TICKS = 60;
 
     private static final SimpleCommandExceptionType NO_SELECTION = new SimpleCommandExceptionType(Text.translatable(key("select_first")));
@@ -42,7 +42,7 @@ public class TagWand {
     static class Session {
         Optional<GlobalPos> bed = Optional.empty();
         Optional<BedTag> stamp = Optional.empty();
-        long quietUntil;
+        int quietUntil;
     }
 
     private static final AttachmentType<Session> SESSION = AttachmentRegistry.create(MiddleEarth.id("tag_wand_session"), builder -> builder.initializer(Session::new));
@@ -83,7 +83,7 @@ public class TagWand {
 
     static void say(ServerPlayerEntity player, Text text) {
         player.sendMessage(text, true);
-        session(player).quietUntil = player.getEntityWorld().getTime() + MESSAGE_TICKS;
+        session(player).quietUntil = player.getEntityWorld().getServer().getTicks() + MESSAGE_TICKS;
     }
 
     // Success on both sides, so the client sends the click and nothing else happens: no sleeping, no door or chest opening
@@ -171,7 +171,7 @@ public class TagWand {
             if(!wielding(player))
                 continue;
             Session session = session(player);
-            if(player.getEntityWorld().getTime() < session.quietUntil)
+            if(server.getTicks() < session.quietUntil)
                 continue;
             Optional<BlockPos> selected = selected(player);
             Optional<BedTag> tag = selected.map(pos -> player.getEntityWorld().getBlockEntity(pos)).flatMap(BedTags::tag);
