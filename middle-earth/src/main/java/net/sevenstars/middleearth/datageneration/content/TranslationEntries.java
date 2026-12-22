@@ -838,14 +838,21 @@ public class TranslationEntries {
 
             put(of(LangCategory.UI, "jigsaw_fits.some"), "Plugs that fit this one: %s");
             put(of(LangCategory.UI, "jigsaw_fits.none"), "No plug of what is loaded fits this one");
+            put(of(LangCategory.UI, "plug_label.asks"), "asks for %s");
+            put(of(LangCategory.UI, "plug_label.asks_pool"), "asks for %s of %s");
+            put(of(LangCategory.UI, "plug_label.answers"), "answers as %s");
+            put(of(LangCategory.UI, "plug_label.not_joined"), "plug, not joined");
+            put(of(LangCategory.UI, "piece_label.some_pools"), "%s (follows the ground in some pools)");
+            put(of(LangCategory.UI, "piece_label.all_pools"), "%s (follows the ground)");
             put(of(LangCategory.UI, "structure_bounds.first"), "Bounds: left-click the first corner, then the opposite one. Press %s to cancel");
             put(of(LangCategory.UI, "structure_bounds.second"), "Bounds: left-click the opposite corner");
             put(of(LangCategory.UI, "structure_bounds.stopped"), "Bounds left as they were");
             put(of(LangCategory.UI, "structure_bounds.set"), "%s is now saved as %s");
             put(of(LangCategory.UI, "structure_bounds.in_the_way"), "%s is in the way of those bounds");
-            put(of(LangCategory.UI, "structure_bounds.too_big"), "Bounds are at most %s blocks a side");
+            put(of(LangCategory.UI, "structure_bounds.too_big"), "Bounds are at most %s blocks a side and inside the world");
             put(of(LangCategory.UI, "structure_bounds.same_corner"), "Both corners are the same block. Bounds left as they were");
             put(of(LangCategory.UI, "structure_bounds.no_build"), "That block is in no build that is loaded");
+            put(of(LangCategory.UI, "structure_bounds.far"), "A corner or the block you started from is too far away");
             put(of(LangCategory.UI, "build_section.title"), "New section");
             put(of(LangCategory.UI, "build_section.title_edit"), "Section");
             put(of(LangCategory.UI, "build_section.create_tip"), "Makes the box a section of its own under this name. Enter does the same");
@@ -856,8 +863,7 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "build_section.say_same"), "Type another name to cut a new section out of %s");
             put(of(LangCategory.UI, "build_section.say_unchanged"), "Type another name to rename it");
             put(of(LangCategory.UI, "build_section.say_taken"), "Another section here has that name");
-            put(of(LangCategory.UI, "build_section.say_create"), "Will be saved as %s");
-            put(of(LangCategory.UI, "build_section.say_rename"), "Will be saved as %s");
+            put(of(LangCategory.UI, "build_section.say_saved_as"), "Will be saved as %s");
             put(of(LangCategory.UI, "build_section.size"), "%s x %s x %s");
             put(of(LangCategory.UI, "build_section.name"), "Name, as folder/name");
             put(of(LangCategory.UI, "build_section.create"), "New section");
@@ -872,6 +878,7 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "build_section.remove"), "Remove box");
             put(of(LangCategory.UI, "build_section.renamed"), "%s is now named %s");
             put(of(LangCategory.UI, "build_section.removed"), "%s is no section any more");
+            put(of(LangCategory.UI, "build_section.gone"), "That structure block saves no section");
             put(of(LangCategory.UI, "section_join.again"), "Left-click it again to make %s ask for %s here. Both blocks become plugs");
             put(of(LangCategory.UI, "section_join.made"), "%s now asks for %s here");
             put(of(LangCategory.UI, "section_join.another"), "%s may now be given %s here too");
@@ -879,6 +886,7 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "section_join.no_seam"), "No other section is beside this block of %s");
             put(of(LangCategory.UI, "section_join.no_section"), "Both blocks have to be in a section or a piece");
             put(of(LangCategory.UI, "section_join.apart"), "Those blocks are not side by side in two sections");
+            put(of(LangCategory.UI, "section_join.far"), "The other plug is too far away");
             put(of(LangCategory.UI, "section_join.faces_away"), "That plug faces another way. Pick a block beside the way it faces");
             put(of(LangCategory.UI, "section_join.holds_data"), "A chest, a bed or the like cannot be made a plug. Pick the blocks beside it");
 

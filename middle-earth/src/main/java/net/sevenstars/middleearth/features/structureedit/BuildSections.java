@@ -1,4 +1,4 @@
-package net.sevenstars.middleearth.features.structureedit.server;
+package net.sevenstars.middleearth.features.structureedit;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
@@ -7,6 +7,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -17,6 +18,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 // Each section is the box a structure block saves; rebuilt from the world, never stored
 public class BuildSections {
@@ -24,11 +26,7 @@ public class BuildSections {
     // A structure block sits next to its box, which is never longer than this
     private static final int SEARCH_CHUNKS = (StructureEditing.MAXIMUM_SIZE >> 4) + 2;
 
-    public record Section(BlockPos block, String name, BlockBox box) {
-        public long volume() {
-            return (long) box.getBlockCountX() * box.getBlockCountY() * box.getBlockCountZ();
-        }
-
+    public record Section(BlockPos block, Identifier template, BlockBox box) implements EditTarget {
         boolean touches(Section other) {
             return box.expand(1).intersects(other.box);
         }
@@ -46,14 +44,17 @@ public class BuildSections {
         return Identifier.tryParse(name.contains(":") ? name : MiddleEarth.MOD_ID + ":" + name);
     }
 
-    public static String pathOf(String name) {
-        Identifier id = Identifier.tryParse(name);
-        return id == null ? name : id.getPath();
+    public static String shortName(Identifier id) {
+        return id.getNamespace().equals(MiddleEarth.MOD_ID) ? id.getPath() : id.toString();
     }
 
-    public static String shortName(String name) {
-        Identifier id = Identifier.tryParse(name);
-        return id != null && id.getNamespace().equals(MiddleEarth.MOD_ID) ? id.getPath() : name;
+    // Null if the structure block saves nothing
+    public static @Nullable Section of(StructureBlockBlockEntity block) {
+        Vec3i size = block.getSize();
+        if(block.getMode() != StructureBlockMode.SAVE || !block.hasStructureName() || size.getX() < 1 || size.getY() < 1 || size.getZ() < 1)
+            return null;
+        BlockPos from = block.getPos().add(block.getOffset());
+        return new Section(block.getPos().toImmutable(), Identifier.of(block.getTemplateName()), BlockBox.create(from, from.add(size).add(-1, -1, -1)));
     }
 
     // Block entities of the chunk, none if it isn't loaded
@@ -63,19 +64,9 @@ public class BuildSections {
     }
 
     public static List<Section> near(World world, BlockPos pos) {
-        List<Section> sections = new ArrayList<>();
-        for(ChunkPos chunk : ChunkPos.stream(new ChunkPos(pos), SEARCH_CHUNKS).toList()) {
-            for(StructureBlockBlockEntity block : blockEntities(world, chunk, StructureBlockBlockEntity.class)) {
-                if(block.getMode() != StructureBlockMode.SAVE || !block.hasStructureName())
-                    continue;
-                if(block.getSize().getX() < 1 || block.getSize().getY() < 1 || block.getSize().getZ() < 1)
-                    continue;
-                BlockPos from = block.getPos().add(block.getOffset());
-                sections.add(new Section(block.getPos().toImmutable(), block.getTemplateName(), BlockBox.create(from, from.add(block.getSize()).add(-1, -1, -1))));
-            }
-        }
-        sections.sort(Comparator.comparing(Section::block));
-        return sections;
+        return ChunkPos.stream(new ChunkPos(pos), SEARCH_CHUNKS)
+                .flatMap(chunk -> blockEntities(world, chunk, StructureBlockBlockEntity.class).stream())
+                .map(BuildSections::of).filter(Objects::nonNull).sorted(Comparator.comparing(Section::block)).toList();
     }
 
     // When one section lies inside another (a room in a house), the block goes to the smaller

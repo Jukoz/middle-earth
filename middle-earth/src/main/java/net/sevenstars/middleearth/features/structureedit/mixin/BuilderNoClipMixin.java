@@ -1,7 +1,7 @@
 package net.sevenstars.middleearth.features.structureedit.mixin;
 
 import net.minecraft.entity.player.PlayerEntity;
-import net.sevenstars.middleearth.features.structureedit.server.StructureEditing;
+import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

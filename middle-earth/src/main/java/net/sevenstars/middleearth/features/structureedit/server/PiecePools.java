@@ -1,14 +1,12 @@
 package net.sevenstars.middleearth.features.structureedit.server;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.structure.pool.StructurePool;
@@ -17,10 +15,9 @@ import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.features.structureedit.mixin.StructurePoolAccessor;
+import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,100 +26,139 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-// A plug asking for a pool names a target and wants every piece with a plug of that name.
-// So pieces join the pools they answer to, and missing pools are created from them
+// A plug asking for a pool names a target, and pieces with a plug of that name fit the pool.
+// Fitting is not belonging: a dead end fits its tunnel's pool but is kept out of it, so a save only publishes new fits
 public class PiecePools {
-    static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     static final Identifier EMPTY = Identifier.ofVanilla("empty");
     private static final int DEFAULT_WEIGHT = 1;
 
-    record Plugs(Set<Identifier> names, Map<Identifier, Set<Identifier>> asked) {}
+    // Pool to the templates that fit it
+    public record Fits(Map<Identifier, Set<Identifier>> templates) {}
 
-    // The game only sees new pools once the world is reopened
+    // The game only sees created pools once the world is reopened
     public record Result(List<Identifier> live, List<Path> written, List<Identifier> created) {}
 
-    private static Plugs plugsOf(ServerWorld world, Identifier template) {
-        Set<Identifier> names = new LinkedHashSet<>();
-        Map<Identifier, Set<Identifier>> asked = new LinkedHashMap<>();
-        StructureTemplate found = world.getStructureTemplateManager().getTemplate(template).orElse(null);
-        if(found == null)
-            return new Plugs(names, asked);
-        for(StructureTemplate.JigsawBlockInfo plug : found.getJigsawInfos(BlockPos.ORIGIN, BlockRotation.NONE)) {
-            Identifier pool = plug.pool().getValue();
-            if(!plug.name().equals(EMPTY))
-                names.add(plug.name());
-            if(!pool.equals(EMPTY) && !plug.target().equals(EMPTY))
-                asked.computeIfAbsent(pool, key -> new LinkedHashSet<>()).add(plug.target());
+    private static List<StructureTemplate.JigsawBlockInfo> plugsOf(ServerWorld world, Identifier template) {
+        return world.getStructureTemplateManager().getTemplate(template).map(found -> found.getJigsawInfos(BlockPos.ORIGIN, BlockRotation.NONE)).orElse(List.of());
+    }
+
+    private static boolean asks(StructureTemplate.JigsawBlockInfo plug) {
+        return !plug.pool().getValue().equals(EMPTY) && !plug.target().equals(EMPTY);
+    }
+
+    private static Set<Identifier> asked(ServerWorld world, Identifier template) {
+        Set<Identifier> pools = new LinkedHashSet<>();
+        for(StructureTemplate.JigsawBlockInfo plug : plugsOf(world, template)) {
+            if(asks(plug))
+                pools.add(plug.pool().getValue());
         }
-        return new Plugs(names, asked);
+        return pools;
     }
 
-    public static Set<Identifier> asked(ServerWorld world, Identifier template) {
-        return plugsOf(world, template).asked().keySet();
-    }
-
-    static Map<Identifier, Plugs> plugsIn(ServerWorld world, String namespace) {
-        Map<Identifier, Plugs> plugs = new LinkedHashMap<>();
-        for(Identifier id : world.getStructureTemplateManager().streamTemplates().filter(id -> id.getNamespace().equals(namespace)).sorted().toList())
-            plugs.put(id, plugsOf(world, id));
-        return plugs;
-    }
-
-    public static Result publish(ServerWorld world, Identifier template, Path resources) throws IOException {
-        return publish(world, template, resources, plugsIn(world, template.getNamespace()));
-    }
-
-    static Result publish(ServerWorld world, Identifier template, Path resources, Map<Identifier, Plugs> plugs) throws IOException {
+    // Made since the world was opened, so the game has not read them yet
+    public static List<Identifier> unread(ServerWorld world, Identifier template) {
         Registry<StructurePool> pools = world.getRegistryManager().getOrThrow(RegistryKeys.TEMPLATE_POOL);
-        Plugs own = plugs.computeIfAbsent(template, id -> plugsOf(world, id));
+        return asked(world, template).stream().filter(pool -> !pools.containsId(pool)).toList();
+    }
 
+    // Without the game's own pieces: over a thousand to read, and nobody saves those here
+    public static Fits fits(ServerWorld world) {
+        Fits fits = new Fits(new LinkedHashMap<>());
+        world.getStructureTemplateManager().streamTemplates().map(Identifier::getNamespace).filter(namespace -> !namespace.equals(Identifier.DEFAULT_NAMESPACE)).distinct()
+                .forEach(namespace -> collect(world, namespace, fits));
+        return fits;
+    }
+
+    // Plug names are only matched within a namespace, or two mods using the same one would mix
+    private static void collect(ServerWorld world, String namespace, Fits fits) {
+        Map<Identifier, Set<Identifier>> named = new LinkedHashMap<>();
+        List<StructureTemplate.JigsawBlockInfo> asking = new ArrayList<>();
+        for(Identifier id : world.getStructureTemplateManager().streamTemplates().filter(id -> id.getNamespace().equals(namespace)).sorted().toList()) {
+            for(StructureTemplate.JigsawBlockInfo plug : plugsOf(world, id)) {
+                named.computeIfAbsent(plug.name(), key -> new LinkedHashSet<>()).add(id);
+                if(asks(plug))
+                    asking.add(plug);
+            }
+        }
+        for(StructureTemplate.JigsawBlockInfo plug : asking) {
+            if(named.containsKey(plug.target()))
+                fits.templates().computeIfAbsent(plug.pool().getValue(), key -> new LinkedHashSet<>()).addAll(named.get(plug.target()));
+        }
+    }
+
+    // What fits now and did not before
+    public static Result publish(ServerWorld world, Fits before) throws IOException {
         Map<Identifier, Set<Identifier>> additions = new LinkedHashMap<>();
-        for(Plugs other : plugs.values()) {
-            for(Map.Entry<Identifier, Set<Identifier>> asked : other.asked().entrySet()) {
-                if(asked.getValue().stream().anyMatch(own.names()::contains))
-                    additions.computeIfAbsent(asked.getKey(), key -> new LinkedHashSet<>()).add(template);
-            }
-        }
-        List<Identifier> created = new ArrayList<>();
-        for(Map.Entry<Identifier, Set<Identifier>> asked : own.asked().entrySet()) {
-            if(pools.containsId(asked.getKey()) || Files.isRegularFile(fileOf(resources, asked.getKey())))
-                continue;
-            Set<Identifier> answering = additions.computeIfAbsent(asked.getKey(), key -> new LinkedHashSet<>());
-            for(Map.Entry<Identifier, Plugs> other : plugs.entrySet()) {
-                if(asked.getValue().stream().anyMatch(other.getValue().names()::contains))
-                    answering.add(other.getKey());
-            }
-            created.add(asked.getKey());
-        }
+        fits(world).templates().forEach((pool, templates) -> {
+            templates.removeAll(before.templates().getOrDefault(pool, Set.of()));
+            if(!templates.isEmpty())
+                additions.put(pool, templates);
+        });
+        return add(world, additions);
+    }
 
-        List<Identifier> live = new ArrayList<>();
-        List<Path> written = new ArrayList<>();
-        for(Map.Entry<Identifier, Set<Identifier>> addition : additions.entrySet()) {
-            StructurePool pool = pools.get(addition.getKey());
-            if(pool != null && addLive(pool, addition.getValue()))
-                live.add(addition.getKey());
-            if(Files.isDirectory(resources) && write(fileOf(resources, addition.getKey()), addition.getKey(), addition.getValue()))
-                written.add(fileOf(resources, addition.getKey()));
+    // Everywhere the template fits, new or not
+    public static Result publish(ServerWorld world, Identifier template) throws IOException {
+        return add(world, fitting(world, template));
+    }
+
+    static Result publishStart(ServerWorld world, Identifier template) throws IOException {
+        Map<Identifier, Set<Identifier>> additions = fitting(world, template);
+        additions.computeIfAbsent(template, key -> new LinkedHashSet<>()).add(template);
+        return add(world, additions);
+    }
+
+    // Also the pools it asks for that are not loaded, with every piece that fits them
+    static Map<Identifier, Set<Identifier>> fitting(ServerWorld world, Identifier template) {
+        Registry<StructurePool> pools = world.getRegistryManager().getOrThrow(RegistryKeys.TEMPLATE_POOL);
+        Set<Identifier> asked = asked(world, template);
+        Fits fits = new Fits(new LinkedHashMap<>());
+        collect(world, template.getNamespace(), fits);
+        Map<Identifier, Set<Identifier>> additions = new LinkedHashMap<>();
+        fits.templates().forEach((pool, templates) -> {
+            if(asked.contains(pool) && !pools.containsId(pool))
+                additions.put(pool, templates);
+            else if(templates.contains(template))
+                additions.put(pool, new LinkedHashSet<>(Set.of(template)));
+        });
+        return additions;
+    }
+
+    // Every file is read before anything changes, so a damaged one leaves all as it was
+    private static Result add(ServerWorld world, Map<Identifier, Set<Identifier>> additions) throws IOException {
+        Registry<StructurePool> pools = world.getRegistryManager().getOrThrow(RegistryKeys.TEMPLATE_POOL);
+        ModSources sources = ModSources.find();
+        List<PoolFile> changed = new ArrayList<>();
+        List<Identifier> created = new ArrayList<>();
+        if(sources != null) {
+            for(Map.Entry<Identifier, Set<Identifier>> addition : additions.entrySet()) {
+                PoolFile file = PoolFile.read(world, sources, addition.getKey());
+                boolean any = false;
+                for(Identifier template : addition.getValue())
+                    any |= file.add(template);
+                if(!any)
+                    continue;
+                changed.add(file);
+                if(!pools.containsId(addition.getKey()))
+                    created.add(addition.getKey());
+            }
         }
+        List<Path> written = new ArrayList<>();
+        for(PoolFile file : changed)
+            written.add(file.write());
+        List<Identifier> live = new ArrayList<>();
+        additions.forEach((id, templates) -> {
+            StructurePool pool = pools.get(id);
+            if(pool != null && addLive(world, pool, templates))
+                live.add(id);
+        });
+        // How a piece meets the ground is shown, and that is up to its pools
+        if(!live.isEmpty())
+            BuilderSync.refreshAll(world.getServer());
         return new Result(live, written, created);
     }
 
-    public static boolean writeStart(Path resources, Identifier pool, Identifier template) throws IOException {
-        return write(fileOf(resources, pool), pool, Set.of(template));
-    }
-
-    static Path fileOf(Path resources, Identifier pool) throws IOException {
-        return within(resources, resources.resolve("data").resolve(pool.getNamespace()).resolve("worldgen").resolve("template_pool").resolve(pool.getPath() + ".json"));
-    }
-
-    // A path may hold "..", which must not leave the folder
-    static Path within(Path resources, Path file) throws IOException {
-        Path normalized = file.toAbsolutePath().normalize();
-        if(!normalized.startsWith(resources.toAbsolutePath().normalize()))
-            throw new IOException(file + " is outside " + resources);
-        return normalized;
-    }
-
+    // An entry of a pool file
     static JsonObject elementOf(Identifier template) {
         JsonObject element = new JsonObject();
         element.addProperty("element_type", "minecraft:single_pool_element");
@@ -135,13 +171,14 @@ public class PiecePools {
         return entry;
     }
 
-    private static boolean addLive(StructurePool pool, Set<Identifier> templates) {
+    private static boolean addLive(ServerWorld world, StructurePool pool, Set<Identifier> templates) {
+        RegistryOps<JsonElement> ops = world.getRegistryManager().getOps(JsonOps.INSTANCE);
         List<Pair<StructurePoolElement, Integer>> weights = new ArrayList<>(pool.getElementWeights());
         boolean any = false;
         for(Identifier template : templates) {
             if(StructureAssembly.offers(pool, template))
                 continue;
-            StructurePoolElement element = StructurePoolElement.ofSingle(template.toString()).apply(StructurePool.Projection.RIGID);
+            StructurePoolElement element = StructurePoolElement.CODEC.parse(ops, elementOf(template).get("element")).getOrThrow();
             weights.add(Pair.of(element, DEFAULT_WEIGHT));
             ((StructurePoolAccessor) pool).middleEarth$getElements().add(element);
             any = true;
@@ -149,45 +186,5 @@ public class PiecePools {
         if(any)
             ((StructurePoolAccessor) pool).middleEarth$setElementWeights(weights);
         return any;
-    }
-
-    // Pieces already listed are kept
-    private static boolean write(Path file, Identifier pool, Set<Identifier> templates) throws IOException {
-        JsonObject root = null;
-        if(Files.isRegularFile(file)) {
-            try {
-                JsonElement parsed = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), JsonElement.class);
-                root = parsed != null && parsed.isJsonObject() ? parsed.getAsJsonObject() : null;
-            } catch (JsonParseException e) {
-                return false;
-            }
-            if(root == null)
-                return false;
-        } else {
-            root = new JsonObject();
-            root.addProperty("name", pool.toString());
-            root.addProperty("fallback", EMPTY.toString());
-        }
-        if(!root.has("elements") || !root.get("elements").isJsonArray())
-            root.add("elements", new JsonArray());
-        JsonArray elements = root.getAsJsonArray("elements");
-        Set<String> listed = new LinkedHashSet<>();
-        for(JsonElement entry : elements) {
-            if(entry.isJsonObject() && entry.getAsJsonObject().has("element") && entry.getAsJsonObject().get("element").isJsonObject()
-                    && entry.getAsJsonObject().getAsJsonObject("element").has("location"))
-                listed.add(entry.getAsJsonObject().getAsJsonObject("element").get("location").getAsString());
-        }
-        boolean any = false;
-        for(Identifier template : templates) {
-            if(listed.contains(template.toString()))
-                continue;
-            elements.add(elementOf(template));
-            any = true;
-        }
-        if(!any)
-            return false;
-        Files.createDirectories(file.getParent());
-        Files.writeString(file, GSON.toJson(root), StandardCharsets.UTF_8);
-        return true;
     }
 }

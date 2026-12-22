@@ -3,186 +3,175 @@ package net.sevenstars.middleearth.features.structureedit.server;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.SpawnerBlock;
-import net.minecraft.block.SpreadableBlock;
-import net.minecraft.block.TrialSpawnerBlock;
-import net.minecraft.block.VaultBlock;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtDouble;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructureLiquidSettings;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 // A piece's blocks as the template file stores them, and the world as they are placed in it
 class TemplateSnapshot {
-    static final String PALETTE = "palette";
-    static final String PALETTES = "palettes";
-    static final String BLOCKS = "blocks";
-    static final String SIZE = "size";
-    private static final String POS = "pos";
-    private static final String STATE = "state";
-    private static final String NBT = "nbt";
     private static final String LOOT_TABLE_SEED = "LootTableSeed";
+    // Nothing spills, settles or reacts
+    static final int AS_IS = Block.NOTIFY_LISTENERS | Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS;
 
-    private record Held(BlockState state, @Nullable NbtCompound data) {}
-
-    static BlockBox boxOf(StructureTemplate template, BlockPos origin, BlockRotation rotation) {
-        return template.calculateBoundingBox(origin, rotation, BlockPos.ORIGIN, BlockMirror.NONE);
+    static BlockBox boxOf(Vec3i size, BlockPos origin, BlockRotation rotation) {
+        return BlockBox.create(origin, origin.add(turned(new BlockPos(size.add(-1, -1, -1)), rotation)));
     }
 
-    // Unrotated size
-    private static Vec3i sizeOf(BlockBox box, BlockRotation rotation) {
+    static BlockPos originOf(BlockBox box, BlockRotation rotation) {
+        Vec3i size = sizeOf(box, rotation);
+        return StructureTemplate.applyTransformedOffset(cornerOf(box), BlockMirror.NONE, rotation, size.getX(), size.getZ());
+    }
+
+    // Before it is turned
+    static Vec3i sizeOf(BlockBox box, BlockRotation rotation) {
         boolean turned = rotation == BlockRotation.CLOCKWISE_90 || rotation == BlockRotation.COUNTERCLOCKWISE_90;
         return new Vec3i(turned ? box.getBlockCountZ() : box.getBlockCountX(), box.getBlockCountY(), turned ? box.getBlockCountX() : box.getBlockCountZ());
     }
 
+    private static BlockPos cornerOf(BlockBox box) {
+        return new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ());
+    }
+
+    private static BlockPos turned(BlockPos pos, BlockRotation rotation) {
+        return StructureTemplate.transformAround(pos, BlockMirror.NONE, rotation, BlockPos.ORIGIN);
+    }
+
+    static BlockPos turnedBack(BlockPos pos, BlockRotation rotation) {
+        return turned(pos, back(rotation));
+    }
+
+    private static BlockRotation back(BlockRotation rotation) {
+        return switch (rotation) {
+            case CLOCKWISE_90 -> BlockRotation.COUNTERCLOCKWISE_90;
+            case COUNTERCLOCKWISE_90 -> BlockRotation.CLOCKWISE_90;
+            default -> rotation;
+        };
+    }
+
     static void fill(ServerWorld world, BlockBox box, BlockState state) {
         for(BlockPos pos : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
-            if(!world.isInBuildLimit(pos))
-                continue;
-            // Removing a chest spills its contents, rolling loot if it was never opened. Without its data there's nothing to drop
-            if(world.getBlockState(pos).hasBlockEntity())
-                world.removeBlockEntity(pos);
-            world.setBlockState(pos, state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+            if(world.isInBuildLimit(pos))
+                world.setBlockState(pos, state, AS_IS);
         }
     }
 
-    static StructureEditSession.Piece place(ServerWorld world, StructureEditSession.Piece piece) {
-        StructureTemplate template = world.getStructureTemplateManager().getTemplate(piece.template()).orElseThrow();
-        BlockBox box = boxOf(template, piece.origin(), piece.rotation());
-        piece = new StructureEditSession.Piece(piece.template(), piece.origin(), piece.rotation(), box, piece.loaded(), StructureEditSession.spanning(piece.reach(), box));
+    static void place(ServerWorld world, Identifier id, BlockPos origin, BlockRotation rotation) {
+        StructureTemplate template = world.getStructureTemplateManager().getTemplate(id).orElseThrow();
         // Open space is filled with structure void, left out again when saving
-        fill(world, piece.box(), Blocks.STRUCTURE_VOID.getDefaultState());
+        fill(world, boxOf(template.getSize(), origin, rotation), Blocks.STRUCTURE_VOID.getDefaultState());
         // Placed as saved. Left to settle, a door at a piece's edge would fall and fences reach for missing neighbours
-        StructurePlacementData placement = new StructurePlacementData().setRotation(piece.rotation()).setIgnoreEntities(true).setUpdateNeighbors(true);
-        template.place(world, piece.origin(), piece.origin(), placement, world.getRandom(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-        return new StructureEditSession.Piece(piece.template(), piece.origin(), piece.rotation(), piece.box(), read(world, piece, null), piece.reach());
+        StructurePlacementData placement = new StructurePlacementData().setRotation(rotation).setIgnoreEntities(true).setUpdateNeighbors(true)
+                .setLiquidSettings(StructureLiquidSettings.IGNORE_WATERLOGGING);
+        template.place(world, origin, origin, placement, world.getRandom(), AS_IS);
     }
 
+    // Chests get a new seed every time a template is placed
     static NbtCompound withoutSeeds(NbtCompound template) {
-        NbtList blocks = template.getListOrEmpty(BLOCKS);
+        NbtList blocks = template.getListOrEmpty(StructureTemplate.BLOCKS_KEY);
         for(int i = 0; i < blocks.size(); i++)
-            blocks.getCompoundOrEmpty(i).getCompound(NBT).ifPresent(data -> data.remove(LOOT_TABLE_SEED));
+            blocks.getCompoundOrEmpty(i).getCompound(StructureTemplate.BLOCKS_NBT_KEY).ifPresent(data -> data.remove(LOOT_TABLE_SEED));
         return template;
     }
 
-    private static Map<BlockPos, Held> heldIn(ServerWorld world, NbtCompound template) {
-        Map<BlockPos, Held> held = new HashMap<>();
-        NbtList palette = template.getListOrEmpty(PALETTE);
-        NbtList blocks = template.getListOrEmpty(BLOCKS);
+    // Size, palette and blocks as the template stores them, without its entities
+    static NbtCompound read(ServerWorld world, BlockBox box, BlockRotation rotation) {
+        StructureTemplate taken = new StructureTemplate();
+        taken.saveFromWorld(world, cornerOf(box), sizeOf(box, BlockRotation.NONE), false, List.of(Blocks.STRUCTURE_VOID));
+        NbtCompound template = taken.writeNbt(new NbtCompound());
+        boolean cut = clearSections(template);
+        if(cut || rotation != BlockRotation.NONE) {
+            Registry<Block> blocks = world.getRegistryManager().getOrThrow(RegistryKeys.BLOCK);
+            turnBack(blocks, template, box, rotation);
+            // Reading sorts the blocks and palette the way the game does
+            taken.readNbt(blocks, template);
+            template = taken.writeNbt(new NbtCompound());
+        }
+        NbtCompound read = new NbtCompound();
+        for(String key : List.of(StructureTemplate.SIZE_KEY, StructureTemplate.PALETTE_KEY, StructureTemplate.BLOCKS_KEY))
+            read.put(key, template.getListOrEmpty(key));
+        return withoutSeeds(read);
+    }
+
+    // A section cut out of the piece has its structure block in an empty cell of it
+    private static boolean clearSections(NbtCompound template) {
+        NbtList palette = template.getListOrEmpty(StructureTemplate.PALETTE_KEY);
+        NbtList blocks = template.getListOrEmpty(StructureTemplate.BLOCKS_KEY);
+        int air = palette.size();
+        boolean found = false;
         for(int i = 0; i < blocks.size(); i++) {
             NbtCompound block = blocks.getCompoundOrEmpty(i);
-            NbtList at = block.getListOrEmpty(POS);
-            held.put(new BlockPos(at.getInt(0, 0), at.getInt(1, 0), at.getInt(2, 0)), new Held(
-                    NbtHelper.toBlockState(world.getRegistryManager().getOrThrow(RegistryKeys.BLOCK), palette.getCompoundOrEmpty(block.getInt(STATE, 0))),
-                    block.getCompound(NBT).orElse(null)));
-        }
-        return held;
-    }
-
-    private static boolean isWorldsDoing(BlockState held, BlockState now) {
-        Block before = held.getBlock();
-        Block after = now.getBlock();
-        if(before == after)
-            return before instanceof TrialSpawnerBlock || before instanceof VaultBlock || before instanceof SpawnerBlock;
-        return isSoil(before) && isSoil(after);
-    }
-
-    private static boolean isSoil(Block block) {
-        return block == Blocks.DIRT || block instanceof SpreadableBlock;
-    }
-
-    private record Found(BlockPos pos, BlockState state, @Nullable NbtCompound data, int order) {}
-
-    // Blocks as the template stores them: rotated back, full blocks first, data last
-    // Changes the world made since loading read as unchanged
-    static NbtCompound read(ServerWorld world, StructureEditSession.Piece piece, @Nullable NbtCompound loaded) {
-        Map<BlockPos, Held> held = loaded == null ? Map.of() : heldIn(world, loaded);
-        Vec3i size = sizeOf(piece.box(), piece.rotation());
-        BlockRotation back = switch (piece.rotation()) {
-            case CLOCKWISE_90 -> BlockRotation.COUNTERCLOCKWISE_90;
-            case COUNTERCLOCKWISE_90 -> BlockRotation.CLOCKWISE_90;
-            default -> piece.rotation();
-        };
-        List<Found> found = new ArrayList<>();
-        BlockBox box = piece.box();
-        for(BlockPos pos : BlockPos.iterate(box.getMinX(), box.getMinY(), box.getMinZ(), box.getMaxX(), box.getMaxY(), box.getMaxZ())) {
-            BlockState state = world.getBlockState(pos);
-            if(state.isOf(Blocks.STRUCTURE_VOID))
+            NbtCompound data = block.getCompoundOrEmpty(StructureTemplate.BLOCKS_NBT_KEY);
+            // Other modes are markers that belong to the template
+            if(!data.getString("id", "").equals("minecraft:structure_block") || !data.getString("mode", "").equals("SAVE"))
                 continue;
-            BlockPos local = StructureTemplate.transformAround(pos.subtract(piece.origin()), BlockMirror.NONE, back, BlockPos.ORIGIN);
-            if(local.getX() < 0 || local.getY() < 0 || local.getZ() < 0 || local.getX() >= size.getX() || local.getY() >= size.getY() || local.getZ() >= size.getZ())
-                continue;
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            NbtCompound data = blockEntity == null ? null : blockEntity.createNbtWithIdentifyingData(world.getRegistryManager());
-            if(data != null) {
-                data.remove("x");
-                data.remove("y");
-                data.remove("z");
-                // Chests get a new seed every time a template is placed
-                data.remove(LOOT_TABLE_SEED);
-            }
-            BlockState turned = state.rotate(back);
-            Held before = held.get(local);
-            if(before != null && isWorldsDoing(before.state(), turned)) {
-                turned = before.state();
-                data = before.data();
-            }
-            int order = data != null ? 2 : !turned.getBlock().hasDynamicBounds() && turned.isFullCube(world, pos) ? 0 : 1;
-            found.add(new Found(local.toImmutable(), turned, data, order));
+            block.remove(StructureTemplate.BLOCKS_NBT_KEY);
+            block.putInt(StructureTemplate.BLOCKS_STATE_KEY, air);
+            found = true;
         }
-        found.sort(Comparator.<Found>comparingInt(Found::order).thenComparingInt(block -> block.pos().getY())
-                .thenComparingInt(block -> block.pos().getX()).thenComparingInt(block -> block.pos().getZ()));
-        return toTemplate(found, size);
+        if(found)
+            palette.add(NbtHelper.fromBlockState(Blocks.AIR.getDefaultState()));
+        return found;
     }
 
-    private static NbtCompound toTemplate(List<Found> found, Vec3i size) {
-        List<BlockState> palette = new ArrayList<>();
-        NbtList blocks = new NbtList();
-        for(Found block : found) {
-            int index = palette.indexOf(block.state());
-            if(index < 0) {
-                index = palette.size();
-                palette.add(block.state());
-            }
-            NbtList pos = new NbtList();
-            pos.add(NbtInt.of(block.pos().getX()));
-            pos.add(NbtInt.of(block.pos().getY()));
-            pos.add(NbtInt.of(block.pos().getZ()));
-            NbtCompound entry = new NbtCompound();
-            entry.put(POS, pos);
-            entry.putInt(STATE, index);
-            if(block.data() != null)
-                entry.put(NBT, block.data());
-            blocks.add(entry);
+    private static void turnBack(Registry<Block> known, NbtCompound template, BlockBox box, BlockRotation rotation) {
+        NbtList palette = template.getListOrEmpty(StructureTemplate.PALETTE_KEY);
+        for(int i = 0; i < palette.size(); i++)
+            palette.set(i, NbtHelper.fromBlockState(NbtHelper.toBlockState(known, palette.getCompoundOrEmpty(i)).rotate(back(rotation))));
+        BlockPos fromOrigin = cornerOf(box).subtract(originOf(box, rotation));
+        for(NbtElement element : template.getListOrEmpty(StructureTemplate.BLOCKS_KEY)) {
+            NbtCompound block = (NbtCompound) element;
+            block.put(StructureTemplate.BLOCKS_POS_KEY, listOf(turnedBack(fromOrigin.add(vectorOf(block.getListOrEmpty(StructureTemplate.BLOCKS_POS_KEY))), rotation)));
         }
-        NbtList states = new NbtList();
-        for(BlockState state : palette)
-            states.add(NbtHelper.fromBlockState(state));
-        NbtList sizes = new NbtList();
-        sizes.add(NbtInt.of(size.getX()));
-        sizes.add(NbtInt.of(size.getY()));
-        sizes.add(NbtInt.of(size.getZ()));
-        NbtCompound read = new NbtCompound();
-        read.put(SIZE, sizes);
-        read.put(PALETTE, states);
-        read.put(BLOCKS, blocks);
-        return read;
+        template.put(StructureTemplate.SIZE_KEY, listOf(sizeOf(box, rotation)));
+    }
+
+    // Entities keep their place among the blocks when the template's first corner moved. The ones left outside go
+    static void moveEntities(NbtCompound template, Vec3i by, Vec3i size) {
+        NbtList kept = new NbtList();
+        for(NbtElement element : template.getListOrEmpty(StructureTemplate.ENTITIES_KEY)) {
+            NbtCompound entity = (NbtCompound) element;
+            Vec3i block = vectorOf(entity.getListOrEmpty(StructureTemplate.ENTITIES_BLOCK_POS_KEY)).add(by);
+            if(!BlockBox.create(Vec3i.ZERO, size.add(-1, -1, -1)).contains(block))
+                continue;
+            NbtList pos = entity.getListOrEmpty(StructureTemplate.ENTITIES_POS_KEY);
+            for(Direction.Axis axis : Direction.Axis.VALUES)
+                pos.set(axis.ordinal(), NbtDouble.of(pos.getDouble(axis.ordinal(), 0) + by.getComponentAlongAxis(axis)));
+            entity.put(StructureTemplate.ENTITIES_BLOCK_POS_KEY, listOf(block));
+            kept.add(entity);
+        }
+        template.put(StructureTemplate.ENTITIES_KEY, kept);
+    }
+
+    static Vec3i sizeIn(NbtCompound template) {
+        return vectorOf(template.getListOrEmpty(StructureTemplate.SIZE_KEY));
+    }
+
+    private static Vec3i vectorOf(NbtList list) {
+        return new Vec3i(list.getInt(0, 0), list.getInt(1, 0), list.getInt(2, 0));
+    }
+
+    private static NbtList listOf(Vec3i vector) {
+        NbtList list = new NbtList();
+        for(Direction.Axis axis : Direction.Axis.VALUES)
+            list.add(NbtInt.of(vector.getComponentAlongAxis(axis)));
+        return list;
     }
 }

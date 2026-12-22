@@ -76,14 +76,19 @@ class StructureAssembly {
         return height;
     }
 
+    // Null if it can't be written back
+    static @Nullable JsonObject encoded(ServerWorld world, Structure structure) {
+        RegistryOps<JsonElement> ops = world.getRegistryManager().getOps(JsonOps.INSTANCE);
+        return Structure.STRUCTURE_CODEC.encodeStart(ops, structure).result().filter(JsonElement::isJsonObject).map(JsonElement::getAsJsonObject).orElse(null);
+    }
+
     // The structure with its data changed, or null if it has no such key or does not read back
     static @Nullable Structure rewritten(ServerWorld world, Structure structure, String requiredKey, Consumer<JsonObject> change) {
-        RegistryOps<JsonElement> ops = world.getRegistryManager().getOps(JsonOps.INSTANCE);
-        JsonElement json = Structure.STRUCTURE_CODEC.encodeStart(ops, structure).result().orElse(null);
-        if(json == null || !json.isJsonObject() || !json.getAsJsonObject().has(requiredKey))
+        JsonObject data = encoded(world, structure);
+        if(data == null || !data.has(requiredKey))
             return null;
-        JsonObject data = json.getAsJsonObject();
         change.accept(data);
+        RegistryOps<JsonElement> ops = world.getRegistryManager().getOps(JsonOps.INSTANCE);
         return Structure.STRUCTURE_CODEC.parse(ops, data).result().orElse(null);
     }
 

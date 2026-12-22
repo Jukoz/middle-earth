@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.structureedit.net;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -12,7 +13,6 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
@@ -24,8 +24,6 @@ import net.sevenstars.middleearth.features.structureedit.server.StructureEditSes
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
-import com.mojang.serialization.Codec;
 
 // What the builder's client needs from the server, as attachments on the player that are sent to that player only
 public class BuilderSync {
@@ -49,14 +47,9 @@ public class BuilderSync {
     public static final AttachmentType<List<ShownPiece>> PIECES = AttachmentRegistry.create(MiddleEarth.id("builder_pieces"),
             builder -> builder.syncWith(ShownPiece.CODEC.collect(PacketCodecs.toList()), AttachmentSyncPredicate.targetOnly()));
 
-    // On every dimension while the edit tool holds the world still. Not there for a plain /tick freeze
+    // While the edit tool holds the world still. Not there for a plain /tick freeze
     public static final AttachmentType<Boolean> PAUSED = AttachmentRegistry.create(MiddleEarth.id("structure_edit_paused"),
-            builder -> builder.syncWith(PacketCodecs.BOOLEAN, AttachmentSyncPredicate.all()));
-
-    public static void setPaused(MinecraftServer server, boolean paused) {
-        for(ServerWorld world : server.getWorlds())
-            world.setAttached(PAUSED, paused ? true : null);
-    }
+            builder -> builder.syncWith(PacketCodecs.BOOLEAN, AttachmentSyncPredicate.targetOnly()));
 
     // After the default phase, which copies the old player's attachments over
     private static final Identifier AFTER_COPY = MiddleEarth.id("structure_edit_after_copy");
@@ -71,20 +64,12 @@ public class BuilderSync {
         ServerPlayerEvents.AFTER_RESPAWN.register(AFTER_COPY, (old, respawned, alive) -> refresh(respawned));
     }
 
-    public static void refresh(MinecraftServer server, UUID builder) {
-        ServerPlayerEntity player = server.getPlayerManager().getPlayer(builder);
-        if(player != null)
-            refresh(player);
-    }
-
     public static void refreshAll(MinecraftServer server) {
-        for(ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            if(SessionStore.of(server).get(player.getUuid()) != null)
-                refresh(player);
-        }
+        server.getPlayerManager().getPlayerList().forEach(BuilderSync::refresh);
     }
 
     public static void refresh(ServerPlayerEntity player) {
+        player.setAttached(PAUSED, SessionStore.of(player.getEntityWorld().getServer()).isEditing() ? true : null);
         StructureEditSession session = StructureEditSession.ofIn(player.getEntityWorld(), player.getUuid());
         if(session == null) {
             player.removeAttached(PIECES);
