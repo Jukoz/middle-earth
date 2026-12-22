@@ -1,13 +1,11 @@
 package net.sevenstars.middleearth.mixin;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerEntityManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.rule.GameRules;
-import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +13,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.BooleanSupplier;
 
@@ -68,10 +65,4 @@ public class ServerWorldMixin {
         }
     }
 
-    @Inject(method = "spawnEntity", at = @At("TAIL"))
-    private void onSpawn(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (!cir.getReturnValue() || !(entity instanceof LivingEntity living))
-            return;
-        BiomeEventDataLookup.addEntity(living);
-    }
 }

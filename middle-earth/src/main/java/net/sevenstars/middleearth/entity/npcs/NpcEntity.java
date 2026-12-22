@@ -598,6 +598,9 @@ public class NpcEntity extends PathAwareEntity implements EquipmentHolder, Cross
         BlockPos structureManagerPos = getStructureManagerHostPos();
         if(structureManagerPos == null)
             return super.isPersistent();
+        // Getting the block entity would load its chunk
+        if(!getEntityWorld().isChunkLoaded(structureManagerPos))
+            return true;
         if(getEntityWorld().getBlockEntity(structureManagerPos) instanceof StructureManagerBlockEntity structureManagerBlockEntity)
             return true;
         return super.isPersistent();
