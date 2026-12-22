@@ -7,6 +7,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionTypes;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
@@ -17,8 +18,12 @@ import net.sevenstars.middleearth.features.titles.TitleDivider;
 import net.sevenstars.middleearth.features.titles.TitleMessage;
 import net.sevenstars.middleearth.features.titles.TitleTheme;
 import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
+import net.sevenstars.middleearth.item.items.StarlightPhialItem;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
+import net.sevenstars.middleearth.resources.datas.races.Race;
+import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
+import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
@@ -34,6 +39,10 @@ public class FactionUtil {
             return false;
 
         Faction previousFaction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+        if(faction.equals(previousFaction)) {
+            changeSpawn(player, spawnId);
+            return true;
+        }
 
         // [REPLACE] Skipped if they had no faction
         sendOnLeaveCommand(player, previousFaction);
@@ -48,13 +57,44 @@ public class FactionUtil {
         return true;
     }
 
+    // Same faction picked again, so only the spawn can change
+    private static void changeSpawn(ServerPlayerEntity player, @Nullable Identifier spawnId) throws IdenticalFactionException {
+        SpawnData current = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        if(spawnId == null || current != null && spawnId.equals(current.getIdentifier()))
+            throw new IdenticalFactionException();
+        PlayerDataService.setSpawn(player, player.getEntityWorld(), spawnId);
+    }
+
+    // Everything is looked up first, so a bad id leaves the player as they were
+    public static void confirmOnboarding(ServerPlayerEntity player, Identifier raceId, Identifier factionId, Identifier spawnId) throws FactionIdentifierException, SpawnIdentifierException {
+        World world = player.getEntityWorld();
+        Faction faction = FactionLookup.getFactionById(world, factionId);
+        Race race = RaceLookup.getRace(world, raceId);
+        if(race == null)
+            throw new IllegalArgumentException("Unknown race " + raceId);
+        if(faction.getSpawnData() == null || faction.getSpawnData().findSpawn(spawnId) == null)
+            throw new SpawnIdentifierException();
+
+        RaceUtil.updateRace(player, race, true);
+        try {
+            updateFaction(player, faction, spawnId);
+        } catch (IdenticalFactionException ignored) {
+            // Kept their faction and spawn, they still go there
+        }
+        if(!player.isCreative() && player.getMainHandStack().getItem() instanceof StarlightPhialItem)
+            player.getMainHandStack().decrement(1);
+        if(DimensionRegistryME.isInOverworld(world))
+            PlayerDataService.setOrigin(player, world, DimensionTypes.OVERWORLD.getValue(), player.getBlockPos());
+        teleportToFactionSpawn(player);
+    }
+
     private static void sendTitle(ServerPlayerEntity player, Faction faction, String subtitleKey) {
         ServerPlayNetworking.send(player, new TitleMessagePacket(new TitleMessage(faction.getFullName(),
                 Text.translatable(subtitleKey.formatted(MiddleEarth.MOD_ID)),
                 TitleDivider.STAR, TitleTheme.of(faction.getDisposition()))));
     }
 
-    private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
+    private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws SpawnIdentifierException {
         // Verify player
         if(player == null) return false;
 
@@ -64,13 +104,6 @@ public class FactionUtil {
 
         if(previousFaction == null)
             return true;
-
-        // If there is no faction update, return true
-        if(previousFaction.getId() == faction.getId()) {
-            SpawnData spawnData = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
-            if(spawnData != null && spawnId != spawnData.getIdentifier())
-                throw new IdenticalFactionException();
-        };
 
         // Verify spawnId
         if(getSpawnId(faction, spawnId) == null)

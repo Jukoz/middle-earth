@@ -5,7 +5,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.registry.Registry;
 import net.minecraft.text.MutableText;
@@ -518,15 +517,7 @@ public class OnboardingFactionScreenController {
         Faction faction = getCurrentFaction();
         if(faction == null) return;
 
-        ClientPlayNetworking.send(new PacketSetRace(selectedRace.getId().toString()));
-        ClientPlayNetworking.send(new PacketSetAffiliation(selectedDispositionType.name(), faction.getId().toString(), selectedSpawn.getIdentifier().toString()));
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
-        if(player != null){
-            BlockPos overworldBlockPos = player.getBlockPos();
-            ClientPlayNetworking.send(new PacketSetSpawnData(overworldBlockPos.getX(), overworldBlockPos.getY(), overworldBlockPos.getZ()));
-        }
-        // Goes to the spawn just saved, so it has to come last
-        ClientPlayNetworking.send(PacketTeleportToCurrentSpawn.INSTANCE);
+        ClientPlayNetworking.send(new PacketConfirmOnboarding(selectedRace.getId(), faction.getId(), selectedSpawn.getIdentifier()));
         mandatory = false;
         screen.close();
     }

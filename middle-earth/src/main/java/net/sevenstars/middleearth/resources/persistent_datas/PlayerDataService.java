@@ -145,7 +145,7 @@ public class PlayerDataService {
     }
     public static boolean setOrigin(ServerPlayerEntity player, World world, Identifier dimensionId, BlockPos originPos) {
         if(world.getRegistryManager().getOptional(RegistryKeys.DIMENSION_TYPE).get() instanceof Registry<DimensionType> registry){
-            if(registry.get(dimensionId) == null){
+            if(registry.get(dimensionId) != null){
                 PlayerData data = getPlayerData(player);
                 data.assignNewOrigin(dimensionId, originPos);
                 return true;

@@ -133,7 +133,7 @@ public class CommandSpawn {
     // region Setters
     private static void setOverworldSpawn(CommandContext<ServerCommandSource> context, ServerPlayerEntity player, @Nullable ServerPlayerEntity named) {
         BlockPos pos = BlockPosArgumentType.getBlockPos(context, OVERWORLD_COORD);
-        PlayerDataService.setOrigin(player, player.getEntityWorld(), DimensionTypes.OVERWORLD.getRegistry(), pos);
+        PlayerDataService.setOrigin(player, player.getEntityWorld(), DimensionTypes.OVERWORLD.getValue(), pos);
         if(DimensionRegistryME.isInOverworld(player.getEntityWorld()))
             player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(World.OVERWORLD, pos, 0, 0), true), true);
         sendChanged(context.getSource(), named, SET, "spawn.overworld.success", pos.getX(), pos.getY(), pos.getZ());
