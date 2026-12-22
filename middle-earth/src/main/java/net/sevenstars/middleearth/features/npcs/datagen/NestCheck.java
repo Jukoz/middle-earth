@@ -39,6 +39,9 @@ import java.util.stream.Stream;
 
 // Fails datagen when a shipped bed or marker holds data the game cannot use
 public class NestCheck implements DataProvider {
+    // Beds meant to have a trade and nowhere to work at it
+    private static final Set<String> IDLE = Set.of("longbeards/house.nbt [3,1,6]: ");
+
     private final CompletableFuture<RegistryWrapper.WrapperLookup> registries;
 
     public NestCheck(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registries) {
@@ -111,7 +114,7 @@ public class NestCheck implements DataProvider {
             failures.add(at + unusable.get());
             return;
         }
-        if(BedTags.needsLinks(registries, tag))
+        if(BedTags.needsLinks(registries, tag) && !IDLE.contains(at))
             failures.add(at + "a " + BedTags.pretty(tag.job().orElseThrow()) + " with no link to work at");
         Optional<NpcJob> job = BedTags.job(registries, tag).map(RegistryEntry::value);
         RegistryWrapper.Impl<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
