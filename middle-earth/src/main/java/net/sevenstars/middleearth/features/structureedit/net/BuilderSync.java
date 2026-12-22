@@ -12,6 +12,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
@@ -46,6 +47,15 @@ public class BuilderSync {
     // The pieces of the builder's loaded structure in the dimension they are in
     public static final AttachmentType<List<ShownPiece>> PIECES = AttachmentRegistry.create(MiddleEarth.id("builder_pieces"),
             builder -> builder.syncWith(ShownPiece.CODEC.collect(PacketCodecs.toList()), AttachmentSyncPredicate.targetOnly()));
+
+    // On every dimension while the edit tool holds the world still. Not there for a plain /tick freeze
+    public static final AttachmentType<Boolean> PAUSED = AttachmentRegistry.create(MiddleEarth.id("structure_edit_paused"),
+            builder -> builder.syncWith(PacketCodecs.BOOLEAN, AttachmentSyncPredicate.all()));
+
+    public static void setPaused(MinecraftServer server, boolean paused) {
+        for(ServerWorld world : server.getWorlds())
+            world.setAttached(PAUSED, paused ? true : null);
+    }
 
     // After the default phase, which copies the old player's attachments over
     private static final Identifier AFTER_COPY = MiddleEarth.id("structure_edit_after_copy");

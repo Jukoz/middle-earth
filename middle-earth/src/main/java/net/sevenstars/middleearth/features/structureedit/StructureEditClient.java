@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.structureedit;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
@@ -15,6 +16,7 @@ import net.sevenstars.middleearth.event.KeyInputHandler;
 import net.sevenstars.middleearth.features.structureedit.client.BuildersToolRenderer;
 import net.sevenstars.middleearth.features.structureedit.client.BuildersToolSelection;
 import net.sevenstars.middleearth.features.structureedit.item.BuildersToolItem;
+import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
 import org.lwjgl.glfw.GLFW;
 
 public class StructureEditClient implements ClientFeature {
@@ -27,6 +29,11 @@ public class StructureEditClient implements ClientFeature {
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, KeyInputHandler.ME_KEY_CATEGORY));
         BuildersToolRenderer.register();
         BuildersToolSelection.register();
+        // Particles don't tick in a paused world, so they would hang in the air
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if(client.world != null && client.world.hasAttached(BuilderSync.PAUSED))
+                client.particleManager.clearParticles();
+        });
         // The server side of the click is in BuildersToolItem
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if(!world.isClient() || !BuildersToolItem.isInHand(player, hand))
