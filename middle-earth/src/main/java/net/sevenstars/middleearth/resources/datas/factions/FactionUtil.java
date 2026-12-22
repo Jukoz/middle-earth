@@ -51,7 +51,7 @@ public class FactionUtil {
     private static void sendTitle(ServerPlayerEntity player, Faction faction, String subtitleKey) {
         ServerPlayNetworking.send(player, new TitleMessagePacket(new TitleMessage(faction.getFullName(),
                 Text.translatable(subtitleKey.formatted(MiddleEarth.MOD_ID)),
-                TitleDivider.STAR, TitleTheme.of(faction.getDisposition()))));
+                TitleDivider.LOOP, TitleTheme.of(faction.getDisposition()))));
     }
 
     private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {

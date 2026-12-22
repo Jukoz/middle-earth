@@ -5,7 +5,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 
 public enum TitleDivider {
     CLASSIC("hud/title_divider", "hud/title_divider_dark_classic"),
-    STAR("hud/title_divider_star", "hud/title_divider_dark_star");
+    LOOP("hud/title_divider_loop", "hud/title_divider_dark_loop");
 
     private final Identifier light, dark;
 
