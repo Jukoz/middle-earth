@@ -2,9 +2,11 @@ package net.sevenstars.middleearth.features.npcs.classes.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.dynamic.Codecs;
@@ -35,22 +37,25 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots, Opti
         slots = Collections.unmodifiableMap(new LinkedHashMap<>(slots));
     }
 
-    // A slot the other gear lists replaces this one's, so each slot is equipped once
+    // A slot the other gear lists replaces this one's, so each slot is equipped once. So does its sidearm
     public Gear replacedBy(Gear other) {
         Map<EquipmentSlot, WeightedPool<List<ItemStack>>> merged = new LinkedHashMap<>(slots);
         merged.putAll(other.slots);
-        return new Gear(merged, sidearm);
+        return new Gear(merged, other.sidearm.or(() -> sidearm));
     }
 
-    // The off hand stays empty next to a two-handed weapon
+    // The off hand stays empty next to a two-handed weapon and any bow, and a spear takes a shield there but no second weapon
     public void equip(NpcEntity npc) {
         slots.forEach((slot, pool) -> {
             if(slot != EquipmentSlot.OFFHAND)
                 npc.equipStack(slot, pick(pool, npc).copy());
         });
         WeightedPool<List<ItemStack>> offHand = slots.get(EquipmentSlot.OFFHAND);
-        if(offHand != null && !TwoHandedItems.isTwoHanded(npc.getMainHandStack()))
-            npc.equipStack(EquipmentSlot.OFFHAND, pick(offHand, npc).copy());
+        if(offHand != null && !npc.holdsRanged() && !TwoHandedItems.isTwoHanded(npc.getMainHandStack())) {
+            ItemStack held = pick(offHand, npc);
+            if(!npc.getMainHandStack().isIn(ItemTags.SPEARS) || !held.contains(DataComponentTypes.WEAPON))
+                npc.equipStack(EquipmentSlot.OFFHAND, held.copy());
+        }
         npc.setSidearm(sidearm.filter(pool -> npc.holdsRanged()).map(pool -> pick(pool, npc).copy()).orElse(ItemStack.EMPTY));
     }
 

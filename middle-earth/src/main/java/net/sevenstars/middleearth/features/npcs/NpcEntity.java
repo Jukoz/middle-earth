@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.features.npcs;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
@@ -26,6 +28,8 @@ import net.minecraft.entity.ai.goal.StopAndLookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.PathNodeType;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -495,11 +499,16 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     public boolean holdsRanged() {
-        return getMainHandStack().getItem() instanceof RangedWeaponItem;
+        return isRanged(getMainHandStack());
     }
 
+    // A blade to its bow or a bow to its blade. A command can leave it with two of a kind, and those are not swapped
     public boolean hasSidearm() {
-        return !sidearm.isEmpty();
+        return !sidearm.isEmpty() && isRanged(sidearm) != holdsRanged();
+    }
+
+    private static boolean isRanged(ItemStack stack) {
+        return stack.getItem() instanceof RangedWeaponItem;
     }
 
     public void setSidearm(ItemStack sidearm) {
@@ -541,8 +550,14 @@ public class NpcEntity extends PathAwareEntity {
     private void exchangeModifiers(ItemStack from, ItemStack to) {
         if(from == to)
             return;
-        from.applyAttributeModifiers(EquipmentSlot.MAINHAND, (attribute, modifier) -> Optional.ofNullable(getAttributeInstance(attribute)).ifPresent(instance -> instance.removeModifier(modifier.id())));
-        to.applyAttributeModifiers(EquipmentSlot.MAINHAND, (attribute, modifier) -> Optional.ofNullable(getAttributeInstance(attribute)).ifPresent(instance -> instance.addTemporaryModifier(modifier)));
+        getAttributes().removeModifiers(inMainHand(from));
+        getAttributes().addTemporaryModifiers(inMainHand(to));
+    }
+
+    private static Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> inMainHand(ItemStack stack) {
+        Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> modifiers = HashMultimap.create();
+        stack.applyAttributeModifiers(EquipmentSlot.MAINHAND, modifiers::put);
+        return modifiers;
     }
 
     @Override

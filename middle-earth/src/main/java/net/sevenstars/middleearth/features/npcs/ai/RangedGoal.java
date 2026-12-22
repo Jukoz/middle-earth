@@ -105,7 +105,8 @@ public class RangedGoal extends Goal {
     @Override
     public void tick() {
         LivingEntity target = npc.getTarget();
-        if(target == null)
+        // The bow can be put away between two looks of the selector
+        if(target == null || !npc.holdsRanged())
             return;
         double squaredDistance = npc.squaredDistanceTo(target.getX(), target.getY(), target.getZ());
         boolean canSee = npc.getVisibilityCache().canSee(target);

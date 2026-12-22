@@ -25,7 +25,11 @@ public class StrikeGoal extends MeleeAttackGoal {
     // Vanilla ends it as the walk does, right beside the enemy, and starts it again no sooner than a second on
     @Override
     public boolean shouldContinue() {
-        return super.shouldContinue() || npc.fights() && npc.getTarget().isAlive() && npc.isInAttackRange(npc.getTarget());
+        return super.shouldContinue() || npc.fights() && npc.getTarget().isAlive() && canStrike(npc.getTarget());
+    }
+
+    private boolean canStrike(LivingEntity target) {
+        return npc.isInAttackRange(target) && npc.getVisibilityCache().canSee(target);
     }
 
     @Override
