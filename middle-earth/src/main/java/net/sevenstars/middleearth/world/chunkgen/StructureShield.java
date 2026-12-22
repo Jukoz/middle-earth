@@ -5,10 +5,15 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
+import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.GenerationStep;
@@ -20,58 +25,29 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BooleanSupplier;
 
 // Drops feature writes inside structure pieces, so a neighbour chunk decorated later can't change a placed structure
 public class StructureShield {
     private static final int TOP_LAYER = GenerationStep.Feature.TOP_LAYER_MODIFICATION.ordinal();
 
-    // worldgen runs on worker threads
-    private static final ThreadLocal<List<Piece>> CHUNK = new ThreadLocal<>();
-    private static final ThreadLocal<Boolean> EARLY = ThreadLocal.withInitial(() -> false);
-    private static final ThreadLocal<List<Piece>> ACTIVE = new ThreadLocal<>();
+    // chunks round the centre that features can write in, one more than vanilla with ChunkGenerationStepMixin
+    private static final int REACH = 2;
 
     // decoration is the placed_feature tag <structure namespace>:structure_decoration/<structure path>
-    private record Piece(BlockBox box, TagKey<PlacedFeature> decoration) {}
+    public record Piece(BlockBox box, TagKey<PlacedFeature> decoration) {}
 
-    public static void around(StructureWorldAccess world, ChunkPos center, Runnable generate) {
-        CHUNK.set(pieces(world, center));
-        try {
-            generate.run();
-        } finally {
-            CHUNK.remove();
-            EARLY.remove();
-        }
-    }
-
-    public static void setStep(int step) {
-        EARLY.set(step < TOP_LAYER);
-    }
-
-    public static boolean decorate(StructureWorldAccess world, PlacedFeature feature, BooleanSupplier generate) {
-        List<Piece> pieces = CHUNK.get();
-        if (pieces == null || pieces.isEmpty() || !EARLY.get()) {
-            return generate.getAsBoolean();
+    public static List<BlockBox> shielded(StructureWorldAccess world, List<Piece> pieces, PlacedFeature feature, int step) {
+        if (pieces.isEmpty() || step >= TOP_LAYER) {
+            return List.of();
         }
         RegistryEntry<PlacedFeature> entry = world.getRegistryManager().getOrThrow(RegistryKeys.PLACED_FEATURE).getEntry(feature);
-        ACTIVE.set(pieces.stream().filter(piece -> !entry.isIn(piece.decoration())).toList());
-        try {
-            return generate.getAsBoolean();
-        } finally {
-            ACTIVE.remove();
-        }
+        return pieces.stream().filter(piece -> !entry.isIn(piece.decoration())).map(Piece::box).toList();
     }
 
-    public static boolean blocks(BlockPos pos) {
-        List<Piece> active = ACTIVE.get();
-        return active != null && active.stream().anyMatch(piece -> piece.box().contains(pos));
-    }
-
-    // features reach the 3x3 around the chunk
-    private static List<Piece> pieces(StructureWorldAccess world, ChunkPos center) {
+    public static List<Piece> pieces(StructureWorldAccess world, ChunkPos center) {
         Set<StructureStart> starts = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
+        for (int dx = -REACH; dx <= REACH; dx++) {
+            for (int dz = -REACH; dz <= REACH; dz++) {
                 for (Map.Entry<Structure, LongSet> refs : world.getChunk(center.x + dx, center.z + dz).getStructureReferences().entrySet()) {
                     for (long ref : refs.getValue()) {
                         int x = ChunkPos.getPackedX(ref), z = ChunkPos.getPackedZ(ref);
@@ -87,11 +63,32 @@ public class StructureShield {
                 }
             }
         }
+        int minX = ChunkSectionPos.getBlockCoord(center.x - REACH), maxX = ChunkSectionPos.getOffsetPos(center.x + REACH, 15);
+        int minZ = ChunkSectionPos.getBlockCoord(center.z - REACH), maxZ = ChunkSectionPos.getOffsetPos(center.z + REACH, 15);
         Registry<Structure> structures = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         return starts.stream().flatMap(start -> {
             TagKey<PlacedFeature> decoration = TagKey.of(RegistryKeys.PLACED_FEATURE,
                     structures.getId(start.getStructure()).withPrefixedPath("structure_decoration/"));
-            return start.getChildren().stream().map(piece -> new Piece(piece.getBoundingBox(), decoration));
+            return start.getChildren().stream()
+                    .filter(piece -> piece.getBoundingBox().intersectsXZ(minX, minZ, maxX, maxZ))
+                    .map(piece -> new Piece(box(world, piece, minX, minZ, maxX, maxZ), decoration));
         }).toList();
+    }
+
+    // Roads follow the ground, their own box stays flat
+    private static BlockBox box(StructureWorldAccess world, StructurePiece piece, int minX, int minZ, int maxX, int maxZ) {
+        BlockBox box = piece.getBoundingBox();
+        if (!(piece instanceof PoolStructurePiece pool) || pool.getPoolElement().getProjection() != StructurePool.Projection.TERRAIN_MATCHING) {
+            return box;
+        }
+        int lowest = box.getMinY(), highest = box.getMaxY();
+        for (int x = Math.max(minX, box.getMinX()); x <= Math.min(maxX, box.getMaxX()); x++) {
+            for (int z = Math.max(minZ, box.getMinZ()); z <= Math.min(maxZ, box.getMaxZ()); z++) {
+                int ground = world.getTopY(Heightmap.Type.WORLD_SURFACE_WG, x, z) - 1;
+                lowest = Math.min(lowest, ground);
+                highest = Math.max(highest, ground + box.getBlockCountY());
+            }
+        }
+        return new BlockBox(box.getMinX(), lowest, box.getMinZ(), box.getMaxX(), highest, box.getMaxZ());
     }
 }
