@@ -1,16 +1,20 @@
 package net.sevenstars.middleearth.features.npcs.pathing;
 
 import net.minecraft.entity.ai.control.MoveControl;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 
 // Vanilla hops whenever the feet are in a block with a shape above them, wanted or not; this one hops only to rise more than a step and climbs by its own jump
 public class NpcMoveControl extends MoveControl {
+    // Blocks from its middle at which a strafe has to find a floor: past its own side, as it slides on a little
+    private static final double LOOK_AHEAD = 0.6;
     // Slows down to step off a ledge onto a ladder, or it overshoots. Real speed is the square of this, a quarter
     private static final double SLOW = 0.5;
     // Off the ground a walk counts for a fiftieth, and vanilla stops any speed under 0.003 a tick: a slow walker would never drift off a ladder's top
@@ -23,6 +27,12 @@ public class NpcMoveControl extends MoveControl {
     // Vanilla's walk, without its hop for a shape in the feet's cell: up a ladder on the way down, over a fire guard's leaf into the fire
     @Override
     public void tick() {
+        if(state == State.STRAFE) {
+            strafe();
+            return;
+        }
+        // Vanilla leaves a strafe's sideways speed to die out, and the walk after it slides
+        entity.setSidewaysSpeed(0);
         if(state != State.MOVE_TO) {
             super.tick();
             return;
@@ -46,6 +56,27 @@ public class NpcMoveControl extends MoveControl {
         entity.setMovementSpeed((float) (speed * (slow ? SLOW : 1) * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
         if(!entity.isOnGround() && !entity.isTouchingWater())
             entity.setForwardSpeed(Math.max(entity.forwardSpeed, DRIFT));
+    }
+
+    // Vanilla turns a strafe with no floor ahead into a step at the enemy, be it into lava or off a wall
+    // Here it goes as asked, or along the edge, or away from it, and stands where none of them has a floor
+    private void strafe() {
+        state = State.WAIT;
+        entity.setMovementSpeed((float) (speed * entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
+        for(float forward : new float[]{forwardMovement, 0, -forwardMovement})
+            if(hasFloor(forward, sidewaysMovement)) {
+                entity.setForwardSpeed(forward);
+                entity.setSidewaysSpeed(sidewaysMovement);
+                return;
+            }
+        entity.setForwardSpeed(0);
+        entity.setSidewaysSpeed(0);
+    }
+
+    private boolean hasFloor(float forward, float sideways) {
+        Vec3d ahead = new Vec3d(sideways, 0, forward).normalize().multiply(LOOK_AHEAD).rotateY(-entity.getYaw() * MathHelper.RADIANS_PER_DEGREE);
+        BlockPos cell = BlockPos.ofFloored(entity.getEntityPos().add(ahead));
+        return entity.getNavigation().getNodeMaker().getDefaultNodeType(entity, cell) == PathNodeType.WALKABLE;
     }
 
     // The navigation sets the target again each tick
