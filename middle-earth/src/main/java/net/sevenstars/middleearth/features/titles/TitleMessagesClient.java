@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.titles;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
@@ -28,6 +29,7 @@ public class TitleMessagesClient implements ClientFeature {
     @Override
     public void registerClient() {
         ClientTickEvents.END_CLIENT_TICK.register(TitleMessagesClient::tick);
+        SpecialGuiElementRegistry.register(context -> new TitleElementRenderer(context.vertexConsumers()));
         HudElementRegistry.attachElementBefore(VanillaHudElements.TITLE_AND_SUBTITLE, MiddleEarth.id("title_message"), TitleMessagesClient::render);
     }
 
