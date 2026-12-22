@@ -6,8 +6,7 @@
     "middle-earth:mirkwood",
     "middle-earth:mirkwood_edge",
     "middle-earth:mirkwood_foothills",
-    "middle-earth:morgul_vale",
-    "middle-earth:morgul_forest",
+    "#middle-earth:region/morgul_vale",
     "middle-earth:trollshaws"
   ]
 }
