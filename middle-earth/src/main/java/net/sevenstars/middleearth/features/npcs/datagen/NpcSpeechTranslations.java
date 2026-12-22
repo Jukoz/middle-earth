@@ -23,7 +23,10 @@ public class NpcSpeechTranslations {
                         "Travellers are few these days. What brings you here?"),
                 List.of("You have some nerve, showing your face here.",
                         "Leave. I will not ask again.",
-                        "I have nothing to say to the likes of you."));
+                        "I have nothing to say to the likes of you."),
+                List.of("Hey! Watch where you swing that!",
+                        "What was that for? I thought we were on the same side!",
+                        "Strike me again and I will strike back."));
         race(builder, RaceRegistry.ELF,
                 List.of("The stars are glad of our meeting.",
                         "Be at peace here, friend. No shadow lies on this place.",
@@ -33,7 +36,10 @@ public class NpcSpeechTranslations {
                         "Speak softly. The trees are listening."),
                 List.of("Our arrows are never far from you.",
                         "You bring a darkness with you. Take it elsewhere.",
-                        "I have watched better foes than you turn to dust."));
+                        "I have watched better foes than you turn to dust."),
+                List.of("Your hand slips, friend. See that it does not slip again.",
+                        "I had thought better of you.",
+                        "Is this how your people treat their allies?"));
         race(builder, RaceRegistry.DWARF,
                 List.of("Ha! Well met! Is your beard well, and your axe sharp?",
                         "A friend of the halls is welcome at our table.",
@@ -43,7 +49,10 @@ public class NpcSpeechTranslations {
                         "Hmph. You look as if you have never held a hammer."),
                 List.of("We do not forget a wrong. Not in a hundred years.",
                         "Come closer, and my axe will do the talking.",
-                        "Off with you, before I lose my temper!"));
+                        "Off with you, before I lose my temper!"),
+                List.of("Oi! Mind that arm of yours!",
+                        "Have you had too much ale? I am on your side!",
+                        "One more of those, and friend or not, you'll feel my boots!"));
         race(builder, RaceRegistry.HOBBIT,
                 List.of("Good day to you! You will stay for a bite, won't you?",
                         "Lovely weather for the garden, wouldn't you say?",
@@ -53,7 +62,10 @@ public class NpcSpeechTranslations {
                         "If it is adventures you are after, you will not find any here."),
                 List.of("Go away! I shall call the Shirriffs!",
                         "I don't want any trouble, and I don't want you either!",
-                        "There is nothing here for you. Please, just go."));
+                        "There is nothing here for you. Please, just go."),
+                List.of("Ouch! What did I ever do to you?",
+                        "That was most uncalled for!",
+                        "Stop that at once, or I shall call the others!"));
         race(builder, RaceRegistry.ORC,
                 List.of("What d'you want? Make it quick, the bosses have eyes.",
                         "One of ours, eh? Then stop gawping and look busy.",
@@ -63,7 +75,10 @@ public class NpcSpeechTranslations {
                         "Keep walking, or I'll have your boots."),
                 List.of("Fresh meat!",
                         "I'll wear your teeth on a string.",
-                        "You won't see another night."));
+                        "You won't see another night."),
+                List.of("Watch it! Save it for the enemy!",
+                        "You want a fight? Try that again!",
+                        "Keep your paws off, or lose them."));
         race(builder, RaceRegistry.URUK,
                 List.of("Stand straight when you speak to me.",
                         "We march when the word comes. Be ready.",
@@ -73,7 +88,10 @@ public class NpcSpeechTranslations {
                         "Who sent you?"),
                 List.of("Your bones will break like dry twigs.",
                         "Run. It is better sport.",
-                        "No mercy for you, worm."));
+                        "No mercy for you, worm."),
+                List.of("Careful. I bite back.",
+                        "Strike your enemies, fool, not me!",
+                        "Do that again and I will break your arm."));
         race(builder, RaceRegistry.GOBLIN,
                 List.of("Psst! Found anything shiny?",
                         "Down here is ours, ours and yours. Nobody else's!",
@@ -83,7 +101,10 @@ public class NpcSpeechTranslations {
                         "Give us something nice, and maybe we never saw you."),
                 List.of("Thief! Sneak! Stab it!",
                         "The dark has a lot of teeth, and they're all ours!",
-                        "We'll gnaw your bones!"));
+                        "We'll gnaw your bones!"),
+                List.of("Ow! We're friends, we are! Friends!",
+                        "It hit us! Why did it hit us?",
+                        "Do that again, and we'll all bite!"));
         race(builder, RaceRegistry.SNAGA,
                 List.of("Don't hit me! I was working, I was!",
                         "It's always us who do the carrying.",
@@ -93,7 +114,10 @@ public class NpcSpeechTranslations {
                         "Go bother somebody bigger."),
                 List.of("The big ones will gut you for this!",
                         "Get away! Get away from me!",
-                        "I bite, you know!"));
+                        "I bite, you know!"),
+                List.of("Ow! I was working, I swear!",
+                        "Not you as well! Everybody hits me!",
+                        "Leave off! I'll tell the others, I will!"));
 
         // [JOBS]
         job(builder, NpcJobs.FARMER, "Keep off the rows, if you please. That is next winter's bread.");
@@ -110,10 +134,11 @@ public class NpcSpeechTranslations {
         job(builder, NpcJobs.PRISONER, "Have they forgotten me? How long has it been?");
     }
 
-    private static void race(TranslationBuilder builder, RegistryKey<Race> race, List<String> friend, List<String> stranger, List<String> foe) {
+    private static void race(TranslationBuilder builder, RegistryKey<Race> race, List<String> friend, List<String> stranger, List<String> foe, List<String> wronged) {
         tone(builder, race, Tone.FRIEND, friend);
         tone(builder, race, Tone.STRANGER, stranger);
         tone(builder, race, Tone.FOE, foe);
+        tone(builder, race, Tone.WRONGED, wronged);
     }
 
     private static void tone(TranslationBuilder builder, RegistryKey<Race> race, Tone tone, List<String> lines) {

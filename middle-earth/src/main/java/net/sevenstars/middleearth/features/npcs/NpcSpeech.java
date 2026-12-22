@@ -11,12 +11,25 @@ import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import java.util.Locale;
 import java.util.Optional;
 
-// What an npc says to a player who speaks to it: of its job while it works, else as its race speaks to a friend, a stranger or a foe
+// What an npc says to a player, over the hotbar. To one who speaks to it: of its job while it works, else as its race speaks to a friend, a stranger or a foe
 public class NpcSpeech {
     // Lines a race has for each tone
     public static final int LINES = 3;
 
-    public enum Tone { FRIEND, STRANGER, FOE }
+    // WRONGED is to a friend who struck it
+    public enum Tone { FRIEND, STRANGER, FOE, WRONGED }
+
+    public static void answer(NpcEntity npc, PlayerEntity player) {
+        say(npc, player, line(npc, player));
+    }
+
+    public static void tell(NpcEntity npc, PlayerEntity player, Tone tone) {
+        say(npc, player, raceLine(npc, tone));
+    }
+
+    private static void say(NpcEntity npc, PlayerEntity player, Text line) {
+        player.sendMessage(Text.translatable("chat.type.text", npc.getDisplayName(), line), true);
+    }
 
     public static Text line(NpcEntity npc, PlayerEntity player) {
         Optional<RegistryKey<NpcJob>> job = npc.identity().job().flatMap(entry -> entry.getKey());
@@ -24,7 +37,10 @@ public class NpcSpeech {
         if(job.isPresent() && (npc.isPrisoner() || NpcSchedule.activity(npc) == Activity.WORK))
             return Text.translatable(jobKey(job.get()));
         AffinityLevel regard = NpcRelations.regards(npc, player);
-        Tone tone = regard.isFriendly() ? Tone.FRIEND : regard == AffinityLevel.HOSTILE ? Tone.FOE : Tone.STRANGER;
+        return raceLine(npc, regard.isFriendly() ? Tone.FRIEND : regard == AffinityLevel.HOSTILE ? Tone.FOE : Tone.STRANGER);
+    }
+
+    private static Text raceLine(NpcEntity npc, Tone tone) {
         return Text.translatable(raceKey(npc.getRace().getId(), tone, npc.getRandom().nextInt(LINES)));
     }
 

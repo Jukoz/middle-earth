@@ -475,7 +475,7 @@ public class NpcEntity extends PathAwareEntity {
         // Vanilla only makes fire costly, so npcs walked through campfires
         if(type == PathNodeType.DAMAGE_FIRE && !isBurnt())
             return -1;
-        return band == Race.Intelligence.RECKLESS && type == PathNodeType.LAVA ? 0 : super.getPathfindingPenalty(type);
+        return super.getPathfindingPenalty(type);
     }
 
     // An npc that is already burning has to be able to walk out
@@ -565,12 +565,21 @@ public class NpcEntity extends PathAwareEntity {
         return NpcRelations.regards(this, other).isFriendly();
     }
 
-    // Vanilla forgets the attacker after 5 seconds, a grudge lasts longer. Friends are forgiven
+    // Vanilla forgets the attacker after 5 seconds, a grudge lasts longer. Friends are forgiven, a player only so often
     @Override
     public void setAttacker(@Nullable LivingEntity attacker) {
         super.setAttacker(attacker);
-        if(attacker != null && getEntityWorld() instanceof ServerWorld world && !NpcRelations.regards(this, attacker).isFriendly())
-            alarm.bearGrudge(attacker, world.getTime());
+        if(attacker == null || !(getEntityWorld() instanceof ServerWorld world))
+            return;
+        if(NpcRelations.regards(this, attacker).isFriendly()) {
+            if(!(attacker instanceof PlayerEntity player))
+                return;
+            if(alarm.forgives(player, world.getTime())) {
+                NpcSpeech.tell(this, player, NpcSpeech.Tone.WRONGED);
+                return;
+            }
+        }
+        alarm.bearGrudge(attacker, world.getTime());
     }
 
     // It turns to the player and says a word. Its walk ends, so that it stops to look.
@@ -582,7 +591,7 @@ public class NpcEntity extends PathAwareEntity {
         if(!getEntityWorld().isClient() && getTarget() == null) {
             getNavigation().stop();
             lookAt(EntityAnchor.EYES, player.getEyePos());
-            player.sendMessage(Text.translatable("chat.type.text", getDisplayName(), NpcSpeech.line(this, player)), true);
+            NpcSpeech.answer(this, player);
         }
         return ActionResult.SUCCESS;
     }
@@ -637,6 +646,11 @@ public class NpcEntity extends PathAwareEntity {
         if(getVehicle() instanceof LivingEntity mount && mount.getControllingPassenger() == this)
             Mount.release(mount);
         super.onDeath(source);
+        // No slip: its site turns on a player it had no quarrel with. An enemy may still pick them off one by one
+        if(getEntityWorld() instanceof ServerWorld world && source.getAttacker() instanceof PlayerEntity player && !NpcRelations.isEnemy(this, player)) {
+            alarm.bearGrudge(player, world.getTime());
+            alarm.call(world, this, player);
+        }
     }
 
     // Killed or discarded
