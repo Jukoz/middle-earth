@@ -9,7 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": "#middle-earth:is_mordor"
+                "biomes": "#middle-earth:realm/mordor"
               }
             }
           }
