@@ -80,59 +80,51 @@ public class LargeDoorBlock extends Block {
 
     //Get the origin of the door based on the state and pos
     private BlockPos getOrigin(BlockPos pos, BlockState state){
-        BlockPos blockPos;
         int part = state.get(getPart());
+        return columnPos(pos, state, isOpen(state), -(part / doorHeight)).down(part % doorHeight);
+    }
 
-        int column = part / doorHeight;
-        int line = part % doorHeight;
+    //Bottom of a column, counted from the hinge
+    private static BlockPos columnPos(BlockPos origin, BlockState state, boolean open, int column) {
+        Direction facing = state.get(HORIZONTAL_FACING);
+        if(open)
+            return origin.offset(facing, column);
+        return origin.offset(state.get(HINGE) == DoorHinge.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise(), column);
+    }
 
-        if (state.get(OPEN)) {
-            blockPos = pos.offset(state.get(HORIZONTAL_FACING).rotateYClockwise().rotateYClockwise(), column);
-            for (int i = 0; i < line; i++) {
-                blockPos = blockPos.down();
-            }
-        } else {
-            if(state.get(HINGE) == DoorHinge.LEFT) {
-                blockPos = pos.offset(state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), column);
-            }else{
-                blockPos = pos.offset(state.get(HORIZONTAL_FACING).rotateYClockwise(), column);
-            }
-            for (int i = 0; i < line; i++) {
-                blockPos = blockPos.down();
+    private void placeDoor(World world, BlockPos origin, BlockState state) {
+        for (int j = 0; j < doorWidth; j++){
+            BlockPos column = columnPos(origin, state, isOpen(state), j);
+            for (int k = 0; k < doorHeight; k++) {
+                world.setBlockState(column.up(k), state.with(getPart(), doorHeight * j + k), 3);
             }
         }
+    }
 
-       return blockPos;
+    private void breakDoor(World world, BlockPos pos, BlockState state, boolean drop) {
+        BlockPos origin = getOrigin(pos, state);
+        for (int j = 0; j < doorWidth; j++){
+            BlockPos column = columnPos(origin, state, isOpen(state), j);
+            for (int k = 0; k < doorHeight; k++) {
+                world.breakBlock(column.up(k), drop && j == 0 && k == 0);
+            }
+        }
     }
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction direction = ctx.getHorizontalPlayerFacing();
-        BlockPos blockPos = ctx.getBlockPos();
-        BlockPos blockPos1 = ctx.getBlockPos();
-        World world = ctx.getWorld();
-        boolean canPlace = true;
+        BlockState state = this.getDefaultState().with(HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing()).with(OPEN, false).with(getPart(), 0).with(HINGE, this.getHinge(ctx));
 
         //Check space for placement
         for (int j = 0; j < doorWidth; j++){
+            BlockPos column = columnPos(ctx.getBlockPos(), state, false, j);
             for (int k = 0; k < doorHeight; k++) {
-                if(!world.getBlockState(blockPos).canReplace(ctx)){
-                    canPlace = false;
+                if(!ctx.getWorld().getBlockState(column.up(k)).canReplace(ctx)){
+                    return null;
                 }
-                blockPos = blockPos.up();
-            }
-            if(getHinge(ctx) == DoorHinge.LEFT) {
-                blockPos = blockPos1.offset(direction.rotateYClockwise(), j + 1);
-            }else{
-                blockPos = blockPos1.offset(direction.rotateYCounterclockwise(), j + 1);
             }
         }
-
-        if(canPlace){
-            return this.getDefaultState().with(HORIZONTAL_FACING, direction).with(OPEN, false).with(getPart(), 0).with(HINGE, this.getHinge(ctx));
-        } else{
-            return null;
-        }
+        return state;
     }
 
     private DoorHinge getHinge(ItemPlacementContext ctx) {
@@ -161,91 +153,31 @@ public class LargeDoorBlock extends Block {
 
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
         if (!world.isClient()){
-            BlockPos blockPos = pos;
-            //Places all additional blocks after placement is checked
-            for (int i = 0; i < doorWidth; i++){
-                int partIndex = doorHeight * i;
-                for (int j = 0; j < doorHeight; j++) {
-                    world.setBlockState(blockPos, (BlockState)state.with(getPart(), partIndex), 3);
-                    blockPos = blockPos.up();
-                    partIndex++;
-                }
-                if(state.get(HINGE) == DoorHinge.LEFT) {
-                    blockPos = pos.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), i + 1);
-                }else {
-                    blockPos = pos.offset((Direction) state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), i + 1);
-                }
-            }
+            placeDoor(world, pos, state);
         }
     }
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        BlockPos blockPos = getOrigin(pos, state);
-        BlockPos blockPos1 = blockPos;
-
-        //Breaks all blocks based on origin
-        for (int j = 0; j < doorWidth; j++){
-            for (int k = 0; k < doorHeight; k++) {
-                world.breakBlock(blockPos, j == 0 && k == 0 && !player.isCreative());
-                blockPos = blockPos.up();
-            }
-            if(state.get(OPEN)){
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), j + 1);
-            } else if(state.get(HINGE) == DoorHinge.LEFT) {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), j + 1);
-            }else {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), j + 1);
-            }
-        }
-
+        breakDoor(world, pos, state, !player.isCreative());
         return super.onBreak(world, pos, state, player);
     }
 
     @Override
     protected void onExploded(BlockState state, ServerWorld world, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> stackMerger) {
-        BlockPos blockPos = getOrigin(pos, state);
-        BlockPos blockPos1 = blockPos;
-
-        //Breaks all blocks based on origin
-        for (int j = 0; j < doorWidth; j++){
-            for (int k = 0; k < doorHeight; k++) {
-                world.breakBlock(blockPos, j == 0 && k == 0);
-                blockPos = blockPos.up();
-            }
-            if(state.get(OPEN)){
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), j + 1);
-            } else if(state.get(HINGE) == DoorHinge.LEFT) {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), j + 1);
-            }else {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), j + 1);
-            }
-        }
-
+        breakDoor(world, pos, state, true);
         super.onExploded(state, world, pos, explosion, stackMerger);
     }
 
     //Check space for door opening/closing
     private boolean canToggle(BlockPos origin, BlockState state, World world) {
-        BlockPos blockPos = origin;
-        BlockPos blockPos1 = blockPos;
-        for (int j = 0; j < doorWidth; j++){
+        //The hinge column stays where it is
+        for (int j = 1; j < doorWidth; j++){
+            BlockPos column = columnPos(origin, state, !isOpen(state), j);
             for (int k = 0; k < doorHeight; k++) {
-                if(j != 0){
-                    if(!world.getBlockState(blockPos).isReplaceable()){
-                        return false;
-                    }
+                if(!world.getBlockState(column.up(k)).isReplaceable()){
+                    return false;
                 }
-                blockPos = blockPos.up();
-            }
-            if(state.get(OPEN)){
-                if(state.get(HINGE) == DoorHinge.LEFT) {
-                    blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), j + 1);
-                } else {
-                    blockPos = blockPos1.offset((Direction) state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), j + 1);
-                }
-            } else {
-                blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), j + 1);
             }
         }
         return true;
@@ -253,50 +185,18 @@ public class LargeDoorBlock extends Block {
 
     //Door opening
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        BlockPos blockPos = getOrigin(pos, state);
-        BlockPos blockPos1 = blockPos;
+        BlockPos origin = getOrigin(pos, state);
 
-        if(canToggle(blockPos,state,world)){
+        if(canToggle(origin, state, world)){
             boolean opening = !isOpen(state);
             //Remove blocks
             for (int j = 0; j < doorWidth; j++){
+                BlockPos column = columnPos(origin, state, !opening, j);
                 for (int k = 0; k < doorHeight; k++) {
-                    world.setBlockState(blockPos, (BlockState)Blocks.AIR.getDefaultState(), 3);
-                    blockPos = blockPos.up();
-                }
-                if(state.get(OPEN)) {
-                    blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), j + 1);
-                }else {
-                    if (state.get(HINGE) == DoorHinge.LEFT) {
-                        blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), j + 1);
-                    }else{
-                        blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), j + 1);
-                    }
+                    world.setBlockState(column.up(k), Blocks.AIR.getDefaultState(), 3);
                 }
             }
-
-            blockPos = blockPos1;
-
-            //Place Blocks
-            for (int i = 0; i < doorWidth; i++){
-                int partIndex = doorHeight * i;
-                for (int j = 0; j < doorHeight; j++) {
-                    world.setBlockState(blockPos, state.with(OPEN, opening).with(getPart(), partIndex), 3);
-                    blockPos = blockPos.up();
-                    partIndex++;
-                }
-                if(!state.get(OPEN)){
-                    blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING), i + 1);
-                }else{
-                    if(state.get(HINGE) == DoorHinge.LEFT){
-                        blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYClockwise(), i + 1);
-
-                    } else {
-                        blockPos = blockPos1.offset((Direction)state.get(HORIZONTAL_FACING).rotateYCounterclockwise(), i + 1);
-
-                    }
-                }
-            }
+            placeDoor(world, origin, state.with(OPEN, opening));
             this.playOpenCloseSound(player, world, pos, opening);
             world.emitGameEvent(player, opening ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         } else {
