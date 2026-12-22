@@ -1,49 +1,36 @@
 package net.sevenstars.middleearth.world.gen.structure;
 
-import com.mojang.datafixers.util.Either;
 import net.minecraft.structure.StructurePiece;
-import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.StructureStart;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.world.gen.noise.NoiseConfig;
 import net.sevenstars.middleearth.world.chunkgen.MiddleEarthChunkGenerator;
 
-import java.util.Optional;
-
-// Structures in the keeps_off_water tag off water
 public final class StructureWater {
-    // Small pieces of water are fine
-    private static final int MAXIMUM_WATER_DEPTH = 2;
-    private static final int SAMPLE_STEP = 8;
     private static final int BURIED_DEPTH = 4;
 
     private StructureWater() {}
 
-    public static Optional<Structure.StructurePosition> keepOffWater(Structure.Context context, Optional<Structure.StructurePosition> planned) {
-        if(planned.isEmpty() || !(context.chunkGenerator() instanceof MiddleEarthChunkGenerator))
-            return planned;
-        // Assembled here and handed on
-        StructurePiecesCollector pieces = planned.get().generate();
-        boolean flooded = pieces.toList().pieces().stream().map(StructurePiece::getBoundingBox).anyMatch(box -> isFlooded(context, box));
-        return flooded ? Optional.empty()
-                : Optional.of(new Structure.StructurePosition(planned.get().position(), Either.right(pieces)));
-    }
-
-    // Every 8 blocks and the far edges
-    private static boolean isFlooded(Structure.Context context, BlockBox box) {
-        for(int x = box.getMinX(); x < box.getMaxX() + SAMPLE_STEP; x += SAMPLE_STEP) {
-            for(int z = box.getMinZ(); z < box.getMaxZ() + SAMPLE_STEP; z += SAMPLE_STEP) {
-                if(isFlooded(context, box, Math.min(x, box.getMaxX()), Math.min(z, box.getMaxZ())))
-                    return true;
-            }
+    // Any water under any piece
+    public static boolean isFlooded(StructureStart start, MiddleEarthChunkGenerator generator, HeightLimitView world, NoiseConfig noiseConfig) {
+        for(StructurePiece piece : start.getChildren()) {
+            if(isFlooded(piece.getBoundingBox(), generator, world, noiseConfig))
+                return true;
         }
         return false;
     }
 
-    private static boolean isFlooded(Structure.Context context, BlockBox box, int x, int z) {
-        int ground = context.chunkGenerator().getHeight(x, z, Heightmap.Type.OCEAN_FLOOR_WG, context.world(), context.noiseConfig());
-        // Water fills up to sea level
-        int waterDepth = context.chunkGenerator().getSeaLevel() + 1 - ground;
-        return box.getMaxY() >= ground - BURIED_DEPTH && waterDepth > MAXIMUM_WATER_DEPTH;
+    private static boolean isFlooded(BlockBox box, MiddleEarthChunkGenerator generator, HeightLimitView world, NoiseConfig noiseConfig) {
+        for(int x = box.getMinX(); x <= box.getMaxX(); x++) {
+            for(int z = box.getMinZ(); z <= box.getMaxZ(); z++) {
+                int ground = generator.getHeight(x, z, Heightmap.Type.OCEAN_FLOOR_WG, world, noiseConfig);
+                // Water fills up to sea level
+                if(ground <= generator.getSeaLevel() && box.getMaxY() >= ground - BURIED_DEPTH)
+                    return true;
+            }
+        }
+        return false;
     }
 }
