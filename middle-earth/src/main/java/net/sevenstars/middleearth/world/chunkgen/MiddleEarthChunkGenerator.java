@@ -9,11 +9,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.structure.PoolStructurePiece;
-import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
-import net.minecraft.structure.pool.StructurePool;
-import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.util.math.*;
 import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
@@ -23,14 +19,12 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.StructureTerrainAdaptation;
 import net.minecraft.world.gen.StructureWeightSampler;
 import net.minecraft.world.gen.chunk.Blender;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.VerticalBlockSample;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.noise.NoiseConfig;
-import net.minecraft.world.gen.structure.Structure;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.config.ServerConfigME;
@@ -40,6 +34,7 @@ import net.sevenstars.middleearth.world.biomes.BlocksLayeringData;
 import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
 import net.sevenstars.middleearth.world.biomes.surface.*;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
+import net.sevenstars.middleearth.world.gen.structure.StructureGround;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapConfigs;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapRuntime;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapUtils;
@@ -366,7 +361,6 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
 
     }
 
-    private static final int STRUCTURE_MARGIN_ADAPT = 10;
     @Override
     public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) {
         int bottomY = chunk.getBottomY();
@@ -415,47 +409,8 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                     height = MiddleEarthHeightMap.lerp(height, oldHeight, percentage);
                 }
 
-                float newHeight = height;
-                float bestInfluence = 0f;
-                for (StructureStart structureStart : structureStarts) {
-                    Structure structure = structureStart.getStructure();
-                    StructureTerrainAdaptation adaptation = structure.getTerrainAdaptation();
-                    if (adaptation == StructureTerrainAdaptation.BEARD_BOX) {
-                        for (StructurePiece piece : structureStart.getChildren()) {
-                            if (piece instanceof PoolStructurePiece poolPiece) {
-                                StructurePoolElement element = poolPiece.getPoolElement();
-                                StructurePool.Projection projection = element.getProjection();
-                                if (projection == StructurePool.Projection.RIGID) {
-                                    float minStructureHeight = poolPiece.getBoundingBox().getMinY();
-                                    BlockBox expandedBox = poolPiece.getBoundingBox().expand(STRUCTURE_MARGIN_ADAPT + 1, STRUCTURE_MARGIN_ADAPT + 1, STRUCTURE_MARGIN_ADAPT + 1);
-                                    if(expandedBox.contains(posX,(int)(DIRT_HEIGHT + height), posZ)) {
-                                        int minX = poolPiece.getBoundingBox().getMinX();
-                                        int maxX = poolPiece.getBoundingBox().getMaxX();
-                                        int minZ = poolPiece.getBoundingBox().getMinZ();
-                                        int maxZ = poolPiece.getBoundingBox().getMaxZ();
-
-                                        if (posX >= minX && posX <= maxX && posZ >= minZ && posZ <= maxZ) {
-                                            bestInfluence = 1.0f;
-                                            newHeight = minStructureHeight - DIRT_HEIGHT;
-                                            break;
-                                        } else {
-                                            double dx = Math.max(0, Math.max(minX - posX, posX - maxX));
-                                            double dz = Math.max(0, Math.max(minZ - posZ, posZ - maxZ));
-                                            float distanceToEdge = (float) Math.sqrt(dx * dx + dz * dz);
-
-                                            float influence = 1.0f - Math.min(1.0f, distanceToEdge / STRUCTURE_MARGIN_ADAPT);
-                                            if(influence > bestInfluence) {
-                                                bestInfluence = influence;
-                                                newHeight = MathHelper.lerp(influence, height, minStructureHeight - DIRT_HEIGHT);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                height = newHeight;
+                if(!structureStarts.isEmpty())
+                    height = StructureGround.groundHeight(structureStarts, posX, posZ, DIRT_HEIGHT + height, waterHeight) - DIRT_HEIGHT;
 
                 chunk.setBlockState(chunk.getPos().getBlockPos(x, bottomY, z), Blocks.BEDROCK.getDefaultState(), 0);
                 for(int y = bottomY + 1; y <= LAVA_HEIGHT; y++) {
@@ -715,14 +670,15 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         return -4;
     }
 
-    // The floor heightmaps see through water, like vanilla's
+    // First free block above the ground, water or not
+    public static int getFloorHeight(int x, int z) {
+        return (int) (1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z));
+    }
+
+    // First free block above the ground or water, like vanilla's
     @Override
     public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world, NoiseConfig noiseConfig) {
-        int ground = (int) (1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z));
-        if(heightmap == Heightmap.Type.OCEAN_FLOOR_WG || heightmap == Heightmap.Type.OCEAN_FLOOR)
-            return ground;
-        // The first free block above the top of the water, like vanilla's heightmaps
-        return Math.max(WATER_HEIGHT + 1, ground);
+        return Math.max(WATER_HEIGHT + 1, getFloorHeight(x, z));
     }
 
     @Override
