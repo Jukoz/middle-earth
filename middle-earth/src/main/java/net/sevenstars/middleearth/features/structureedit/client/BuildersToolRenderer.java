@@ -70,6 +70,13 @@ public class BuildersToolRenderer {
         });
     }
 
+    // The world left behind would stay in memory otherwise
+    public static void forget() {
+        scannedWorld = null;
+        sections = List.of();
+        plugs.clear();
+    }
+
     // Skips the piece they stand in (its walls show) unless its bounds are being set
     private static List<ShownPiece> piecesAround(PlayerEntity player) {
         boolean settingBounds = BuildersToolSelection.boundsAnchor() != null;

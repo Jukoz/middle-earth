@@ -2,10 +2,14 @@ package net.sevenstars.middleearth.features.structureedit.server;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
@@ -29,26 +33,29 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.structure.Structure;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 // Structures set down for a builder to look at, and taken away again: blocks cleared, entities inside the box removed
 class TestStructures {
     record Generated(BlockBox box, int pieces) {}
 
-    private record Test(RegistryKey<World> dimension, Structure structure, ChunkPos chunk) {}
-
-    private static final Map<UUID, List<Test>> TESTS = new HashMap<>();
-
-    static void clear() {
-        TESTS.clear();
+    // Kept with the world, so it can still be taken away after the game was closed
+    record Test(RegistryKey<World> dimension, RegistryKey<Structure> structure, ChunkPos chunk) {
+        static final Codec<Test> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                World.CODEC.fieldOf("dimension").forGetter(Test::dimension),
+                RegistryKey.createCodec(RegistryKeys.STRUCTURE).fieldOf("structure").forGetter(Test::structure),
+                ChunkPos.CODEC.fieldOf("chunk").forGetter(Test::chunk)
+        ).apply(instance, Test::new));
     }
 
-    private static void remember(UUID builder, ServerWorld world, Structure structure, ChunkPos chunk) {
-        TESTS.computeIfAbsent(builder, key -> new ArrayList<>()).add(new Test(world.getRegistryKey(), structure, chunk));
+    private static void remember(UUID builder, ServerWorld world, RegistryEntry<Structure> structure, ChunkPos chunk) {
+        SessionStore store = SessionStore.of(world.getServer());
+        Test test = new Test(world.getRegistryKey(), structure.getKey().orElseThrow(), chunk);
+        store.setTests(builder, Stream.concat(store.testsOf(builder).stream().filter(other -> !other.equals(test)), Stream.of(test)).toList());
     }
 
     // Registered as a real structure: markers go. A command only sets blocks
@@ -78,7 +85,7 @@ class TestStructures {
         }
         BlockBox box = start.getBoundingBox();
         placeAsStructure(world, structure.value(), start, chunk);
-        remember(builder, world, structure.value(), chunk);
+        remember(builder, world, structure, chunk);
         StructureEditing.log("generated %s from the seed %d: %d pieces in %s".formatted(structure.getIdAsString(), seed, start.getChildren().size(), box));
         return new Generated(box, start.getChildren().size());
     }
@@ -97,7 +104,7 @@ class TestStructures {
         StructureStart start = new StructureStart(carrier.value(), chunk, 0, new StructurePiecesList(List.of(
                 new PoolStructurePiece(manager, element, at, 0, BlockRotation.NONE, box, StructureLiquidSettings.IGNORE_WATERLOGGING))));
         placeAsStructure(world, carrier.value(), start, chunk);
-        remember(builder, world, carrier.value(), chunk);
+        remember(builder, world, carrier, chunk);
         StructureEditing.log("generated the piece %s by itself in %s, kept as %s".formatted(template, box, carrier.getIdAsString()));
         return new Generated(box, 1);
     }
@@ -128,7 +135,7 @@ class TestStructures {
             piece.translate(move.getX(), move.getY(), move.getZ());
         StructureStart start = new StructureStart(carrier.value(), chunk, 0, new StructurePiecesList(pieces));
         placeAsStructure(world, carrier.value(), start, chunk);
-        remember(builder, world, carrier.value(), chunk);
+        remember(builder, world, carrier, chunk);
         StructureEditing.log("generated the piece %s with what its plugs ask for, %d pieces in %s, kept as %s".formatted(template, pieces.size(), start.getBoundingBox(), carrier.getIdAsString()));
         return new Generated(BlockBox.encompass(pieces.stream().map(StructurePiece::getBoundingBox).toList()).orElse(start.getBoundingBox()), pieces.size());
     }
@@ -145,16 +152,13 @@ class TestStructures {
 
     // The ground it was placed on isn't restored
     static int clearTests(ServerWorld world, UUID builder) {
-        List<Test> tests = TESTS.getOrDefault(builder, List.of());
-        int cleared = 0;
-        for(Test test : List.copyOf(tests)) {
-            if(!test.dimension().equals(world.getRegistryKey()))
-                continue;
-            tests.remove(test);
-            if(clear(world, test.structure(), test.chunk()))
-                cleared++;
-        }
-        return cleared;
+        SessionStore store = SessionStore.of(world.getServer());
+        Map<Boolean, List<Test>> here = store.testsOf(builder).stream().collect(Collectors.partitioningBy(test -> test.dimension().equals(world.getRegistryKey())));
+        if(here.get(true).isEmpty())
+            return 0;
+        store.setTests(builder, here.get(false));
+        Registry<Structure> structures = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
+        return (int) here.get(true).stream().filter(test -> structures.contains(test.structure()) && clear(world, structures.get(test.structure()), test.chunk())).count();
     }
 
     private static boolean clear(ServerWorld world, Structure structure, ChunkPos chunk) {

@@ -1,7 +1,9 @@
 package net.sevenstars.middleearth.features.structureedit;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -9,6 +11,8 @@ import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.block.enums.StructureBlockMode;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.util.ActionResult;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
@@ -29,11 +33,19 @@ public class StructureEditClient implements ClientFeature {
                 InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, KeyInputHandler.ME_KEY_CATEGORY));
         BuildersToolRenderer.register();
         BuildersToolSelection.register();
-        // Particles don't tick in a paused world, so they would hang in the air
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if(client.world != null && client.world.hasAttached(BuilderSync.PAUSED))
-                client.particleManager.clearParticles();
+            if(client.world == null || !client.world.hasAttached(BuilderSync.PAUSED))
+                return;
+            // Particles don't tick in a paused world, so they would hang in the air
+            client.particleManager.clearParticles();
+            // Displays set themselves up on their first tick, and would stay unseen
+            for(Entity entity : client.world.getEntities()) {
+                if(entity instanceof DisplayEntity && entity.age == 0)
+                    client.world.tickEntity(entity);
+            }
         });
+        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> forget());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(StructureEditClient::forget));
         // The server side of the click is in BuildersToolItem
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if(!world.isClient() || !BuildersToolItem.isInHand(player, hand))
@@ -47,5 +59,10 @@ public class StructureEditClient implements ClientFeature {
                 BuildersToolSelection.openSectionScreen(hit.getBlockPos().toImmutable());
             return player.isCreativeLevelTwoOp() ? ActionResult.SUCCESS : ActionResult.FAIL;
         });
+    }
+
+    private static void forget() {
+        BuildersToolRenderer.forget();
+        BuildersToolSelection.unselect();
     }
 }

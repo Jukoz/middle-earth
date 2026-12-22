@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.structureedit.server;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
@@ -104,13 +103,9 @@ public class StructureEditSession {
     }
 
     public static void register() {
-        // A frozen game isn't saved, so sessions that came back with the world freeze it again
+        // A frozen game isn't saved, so edits that came back with the world freeze it again
         ServerLifecycleEvents.SERVER_STARTED.register(WorldFreeze::pause);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> WorldFreeze.endSingle(server, handler.getPlayer().getUuid()));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            WorldFreeze.clear();
-            TestStructures.clear();
-        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> WorldFreeze.clear());
     }
 
     public @Nullable Piece pieceAt(BlockPos pos) {
@@ -185,6 +180,10 @@ public class StructureEditSession {
                 return true;
         }
         return false;
+    }
+
+    StructureEditSession ownedBy(UUID other) {
+        return new StructureEditSession(other, dimension, structure, seed, pieces);
     }
 
     UUID getBuilder() {
