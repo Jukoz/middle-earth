@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.structureedit.server;
 
 import net.minecraft.server.MinecraftServer;
+import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -30,10 +31,12 @@ public class WorldFreeze {
             // Read once a tick. Without this the rest of the current one still runs, and plates roll their food in it
             server.getTickManager().step();
             froze = true;
+            BuilderSync.setPaused(server, true);
             StructureEditing.log("the world stands still while pieces are edited");
         } else if(!editing && froze) {
             server.getTickManager().setFrozen(false);
             froze = false;
+            BuilderSync.setPaused(server, false);
             StructureEditing.log("the world runs again");
         }
     }
