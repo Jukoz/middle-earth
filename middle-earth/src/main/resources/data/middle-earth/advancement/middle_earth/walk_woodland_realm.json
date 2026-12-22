@@ -9,12 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:autumn_woodland",
-                  "middle-earth:woodland_realm",
-                  "middle-earth:woodland_foothills",
-                  "middle-earth:woodland_hills"
-                ]
+                "biomes": "#middle-earth:region/woodland_realm"
               }
             }
           }

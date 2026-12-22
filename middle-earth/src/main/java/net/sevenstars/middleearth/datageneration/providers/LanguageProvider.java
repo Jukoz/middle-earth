@@ -13,6 +13,7 @@ import net.sevenstars.middleearth.features.npcs.datagen.NpcTranslations;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.features.regions.Region;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -121,6 +122,11 @@ public class LanguageProvider extends FabricLanguageProvider {
 
         TranslationEntries.inscriptionEntries.forEach(inscription -> {
             createTranslation(translationBuilder, "inscription", inscription);
+        });
+
+        Region.ALL.forEach(region -> {
+            translationBuilder.add(region.nameKey(), region.englishName());
+            translationBuilder.add(region.subtitleKey(), region.englishSubtitle());
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);

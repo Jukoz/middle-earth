@@ -11,4 +11,5 @@ public class BiomeTagsME {
     public static TagKey<Biome> AUTUMN = TagKey.of(RegistryKeys.BIOME, Identifier.of(MiddleEarth.MOD_ID, "is_autumn"));
     public static TagKey<Biome> WINTER = TagKey.of(RegistryKeys.BIOME, Identifier.of(MiddleEarth.MOD_ID, "is_winter"));
     public static TagKey<Biome> DEAD = TagKey.of(RegistryKeys.BIOME, Identifier.of(MiddleEarth.MOD_ID, "is_dead"));
+    public static TagKey<Biome> IN_DARKNESS = TagKey.of(RegistryKeys.BIOME, Identifier.of(MiddleEarth.MOD_ID, "is_biome_in_darkness"));
 }

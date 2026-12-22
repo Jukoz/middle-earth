@@ -1,0 +1,18 @@
+{
+  "values": [
+    "#middle-earth:region/gondor",
+    "#middle-earth:region/anorien",
+    "#middle-earth:region/pelennor_fields",
+    "#middle-earth:region/osgiliath",
+    "#middle-earth:region/ithilien",
+    "#middle-earth:region/lossarnach",
+    "#middle-earth:region/lebennin",
+    "#middle-earth:region/belfalas",
+    "#middle-earth:region/lamedon",
+    "#middle-earth:region/blackroot_vale",
+    "#middle-earth:region/ethir_anduin",
+    "#middle-earth:region/tolfalas",
+    "middle-earth:gondor_forest",
+    "middle-earth:gondor_hill"
+  ]
+}
