@@ -1,7 +1,9 @@
-package net.sevenstars.middleearth.features.structureedit.server;
+package net.sevenstars.middleearth.features.structureedit;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.command.CommandManager;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -17,6 +19,20 @@ public class StructureEditing {
         MiddleEarth.LOGGER.logInfoMsg("StructEdit :: " + what);
     }
 
+    // A service that will not do what was asked throws this. A command shows it by itself, a packet passes it to tell
+    public static CommandSyntaxException refuse(Text why) {
+        return new SimpleCommandExceptionType(why).create();
+    }
+
+    public static Text text(String key, Object... args) {
+        return Text.stringifiedTranslatable("ui.%s.%s".formatted(MiddleEarth.MOD_ID, key), args);
+    }
+
+    // On the action bar
+    public static void tell(PlayerEntity player, Text text) {
+        player.sendMessage(text, true);
+    }
+
     public static boolean isNoClip(PlayerEntity player) {
         return player.hasAttached(BuilderSync.NO_CLIP) && player.isCreativeLevelTwoOp();
     }
@@ -30,11 +46,13 @@ public class StructureEditing {
 
     // Checked again on arrival: a screen can be faked and the block may be far away
     public static boolean mayEdit(PlayerEntity player, BlockPos pos) {
-        boolean allowed = player.isCreativeLevelTwoOp() && isWithinReach(player, pos);
-        if(!allowed)
-            log("%s may not edit %s: creative %s, operator %s, within %d blocks and loaded %s".formatted(player.getName().getString(), pos.toShortString(),
-                    player.isCreative(), CommandManager.GAMEMASTERS_CHECK.allows(player.getPermissions()), REACH, isWithinReach(player, pos)));
-        return allowed;
+        // Not logged, or any player could fill the log
+        if(!player.isCreativeLevelTwoOp())
+            return false;
+        boolean reached = isWithinReach(player, pos);
+        if(!reached)
+            log("%s may not edit %s: over %d blocks away or not loaded".formatted(player.getName().getString(), pos.toShortString(), REACH));
+        return reached;
     }
 
     // For positions a packet names besides the one checked: loaded, and within a build's size of it

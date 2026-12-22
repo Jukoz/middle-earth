@@ -1,50 +1,52 @@
 package net.sevenstars.middleearth.features.structureedit.server;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.JigsawBlock;
-import net.minecraft.block.entity.JigsawBlockEntity;
-import net.minecraft.block.entity.StructureBlockBlockEntity;
-import net.minecraft.block.enums.Orientation;
-import net.minecraft.block.enums.StructureBlockMode;
-import net.minecraft.command.argument.BlockArgumentParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.StructureBlockBlockEntity;
+import net.minecraft.block.enums.StructureBlockMode;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.pool.StructurePool;
-import net.minecraft.structure.pool.StructurePools;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
-import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.structureedit.BuildSections;
+import net.sevenstars.middleearth.features.structureedit.BuildSections.Section;
+import net.sevenstars.middleearth.features.structureedit.EditTarget;
+import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 public class BuildSectionEditing {
-    static final String AIR = "minecraft:air";
-
     // A template or another section already has the name
-    public static boolean isTaken(ServerWorld world, List<BuildSections.Section> sections, Identifier id) {
-        return world.getStructureTemplateManager().getTemplate(id).isPresent() || sections.stream().anyMatch(section -> section.name().equals(id.toString()));
+    public static boolean isTaken(ServerWorld world, List<Section> sections, Identifier id) {
+        return world.getStructureTemplateManager().getTemplate(id).isPresent() || sections.stream().anyMatch(section -> section.template().equals(id));
     }
 
-    public static boolean fits(BlockBox box) {
-        return box.getBlockCountX() <= StructureEditing.MAXIMUM_SIZE && box.getBlockCountY() <= StructureEditing.MAXIMUM_SIZE && box.getBlockCountZ() <= StructureEditing.MAXIMUM_SIZE;
+    // Not too large, and inside the world
+    public static boolean fits(ServerWorld world, BlockBox box) {
+        int limit = StructureEditing.MAXIMUM_SIZE;
+        return box.getBlockCountX() <= limit && box.getBlockCountY() <= limit && box.getBlockCountZ() <= limit
+                && world.isInBuildLimit(cornerOf(box)) && world.isInBuildLimit(new BlockPos(box.getMaxX(), box.getMaxY(), box.getMaxZ()));
+    }
+
+    private static BlockPos cornerOf(BlockBox box) {
+        return new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ());
+    }
+
+    private static Vec3i sizeOf(BlockBox box) {
+        return new Vec3i(box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ());
+    }
+
+    private static String shownSize(BlockBox box) {
+        return "%dx%dx%d".formatted(box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ());
     }
 
     // Empty block by the box nearest the first corner, in no section. Buried boxes use the block below the first corner if it is free, else none
-    public static @Nullable BlockPos blockFor(ServerWorld world, BlockBox box, List<BuildSections.Section> sections) {
+    private static @Nullable BlockPos blockFor(ServerWorld world, BlockBox box, List<Section> sections) {
         BlockPos corner = new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ());
         BlockPos nearest = null;
         BlockPos.Mutable pos = new BlockPos.Mutable();
@@ -75,328 +77,178 @@ public class BuildSectionEditing {
         return world.isInBuildLimit(below) && world.getBlockState(below).isReplaceable() && world.getBlockEntity(below) == null && !inAny(sections, below) ? below : null;
     }
 
-    private static boolean inAny(List<BuildSections.Section> sections, BlockPos pos) {
-        for(BuildSections.Section section : sections) {
+    private static boolean inAny(List<Section> sections, BlockPos pos) {
+        for(Section section : sections) {
             if(section.box().contains(pos))
                 return true;
         }
         return false;
     }
 
-    public static boolean place(ServerWorld world, ServerPlayerEntity player, Identifier id, BlockBox box, BlockPos at) {
+    private static void place(ServerWorld world, ServerPlayerEntity player, Identifier id, BlockBox box, BlockPos at) {
         world.setBlockState(at, Blocks.STRUCTURE_BLOCK.getDefaultState(), Block.NOTIFY_ALL);
-        if(!(world.getBlockEntity(at) instanceof StructureBlockBlockEntity block))
-            return false;
+        StructureBlockBlockEntity block = blockOf(world, at);
         block.setMode(StructureBlockMode.SAVE);
         block.setTemplateName(id);
         block.setIgnoreEntities(true);
         block.setAuthor(player);
         setBox(world, block, box);
-        return true;
+    }
+
+    private static StructureBlockBlockEntity blockOf(ServerWorld world, BlockPos at) {
+        return (StructureBlockBlockEntity) world.getBlockEntity(at);
     }
 
     private static void setBox(ServerWorld world, StructureBlockBlockEntity block, BlockBox box) {
-        BlockPos at = block.getPos();
-        block.setOffset(new BlockPos(box.getMinX() - at.getX(), box.getMinY() - at.getY(), box.getMinZ() - at.getZ()));
-        block.setSize(new Vec3i(box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ()));
+        block.setOffset(cornerOf(box).subtract(block.getPos()));
+        block.setSize(sizeOf(box));
+        changed(world, block);
+    }
+
+    private static void changed(ServerWorld world, StructureBlockBlockEntity block) {
         block.markDirty();
-        world.updateListeners(at, world.getBlockState(at), world.getBlockState(at), Block.NOTIFY_ALL);
+        world.updateListeners(block.getPos(), block.getCachedState(), block.getCachedState(), Block.NOTIFY_ALL);
     }
 
-    public static boolean resize(ServerWorld world, BuildSections.Section section, BlockBox box) {
-        if(!(world.getBlockEntity(section.block()) instanceof StructureBlockBlockEntity block))
-            return false;
-        setBox(world, block, box);
-        StructureEditing.log("%s given the bounds %s where it had %s, by its structure block at %s".formatted(section.name(), box, section.box(), section.block().toShortString()));
-        return true;
+    // The structure block moves if the box would hold it, which leaves its cell out of the save, or if it is too far for its offset
+    public static void resize(ServerWorld world, ServerPlayerEntity player, Section section, BlockBox box) throws CommandSyntaxException {
+        BlockPos at = section.block();
+        if(!box.contains(at) && cornerOf(box).getChebyshevDistance(at) <= StructureEditing.MAXIMUM_SIZE) {
+            setBox(world, blockOf(world, at), box);
+        } else {
+            List<Section> others = BuildSections.near(world, at).stream().filter(other -> !other.equals(section)).toList();
+            at = blockFor(world, box, others);
+            if(at == null)
+                throw StructureEditing.refuse(StructureEditing.text("build_section.no_room"));
+            place(world, player, section.template(), box, at);
+            world.setBlockState(section.block(), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+        }
+        StructureEditing.log("%s given the bounds %s where it had %s, by its structure block at %s".formatted(section.template(), box, section.box(), at.toShortString()));
     }
 
-    public static boolean rename(ServerWorld world, BuildSections.Section section, Identifier name) {
-        if(!(world.getBlockEntity(section.block()) instanceof StructureBlockBlockEntity block))
-            return false;
+    public static void rename(ServerWorld world, Section section, Identifier name) {
+        StructureBlockBlockEntity block = blockOf(world, section.block());
         block.setTemplateName(name);
-        block.markDirty();
-        world.updateListeners(section.block(), world.getBlockState(section.block()), world.getBlockState(section.block()), Block.NOTIFY_ALL);
-        return true;
+        changed(world, block);
+        StructureEditing.log("%s is now named %s".formatted(section.template(), name));
     }
 
-    public static void remove(ServerWorld world, BuildSections.Section section) {
-        world.removeBlockEntity(section.block());
+    public static void remove(ServerWorld world, Section section) {
         world.setBlockState(section.block(), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
-        StructureEditing.log("%s is no section any more, its structure block at %s taken away".formatted(section.name(), section.block().toShortString()));
+        StructureEditing.log("%s is no section any more, its structure block at %s taken away".formatted(section.template(), section.block().toShortString()));
     }
 
     // Skips other sections' blocks inside the box, like a build's open blocks
-    public static @Nullable Identifier save(ServerWorld world, ServerPlayerEntity player, BuildSections.Section section) {
-        Identifier id = Identifier.tryParse(section.name());
-        BlockBox box = section.box();
-        if(id == null || !StructureBlockBlockEntity.saveStructure(world, id, new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ()),
-                new Vec3i(box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ()), true, player.getName().getString(), true, List.of(Blocks.STRUCTURE_BLOCK)))
-            return null;
-        StructureEditing.log("saved the section %s, %s".formatted(id, box));
-        return id;
-    }
-
-    private static @Nullable Identifier templateAt(ServerWorld world, ServerPlayerEntity player, List<BuildSections.Section> sections, BlockPos pos) {
-        StructureEditSession.Piece piece = StructureEditSession.pieceAt(world, player.getUuid(), pos);
-        if(piece != null)
-            return piece.template();
-        BuildSections.Section section = BuildSections.at(sections, pos);
-        return section == null ? null : Identifier.tryParse(section.name());
-    }
-
-    private static @Nullable BlockBox boxAt(ServerWorld world, ServerPlayerEntity player, List<BuildSections.Section> sections, BlockPos pos) {
-        StructureEditSession.Piece piece = StructureEditSession.pieceAt(world, player.getUuid(), pos);
-        if(piece != null)
-            return piece.box();
-        BuildSections.Section section = BuildSections.at(sections, pos);
-        return section == null ? null : section.box();
+    public static boolean save(ServerWorld world, Section section) {
+        String author = world.getBlockEntity(section.block()) instanceof StructureBlockBlockEntity block
+                ? block.createNbt(world.getRegistryManager()).getString(StructureBlockBlockEntity.AUTHOR_KEY, "") : "";
+        if(!StructureBlockBlockEntity.saveStructure(world, section.template(), cornerOf(section.box()), sizeOf(section.box()), true, author, true, List.of(Blocks.STRUCTURE_BLOCK))) {
+            // Or the game goes on with a template that has no file
+            world.getStructureTemplateManager().unloadTemplate(section.template());
+            return false;
+        }
+        StructureEditing.log("saved the section %s, %s".formatted(section.template(), section.box()));
+        return true;
     }
 
     // Box between two corners becomes the piece's or section's bounds. With a name, a new section instead
-    public static void setBounds(ServerWorld world, ServerPlayerEntity player, BlockPos anchor, BlockPos first, BlockPos second, String name) {
-        if(!StructureEditing.isNear(world, second, first) || !StructureEditing.isNear(world, second, anchor)) {
-            StructureEditing.log("bounds from %s to %s refused: %s or %s is far away or not loaded".formatted(first.toShortString(), second.toShortString(), first.toShortString(), anchor.toShortString()));
-            return;
-        }
+    public static void setBounds(ServerWorld world, ServerPlayerEntity player, BlockPos anchor, BlockPos first, BlockPos second, String name) throws CommandSyntaxException {
+        if(!StructureEditing.isNear(world, second, first) || !StructureEditing.isNear(world, second, anchor))
+            throw StructureEditing.refuse(StructureEditing.text("structure_bounds.far"));
         // Both corners on one block is a slip
-        if(first.equals(second)) {
-            StructureEditing.log("bounds at %s refused: both corners are the same block".formatted(first.toShortString()));
-            player.sendMessage(Text.translatable("ui.%s.structure_bounds.same_corner".formatted(MiddleEarth.MOD_ID)), true);
-            return;
-        }
+        if(first.equals(second))
+            throw StructureEditing.refuse(StructureEditing.text("structure_bounds.same_corner"));
         BlockBox box = BlockBox.create(first, second);
-        int limit = StructureEditing.MAXIMUM_SIZE;
-        if(!world.isInBuildLimit(first) || !world.isInBuildLimit(second) || !fits(box)) {
-            StructureEditing.log("bounds from %s to %s refused: outside the world or over %d blocks a side".formatted(first.toShortString(), second.toShortString(), limit));
-            player.sendMessage(Text.translatable("ui.%s.structure_bounds.too_big".formatted(MiddleEarth.MOD_ID), limit), true);
-            return;
-        }
         if(!name.isBlank()) {
-            create(world, player, name, anchor, first, second, box);
+            create(player, named(name), box, null);
             return;
         }
-        String size = sizeOf(box);
-        StructureEditSession.Piece piece = StructureEditSession.pieceAt(world, player.getUuid(), anchor);
-        if(piece != null) {
-            resizePiece(world, player, piece, box, size);
-            return;
+        requireFits(world, box);
+        EditTarget target = EditTargets.at(world, player, anchor);
+        switch(target) {
+            case StructureEditSession.Piece piece -> StructureEditSession.ofIn(world, player.getUuid()).resize(world, piece, box);
+            case Section section -> resize(world, player, section, box);
+            case null, default -> throw StructureEditing.refuse(StructureEditing.text("structure_bounds.no_build"));
         }
-        BuildSections.Section section = BuildSections.at(BuildSections.near(world, anchor), anchor);
-        if(section == null || !resize(world, section, box)) {
-            StructureEditing.log("bounds from %s to %s refused: the block at %s is in no build that is loaded".formatted(first.toShortString(), second.toShortString(), anchor.toShortString()));
-            player.sendMessage(Text.translatable("ui.%s.structure_bounds.no_build".formatted(MiddleEarth.MOD_ID)), true);
-            return;
-        }
-        player.sendMessage(Text.translatable("ui.%s.structure_bounds.set".formatted(MiddleEarth.MOD_ID), BuildSections.pathOf(section.name()), size), true);
+        StructureEditing.tell(player, StructureEditing.text("structure_bounds.set", target.template().getPath(), shownSize(box)));
     }
 
-    private static String sizeOf(BlockBox box) {
-        return "%dx%dx%d".formatted(box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ());
+    private static void requireFits(ServerWorld world, BlockBox box) throws CommandSyntaxException {
+        if(!fits(world, box))
+            throw StructureEditing.refuse(StructureEditing.text("structure_bounds.too_big", StructureEditing.MAXIMUM_SIZE));
     }
 
-    private static void resizePiece(ServerWorld world, ServerPlayerEntity player, StructureEditSession.Piece piece, BlockBox box, String size) {
-        StructureEditSession session = StructureEditSession.ofIn(world, player.getUuid());
-        StructureEditSession.Piece inTheWay = session.resize(world, piece, box);
-        if(inTheWay != null)
-            player.sendMessage(Text.translatable("ui.%s.structure_bounds.in_the_way".formatted(MiddleEarth.MOD_ID), inTheWay.template().getPath()), true);
-        else
-            player.sendMessage(Text.translatable("ui.%s.structure_bounds.set".formatted(MiddleEarth.MOD_ID), piece.template().getPath(), size), true);
-    }
-
-    // A new section for the box, which cuts up or overlaps the sections it lies in
-    public static void create(ServerWorld world, ServerPlayerEntity player, String typed, BlockPos anchor, BlockPos first, BlockPos second, BlockBox box) {
+    private static Identifier named(String typed) throws CommandSyntaxException {
         Identifier id = BuildSections.named(typed);
-        if(id == null) {
-            player.sendMessage(Text.translatable("ui.%s.build_section.bad_name".formatted(MiddleEarth.MOD_ID)), true);
-            return;
-        }
-        List<BuildSections.Section> sections = BuildSections.near(world, anchor);
-        if(isTaken(world, sections, id)) {
-            StructureEditing.log("section %s not made: there is a template or a section of that name".formatted(id));
-            player.sendMessage(Text.translatable("ui.%s.build_section.taken".formatted(MiddleEarth.MOD_ID), id.getPath()), true);
-            return;
-        }
-        BlockPos at = blockFor(world, box, sections);
-        if(at == null) {
-            player.sendMessage(Text.translatable("ui.%s.build_section.no_room".formatted(MiddleEarth.MOD_ID)), true);
-            return;
-        }
-        if(!world.isInBuildLimit(at) || !place(world, player, id, box, at)) {
-            player.sendMessage(Text.translatable("ui.%s.structure_bounds.no_build".formatted(MiddleEarth.MOD_ID)), true);
-            return;
-        }
-        WorldFreeze.beginSingle(world.getServer(), player.getUuid());
-        String size = sizeOf(box);
-        StructureEditing.log("new section %s, %s from %s to %s, structure block at %s".formatted(id, size, first.toShortString(), second.toShortString(), at.toShortString()));
-        player.sendMessage(Text.translatable("ui.%s.build_section.made".formatted(MiddleEarth.MOD_ID), id.getPath(), size), true);
-        List<BuildSections.Section> cutUp = cutUp(BuildSections.near(world, anchor));
-        for(BuildSections.Section whole : cutUp) {
+        if(id == null)
+            throw StructureEditing.refuse(StructureEditing.text("build_section.bad_name"));
+        return id;
+    }
+
+    // For a template to be made: a name that can be a file, and that nothing has yet
+    static void requireFree(ServerWorld world, List<Section> sections, Identifier id) throws CommandSyntaxException {
+        named(id.toString());
+        if(isTaken(world, sections, id))
+            throw StructureEditing.refuse(StructureEditing.text("build_section.taken", id.getPath()));
+    }
+
+    // Its structure block goes below the first corner, out of the way, unless that would replace a chest or another section's block
+    public static Section createInFront(ServerPlayerEntity player, Identifier id, Vec3i size) throws CommandSyntaxException {
+        ServerWorld world = player.getEntityWorld();
+        BlockPos corner = StructureEditSession.originInFront(player, size);
+        BlockPos below = corner.down();
+        boolean free = world.isInBuildLimit(below) && world.getBlockEntity(below) == null;
+        return create(player, id, BlockBox.create(corner, corner.add(size).add(-1, -1, -1)), free ? below : null);
+    }
+
+    // A new section for the box, which cuts up or overlaps the sections it lies in. Without a place for the structure block it gets a free one
+    public static Section create(ServerPlayerEntity player, Identifier id, BlockBox box, @Nullable BlockPos structureBlockAt) throws CommandSyntaxException {
+        ServerWorld world = player.getEntityWorld();
+        List<Section> sections = BuildSections.near(world, box.getCenter());
+        requireFits(world, box);
+        requireFree(world, sections, id);
+        BlockPos at = structureBlockAt == null ? blockFor(world, box, sections) : structureBlockAt;
+        if(at == null || !world.isInBuildLimit(at))
+            throw StructureEditing.refuse(StructureEditing.text("build_section.no_room"));
+        place(world, player, id, box, at);
+        SessionStore.of(world.getServer()).beginSingle(world.getServer(), player.getUuid());
+        StructureEditing.log("new section %s, %s, structure block at %s".formatted(id, box, at.toShortString()));
+        StructureEditing.tell(player, StructureEditing.text("build_section.made", id.getPath(), shownSize(box)));
+        List<Section> cutUp = cutUp(BuildSections.near(world, box.getCenter()));
+        for(Section whole : cutUp) {
             remove(world, whole);
-            player.sendMessage(Text.translatable("ui.%s.build_section.cut_up".formatted(MiddleEarth.MOD_ID), BuildSections.pathOf(whole.name())), false);
+            player.sendMessage(StructureEditing.text("build_section.cut_up", whole.template().getPath()), false);
         }
         // The section this was cut from still saves this part until the rest of it is cut up too
         sections.stream().filter(section -> section.box().intersects(box) && !cutUp.contains(section)).findFirst().ifPresent(over ->
-                player.sendMessage(Text.translatable("ui.%s.build_section.overlaps".formatted(MiddleEarth.MOD_ID), BuildSections.pathOf(over.name()), over.name()), false));
+                player.sendMessage(StructureEditing.text("build_section.overlaps", over.template().getPath(), over.template()), false));
+        return new Section(at, id, box);
     }
 
     // The section whose structure block is at the position, taken away if no name is typed, else given it
-    public static void edit(ServerWorld world, ServerPlayerEntity player, BlockPos block, String typed) {
-        List<BuildSections.Section> sections = BuildSections.near(world, block);
-        BuildSections.Section section = sections.stream().filter(found -> found.block().equals(block)).findFirst().orElse(null);
+    public static void edit(ServerWorld world, ServerPlayerEntity player, BlockPos at, String typed) throws CommandSyntaxException {
+        Section section = world.getBlockEntity(at) instanceof StructureBlockBlockEntity block ? BuildSections.of(block) : null;
         if(section == null)
-            return;
+            throw StructureEditing.refuse(StructureEditing.text("build_section.gone"));
         if(typed.isBlank()) {
             remove(world, section);
-            player.sendMessage(Text.translatable("ui.%s.build_section.removed".formatted(MiddleEarth.MOD_ID), section.name()), true);
+            StructureEditing.tell(player, StructureEditing.text("build_section.removed", section.template()));
             return;
         }
-        Identifier id = BuildSections.named(typed);
-        if(id == null) {
-            player.sendMessage(Text.translatable("ui.%s.build_section.bad_name".formatted(MiddleEarth.MOD_ID)), true);
-            return;
-        }
-        if(isTaken(world, sections, id)) {
-            player.sendMessage(Text.translatable("ui.%s.build_section.taken".formatted(MiddleEarth.MOD_ID), id.getPath()), true);
-            return;
-        }
-        if(!rename(world, section, id))
-            return;
-        StructureEditing.log("%s is now named %s".formatted(section.name(), id));
-        player.sendMessage(Text.translatable("ui.%s.build_section.renamed".formatted(MiddleEarth.MOD_ID), section.name(), id.getPath()), true);
-    }
-
-    // The asker's piece asks for the answerer's. Two plugs tie as they are,
-    // two plain blocks become plugs that revert on generation
-    public static boolean join(ServerWorld world, ServerPlayerEntity player, BlockPos asker, BlockPos answerer) {
-        List<BuildSections.Section> sections = BuildSections.near(world, asker);
-        Identifier asking = templateAt(world, player, sections, asker);
-        Identifier answering = templateAt(world, player, sections, answerer);
-        BlockBox answeringBox = boxAt(world, player, sections, answerer);
-        if(asking == null || answering == null || answeringBox == null)
-            return refuse(player, "no_section", "the block at %s or %s is in no section or piece".formatted(asker.toShortString(), answerer.toShortString()));
-        boolean plugs = world.getBlockState(asker).isOf(Blocks.JIGSAW) && world.getBlockState(answerer).isOf(Blocks.JIGSAW);
-        if(!plugs) {
-            Direction side = Direction.fromVector(answerer.getX() - asker.getX(), answerer.getY() - asker.getY(), answerer.getZ() - asker.getZ(), null);
-            if(side == null || asking.equals(answering))
-                return refuse(player, "apart", "%s and %s are not side by side in two sections".formatted(asker.toShortString(), answerer.toShortString()));
-            if(holdsData(world, asker) || holdsData(world, answerer))
-                return refuse(player, "holds_data", "a block at %s or %s holds data a plug cannot turn back into".formatted(asker.toShortString(), answerer.toShortString()));
-            if(facesAway(world, asker, side) || facesAway(world, answerer, side.getOpposite()))
-                return refuse(player, "faces_away", "the plug at %s or %s doesn't face the other block".formatted(asker.toShortString(), answerer.toShortString()));
-            plug(world, asker, side);
-            plug(world, answerer, side.getOpposite());
-        }
-        if(!(world.getBlockEntity(asker) instanceof JigsawBlockEntity from) || !(world.getBlockEntity(answerer) instanceof JigsawBlockEntity to))
-            return refuse(player, "no_section", "no plug could be set at %s or %s".formatted(asker.toShortString(), answerer.toShortString()));
-
-        // Both plugs: another piece the asker may get there, so it takes the asker's target name
-        boolean another = plugs && !from.getPool().equals(StructurePools.EMPTY) && !from.getTarget().equals(PiecePools.EMPTY) && to.getName().equals(PiecePools.EMPTY);
-        if(another)
-            to.setName(from.getTarget());
-        if(to.getName().equals(PiecePools.EMPTY))
-            to.setName(freeName(world, answering, answeringBox, answerer));
-        if(!to.getName().equals(from.getTarget()) || from.getPool().equals(StructurePools.EMPTY)) {
-            StructurePool offered = world.getRegistryManager().getOrThrow(RegistryKeys.TEMPLATE_POOL).get(from.getPool());
-            if(offered == null || !StructureAssembly.offers(offered, answering))
-                from.setPool(RegistryKey.of(RegistryKeys.TEMPLATE_POOL, answering));
-            from.setTarget(to.getName());
-        }
-        for(JigsawBlockEntity changed : List.of(from, to)) {
-            changed.markDirty();
-            world.updateListeners(changed.getPos(), changed.getCachedState(), changed.getCachedState(), Block.NOTIFY_ALL);
-        }
-        StructureEditing.log("%s at %s now asks for %s at %s: pool %s, target %s%s".formatted(asking, asker.toShortString(), answering, answerer.toShortString(),
-                from.getPool().getValue(), to.getName(), plugs ? "" : ", both plugs new"));
-        player.sendMessage(Text.translatable("ui.%s.section_join.%s".formatted(MiddleEarth.MOD_ID, another ? "another" : "made"), asking.getPath(), answering.getPath()), true);
-        return true;
-    }
-
-    public static boolean unplug(ServerWorld world, ServerPlayerEntity player, BlockPos pos) {
-        if(!(world.getBlockEntity(pos) instanceof JigsawBlockEntity plug))
-            return false;
-        Direction facing = world.getBlockState(pos).get(JigsawBlock.ORIENTATION).getFacing();
-        BlockPos beside = pos.offset(facing);
-        boolean pair = world.getBlockEntity(beside) instanceof JigsawBlockEntity other && world.getBlockState(beside).get(JigsawBlock.ORIENTATION).getFacing() == facing.getOpposite()
-                && (asksFor(plug, other) || asksFor(other, plug));
-        restore(world, pos);
-        if(pair)
-            restore(world, beside);
-        StructureEditing.log("the plug at %s turned back into its block%s".formatted(pos.toShortString(), pair ? ", and the one it met at " + beside.toShortString() : ""));
-        player.sendMessage(Text.translatable("ui.%s.section_join.undone".formatted(MiddleEarth.MOD_ID)), true);
-        return true;
-    }
-
-    private static boolean asksFor(JigsawBlockEntity asker, JigsawBlockEntity answerer) {
-        return !asker.getTarget().equals(PiecePools.EMPTY) && asker.getTarget().equals(answerer.getName());
-    }
-
-    private static void restore(ServerWorld world, BlockPos pos) {
-        if(!(world.getBlockEntity(pos) instanceof JigsawBlockEntity plug))
-            return;
-        BlockState state = Blocks.AIR.getDefaultState();
-        try {
-            state = BlockArgumentParser.block(world.getRegistryManager().getOrThrow(RegistryKeys.BLOCK), plug.getFinalState(), true).blockState();
-        } catch (CommandSyntaxException e) {
-            StructureEditing.log("the plug at %s stands for %s, which is no block: air is set".formatted(pos.toShortString(), plug.getFinalState()));
-        }
-        world.removeBlockEntity(pos);
-        world.setBlockState(pos, state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+        Identifier id = named(typed);
+        requireFree(world, BuildSections.near(world, at), id);
+        rename(world, section, id);
+        StructureEditing.tell(player, StructureEditing.text("build_section.renamed", section.template(), id.getPath()));
     }
 
     // A section fully covered by smaller ones saves nothing extra
-    public static List<BuildSections.Section> cutUp(List<BuildSections.Section> sections) {
-        List<BuildSections.Section> covered = new ArrayList<>();
-        for(BuildSections.Section section : sections) {
-            List<BlockBox> others = sections.stream().filter(other -> other.volume() < section.volume() && other.box().intersects(section.box())).map(BuildSections.Section::box).toList();
+    public static List<Section> cutUp(List<Section> sections) {
+        List<Section> covered = new ArrayList<>();
+        for(Section section : sections) {
+            List<BlockBox> others = sections.stream().filter(other -> other.volume() < section.volume() && other.box().intersects(section.box())).map(Section::box).toList();
             if(!others.isEmpty() && BoxParts.covers(others, section.box()))
                 covered.add(section);
         }
         return covered;
-    }
-
-    private static boolean refuse(ServerPlayerEntity player, String why, String logged) {
-        StructureEditing.log("not joined: " + logged);
-        player.sendMessage(Text.translatable("ui.%s.section_join.%s".formatted(MiddleEarth.MOD_ID, why)), true);
-        return false;
-    }
-
-    private static boolean holdsData(ServerWorld world, BlockPos pos) {
-        return !world.getBlockState(pos).isOf(Blocks.JIGSAW) && world.getBlockEntity(pos) != null;
-    }
-
-    private static boolean facesAway(ServerWorld world, BlockPos pos, Direction side) {
-        BlockState state = world.getBlockState(pos);
-        return state.isOf(Blocks.JIGSAW) && state.get(JigsawBlock.ORIENTATION).getFacing() != side;
-    }
-
-    private static void plug(ServerWorld world, BlockPos pos, Direction facing) {
-        BlockState before = world.getBlockState(pos);
-        if(before.isOf(Blocks.JIGSAW))
-            return;
-        // Plugs meeting up and down share a top direction, so the pieces join as built
-        Direction top = facing.getAxis().isVertical() ? Direction.NORTH : Direction.UP;
-        world.setBlockState(pos, Blocks.JIGSAW.getDefaultState().with(JigsawBlock.ORIENTATION, Orientation.byDirections(facing, top)), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-        if(!(world.getBlockEntity(pos) instanceof JigsawBlockEntity jigsaw))
-            return;
-        jigsaw.setName(PiecePools.EMPTY);
-        jigsaw.setTarget(PiecePools.EMPTY);
-        jigsaw.setPool(StructurePools.EMPTY);
-        jigsaw.setFinalState(before.isAir() || before.isOf(Blocks.STRUCTURE_VOID) ? AIR : BlockArgumentParser.stringifyBlockState(before));
-        jigsaw.setJoint(facing.getAxis().isVertical() ? JigsawBlockEntity.Joint.ALIGNED : JigsawBlockEntity.Joint.ROLLABLE);
-    }
-
-    private static Identifier freeName(ServerWorld world, Identifier template, BlockBox box, BlockPos but) {
-        Set<Identifier> taken = new HashSet<>();
-        for(ChunkPos chunk : box.streamChunkPos().toList()) {
-            for(JigsawBlockEntity jigsaw : BuildSections.blockEntities(world, chunk, JigsawBlockEntity.class)) {
-                if(box.contains(jigsaw.getPos()) && !jigsaw.getPos().equals(but))
-                    taken.add(jigsaw.getName());
-            }
-        }
-        Identifier name = template;
-        for(int number = 2; taken.contains(name); number++)
-            name = Identifier.of(template.getNamespace(), template.getPath() + "_" + number);
-        return name;
     }
 }

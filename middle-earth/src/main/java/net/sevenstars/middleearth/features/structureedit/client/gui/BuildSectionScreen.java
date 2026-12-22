@@ -2,134 +2,140 @@ package net.sevenstars.middleearth.features.structureedit.client.gui;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
+import net.minecraft.client.gui.widget.LayoutWidgets;
+import net.minecraft.client.gui.widget.Positioner;
+import net.minecraft.client.gui.widget.SimplePositioningWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.structureedit.net.PacketStructureBoundsRequest;
-import net.sevenstars.middleearth.features.structureedit.net.PacketSectionEditRequest;
-import net.sevenstars.middleearth.features.structureedit.server.BuildSections;
+import net.sevenstars.middleearth.features.structureedit.BuildSections;
+import net.sevenstars.middleearth.features.structureedit.StructureEditing;
+import net.sevenstars.middleearth.features.structureedit.net.PacketBuilderEdit;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
+import java.util.function.Function;
 
-// Opens after two corners are clicked (new box or section). On a section's structure block, rename or remove
+// Opens after two corners are clicked, to resize what they started in or name a new section. On a section's structure block, rename or remove
 public class BuildSectionScreen extends Screen {
-    private static final String KEY = "ui." + MiddleEarth.MOD_ID + ".build_section.";
     private static final int WIDTH = 270;
     private static final int FIELD_HEIGHT = 18;
-    private static final int BUTTON_HEIGHT = 20;
-    private static final int BUTTON_WIDTH = 64;
-    private static final int WIDE_BUTTON_WIDTH = 84;
+    private static final int BUTTON_WIDTH = 84;
     private static final int GAP = 6;
-    private static final int LINE_GAP = 3;
-    private static final int SECTION_GAP = 10;
 
-    private final BlockPos anchor;
-    private final BlockPos first;
-    private final BlockPos second;
-    private final String current;
-    private final @Nullable BlockPos block;
+    private final DirectionalLayoutWidget layout = DirectionalLayoutWidget.vertical().spacing(GAP);
+    private final BlockPos near;
+    private final BlockBox box;
+    // The section or piece the box started in, or the section being renamed
+    private final @Nullable Identifier current;
+    private final boolean renaming;
+    // What to ask for with a name. Without one it resizes or removes the current one
+    private final Function<String, PacketBuilderEdit.Edit> edit;
     private TextFieldWidget name;
-    private ButtonWidget create;
-    private int left;
-    private int top;
-    private Text said = Text.empty();
-    private boolean wrong;
+    private TextWidget status;
+    private ButtonWidget confirm;
 
-    public BuildSectionScreen(BlockPos anchor, BlockPos first, BlockPos second, String current) {
-        super(Text.translatable(KEY + "title"));
-        this.anchor = anchor;
-        this.first = first;
-        this.second = second;
-        this.current = current;
-        this.block = null;
+    public BuildSectionScreen(BlockPos anchor, BlockPos first, BlockPos second, @Nullable Identifier current) {
+        this("title", anchor, BlockBox.create(first, second), current, false, name -> new PacketBuilderEdit.Bounds(anchor, first, second, name));
     }
 
     public BuildSectionScreen(BuildSections.Section section) {
-        super(Text.translatable(KEY + "title"));
-        this.anchor = section.block();
-        this.first = new BlockPos(section.box().getMinX(), section.box().getMinY(), section.box().getMinZ());
-        this.second = new BlockPos(section.box().getMaxX(), section.box().getMaxY(), section.box().getMaxZ());
-        this.current = section.name();
-        this.block = section.block();
+        this("title_edit", section.block(), section.box(), section.template(), true, name -> new PacketBuilderEdit.EditSection(section.block(), name));
+    }
+
+    private BuildSectionScreen(String title, BlockPos near, BlockBox box, @Nullable Identifier current, boolean renaming, Function<String, PacketBuilderEdit.Edit> edit) {
+        super(say(title));
+        this.near = near;
+        this.box = box;
+        this.current = current;
+        this.renaming = renaming;
+        this.edit = edit;
+    }
+
+    private static Text say(String key, Object... args) {
+        return StructureEditing.text("build_section." + key, args);
     }
 
     @Override
     protected void init() {
-        int contentHeight = textRenderer.fontHeight + LINE_GAP + textRenderer.fontHeight + SECTION_GAP + textRenderer.fontHeight + LINE_GAP + FIELD_HEIGHT + LINE_GAP + textRenderer.fontHeight
-                + SECTION_GAP + BUTTON_HEIGHT;
-        left = (width - WIDTH) / 2;
-        top = (height - contentHeight) / 2;
-        int right = left + WIDTH;
-        int fieldTop = top + 2 * textRenderer.fontHeight + LINE_GAP + SECTION_GAP + textRenderer.fontHeight + LINE_GAP;
-        name = addDrawableChild(new TextFieldWidget(textRenderer, left, fieldTop, WIDTH, FIELD_HEIGHT, Text.translatable(KEY + "name")));
+        layout.add(new TextWidget(title, textRenderer), Positioner::alignHorizontalCenter);
+        layout.add(new TextWidget(say("size", box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ()).copy().withColor(Colors.LIGHT_GRAY), textRenderer), Positioner::alignHorizontalCenter);
+        name = new TextFieldWidget(textRenderer, WIDTH, FIELD_HEIGHT, say("name"));
         name.setMaxLength(BuildSections.MAXIMUM_NAME_LENGTH);
-        name.setText(BuildSections.shortName(current));
+        if(current != null)
+            name.setText(BuildSections.shortName(current));
         name.setChangedListener(typed -> update());
-        int buttonTop = top + contentHeight - BUTTON_HEIGHT;
-        create = addDrawableChild(ButtonWidget.builder(Text.translatable(KEY + (block == null ? "create" : "rename")), button -> send(typed()))
-                .tooltip(Tooltip.of(Text.translatable(KEY + (block == null ? "create_tip" : "rename_tip"))))
-                .dimensions(right - WIDE_BUTTON_WIDTH, buttonTop, WIDE_BUTTON_WIDTH, BUTTON_HEIGHT).build());
-        addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> close())
-                .dimensions(right - WIDE_BUTTON_WIDTH - GAP - BUTTON_WIDTH, buttonTop, BUTTON_WIDTH, BUTTON_HEIGHT).build());
-        if(block != null)
-            addDrawableChild(ButtonWidget.builder(Text.translatable(KEY + "remove"), button -> {
-                ClientPlayNetworking.send(new PacketSectionEditRequest(block, ""));
-                close();
-            }).tooltip(Tooltip.of(Text.translatable(KEY + "remove_tip"))).dimensions(left, buttonTop, WIDE_BUTTON_WIDTH, BUTTON_HEIGHT).build());
-        else if(!current.isEmpty())
-            addDrawableChild(ButtonWidget.builder(Text.translatable(KEY + "resize"), button -> send(""))
-                    .tooltip(Tooltip.of(Text.translatable(KEY + "resize_tip", BuildSections.shortName(current)))).dimensions(left, buttonTop, WIDE_BUTTON_WIDTH, BUTTON_HEIGHT).build());
-        setInitialFocus(name);
+        layout.add(LayoutWidgets.createLabeledWidget(textRenderer, name, say("name")));
+        status = layout.add(new TextWidget(Text.empty(), textRenderer).setMaxWidth(WIDTH, TextWidget.TextOverflow.SCROLLING));
+        DirectionalLayoutWidget buttons = layout.add(DirectionalLayoutWidget.horizontal().spacing(GAP), Positioner::alignRight);
+        if(renaming)
+            buttons.add(button(say("remove"), say("remove_tip"), ""));
+        else if(current != null)
+            buttons.add(button(say("resize"), say("resize_tip", BuildSections.shortName(current)), ""));
+        buttons.add(ButtonWidget.builder(ScreenTexts.CANCEL, button -> close()).width(BUTTON_WIDTH).build());
+        confirm = buttons.add(ButtonWidget.builder(say(renaming ? "rename" : "create"), button -> send(name.getText()))
+                .tooltip(Tooltip.of(say(renaming ? "rename_tip" : "create_tip"))).width(BUTTON_WIDTH).build());
+        layout.forEachChild(widget -> addDrawableChild(widget));
         update();
     }
 
-    private String typed() {
-        return BuildSections.normalised(name.getText());
+    private ButtonWidget button(Text text, Text tip, String sent) {
+        return ButtonWidget.builder(text, button -> send(sent)).tooltip(Tooltip.of(tip)).width(BUTTON_WIDTH).build();
     }
 
-    // A new section needs a valid name no other section uses, different from the one the box started in.
+    // Moves the widgets there are, so a new window size keeps what was typed
+    @Override
+    protected void refreshWidgetPositions() {
+        layout.refreshPositions();
+        SimplePositioningWidget.setPos(layout, getNavigationFocus());
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        setInitialFocus(name);
+    }
+
+    // A new section needs a valid name no other section uses, different from the one the box started in
     private void update() {
-        String typed = typed();
-        Identifier id = BuildSections.named(typed);
-        String why = null;
-        if(typed.isEmpty())
-            why = "say_empty";
-        else if(typed.equals(BuildSections.shortName(current)))
-            why = block == null ? "say_same" : "say_unchanged";
-        else if(id == null)
-            why = "bad_name";
-        else if(client != null && client.world != null && BuildSections.near(client.world, anchor).stream().anyMatch(section -> section.name().equals(id.toString())))
-            why = "say_taken";
+        Identifier id = BuildSections.named(name.getText());
+        boolean empty = BuildSections.normalised(name.getText()).isEmpty();
+        boolean same = id != null && id.equals(current);
+        boolean taken = !same && id != null && BuildSections.near(client.world, near).stream().anyMatch(section -> section.template().equals(id));
         // Empty or still pre-filled isn't an error, they just haven't typed yet
-        wrong = why != null && !why.equals("say_empty") && !why.equals("say_same") && !why.equals("say_unchanged");
-        said = why != null ? Text.translatable(KEY + why, BuildSections.shortName(current)) : Text.translatable(KEY + (block == null ? "say_create" : "say_rename"), id.toString());
-        create.active = why == null;
+        boolean wrong = !empty && id == null || taken;
+        if(empty)
+            status.setMessage(say("say_empty"));
+        else if(id == null)
+            status.setMessage(say("bad_name"));
+        else if(same)
+            status.setMessage(say(renaming ? "say_unchanged" : "say_same", BuildSections.shortName(id)));
+        else
+            status.setMessage(say(taken ? "say_taken" : "say_saved_as", id));
+        status.setMessage(status.getMessage().copy().withColor(wrong ? Colors.LIGHT_RED : Colors.LIGHT_GRAY));
+        confirm.active = !empty && !wrong && !same;
         name.setEditableColor(wrong ? Colors.LIGHT_RED : Colors.WHITE);
+        // The status has another width now
+        refreshWidgetPositions();
     }
 
-    private void send(String section) {
-        if(block != null)
-            ClientPlayNetworking.send(new PacketSectionEditRequest(block, section));
-        else
-            ClientPlayNetworking.send(new PacketStructureBoundsRequest(anchor, first, second, section));
+    private void send(String typed) {
+        ClientPlayNetworking.send(new PacketBuilderEdit(edit.apply(typed)));
         close();
     }
 
     @Override
     public boolean keyPressed(KeyInput input) {
-        int keyCode = input.key();
-        if((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) && create.active) {
-            send(typed());
+        if(input.isEnter() && confirm.active) {
+            send(name.getText());
             return true;
         }
         return super.keyPressed(input);
@@ -138,17 +144,6 @@ public class BuildSectionScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         renderInGameBackground(context);
-    }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        BlockBox box = BlockBox.create(first, second);
-        context.drawCenteredTextWithShadow(textRenderer, Text.translatable(KEY + (block == null ? "title" : "title_edit")), width / 2, top, Colors.WHITE);
-        context.drawCenteredTextWithShadow(textRenderer, Text.translatable(KEY + "size", box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ()),
-                width / 2, top + textRenderer.fontHeight + LINE_GAP, Colors.LIGHT_GRAY);
-        context.drawTextWithShadow(textRenderer, Text.translatable(KEY + "name"), name.getX(), name.getY() - LINE_GAP - textRenderer.fontHeight, Colors.LIGHT_GRAY);
-        context.drawTextWithShadow(textRenderer, said, name.getX(), name.getBottom() + LINE_GAP, wrong ? Colors.LIGHT_RED : Colors.LIGHT_GRAY);
     }
 
     @Override

@@ -1,165 +1,76 @@
 package net.sevenstars.middleearth.features.structureedit.client;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.block.BlockState;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
-import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
-import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
-import net.sevenstars.middleearth.features.structureedit.net.PacketJigsawFitsRequest;
-import java.util.List;
-import net.minecraft.entity.player.PlayerEntity;
-import net.sevenstars.middleearth.features.structureedit.net.PacketStructureBoundsRequest;
-import net.sevenstars.middleearth.features.structureedit.net.PacketSectionJoinRequest;
-import net.sevenstars.middleearth.features.structureedit.server.BuildSections;
-import net.sevenstars.middleearth.features.structureedit.item.BuildersToolItem;
-import net.sevenstars.middleearth.features.structureedit.client.gui.BuildSectionScreen;
-import net.minecraft.util.math.Direction;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.structureedit.StructureEditClient;
+import net.sevenstars.middleearth.event.KeyInputHandler;
+import net.sevenstars.middleearth.features.structureedit.BuildSections;
+import net.sevenstars.middleearth.features.structureedit.EditTarget;
+import net.sevenstars.middleearth.features.structureedit.StructureEditing;
+import net.sevenstars.middleearth.features.structureedit.client.gui.BuildSectionScreen;
+import net.sevenstars.middleearth.features.structureedit.item.BuildersToolItem;
+import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
+import net.sevenstars.middleearth.features.structureedit.net.PacketBuilderEdit;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
-// What the left-click picked: a plug, a seam block, or section corners
+import java.util.List;
+
+// What the left-click picked
 public class BuildersToolSelection {
     private static final double AIR_CORNER_DISTANCE = 3;
     private static final Direction[] SEAM_SIDES = {Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP};
 
-    private static @Nullable BlockPos boundsAnchor = null;
-    private static @Nullable BlockPos boundsFirst = null;
-    private static @Nullable BlockPos jigsaw = null;
-    private static List<BlockPos> jigsawFits = List.of();
-    private static @Nullable BlockPos joinFrom = null;
-    private static @Nullable BlockPos joinTo = null;
+    sealed interface Selection {}
 
-    public static @Nullable BlockPos boundsAnchor() {
-        return boundsAnchor;
-    }
+    record Nothing() implements Selection {}
 
-    public static @Nullable BlockPos boundsFirst() {
-        return boundsFirst;
-    }
+    // The fits come from the server, which knows the pools
+    record Plug(BlockPos pos, List<BlockPos> fits) implements Selection {}
 
-    // Sneak-click starts bounds, the next two clicks are corners; sneak again to cancel
-    private static void clickBounds(PlayerEntity player, BlockPos pos, boolean starting) {
-        if(boundsAnchor == null) {
-            boundsAnchor = pos;
-            boundsFirst = null;
-            // In chat so the cancel key stays in view
-            player.sendMessage(Text.translatable("ui.%s.structure_bounds.first".formatted(MiddleEarth.MOD_ID), StructureEditClient.cancelBoundsKey.getBoundKeyLocalizedText()), false);
-        } else if(starting && boundsFirst == null) {
-            cancelBounds(player);
-        } else if(boundsFirst == null) {
-            boundsFirst = pos;
-            player.sendMessage(Text.translatable("ui.%s.structure_bounds.second".formatted(MiddleEarth.MOD_ID)), true);
-        } else {
-            finishBounds(player, boundsAnchor, boundsFirst, pos);
-            boundsAnchor = null;
-            boundsFirst = null;
-        }
-    }
+    // Two blocks side by side in two sections, made plugs by another click
+    record Seam(BlockPos asker, BlockPos answerer) implements Selection {}
 
-    private static void cancelBounds(PlayerEntity player) {
-        boundsAnchor = null;
-        boundsFirst = null;
-        player.sendMessage(Text.translatable("ui.%s.structure_bounds.stopped".formatted(MiddleEarth.MOD_ID)), true);
-    }
+    // The anchor tells whose bounds they are
+    record Bounds(BlockPos anchor, @Nullable BlockPos first) implements Selection {}
 
-    // Loaded structure pieces just get their bounds; elsewhere the builder names the section
-    private static void finishBounds(PlayerEntity player, BlockPos anchor, BlockPos first, BlockPos second) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if(player.getAttachedOrElse(BuilderSync.PIECES, List.of()).stream().anyMatch(piece -> piece.box().contains(anchor))) {
-            ClientPlayNetworking.send(new PacketStructureBoundsRequest(anchor, first, second, ""));
-            return;
-        }
-        BuildSections.Section section = BuildSections.at(player.getEntityWorld(), anchor);
-        client.setScreen(new BuildSectionScreen(anchor, first, second, section == null ? "" : section.name()));
-    }
+    private static final Selection NOTHING = new Nothing();
 
-    public static @Nullable BlockPos joinFrom() {
-        return joinFrom;
-    }
+    private static Selection selection = NOTHING;
+    private static KeyBinding cancelBoundsKey;
 
-    public static @Nullable BlockPos joinTo() {
-        return joinTo;
-    }
-
-    // Needs two blocks of the build: first click shows what it'd join, second makes plugs
-    private static void clickSeam(PlayerEntity player, BlockPos pos) {
-        if(pos.equals(joinFrom) && joinTo != null) {
-            ClientPlayNetworking.send(new PacketSectionJoinRequest(joinFrom, joinTo));
-            joinFrom = null;
-            joinTo = null;
-            return;
-        }
-        joinFrom = null;
-        joinTo = null;
-        List<BuildSections.Section> sections = BuildSections.near(player.getEntityWorld(), pos);
-        BuildSections.Section own = BuildSections.at(sections, pos);
-        if(own == null)
-            return;
-        for(Direction side : SEAM_SIDES) {
-            BlockPos beside = pos.offset(side);
-            BuildSections.Section other = BuildSections.at(sections, beside);
-            if(other == null || other.equals(own) || own.box().contains(beside))
-                continue;
-            joinFrom = pos;
-            joinTo = beside;
-            player.sendMessage(Text.translatable("ui.%s.section_join.again".formatted(MiddleEarth.MOD_ID), BuildSections.pathOf(own.name()), BuildSections.pathOf(other.name())), true);
-            return;
-        }
-        player.sendMessage(Text.translatable("ui.%s.section_join.no_seam".formatted(MiddleEarth.MOD_ID), BuildSections.pathOf(own.name())), true);
-    }
-
-    static BlockPos cornerInAir(PlayerEntity player) {
-        return BlockPos.ofFloored(player.getEyePos().add(player.getRotationVec(1f).multiply(AIR_CORNER_DISTANCE)));
-    }
-
-    public static @Nullable BlockPos jigsaw() {
-        return jigsaw;
-    }
-
-    public static List<BlockPos> jigsawFits() {
-        return jigsawFits;
-    }
-
-    public static void showJigsawFits(BlockPos pos, List<BlockPos> fits) {
-        if(!pos.equals(jigsaw))
-            return;
-        jigsawFits = List.copyOf(fits);
-        PlayerEntity player = MinecraftClient.getInstance().player;
-        if(player != null)
-            player.sendMessage(Text.translatable("ui.%s.jigsaw_fits.%s".formatted(MiddleEarth.MOD_ID, fits.isEmpty() ? "none" : "some"), fits.size()), true);
-    }
-
-    public static void openSectionScreen(BlockPos pos) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if(client.world == null)
-            return;
-        BuildSections.near(client.world, pos).stream().filter(section -> section.block().equals(pos)).findFirst()
-                .ifPresent(section -> client.setScreen(new BuildSectionScreen(section)));
+    static Selection selection() {
+        return selection;
     }
 
     public static void unselect() {
-        boundsAnchor = null;
-        boundsFirst = null;
-        jigsaw = null;
-        jigsawFits = List.of();
-        joinFrom = null;
-        joinTo = null;
+        selection = NOTHING;
     }
 
     public static void register() {
+        cancelBoundsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.%s.cancel_bounds".formatted(MiddleEarth.MOD_ID),
+                InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, KeyInputHandler.ME_KEY_CATEGORY));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while(StructureEditClient.cancelBoundsKey.wasPressed()) {
-                if(boundsAnchor != null && client.player != null)
+            while(cancelBoundsKey.wasPressed()) {
+                if(selection instanceof Bounds && client.player != null)
                     cancelBounds(client.player);
             }
+            // The plug may have been turned back into its block
+            if(selection instanceof Plug plug && client.world != null && !client.world.getBlockState(plug.pos()).isOf(Blocks.JIGSAW))
+                unselect();
         });
         ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
             HitResult hit = client.crosshairTarget;
@@ -170,18 +81,18 @@ public class BuildersToolSelection {
             boolean pressed = clickCount != 0 && client.attackCooldown <= 0;
             if(target == HitResult.Type.BLOCK) {
                 if(pressed)
-                    clickBlock(player, ((BlockHitResult) hit).getBlockPos());
+                    clickBlock(player, ((BlockHitResult) hit).getBlockPos().toImmutable());
                 // Left-clicks never break blocks
                 return true;
             }
             // Clicking nothing deselects, or sets an air corner while setting bounds
             if(!pressed)
                 return false;
-            if(boundsAnchor == null) {
+            if(!(selection instanceof Bounds bounds)) {
                 unselect();
                 return false;
             }
-            clickBounds(player, cornerInAir(player), false);
+            setCorner(player, bounds, cornerInAir(player));
             return true;
         });
     }
@@ -189,33 +100,96 @@ public class BuildersToolSelection {
     private static void clickBlock(PlayerEntity player, BlockPos pos) {
         if(!player.isCreativeLevelTwoOp())
             return;
-        BlockState state = player.getEntityWorld().getBlockState(pos);
-        // Plug picked: sneak-clicking another plug ties them instead of starting bounds
-        boolean tying = player.isSneaking() && boundsAnchor == null && jigsaw != null && state.isOf(Blocks.JIGSAW) && !pos.equals(jigsaw);
-        boolean starting = player.isSneaking() && !tying;
-        boolean bounds = boundsAnchor != null || starting;
-        boolean plug = state.isOf(Blocks.JIGSAW) && !bounds;
-        if(tying) {
-            ClientPlayNetworking.send(new PacketSectionJoinRequest(jigsaw, pos.toImmutable()));
+        if(selection instanceof Bounds bounds) {
+            if(player.isSneaking() && bounds.first() == null)
+                cancelBounds(player);
+            else
+                setCorner(player, bounds, pos);
             return;
         }
-        if(!bounds && !plug) {
-            jigsaw = null;
-            jigsawFits = List.of();
-            clickSeam(player, pos.toImmutable());
+        boolean jigsaw = player.getEntityWorld().getBlockState(pos).isOf(Blocks.JIGSAW);
+        boolean again = selection instanceof Plug plug && plug.pos().equals(pos);
+        if(player.isSneaking()) {
+            // With a plug picked, another plug is tied to it
+            if(selection instanceof Plug plug && jigsaw && !again)
+                send(new PacketBuilderEdit.Join(plug.pos(), pos));
+            else
+                startBounds(player, pos);
+        } else if(!jigsaw) {
+            selection = clickSeam(player, pos);
+        } else if(again) {
+            unselect();
+        } else {
+            selection = new Plug(pos, List.of());
+            send(new PacketBuilderEdit.Fits(pos));
+        }
+    }
+
+    private static void send(PacketBuilderEdit.Edit edit) {
+        ClientPlayNetworking.send(new PacketBuilderEdit(edit));
+    }
+
+    private static void startBounds(PlayerEntity player, BlockPos anchor) {
+        selection = new Bounds(anchor, null);
+        // In chat so the cancel key stays in view
+        player.sendMessage(StructureEditing.text("structure_bounds.first", cancelBoundsKey.getBoundKeyLocalizedText()), false);
+    }
+
+    private static void cancelBounds(PlayerEntity player) {
+        unselect();
+        StructureEditing.tell(player, StructureEditing.text("structure_bounds.stopped"));
+    }
+
+    private static void setCorner(PlayerEntity player, Bounds bounds, BlockPos corner) {
+        if(bounds.first() == null) {
+            selection = new Bounds(bounds.anchor(), corner);
+            StructureEditing.tell(player, StructureEditing.text("structure_bounds.second"));
             return;
         }
-        joinFrom = null;
-        joinTo = null;
-        if(bounds) {
-            clickBounds(player, pos.toImmutable(), starting);
-            return;
+        unselect();
+        MinecraftClient.getInstance().setScreen(new BuildSectionScreen(bounds.anchor(), bounds.first(), corner, templateAt(player, bounds.anchor())));
+    }
+
+    // Like EditTargets on the server, from what the client was sent
+    private static @Nullable Identifier templateAt(PlayerEntity player, BlockPos pos) {
+        BuildSections.Section section = BuildSections.at(player.getEntityWorld(), pos);
+        for(BuilderSync.ShownPiece piece : player.getAttachedOrElse(BuilderSync.PIECES, List.of())) {
+            if(piece.box().contains(pos) && (section == null || EditTarget.volume(piece.box()) < section.volume()))
+                return piece.template();
         }
-        // Compatible plugs come from the server, which knows the pools
-        boolean again = pos.equals(jigsaw);
-        jigsaw = again ? null : pos.toImmutable();
-        jigsawFits = List.of();
-        if(!again)
-            ClientPlayNetworking.send(new PacketJigsawFitsRequest(jigsaw));
+        return section == null ? null : section.template();
+    }
+
+    // The first click shows what the block would join, the second makes the plugs
+    private static Selection clickSeam(PlayerEntity player, BlockPos pos) {
+        if(selection instanceof Seam seam && seam.asker().equals(pos)) {
+            send(new PacketBuilderEdit.Join(seam.asker(), seam.answerer()));
+            return NOTHING;
+        }
+        List<BuildSections.Section> sections = BuildSections.near(player.getEntityWorld(), pos);
+        BuildSections.Section own = BuildSections.at(sections, pos);
+        if(own == null)
+            return NOTHING;
+        for(Direction side : SEAM_SIDES) {
+            BlockPos beside = pos.offset(side);
+            BuildSections.Section other = BuildSections.at(sections, beside);
+            if(other == null || other.equals(own) || own.box().contains(beside))
+                continue;
+            StructureEditing.tell(player, StructureEditing.text("section_join.again", own.template().getPath(), other.template().getPath()));
+            return new Seam(pos, beside);
+        }
+        StructureEditing.tell(player, StructureEditing.text("section_join.no_seam", own.template().getPath()));
+        return NOTHING;
+    }
+
+    static BlockPos cornerInAir(PlayerEntity player) {
+        return BlockPos.ofFloored(player.getEyePos().add(player.getRotationVec(1f).multiply(AIR_CORNER_DISTANCE)));
+    }
+
+    public static void showJigsawFits(PlayerEntity player, BlockPos pos, List<BlockPos> fits) {
+        if(!(selection instanceof Plug plug) || !plug.pos().equals(pos))
+            return;
+        selection = new Plug(pos, List.copyOf(fits));
+        StructureEditing.tell(player, StructureEditing.text(fits.isEmpty() ? "jigsaw_fits.none" : "jigsaw_fits.some", fits.size()));
     }
 }

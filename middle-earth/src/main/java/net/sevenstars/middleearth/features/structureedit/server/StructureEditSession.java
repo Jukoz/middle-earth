@@ -1,21 +1,22 @@
 package net.sevenstars.middleearth.features.structureedit.server;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.minecraft.block.Block;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
-import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.structure.StructureTemplateManager;
+import net.minecraft.text.Text;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Uuids;
@@ -26,67 +27,81 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.Structure;
-import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
+import net.sevenstars.middleearth.features.structureedit.BuildSections;
+import net.sevenstars.middleearth.features.structureedit.EditTarget;
+import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 // Pieces set apart, edits saved to each template. /structedit test shows the structure put together
 public class StructureEditSession {
     public static final int MAXIMUM_GAP = 64;
+    private static final int DISTANCE_IN_FRONT = 3;
     // Always assembled in this chunk, then moved, so a seed gives the same pieces anywhere
     private static final ChunkPos ASSEMBLY_CHUNK = new ChunkPos(0, 0);
 
-    // Reach is all the piece has covered, so closing also clears what a shrink left behind
-    public record Piece(Identifier template, BlockPos origin, BlockRotation rotation, BlockBox box, NbtCompound loaded, BlockBox reach) {
-        // Loot table seeds are left out of what comes back from the save
+    // Reach is every box the piece has had, so closing also clears what a shrink or a move left behind.
+    // PlacedAt is the origin its template's entities are counted from, which a resize moves away from
+    public record Piece(Identifier template, BlockPos origin, BlockRotation rotation, BlockBox box, NbtCompound loaded, List<BlockBox> reach, BlockPos placedAt) implements EditTarget {
+        // Loot table seeds are left out of what comes back from the save. Reach was one box before
         static final Codec<Piece> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("template").forGetter(Piece::template),
                 BlockPos.CODEC.fieldOf("origin").forGetter(Piece::origin),
                 BlockRotation.CODEC.fieldOf("rotation").forGetter(Piece::rotation),
                 BlockBox.CODEC.fieldOf("box").forGetter(Piece::box),
                 NbtCompound.CODEC.xmap(TemplateSnapshot::withoutSeeds, Function.identity()).fieldOf("loaded").forGetter(Piece::loaded),
-                BlockBox.CODEC.fieldOf("reach").forGetter(Piece::reach)
-        ).apply(instance, Piece::new));
-
-        public Piece(Identifier template, BlockPos origin, BlockRotation rotation, BlockBox box, NbtCompound loaded) {
-            this(template, origin, rotation, box, loaded, box);
-        }
+                Codec.withAlternative(BlockBox.CODEC.listOf(), BlockBox.CODEC, List::of).fieldOf("reach").forGetter(Piece::reach),
+                BlockPos.CODEC.optionalFieldOf("placed_at").forGetter(piece -> Optional.of(piece.placedAt))
+        ).apply(instance, (template, origin, rotation, box, loaded, reach, placedAt) -> new Piece(template, origin, rotation, box, loaded, reach, placedAt.orElse(origin))));
 
         Piece withBox(BlockBox resized) {
-            return new Piece(template, originOf(resized, rotation), rotation, resized, loaded, spanning(reach, resized));
+            List<BlockBox> covered = BoxParts.covers(reach, resized) ? reach
+                    : Stream.concat(reach.stream().filter(box -> !BoxParts.covers(List.of(resized), box)), Stream.of(resized)).toList();
+            return new Piece(template, TemplateSnapshot.originOf(resized, rotation), rotation, resized, loaded, covered, placedAt);
+        }
+
+        // Its template now holds these blocks
+        Piece saved(NbtCompound now) {
+            return new Piece(template, origin, rotation, box, now, reach, origin);
         }
     }
 
-    static BlockBox spanning(BlockBox first, BlockBox second) {
-        return BlockBox.encompass(List.of(first, second)).orElseThrow();
-    }
+    // Failed could not be written to disk
+    public record Saved(List<Identifier> written, List<Identifier> conflicts, List<Identifier> failed) {}
 
-    public record Saved(List<Identifier> written, List<Identifier> conflicts) {}
+    // Singles is whether a `new` build was let go of too. Its blocks stay
+    public record Absent(List<Identifier> closed, List<Identifier> kept, boolean singles) {}
 
+    private record Change(Piece piece, NbtCompound now) {}
+
+    // The id is saved as "structure", and a single piece used to be saved with the seed 0
     static final Codec<StructureEditSession> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Uuids.STRING_CODEC.fieldOf("builder").forGetter(session -> session.builder),
             World.CODEC.fieldOf("dimension").forGetter(session -> session.dimension),
-            Identifier.CODEC.fieldOf("structure").forGetter(session -> session.structure),
-            Codec.LONG.fieldOf("seed").forGetter(session -> session.seed),
+            Identifier.CODEC.fieldOf("structure").forGetter(session -> session.id),
+            Codec.LONG.optionalFieldOf("seed").forGetter(session -> session.seed),
             Piece.CODEC.listOf().fieldOf("pieces").forGetter(session -> session.pieces)
-    ).apply(instance, StructureEditSession::new));
+    ).apply(instance, (builder, dimension, id, seed, pieces) -> new StructureEditSession(builder, dimension, id, seed.filter(rolled -> rolled != 0 || pieces.size() > 1), pieces)));
 
     private final UUID builder;
     private final RegistryKey<World> dimension;
-    private final Identifier structure;
-    private final long seed;
+    private final Identifier id;
+    private final Optional<Long> seed;
     private List<Piece> pieces;
 
-    StructureEditSession(UUID builder, RegistryKey<World> dimension, Identifier structure, long seed, List<Piece> pieces) {
+    private StructureEditSession(UUID builder, RegistryKey<World> dimension, Identifier id, Optional<Long> seed, List<Piece> pieces) {
         this.builder = builder;
         this.dimension = dimension;
-        this.structure = structure;
+        this.id = id;
         this.seed = seed;
         this.pieces = List.copyOf(pieces);
     }
@@ -97,15 +112,9 @@ public class StructureEditSession {
         return session == null || !session.dimension.equals(world.getRegistryKey()) ? null : session;
     }
 
-    public static @Nullable Piece pieceAt(ServerWorld world, UUID builder, BlockPos pos) {
-        StructureEditSession session = ofIn(world, builder);
-        return session == null ? null : session.pieceContaining(pos);
-    }
-
     public static void register() {
-        // A frozen game isn't saved, so edits that came back with the world freeze it again
-        ServerLifecycleEvents.SERVER_STARTED.register(WorldFreeze::pause);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> WorldFreeze.clear());
+        // Every tick, as edits that came back with the world have no freeze yet, and /tick unfreeze or a sprint takes it away
+        ServerTickEvents.START_SERVER_TICK.register(server -> SessionStore.of(server).pause(server));
     }
 
     public @Nullable Piece pieceAt(BlockPos pos) {
@@ -127,63 +136,97 @@ public class StructureEditSession {
         return pieces.stream().filter(piece -> piece.box().contains(pos)).findFirst().orElse(null);
     }
 
-    // Null on success, else the piece in the way
-    public @Nullable Piece expand(ServerWorld world, Piece piece, Direction side, int blocks) {
+    public void expand(ServerWorld world, Piece piece, Direction side, int blocks) throws CommandSyntaxException {
         BlockBox box = piece.box();
-        return resize(world, piece, spanning(box, box.offset(side.getOffsetX() * blocks, side.getOffsetY() * blocks, side.getOffsetZ() * blocks)));
+        BlockBox moved = box.offset(side.getOffsetX() * blocks, side.getOffsetY() * blocks, side.getOffsetZ() * blocks);
+        resize(world, piece, BlockBox.encompass(List.of(box, moved)).orElseThrow());
     }
 
     // Anything outside the box stays in the world, to take in again or clear by hand
-    public @Nullable Piece resize(ServerWorld world, Piece piece, BlockBox resized) {
+    public void resize(ServerWorld world, Piece piece, BlockBox resized) throws CommandSyntaxException {
         BlockBox box = piece.box();
-        for(Piece other : pieces) {
-            if(other != piece && other.box().intersects(resized)) {
-                StructureEditing.log("%s not given the bounds %s: %s in %s is in the way".formatted(piece.template(), resized, other.template(), other.box()));
-                return other;
-            }
+        if(!BuildSectionEditing.fits(world, resized))
+            throw StructureEditing.refuse(Text.literal("%s can be at most %d blocks a side and has to stay between the bottom and top of the world".formatted(piece.template(), StructureEditing.MAXIMUM_SIZE)));
+        List<Piece> changed = new ArrayList<>(pieces);
+        changed.set(changed.indexOf(piece), piece.withBox(resized));
+        Piece inTheWay = inTheWay(changed, piece.template());
+        if(inTheWay != null) {
+            StructureEditing.log("%s not given the bounds %s: %s in %s is in the way".formatted(piece.template(), resized, inTheWay.template(), inTheWay.box()));
+            throw StructureEditing.refuse(Text.literal("%s is in the way of %s or a copy of it. /structedit gap <blocks> sets the pieces further apart".formatted(inTheWay.template(), piece.template())));
         }
         for(BlockBox added : BoxParts.without(resized, box)) {
             for(BlockPos pos : BlockPos.iterate(added.getMinX(), added.getMinY(), added.getMinZ(), added.getMaxX(), added.getMaxY(), added.getMaxZ())) {
-                if(world.isInBuildLimit(pos) && world.getBlockState(pos).isAir())
-                    world.setBlockState(pos, Blocks.STRUCTURE_VOID.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                if(world.getBlockState(pos).isAir())
+                    world.setBlockState(pos, Blocks.STRUCTURE_VOID.getDefaultState(), TemplateSnapshot.AS_IS);
             }
         }
-        replace(piece, piece.withBox(resized));
-        BuilderSync.refresh(world.getServer(), builder);
-        SessionStore.of(world.getServer()).markDirty();
+        pieces = List.copyOf(changed);
+        SessionStore.of(world.getServer()).changed(world.getServer());
         StructureEditing.log("%s given the bounds %s where it had %s".formatted(piece.template(), resized, box));
+    }
+
+    // Saving a template sets every copy of it down again at the new size, so that room has to be free as well
+    private static @Nullable Piece inTheWay(List<Piece> pieces, Identifier template) {
+        for(Piece piece : pieces) {
+            if(!piece.template().equals(template))
+                continue;
+            for(BlockBox room : roomFor(pieces, piece)) {
+                for(Piece other : pieces) {
+                    if(other != piece && roomFor(pieces, other).stream().anyMatch(room::intersects))
+                        return other;
+                }
+            }
+        }
         return null;
     }
 
-    private void replace(Piece old, Piece replacement) {
-        List<Piece> changed = new ArrayList<>(pieces);
-        changed.set(changed.indexOf(old), replacement);
-        pieces = List.copyOf(changed);
-    }
-
-    private static BlockPos originOf(BlockBox box, BlockRotation rotation) {
-        return switch (rotation) {
-            case NONE -> new BlockPos(box.getMinX(), box.getMinY(), box.getMinZ());
-            case CLOCKWISE_90 -> new BlockPos(box.getMaxX(), box.getMinY(), box.getMinZ());
-            case CLOCKWISE_180 -> new BlockPos(box.getMaxX(), box.getMinY(), box.getMaxZ());
-            case COUNTERCLOCKWISE_90 -> new BlockPos(box.getMinX(), box.getMinY(), box.getMaxZ());
-        };
+    // Its box now, and the ones it gets if another copy is saved. One with bounds of its own is saved itself, not set down again
+    private static List<BlockBox> roomFor(List<Piece> pieces, Piece piece) {
+        if(!TemplateSnapshot.sizeOf(piece.box(), piece.rotation()).equals(TemplateSnapshot.sizeIn(piece.loaded())))
+            return List.of(piece.box());
+        return pieces.stream().filter(copy -> copy.template().equals(piece.template()))
+                .map(copy -> TemplateSnapshot.boxOf(TemplateSnapshot.sizeOf(copy.box(), copy.rotation()), piece.origin(), piece.rotation())).toList();
     }
 
     public boolean hasChanges(MinecraftServer server) {
         ServerWorld world = server.getWorld(dimension);
         if(world == null)
             return false;
+        List<BuildSections.Section> sections = sections(world);
+        StructureTemplateManager manager = world.getStructureTemplateManager();
+        return sections.stream().anyMatch(section -> manager.getTemplate(section.template()).isEmpty()) || !changes(world, sections).isEmpty();
+    }
+
+    private List<Change> changes(ServerWorld world, List<BuildSections.Section> sections) {
+        List<Change> changes = new ArrayList<>();
         for(Piece piece : pieces) {
-            StructureTemplate template = world.getStructureTemplateManager().getTemplate(piece.template()).orElse(null);
-            if(template != null && !TemplateSnapshot.read(world, piece, piece.loaded()).equals(piece.loaded()))
-                return true;
+            if(isCutUp(piece, sections))
+                continue;
+            NbtCompound now = TemplateSnapshot.read(world, piece.box(), piece.rotation());
+            if(!now.equals(piece.loaded()))
+                changes.add(new Change(piece, now));
         }
-        return false;
+        return changes;
+    }
+
+    // Saved as its sections instead
+    private static boolean isCutUp(Piece piece, List<BuildSections.Section> sections) {
+        return BoxParts.covers(sections.stream().map(BuildSections.Section::box).toList(), piece.box());
+    }
+
+    // The ones cut out of the pieces, which go when those are cleared
+    private List<BuildSections.Section> sections(ServerWorld world) {
+        List<BuildSections.Section> sections = new ArrayList<>();
+        for(BlockBox box : pieces.stream().flatMap(piece -> piece.reach().stream()).toList()) {
+            // Only loaded chunks are searched, and an absent builder's may not be
+            box.expand(1).streamChunkPos().forEach(chunk -> world.getChunk(chunk.x, chunk.z));
+            BuildSections.near(world, box.getCenter()).stream().filter(section -> BoxParts.covers(List.of(box), section.box()) && !sections.contains(section)).forEach(sections::add);
+        }
+        return sections;
     }
 
     StructureEditSession ownedBy(UUID other) {
-        return new StructureEditSession(other, dimension, structure, seed, pieces);
+        return new StructureEditSession(other, dimension, id, seed, pieces);
     }
 
     UUID getBuilder() {
@@ -194,11 +237,13 @@ public class StructureEditSession {
         return dimension;
     }
 
-    public Identifier getStructure() {
-        return structure;
+    // Of the structure, or of the template for a single piece
+    public Identifier getId() {
+        return id;
     }
 
-    public long getSeed() {
+    // Empty for a single piece
+    public Optional<Long> getSeed() {
         return seed;
     }
 
@@ -206,80 +251,115 @@ public class StructureEditSession {
         return pieces;
     }
 
-    public static @Nullable StructureEditSession load(ServerWorld world, UUID builder, RegistryEntry<Structure> structure, Identifier id, long seed, Function<Vec3i, BlockPos> cornerFor) {
-        StructureStart start = StructureAssembly.fullest(world, structure, seed, ASSEMBLY_CHUNK).start();
-        if(!start.hasChildren()) {
-            StructureEditing.log("%s from the seed %d: the game put no pieces together".formatted(id, seed));
-            return null;
-        }
+    public static void refuseUnsaved(ServerPlayerEntity player) throws CommandSyntaxException {
+        MinecraftServer server = player.getEntityWorld().getServer();
+        StructureEditSession open = SessionStore.of(server).get(player.getUuid());
+        if(open != null && open.hasChanges(server))
+            throw StructureEditing.refuse(Text.literal("%s has changes that are not saved. /structedit save them or /structedit close first".formatted(open.id)));
+    }
 
-        List<Piece> assembled = templatePieces(world, start);
-        if(assembled.isEmpty()) {
-            StructureEditing.log("%s from the seed %d: %d pieces, none of them a template of its own".formatted(id, seed, start.getChildren().size()));
-            return null;
-        }
+    public static BlockPos originInFront(ServerPlayerEntity player, Vec3i size) {
+        Direction facing = player.getHorizontalFacing();
+        BlockPos feet = player.getBlockPos();
+        int x = facing.getOffsetX() > 0 ? feet.getX() + DISTANCE_IN_FRONT
+                : facing.getOffsetX() < 0 ? feet.getX() - DISTANCE_IN_FRONT - size.getX() + 1 : feet.getX() - size.getX() / 2;
+        int z = facing.getOffsetZ() > 0 ? feet.getZ() + DISTANCE_IN_FRONT
+                : facing.getOffsetZ() < 0 ? feet.getZ() - DISTANCE_IN_FRONT - size.getZ() + 1 : feet.getZ() - size.getZ() / 2;
+        return new BlockPos(x, feet.getY(), z);
+    }
 
-        List<Piece> placed = PieceLayout.spread(assembled, SessionStore.of(world.getServer()).gapOf(builder));
-        BlockBox whole = PieceLayout.boundsOf(placed);
-        BlockPos corner = cornerFor.apply(new Vec3i(whole.getBlockCountX(), whole.getBlockCountY(), whole.getBlockCountZ()));
-        Vec3i move = new Vec3i(corner.getX() - whole.getMinX(), corner.getY() - whole.getMinY(), corner.getZ() - whole.getMinZ());
-        List<Piece> pieces = new ArrayList<>();
-        for(Piece piece : placed)
-            pieces.add(new Piece(piece.template(), piece.origin().add(move), piece.rotation(), piece.box().offset(move.getX(), move.getY(), move.getZ()), piece.loaded()));
+    public static StructureEditSession loadStructure(ServerPlayerEntity player, Identifier id, long seed) throws CommandSyntaxException {
+        ServerWorld world = player.getEntityWorld();
+        RegistryEntry<Structure> structure = world.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getEntry(id)
+                .orElseThrow(() -> StructureEditing.refuse(Text.literal("No structure " + id)));
+        refuseUnsaved(player);
+        for(Identifier template : assembled(world, structure, seed).stream().map(PieceLayout.Placement::template).distinct().toList())
+            ModSources.refresh(world, template);
+        // Again, as newer plugs may ask for other pieces
+        List<PieceLayout.Placement> assembled = assembled(world, structure, seed);
+        if(assembled.isEmpty())
+            throw StructureEditing.refuse(Text.literal("Could not put %s together from the seed %d. Another seed may do, and only structures made of jigsaw pieces can be loaded".formatted(id, seed)));
 
-        return open(world, builder, id, seed, pieces);
+        List<PieceLayout.Placement> spread = PieceLayout.spread(assembled, SessionStore.of(world.getServer()).gapOf(player.getUuid()));
+        BlockBox whole = PieceLayout.boundsOf(spread);
+        BlockPos corner = originInFront(player, TemplateSnapshot.sizeOf(whole, BlockRotation.NONE));
+        return open(world, player.getUuid(), id, Optional.of(seed),
+                spread.stream().map(piece -> piece.moved(corner.getX() - whole.getMinX(), corner.getY() - whole.getMinY(), corner.getZ() - whole.getMinZ())).toList());
     }
 
     // One template alone. Unlike a structure block it keeps the animals and the open cells when saved
-    public static StructureEditSession loadPiece(ServerWorld world, UUID builder, Identifier id, StructureTemplate template, BlockPos corner) {
-        BlockBox box = TemplateSnapshot.boxOf(template, corner, BlockRotation.NONE);
-        return open(world, builder, id, 0, List.of(new Piece(id, corner, BlockRotation.NONE, box, new NbtCompound())));
+    public static StructureEditSession loadPiece(ServerPlayerEntity player, Identifier id, @Nullable BlockPos corner) throws CommandSyntaxException {
+        ServerWorld world = player.getEntityWorld();
+        refuseUnsaved(player);
+        ModSources.refresh(world, id);
+        StructureTemplate template = world.getStructureTemplateManager().getTemplate(id).orElseThrow(() -> StructureEditing.refuse(Text.literal("No structure template " + id)));
+        BlockPos origin = corner != null ? corner : originInFront(player, template.getSize());
+        return open(world, player.getUuid(), id, Optional.empty(),
+                List.of(new PieceLayout.Placement(id, origin, BlockRotation.NONE, TemplateSnapshot.boxOf(template.getSize(), origin, BlockRotation.NONE))));
     }
 
-    private static StructureEditSession open(ServerWorld world, UUID builder, Identifier id, long seed, List<Piece> pieces) {
-        close(world, builder);
-        TemplateSnapshot.fill(world, PieceLayout.boundsOf(pieces), Blocks.AIR.getDefaultState());
-        List<Piece> loaded = new ArrayList<>();
-        for(Piece piece : pieces)
-            loaded.add(TemplateSnapshot.place(world, piece));
-        // A piece changes the blocks along its seam after the earlier one was read, so read them all again
-        loaded.replaceAll(piece -> new Piece(piece.template(), piece.origin(), piece.rotation(), piece.box(), TemplateSnapshot.read(world, piece, null)));
-        StructureEditSession session = new StructureEditSession(builder, world.getRegistryKey(), id, seed, loaded);
-        SessionStore store = SessionStore.of(world.getServer());
-        store.put(session);
-        BuilderSync.refresh(world.getServer(), builder);
-        WorldFreeze.pause(world.getServer());
-        StructureEditing.log("loaded %s from the seed %d, %d apart, %d pieces in %s".formatted(id, seed, store.gapOf(builder), loaded.size(), PieceLayout.boundsOf(loaded)));
-        for(Piece piece : loaded)
-            StructureEditing.log("  piece %s turned %s in %s".formatted(piece.template(), piece.rotation().asString(), piece.box()));
-        return session;
-    }
-
-    private static List<Piece> templatePieces(ServerWorld world, StructureStart start) {
+    private static List<PieceLayout.Placement> assembled(ServerWorld world, RegistryEntry<Structure> structure, long seed) {
         StructureTemplateManager manager = world.getStructureTemplateManager();
-        List<Piece> found = new ArrayList<>();
-        for(StructurePiece child : start.getChildren()) {
+        List<PieceLayout.Placement> found = new ArrayList<>();
+        for(StructurePiece child : StructureAssembly.fullest(world, structure, seed, ASSEMBLY_CHUNK).start().getChildren()) {
             if(!(child instanceof PoolStructurePiece piece))
                 continue;
-            for(Identifier template : StructureAssembly.templatesOf(piece.getPoolElement())) {
-                StructureTemplate known = manager.getTemplate(template).orElse(null);
-                if(known != null)
-                    found.add(new Piece(template, piece.getPos(), piece.getRotation(), TemplateSnapshot.boxOf(known, piece.getPos(), piece.getRotation()), new NbtCompound()));
-            }
+            for(Identifier template : StructureAssembly.templatesOf(piece.getPoolElement()))
+                manager.getTemplate(template).ifPresent(known -> found.add(new PieceLayout.Placement(template, piece.getPos(), piece.getRotation(),
+                        TemplateSnapshot.boxOf(known.getSize(), piece.getPos(), piece.getRotation()))));
         }
         return found;
     }
 
-    // Sessions in this dimension whose owner is not online, which nobody else could close
-    public static int closeOrphans(ServerWorld world) {
-        int closed = 0;
-        SessionStore store = SessionStore.of(world.getServer());
-        for(UUID builder : store.builders()) {
-            StructureEditSession session = store.get(builder);
-            if(session != null && session.dimension.equals(world.getRegistryKey()) && world.getServer().getPlayerManager().getPlayer(builder) == null && close(world, builder))
-                closed++;
+    private static StructureEditSession open(ServerWorld world, UUID builder, Identifier id, Optional<Long> seed, List<PieceLayout.Placement> placements) throws CommandSyntaxException {
+        for(PieceLayout.Placement piece : placements) {
+            if(!BuildSectionEditing.fits(world, piece.box()))
+                throw StructureEditing.refuse(Text.literal("%s does not fit here: it would stand from y %d to %d, and the world goes from %d to %d"
+                        .formatted(piece.template(), piece.box().getMinY(), piece.box().getMaxY(), world.getBottomY(), world.getTopYInclusive())));
         }
-        return closed;
+        for(Identifier template : placements.stream().map(PieceLayout.Placement::template).distinct().toList()) {
+            // Only the one the game picked by chance would be left after a save
+            if(world.getStructureTemplateManager().getTemplate(template).orElseThrow().writeNbt(new NbtCompound()).contains(StructureTemplate.PALETTES_KEY))
+                throw StructureEditing.refuse(Text.literal("%s has several palettes, which can't be edited here".formatted(template)));
+        }
+        SessionStore store = SessionStore.of(world.getServer());
+        StructureEditSession before = store.get(builder);
+        if(before != null)
+            before.takeOut(world.getServer());
+        BlockBox whole = PieceLayout.boundsOf(placements);
+        TemplateSnapshot.fill(world, whole, Blocks.AIR.getDefaultState());
+        for(PieceLayout.Placement piece : placements)
+            TemplateSnapshot.place(world, piece.template(), piece.origin(), piece.rotation());
+        // Read once all stand, in case one changed the blocks along another's seam
+        List<Piece> pieces = placements.stream().map(piece -> new Piece(piece.template(), piece.origin(), piece.rotation(), piece.box(),
+                TemplateSnapshot.read(world, piece.box(), piece.rotation()), List.of(piece.box()), piece.origin())).toList();
+        StructureEditSession session = new StructureEditSession(builder, world.getRegistryKey(), id, seed, pieces);
+        store.change(world.getServer(), builder, held -> held.withSession(session));
+        StructureEditing.log("loaded %s%s, %d apart, %d pieces in %s".formatted(id, seed.map(rolled -> " from the seed " + rolled).orElse(""), store.gapOf(builder), pieces.size(), whole));
+        for(Piece piece : pieces)
+            StructureEditing.log("  piece %s turned %s in %s".formatted(piece.template(), piece.rotation().asString(), piece.box()));
+        return session;
+    }
+
+    // Sessions whose owner is not online, which nobody else could close, and `new` builds, which only hold the pause
+    public static Absent closeAbsent(MinecraftServer server, boolean evenChanged) {
+        SessionStore store = SessionStore.of(server);
+        List<Identifier> closed = new ArrayList<>();
+        List<Identifier> kept = new ArrayList<>();
+        boolean singles = false;
+        for(UUID builder : store.absent(server)) {
+            singles |= store.endSingle(server, builder);
+            StructureEditSession session = store.get(builder);
+            if(session == null)
+                continue;
+            if(!evenChanged && session.hasChanges(server)) {
+                kept.add(session.id);
+            } else {
+                close(server.getOverworld(), builder);
+                closed.add(session.id);
+            }
+        }
+        return new Absent(closed, kept, singles);
     }
 
     public static boolean close(ServerWorld world, UUID builder) {
@@ -287,67 +367,80 @@ public class StructureEditSession {
         StructureEditSession session = store.get(builder);
         if(session == null)
             return false;
-        ServerWorld held = session.dimension.equals(world.getRegistryKey()) ? world : world.getServer().getWorld(session.dimension);
-        if(held == null)
-            return false;
-        store.remove(builder);
-        BuilderSync.refresh(world.getServer(), builder);
-        StructureEditing.log("closed %s, %d pieces taken out of the world".formatted(session.structure, session.pieces.size()));
-        for(Piece piece : session.pieces)
-            TemplateSnapshot.fill(held, piece.reach(), Blocks.AIR.getDefaultState());
-        WorldFreeze.pause(world.getServer());
+        session.takeOut(world.getServer());
+        store.change(world.getServer(), builder, held -> held.withSession(null));
         return true;
+    }
+
+    private void takeOut(MinecraftServer server) {
+        ServerWorld world = server.getWorld(dimension);
+        // Its dimension may have gone with a datapack
+        if(world == null)
+            return;
+        // A structure block can stand beside the piece its section is in
+        List<BuildSections.Section> sections = sections(world);
+        for(Piece piece : pieces)
+            piece.reach().forEach(box -> TemplateSnapshot.fill(world, box, Blocks.AIR.getDefaultState()));
+        for(BuildSections.Section section : sections)
+            world.setBlockState(section.block(), Blocks.AIR.getDefaultState(), TemplateSnapshot.AS_IS);
+        StructureEditing.log("%s taken out of the world, %d pieces and %d sections cut from them".formatted(id, pieces.size(), sections.size()));
     }
 
     // Neither is written if two pieces of one template were changed differently
     public Saved save(ServerWorld world) {
-        StructureTemplateManager manager = world.getStructureTemplateManager();
-        Map<Identifier, NbtCompound> changed = new LinkedHashMap<>();
-        List<Identifier> conflicts = new ArrayList<>();
+        List<BuildSections.Section> sections = sections(world);
+        List<Change> changes = changes(world, sections);
+        Saved saved = new Saved(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        Map<Identifier, List<Change>> byTemplate = changes.stream().collect(Collectors.groupingBy(change -> change.piece().template(), LinkedHashMap::new, Collectors.toList()));
+        byTemplate.forEach((template, copies) -> {
+            Change first = copies.getFirst();
+            StructureEditing.log("  changed: %s in %s, size %s where it was %s".formatted(template, first.piece().box(),
+                    TemplateSnapshot.sizeIn(first.now()).toShortString(), TemplateSnapshot.sizeIn(first.piece().loaded()).toShortString()));
+            if(copies.stream().anyMatch(copy -> !copy.now().equals(first.now())))
+                saved.conflicts().add(template);
+            else
+                (write(world, first) ? saved.written() : saved.failed()).add(template);
+        });
+        // What was saved is the new baseline. The other copies are placed again, or the old one would be saved over it
+        List<Piece> updated = new ArrayList<>();
         for(Piece piece : pieces) {
-            StructureTemplate template = manager.getTemplate(piece.template()).orElse(null);
-            if(template == null)
+            if(!saved.written().contains(piece.template()) || isCutUp(piece, sections)) {
+                updated.add(piece);
                 continue;
-            NbtCompound now = TemplateSnapshot.read(world, piece, piece.loaded());
-            if(now.equals(piece.loaded()))
+            }
+            Change first = byTemplate.get(piece.template()).getFirst();
+            if(changes.stream().anyMatch(change -> change.piece() == piece)) {
+                updated.add(piece.saved(first.now()));
                 continue;
-            StructureEditing.log("  changed: %s in %s, size %s where it was %s".formatted(piece.template(), piece.box(),
-                    now.getListOrEmpty(TemplateSnapshot.SIZE), piece.loaded().getListOrEmpty(TemplateSnapshot.SIZE)));
-            NbtCompound other = changed.put(piece.template(), now);
-            if(other != null && !other.equals(now) && !conflicts.contains(piece.template()))
-                conflicts.add(piece.template());
-        }
-        List<Identifier> written = new ArrayList<>();
-        for(Map.Entry<Identifier, NbtCompound> entry : changed.entrySet()) {
-            if(!conflicts.contains(entry.getKey()) && writeTemplate(world, entry.getKey(), entry.getValue()))
-                written.add(entry.getKey());
-        }
-        // What was saved is the new baseline. Other pieces of that template are updated, or the old one would be saved over it
-        List<Piece> updated = new ArrayList<>(pieces);
-        for(int i = 0; i < updated.size(); i++) {
-            Piece piece = updated.get(i);
-            if(written.contains(piece.template()))
-                updated.set(i, TemplateSnapshot.place(world, piece));
+            }
+            Piece copy = piece.withBox(TemplateSnapshot.boxOf(TemplateSnapshot.sizeIn(first.now()), piece.origin(), piece.rotation()));
+            TemplateSnapshot.place(world, copy.template(), copy.origin(), copy.rotation());
+            updated.add(copy.saved(TemplateSnapshot.read(world, copy.box(), copy.rotation())));
         }
         pieces = List.copyOf(updated);
-        BuilderSync.refresh(world.getServer(), builder);
-        SessionStore.of(world.getServer()).markDirty();
-        StructureEditing.log("saved %s: wrote %s, left unwritten for differing copies %s, %d pieces unchanged".formatted(structure, written, conflicts,
-                pieces.stream().filter(piece -> !changed.containsKey(piece.template())).count()));
-        return new Saved(written, conflicts);
+        SessionStore.of(world.getServer()).changed(world.getServer());
+        StructureEditing.log("saved %s: wrote %s, left unwritten for differing copies %s, could not write %s".formatted(id, saved.written(), saved.conflicts(), saved.failed()));
+        return saved;
     }
 
-    private static boolean writeTemplate(ServerWorld world, Identifier id, NbtCompound blocks) {
+    // False if the template is gone or its file can't be written. The game then goes on with the one it had
+    private static boolean write(ServerWorld world, Change change) {
+        Piece piece = change.piece();
         StructureTemplateManager manager = world.getStructureTemplateManager();
-        StructureTemplate template = manager.getTemplateOrBlank(id);
-        NbtCompound nbt = template.writeNbt(new NbtCompound());
-        nbt.put(TemplateSnapshot.SIZE, blocks.getListOrEmpty(TemplateSnapshot.SIZE));
-        nbt.remove(TemplateSnapshot.PALETTES);
-        nbt.put(TemplateSnapshot.PALETTE, blocks.getListOrEmpty(TemplateSnapshot.PALETTE));
-        nbt.put(TemplateSnapshot.BLOCKS, blocks.getListOrEmpty(TemplateSnapshot.BLOCKS));
-        template.readNbt(world.getRegistryManager().getOrThrow(RegistryKeys.BLOCK), nbt);
-        if(!manager.saveTemplate(id))
+        StructureTemplate template = manager.getTemplate(piece.template()).orElse(null);
+        if(template == null)
             return false;
-        return true;
+        NbtCompound nbt = template.writeNbt(new NbtCompound());
+        Vec3i size = TemplateSnapshot.sizeIn(change.now());
+        BlockPos shift = TemplateSnapshot.turnedBack(piece.placedAt().subtract(piece.origin()), piece.rotation());
+        if(!shift.equals(BlockPos.ORIGIN) || !size.equals(template.getSize()))
+            TemplateSnapshot.moveEntities(nbt, shift, size);
+        nbt.remove(StructureTemplate.PALETTES_KEY);
+        nbt.copyFrom(change.now());
+        template.readNbt(world.getRegistryManager().getOrThrow(RegistryKeys.BLOCK), nbt);
+        if(manager.saveTemplate(piece.template()))
+            return true;
+        manager.unloadTemplate(piece.template());
+        return false;
     }
 }

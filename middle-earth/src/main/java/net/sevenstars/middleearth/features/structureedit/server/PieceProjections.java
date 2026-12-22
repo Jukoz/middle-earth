@@ -1,18 +1,17 @@
 package net.sevenstars.middleearth.features.structureedit.server;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolElement;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -20,16 +19,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
+import java.util.TreeSet;
 
 // Each pool offering a piece decides how it meets the ground, so one template can differ per pool
 public class PieceProjections {
-    private static final String ELEMENTS = "elements";
-    private static final String ELEMENT = "element";
-    private static final String LOCATION = "location";
-    private static final String PROJECTION = "projection";
-    private static final String POOL_FOLDER = "worldgen/template_pool";
-    private static final String JSON = ".json";
+    // Loaded pools for what generates from now on, files for worlds opened after
+    public record Changed(List<Identifier> live, List<Path> written) {}
 
     public static Map<Identifier, Set<StructurePool.Projection>> of(Registry<StructurePool> pools) {
         Map<Identifier, Set<StructurePool.Projection>> projections = new HashMap<>();
@@ -43,82 +38,52 @@ public class PieceProjections {
         return projections;
     }
 
-    // Loaded pools, for what generates from now on. Returns the ones changed
-    public static List<Identifier> set(Registry<StructurePool> pools, Identifier template, StructurePool.Projection projection, @Nullable Identifier only) {
-        List<Identifier> changed = new ArrayList<>();
-        for(Identifier id : pools.getIds()) {
-            StructurePool pool = pools.get(id);
-            if(pool == null || only != null && !only.equals(id))
+    // Both lists are empty if it was so everywhere already
+    public static Changed set(ServerWorld world, Identifier template, StructurePool.Projection projection, @Nullable Identifier only) throws CommandSyntaxException, IOException {
+        Registry<StructurePool> pools = world.getRegistryManager().getOrThrow(RegistryKeys.TEMPLATE_POOL);
+        ModSources sources = ModSources.find();
+        boolean offered = false;
+        List<PoolFile> files = new ArrayList<>();
+        for(Identifier id : only != null ? Set.of(only) : candidates(world, pools, template)) {
+            offered |= pools.containsId(id) && StructureAssembly.offers(pools.get(id), template);
+            if(sources == null)
                 continue;
-            boolean any = false;
-            for(var weighted : pool.getElementWeights()) {
-                StructurePoolElement element = weighted.getFirst();
-                if(StructureAssembly.templatesOf(element).contains(template) && element.getProjection() != projection) {
-                    element.setProjection(projection);
-                    any = true;
-                }
-            }
-            if(any)
-                changed.add(id);
+            PoolFile file = PoolFile.read(world, sources, id);
+            offered |= file.offers(template);
+            if(file.setProjection(template, projection))
+                files.add(file);
         }
-        return changed;
-    }
+        if(!offered)
+            throw StructureEditing.refuse(Text.literal(only == null ? "No pool offers " + template : "The pool %s does not offer %s".formatted(only, template)));
 
-    // The mod's own sources, for worlds opened after. Returns the files written
-    public static List<Path> write(Path resources, Identifier template, StructurePool.Projection projection, @Nullable Identifier only) throws IOException {
-        Path data = resources.resolve("data");
         List<Path> written = new ArrayList<>();
-        if(!Files.isDirectory(data))
-            return written;
-        List<Path> files;
-        try(Stream<Path> found = Files.walk(data)) {
-            files = found.filter(path -> path.toString().endsWith(JSON) && data.relativize(path).toString().replace('\\', '/').contains("/" + POOL_FOLDER + "/")).sorted().toList();
+        for(PoolFile file : files)
+            written.add(file.write());
+        List<Identifier> live = new ArrayList<>();
+        for(Identifier id : pools.getIds()) {
+            if((only == null || only.equals(id)) && setLive(pools.get(id), template, projection))
+                live.add(id);
         }
-        for(Path file : files) {
-            String relative = data.relativize(file).toString().replace('\\', '/');
-            String namespace = relative.substring(0, relative.indexOf('/'));
-            String path = relative.substring(relative.indexOf(POOL_FOLDER) + POOL_FOLDER.length() + 1, relative.length() - JSON.length());
-            if(only != null && !(only.getNamespace().equals(namespace) && only.getPath().equals(path)))
-                continue;
-            JsonObject pool;
-            try {
-                JsonElement parsed = PiecePools.GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), JsonElement.class);
-                if(parsed == null || !parsed.isJsonObject())
-                    continue;
-                pool = parsed.getAsJsonObject();
-            } catch (JsonParseException e) {
-                continue;
-            }
-            JsonArray elements = pool.has(ELEMENTS) && pool.get(ELEMENTS).isJsonArray() ? pool.getAsJsonArray(ELEMENTS) : new JsonArray();
-            boolean any = false;
-            for(JsonElement entry : elements) {
-                if(entry.isJsonObject() && entry.getAsJsonObject().has(ELEMENT) && entry.getAsJsonObject().get(ELEMENT).isJsonObject())
-                    any |= set(entry.getAsJsonObject().getAsJsonObject(ELEMENT), template.toString(), projection.getId());
-            }
-            if(any) {
-                Files.writeString(file, PiecePools.GSON.toJson(pool), StandardCharsets.UTF_8);
-                written.add(file);
-            }
-        }
-        return written;
+        return new Changed(live, written);
     }
 
-    private static boolean set(JsonObject element, String template, String projection) {
+    // Pools made since the world was opened are in no registry, only in files
+    private static Set<Identifier> candidates(ServerWorld world, Registry<StructurePool> pools, Identifier template) {
+        Set<Identifier> candidates = new TreeSet<>(pools.getIds());
+        candidates.addAll(PiecePools.fitting(world, template).keySet());
+        candidates.add(template);
+        return candidates;
+    }
+
+    private static boolean setLive(StructurePool pool, Identifier template, StructurePool.Projection projection) {
         boolean any = false;
-        if(element.has(ELEMENTS) && element.get(ELEMENTS).isJsonArray()) {
-            for(JsonElement inner : element.getAsJsonArray(ELEMENTS)) {
-                if(inner.isJsonObject())
-                    any |= set(inner.getAsJsonObject(), template, projection);
+        for(var weighted : pool.getElementWeights()) {
+            StructurePoolElement element = weighted.getFirst();
+            if(StructureAssembly.templatesOf(element).contains(template) && element.getProjection() != projection) {
+                element.setProjection(projection);
+                any = true;
             }
-            if(any)
-                element.addProperty(PROJECTION, projection);
-            return any;
         }
-        if(!element.has(LOCATION) || !element.get(LOCATION).isJsonPrimitive() || !template.equals(element.get(LOCATION).getAsString()))
-            return false;
-        if(element.has(PROJECTION) && projection.equals(element.get(PROJECTION).getAsString()))
-            return false;
-        element.addProperty(PROJECTION, projection);
-        return true;
+        return any;
     }
 }

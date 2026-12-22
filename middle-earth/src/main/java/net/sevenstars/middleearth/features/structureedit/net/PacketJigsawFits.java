@@ -10,16 +10,17 @@ import net.sevenstars.api.network.contexts.ClientPacketContext;
 import net.sevenstars.api.network.packets.ServerToClientPacket;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.structureedit.client.BuildersToolSelection;
-import net.sevenstars.middleearth.features.structureedit.server.JigsawFits;
 
 import java.util.List;
 
 public class PacketJigsawFits extends ServerToClientPacket<PacketJigsawFits> {
+    public static final int MAXIMUM_FITS = 512;
+
     public static final Id<PacketJigsawFits> ID = new Id<>(MiddleEarth.id("jigsaw_fits"));
 
     public static final PacketCodec<RegistryByteBuf, PacketJigsawFits> CODEC = PacketCodec.tuple(
             BlockPos.PACKET_CODEC, p -> p.pos,
-            BlockPos.PACKET_CODEC.collect(PacketCodecs.toList(JigsawFits.MAXIMUM_FITS)), p -> p.fits,
+            BlockPos.PACKET_CODEC.collect(PacketCodecs.toList(MAXIMUM_FITS)), p -> p.fits,
             PacketJigsawFits::new
     );
 
@@ -44,6 +45,6 @@ public class PacketJigsawFits extends ServerToClientPacket<PacketJigsawFits> {
     @Override
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
-        BuildersToolSelection.showJigsawFits(pos, fits);
+        BuildersToolSelection.showJigsawFits(context.player(), pos, fits);
     }
 }

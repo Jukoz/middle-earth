@@ -13,8 +13,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.structureedit.StructureEditItems;
-import net.sevenstars.middleearth.features.structureedit.server.BuildSectionEditing;
-import net.sevenstars.middleearth.features.structureedit.server.StructureEditing;
+import net.sevenstars.middleearth.features.structureedit.StructureEditing;
+import net.sevenstars.middleearth.features.structureedit.server.PlugJoins;
 
 // Left-clicks pick plugs, seams and section corners, see BuildersToolSelection. Right-click on a plug turns it into its final-state block
 public class BuildersToolItem extends Item {
@@ -29,27 +29,28 @@ public class BuildersToolItem extends Item {
     }
 
     public static boolean isHeldBy(PlayerEntity player) {
-        return player.getMainHandStack().isOf(StructureEditItems.BUILDERS_TOOL) || player.getOffHandStack().isOf(StructureEditItems.BUILDERS_TOOL);
+        return isInHand(player, Hand.MAIN_HAND) || isInHand(player, Hand.OFF_HAND);
     }
 
     public static boolean isInHand(PlayerEntity player, Hand hand) {
         return player.getStackInHand(hand).isOf(StructureEditItems.BUILDERS_TOOL);
     }
 
-    // The client side of the click is in StructureEditClient
+    // Both sides, so they agree on the click. The section screen is opened in StructureEditClient
     public static void register() {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-            if(world.isClient() || !isInHand(player, hand))
+            if(!isInHand(player, hand))
                 return ActionResult.PASS;
+            if(!player.isCreativeLevelTwoOp())
+                return ActionResult.FAIL;
             // A plug keeps its own screen unless sneaking, which turns it into its final-state block
-            if(world.getBlockState(hit.getBlockPos()).isOf(Blocks.JIGSAW) && player.isCreativeLevelTwoOp()) {
+            if(world.getBlockState(hit.getBlockPos()).isOf(Blocks.JIGSAW)) {
                 if(!player.isSneaking())
                     return ActionResult.PASS;
-                if(player instanceof ServerPlayerEntity serverPlayer && StructureEditing.mayEdit(player, hit.getBlockPos()))
-                    BuildSectionEditing.unplug(serverPlayer.getEntityWorld(), serverPlayer, hit.getBlockPos());
-                return ActionResult.SUCCESS;
+                if(player instanceof ServerPlayerEntity builder && StructureEditing.mayEdit(builder, hit.getBlockPos()))
+                    PlugJoins.unplug(builder.getEntityWorld(), builder, hit.getBlockPos());
             }
-            return player.isCreativeLevelTwoOp() ? ActionResult.SUCCESS : ActionResult.FAIL;
+            return ActionResult.SUCCESS;
         });
     }
 }

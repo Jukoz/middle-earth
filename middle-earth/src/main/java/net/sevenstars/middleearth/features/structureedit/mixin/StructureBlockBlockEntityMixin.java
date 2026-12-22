@@ -1,7 +1,7 @@
 package net.sevenstars.middleearth.features.structureedit.mixin;
 
 import net.minecraft.block.entity.StructureBlockBlockEntity;
-import net.sevenstars.middleearth.features.structureedit.server.StructureEditing;
+import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
