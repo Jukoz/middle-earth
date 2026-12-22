@@ -620,7 +620,7 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "teleport.spawn.overworld.success"), "You got teleported to your Overworld return spawn");
             put(of(LangCategory.COMMAND, "teleport.spawn.overworld.error"), "There was an error while teleporting you to the Overworld return spawn");
             put(of(LangCategory.COMMAND, "teleport.player.spawn.overworld.success"), "%s got teleported to their Overworld return spawn at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.overworld.no_spawn"), "There was an error while teleporting %s to their Overworld return spawn");
+            put(of(LangCategory.COMMAND, "teleport.player.spawn.overworld.error"), "There was an error while teleporting %s to their Overworld return spawn");
 
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.success"), "You got teleported to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.error"), "You couldn't be teleported to <%s>");

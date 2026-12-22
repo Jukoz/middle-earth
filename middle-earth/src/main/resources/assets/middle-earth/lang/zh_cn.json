@@ -13073,7 +13073,7 @@
   "command.middle-earth.teleport.spawn.overworld.success": "你已传送到返回主世界的重生点坐标处",
   "command.middle-earth.teleport.spawn.overworld.error": "你在传送至返回主世界的重生点坐标处时出错了",
   "command.middle-earth.teleport.player.spawn.overworld.success": "%s已传送到返回主世界的重生点坐标处，坐标为[%s, %s, %s](xyz)",
-  "command.middle-earth.teleport.player.spawn.overworld.no_spawn": "%s在传送至返回主世界的重生点坐标处时出错了",
+  "command.middle-earth.teleport.player.spawn.overworld.error": "%s在传送至返回主世界的重生点坐标处时出错了",
 
   "command.middle-earth.teleport.to.spawn.middle_earth.success": "你已传送至<%s>，坐标为[%s, %s, %s](xyz)",
   "command.middle-earth.teleport.to.spawn.middle_earth.error": "你无法传送到<%s>",
@@ -13113,6 +13113,7 @@
   "config.middle-earth.client.comment.title.line_1": "本文件是中洲模组与客户端相关的配置选项",
   "config.middle-earth.client.comment.gui":  "与交互界面显示相关的配置",
   "config.middle-earth.client.description.gui.line_1": "是否在中洲地图界面显示切换地图遮罩按钮？\n    # 启用地图遮罩后，可通过数据包的方式改变游戏内中洲地图的显示效果",
+  "config.middle-earth.client.description.gui.line_2": "进入新区域时，是否以标题显示该区域的名称？",
   "config.middle-earth.client.comment.npc":  "与 NPC 模型简化相关的配置",
   "config.middle-earth.client.description.npc.line_1": "是否在游戏内使用简化的 NPC 模型视觉效果？",
   "config.middle-earth.client.comment.lod":  "与 NPC 渲染细节相关的配置",

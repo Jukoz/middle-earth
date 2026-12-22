@@ -103,8 +103,7 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
             BlockPos spawnCoordinates = data.getBlockPos();
             ServerWorld MEWorld = this.server.getWorld(DimensionRegistryME.ME_WORLD_KEY);
             if(MEWorld != null){
-                ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, spawnCoordinates, 0, 0), true);
-                foundPlayer.setSpawnPoint(respawn, true);
+                DimensionRegistryME.setRespawnPoint(foundPlayer, spawnCoordinates, 0);
 
                 cir.setReturnValue(new TeleportTarget(MEWorld, spawnCoordinates.toCenterPos(), Vec3d.ZERO, 0, 0, postDimensionTransition));
                 return true;

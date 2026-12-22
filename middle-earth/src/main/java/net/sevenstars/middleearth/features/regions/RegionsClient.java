@@ -36,6 +36,9 @@ public class RegionsClient implements ClientFeature {
         }
         if(world == null || client.player == null || !client.player.isAlive() || client.isPaused())
             return;
+        // Titles wait for screens to close, so regions passed behind one would all play after it
+        if(client.currentScreen != null)
+            return;
         // Biomes without a region still count towards it
         settling++;
 
