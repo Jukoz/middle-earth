@@ -8,6 +8,8 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.pool.StructurePool;
+import net.minecraft.structure.pool.StructurePools;
+import net.minecraft.structure.processor.StructureProcessorLists;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 
@@ -44,7 +46,7 @@ class PoolFile {
         }
         JsonObject blank = new JsonObject();
         blank.addProperty("name", id.toString());
-        blank.addProperty("fallback", PiecePools.EMPTY.toString());
+        blank.addProperty("fallback", StructurePools.EMPTY.getValue().toString());
         blank.add(ELEMENTS, new JsonArray());
         return new PoolFile(file, blank);
     }
@@ -71,7 +73,7 @@ class PoolFile {
     boolean add(Identifier template) {
         if(offers(template))
             return false;
-        root.getAsJsonArray(ELEMENTS).add(PiecePools.elementOf(template));
+        root.getAsJsonArray(ELEMENTS).add(entryOf(template));
         return true;
     }
 
@@ -91,6 +93,18 @@ class PoolFile {
     Path write() throws IOException {
         ModSources.write(file, root);
         return file;
+    }
+
+    private static JsonObject entryOf(Identifier template) {
+        JsonObject element = new JsonObject();
+        element.addProperty("element_type", "minecraft:single_pool_element");
+        element.addProperty(LOCATION, template.toString());
+        element.addProperty(PROJECTION, StructurePool.Projection.RIGID.getId());
+        element.addProperty("processors", StructureProcessorLists.EMPTY.getValue().toString());
+        JsonObject entry = new JsonObject();
+        entry.addProperty("weight", PiecePools.DEFAULT_WEIGHT);
+        entry.add(ELEMENT, element);
+        return entry;
     }
 
     private static JsonObject elementIn(JsonElement entry) {

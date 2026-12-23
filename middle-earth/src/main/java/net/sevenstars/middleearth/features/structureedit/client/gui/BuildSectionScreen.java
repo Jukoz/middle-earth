@@ -13,6 +13,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
@@ -61,14 +62,14 @@ public class BuildSectionScreen extends Screen {
         this.edit = edit;
     }
 
-    private static Text say(String key, Object... args) {
+    private static MutableText say(String key, Object... args) {
         return StructureEditing.text("build_section." + key, args);
     }
 
     @Override
     protected void init() {
         layout.add(new TextWidget(title, textRenderer), Positioner::alignHorizontalCenter);
-        layout.add(new TextWidget(say("size", box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ()).copy().withColor(Colors.LIGHT_GRAY), textRenderer), Positioner::alignHorizontalCenter);
+        layout.add(new TextWidget(say("size", box.getBlockCountX(), box.getBlockCountY(), box.getBlockCountZ()).withColor(Colors.LIGHT_GRAY), textRenderer), Positioner::alignHorizontalCenter);
         name = new TextFieldWidget(textRenderer, WIDTH, FIELD_HEIGHT, say("name"));
         name.setMaxLength(BuildSections.MAXIMUM_NAME_LENGTH);
         if(current != null)
@@ -112,15 +113,16 @@ public class BuildSectionScreen extends Screen {
         boolean taken = !same && id != null && BuildSections.near(client.world, near).stream().anyMatch(section -> section.template().equals(id));
         // Empty or still pre-filled isn't an error, they just haven't typed yet
         boolean wrong = !empty && id == null || taken;
+        MutableText says;
         if(empty)
-            status.setMessage(say("say_empty"));
+            says = say("say_empty");
         else if(id == null)
-            status.setMessage(say("bad_name"));
+            says = say("bad_name");
         else if(same)
-            status.setMessage(say(renaming ? "say_unchanged" : "say_same", BuildSections.shortName(id)));
+            says = say(renaming ? "say_unchanged" : "say_same", BuildSections.shortName(id));
         else
-            status.setMessage(say(taken ? "say_taken" : "say_saved_as", id));
-        status.setMessage(status.getMessage().copy().withColor(wrong ? Colors.LIGHT_RED : Colors.LIGHT_GRAY));
+            says = say(taken ? "say_taken" : "say_saved_as", id);
+        status.setMessage(says.withColor(wrong ? Colors.LIGHT_RED : Colors.LIGHT_GRAY));
         confirm.active = !empty && !wrong && !same;
         name.setEditableColor(wrong ? Colors.LIGHT_RED : Colors.WHITE);
         // The status has another width now
@@ -134,7 +136,7 @@ public class BuildSectionScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyInput input) {
-        if(input.isEnter() && confirm.active) {
+        if(input.isEnter() && getFocused() == name && confirm.active) {
             send(name.getText());
             return true;
         }

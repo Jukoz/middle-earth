@@ -28,6 +28,9 @@ import net.sevenstars.middleearth.features.structureedit.BuildSections;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import net.sevenstars.middleearth.features.structureedit.server.StructureEditSession;
 
+import java.util.function.Function;
+import java.util.stream.Stream;
+
 // The /structedit tree. A handler gives 1 when all was done, 0 when some of it failed, and lets refusals through
 public class CommandStructureEdit {
     static final String TEMPLATE = "template";
@@ -48,6 +51,10 @@ public class CommandStructureEdit {
 
     private static final SuggestionProvider<ServerCommandSource> STRUCTURES = (context, builder) ->
             CommandSource.suggestIdentifiers(context.getSource().getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getIds(), builder);
+
+    private static final SuggestionProvider<ServerCommandSource> TESTABLE = (context, builder) ->
+            CommandSource.suggestIdentifiers(Stream.concat(context.getSource().getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getIds().stream(),
+                    context.getSource().getServer().getStructureTemplateManager().streamTemplates()), builder);
 
     private static final SuggestionProvider<ServerCommandSource> POOL_NAMES = (context, builder) ->
             CommandSource.suggestIdentifiers(context.getSource().getRegistryManager().getOrThrow(RegistryKeys.TEMPLATE_POOL).getIds(), builder);
@@ -82,10 +89,10 @@ public class CommandStructureEdit {
                         .executes(SessionCommands::close)
                         .then(CommandManager.literal("absent").executes(SessionCommands::closeAbsent)))
                 .then(CommandManager.literal("new")
-                        .then(withPlug(CommandManager.argument(TEMPLATE, IdentifierArgumentType.identifier()), false)
+                        .then(withPlug(CommandManager.argument(TEMPLATE, IdentifierArgumentType.identifier()), context -> DEFAULT_NEW_SIZE)
                                 .then(size(SIZE_X)
                                         .then(size(SIZE_Y)
-                                                .then(withPlug(size(SIZE_Z), true))))))
+                                                .then(withPlug(size(SIZE_Z), CommandStructureEdit::sizeOf))))))
                 .then(CommandManager.literal("remove")
                         .executes(context -> BuildCommands.remove(context, null))
                         .then(identifier(TEMPLATE, SECTIONS)
@@ -103,7 +110,7 @@ public class CommandStructureEdit {
                                         .then(identifier(STRUCTURE, STRUCTURES).executes(PoolCommands::newStructure)))))
                 .then(CommandManager.literal("test")
                         .then(CommandManager.literal("clear").executes(TestCommands::clear))
-                        .then(identifier(STRUCTURE, STRUCTURES)
+                        .then(identifier(STRUCTURE, TESTABLE)
                                 .executes(context -> TestCommands.test(context, null))
                                 .then(CommandManager.argument(SEED, LongArgumentType.longArg())
                                         .executes(context -> TestCommands.test(context, LongArgumentType.getLong(context, SEED)))))));
@@ -126,9 +133,9 @@ public class CommandStructureEdit {
         return CommandManager.argument(name, IntegerArgumentType.integer(1, StructureEditing.MAXIMUM_SIZE));
     }
 
-    private static <T extends ArgumentBuilder<ServerCommandSource, T>> T withPlug(T argument, boolean sized) {
-        return argument.executes(context -> BuildCommands.create(context, sized ? sizeOf(context) : DEFAULT_NEW_SIZE, false))
-                .then(CommandManager.literal("plug").executes(context -> BuildCommands.create(context, sized ? sizeOf(context) : DEFAULT_NEW_SIZE, true)));
+    private static <T extends ArgumentBuilder<ServerCommandSource, T>> T withPlug(T argument, Function<CommandContext<ServerCommandSource>, Vec3i> size) {
+        return argument.executes(context -> BuildCommands.create(context, size.apply(context), false))
+                .then(CommandManager.literal("plug").executes(context -> BuildCommands.create(context, size.apply(context), true)));
     }
 
     private static Vec3i sizeOf(CommandContext<ServerCommandSource> context) {

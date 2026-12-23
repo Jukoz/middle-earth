@@ -45,6 +45,6 @@ public class PacketJigsawFits extends ServerToClientPacket<PacketJigsawFits> {
     @Override
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
-        BuildersToolSelection.showJigsawFits(context.player(), pos, fits);
+        BuildersToolSelection.showJigsawFits(pos, fits);
     }
 }

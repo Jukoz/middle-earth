@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.path.PathUtil;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -39,9 +40,10 @@ public class BuildSections {
     // Null if it can't name a template. No namespace means the mod's
     public static @Nullable Identifier named(String typed) {
         String name = normalised(typed);
-        if(name.isEmpty() || name.endsWith("/") || name.endsWith(":") || name.contains("//") || Arrays.asList(name.split("[/:]")).contains(".."))
-            return null;
-        return Identifier.tryParse(name.contains(":") ? name : MiddleEarth.MOD_ID + ":" + name);
+        String full = name.contains(":") ? name : MiddleEarth.MOD_ID + ":" + name;
+        // An identifier can hold more than the game makes a file for, such as /house or con
+        boolean valid = Arrays.stream(full.split("[/:]", -1)).allMatch(part -> PathUtil.isPathSegmentValid(part) && PathUtil.isNotReservedWindowsName(part));
+        return valid ? Identifier.tryParse(full) : null;
     }
 
     public static String shortName(Identifier id) {
@@ -69,43 +71,18 @@ public class BuildSections {
                 .map(BuildSections::of).filter(Objects::nonNull).sorted(Comparator.comparing(Section::block)).toList();
     }
 
-    // When one section lies inside another (a room in a house), the block goes to the smaller
-    public static @Nullable Section at(List<Section> sections, BlockPos pos) {
-        return sections.stream().filter(section -> section.box().contains(pos)).min(Comparator.comparingLong(Section::volume)).orElse(null);
-    }
-
-    public static @Nullable Section at(World world, BlockPos pos) {
-        return at(near(world, pos), pos);
-    }
-
-    public static @Nullable Section nearest(List<Section> sections, BlockPos pos) {
-        return sections.stream().min(Comparator.comparingDouble(section -> section.box().getCenter().getSquaredDistance(pos))).orElse(null);
-    }
-
-    public static @Nullable Section atOrNearest(List<Section> sections, BlockPos pos) {
-        Section own = at(sections, pos);
-        return own != null ? own : nearest(sections, pos);
-    }
-
     // Every section joined to the one at or nearest the position
     public static List<Section> buildAround(World world, BlockPos pos) {
         List<Section> near = near(world, pos);
-        Section own = atOrNearest(near, pos);
-        return own == null ? List.of() : buildOf(near, own);
-    }
-
-    public static List<Section> buildOf(List<Section> sections, Section of) {
-        List<Section> build = new ArrayList<>();
-        List<Section> open = new ArrayList<>();
-        build.add(of);
-        open.add(of);
-        while(!open.isEmpty()) {
-            Section next = open.removeLast();
-            for(Section other : sections) {
-                if(!build.contains(other) && next.touches(other)) {
+        Section own = EditTarget.atOrNearest(near, pos);
+        if(own == null)
+            return List.of();
+        List<Section> build = new ArrayList<>(List.of(own));
+        // Grows while it is walked
+        for(int next = 0; next < build.size(); next++) {
+            for(Section other : near) {
+                if(!build.contains(other) && build.get(next).touches(other))
                     build.add(other);
-                    open.add(other);
-                }
             }
         }
         build.sort(Comparator.comparing(Section::block));

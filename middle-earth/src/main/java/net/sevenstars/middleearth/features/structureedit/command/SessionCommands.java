@@ -11,16 +11,16 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.sevenstars.middleearth.features.structureedit.BuildSections;
+import net.sevenstars.middleearth.features.structureedit.EditTarget;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import net.sevenstars.middleearth.features.structureedit.server.EditClosing;
+import net.sevenstars.middleearth.features.structureedit.server.EditLoading;
 import net.sevenstars.middleearth.features.structureedit.server.EditSaving;
 import net.sevenstars.middleearth.features.structureedit.server.EditTargets;
 import net.sevenstars.middleearth.features.structureedit.server.ModSources;
 import net.sevenstars.middleearth.features.structureedit.server.SessionStore;
 import net.sevenstars.middleearth.features.structureedit.server.StructureEditSession;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 import static net.sevenstars.middleearth.features.structureedit.command.CommandStructureEdit.complain;
 import static net.sevenstars.middleearth.features.structureedit.command.CommandStructureEdit.identifier;
@@ -34,19 +34,20 @@ class SessionCommands {
     static int structure(CommandContext<ServerCommandSource> context, @Nullable Long seed) throws CommandSyntaxException {
         ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
         Identifier id = identifier(context, CommandStructureEdit.STRUCTURE);
-        return structure(context, player, id, seed != null ? seed : player.getEntityWorld().getRandom().nextLong());
+        return structure(context, player, id, seed != null ? seed : player.getEntityWorld().getRandom().nextLong(),
+                SessionStore.of(context.getSource().getServer()).gapOf(player.getUuid()));
     }
 
-    private static int structure(CommandContext<ServerCommandSource> context, ServerPlayerEntity player, Identifier id, long seed) throws CommandSyntaxException {
-        StructureEditSession session = StructureEditSession.loadStructure(player, id, seed);
+    private static int structure(CommandContext<ServerCommandSource> context, ServerPlayerEntity player, Identifier id, long seed, int gap) throws CommandSyntaxException {
+        StructureEditSession session = EditLoading.loadStructure(player, id, seed, gap);
         say(context, "Loaded %s from the seed %d: %d pieces, %d blocks apart. The world stands still until /structedit close. /structedit save writes the pieces that were changed. After closing, /structedit test %s %d shows it put together",
-                id, seed, session.getPieces().size(), SessionStore.of(context.getSource().getServer()).gapOf(player.getUuid()), id, seed);
+                id, seed, session.getPieces().size(), gap, id, seed);
         return 1;
     }
 
     static int piece(CommandContext<ServerCommandSource> context, @Nullable BlockPos corner) throws CommandSyntaxException {
         Identifier id = identifier(context, CommandStructureEdit.TEMPLATE);
-        StructureEditSession session = StructureEditSession.loadPiece(context.getSource().getPlayerOrThrow(), id, corner);
+        StructureEditSession session = EditLoading.loadPiece(context.getSource().getPlayerOrThrow(), id, corner);
         say(context, "Loaded %s from %s. The world stands still until /structedit close. /structedit save writes it if it was changed", id, session.getPieces().getFirst().origin().toShortString());
         return 1;
     }
@@ -57,18 +58,12 @@ class SessionCommands {
         int blocks = IntegerArgumentType.getInteger(context, CommandStructureEdit.BLOCKS);
         SessionStore store = SessionStore.of(context.getSource().getServer());
         StructureEditSession session = store.get(player.getUuid());
-        int before = store.gapOf(player.getUuid());
-        store.setGap(context.getSource().getServer(), player.getUuid(), blocks);
-        if(session == null || session.getSeed().isEmpty()) {
+        if(session != null && session.getSeed().isPresent())
+            structure(context, player, session.getId(), session.getSeed().get(), blocks);
+        else
             say(context, "The pieces of the next structure will stand %d blocks apart", blocks);
-            return 1;
-        }
-        try {
-            return structure(context, player, session.getId(), session.getSeed().get());
-        } catch(CommandSyntaxException e) {
-            store.setGap(context.getSource().getServer(), player.getUuid(), before);
-            throw e;
-        }
+        store.setGap(context.getSource().getServer(), player.getUuid(), blocks);
+        return 1;
     }
 
     static int expand(CommandContext<ServerCommandSource> context, @Nullable Direction named) throws CommandSyntaxException {
@@ -77,7 +72,7 @@ class SessionCommands {
         if(EditTargets.at(world, player, player.getBlockPos()) instanceof BuildSections.Section section)
             throw StructureEditing.refuse(Text.literal("%s is a section, and the builder's tool sets the bounds of those".formatted(section.template())));
         StructureEditSession session = StructureEditSession.ofIn(world, player.getUuid());
-        StructureEditSession.Piece piece = session == null ? null : session.pieceAt(player.getBlockPos());
+        StructureEditSession.Piece piece = session == null ? null : EditTarget.atOrNearest(session.getPieces(), player.getBlockPos());
         if(piece == null)
             throw StructureEditing.refuse(Text.literal("No pieces are open here to make bigger. /structedit structure <structure> or /structedit piece <template> loads some"));
         Direction side = named != null ? named : player.getPitch() < -LOOKING_UP ? Direction.UP : player.getPitch() > LOOKING_UP ? Direction.DOWN : player.getHorizontalFacing();
@@ -101,7 +96,7 @@ class SessionCommands {
                     written.source() == null ? "" : ", and over the mod's " + ModSources.shown(written.source()) + ". Rerun datagen");
         if(result.written().isEmpty() && result.isComplete())
             say(context, "No piece was changed since it was loaded or saved");
-        if(!result.pools().live().isEmpty() || !result.pools().written().isEmpty())
+        if(!result.pools().isEmpty())
             PoolCommands.report(context, "What was saved", result.pools());
 
         for(Identifier conflict : result.conflicts())
@@ -130,13 +125,12 @@ class SessionCommands {
             say(context, "Closed your new build. It stays where it stands, and /structedit save still saves it");
         if(closed.tests() > 0)
             TestCommands.reportCleared(context, closed.tests());
-        List<Identifier> absent = closed.absent().closed();
-        if(!absent.isEmpty())
-            say(context, "Took out %s, left open by builders who are not online", absent);
-        if(closed.absent().singles())
+        if(!closed.absent().isEmpty())
+            say(context, "Took out %s, left open by builders who are not online", closed.absent());
+        if(closed.absentSingles())
             say(context, "Closed new builds of builders who are not online. They stay where they stand");
-        if(!closed.absent().kept().isEmpty())
-            say(context, "%s", EditClosing.keptBecause(closed.absent().kept()));
+        if(!closed.kept().isEmpty())
+            say(context, "%s", EditClosing.keptBecause(closed.kept()));
         switch(closed.pause()) {
             case RUNS_AGAIN -> say(context, "The world runs again");
             case HELD -> say(context, "The world still stands still, as something else is open. /structedit close absent closes what builders who are not online left");

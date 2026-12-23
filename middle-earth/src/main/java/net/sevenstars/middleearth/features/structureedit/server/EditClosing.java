@@ -9,7 +9,9 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class EditClosing {
     public enum Pause {
@@ -22,21 +24,33 @@ public class EditClosing {
         FROZEN_BEFORE
     }
 
-    // Session is the id of the pieces taken out, single whether a `new` build was let go
-    public record Closed(@Nullable Identifier session, boolean single, int tests, StructureEditSession.Absent absent, Pause pause) {}
+    // Session is the id of the pieces taken out, single whether a `new` build was let go. Its blocks stay.
+    // Absent and absentSingles went from builders who are not online, kept stayed as it has changes
+    public record Closed(@Nullable Identifier session, boolean single, int tests, List<Identifier> absent, List<Identifier> kept, boolean absentSingles, Pause pause) {}
 
     // What the player has open. With nothing of their own, what absent builders left unchanged
     public static Closed close(ServerPlayerEntity player) throws CommandSyntaxException {
         ServerWorld world = player.getEntityWorld();
-        SessionStore store = SessionStore.of(world.getServer());
+        MinecraftServer server = world.getServer();
+        SessionStore store = SessionStore.of(server);
         StructureEditSession session = store.get(player.getUuid());
-        boolean single = store.endSingle(world.getServer(), player.getUuid());
+        boolean single = store.endSingle(server, player.getUuid());
         int tests = TestStructures.clearTests(world, player.getUuid());
-        StructureEditSession.close(world, player.getUuid());
+        close(server, player.getUuid());
         if(session == null && !single && tests == 0)
-            return absent(world.getServer(), false);
-        Pause pause = session == null && !single ? Pause.UNTOUCHED : pauseNow(world.getServer());
-        return new Closed(session == null ? null : session.getId(), single, tests, new StructureEditSession.Absent(List.of(), List.of(), false), pause);
+            return absent(server, false);
+        Pause pause = session == null && !single ? Pause.UNTOUCHED : pauseNow(server);
+        return new Closed(session == null ? null : session.getId(), single, tests, List.of(), List.of(), false, pause);
+    }
+
+    // Only the pieces
+    public static void close(MinecraftServer server, UUID builder) {
+        SessionStore store = SessionStore.of(server);
+        StructureEditSession session = store.get(builder);
+        if(session == null)
+            return;
+        session.takeOut(server);
+        store.setSession(server, builder, null);
     }
 
     // Changed or not
@@ -44,12 +58,28 @@ public class EditClosing {
         return absent(server, true);
     }
 
+    // Nobody else could close these, and a `new` build only holds the pause
     private static Closed absent(MinecraftServer server, boolean evenChanged) throws CommandSyntaxException {
-        StructureEditSession.Absent absent = StructureEditSession.closeAbsent(server, evenChanged);
-        if(absent.closed().isEmpty() && !absent.singles())
+        SessionStore store = SessionStore.of(server);
+        List<Identifier> closed = new ArrayList<>();
+        List<Identifier> kept = new ArrayList<>();
+        boolean singles = false;
+        for(UUID builder : store.absent(server)) {
+            singles |= store.endSingle(server, builder);
+            StructureEditSession session = store.get(builder);
+            if(session == null)
+                continue;
+            if(!evenChanged && session.hasChanges(server)) {
+                kept.add(session.getId());
+            } else {
+                close(server, builder);
+                closed.add(session.getId());
+            }
+        }
+        if(closed.isEmpty() && !singles)
             throw StructureEditing.refuse(Text.literal(evenChanged ? "Builders who are not online left nothing open"
-                    : absent.kept().isEmpty() ? "Nothing is open" : "Nothing of yours is open. " + keptBecause(absent.kept())));
-        return new Closed(null, false, 0, absent, pauseNow(server));
+                    : kept.isEmpty() ? "Nothing is open" : "Nothing of yours is open. " + keptBecause(kept)));
+        return new Closed(null, false, 0, closed, kept, singles, pauseNow(server));
     }
 
     public static String keptBecause(List<Identifier> kept) {

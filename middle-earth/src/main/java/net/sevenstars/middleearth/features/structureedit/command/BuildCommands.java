@@ -10,6 +10,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.sevenstars.middleearth.features.structureedit.BuildSections;
+import net.sevenstars.middleearth.features.structureedit.EditTarget;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import net.sevenstars.middleearth.features.structureedit.server.BuildSectionEditing;
 import net.sevenstars.middleearth.features.structureedit.server.PlugJoins;
@@ -36,7 +37,7 @@ class BuildCommands {
         ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
         ServerWorld world = player.getEntityWorld();
         List<BuildSections.Section> near = BuildSections.near(world, player.getBlockPos());
-        BuildSections.Section section = name == null ? BuildSections.at(near, player.getBlockPos())
+        BuildSections.Section section = name == null ? EditTarget.at(near.stream(), player.getBlockPos())
                 : near.stream().filter(found -> found.template().equals(name)).findFirst().orElse(null);
         if(section == null)
             throw StructureEditing.refuse(Text.literal(name == null ? "You stand in no section. /structedit remove <name> takes one away by its name" : "No section %s is near".formatted(name)));

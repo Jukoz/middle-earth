@@ -10,8 +10,8 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 // What the left-click picked
 public class BuildersToolSelection {
@@ -41,7 +42,7 @@ public class BuildersToolSelection {
     // The fits come from the server, which knows the pools
     record Plug(BlockPos pos, List<BlockPos> fits) implements Selection {}
 
-    // Two blocks side by side in two sections, made plugs by another click
+    // Two blocks side by side in two sections or pieces, made plugs by another click
     record Seam(BlockPos asker, BlockPos answerer) implements Selection {}
 
     // The anchor tells whose bounds they are
@@ -73,40 +74,35 @@ public class BuildersToolSelection {
                 unselect();
         });
         ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {
-            HitResult hit = client.crosshairTarget;
-            HitResult.Type target = hit == null ? HitResult.Type.MISS : hit.getType();
-            if(!BuildersToolItem.isInHand(player, Hand.MAIN_HAND) || target == HitResult.Type.ENTITY)
+            if(!BuildersToolItem.isInHand(player, Hand.MAIN_HAND))
                 return false;
             // Fires every tick the button is down. Only a fresh press picks, and the one that closes a screen doesn't
             boolean pressed = clickCount != 0 && client.attackCooldown <= 0;
-            if(target == HitResult.Type.BLOCK) {
+            BlockPos aimed = aimedBlock();
+            if(selection instanceof Bounds bounds) {
+                // Only on a block, since a flying builder sneaks to descend
+                if(pressed && aimed != null && player.isSneaking() && bounds.first() == null)
+                    cancelBounds(player);
+                else if(pressed)
+                    setCorner(player, bounds, aimedCorner(player));
+                return true;
+            }
+            if(aimed != null) {
                 if(pressed)
-                    clickBlock(player, ((BlockHitResult) hit).getBlockPos().toImmutable());
+                    clickBlock(player, aimed);
                 // Left-clicks never break blocks
                 return true;
             }
-            // Clicking nothing deselects, or sets an air corner while setting bounds
-            if(!pressed)
-                return false;
-            if(!(selection instanceof Bounds bounds)) {
+            // Clicking nothing deselects
+            if(pressed && !(client.crosshairTarget instanceof EntityHitResult))
                 unselect();
-                return false;
-            }
-            setCorner(player, bounds, cornerInAir(player));
-            return true;
+            return false;
         });
     }
 
     private static void clickBlock(PlayerEntity player, BlockPos pos) {
         if(!player.isCreativeLevelTwoOp())
             return;
-        if(selection instanceof Bounds bounds) {
-            if(player.isSneaking() && bounds.first() == null)
-                cancelBounds(player);
-            else
-                setCorner(player, bounds, pos);
-            return;
-        }
         boolean jigsaw = player.getEntityWorld().getBlockState(pos).isOf(Blocks.JIGSAW);
         boolean again = selection instanceof Plug plug && plug.pos().equals(pos);
         if(player.isSneaking()) {
@@ -147,17 +143,13 @@ public class BuildersToolSelection {
             return;
         }
         unselect();
-        MinecraftClient.getInstance().setScreen(new BuildSectionScreen(bounds.anchor(), bounds.first(), corner, templateAt(player, bounds.anchor())));
+        EditTarget target = EditTarget.at(targetsNear(player, bounds.anchor()).stream(), bounds.anchor());
+        MinecraftClient.getInstance().setScreen(new BuildSectionScreen(bounds.anchor(), bounds.first(), corner, target == null ? null : target.template()));
     }
 
-    // Like EditTargets on the server, from what the client was sent
-    private static @Nullable Identifier templateAt(PlayerEntity player, BlockPos pos) {
-        BuildSections.Section section = BuildSections.at(player.getEntityWorld(), pos);
-        for(BuilderSync.ShownPiece piece : player.getAttachedOrElse(BuilderSync.PIECES, List.of())) {
-            if(piece.box().contains(pos) && (section == null || EditTarget.volume(piece.box()) < section.volume()))
-                return piece.template();
-        }
-        return section == null ? null : section.template();
+    // Sections first, as on the server
+    private static List<EditTarget> targetsNear(PlayerEntity player, BlockPos pos) {
+        return Stream.<EditTarget>concat(BuildSections.near(player.getEntityWorld(), pos).stream(), player.getAttachedOrElse(BuilderSync.PIECES, List.of()).stream()).toList();
     }
 
     // The first click shows what the block would join, the second makes the plugs
@@ -166,13 +158,13 @@ public class BuildersToolSelection {
             send(new PacketBuilderEdit.Join(seam.asker(), seam.answerer()));
             return NOTHING;
         }
-        List<BuildSections.Section> sections = BuildSections.near(player.getEntityWorld(), pos);
-        BuildSections.Section own = BuildSections.at(sections, pos);
+        List<EditTarget> targets = targetsNear(player, pos);
+        EditTarget own = EditTarget.at(targets.stream(), pos);
         if(own == null)
             return NOTHING;
         for(Direction side : SEAM_SIDES) {
             BlockPos beside = pos.offset(side);
-            BuildSections.Section other = BuildSections.at(sections, beside);
+            EditTarget other = EditTarget.at(targets.stream(), beside);
             if(other == null || other.equals(own) || own.box().contains(beside))
                 continue;
             StructureEditing.tell(player, StructureEditing.text("section_join.again", own.template().getPath(), other.template().getPath()));
@@ -182,14 +174,19 @@ public class BuildersToolSelection {
         return NOTHING;
     }
 
-    static BlockPos cornerInAir(PlayerEntity player) {
-        return BlockPos.ofFloored(player.getEyePos().add(player.getRotationVec(1f).multiply(AIR_CORNER_DISTANCE)));
+    private static @Nullable BlockPos aimedBlock() {
+        HitResult hit = MinecraftClient.getInstance().crosshairTarget;
+        return hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK ? block.getBlockPos().toImmutable() : null;
     }
 
-    public static void showJigsawFits(PlayerEntity player, BlockPos pos, List<BlockPos> fits) {
-        if(!(selection instanceof Plug plug) || !plug.pos().equals(pos))
-            return;
-        selection = new Plug(pos, List.copyOf(fits));
-        StructureEditing.tell(player, StructureEditing.text(fits.isEmpty() ? "jigsaw_fits.none" : "jigsaw_fits.some", fits.size()));
+    // In the air ahead when no block is aimed at
+    static BlockPos aimedCorner(PlayerEntity player) {
+        BlockPos aimed = aimedBlock();
+        return aimed != null ? aimed : BlockPos.ofFloored(player.getEyePos().add(player.getRotationVec(1f).multiply(AIR_CORNER_DISTANCE)));
+    }
+
+    public static void showJigsawFits(BlockPos pos, List<BlockPos> fits) {
+        if(selection instanceof Plug plug && plug.pos().equals(pos))
+            selection = new Plug(pos, List.copyOf(fits));
     }
 }

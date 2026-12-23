@@ -4,18 +4,14 @@ import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 class PieceLayout {
-    private static final double FIRST_SPREAD = 1.5;
-    private static final double SPREAD_STEP = 0.25;
-    private static final double MAXIMUM_SPREAD = 6;
-
     // Where a template goes, before any of it is in the world
     record Placement(Identifier template, BlockPos origin, BlockRotation rotation, BlockBox box) {
         Placement moved(int x, int y, int z) {
@@ -27,47 +23,38 @@ class PieceLayout {
         return BlockBox.encompass(pieces.stream().map(Placement::box).toList()).orElseThrow();
     }
 
-    // Moves groups outward from the middle until none are within the gap. A cellar stays under its house, lifted off by the gap
+    // Each group goes straight out from the middle until the gap is free around it, the nearest first. A cellar stays under its house, lifted off by the gap
     static List<Placement> spread(List<Placement> assembled, int gap) {
-        List<List<Placement>> groups = attached(assembled);
-        List<BlockBox> bounds = groups.stream().map(PieceLayout::boundsOf).toList();
-        BlockPos middle = boundsOf(assembled).getCenter();
-        int[] movesX = new int[groups.size()];
-        int[] movesZ = new int[groups.size()];
-        List<BlockBox> moved = new ArrayList<>(bounds);
-        boolean apart = tooClose(moved, gap) < 0;
-        for(double factor = FIRST_SPREAD; factor <= MAXIMUM_SPREAD && !apart; factor += SPREAD_STEP) {
-            for(int i = 0; i < bounds.size(); i++) {
-                BlockPos center = bounds.get(i).getCenter();
-                movesX[i] = (int) Math.round((center.getX() - middle.getX()) * (factor - 1));
-                movesZ[i] = (int) Math.round((center.getZ() - middle.getZ()) * (factor - 1));
-                moved.set(i, bounds.get(i).offset(movesX[i], 0, movesZ[i]));
-            }
-            apart = tooClose(moved, gap) < 0;
-        }
-        if(!apart)
-            settle(moved, movesX, gap);
+        Vec3d middle = levelCenter(assembled);
+        List<List<Placement>> outward = attached(assembled).stream()
+                .sorted(Comparator.comparingDouble(group -> levelCenter(group).squaredDistanceTo(middle))).toList();
+        List<BlockBox> settled = new ArrayList<>();
         List<Placement> spread = new ArrayList<>();
-        for(int i = 0; i < groups.size(); i++) {
-            List<Placement> rising = groups.get(i).stream().sorted(Comparator.comparingInt(piece -> piece.box().getMinY())).toList();
+        for(List<Placement> group : outward) {
+            BlockBox bounds = boundsOf(group);
+            Vec3i move = wayOut(bounds, levelCenter(group).subtract(middle).normalize(), settled, gap);
+            settled.add(bounds.offset(move.getX(), 0, move.getZ()));
+            List<Placement> rising = group.stream().sorted(Comparator.comparingInt(piece -> piece.box().getMinY())).toList();
             int[] lifts = liftsOf(rising, gap);
-            for(int j = 0; j < lifts.length; j++)
-                spread.add(rising.get(j).moved(movesX[i], lifts[j], movesZ[i]));
+            for(int i = 0; i < lifts.length; i++)
+                spread.add(rising.get(i).moved(move.getX(), lifts[i], move.getZ()));
         }
         return spread;
     }
 
-    // Still too close after the biggest spread: later groups slide along x until clear of the earlier ones
-    private static void settle(List<BlockBox> moved, int[] movesX, int gap) {
-        List<BlockBox> settled = new ArrayList<>();
-        for(int i = 0; i < moved.size(); i++) {
-            settled.add(moved.get(i));
-            int other;
-            while((other = tooClose(settled, gap)) >= 0 && other < i) {
-                int shift = settled.get(other).getMaxX() + gap + 1 - settled.get(i).getMinX();
-                movesX[i] += shift;
-                settled.set(i, settled.get(i).offset(shift, 0, 0));
-            }
+    private static Vec3d levelCenter(List<Placement> pieces) {
+        BlockPos center = boundsOf(pieces).getCenter();
+        return new Vec3d(center.getX(), 0, center.getZ());
+    }
+
+    private static Vec3i wayOut(BlockBox bounds, Vec3d outward, List<BlockBox> settled, int gap) {
+        // In the very middle no side is outward
+        Vec3d direction = outward.equals(Vec3d.ZERO) ? new Vec3d(1, 0, 0) : outward;
+        for(int step = 0; ; step++) {
+            Vec3i move = new Vec3i((int) Math.round(direction.x * step), 0, (int) Math.round(direction.z * step));
+            BlockBox room = bounds.offset(move.getX(), 0, move.getZ()).expand(gap);
+            if(settled.stream().noneMatch(box -> shareGround(room, box)))
+                return move;
         }
     }
 
@@ -91,38 +78,18 @@ class PieceLayout {
 
     // Pieces whose footprints overlap without touching, like a cellar under a house, move together
     private static List<List<Placement>> attached(List<Placement> pieces) {
-        int[] group = new int[pieces.size()];
-        for(int i = 0; i < group.length; i++)
-            group[i] = i;
-        for(int i = 0; i < pieces.size(); i++) {
-            BlockBox box = pieces.get(i).box();
-            for(int j = i + 1; j < pieces.size(); j++) {
-                BlockBox other = pieces.get(j).box();
-                if(shareGround(box, other) && !box.intersects(other)) {
-                    int from = group[j];
-                    int to = group[i];
-                    for(int k = 0; k < group.length; k++) {
-                        if(group[k] == from)
-                            group[k] = to;
-                    }
-                }
-            }
+        List<List<Placement>> groups = new ArrayList<>();
+        for(Placement piece : pieces) {
+            List<List<Placement>> joined = groups.stream().filter(group -> group.stream().anyMatch(other -> isStacked(piece.box(), other.box()))).toList();
+            groups.removeAll(joined);
+            List<Placement> merged = new ArrayList<>(List.of(piece));
+            joined.forEach(merged::addAll);
+            groups.add(merged);
         }
-        Map<Integer, List<Placement>> groups = new LinkedHashMap<>();
-        for(int i = 0; i < pieces.size(); i++)
-            groups.computeIfAbsent(group[i], key -> new ArrayList<>()).add(pieces.get(i));
-        return new ArrayList<>(groups.values());
+        return groups;
     }
 
-    // Earlier of the first two boxes within the gap, or -1
-    private static int tooClose(List<BlockBox> boxes, int gap) {
-        for(int i = 0; i < boxes.size(); i++) {
-            BlockBox box = boxes.get(i).expand(gap);
-            for(int j = i + 1; j < boxes.size(); j++) {
-                if(shareGround(box, boxes.get(j)))
-                    return i;
-            }
-        }
-        return -1;
+    private static boolean isStacked(BlockBox box, BlockBox other) {
+        return shareGround(box, other) && !box.intersects(other);
     }
 }

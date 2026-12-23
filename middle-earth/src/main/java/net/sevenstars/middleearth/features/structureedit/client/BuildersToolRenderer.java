@@ -6,8 +6,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Util;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -23,7 +21,6 @@ import net.sevenstars.middleearth.features.structureedit.client.BuildersToolSele
 import net.sevenstars.middleearth.features.structureedit.item.BuildersToolItem;
 import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
 import net.sevenstars.middleearth.features.structureedit.net.BuilderSync.ShownPiece;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,7 +49,6 @@ public class BuildersToolRenderer {
     // Refreshed from the loaded chunks every so often, not every frame
     private static final Map<BlockPos, String> plugs = new HashMap<>();
     private static List<BuildSections.Section> sections = List.of();
-    private static ClientWorld scannedWorld;
     private static long scannedAt;
     private static BlockPos scannedFrom = BlockPos.ORIGIN;
 
@@ -74,9 +70,8 @@ public class BuildersToolRenderer {
         });
     }
 
-    // The world left behind would stay in memory otherwise
     public static void forget() {
-        scannedWorld = null;
+        scannedAt = 0;
         sections = List.of();
         plugs.clear();
     }
@@ -88,9 +83,8 @@ public class BuildersToolRenderer {
     }
 
     private static void refresh(ClientWorld world, BlockPos from) {
-        if(world == scannedWorld && Util.getMeasuringTimeMs() - scannedAt < RESCAN_MILLIS && scannedFrom.isWithinDistance(from, RESCAN_DISTANCE))
+        if(Util.getMeasuringTimeMs() - scannedAt < RESCAN_MILLIS && scannedFrom.isWithinDistance(from, RESCAN_DISTANCE))
             return;
-        scannedWorld = world;
         scannedAt = Util.getMeasuringTimeMs();
         scannedFrom = from;
         sections = BuildSections.near(world, from);
@@ -104,13 +98,8 @@ public class BuildersToolRenderer {
         }
     }
 
-    private static @Nullable BlockPos aimedBlock() {
-        HitResult hit = MinecraftClient.getInstance().crosshairTarget;
-        return hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK ? block.getBlockPos() : null;
-    }
-
     private static Box boundsPreview(Bounds bounds, PlayerEntity player) {
-        BlockPos aimed = aimedBlock() == null ? BuildersToolSelection.cornerInAir(player) : aimedBlock();
+        BlockPos aimed = BuildersToolSelection.aimedCorner(player);
         return bounds.first() == null ? new Box(aimed) : Box.enclosing(bounds.first(), aimed);
     }
 
