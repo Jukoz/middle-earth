@@ -7,8 +7,8 @@ import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
-import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
 import net.sevenstars.middleearth.features.structureedit.server.ModSources;
+import net.sevenstars.middleearth.features.structureedit.server.NewStructure;
 import net.sevenstars.middleearth.features.structureedit.server.PiecePools;
 import net.sevenstars.middleearth.features.structureedit.server.PieceProjections;
 import org.jetbrains.annotations.Nullable;
@@ -36,13 +36,9 @@ class PoolCommands {
             return 1;
         }
         StructureEditing.log("%s now %s in the loaded pools %s, wrote %s".formatted(template, how, changed.live(), changed.written()));
-        BuilderSync.refreshAll(context.getSource().getServer());
         if(!changed.live().isEmpty())
             say(context, "%s now %s in %s, for what is generated from now on", template, how, changed.live());
-        if(!changed.written().isEmpty())
-            say(context, "%s %s in %d pool file%s of the mod now", template, how, changed.written().size(), changed.written().size() == 1 ? "" : "s");
-        else if(ModSources.find() == null)
-            say(context, "Not written to any file: it lasts until this world is closed");
+        reportWritten(context, changed.live(), changed.written());
         return 1;
     }
 
@@ -56,8 +52,8 @@ class PoolCommands {
         } catch(IOException e) {
             throw unwritten(e);
         }
-        StructureEditing.log("pools of %s: put in %s of the open world, wrote %s, new %s".formatted(template, result.live(), result.written(), result.created()));
-        if(result.live().isEmpty() && result.written().isEmpty())
+        StructureEditing.log("pools of %s: put in %s of the open world, wrote %s, not loaded %s".formatted(template, result.live(), result.written(), result.unread()));
+        if(result.isEmpty())
             say(context, "%s is already in every pool its plugs fit, or no plug asks for it by name", template);
         else
             report(context, template.toString(), result);
@@ -67,12 +63,17 @@ class PoolCommands {
     static void report(CommandContext<ServerCommandSource> context, String what, PiecePools.Result result) {
         if(!result.live().isEmpty())
             say(context, "%s is now offered by %s in the open world", what, result.live());
-        if(!result.written().isEmpty())
-            say(context, "Wrote %d pool file%s", result.written().size(), result.written().size() == 1 ? "" : "s");
-        else if(ModSources.find() == null)
+        reportWritten(context, result.live(), result.written());
+        if(!result.unread().isEmpty())
+            say(context, ModSources.find() != null ? "The pools %s are only seen once the world is opened again"
+                    : "The pools %s are not loaded, and can only be made in the mod's sources", result.unread());
+    }
+
+    private static void reportWritten(CommandContext<ServerCommandSource> context, List<Identifier> live, List<Path> written) {
+        if(!written.isEmpty())
+            say(context, "Wrote %d pool file%s of the mod", written.size(), written.size() == 1 ? "" : "s");
+        else if(!live.isEmpty() && ModSources.find() == null)
             say(context, "Not written to any file: it lasts until this world is closed");
-        if(!result.created().isEmpty())
-            say(context, "New pools %s are only seen once the world is opened again", result.created());
     }
 
     // With the settings of a similar structure
@@ -82,7 +83,7 @@ class PoolCommands {
         Identifier like = identifier(context, CommandStructureEdit.STRUCTURE);
         List<Path> written;
         try {
-            written = ModSources.newStructure(context.getSource().getWorld(), name, template, like);
+            written = NewStructure.write(context.getSource().getWorld(), name, template, like);
         } catch(IOException e) {
             throw unwritten(e);
         }

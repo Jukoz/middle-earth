@@ -7,6 +7,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.features.structureedit.BuildSections;
 import net.sevenstars.middleearth.features.structureedit.BuildSections.Section;
+import net.sevenstars.middleearth.features.structureedit.EditTarget;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,9 +17,15 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 // From the world to the template files, the mod's sources and the pools
 public class EditSaving {
+    // Failed could not be written to disk
+    public record Saved(List<Identifier> written, List<Identifier> conflicts, List<Identifier> failed) {}
+
     // Source is the mod's copy, if the game runs from sources
     public record Written(Identifier template, Path file, @Nullable Path source) {}
 
@@ -29,13 +36,13 @@ public class EditSaving {
         }
     }
 
-    // The changed pieces of the open session, and the build of sections around the player
+    // The changed pieces of the open session with what was cut from them, and the build of sections around the player
     public static Result save(ServerPlayerEntity player) throws CommandSyntaxException {
         ServerWorld world = player.getEntityWorld();
         StructureEditSession session = StructureEditSession.ofIn(world, player.getUuid());
-        // A box with the name of an open piece is left from when `load` made sections, and would be saved over that piece
-        List<Section> sections = BuildSections.buildAround(world, player.getBlockPos()).stream()
-                .filter(section -> session == null || session.getPieces().stream().noneMatch(piece -> piece.template().equals(section.template()))).toList();
+        List<Section> sections = BuildSections.buildAround(world, player.getBlockPos());
+        if(session != null)
+            sections = Stream.concat(sections.stream().filter(section -> !session.isPiece(section)), session.unsavedSections(world).stream()).distinct().toList();
         if(session == null && sections.isEmpty()) {
             StructureEditSession elsewhere = SessionStore.of(world.getServer()).get(player.getUuid());
             throw StructureEditing.refuse(Text.literal(elsewhere != null ? "%s is open in %s, not here".formatted(elsewhere.getId(), elsewhere.getDimension().getValue())
@@ -48,7 +55,7 @@ public class EditSaving {
     public static Result saveSection(ServerPlayerEntity player, Identifier name) throws CommandSyntaxException {
         ServerWorld world = player.getEntityWorld();
         List<Section> near = BuildSections.near(world, player.getBlockPos());
-        Section own = BuildSections.at(near, player.getBlockPos());
+        Section own = EditTarget.at(near.stream(), player.getBlockPos());
         if(own == null)
             throw StructureEditing.refuse(Text.literal("You stand in no section to save as %s. /structedit save without a name saves what is open and near".formatted(name)));
         boolean renamed = !own.template().equals(name);
@@ -61,24 +68,21 @@ public class EditSaving {
     }
 
     private static Result save(ServerWorld world, @Nullable StructureEditSession session, List<Section> sections) {
-        PiecePools.Fits before = PiecePools.fits(world);
-        List<Identifier> saved = new ArrayList<>();
-        List<Identifier> conflicts = new ArrayList<>();
-        List<Identifier> failed = new ArrayList<>();
+        // Without the game's own pieces: over a thousand to read, and nobody saves those here
+        Set<String> namespaces = Stream.<EditTarget>concat(sections.stream(), session == null ? Stream.empty() : session.getPieces().stream())
+                .map(target -> target.template().getNamespace()).filter(namespace -> !namespace.equals(Identifier.DEFAULT_NAMESPACE)).collect(Collectors.toSet());
+        Map<Identifier, Set<Identifier>> before = PiecePools.fits(world, namespaces);
+        Saved saved = new Saved(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         // Before the pieces, whose unchanged copies are set down again over the sections cut from them
         for(Section section : sections)
-            (BuildSectionEditing.save(world, section) ? saved : failed).add(section.template());
-        if(session != null) {
-            StructureEditSession.Saved pieces = session.save(world);
-            saved.addAll(pieces.written());
-            conflicts.addAll(pieces.conflicts());
-            failed.addAll(pieces.failed());
-        }
+            (BuildSectionEditing.save(world, section) ? saved.written() : saved.failed()).add(section.template());
+        if(session != null)
+            session.save(world, saved);
 
         ModSources sources = ModSources.find();
         List<Written> written = new ArrayList<>();
         Map<Identifier, String> uncopied = new LinkedHashMap<>();
-        for(Identifier id : saved) {
+        for(Identifier id : saved.written()) {
             Path file = world.getStructureTemplateManager().getTemplatePath(id, ".nbt");
             Path source = null;
             try {
@@ -94,12 +98,12 @@ public class EditSaving {
         String poolProblem = null;
         try {
             // A plug only finds its piece once both are saved
-            if(!saved.isEmpty())
-                pools = PiecePools.publish(world, before);
+            if(!saved.written().isEmpty())
+                pools = PiecePools.publish(world, namespaces, before);
         } catch(IOException e) {
             poolProblem = e.toString();
         }
-        StructureEditing.log("saved %s, differing copies %s, failed %s, not copied to the sources %s, pools %s%s".formatted(saved, conflicts, failed, uncopied, pools, poolProblem == null ? "" : ", " + poolProblem));
-        return new Result(written, conflicts, failed, uncopied, pools, poolProblem);
+        StructureEditing.log("saved %s, differing copies %s, failed %s, not copied to the sources %s, pools %s%s".formatted(saved.written(), saved.conflicts(), saved.failed(), uncopied, pools, poolProblem == null ? "" : ", " + poolProblem));
+        return new Result(written, saved.conflicts(), saved.failed(), uncopied, pools, poolProblem);
     }
 }

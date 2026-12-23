@@ -9,6 +9,7 @@ import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
+import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 // Each pool offering a piece decides how it meets the ground, so one template can differ per pool
 public class PieceProjections {
@@ -64,12 +66,14 @@ public class PieceProjections {
             if((only == null || only.equals(id)) && setLive(pools.get(id), template, projection))
                 live.add(id);
         }
+        if(!live.isEmpty())
+            BuilderSync.refreshAll(world.getServer());
         return new Changed(live, written);
     }
 
     // Pools made since the world was opened are in no registry, only in files
     private static Set<Identifier> candidates(ServerWorld world, Registry<StructurePool> pools, Identifier template) {
-        Set<Identifier> candidates = new TreeSet<>(pools.getIds());
+        Set<Identifier> candidates = pools.getIds().stream().filter(id -> StructureAssembly.offers(pools.get(id), template)).collect(Collectors.toCollection(TreeSet::new));
         candidates.addAll(PiecePools.fitting(world, template).keySet());
         candidates.add(template);
         return candidates;

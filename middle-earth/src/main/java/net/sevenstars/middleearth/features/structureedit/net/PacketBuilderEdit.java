@@ -20,8 +20,12 @@ import net.sevenstars.middleearth.features.structureedit.server.BuildSectionEdit
 import net.sevenstars.middleearth.features.structureedit.server.JigsawFits;
 import net.sevenstars.middleearth.features.structureedit.server.PlugJoins;
 
+import java.util.List;
+
 // All the builder's tool asks of the server, so what every request needs is checked once
 public class PacketBuilderEdit extends ClientToServerPacket<PacketBuilderEdit> {
+    // In blocks. The builder may drift while the section screen is open
+    private static final double REACH_SLACK = 4;
     private static final PacketCodec<ByteBuf, String> NAME = PacketCodecs.string(BuildSections.MAXIMUM_NAME_LENGTH);
 
     public sealed interface Edit {
@@ -85,8 +89,6 @@ public class PacketBuilderEdit extends ClientToServerPacket<PacketBuilderEdit> {
 
         @Override
         public void run(ServerWorld world, ServerPlayerEntity player) throws CommandSyntaxException {
-            if(!StructureEditing.isNear(world, answerer, asker))
-                throw StructureEditing.refuse(StructureEditing.text("section_join.far"));
             PlugJoins.join(world, player, asker, answerer);
             sendFits(world, player, asker);
         }
@@ -102,7 +104,8 @@ public class PacketBuilderEdit extends ClientToServerPacket<PacketBuilderEdit> {
 
         @Override
         public void run(ServerWorld world, ServerPlayerEntity player) {
-            sendFits(world, player, at);
+            List<BlockPos> fits = sendFits(world, player, at);
+            StructureEditing.tell(player, StructureEditing.text(fits.isEmpty() ? "jigsaw_fits.none" : "jigsaw_fits.some", fits.size()));
         }
     }
 
@@ -127,8 +130,10 @@ public class PacketBuilderEdit extends ClientToServerPacket<PacketBuilderEdit> {
         this.edit = edit;
     }
 
-    private static void sendFits(ServerWorld world, ServerPlayerEntity player, BlockPos pos) {
-        ServerPlayNetworking.send(player, new PacketJigsawFits(pos, JigsawFits.of(world, player, pos)));
+    private static List<BlockPos> sendFits(ServerWorld world, ServerPlayerEntity player, BlockPos pos) {
+        List<BlockPos> fits = JigsawFits.of(world, player, pos);
+        ServerPlayNetworking.send(player, new PacketJigsawFits(pos, fits));
+        return fits;
     }
 
     @Override
@@ -144,9 +149,12 @@ public class PacketBuilderEdit extends ClientToServerPacket<PacketBuilderEdit> {
     @Override
     public void process(ServerPacketContext context) {
         ServerPlayerEntity player = context.player();
-        if(!StructureEditing.mayEdit(player, edit.at()))
+        // Not logged, or any player could fill the log
+        if(!player.isCreativeLevelTwoOp())
             return;
         try {
+            if(!player.canInteractWithBlockAt(edit.at(), REACH_SLACK))
+                throw StructureEditing.refuse(StructureEditing.text("builder_edit.far"));
             edit.run(player.getEntityWorld(), player);
         } catch (CommandSyntaxException e) {
             Text why = Texts.toText(e.getRawMessage());

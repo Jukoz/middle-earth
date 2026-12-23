@@ -13,7 +13,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.structureedit.StructureEditItems;
-import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import net.sevenstars.middleearth.features.structureedit.server.PlugJoins;
 
 // Left-clicks pick plugs, seams and section corners, see BuildersToolSelection. Right-click on a plug turns it into its final-state block
@@ -47,7 +46,7 @@ public class BuildersToolItem extends Item {
             if(world.getBlockState(hit.getBlockPos()).isOf(Blocks.JIGSAW)) {
                 if(!player.isSneaking())
                     return ActionResult.PASS;
-                if(player instanceof ServerPlayerEntity builder && StructureEditing.mayEdit(builder, hit.getBlockPos()))
+                if(player instanceof ServerPlayerEntity builder)
                     PlugJoins.unplug(builder.getEntityWorld(), builder, hit.getBlockPos());
             }
             return ActionResult.SUCCESS;

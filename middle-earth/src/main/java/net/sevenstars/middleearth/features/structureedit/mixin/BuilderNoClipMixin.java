@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.structureedit.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.entity.player.PlayerEntity;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import org.objectweb.asm.Opcodes;
@@ -20,5 +21,11 @@ public abstract class BuilderNoClipMixin {
         player.setOnGround(false);
         // With no ground to stand on, a builder who stopped flying would fall out of the world
         player.getAbilities().flying = true;
+    }
+
+    // Else the game makes the builder crouch or crawl where the blocks leave no room to stand
+    @ModifyReturnValue(method = "canChangeIntoPose", at = @At("RETURN"))
+    private boolean middleEarth$anyPoseFits(boolean fits) {
+        return fits || StructureEditing.isNoClip((PlayerEntity) (Object) this);
     }
 }

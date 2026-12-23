@@ -17,6 +17,7 @@ import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.structureedit.EditTarget;
 import net.sevenstars.middleearth.features.structureedit.server.PieceProjections;
 import net.sevenstars.middleearth.features.structureedit.server.SessionStore;
 import net.sevenstars.middleearth.features.structureedit.server.StructureEditSession;
@@ -31,7 +32,7 @@ public class BuilderSync {
         NONE, SOME_POOLS, ALL_POOLS
     }
 
-    public record ShownPiece(Identifier template, BlockBox box, Ground ground) {
+    public record ShownPiece(Identifier template, BlockBox box, Ground ground) implements EditTarget {
         public static final PacketCodec<RegistryByteBuf, ShownPiece> CODEC = PacketCodec.tuple(
                 Identifier.PACKET_CODEC, ShownPiece::template,
                 BlockBox.PACKET_CODEC, ShownPiece::box,
@@ -55,10 +56,7 @@ public class BuilderSync {
     private static final Identifier AFTER_COPY = MiddleEarth.id("structure_edit_after_copy");
 
     public static void register() {
-        ServerPlayerEvents.JOIN.register(player -> {
-            SessionStore.joined(player);
-            refresh(player);
-        });
+        ServerPlayerEvents.JOIN.register(BuilderSync::refresh);
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> refresh(player));
         ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, AFTER_COPY);
         ServerPlayerEvents.AFTER_RESPAWN.register(AFTER_COPY, (old, respawned, alive) -> refresh(respawned));

@@ -1,107 +1,79 @@
 package net.sevenstars.middleearth.features.structureedit.server;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerTickManager;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
 import net.sevenstars.middleearth.features.structureedit.StructureEditing;
 import net.sevenstars.middleearth.features.structureedit.net.BuilderSync;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 // What each builder has open, saved with the world
 public class SessionStore extends PersistentState {
-    static final int DEFAULT_GAP = 4;
+    private static final int DEFAULT_GAP = 4;
 
-    // Single is a `new` build, which stands on structure blocks and has no session
-    record Builder(@Nullable StructureEditSession session, int gap, boolean single, List<TestStructures.Test> tests) {
-        static final Builder NONE = new Builder(null, DEFAULT_GAP, false, List.of());
-
-        Builder withSession(@Nullable StructureEditSession changed) {
-            return new Builder(changed, gap, single, tests);
-        }
-
-        Builder withGap(int changed) {
-            return new Builder(session, changed, single, tests);
-        }
-
-        Builder withSingle(boolean changed) {
-            return new Builder(session, gap, changed, tests);
-        }
-
-        Builder withTests(List<TestStructures.Test> changed) {
-            return new Builder(session, gap, single, changed);
-        }
-
-        boolean isEditing() {
-            return session != null || single;
-        }
-    }
-
+    private static final Codec<Map<UUID, StructureEditSession>> SESSIONS_CODEC = Codec.mapPair(Uuids.STRING_CODEC.fieldOf("builder"), StructureEditSession.CODEC).codec().listOf()
+            .xmap(sessions -> sessions.stream().collect(Pair.toMap()), sessions -> sessions.entrySet().stream().map(entry -> Pair.of(entry.getKey(), entry.getValue())).toList());
     public static final Codec<SessionStore> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            StructureEditSession.CODEC.listOf().fieldOf("sessions").forGetter(store -> List.copyOf(store.each(Builder::session, Objects::nonNull).values())),
-            Codec.unboundedMap(Uuids.STRING_CODEC, Codec.INT).fieldOf("gaps").forGetter(store -> store.each(Builder::gap, gap -> gap != DEFAULT_GAP)),
-            Uuids.STRING_CODEC.listOf().optionalFieldOf("singles", List.of()).forGetter(store -> List.copyOf(store.each(Builder::single, single -> single).keySet())),
-            Codec.unboundedMap(Uuids.STRING_CODEC, TestStructures.Test.CODEC.listOf()).optionalFieldOf("tests", Map.of()).forGetter(store -> store.each(Builder::tests, tests -> !tests.isEmpty()))
+            SESSIONS_CODEC.fieldOf("sessions").forGetter(store -> store.sessions),
+            Codec.unboundedMap(Uuids.STRING_CODEC, Codec.INT).fieldOf("gaps").forGetter(store -> store.gaps),
+            Uuids.STRING_CODEC.listOf().optionalFieldOf("singles", List.of()).forGetter(store -> List.copyOf(store.singles)),
+            Codec.unboundedMap(Uuids.STRING_CODEC, TestStructures.Test.CODEC.listOf()).optionalFieldOf("tests", Map.of()).forGetter(SessionStore::testsByBuilder)
     ).apply(instance, SessionStore::new));
     private static final PersistentStateType<SessionStore> TYPE = new PersistentStateType<>("middle_earth_structure_editing", SessionStore::new, CODEC, (DataFixTypes) null);
 
-    private final Map<UUID, Builder> builders = new HashMap<>();
+    private final Map<UUID, StructureEditSession> sessions = new HashMap<>();
+    private final Map<UUID, Integer> gaps = new HashMap<>();
+    // Builders with a `new` build, which stands on structure blocks and has no session
+    private final Set<UUID> singles = new HashSet<>();
+    // To who made it
+    private final Map<TestStructures.Test, UUID> tests = new LinkedHashMap<>();
     // Not saved, as the game does not save a freeze either
     private boolean froze;
 
     SessionStore() {}
 
-    private SessionStore(List<StructureEditSession> sessions, Map<UUID, Integer> gaps, List<UUID> singles, Map<UUID, List<TestStructures.Test>> tests) {
-        sessions.forEach(session -> edit(session.getBuilder(), builder -> builder.withSession(session)));
-        gaps.forEach((id, gap) -> edit(id, builder -> builder.withGap(gap)));
-        singles.forEach(id -> edit(id, builder -> builder.withSingle(true)));
-        tests.forEach((id, made) -> edit(id, builder -> builder.withTests(made)));
+    private SessionStore(Map<UUID, StructureEditSession> sessions, Map<UUID, Integer> gaps, List<UUID> singles, Map<UUID, List<TestStructures.Test>> tests) {
+        this.sessions.putAll(sessions);
+        this.gaps.putAll(gaps);
+        this.singles.addAll(singles);
+        tests.forEach((id, made) -> made.forEach(test -> this.tests.put(test, id)));
+    }
+
+    public static void register() {
+        ServerPlayerEvents.JOIN.register(SessionStore::joined);
+        // Every tick, as edits that came back with the world have no freeze yet, and /tick unfreeze or a sprint takes it away
+        ServerTickEvents.START_SERVER_TICK.register(server -> of(server).pause(server));
     }
 
     public static SessionStore of(MinecraftServer server) {
         return server.getOverworld().getPersistentStateManager().getOrCreate(TYPE);
     }
 
-    private <T> Map<UUID, T> each(Function<Builder, T> part, Predicate<T> worthSaving) {
-        Map<UUID, T> parts = new HashMap<>();
-        builders.forEach((id, builder) -> {
-            T value = part.apply(builder);
-            if(worthSaving.test(value))
-                parts.put(id, value);
-        });
-        return parts;
-    }
-
-    private Builder builder(UUID id) {
-        return builders.getOrDefault(id, Builder.NONE);
-    }
-
-    private void edit(UUID id, UnaryOperator<Builder> change) {
-        builders.put(id, change.apply(builder(id)));
-    }
-
-    void change(MinecraftServer server, UUID id, UnaryOperator<Builder> change) {
-        StructureEditSession before = get(id);
-        edit(id, change);
-        changed(server);
-        // Chunks and sessions are else saved minutes apart. After a crash in between, a session could save other blocks as its pieces
-        if(get(id) != before)
-            server.saveAll(true, false, false);
+    private Map<UUID, List<TestStructures.Test>> testsByBuilder() {
+        return tests.entrySet().stream().collect(Collectors.groupingBy(Map.Entry::getValue, Collectors.mapping(Map.Entry::getKey, Collectors.toList())));
     }
 
     void changed(MinecraftServer server) {
@@ -110,8 +82,14 @@ public class SessionStore extends PersistentState {
         BuilderSync.refreshAll(server);
     }
 
+    // Chunks and sessions are else saved minutes apart. After a crash in between, a session could save other blocks as its pieces
+    void sessionChanged(MinecraftServer server) {
+        changed(server);
+        server.saveAll(true, false, false);
+    }
+
     // The world is frozen while pieces are edited, so nothing grows, flows or burns. A freeze from before is left as it was
-    void pause(MinecraftServer server) {
+    private void pause(MinecraftServer server) {
         ServerTickManager ticks = server.getTickManager();
         if(isEditing()) {
             boolean sprinted = ticks.stopSprinting();
@@ -132,74 +110,97 @@ public class SessionStore extends PersistentState {
     }
 
     public boolean isEditing() {
-        return builders.values().stream().anyMatch(Builder::isEditing);
+        return !sessions.isEmpty() || !singles.isEmpty();
     }
 
     public @Nullable StructureEditSession get(UUID id) {
-        return builder(id).session();
+        return sessions.get(id);
+    }
+
+    void setSession(MinecraftServer server, UUID id, @Nullable StructureEditSession session) {
+        if(session == null)
+            sessions.remove(id);
+        else
+            sessions.put(id, session);
+        sessionChanged(server);
+    }
+
+    // Another builder's piece would be saved with whatever is put in its place
+    void refuseOthers(ServerWorld world, @Nullable StructureEditSession own, BlockBox box) throws CommandSyntaxException {
+        for(Map.Entry<UUID, StructureEditSession> entry : sessions.entrySet()) {
+            StructureEditSession other = entry.getValue();
+            if(other != own && other.getDimension().equals(world.getRegistryKey()) && other.reaches(box))
+                throw StructureEditing.refuse(StructureEditing.text(world.getServer().getPlayerManager().getPlayer(entry.getKey()) == null
+                        ? "structure_bounds.absent_builder" : "structure_bounds.other_builder", other.getId()));
+        }
     }
 
     public int gapOf(UUID id) {
-        return builder(id).gap();
+        return gaps.getOrDefault(id, DEFAULT_GAP);
     }
 
     public void setGap(MinecraftServer server, UUID id, int gap) {
-        change(server, id, builder -> builder.withGap(Math.clamp(gap, 0, StructureEditSession.MAXIMUM_GAP)));
+        gaps.put(id, Math.clamp(gap, 0, StructureEditSession.MAXIMUM_GAP));
+        changed(server);
     }
 
     public void beginSingle(MinecraftServer server, UUID id) {
-        change(server, id, builder -> builder.withSingle(true));
+        singles.add(id);
+        changed(server);
     }
 
     // False if there was none
     public boolean endSingle(MinecraftServer server, UUID id) {
-        if(!builder(id).single())
+        if(!singles.remove(id))
             return false;
-        change(server, id, builder -> builder.withSingle(false));
+        changed(server);
         return true;
     }
 
     List<UUID> absent(MinecraftServer server) {
-        return builders.keySet().stream().filter(id -> server.getPlayerManager().getPlayer(id) == null).toList();
+        return Stream.<Collection<UUID>>of(sessions.keySet(), singles, tests.values()).flatMap(Collection::stream).distinct()
+                .filter(id -> server.getPlayerManager().getPlayer(id) == null).toList();
     }
 
     // The host of a world takes over what absent players left open: offline and in the dev client their id is a new one each time
-    public static void joined(ServerPlayerEntity player) {
+    private static void joined(ServerPlayerEntity player) {
         MinecraftServer server = player.getEntityWorld().getServer();
         if(!server.isHost(player.getPlayerConfigEntry()))
             return;
         SessionStore store = of(server);
         UUID host = player.getUuid();
         for(UUID id : store.absent(server)) {
-            if(id.equals(host))
+            if(store.singles.remove(id))
+                store.singles.add(host);
+            store.tests.replaceAll((test, maker) -> maker.equals(id) ? host : maker);
+            if(store.sessions.containsKey(host) || !store.sessions.containsKey(id))
                 continue;
-            Builder left = store.builder(id);
-            Builder own = store.builder(host);
-            boolean takes = own.session() == null && left.session() != null;
-            store.builders.put(host, new Builder(takes ? left.session().ownedBy(host) : own.session(), takes ? left.gap() : own.gap(), own.single() || left.single(),
-                    Stream.concat(own.tests().stream(), left.tests().stream()).toList()));
-            store.builders.put(id, takes ? Builder.NONE : new Builder(left.session(), left.gap(), false, List.of()));
-            if(takes)
-                StructureEditing.log("%s goes on with %s".formatted(player.getName().getString(), left.session().getId()));
+            StructureEditSession left = store.sessions.remove(id);
+            store.sessions.put(host, left);
+            store.gaps.put(host, store.gapOf(id));
+            store.gaps.remove(id);
+            StructureEditing.log("%s goes on with %s".formatted(player.getName().getString(), left.getId()));
         }
         store.changed(server);
     }
 
     List<TestStructures.Test> testsOf(UUID id) {
-        return builder(id).tests();
+        return testsByBuilder().getOrDefault(id, List.of());
     }
 
     boolean isTest(TestStructures.Test test) {
-        return builders.values().stream().anyMatch(builder -> builder.tests().contains(test));
+        return tests.containsKey(test);
     }
 
     // Takes the place of the same test, whoever made that
     void addTest(MinecraftServer server, UUID id, TestStructures.Test test) {
-        builders.replaceAll((other, builder) -> builder.withTests(builder.tests().stream().filter(made -> !made.equals(test)).toList()));
-        change(server, id, builder -> builder.withTests(Stream.concat(builder.tests().stream(), Stream.of(test)).toList()));
+        tests.put(test, id);
+        changed(server);
     }
 
     void setTests(MinecraftServer server, UUID id, List<TestStructures.Test> left) {
-        change(server, id, builder -> builder.withTests(left));
+        tests.values().removeIf(id::equals);
+        left.forEach(test -> tests.put(test, id));
+        changed(server);
     }
 }
