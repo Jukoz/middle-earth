@@ -6,7 +6,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
-import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 
 import java.util.EnumSet;
 
@@ -27,14 +26,13 @@ public class WatchGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
-    // Once a second, and one try in three: a pause between looks, in which it can glance at someone passing
     @Override
     public boolean canStart() {
-        return (npc.age + npc.getId()) % 20 == 0 && npc.getRandom().nextInt(3) == 0 && !npc.hasVehicle() && stands();
+        return npc.startsBout() && stands();
     }
 
     private boolean stands() {
-        return npc.getTarget() == null && Duties.guards(npc) && npc.isInPositionTargetRange() && NpcSchedule.link(npc).filter(npc.getPositionTarget()::equals).isPresent();
+        return npc.isGuard() && npc.isInPositionTargetRange() && NpcSchedule.atPlace(npc);
     }
 
     @Override
@@ -56,7 +54,7 @@ public class WatchGoal extends Goal {
 
     private Vec3d lookout() {
         Vec3d eyes = npc.getEyePos();
-        Vec3d out = npc.household().refuge().map(site -> eyes.subtract(site.centre()).multiply(1, 0, 1).normalize()).orElse(Vec3d.ZERO);
+        Vec3d out = npc.household().refuge().map(site -> eyes.subtract(site.centre()).getHorizontal().normalize()).orElse(Vec3d.ZERO);
         double turn = npc.getRandom().nextDouble();
         Vec3d best = eyes;
         double most = Double.NEGATIVE_INFINITY;

@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
@@ -17,7 +19,6 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcIdentity;
@@ -34,6 +35,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -96,11 +98,19 @@ public class NestCheck implements DataProvider {
         }
         List<NbtCompound> blocks = template.getListOrEmpty("blocks").streamCompounds().toList();
         Map<BlockPos, BlockState> cells = blocks.stream().collect(Collectors.toMap(NestCheck::cell, block -> states.get(block.getInt("state", 0)), (first, second) -> second));
+        Set<BlockPos> markable = new HashSet<>();
+        cells.forEach((pos, state) -> {
+            Openable opening = Openable.of(state, cells.getOrDefault(pos.down(), Blocks.AIR.getDefaultState()));
+            // An npc opens a door by its lower half
+            if(opening != null && state.get(DoorBlock.HALF, DoubleBlockHalf.LOWER) == DoubleBlockHalf.LOWER)
+                opening.markerCells(pos, state).forEach(markable::add);
+        });
         for(NbtCompound block : blocks) {
-            BlockState state = states.get(block.getInt("state", 0));
+            BlockPos pos = cell(block);
+            BlockState state = cells.get(pos);
             String at = name + " " + block.getListOrEmpty("pos") + ": ";
             NbtCompound data = block.getCompoundOrEmpty("nbt");
-            if(state.isOf(NpcBlocks.OFF_LIMITS) && !guardsADoor(cell(block), cells))
+            if(state.isOf(NpcBlocks.OFF_LIMITS) && !markable.contains(pos))
                 failures.add(at + "off limits beside nothing an npc opens");
             NbtCompound tagData = data.getCompoundOrEmpty("fabric:attachments").getCompound(Residents.BED_TAG.identifier().toString()).orElse(null);
             if(tagData == null)
@@ -119,12 +129,6 @@ public class NestCheck implements DataProvider {
         return new BlockPos(pos.getInt(0, 0), pos.getInt(1, 0), pos.getInt(2, 0));
     }
 
-    // Beside an opening an npc could go through
-    private static boolean guardsADoor(BlockPos pos, Map<BlockPos, BlockState> cells) {
-        return Direction.Type.HORIZONTAL.stream().map(pos::offset).anyMatch(beside -> cells.containsKey(beside)
-                && Openable.of(cells.get(beside), cells.getOrDefault(beside.down(), Blocks.AIR.getDefaultState())) != null);
-    }
-
     // Data the game cannot use fails, and so does a job with nowhere to do its work, and a watch that does not match the classes the nest can roll.
     // A host needs a watch exactly when it can roll a class that is not flagged and keeps shifts, since a flagged class keeps night hours and never reads one
     private static void bedProblems(BedTag tag, String at, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
@@ -136,10 +140,10 @@ public class NestCheck implements DataProvider {
         if(BedTags.needsLinks(registries, tag) && !IDLE.contains(at))
             failures.add(at + "a " + tag.job().orElseThrow().getValue().getPath() + " with no link to work at");
         Optional<NpcJob> job = BedTags.job(registries, tag).map(RegistryEntry::value);
-        RegistryWrapper.Impl<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
-        boolean shifts = BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().map(key -> classes.getOrThrow(key).value())
-                .anyMatch(npcClass -> NpcIdentity.routine(npcClass, job) == Routine.SHIFTS && !npcClass.shunsSun());
-        if(!tag.links().isEmpty() && tag.job().isEmpty() && BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().noneMatch(key -> classes.getOrThrow(key).value().routine().timid()))
+        RegistryWrapper.Impl<NpcClass> registry = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
+        List<NpcClass> classes = BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().map(key -> registry.getOrThrow(key).value()).toList();
+        boolean shifts = classes.stream().anyMatch(npcClass -> NpcIdentity.routine(npcClass, job) == Routine.SHIFTS && !npcClass.shunsSun());
+        if(!tag.links().isEmpty() && classes.stream().allMatch(npcClass -> NpcIdentity.isGuard(npcClass, job)))
             failures.add(at + "links a guard, whose posts are blocks on the floor");
         if(shifts != tag.watch().isPresent())
             failures.add(at + (shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it"));

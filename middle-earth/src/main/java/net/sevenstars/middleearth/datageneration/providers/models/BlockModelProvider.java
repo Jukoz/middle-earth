@@ -5,6 +5,8 @@ import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 
 import net.sevenstars.middleearth.features.farming.FarmingBlocks;
 
+import net.sevenstars.middleearth.features.npcs.NpcBlocks;
+
 import net.sevenstars.middleearth.features.farming.block.crop.BellpepperCropBlock;
 import net.sevenstars.middleearth.features.farming.block.crop.CucumberCropBlock;
 import net.sevenstars.middleearth.features.farming.block.crop.FlaxCropBlock;
@@ -856,6 +858,16 @@ public class BlockModelProvider extends FabricModelProvider {
         registerDirtPath(blockStateModelGenerator, BlockRegistryME.LOAM, BlockRegistryME.LOAM_PATH);
         registerDirtPath(blockStateModelGenerator, BlockRegistryME.PEAT, BlockRegistryME.PEAT_PATH);
         registerDirtPath(blockStateModelGenerator, BlockRegistryME.SILT, BlockRegistryME.SILT_PATH);
+
+        // Borrowed textures until these have their own
+        registerMarker(blockStateModelGenerator, NpcBlocks.GUARD_POST, Identifier.ofVanilla("item/iron_sword"));
+        registerMarker(blockStateModelGenerator, NpcBlocks.PATROL_SPOT, Identifier.ofVanilla("item/iron_boots"));
+        registerMarker(blockStateModelGenerator, NpcBlocks.OFF_LIMITS, MiddleEarth.id("block/structure_nest_disabled"));
+    }
+
+    private static void registerMarker(BlockStateModelGenerator blockStateModelGenerator, Block block, Identifier texture) {
+        blockStateModelGenerator.registerBuiltinWithParticle(block, texture);
+        blockStateModelGenerator.registerItemModel(block.asItem(), Models.GENERATED.upload(block.asItem(), TextureMap.layer0(texture), blockStateModelGenerator.modelCollector));
     }
 
     @Override

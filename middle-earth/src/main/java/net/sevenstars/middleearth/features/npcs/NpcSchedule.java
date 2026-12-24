@@ -28,7 +28,7 @@ public class NpcSchedule {
     // Blocks round the bed that its resident keeps to when idle
     public static final int HOME_RADIUS = 32;
     // Blocks round a link, or a bed at rest, that count as being at it
-    public static final int STATION_RADIUS = 2;
+    private static final int STATION_RADIUS = 2;
     // Blocks round a link for one who finds somebody standing at it: the room before a station can be a single cell
     private static final int SHARED_RADIUS = 3;
     // Blocks round a stop on a guard's rounds, which can be somebody's station or behind the bars of a cell
@@ -36,9 +36,8 @@ public class NpcSchedule {
     private static final double BESIDE = 1.5;
     // Ticks at one link before the next
     private static final int WORK_SPELL = 600;
-    // Blocks round its home point in which a fighter takes on an enemy in view, smaller at its work and larger on guard. Less than the chase, or it would take back the one it gave up
+    // Blocks round its home point in which a fighter takes on an enemy in view, larger on guard. Less than the chase, or it would take back the one it gave up
     private static final int SIGHT_RADIUS = 32;
-    private static final int WORK_SIGHT_RADIUS = 16;
     public static final int GUARD_SIGHT_RADIUS = 48;
     // Blocks from its home point that a fighter follows an enemy to, then gives up and walks home
     private static final int CHASE_RADIUS = 64;
@@ -117,7 +116,7 @@ public class NpcSchedule {
         List<BlockPos> links = npc.household().links();
         if(npc.getTarget() != null || activity(npc) != Activity.WORK)
             return Optional.empty();
-        if(links.isEmpty() || Duties.guards(npc))
+        if(links.isEmpty())
             return npc.duties().place();
         long turn = Math.floorMod(npc.getEntityWorld().getTime() + offset(npc.household().bed().get()), (long) WORK_SPELL * links.size());
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
@@ -150,8 +149,7 @@ public class NpcSchedule {
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
-            boolean round = Duties.guards(npc) && !npc.duties().marked();
-            radius = round ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
+            radius = npc.duties().doing(Duties.Kind.ROUND) ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
         } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
@@ -160,13 +158,22 @@ public class NpcSchedule {
     // Somebody else stands at the link and this one is right beside them: behind them in the way in, not past a wall
     private static boolean shared(NpcEntity npc, BlockPos link) {
         return !npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(BESIDE), other -> other != npc
-                && other.squaredDistanceTo(npc) < BESIDE * BESIDE && other.getBlockPos().getSquaredDistance(link) < STATION_RADIUS * STATION_RADIUS).isEmpty();
+                && other.squaredDistanceTo(npc) < BESIDE * BESIDE && atStation(other, link)).isEmpty();
     }
 
     // Inside the ring round its home point, or with none. A guard on its way to a far post has the ring round its bed as well
     private static boolean inRing(NpcEntity npc, BlockPos pos, int radius) {
         return !npc.hasPositionTarget() || npc.getPositionTarget().isWithinDistance(pos, radius)
-                || npc.duties().guarding() && npc.household().bed().filter(bed -> bed.isWithinDistance(pos, radius)).isPresent();
+                || Duties.guarding(npc) && npc.household().bed().filter(bed -> bed.isWithinDistance(pos, radius)).isPresent();
+    }
+
+    public static boolean atStation(NpcEntity npc, BlockPos station) {
+        return npc.getBlockPos().isWithinDistance(station, STATION_RADIUS);
+    }
+
+    // Holding the place it should be at now
+    public static boolean atPlace(NpcEntity npc) {
+        return link(npc).filter(npc.getPositionTarget()::equals).isPresent();
     }
 
     // Holding one of its links
@@ -176,12 +183,12 @@ public class NpcSchedule {
 
     // Holding the chore it found
     public static boolean atChore(NpcEntity npc) {
-        return npc.household().links().isEmpty() && !npc.isFighter() && link(npc).filter(npc.getPositionTarget()::equals).isPresent();
+        return atPlace(npc) && npc.duties().doing(Duties.Kind.CHORE);
     }
 
     // An enemy a fighter may take on sight: in view inside the ring round its home point
     public static boolean inSight(NpcEntity npc, LivingEntity target) {
-        return inRing(npc, target.getBlockPos(), npc.duties().guarding() ? GUARD_SIGHT_RADIUS : atLink(npc) ? WORK_SIGHT_RADIUS : SIGHT_RADIUS);
+        return inRing(npc, target.getBlockPos(), Duties.guarding(npc) ? GUARD_SIGHT_RADIUS : SIGHT_RADIUS);
     }
 
     // An enemy it may take or keep: any threat to a commoner, to a fighter one within its chase ring or at its heels

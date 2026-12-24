@@ -106,6 +106,8 @@ public class NpcEntity extends PathAwareEntity {
     private static final String WILD_HOME_KEY = "WildHome";
     private static final String PARTY_KEY = "PartyLeader";
     private static final String SIDEARM_KEY = "Sidearm";
+    // Blocks it sees off guard
+    public static final int BASE_SIGHT = 32;
 
     private final NpcAlarm alarm = new NpcAlarm();
     private NpcHousehold household = NpcHousehold.EMPTY;
@@ -177,7 +179,7 @@ public class NpcEntity extends PathAwareEntity {
 
     public static DefaultAttributeContainer.Builder setAttributes() {
         return MobEntity.createMobAttributes()
-                .add(EntityAttributes.FOLLOW_RANGE, 32.0)
+                .add(EntityAttributes.FOLLOW_RANGE, BASE_SIGHT)
                 .add(EntityAttributes.ATTACK_DAMAGE, 1.0)
                 // Lifts the swim push over vanilla's 0.003 velocity floor, to a villager's swim speed
                 .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, 0.25);
@@ -378,10 +380,20 @@ public class NpcEntity extends PathAwareEntity {
         }
     }
 
+    // Once a second, and one try in three: a pause between bouts of a few seconds, in which it can glance at someone passing
+    public boolean startsBout() {
+        return (age + getId()) % 20 == 0 && random.nextInt(3) == 0 && !hasVehicle();
+    }
+
     // Its trade's tool, in hand while it works and put away after. Nothing for one with no work
     public void holdTool(boolean working) {
         identity().job().flatMap(job -> job.value().work())
                 .ifPresent(work -> equipStack(EquipmentSlot.MAINHAND, working ? new ItemStack(work.tool()) : ItemStack.EMPTY));
+    }
+
+    // In the air it has no path to judge: knocked back by a blow, or on a hop
+    public boolean footed() {
+        return isOnGround() || isTouchingWater() || isClimbing();
     }
 
     // Vanilla lets an open trapdoor over a vanilla ladder be climbed; this also takes the mod's ladders
@@ -431,6 +443,11 @@ public class NpcEntity extends PathAwareEntity {
     // A commoner, whose routine is timid, runs from its enemy where a fighter goes for it
     public boolean isFighter() {
         return !identity().routine().timid();
+    }
+
+    public boolean isGuard() {
+        NpcIdentity identity = identity();
+        return NpcIdentity.isGuard(identity.npcClass().value(), identity.job().map(RegistryEntry::value));
     }
 
     // It has a target and goes for it. A commoner fights only a neutral that struck it

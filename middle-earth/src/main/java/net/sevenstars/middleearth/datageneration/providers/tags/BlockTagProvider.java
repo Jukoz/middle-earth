@@ -16,6 +16,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidFillable;
+import net.minecraft.block.LilyPadBlock;
 import net.minecraft.block.PlantBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
@@ -76,7 +77,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         // Plants on land to forage at, and chores about the house
         valueLookupBuilder(BlockTagsME.NPC_CHORES)
-                .add(Registries.BLOCK.stream().filter(block -> block instanceof PlantBlock && !(block instanceof FluidFillable)).toArray(Block[]::new))
+                .add(Registries.BLOCK.stream().filter(block -> block instanceof PlantBlock && !(block instanceof FluidFillable || block instanceof LilyPadBlock)).toArray(Block[]::new))
                 .add(Blocks.BARREL, StorageBlocks.THIN_BARREL, Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.COMPOSTER, Blocks.CRAFTING_TABLE);
 
         mineableAxe.add(MineableAxe.blocks.toArray(new Block[0]));

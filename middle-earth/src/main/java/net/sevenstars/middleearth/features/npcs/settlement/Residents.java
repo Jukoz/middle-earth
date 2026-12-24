@@ -24,6 +24,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcHousehold;
+import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
@@ -45,7 +46,8 @@ import java.util.stream.Collectors;
 public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
-    private static final int LOST_RADIUS = 96;
+    // A guard may chase round its bed as well as its post, so the length of its way to a post comes on top
+    private static final int LOST_RADIUS = Duties.LONGEST + 96;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
 
@@ -172,7 +174,9 @@ public class Residents {
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
-        NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links(bed, facing), refuge, tag.watch());
+        // A guard goes by its duties
+        List<BlockPos> links = NpcIdentity.isGuard(npcClass.value(), job.map(RegistryEntry::value)) ? List.of() : tag.links(bed, facing);
+        NpcHousehold household = new NpcHousehold(Optional.of(bed), links, refuge, tag.watch());
         NpcEntity npc = NpcEntity.spawn(world, npcClass, job, household, bed.up());
         if(npc == null) {
             set(world, bed, Either.right(world.getTime()));

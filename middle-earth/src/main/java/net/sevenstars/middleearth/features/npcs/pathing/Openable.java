@@ -20,6 +20,8 @@ import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.stream.Stream;
+
 // What an NPC may open, for the path rules and the open goal alike. All four kinds are open or shut by Properties.OPEN
 public enum Openable {
     DOOR, LARGE_DOOR, GATE, HATCH;
@@ -48,16 +50,14 @@ public enum Openable {
 
     // Prisoners open nothing, and no npc opens a door beside an off limits block
     public boolean mayOpen(NpcEntity npc, BlockView world, BlockPos pos, BlockState state) {
-        return !npc.isPrisoner() && !offLimits(world, shutBox(anchor(pos, state), state));
+        return !npc.isPrisoner() && markerCells(pos, state).noneMatch(cell -> world.getBlockState(cell).isOf(NpcBlocks.OFF_LIMITS));
     }
 
-    // The box has to be whole cells
-    private static boolean offLimits(BlockView world, Box cells) {
-        for(BlockPos cell : BlockPos.iterate(BlockPos.ofFloored(cells.getMinPos()), BlockPos.ofFloored(cells.getMaxPos()).add(-1, -1, -1)))
-            for(Direction side : Direction.Type.HORIZONTAL)
-                if(world.getBlockState(cell.offset(side)).isOf(NpcBlocks.OFF_LIMITS))
-                    return true;
-        return false;
+    // Where an off limits block keeps an openable shut: beside any cell it fills when shut
+    public Stream<BlockPos> markerCells(BlockPos pos, BlockState state) {
+        Box cells = shutBox(anchor(pos, state), state);
+        return BlockPos.stream(BlockPos.ofFloored(cells.getMinPos()), BlockPos.ofFloored(cells.getMaxPos()).add(-1, -1, -1))
+                .flatMap(cell -> Direction.Type.HORIZONTAL.stream().map(cell::offset));
     }
 
     // The cell the thing is opened and shut at: a large door's origin, else where it stands

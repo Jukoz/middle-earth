@@ -59,7 +59,7 @@ public class FleeGoal extends Goal {
         LivingEntity enemy = npc.getTarget();
         if(!fleeing(enemy))
             return false;
-        return isCornered(enemy) ? close(enemy) : footed() && (near(enemy) || struck() || !home());
+        return isCornered(enemy) ? close(enemy) : npc.footed() && (near(enemy) || struck() || !home());
     }
 
     @Override
@@ -91,7 +91,7 @@ public class FleeGoal extends Goal {
         if(enemy == null)
             return;
         if(!isCornered(enemy)) {
-            if(--retry <= 0 && npc.getNavigation().isIdle() && footed())
+            if(--retry <= 0 && npc.getNavigation().isIdle() && npc.footed())
                 hop();
             return;
         }
@@ -137,11 +137,6 @@ public class FleeGoal extends Goal {
     // With no refuge, anywhere clear will do
     private boolean home() {
         return npc.household().refuge().map(refuge -> refuge.holds(npc)).orElse(true);
-    }
-
-    // In the air it has no path to judge: knocked back by a blow, or on a hop
-    private boolean footed() {
-        return npc.isOnGround() || npc.isTouchingWater() || npc.isClimbing();
     }
 
     private void hop() {

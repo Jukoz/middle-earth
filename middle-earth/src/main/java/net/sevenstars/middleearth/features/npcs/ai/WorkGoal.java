@@ -23,7 +23,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 
 // At its station in work hours it faces the block and works it, a stroke on an interval, for a job with work. Nothing is made
-// One with no station does the same with bare hands at the chore it found
+// One with no station does the same at the chore it found
 // A stall is linked by the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
 // A goal and not a look set once a second, as the look control turns back to the body after two ticks
 public class WorkGoal extends Goal {
@@ -44,23 +44,26 @@ public class WorkGoal extends Goal {
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
-    // Once a second, and one try in three: a pause between bouts of a few seconds, in which it can glance at someone passing
     @Override
     public boolean canStart() {
-        if((npc.age + npc.getId()) % 20 != 0 || npc.getRandom().nextInt(3) != 0 || npc.hasVehicle() || npc.getTarget() != null || !npc.isInPositionTargetRange())
+        if(!npc.startsBout() || !npc.isInPositionTargetRange())
             return false;
         link = npc.getPositionTarget();
-        World world = npc.getEntityWorld();
+        block = toWork(npc.getEntityWorld(), link);
+        return block != null && !npc.getEntityWorld().getBlockState(block).isAir();
+    }
+
+    // The block to work at the place it holds, null when there is none
+    private @Nullable BlockPos toWork(World world, BlockPos link) {
+        if(NpcSchedule.atChore(npc) && world.getBlockState(link).isIn(BlockTagsME.NPC_CHORES))
+            return link;
         Optional<NpcJob.Work> work = npc.identity().job().flatMap(job -> job.value().work());
-        boolean chore = NpcSchedule.atChore(npc) && world.getBlockState(link).isIn(BlockTagsME.NPC_CHORES);
-        if(!chore && (work.isEmpty() || !NpcSchedule.atLink(npc)))
-            return false;
+        if(work.isEmpty() || !NpcSchedule.atLink(npc))
+            return null;
         // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
-        boolean stall = !chore && work.get().stall() && world.getBlockState(link).getCollisionShape(world, link).isEmpty();
-        if(stall && world.getEntitiesByClass(AnimalEntity.class, new Box(link).expand(STALL_REACH), Entity::isAlive).isEmpty())
-            return false;
-        block = stall ? link.down() : link;
-        return !world.getBlockState(block).isAir();
+        if(!work.get().stall() || !world.getBlockState(link).getCollisionShape(world, link).isEmpty())
+            return link;
+        return world.getEntitiesByClass(AnimalEntity.class, new Box(link).expand(STALL_REACH), Entity::isAlive).isEmpty() ? null : link.down();
     }
 
     @Override
