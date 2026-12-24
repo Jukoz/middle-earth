@@ -48,7 +48,7 @@ public record NpcJob(Category category, Optional<Routine> routine, Gear gear, Op
         return new NpcJob(Category.DUTY, Optional.of(routine), Gear.EMPTY, Optional.empty());
     }
 
-    // Done at the bed's links, the tool in hand while it works
+    // The tool in hand while it works. A trade's is done at the bed's links, an errand's at the block it went to
     // A stall is linked by the open cell its animal stands in, and its floor is what is worked
     public record Work(Item tool, boolean stall) {
         public static final Codec<Work> CODEC = RecordCodecBuilder.create(instance -> instance.group(

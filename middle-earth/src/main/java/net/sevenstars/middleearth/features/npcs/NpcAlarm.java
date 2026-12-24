@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.npcs;
 import net.minecraft.SharedConstants;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
@@ -105,13 +104,12 @@ public class NpcAlarm {
         if(offender instanceof PlayerEntity player && isOver(heard, player, now))
             NpcSpeech.tell(caller, player, NpcSpeech.Tone.FOE);
         remember(heard, offender, now);
-        double range = caller.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
-        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> isMate(other, caller))) {
+        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(NpcSchedule.CHASE_RADIUS), other -> isMate(other, caller))) {
             // One voice for all, those who stay out of it too. They can still call for help when it is their turn
             remember(mate.alarm().heard, offender, now);
             LivingEntity fought = mate.getTarget();
-            // One in a fight of its own is left to it, and one further from the enemy than it follows would drop it the next tick
-            boolean comes = fought == null && mate.isFighter() && follows(mate, target);
+            // One in a fight of its own is left to it, and one further from the enemy than it goes for it would drop it the next tick
+            boolean comes = fought == null && mate.isFighter() && mate.isInRange(target, NpcSchedule.CHASE_RADIUS);
             if(wronged && (comes || fought != null && NpcRelations.judged(fought) == offender))
                 mate.alarm().bearGrudge(offender, now);
             if(comes) {
@@ -133,11 +131,6 @@ public class NpcAlarm {
     // A friend of the same site or the same party
     private static boolean isMate(NpcEntity npc, NpcEntity caller) {
         return npc != caller && npc.isTeammate(caller) && (sameSite(npc, caller) || npc.party().equals(caller.party()));
-    }
-
-    private static boolean follows(NpcEntity helper, LivingEntity target) {
-        double range = helper.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
-        return helper.squaredDistanceTo(target) <= range * range;
     }
 
     private static boolean sameSite(NpcEntity a, NpcEntity b) {

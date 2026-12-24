@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs.renderer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.BipedEntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -23,7 +24,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -42,7 +42,9 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     // In ticks
     private static final int BLINK_INTERVAL = 80;
     private static final int BLINK_DURATION = 3;
+
     private static final ItemStack TORCH = new ItemStack(Items.TORCH);
+    // On the one who carries it. The full light of a torch stands out too much, as the ground stays dark
     private static final int TORCH_LIGHT = 11;
 
     public NpcEntityRenderer(EntityRendererFactory.Context context) {
@@ -91,11 +93,6 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
         state.canShowBeard = helmet.isEmpty() || !helmet.isIn(ItemTagsME.CHARACTER_HELMET_HIDE_BEARD);
         state.canShowFeet = npc.isSleeping() || npc.getEquippedStack(EquipmentSlot.FEET).isEmpty();
 
-        if(carriesTorch(npc)) {
-            boolean left = npc.getMainArm() == Arm.RIGHT;
-            itemModelResolver.updateForLivingEntity(left ? state.leftHandItemState : state.rightHandItemState, TORCH, left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, npc);
-        }
-
         // Armour and held items are skipped past this distance
         if(npc.isSleeping() || !state.within(ClientConfigME.LOD_NPC_ARMOR_DISTANCE)) {
             state.equippedHeadStack = ItemStack.EMPTY;
@@ -104,19 +101,22 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
             state.equippedFeetStack = ItemStack.EMPTY;
             state.leftHandItemState.clear();
             state.rightHandItemState.clear();
+        } else if(carriesTorch(npc)) {
+            boolean left = npc.getMainArm() == Arm.RIGHT;
+            itemModelResolver.updateForLivingEntity(left ? state.leftHandItemState : state.rightHandItemState, TORCH, left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, npc);
+            if(left)
+                state.leftArmPose = ArmPose.ITEM;
+            else
+                state.rightArmPose = ArmPose.ITEM;
+            state.light = LightmapTextureManager.applyEmission(state.light, TORCH_LIGHT);
         }
     }
 
     // Out at night it lights its way with its free hand. Only drawn, so it has nothing to drop. Those who shun the sun see in the dark
     private boolean carriesTorch(NpcEntity npc) {
         World world = npc.getEntityWorld();
-        return world.isNight() && !npc.isSleeping() && !npc.isAttacking() && npc.getOffHandStack().isEmpty() && !npc.identity().npcClass().value().shunsSun()
+        return world.isNight() && !npc.isAttacking() && npc.getOffHandStack().isEmpty() && !npc.identity().npcClass().value().shunsSun()
                 && !TwoHandedItems.isTwoHanded(npc.getMainHandStack()) && !handPose(npc, npc.getMainArm()).isTwoHanded() && world.isSkyVisible(npc.getBlockPos());
-    }
-
-    @Override
-    protected int getBlockLight(NpcEntity npc, BlockPos pos) {
-        return carriesTorch(npc) ? TORCH_LIGHT : super.getBlockLight(npc, pos);
     }
 
     // Its name shows while it is looked at, as a named mob's does
@@ -132,7 +132,7 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
             return ArmPose.EMPTY;
         if(arm != npc.getMainArm() && handPose(npc, npc.getMainArm()).isTwoHanded())
             return npc.getStackInArm(arm).isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
-        return arm != npc.getMainArm() && carriesTorch(npc) ? ArmPose.ITEM : handPose(npc, arm);
+        return handPose(npc, arm);
     }
 
     // What the arm does with its item: the player's mapping, which is private to the player renderer. A loaded crossbow is held up

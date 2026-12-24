@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.npcs.ai;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
@@ -30,7 +29,7 @@ public class WorkGoal extends BoutGoal {
 
     // The block the strokes fall on: the link, or the floor of a stall
     private @Nullable BlockPos block;
-    private Item tool = Items.AIR;
+    private Item tool;
 
     public WorkGoal(NpcEntity npc) {
         super(npc, BOUT);
@@ -40,8 +39,10 @@ public class WorkGoal extends BoutGoal {
     protected boolean finds(BlockPos place) {
         World world = npc.getEntityWorld();
         Optional<NpcJob.Work> work = NpcSchedule.atTrade(npc) ? npc.identity().job().flatMap(job -> job.value().work()) : npc.duties().work(world.getBlockState(place));
-        block = work.map(found -> struck(world, place, found.stall())).orElse(null);
-        tool = work.map(NpcJob.Work::tool).orElse(Items.AIR);
+        if(work.isEmpty())
+            return false;
+        block = struck(world, place, work.get().stall());
+        tool = work.get().tool();
         return block != null;
     }
 

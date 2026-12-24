@@ -104,6 +104,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public class NpcEntity extends PathAwareEntity {
@@ -116,7 +117,7 @@ public class NpcEntity extends PathAwareEntity {
     private static final String STOWED_KEY = "Stowed";
     // Blocks it sees off guard
     public static final int BASE_SIGHT = 32;
-    // Speed of one that flees or runs to hide
+    // Speed of one that flees, or runs to hide or out of the rain
     private static final double RUN = 1;
 
     private final NpcAlarm alarm = new NpcAlarm();
@@ -189,6 +190,12 @@ public class NpcEntity extends PathAwareEntity {
             protected boolean canTrack(@Nullable LivingEntity target, TargetPredicate predicate) {
                 return target != null && predicate.test(getServerWorld(mob), mob, target);
             }
+
+            // One struck or called goes further for it than it sees, as far as the chase
+            @Override
+            protected double getFollowRange() {
+                return isFighter() ? NpcSchedule.CHASE_RADIUS : super.getFollowRange();
+            }
         });
         targetSelector.add(2, new ThreatGoal(this));
         targetSelector.add(2, new SightGoal(this));
@@ -205,7 +212,7 @@ public class NpcEntity extends PathAwareEntity {
     // Everything is set before it enters the world. With a bed it is a resident, and its home is set. A resident never rides
     public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcHousehold household, BlockPos pos) {
         return npcClass.value().entityType().spawn(world, npc -> {
-            npc.setUp(npcClass, job);
+            npc.setUp(npcClass, job, NpcNames.near(world, pos));
             npc.setHousehold(household);
         }, pos, SpawnReason.EVENT, true, false);
     }
@@ -277,11 +284,15 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     public void setUp(RegistryEntry<NpcClass> entry, Optional<RegistryEntry<NpcJob>> job) {
+        setUp(entry, job, Set.of());
+    }
+
+    private void setUp(RegistryEntry<NpcClass> entry, Optional<RegistryEntry<NpcJob>> job, Set<String> taken) {
         DynamicRegistryManager registries = getRegistryManager();
         NpcClass npcClass = entry.value();
         TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
         EntityCategories category = textures.randomCategory(random);
-        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, job, NpcNames.roll(npcClass, category, random), NpcTextureData.roll(textures.roll(category, random), random))));
+        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, job, Optional.of(NpcNames.roll(npcClass, category, taken, random)), NpcTextureData.roll(textures.roll(category, random), random))));
 
         List<AttributeRoll> rolls = new ArrayList<>(getRace().npcAttributes(category));
         rolls.addAll(npcClass.attributes());

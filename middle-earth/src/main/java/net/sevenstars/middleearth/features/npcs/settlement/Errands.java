@@ -34,27 +34,28 @@ public class Errands {
     // Blocks of open water it casts over, and the most the water lies below the bank
     private static final int CAST = 3, BANK = 2;
 
-    // The errands, each with where it can be done
+    // The errands, each with where it can be done. Not to fish in a fountain, which is part of a building
     private static final Map<Duties.Kind, BiFunction<ServerWorld, NpcEntity, List<BlockPos>>> PLACES = Map.of(
             Duties.Kind.CHORE, Errands::chores,
             Duties.Kind.GATHER, (world, npc) -> land(world, npc).filter(top -> Duties.Kind.GATHER.isDoneTo(world.getBlockState(top))).toList(),
             Duties.Kind.CHOP, (world, npc) -> land(world, npc).map(top -> trunk(world, top)).flatMap(Optional::stream).toList(),
-            Duties.Kind.FISH, (world, npc) -> land(world, npc).filter(top -> bank(world, top)).toList(),
+            Duties.Kind.FISH, (world, npc) -> land(world, npc).filter(top -> bank(world, top) && Spots.site(world, top).isEmpty()).toList(),
             Duties.Kind.HUNT, (world, npc) -> Util.copyShuffled(prey(npc, new Box(npc.household().bed().orElseThrow()).expand(REACH)).stream().map(Entity::getBlockPos), npc.getRandom()),
             Duties.Kind.MEET, Pastimes::square);
 
-    // The first kind, in a random order, with any place here. If it can walk to none of the few it tries it looks again later, as each try is a path search
+    // The first kind, in a random order, with any place here that nobody else is bound for. If it can walk to none of the few it tries it looks again later, as each try is a path search
     static Optional<Duties.Stop> errand(ServerWorld world, NpcEntity npc) {
         // In the rain only about the house
         Set<Duties.Kind> kinds = Spots.rains(world, npc) ? Set.of(Duties.Kind.CHORE) : PLACES.keySet();
+        Set<BlockPos> taken = Spots.taken(Spots.others(world, npc, Spots.BOUND));
         for(Duties.Kind kind : Util.copyShuffled(kinds.stream(), npc.getRandom())) {
-            List<BlockPos> places = PLACES.get(kind).apply(world, npc);
+            List<BlockPos> places = PLACES.get(kind).apply(world, npc).stream().filter(place -> !taken.contains(place)).toList();
             if(places.isEmpty())
                 continue;
             if(kind != Duties.Kind.HUNT)
                 return Spots.reachable(npc, places, kind);
-            // It stands where its prey is in range
-            return Spots.firstPath(npc, places, SHOT).map(path -> new Duties.Stop(path.getEnd().getBlockPos(), kind));
+            // It stands where its prey is in range, which somebody else can be bound for
+            return Spots.firstPath(npc, places, SHOT).map(path -> new Duties.Stop(path.getEnd().getBlockPos(), kind)).filter(stop -> !taken.contains(stop.pos()));
         }
         return Optional.empty();
     }

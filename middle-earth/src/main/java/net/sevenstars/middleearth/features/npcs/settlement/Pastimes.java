@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.features.npcs.settlement;
 
 import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
@@ -42,8 +41,8 @@ public class Pastimes {
 
     // Every other time with something to eat
     private static Optional<Duties.Stop> sit(ServerWorld world, NpcEntity npc) {
-        Item meal = npc.getRandom().nextBoolean() ? Items.AIR : Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, npc.getRandom()).map(RegistryEntry::value).orElse(Items.AIR);
-        return Spots.reachable(npc, seats(world, npc), Duties.Kind.SIT).map(stop -> stop.with(meal));
+        Optional<Item> meal = npc.getRandom().nextBoolean() ? Optional.empty() : Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, npc.getRandom()).map(RegistryEntry::value);
+        return Spots.reachable(npc, seats(world, npc), Duties.Kind.SIT).map(stop -> meal.map(stop::with).orElse(stop));
     }
 
     private static List<BlockPos> seats(ServerWorld world, NpcEntity npc) {

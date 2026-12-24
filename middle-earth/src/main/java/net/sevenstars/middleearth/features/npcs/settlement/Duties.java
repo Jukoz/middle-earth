@@ -35,33 +35,23 @@ import java.util.stream.Collectors;
 // Where a guard or one with no station goes in its work hours, and anybody in its free time, one place after another. It moves on when it has been there a while, not by the clock
 // A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt, and brings home what it found. Free time is spent on seats and in the square
 public class Duties {
-    // With the seconds it stays there, and the blocks and the tool of one done to a block, or what it holds on the way. A post and a patrol spot are markers, the others it finds
+    // With the seconds it stays there, and the blocks and the tool of one done to a block. A post and a patrol spot are markers, the others it finds
     public enum Kind {
         POST(50), PATROL(4), ROUND(8), CHORE(25, BlockTagsME.NPC_CHORES, Items.AIR), GATHER(25, BlockTagsME.NPC_FORAGE, Items.AIR), CHOP(40, BlockTags.LOGS, Items.IRON_AXE),
-        FISH(60), HUNT(40), HAUL(3), SIT(90, Items.AIR), MEET(40, Items.AIR);
+        FISH(60), HUNT(40), HAUL(3), SIT(90), MEET(40);
 
         private final int stay;
         private final @Nullable TagKey<Block> blocks;
         private final Item tool;
-        private final Optional<Item> load;
 
         Kind(int stay) {
-            this(stay, null, Items.AIR, Optional.empty());
+            this(stay, null, Items.AIR);
         }
 
-        Kind(int stay, TagKey<Block> blocks, Item tool) {
-            this(stay, blocks, tool, Optional.empty());
-        }
-
-        Kind(int stay, Item load) {
-            this(stay, null, Items.AIR, Optional.of(load));
-        }
-
-        Kind(int stay, @Nullable TagKey<Block> blocks, Item tool, Optional<Item> load) {
+        Kind(int stay, @Nullable TagKey<Block> blocks, Item tool) {
             this.stay = stay;
             this.blocks = blocks;
             this.tool = tool;
-            this.load = load;
         }
 
         boolean isDoneTo(BlockState state) {
@@ -69,10 +59,10 @@ public class Duties {
         }
     }
 
-    // With what it holds from the way there on: air for empty hands, and nothing for what it has in hand anyway
+    // With what it was given to hold: a meal, or what it brings home
     record Stop(BlockPos pos, Kind kind, Optional<Item> load) {
         Stop(BlockPos pos, Kind kind) {
-            this(pos, kind, kind.load);
+            this(pos, kind, Optional.empty());
         }
 
         Stop with(Item load) {
@@ -117,8 +107,9 @@ public class Duties {
         return stop.filter(found -> found.kind.isDoneTo(state)).map(found -> new NpcJob.Work(found.kind.tool, false));
     }
 
+    // What it holds from the way there on: air for empty hands, as at leisure, and nothing for what it has in hand anyway
     public Optional<Item> load() {
-        return stop.flatMap(Stop::load);
+        return stop.flatMap(Stop::load).or(() -> atLeisure() ? Optional.of(Items.AIR) : Optional.empty());
     }
 
     // On its shift, a fight in it included

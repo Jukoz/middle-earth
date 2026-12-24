@@ -6,7 +6,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -21,6 +20,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.item.utils.RangedWeaponTypesME;
 
 import org.jetbrains.annotations.Nullable;
@@ -44,7 +44,7 @@ public class RangedGoal extends Goal {
     private static final int REPATH = 25;
     private static final int REPATH_SPREAD = 10;
     private static final int UNREACHED = 20;
-    // Blocks past its follow range that a search may cover, for a way round
+    // Blocks past the chase radius that a search may cover, for a way round
     private static final int ROOM = 16;
     // Ticks in view before it holds its ground, and between changes of strafe
     private static final int SEEN = 20;
@@ -175,7 +175,7 @@ public class RangedGoal extends Goal {
     // Between searches the navigation walks the path it has. A search that finds none, as when it is knocked into the air, leaves that path be
     private void closeIn(LivingEntity target) {
         EntityNavigation navigation = npc.getNavigation();
-        Path path = navigation.findPathTo(target.getBlockPos(), 1, (int) npc.getAttributeValue(EntityAttributes.FOLLOW_RANGE) + ROOM);
+        Path path = navigation.findPathTo(target.getBlockPos(), 1, NpcSchedule.CHASE_RADIUS + ROOM);
         if(path == null) {
             repath = 1;
             return;

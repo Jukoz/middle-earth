@@ -111,14 +111,9 @@ public class NpcSchedule {
         };
     }
 
-    // At its bed: to rest, in hiding, or out of the rain unless it is on guard or works at its stations
+    // At its bed: to rest, in hiding, or out of the rain unless it is on guard or works at its stations. Wading is not rain
     public static boolean staysIn(NpcEntity npc) {
-        return activity(npc) == Activity.REST || NpcAlarm.hides(npc) || inRain(npc) && !atTrade(npc) && !onShift(npc);
-    }
-
-    // At its head: the feet of one that wades are under the water, and wading is not rain
-    private static boolean inRain(NpcEntity npc) {
-        return npc.getEntityWorld().hasRain(BlockPos.ofFloored(npc.getX(), npc.getBoundingBox().maxY, npc.getZ()));
+        return activity(npc) == Activity.REST || NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !atTrade(npc) && !onShift(npc);
     }
 
     public static boolean onShift(NpcEntity npc) {

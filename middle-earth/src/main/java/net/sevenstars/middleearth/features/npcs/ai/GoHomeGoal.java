@@ -6,6 +6,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +22,7 @@ public class GoHomeGoal extends Goal {
 
     private final NpcEntity npc;
     private final double speed;
-    // To hide
+    // To hide, and out of the rain
     private final double haste;
     // The home the walk under way is for, and whether its path reaches it
     private @Nullable BlockPos walkingTo;
@@ -99,7 +100,7 @@ public class GoHomeGoal extends Goal {
     }
 
     private double speed() {
-        return NpcAlarm.hides(npc) ? haste : speed;
+        return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && NpcSchedule.staysIn(npc) ? haste : speed;
     }
 
     // A walk has failed when it ended with the navigation idle and the walker still out of range; one cut off by another goal, or for a home that has moved, has not

@@ -7,6 +7,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
@@ -26,7 +27,7 @@ public record NpcIdentity(RegistryEntry<NpcClass> npcClass, Optional<RegistryEnt
     public static final PacketCodec<RegistryByteBuf, NpcIdentity> PACKET_CODEC = PacketCodecs.registryCodec(CODEC);
 
     // With what it is
-    public static final String NAMED_KEY = "npc.middle-earth.named";
+    public static final String NAMED_KEY = MiddleEarth.id("named").toTranslationKey("npc");
 
     // The job's if it has one, else the class's
     public Routine routine() {
