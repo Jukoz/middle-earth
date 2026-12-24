@@ -31,12 +31,12 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
         targetEntity = pick(getFollowRange()).orElse(null);
     }
 
-    // It turns from one further off on one it would pass by
+    // It turns from one out of its reach on the nearest at hand, not to pass that by or take its blows
     @Override
     public boolean shouldContinue() {
         LivingEntity enemy = npc.getTarget();
-        if(enemy != null && !NpcAlarm.isAtHand(npc, enemy))
-            pick(NpcAlarm.AT_HAND).filter(other -> NpcAlarm.isAtHand(npc, other)).ifPresent(other -> {
+        if(enemy != null && !npc.isInAttackRange(enemy))
+            pick(NpcAlarm.AT_HAND).filter(other -> other != enemy && NpcAlarm.isAtHand(npc, other)).ifPresent(other -> {
                 targetEntity = other;
                 start();
             });

@@ -62,6 +62,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.seat.SeatEntity;
 import net.sevenstars.middleearth.features.npcs.ai.CarryGoal;
+import net.sevenstars.middleearth.features.npcs.ai.CompanyGoal;
 import net.sevenstars.middleearth.features.npcs.ai.FishGoal;
 import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
@@ -166,6 +167,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(2, new FleeGoal(this, RUN));
         goalSelector.add(3, new SidearmGoal(this));
         goalSelector.add(3, new RangedGoal(this, 1.0));
+        goalSelector.add(3, new CompanyGoal(this));
         // The off-hand shield goes up against a shooter and down within reach, beside the melee goal
         goalSelector.add(4, new ShieldGoal(this));
         // At its own movement speed

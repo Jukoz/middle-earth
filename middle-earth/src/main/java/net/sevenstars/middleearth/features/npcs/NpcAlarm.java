@@ -41,6 +41,14 @@ public class NpcAlarm {
     private static final int ENOUGH = 2;
     // Blocks within which an enemy is not left to others or passed by
     public static final double AT_HAND = 4;
+    // Blocks from an enemy between which one alone waits for company: nearer it is in the fight already
+    private static final double STAND_OFF = 12, STAND_OFF_END = 24;
+    // Blocks round that enemy within which a second one makes a band
+    private static final double PAIR_RANGE = 8;
+    // Blocks within which another is company
+    private static final double COMPANY = 4;
+    // Blocks within which those on their way are worth waiting for
+    private static final double FOLLOWERS = 48;
     // Blocks by which one after a commoner counts as nearer
     private static final double RESCUE = 8;
     // Blocks from one who fell within which the others come to the spot
@@ -116,6 +124,15 @@ public class NpcAlarm {
 
     private static boolean huntsCommoner(NpcEntity npc, LivingEntity enemy) {
         return enemy instanceof MobEntity mob && mob.getTarget() instanceof NpcEntity victim && !victim.isFighter() && isMate(victim, npc);
+    }
+
+    // Close to a band with no company, and others who fight are on their way behind it
+    public static boolean isAhead(NpcEntity npc, LivingEntity enemy) {
+        if(npc.isInRange(enemy, STAND_OFF) || !npc.isInRange(enemy, STAND_OFF_END)
+                || npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, enemy.getBoundingBox().expand(PAIR_RANGE), npc::canTarget).size() < 2)
+            return false;
+        List<NpcEntity> others = mates(npc, FOLLOWERS).stream().filter(NpcEntity::fights).toList();
+        return !others.isEmpty() && others.stream().noneMatch(mate -> mate.isInRange(npc, COMPANY) || mate.distanceTo(enemy) < npc.distanceTo(enemy));
     }
 
     // Those who run from it are not on it
