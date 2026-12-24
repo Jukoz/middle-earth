@@ -82,7 +82,7 @@ public class EntitiesME {
 
     public static <T extends Entity> EntityType<T> registerEntity(String name, EntityType.EntityFactory<T> entity, SpawnGroup spawnGroup,
                                                                   float width, float height) {
-        return Registry.register(Registries.ENTITY_TYPE, MiddleEarth.id(name), EntityType.Builder.create(entity, spawnGroup).dimensions(width, height).build(keyOf("name")));
+        return register(name, EntityType.Builder.create(entity, spawnGroup).dimensions(width, height));
     }
 
     private static <T extends Entity> EntityType<T> register(RegistryKey<EntityType<?>> key, EntityType.Builder<T> type) {
