@@ -5,6 +5,8 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Util;
@@ -13,7 +15,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -22,7 +23,6 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
-import net.sevenstars.middleearth.utils.BlockTagsME;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,16 +33,22 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 // Where a guard or one with no station goes in its work hours, one place after another. It moves on when it has been there a while, not by the clock
-// A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else forages or finds a chore about the house
+// A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt
 public class Duties {
-    // With the seconds it stays there. A post and a patrol spot are markers, the others it finds
+    // With the seconds it stays there and what it holds at it. A post and a patrol spot are markers, the others it finds
     public enum Kind {
-        POST(50), PATROL(4), ROUND(8), CHORE(25);
+        POST(50), PATROL(4), ROUND(8), CHORE(25), GATHER(25), CHOP(40, Items.IRON_AXE), FISH(60, Items.FISHING_ROD), HUNT(40, Items.BOW);
 
         private final int stay;
+        private final Item tool;
 
         Kind(int stay) {
+            this(stay, Items.AIR);
+        }
+
+        Kind(int stay, Item tool) {
             this.stay = stay;
+            this.tool = tool;
         }
     }
 
@@ -52,8 +58,6 @@ public class Duties {
     private static final int WALK = 150, RETRY = 8;
     // Blocks round the bed it goes on its rounds, the whole grounds where no structure says how far they go
     private static final int GROUNDS = 32;
-    private static final int CHORE_REACH = 16, CHORE_HEIGHT = 5;
-    private static final int CHORE_SAMPLES = 400;
     private static final int SPOT_SAMPLES = 128;
     // Spots a way is looked for to, each a search
     private static final int TRIES = 4;
@@ -77,8 +81,13 @@ public class Duties {
         return stop.map(Stop::pos);
     }
 
-    public boolean doing(Kind kind) {
-        return stop.filter(found -> found.kind == kind).isPresent();
+    public boolean doing(Kind... kinds) {
+        return stop.filter(found -> List.of(kinds).contains(found.kind)).isPresent();
+    }
+
+    // Empty for one at its trade's station
+    public Optional<Item> tool() {
+        return stop.map(found -> found.kind.tool);
     }
 
     // On its shift, a fight in it included
@@ -109,7 +118,7 @@ public class Duties {
         if(left-- > 0 || npc.isSleeping() || !npc.footed())
             return;
         arrived = false;
-        stop = guard ? next(world, npc) : chore(world, npc);
+        stop = guard ? next(world, npc) : errand(world, npc);
         // With nowhere to go it soon looks again
         left = stop.isPresent() ? WALK : RETRY;
     }
@@ -193,16 +202,10 @@ public class Duties {
         BlockPos centre = site.map(ring -> BlockPos.ofFloored(ring.centre())).orElse(bed);
         int radius = site.map(ring -> MathHelper.ceil(ring.radius())).orElse(GROUNDS);
         Random random = npc.getRandom();
-        List<BlockPos> spots = new ArrayList<>();
-        for(int i = 0; i < SPOT_SAMPLES; i++) {
-            BlockPos column = centre.add(random.nextBetween(-radius, radius), 0, random.nextBetween(-radius, radius));
-            if(!world.isPosLoaded(column))
-                continue;
-            BlockPos spot = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column);
-            // A whole floor, which most roofs are not
-            if(spot.isWithinDistance(bed, GROUNDS) && world.getBlockState(spot.down()).isSideSolidFullSquare(world, spot.down(), Direction.UP))
-                spots.add(spot);
-        }
+        // A whole floor, which most roofs are not
+        List<BlockPos> spots = Errands.columns(world, random, centre, radius, SPOT_SAMPLES).stream()
+                .filter(spot -> spot.isWithinDistance(bed, GROUNDS) && world.getBlockState(spot.down()).isSideSolidFullSquare(world, spot.down(), Direction.UP))
+                .collect(Collectors.toList());
         if(random.nextBoolean())
             spots.sort((a, b) -> b.getY() - a.getY());
         return spots;
@@ -220,21 +223,25 @@ public class Duties {
         return Util.getRandomOrEmpty(places, npc.getRandom()).map(pos -> new Stop(pos, Kind.ROUND));
     }
 
-    private static Optional<Stop> chore(ServerWorld world, NpcEntity npc) {
-        BlockPos bed = npc.household().bed().orElseThrow();
-        List<BlockPos> chores = new ArrayList<>();
-        for(BlockPos pos : BlockPos.iterateRandomly(npc.getRandom(), CHORE_SAMPLES, bed.getX() - CHORE_REACH, bed.getY() - CHORE_HEIGHT, bed.getZ() - CHORE_REACH,
-                bed.getX() + CHORE_REACH, bed.getY() + CHORE_HEIGHT, bed.getZ() + CHORE_REACH))
-            if(world.isPosLoaded(pos) && world.getBlockState(pos).isIn(BlockTagsME.NPC_CHORES))
-                chores.add(pos.toImmutable());
-        return reachable(npc, chores, Kind.CHORE);
+    // The first kind, in a random order, that is to be had here
+    private static Optional<Stop> errand(ServerWorld world, NpcEntity npc) {
+        for(Kind kind : Util.copyShuffled(Errands.KINDS.stream(), npc.getRandom())) {
+            List<BlockPos> places = Errands.places(kind, world, npc);
+            if(!places.isEmpty())
+                return reachable(npc, places, kind);
+        }
+        return Optional.empty();
     }
 
+    // A hunter's is where it stands with its prey in range, any other's the place itself
     private static Optional<Stop> reachable(NpcEntity npc, List<BlockPos> places, Kind kind) {
-        return places.stream().limit(TRIES).filter(place -> {
+        boolean hunt = kind == Kind.HUNT;
+        for(BlockPos place : places.subList(0, Math.min(TRIES, places.size()))) {
             // Unlike the search without a length, this one does not move a solid target up
-            Path path = npc.getNavigation().findPathTo(place, 1, LONGEST);
-            return path != null && path.reachesTarget();
-        }).findFirst().map(place -> new Stop(place, kind));
+            Path path = npc.getNavigation().findPathTo(place, hunt ? Errands.SHOT : 1, LONGEST);
+            if(path != null && path.reachesTarget())
+                return Optional.of(new Stop(hunt ? path.getEnd().getBlockPos() : place, kind));
+        }
+        return Optional.empty();
     }
 }

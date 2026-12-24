@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
-import net.minecraft.block.BlockState;
 import net.minecraft.command.argument.EntityAnchorArgumentType.EntityAnchor;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.Goal;
@@ -17,14 +16,13 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.settlement.Duties;
-import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.Optional;
 
 // At its station in work hours it faces the block and works it, a stroke on an interval, for a job with work. Nothing is made
-// One with no station does the same at the chore it found
+// One with no station does the same at its errand, or fishes or hunts there
 // A stall is linked by the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
 // A goal and not a look set once a second, as the look control turns back to the body after two ticks
 public class WorkGoal extends Goal {
@@ -34,32 +32,66 @@ public class WorkGoal extends Goal {
     // A stall with no animal this near its cell is not worked
     private static final int STALL_REACH = 3;
 
-    private final NpcEntity npc;
-    private @Nullable BlockPos link;
+    protected final NpcEntity npc;
+    private final int bout;
+    // The place it holds
+    protected @Nullable BlockPos link;
     // The block the strokes fall on: the link, or the floor of a stall
     private @Nullable BlockPos block;
     private long end, next;
 
     public WorkGoal(NpcEntity npc) {
+        this(npc, BOUT);
+    }
+
+    protected WorkGoal(NpcEntity npc, int bout) {
         this.npc = npc;
+        this.bout = bout;
         setControls(EnumSet.of(Control.MOVE, Control.LOOK));
     }
 
     @Override
     public boolean canStart() {
-        if(!npc.startsBout() || !npc.isInPositionTargetRange())
+        if(!npc.startsBout() || !npc.isInPositionTargetRange() || !NpcSchedule.atPlace(npc))
             return false;
         link = npc.getPositionTarget();
-        block = toWork(npc.getEntityWorld(), link);
-        return block != null && !npc.getEntityWorld().getBlockState(block).isAir();
+        return finds();
     }
 
-    // The block to work at the place it holds, null when there is none
-    private @Nullable BlockPos toWork(World world, BlockPos link) {
-        if(!NpcSchedule.atPlace(npc))
-            return null;
+    @Override
+    public boolean shouldContinue() {
+        return npc.getEntityWorld().getTime() < end && npc.getTarget() == null && npc.hasPositionTarget() && npc.getPositionTarget().equals(link)
+                && npc.isInPositionTargetRange() && lasts();
+    }
+
+    // Looks for what is worked at its place
+    protected boolean finds() {
+        block = toWork(npc.getEntityWorld());
+        return block != null && lasts();
+    }
+
+    // Still there to work
+    protected boolean lasts() {
+        return !npc.getEntityWorld().getBlockState(block).isAir();
+    }
+
+    protected Vec3d aim() {
+        return Vec3d.ofCenter(link);
+    }
+
+    // One stroke, and the ticks to the next
+    protected int stroke(ServerWorld world) {
+        npc.swingHand(Hand.MAIN_HAND);
+        BlockSoundGroup sound = world.getBlockState(block).getSoundGroup();
+        // As vanilla's hit while mining
+        world.playSound(null, block, sound.getHitSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1) / 8, sound.getPitch() * 0.5f);
+        return STROKE + npc.getRandom().nextInt(STROKE_SPREAD + 1);
+    }
+
+    // Null when there is none
+    private @Nullable BlockPos toWork(World world) {
         if(npc.household().links().isEmpty())
-            return npc.duties().doing(Duties.Kind.CHORE) && world.getBlockState(link).isIn(BlockTagsME.NPC_CHORES) ? link : null;
+            return npc.duties().doing(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP) ? link : null;
         Optional<NpcJob.Work> work = npc.identity().job().flatMap(job -> job.value().work());
         if(work.isEmpty())
             return null;
@@ -70,20 +102,14 @@ public class WorkGoal extends Goal {
     }
 
     @Override
-    public boolean shouldContinue() {
-        return npc.getEntityWorld().getTime() < end && npc.getTarget() == null && npc.hasPositionTarget() && npc.getPositionTarget().equals(link)
-                && npc.isInPositionTargetRange() && !npc.getEntityWorld().getBlockState(block).isAir();
-    }
-
-    @Override
     public void start() {
         npc.getNavigation().stop();
         // Turned to the block at once, the head and the body, and then held by the look control
-        npc.lookAt(EntityAnchor.EYES, Vec3d.ofCenter(link));
+        npc.lookAt(EntityAnchor.EYES, aim());
         npc.setBodyYaw(npc.getYaw());
         npc.holdTool(true);
         long now = npc.getEntityWorld().getTime();
-        end = now + BOUT + npc.getRandom().nextInt(BOUT_SPREAD + 1);
+        end = now + bout + npc.getRandom().nextInt(BOUT_SPREAD + 1);
         next = now + STROKE;
     }
 
@@ -95,16 +121,11 @@ public class WorkGoal extends Goal {
     // Every second tick, so the time is the world's and not a count of goal ticks
     @Override
     public void tick() {
-        Vec3d at = Vec3d.ofCenter(link);
+        Vec3d at = aim();
         npc.getLookControl().lookAt(at.x, at.y, at.z);
         ServerWorld world = getServerWorld(npc);
         if(world.getTime() < next)
             return;
-        next = world.getTime() + STROKE + npc.getRandom().nextInt(STROKE_SPREAD + 1);
-        npc.swingHand(Hand.MAIN_HAND);
-        BlockState state = world.getBlockState(block);
-        BlockSoundGroup sound = state.getSoundGroup();
-        // As vanilla's hit while mining
-        world.playSound(null, block, sound.getHitSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1) / 8, sound.getPitch() * 0.5f);
+        next = world.getTime() + stroke(world);
     }
 }

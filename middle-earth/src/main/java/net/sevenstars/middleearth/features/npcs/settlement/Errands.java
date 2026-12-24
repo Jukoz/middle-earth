@@ -1,0 +1,110 @@
+package net.sevenstars.middleearth.features.npcs.settlement;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.Tameable;
+import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.utils.BlockTagsME;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
+// Where a resident with no station finds something to do. All of it is only acted: nothing is picked, felled, caught or shot
+public class Errands {
+    static final List<Duties.Kind> KINDS = List.of(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP, Duties.Kind.FISH, Duties.Kind.HUNT);
+    // Blocks from its prey a hunter stops at
+    static final int SHOT = 8;
+    // Blocks from the bed it goes out on the land, and about the house
+    private static final int REACH = 48, HOUSE = 16, HOUSE_HEIGHT = 5;
+    private static final int SAMPLES = 400;
+    // Blocks of open water it casts over, and the most the water lies below the bank
+    private static final int CAST = 3, BANK = 2;
+
+    static List<BlockPos> places(Duties.Kind kind, ServerWorld world, NpcEntity npc) {
+        BlockPos bed = npc.household().bed().orElseThrow();
+        return switch(kind) {
+            case CHORE -> chores(world, npc.getRandom(), bed);
+            case GATHER -> land(world, npc, bed, top -> Optional.of(top).filter(pos -> world.getBlockState(pos).isIn(BlockTagsME.NPC_FORAGE)));
+            case CHOP -> land(world, npc, bed, top -> trunk(world, top));
+            case FISH -> land(world, npc, bed, top -> Optional.of(top).filter(pos -> water(world, pos).isPresent()
+                    && world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP)));
+            case HUNT -> prey(npc, new Box(bed).expand(REACH)).stream().map(Entity::getBlockPos).toList();
+            default -> List.of();
+        };
+    }
+
+    private static List<BlockPos> chores(ServerWorld world, Random random, BlockPos bed) {
+        List<BlockPos> chores = new ArrayList<>();
+        for(BlockPos pos : BlockPos.iterateRandomly(random, SAMPLES, bed.getX() - HOUSE, bed.getY() - HOUSE_HEIGHT, bed.getZ() - HOUSE, bed.getX() + HOUSE, bed.getY() + HOUSE_HEIGHT, bed.getZ() + HOUSE))
+            if(world.isPosLoaded(pos) && world.getBlockState(pos).isIn(BlockTagsME.NPC_CHORES))
+                chores.add(pos.toImmutable());
+        return chores;
+    }
+
+    private static List<BlockPos> land(ServerWorld world, NpcEntity npc, BlockPos bed, Function<BlockPos, Optional<BlockPos>> place) {
+        return columns(world, npc.getRandom(), bed, REACH, SAMPLES).stream().map(place).flatMap(Optional::stream).toList();
+    }
+
+    // The open cell on top of the ground in random columns round the centre
+    static List<BlockPos> columns(ServerWorld world, Random random, BlockPos centre, int radius, int samples) {
+        List<BlockPos> tops = new ArrayList<>();
+        for(int i = 0; i < samples; i++) {
+            BlockPos column = centre.add(random.nextBetween(-radius, radius), 0, random.nextBetween(-radius, radius));
+            if(world.isPosLoaded(column))
+                tops.add(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column));
+        }
+        return tops;
+    }
+
+    // The foot of a tree: logs with leaves over them, which a house's have not
+    private static Optional<BlockPos> trunk(World world, BlockPos top) {
+        BlockPos log = top.down();
+        if(!world.getBlockState(log).isIn(BlockTags.LOGS) || world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, top).getY() <= top.getY())
+            return Optional.empty();
+        while(world.getBlockState(log.down()).isIn(BlockTags.LOGS) && bare(world, log.down()))
+            log = log.down();
+        return Optional.of(log);
+    }
+
+    // Not sunk in the ground
+    private static boolean bare(World world, BlockPos log) {
+        return Direction.Type.HORIZONTAL.stream().map(log::offset).anyMatch(side -> world.getBlockState(side).getCollisionShape(world, side).isEmpty());
+    }
+
+    // Where a line cast from the bank comes down
+    public static Optional<BlockPos> water(World world, BlockPos bank) {
+        for(int drop = 1; drop <= BANK; drop++) {
+            BlockPos level = bank.down(drop);
+            for(Direction side : Direction.Type.HORIZONTAL)
+                if(open(world, level, side))
+                    return Optional.of(level.offset(side, CAST));
+        }
+        return Optional.empty();
+    }
+
+    private static boolean open(World world, BlockPos level, Direction side) {
+        for(int i = 1; i <= CAST; i++) {
+            BlockPos pos = level.offset(side, i);
+            if(!world.getFluidState(pos).isIn(FluidTags.WATER) || !world.getBlockState(pos.up()).isAir())
+                return false;
+        }
+        return true;
+    }
+
+    // Game out on the land. Not the site's own animals, nor any kind that is tamed or ridden
+    public static List<AnimalEntity> prey(NpcEntity npc, Box box) {
+        return npc.getEntityWorld().getEntitiesByClass(AnimalEntity.class, box, animal -> animal.isAlive() && !(animal instanceof Tameable) && !animal.isLeashed()
+                && !animal.hasPassengers() && npc.household().refuge().filter(site -> site.within(animal)).isEmpty());
+    }
+}

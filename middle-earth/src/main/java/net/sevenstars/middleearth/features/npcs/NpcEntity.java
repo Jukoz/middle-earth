@@ -38,6 +38,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.consume.UseAction;
@@ -59,8 +60,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.ai.FishGoal;
 import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
+import net.sevenstars.middleearth.features.npcs.ai.HuntGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
@@ -106,6 +109,7 @@ public class NpcEntity extends PathAwareEntity {
     private static final String WILD_HOME_KEY = "WildHome";
     private static final String PARTY_KEY = "PartyLeader";
     private static final String SIDEARM_KEY = "Sidearm";
+    private static final String STOWED_KEY = "Stowed";
     // Blocks it sees off guard
     public static final int BASE_SIGHT = 32;
 
@@ -121,6 +125,8 @@ public class NpcEntity extends PathAwareEntity {
     private boolean takesStairs;
     // What it swaps the weapon in its hand for, a blade beside a bow
     private ItemStack sidearm = ItemStack.EMPTY;
+    // What it held before it took up its tool, null when it has none in hand
+    private @Nullable ItemStack stowed;
     private final Duties duties = new Duties();
     // The age from which a shield that an axe's blow knocked down may be raised again
     private int shieldDownUntil;
@@ -159,6 +165,8 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this, 0.6));
         goalSelector.add(6, new WorkGoal(this));
+        goalSelector.add(6, new FishGoal(this));
+        goalSelector.add(6, new HuntGoal(this));
         goalSelector.add(6, new WatchGoal(this));
         goalSelector.add(7, new StrollGoal(this, 0.6));
         // Stands with a player who comes close, and now and then with another npc
@@ -274,6 +282,7 @@ public class NpcEntity extends PathAwareEntity {
         if(job.isPresent())
             gear = gear.replacedBy(job.get().value().gear());
         gear.equip(this);
+        stowed = null;
         setHealth(getMaxHealth());
     }
 
@@ -317,6 +326,7 @@ public class NpcEntity extends PathAwareEntity {
             view.put(WILD_HOME_KEY, BlockPos.CODEC, wildHome);
         view.putNullable(PARTY_KEY, Uuids.INT_STREAM_CODEC, party);
         view.put(SIDEARM_KEY, ItemStack.OPTIONAL_CODEC, sidearm);
+        view.putNullable(STOWED_KEY, ItemStack.OPTIONAL_CODEC, stowed);
     }
 
     @Override
@@ -326,6 +336,7 @@ public class NpcEntity extends PathAwareEntity {
         wildHome = view.read(WILD_HOME_KEY, BlockPos.CODEC).orElse(null);
         party = view.read(PARTY_KEY, Uuids.INT_STREAM_CODEC).orElse(null);
         sidearm = view.read(SIDEARM_KEY, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        stowed = view.read(STOWED_KEY, ItemStack.OPTIONAL_CODEC).orElse(null);
         // One of another race, from a summon or an edit, is dropped. A spawner names a class and a job and the rest is rolled. An egg has set its class already
         Optional<NpcIdentity> saved = view.read(IDENTITY_KEY, NpcIdentity.CODEC).filter(identity -> isOfRace(identity.npcClass()));
         if(saved.isPresent() && !NpcTextureData.NONE.equals(saved.get().textures()))
@@ -385,10 +396,17 @@ public class NpcEntity extends PathAwareEntity {
         return (age + getId()) % 20 == 0 && random.nextInt(3) == 0 && !hasVehicle();
     }
 
-    // Its trade's tool, in hand while it works and put away after. Nothing for one with no work
+    // Its errand's tool or its trade's in hand while it works, and after that again what it held before
     public void holdTool(boolean working) {
-        identity().job().flatMap(job -> job.value().work())
-                .ifPresent(work -> equipStack(EquipmentSlot.MAINHAND, working ? new ItemStack(work.tool()) : ItemStack.EMPTY));
+        if(working == (stowed != null))
+            return;
+        ItemStack held = getMainHandStack();
+        equipStack(EquipmentSlot.MAINHAND, working ? new ItemStack(tool()) : stowed);
+        stowed = working ? held : null;
+    }
+
+    private Item tool() {
+        return duties.tool().or(() -> identity().job().flatMap(job -> job.value().work()).map(NpcJob.Work::tool)).orElse(Items.AIR);
     }
 
     // In the air it has no path to judge: knocked back by a blow, or on a hop

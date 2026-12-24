@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.entity.Entity;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -39,8 +40,8 @@ public record Refuge(Vec3d centre, double radius, boolean underground) {
     }
 
     // Inside the ring, whether or not it is underground
-    public boolean within(NpcEntity npc) {
-        double x = npc.getX() - centre.x, z = npc.getZ() - centre.z;
+    public boolean within(Entity entity) {
+        double x = entity.getX() - centre.x, z = entity.getZ() - centre.z;
         return x * x + z * z <= radius * radius;
     }
 

@@ -75,9 +75,10 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         var cobwebs = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "cobwebs")));
         var notMineableWithPickaxe = valueLookupBuilder(BlockTagsME.NOT_MINEABLE_WITH_PICKAXE);
 
-        // Plants on land to forage at, and chores about the house
+        // Plants on land
+        valueLookupBuilder(BlockTagsME.NPC_FORAGE)
+                .add(Registries.BLOCK.stream().filter(block -> block instanceof PlantBlock && !(block instanceof FluidFillable || block instanceof LilyPadBlock)).toArray(Block[]::new));
         valueLookupBuilder(BlockTagsME.NPC_CHORES)
-                .add(Registries.BLOCK.stream().filter(block -> block instanceof PlantBlock && !(block instanceof FluidFillable || block instanceof LilyPadBlock)).toArray(Block[]::new))
                 .add(Blocks.BARREL, StorageBlocks.THIN_BARREL, Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.COMPOSTER, Blocks.CRAFTING_TABLE);
 
         mineableAxe.add(MineableAxe.blocks.toArray(new Block[0]));
