@@ -26,6 +26,9 @@ public class NpcAlarm {
     // Enemy to the tick it may call for help against it again, after its own call or one it came to. Not saved
     private final Map<UUID, Long> called = new HashMap<>();
 
+    // World time until which a commoner keeps to its house
+    private long hidden;
+
     private record Blows(int count, long lapse) {
         // A slip does not put off the end of the others, a grudge starts its time again
         Blows plus(Blows more) {
@@ -37,6 +40,10 @@ public class NpcAlarm {
     public boolean hasGrudgeAgainst(Entity other, long now) {
         Blows from = blows.get(other.getUuid());
         return from != null && from.count > FORGIVEN && from.lapse > now;
+    }
+
+    public boolean hides(long now) {
+        return now < hidden;
     }
 
     public void bearGrudge(Entity offender, long now) {
@@ -75,7 +82,7 @@ public class NpcAlarm {
             raise(world, caller, target);
     }
 
-    // Each helper is told the enemy struck it, and its revenge goal does the rest. A player with a grudge is called on
+    // Commoners hide, the caller too once it is out of danger. Each helper is told the enemy struck it, and its revenge goal does the rest. A player with a grudge is called on
     // too when no faction makes it an enemy, and the helpers share the grudge, as it can be their friend
     private void raise(ServerWorld world, NpcEntity caller, LivingEntity target) {
         long now = world.getTime();
@@ -87,10 +94,12 @@ public class NpcAlarm {
         if(offender instanceof PlayerEntity player && isOver(heard, player, now))
             NpcSpeech.tell(caller, player, NpcSpeech.Tone.FOE);
         remember(heard, offender, now);
+        hide(caller, now);
         double range = caller.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
         for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(range), other -> isMate(other, caller))) {
             // One voice for all, those who stay out of it too. They can still call for help when it is their turn
             remember(mate.alarm().heard, offender, now);
+            hide(mate, now);
             LivingEntity fought = mate.getTarget();
             // One in a fight of its own is left to it, and one further from the enemy than it follows would drop it the next tick
             boolean comes = fought == null && mate.isFighter() && follows(mate, target);
@@ -101,6 +110,11 @@ public class NpcAlarm {
                 mate.setAttacker(target);
             }
         }
+    }
+
+    private static void hide(NpcEntity npc, long now) {
+        if(!npc.isFighter())
+            npc.alarm().hidden = now + MEMORY_TICKS;
     }
 
     private static void remember(Map<UUID, Long> ends, Entity enemy, long now) {

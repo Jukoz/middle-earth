@@ -75,7 +75,8 @@ public class WorkGoal extends BoutGoal {
         if(npc.household().links().isEmpty())
             return npc.duties().doing(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP) && isErrand(state) ? place : null;
         Optional<NpcJob.Work> work = work();
-        if(work.isEmpty())
+        // In its free time it is somewhere else
+        if(work.isEmpty() || !npc.household().links().contains(place))
             return null;
         // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
         if(!work.get().stall() || !state.getCollisionShape(world, place).isEmpty())

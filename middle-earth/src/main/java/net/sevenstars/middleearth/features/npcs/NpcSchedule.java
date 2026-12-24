@@ -111,18 +111,24 @@ public class NpcSchedule {
         };
     }
 
-    // Where it should be at now: working and not fighting. A trade's stations in turn, each bed at its own place in the spread, or else where its duties take it
+    // At its bed: to rest, out of the rain in its free time, or in hiding
+    public static boolean staysIn(NpcEntity npc) {
+        Activity activity = activity(npc);
+        return activity == Activity.REST || activity == Activity.IDLE && npc.isTouchingWaterOrRain() || npc.alarm().hides(npc.getEntityWorld().getTime());
+    }
+
+    // Where it should be at now, not fighting. At work a trade's stations in turn, each bed at its own place in the spread, or else where its duties take it
     public static Optional<BlockPos> link(NpcEntity npc) {
         List<BlockPos> links = npc.household().links();
-        if(npc.getTarget() != null || activity(npc) != Activity.WORK)
+        if(npc.getTarget() != null || staysIn(npc))
             return Optional.empty();
-        if(links.isEmpty())
+        if(links.isEmpty() || activity(npc) != Activity.WORK)
             return npc.duties().place();
         long turn = Math.floorMod(npc.getEntityWorld().getTime() + offset(npc.household().bed().get()), (long) WORK_SPELL * links.size());
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
 
-    // Work is at a link, anything else round the bed, close to it at rest or while it gets wet. In a fight the chase ring is round where its duties took it, or its bed
+    // At its place, or with none round the bed, close to it while it stays in. In a fight the chase ring is round where its duties took it, or its bed
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
             // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter has its bed, or where it was born or left, else none
@@ -135,8 +141,7 @@ public class NpcSchedule {
                 npc.setPositionTarget(home, CHASE_RADIUS);
             return;
         }
-        Activity activity = activity(npc);
-        if(activity == null) {
+        if(activity(npc) == null) {
             // Not a resident: a wild NPC loiters round where it was born or left. An egg or a summon keeps the home it was given
             if(npc.isWild())
                 npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
@@ -145,12 +150,11 @@ public class NpcSchedule {
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
-        boolean staysIn = activity == Activity.REST || activity == Activity.IDLE && npc.isTouchingWaterOrRain();
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
             radius = npc.duties().doing(Duties.Kind.ROUND) ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
-        } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
+        } else if(npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
     }

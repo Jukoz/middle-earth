@@ -18,6 +18,9 @@ public class GoHomeGoal extends Goal {
     // Ticks after such a try before a change to the blocks nearby brings another
     private static final int CHANGE_GAP = 60;
 
+    // Its speed when it runs to hide, as it flees
+    private static final double HASTE = 1;
+
     private final NpcEntity npc;
     private final double speed;
     // The home the walk under way is for, and whether its path reaches it
@@ -77,7 +80,7 @@ public class GoHomeGoal extends Goal {
             walkingTo = home;
             reaching = path.reachesTarget();
         }
-        npc.getNavigation().startMovingAlong(path, speed);
+        npc.getNavigation().startMovingAlong(path, npc.alarm().hides(npc.getEntityWorld().getTime()) ? HASTE : speed);
     }
 
     // A walk has failed when it ended with the navigation idle and the walker still out of range; one cut off by another goal, or for a home that has moved, has not

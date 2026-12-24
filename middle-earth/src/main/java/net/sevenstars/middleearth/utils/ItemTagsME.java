@@ -52,4 +52,7 @@ public class ItemTagsME {
     public static TagKey<Item> CHARACTER_HELMET_SHOW_EARS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("character_helmet_should_show_ears"));
     public static TagKey<Item> CHARACTER_HELMET_HIDE_HAIR = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("character_helmet_should_hide_hair"));
     public static TagKey<Item> CHARACTER_HELMET_HIDE_BEARD = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("character_helmet_should_hide_beard"));
+
+    // What an npc is seen eating
+    public static TagKey<Item> NPC_MEALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("npc_meals"));
 }

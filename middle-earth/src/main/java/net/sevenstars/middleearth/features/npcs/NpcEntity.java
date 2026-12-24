@@ -60,6 +60,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.entity.seat.SeatEntity;
+import net.sevenstars.middleearth.features.npcs.ai.CarryGoal;
 import net.sevenstars.middleearth.features.npcs.ai.FishGoal;
 import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
@@ -70,8 +72,10 @@ import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
 import net.sevenstars.middleearth.features.npcs.ai.SidearmGoal;
 import net.sevenstars.middleearth.features.npcs.ai.SightGoal;
+import net.sevenstars.middleearth.features.npcs.ai.SitGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StrikeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StrollGoal;
+import net.sevenstars.middleearth.features.npcs.ai.TalkGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
 import net.sevenstars.middleearth.features.npcs.ai.WatchGoal;
 import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
@@ -87,13 +91,13 @@ import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.pathing.WakeSpot;
 import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
+import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -167,6 +171,9 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(6, new WorkGoal(this));
         goalSelector.add(6, new FishGoal(this));
         goalSelector.add(6, new HuntGoal(this));
+        goalSelector.add(6, new CarryGoal(this));
+        goalSelector.add(6, new SitGoal(this));
+        goalSelector.add(6, new TalkGoal(this));
         goalSelector.add(6, new WatchGoal(this));
         goalSelector.add(7, new StrollGoal(this, 0.6));
         // Stands with a player who comes close, and now and then with another npc
@@ -383,17 +390,21 @@ public class NpcEntity extends PathAwareEntity {
         // Out of a fight wounds heal as a horse's do, most of them by the next day
         if(getTarget() == null && random.nextInt(900) == 0)
             heal(1);
-        // Once a second, staggered
-        if((age + getId()) % 20 == 0) {
+        if(onceASecond()) {
             Residents.check(world, this);
             duties.update(world, this);
             NpcSchedule.setHome(this);
         }
     }
 
+    // Staggered
+    public boolean onceASecond() {
+        return (age + getId()) % 20 == 0;
+    }
+
     // Once a second, and one try in three: a pause between bouts of a few seconds, in which it can glance at someone passing
     public boolean startsBout() {
-        return (age + getId()) % 20 == 0 && random.nextInt(3) == 0 && !hasVehicle();
+        return onceASecond() && random.nextInt(3) == 0 && !hasVehicle();
     }
 
     // Air empties its hand
@@ -717,6 +728,8 @@ public class NpcEntity extends PathAwareEntity {
         super.tickRiding();
         if(getControllingVehicle() instanceof PathAwareEntity mount)
             bodyYaw = mount.bodyYaw;
+        else if(getVehicle() instanceof SeatEntity seat)
+            bodyYaw = seat.getYaw();
     }
 
     @Override

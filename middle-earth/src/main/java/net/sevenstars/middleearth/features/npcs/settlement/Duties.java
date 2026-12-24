@@ -5,6 +5,8 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Util;
@@ -20,6 +22,7 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -29,12 +32,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// Where a guard or one with no station goes in its work hours, one place after another. It moves on when it has been there a while, not by the clock
-// A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt
+// Where a guard or one with no station goes in its work hours, and anybody in its free time, one place after another. It moves on when it has been there a while, not by the clock
+// A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt, and brings home what it found. Free time is spent on seats and in the square
 public class Duties {
     // With the seconds it stays there. A post and a patrol spot are markers, the others it finds
     public enum Kind {
-        POST(50), PATROL(4), ROUND(8), CHORE(25), GATHER(25), CHOP(40), FISH(60), HUNT(40);
+        POST(50), PATROL(4), ROUND(8), CHORE(25), GATHER(25), CHOP(40), FISH(60), HUNT(40), HAUL(3), SIT(90), MEET(40);
 
         private final int stay;
 
@@ -43,7 +46,12 @@ public class Duties {
         }
     }
 
-    record Stop(BlockPos pos, Kind kind) {}
+    // With what it carries there
+    record Stop(BlockPos pos, Kind kind, Item load) {
+        Stop(BlockPos pos, Kind kind) {
+            this(pos, kind, Items.AIR);
+        }
+    }
 
     // Seconds at most on the way to a place, and before it looks again when it found none
     private static final int WALK = 150, RETRY = 8;
@@ -66,6 +74,7 @@ public class Duties {
     private Optional<BlockPos> post = Optional.empty();
     private boolean arrived;
     private int left;
+    private @Nullable Activity during;
 
     // The place for now. Empty off duty and when it finds none
     public Optional<BlockPos> place() {
@@ -74,6 +83,11 @@ public class Duties {
 
     public boolean doing(Kind... kinds) {
         return stop.filter(found -> List.of(kinds).contains(found.kind)).isPresent();
+    }
+
+    // Air when it carries nothing
+    public Item load() {
+        return stop.map(Stop::load).orElse(Items.AIR);
     }
 
     // On its shift, a fight in it included
@@ -85,26 +99,35 @@ public class Duties {
     public void update(ServerWorld world, NpcEntity npc) {
         if(npc.getTarget() != null)
             return;
-        boolean guard = npc.isGuard(), working = NpcSchedule.activity(npc) == Activity.WORK;
+        Activity activity = NpcSchedule.activity(npc);
+        boolean guard = npc.isGuard(), working = activity == Activity.WORK;
         setGuarding(npc, guard && working);
-        if(!working) {
+        // Its trade's stations go by the clock, and a prisoner has nowhere to be
+        boolean kept = activity == null || NpcSchedule.staysIn(npc) || npc.isPrisoner() || working && !npc.household().links().isEmpty();
+        if(kept || activity != during) {
             stop = Optional.empty();
             lap.clear();
             left = 0;
-            return;
         }
-        // Its trade's stations go by the clock, and a lord or a prisoner has nowhere to be
-        if(!npc.household().links().isEmpty() || npc.identity().job().filter(job -> job.value().category() == NpcJob.Category.DUTY).isPresent())
+        during = activity;
+        if(kept)
             return;
         if(!arrived && place().filter(npc.getPositionTarget()::equals).isPresent() && npc.isInPositionTargetRange()) {
             arrived = true;
             left = stop.get().kind.stay;
         }
-        // No way is found from a bed or in the air
-        if(left-- > 0 || npc.isSleeping() || !npc.footed())
+        if(left-- > 0 || npc.isSleeping())
             return;
+        // It gets up first: no way is found from a seat or in the air
+        if(npc.hasVehicle())
+            stop = Optional.empty();
+        if(!npc.footed())
+            return;
+        Optional<Stop> last = arrived ? stop : Optional.empty();
         arrived = false;
-        stop = guard ? next(world, npc) : Errands.errand(world, npc);
+        // A lord's work is his leisure
+        boolean lord = npc.identity().job().filter(job -> job.value().category() == NpcJob.Category.DUTY).isPresent();
+        stop = !working || lord ? Pastimes.pastime(world, npc) : guard ? next(world, npc) : Errands.errand(world, npc, last);
         // With nowhere to go it soon looks again
         left = stop.isPresent() ? WALK : RETRY;
     }
@@ -159,17 +182,22 @@ public class Duties {
     }
 
     // Each marker of the kind in its site, or with no structure each within the longest way of the bed
-    private static List<BlockPos> markers(ServerWorld world, NpcEntity npc, PointOfInterestType kind) {
+    static List<BlockPos> markers(ServerWorld world, NpcEntity npc, PointOfInterestType kind) {
         BlockPos bed = npc.household().bed().orElseThrow();
-        StructureStart site = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
+        StructureStart site = site(world, npc);
         return world.getPointOfInterestStorage().getPositions(type -> type.value() == kind,
                 // By column: a road follows the ground out of its box
                 pos -> world.isPosLoaded(pos) && (!site.hasChildren() || site.getBoundingBox().intersectsXZ(pos.getX(), pos.getZ(), pos.getX(), pos.getZ())),
                 bed, LONGEST, PointOfInterestStorage.OccupationStatus.ANY).collect(Collectors.toList());
     }
 
+    // Without children when its bed is in no structure
+    static StructureStart site(ServerWorld world, NpcEntity npc) {
+        return world.getStructureAccessor().getStructureContaining(npc.household().bed().orElseThrow(), entry -> true);
+    }
+
     // Where the others are bound. Twice the longest way: a marker can be that far from the bed, and one bound for it that far beyond
-    private static Set<BlockPos> taken(ServerWorld world, NpcEntity npc) {
+    static Set<BlockPos> taken(ServerWorld world, NpcEntity npc) {
         Box box = new Box(npc.household().bed().orElseThrow()).expand(2 * LONGEST);
         return world.getEntitiesByClass(NpcEntity.class, box, other -> other != npc).stream().map(NpcEntity::getPositionTarget).collect(Collectors.toCollection(HashSet::new));
     }

@@ -6,6 +6,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
+import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 
 import java.util.EnumSet;
 
@@ -32,7 +33,7 @@ public class WatchGoal extends Goal {
     }
 
     private boolean stands() {
-        return npc.isGuard() && npc.isInPositionTargetRange() && NpcSchedule.atPlace(npc);
+        return Duties.guarding(npc) && npc.isInPositionTargetRange() && NpcSchedule.atPlace(npc);
     }
 
     @Override

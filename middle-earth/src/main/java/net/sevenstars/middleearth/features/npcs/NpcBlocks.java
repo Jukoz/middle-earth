@@ -6,7 +6,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.Item;
 import net.minecraft.world.poi.PointOfInterestType;
+import net.minecraft.registry.Registries;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.block.special.SeatBlock;
 import net.sevenstars.middleearth.common.registration.BlockRegistrar;
 import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlock;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
@@ -19,6 +21,10 @@ public class NpcBlocks {
     // Tickets are not used: who is at a post is known by where the guards are bound
     public static final PointOfInterestType GUARD_POSTS = PointOfInterestHelper.register(MiddleEarth.id("guard_post"), 0, 1, GUARD_POST);
     public static final PointOfInterestType PATROL_SPOTS = PointOfInterestHelper.register(MiddleEarth.id("patrol_spot"), 0, 1, PATROL_SPOT);
+
+    // Every block that can be sat on
+    public static final PointOfInterestType SEATS = PointOfInterestHelper.register(MiddleEarth.id("seat"), 0, 1,
+            Registries.BLOCK.stream().filter(SeatBlock.class::isInstance).toArray(Block[]::new));
 
     private static Block marker(String name) {
         return BlockRegistrar.registerWithItem(name, MarkerBlock::new, AbstractBlock.Settings.create().replaceable().noCollision().dropsNothing().nonOpaque()

@@ -3,6 +3,8 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.Tameable;
 import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -23,7 +25,7 @@ import java.util.stream.Stream;
 
 // Where a resident with no station finds something to do. All of it is only acted: nothing is picked, felled, caught or shot
 public class Errands {
-    private static final List<Duties.Kind> KINDS = List.of(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP, Duties.Kind.FISH, Duties.Kind.HUNT);
+    private static final List<Duties.Kind> KINDS = List.of(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP, Duties.Kind.FISH, Duties.Kind.HUNT, Duties.Kind.MEET);
     // Blocks from its prey a hunter stops at
     private static final int SHOT = 8;
     // Blocks from the bed it goes out on the land, and about the house
@@ -33,8 +35,18 @@ public class Errands {
     private static final int CAST = 3, BANK = 2;
 
     // The first kind, in a random order, with any place here. If it can walk to none of the few it tries it looks again later, as each try is a path search
-    static Optional<Duties.Stop> errand(ServerWorld world, NpcEntity npc) {
+    // After some it first goes home with what it found
+    static Optional<Duties.Stop> errand(ServerWorld world, NpcEntity npc, Optional<Duties.Stop> last) {
+        Optional<Item> found = last.map(stop -> found(world, stop)).filter(item -> item != Items.AIR);
+        if(found.isPresent())
+            return Optional.of(new Duties.Stop(npc.household().bed().orElseThrow(), Duties.Kind.HAUL, found.get()));
         for(Duties.Kind kind : Util.copyShuffled(KINDS.stream(), npc.getRandom())) {
+            if(kind == Duties.Kind.MEET) {
+                Optional<Duties.Stop> square = Pastimes.square(world, npc);
+                if(square.isPresent())
+                    return square;
+                continue;
+            }
             List<BlockPos> places = places(kind, world, npc);
             if(places.isEmpty())
                 continue;
@@ -46,6 +58,14 @@ public class Errands {
         return Optional.empty();
     }
 
+    private static Item found(World world, Duties.Stop stop) {
+        return switch(stop.kind()) {
+            case GATHER, CHOP -> world.getBlockState(stop.pos()).getBlock().asItem();
+            case FISH -> Items.COD;
+            default -> Items.AIR;
+        };
+    }
+
     private static List<BlockPos> places(Duties.Kind kind, ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.household().bed().orElseThrow();
         return switch(kind) {
@@ -54,7 +74,7 @@ public class Errands {
             case CHOP -> land(world, npc, bed).map(top -> trunk(world, top)).flatMap(Optional::stream).toList();
             case FISH -> land(world, npc, bed).filter(top -> bank(world, top)).toList();
             case HUNT -> Util.copyShuffled(prey(npc, new Box(bed).expand(REACH)).stream().map(Entity::getBlockPos), npc.getRandom());
-            case POST, PATROL, ROUND -> throw new IllegalArgumentException(kind + " is no errand");
+            case POST, PATROL, ROUND, HAUL, SIT, MEET -> throw new IllegalArgumentException(kind + " is no errand");
         };
     }
 
