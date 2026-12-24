@@ -10,6 +10,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
+import net.sevenstars.middleearth.features.npcs.NpcBobberEntity;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.fire_of_orthanc.FireOfOrthancEntity;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
@@ -75,6 +76,9 @@ public class EntitiesME {
     public static final EntityType<SmokeRingProjectileEntity> SMOKE_RING_PROJECTILE = registerEntity("smoke_ring_projectile", SmokeRingProjectileEntity::new, SpawnGroup.MISC, 0.5F, 0.5F);
 
     public static final EntityType<SpearEntity> SPEAR = registerEntity("spear", SpearEntity::new, SpawnGroup.MISC, 1f, 1f);
+
+    public static final EntityType<NpcBobberEntity> NPC_BOBBER = register("npc_bobber", EntityType.Builder.<NpcBobberEntity>create(NpcBobberEntity::new, SpawnGroup.MISC)
+            .dropsNothing().disableSaving().disableSummon().dimensions(0.25f, 0.25f).maxTrackingRange(4).trackingTickInterval(5));
 
     // Seat
     public static final EntityType<SeatEntity> SEAT_ENTITY = register("seat_entity", EntityType.Builder.create(SeatEntity::new, SpawnGroup.MISC).dimensions(0.1F, 0.1F));

@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.block.entity.BlockEntityType;
+import net.sevenstars.middleearth.features.npcs.renderer.NpcBobberRenderer;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.config.ServerConfigME;
@@ -149,6 +150,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesME.SPEAR, SpearEntityRenderer::new);
         EntityRendererRegistry.register(EntitiesME.BOULDER, BoulderEntityRenderer::new);
         EntityRendererRegistry.register(EntitiesME.SMOKE_RING_PROJECTILE, SmokeRingProjectileRenderer::new);
+        EntityRendererRegistry.register(EntitiesME.NPC_BOBBER, NpcBobberRenderer::new);
         EntityRendererRegistry.register(EntitiesME.WEB, FlyingItemEntityRenderer::new);
 
         EntityRendererRegistry.register(EntitiesME.SEAT_ENTITY, SeatRenderer::new);

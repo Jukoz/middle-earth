@@ -1,26 +1,34 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.NpcBobberEntity;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import net.sevenstars.middleearth.features.npcs.settlement.Errands;
+import org.jetbrains.annotations.Nullable;
 
-// On a bank it casts, waits and reels in, with nothing on the line. There is no bobber: vanilla's needs a player
+// On a bank it casts, waits and reels in, with nothing on the line
 public class FishGoal extends WorkGoal {
     private static final int BOUT = 500;
     // Ticks the line is out, and between two casts
     private static final int WAIT = 100, WAIT_SPREAD = 80, REST = 30;
+    // Vanilla's rod with the line out, which it shows only for a player
+    private static final Identifier CAST_ROD = MiddleEarth.id("fishing_rod_cast");
 
     private BlockPos water;
-    private boolean cast;
+    // On the water or on its way there, null with the line in
+    private @Nullable NpcBobberEntity bobber;
 
     public FishGoal(NpcEntity npc) {
         super(npc, BOUT);
@@ -43,22 +51,38 @@ public class FishGoal extends WorkGoal {
     }
 
     @Override
-    public void start() {
-        super.start();
-        cast = false;
-    }
-
-    @Override
     protected int stroke(ServerWorld world) {
-        cast = !cast;
         npc.swingHand(Hand.MAIN_HAND);
-        play(world, npc.getBlockPos(), cast ? SoundEvents.ENTITY_FISHING_BOBBER_THROW : SoundEvents.ENTITY_FISHING_BOBBER_RETRIEVE, 0.5f);
-        play(world, water, SoundEvents.ENTITY_FISHING_BOBBER_SPLASH, 0.15f);
-        world.spawnParticles(ParticleTypes.SPLASH, water.getX() + 0.5, water.getY() + 1, water.getZ() + 0.5, 8, 0.1, 0, 0.1, 0);
+        boolean cast = bobber == null;
+        if(cast)
+            castOut();
+        else
+            reelIn();
+        world.playSound(null, npc.getBlockPos(), cast ? SoundEvents.ENTITY_FISHING_BOBBER_THROW : SoundEvents.ENTITY_FISHING_BOBBER_RETRIEVE, SoundCategory.NEUTRAL, 0.5f, 1);
         return cast ? WAIT + npc.getRandom().nextInt(WAIT_SPREAD + 1) : REST;
     }
 
-    private static void play(ServerWorld world, BlockPos pos, SoundEvent sound, float volume) {
-        world.playSound(null, pos, sound, SoundCategory.NEUTRAL, volume, 1);
+    @Override
+    public void stop() {
+        if(bobber != null)
+            reelIn();
+        super.stop();
+    }
+
+    private void castOut() {
+        bobber = NpcBobberEntity.cast(npc, water);
+        showRod(CAST_ROD);
+    }
+
+    private void reelIn() {
+        bobber.discard();
+        bobber = null;
+        showRod(Items.FISHING_ROD.getComponents().get(DataComponentTypes.ITEM_MODEL));
+    }
+
+    private void showRod(Identifier model) {
+        ItemStack held = npc.getMainHandStack();
+        if(held.isOf(Items.FISHING_ROD))
+            held.set(DataComponentTypes.ITEM_MODEL, model);
     }
 }
