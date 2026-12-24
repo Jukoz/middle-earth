@@ -28,11 +28,17 @@ public class StrollGoal extends WanderAroundFarGoal {
         return target == null || mob.isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
     }
 
+    // Not in a fight: the melee goal rests up to a second between two chases
+    @Override
+    public boolean canStart() {
+        return npc.getTarget() == null && super.canStart();
+    }
+
     // Over when its home has moved, as at the start of work: it would walk past its station and out again
     @Override
     public boolean shouldContinue() {
         BlockPos end = mob.getNavigation().getTargetPos();
-        return super.shouldContinue() && end != null && mob.isInPositionTargetRange(end);
+        return npc.getTarget() == null && super.shouldContinue() && end != null && mob.isInPositionTargetRange(end);
     }
 
     // Most spots indoors are out of reach, so walk part of the way instead
