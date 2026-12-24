@@ -16,9 +16,9 @@ public class TrollShawBiomeEventPool {
                 new WildSpawnEventData(EntitiesME.STONE_TROLL).withSameEntity(3, 256).requireNight().requireSky().withEntitySurfaceOnly(),
                 new WildSpawnEventData(EntitiesME.GREAT_HORN).withSameEntity(3, 256).requireSky(),
                 // A goblin warrior with its scouts and a gatherer
-                new WildSpawnEventData(WildGoblinNpcClassPool.WARRIOR, List.of(
+                new WildSpawnEventData(WildGoblinNpcClassPool.WARRIOR,
                         new PartyMember(WildGoblinNpcClassPool.SCOUT, 1, 2),
-                        new PartyMember(WildGoblinNpcClassPool.GATHERER, 0, 1))).requireNight().requireSky()
+                        new PartyMember(WildGoblinNpcClassPool.GATHERER, 0, 1)).requireNight().requireSky()
         ));
     }
 }

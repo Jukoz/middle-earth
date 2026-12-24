@@ -122,9 +122,9 @@ public class WildSpawnEventData {
         this.entityType = Registries.ENTITY_TYPE.getId(entityType);
     }
 
-    public WildSpawnEventData(RegistryKey<NpcClass> npcClass, List<PartyMember> party) {
+    public WildSpawnEventData(RegistryKey<NpcClass> npcClass, PartyMember... party) {
         this.npcClass = npcClass;
-        this.party = List.copyOf(party);
+        this.party = List.of(party);
     }
 
     // An NPC row names the class that leads, a beast row its type. Wild folk are only placed on the surface
