@@ -867,7 +867,9 @@ public class BlockModelProvider extends FabricModelProvider {
 
     private static void registerMarker(BlockStateModelGenerator blockStateModelGenerator, Block block, Identifier texture) {
         blockStateModelGenerator.registerBuiltinWithParticle(block, texture);
-        blockStateModelGenerator.registerItemModel(block.asItem(), Models.GENERATED.upload(block.asItem(), TextureMap.layer0(texture), blockStateModelGenerator.modelCollector));
+        // Two models: one cannot mix item and block textures
+        Identifier icon = Models.CUBE_ALL.upload(ModelIds.getItemModelId(block.asItem()), TextureMap.all(texture), blockStateModelGenerator.modelCollector);
+        blockStateModelGenerator.itemModelOutput.accept(block.asItem(), ItemModels.composite(ItemModels.basic(ModelIds.getBlockModelId(Blocks.GLASS)), ItemModels.basic(icon)));
     }
 
     @Override
