@@ -14,6 +14,7 @@ import net.minecraft.world.attribute.timeline.TrackEvaluator;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import org.jetbrains.annotations.Nullable;
@@ -27,9 +28,11 @@ public class NpcSchedule {
     // Blocks round the bed that its resident keeps to when idle
     public static final int HOME_RADIUS = 32;
     // Blocks round a link, or a bed at rest, that count as being at it
-    private static final int STATION_RADIUS = 2;
+    public static final int STATION_RADIUS = 2;
     // Blocks round a link for one who finds somebody standing at it: the room before a station can be a single cell
     private static final int SHARED_RADIUS = 3;
+    // Blocks round a stop on a guard's rounds, which can be somebody's station or behind the bars of a cell
+    private static final int ROUND_RADIUS = 5;
     private static final double BESIDE = 1.5;
     // Ticks at one link before the next
     private static final int WORK_SPELL = 600;
@@ -103,16 +106,18 @@ public class NpcSchedule {
             case SHIFTS -> {
                 // The second watch is the first half a period later. A watch comes on duty on the hour and goes off late by its bed's offset, so one is always on
                 long shifted = time + (npc.household().watch().orElse(Watch.FIRST) == Watch.SECOND ? half : 0);
-                yield watch.get(shifted) == Activity.WORK || watch.get(shifted - offset(head)) == Activity.WORK ? Activity.WORK : Activity.REST;
+                yield watch.get(shifted) == Activity.WORK ? Activity.WORK : watch.get(shifted - offset(head));
             }
         };
     }
 
-    // The link it should be at now: working, not fighting, each bed turning to the next at its own place in the spread
+    // Where it should be at now: working and not fighting. A trade's stations in turn, each bed at its own place in the spread, or else where its duties take it
     public static Optional<BlockPos> link(NpcEntity npc) {
         List<BlockPos> links = npc.household().links();
-        if(links.isEmpty() || npc.getTarget() != null || activity(npc) != Activity.WORK)
+        if(npc.getTarget() != null || activity(npc) != Activity.WORK)
             return Optional.empty();
+        if(links.isEmpty() || Duties.guards(npc))
+            return npc.duties().place();
         long turn = Math.floorMod(npc.getEntityWorld().getTime() + offset(npc.household().bed().get()), (long) WORK_SPELL * links.size());
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
@@ -120,10 +125,10 @@ public class NpcSchedule {
     // Work is at a link, anything else round the bed, close to it at rest or while it gets wet. In a fight the point it fought from stays as the chase ring's centre
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
-            // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter keeps the point it fought from, else where it was born or left, else none
+            // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter keeps the post it fought from or else its bed, or where it was born or left, else none
             BlockPos home = null;
             if(npc.fights())
-                home = !npc.isResident() ? npc.wildHome() : npc.hasPositionTarget() ? npc.getPositionTarget() : npc.household().bed().get();
+                home = !npc.isResident() ? npc.wildHome() : npc.household().links().contains(npc.getPositionTarget()) ? npc.getPositionTarget() : npc.household().bed().get();
             if(home == null)
                 npc.clearPositionTarget();
             else
@@ -144,7 +149,8 @@ public class NpcSchedule {
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
-            radius = shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
+            boolean round = Duties.guards(npc) && !npc.household().links().contains(home);
+            radius = round ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
         } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
@@ -164,6 +170,11 @@ public class NpcSchedule {
     // Holding one of its links. In a fight the link stays as the chase ring's centre
     public static boolean atLink(NpcEntity npc) {
         return npc.getTarget() == null && npc.household().links().contains(npc.getPositionTarget());
+    }
+
+    // Holding the chore it found
+    public static boolean atChore(NpcEntity npc) {
+        return npc.household().links().isEmpty() && !npc.isFighter() && link(npc).filter(npc.getPositionTarget()::equals).isPresent();
     }
 
     // An enemy a fighter may take on sight: in view inside the ring round its home point

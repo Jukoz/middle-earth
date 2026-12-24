@@ -70,6 +70,7 @@ import net.sevenstars.middleearth.features.npcs.ai.SightGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StrikeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StrollGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
+import net.sevenstars.middleearth.features.npcs.ai.WatchGoal;
 import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
@@ -81,6 +82,7 @@ import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcPathNodeMaker;
 import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.pathing.WakeSpot;
+import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
@@ -117,6 +119,7 @@ public class NpcEntity extends PathAwareEntity {
     private boolean takesStairs;
     // What it swaps the weapon in its hand for, a blade beside a bow
     private ItemStack sidearm = ItemStack.EMPTY;
+    private final Duties duties = new Duties();
     // The age from which a shield that an axe's blow knocked down may be raised again
     private int shieldDownUntil;
 
@@ -154,6 +157,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this, 0.6));
         goalSelector.add(6, new WorkGoal(this));
+        goalSelector.add(6, new WatchGoal(this));
         goalSelector.add(7, new StrollGoal(this, 0.6));
         // Stands with a player who comes close, and now and then with another npc
         goalSelector.add(8, new StopAndLookAtEntityGoal(this, PlayerEntity.class, 3, 1));
@@ -214,6 +218,10 @@ public class NpcEntity extends PathAwareEntity {
 
     public NpcHousehold household() {
         return household;
+    }
+
+    public Duties duties() {
+        return duties;
     }
 
     public boolean isWild() {
@@ -365,6 +373,7 @@ public class NpcEntity extends PathAwareEntity {
         // Once a second, staggered
         if((age + getId()) % 20 == 0) {
             Residents.check(world, this);
+            duties.update(world, this);
             NpcSchedule.setHome(this);
         }
     }

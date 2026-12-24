@@ -15,6 +15,8 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FluidFillable;
+import net.minecraft.block.PlantBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.registry.Registries;
@@ -71,6 +73,11 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         var cobwebs = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "cobwebs")));
         var notMineableWithPickaxe = valueLookupBuilder(BlockTagsME.NOT_MINEABLE_WITH_PICKAXE);
+
+        // Plants on land to forage at, and chores about the house
+        valueLookupBuilder(BlockTagsME.NPC_CHORES)
+                .add(Registries.BLOCK.stream().filter(block -> block instanceof PlantBlock && !(block instanceof FluidFillable)).toArray(Block[]::new))
+                .add(Blocks.BARREL, StorageBlocks.THIN_BARREL, Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.COMPOSTER, Blocks.CRAFTING_TABLE);
 
         mineableAxe.add(MineableAxe.blocks.toArray(new Block[0]));
         mineablePickaxe.add(MineablePickaxe.blocks.toArray(new Block[0]));

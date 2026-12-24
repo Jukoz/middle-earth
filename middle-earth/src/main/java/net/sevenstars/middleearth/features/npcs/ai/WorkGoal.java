@@ -16,12 +16,14 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.Optional;
 
 // At its station in work hours it faces the block and works it, a stroke on an interval, for a job with work. Nothing is made
+// One with no station does the same with bare hands at the chore it found
 // A stall is linked by the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
 // A goal and not a look set once a second, as the look control turns back to the body after two ticks
 public class WorkGoal extends Goal {
@@ -45,15 +47,16 @@ public class WorkGoal extends Goal {
     // Once a second, and one try in three: a pause between bouts of a few seconds, in which it can glance at someone passing
     @Override
     public boolean canStart() {
-        if((npc.age + npc.getId()) % 20 != 0 || npc.getRandom().nextInt(3) != 0 || npc.hasVehicle() || !NpcSchedule.atLink(npc) || !npc.isInPositionTargetRange())
-            return false;
-        Optional<NpcJob.Work> work = npc.identity().job().flatMap(job -> job.value().work());
-        if(work.isEmpty())
+        if((npc.age + npc.getId()) % 20 != 0 || npc.getRandom().nextInt(3) != 0 || npc.hasVehicle() || npc.getTarget() != null || !npc.isInPositionTargetRange())
             return false;
         link = npc.getPositionTarget();
         World world = npc.getEntityWorld();
+        Optional<NpcJob.Work> work = npc.identity().job().flatMap(job -> job.value().work());
+        boolean chore = NpcSchedule.atChore(npc) && world.getBlockState(link).isIn(BlockTagsME.NPC_CHORES);
+        if(!chore && (work.isEmpty() || !NpcSchedule.atLink(npc)))
+            return false;
         // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
-        boolean stall = work.get().stall() && world.getBlockState(link).getCollisionShape(world, link).isEmpty();
+        boolean stall = !chore && work.get().stall() && world.getBlockState(link).getCollisionShape(world, link).isEmpty();
         if(stall && world.getEntitiesByClass(AnimalEntity.class, new Box(link).expand(STALL_REACH), Entity::isAlive).isEmpty())
             return false;
         block = stall ? link.down() : link;
