@@ -55,7 +55,7 @@ public class NpcAlarm {
         return from != null && from.count > FORGIVEN && from.lapse > now;
     }
 
-    // A commoner that heard of an enemy a short while ago. It keeps to its house, or with none to where it belongs
+    // A commoner that heard of an enemy a short while ago. It keeps to its house, or stays where it is while an enemy is near its bed
     public static boolean hides(NpcEntity npc) {
         return !npc.isFighter() && npc.alarm().known(npc.getEntityWorld()).findAny().isPresent();
     }

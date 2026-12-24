@@ -29,6 +29,6 @@ public class MournGoal extends Goal {
 
     @Override
     public void tick() {
-        npc.duties().fallen().map(Vec3d::ofBottomCenter).ifPresent(ground -> npc.getLookControl().lookAt(ground.x, ground.y, ground.z));
+        npc.duties().grave().map(Vec3d::ofBottomCenter).ifPresent(ground -> npc.getLookControl().lookAt(ground.x, ground.y, ground.z));
     }
 }

@@ -125,7 +125,7 @@ public class NpcSchedule {
         return activity(npc) == Activity.REST && !NpcAlarm.hides(npc) && !npc.duties().mourns();
     }
 
-    // At its bed: to rest or for shelter
+    // Due at its bed: to rest or for shelter
     public static boolean staysIn(NpcEntity npc) {
         return rests(npc) || takesShelter(npc);
     }
@@ -150,7 +150,7 @@ public class NpcSchedule {
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
 
-    // At its place, or with none round the bed, close to it while it stays in.
+    // At its place, or with none round the bed, close to it while it stays in. One that hides stays where it is while an enemy is near its bed
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
             chaseCentre(npc).ifPresentOrElse(centre -> npc.setPositionTarget(centre, CHASE_RADIUS), npc::clearPositionTarget);
@@ -165,15 +165,14 @@ public class NpcSchedule {
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
-        // It does not run into the enemy to hide
-        if(NpcAlarm.hides(npc) && NpcAlarm.isUnsafe(npc, home)) {
-            npc.setPositionTarget(npc.getBlockPos(), STATION_RADIUS);
-            return;
-        }
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
             radius = npc.duties().doing(Duties.Kind.ROUND) ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
+        } else if(NpcAlarm.hides(npc) && NpcAlarm.isUnsafe(npc, home)) {
+            // It does not run into the enemy to hide
+            home = npc.getBlockPos();
+            radius = STATION_RADIUS;
         } else if(npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);
