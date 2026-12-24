@@ -100,7 +100,7 @@ public class GoHomeGoal extends Goal {
     }
 
     private double speed() {
-        return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && NpcSchedule.staysIn(npc) ? haste : speed;
+        return NpcSchedule.takesShelter(npc) ? haste : speed;
     }
 
     // A walk has failed when it ended with the navigation idle and the walker still out of range; one cut off by another goal, or for a home that has moved, has not

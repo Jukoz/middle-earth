@@ -68,7 +68,7 @@ public class Errands {
             case FISH -> Optional.of(Items.COD);
             case CHORE, HUNT, HAUL, MEET, SIT, POST, PATROL, ROUND -> Optional.empty();
         };
-        return load.map(item -> new Duties.Stop(npc.household().bed().orElseThrow(), Duties.Kind.HAUL).with(item));
+        return load.map(item -> new Duties.Stop(npc.household().bed().orElseThrow(), Duties.Kind.HAUL, Optional.of(item)));
     }
 
     private static List<BlockPos> chores(ServerWorld world, NpcEntity npc) {
@@ -89,14 +89,9 @@ public class Errands {
         BlockPos log = top.down();
         if(!Duties.Kind.CHOP.isDoneTo(world.getBlockState(log)) || world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, top).getY() <= top.getY())
             return Optional.empty();
-        while(Duties.Kind.CHOP.isDoneTo(world.getBlockState(log.down())) && bare(world, log.down()))
+        while(Duties.Kind.CHOP.isDoneTo(world.getBlockState(log.down())) && Spots.bare(world, log.down()))
             log = log.down();
         return Optional.of(log);
-    }
-
-    // Not sunk in the ground
-    private static boolean bare(World world, BlockPos log) {
-        return Direction.Type.HORIZONTAL.stream().map(log::offset).anyMatch(side -> world.getBlockState(side).getCollisionShape(world, side).isEmpty());
     }
 
     private static boolean bank(World world, BlockPos top) {

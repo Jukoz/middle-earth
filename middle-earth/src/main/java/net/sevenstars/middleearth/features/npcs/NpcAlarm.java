@@ -114,7 +114,7 @@ public class NpcAlarm {
             raise(world, caller, target);
     }
 
-    // Commoners hide, the caller too once it is out of danger. Each helper is told the enemy struck it, and its revenge goal does the rest
+    // Commoners hide, the caller too once it is out of danger. A fighter with nobody to fight goes for the enemy by its search goal
     // A player with a grudge is called on too when no faction makes it an enemy, and the helpers share the grudge, as it can be their friend
     private void raise(ServerWorld world, NpcEntity caller, LivingEntity target) {
         long now = world.getTime();
@@ -130,14 +130,14 @@ public class NpcAlarm {
             // One voice for all, those who stay out of it too. They can still call for help when it is their turn
             remember(mate.alarm().heard, offender, now);
             LivingEntity fought = mate.getTarget();
-            // One in a fight of its own is left to it, and one further from the enemy than it goes for it would drop it the next tick
+            // One in a fight of its own is left to it, and one further from the enemy than it goes for it stays out of it
             boolean comes = fought == null && mate.isFighter() && mate.isInRange(target, NpcSchedule.CHASE_RADIUS);
-            if(wronged && (comes || fought != null && NpcRelations.judged(fought) == offender))
-                mate.alarm().bearGrudge(offender, now);
-            if(comes) {
+            // So that it does not call again itself
+            if(comes)
                 remember(mate.alarm().called, offender, now);
-                mate.setAttacker(target);
-            }
+            // One with no quarrel of its own takes up the caller's, a friend only a wronged player's
+            if((comes || fought != null && NpcRelations.judged(fought) == offender) && (wronged || !NpcRelations.regards(mate, offender).isFriendly()))
+                mate.alarm().bearGrudge(offender, now);
         }
     }
 

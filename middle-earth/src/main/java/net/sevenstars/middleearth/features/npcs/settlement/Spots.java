@@ -74,6 +74,11 @@ public class Spots {
         return world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP);
     }
 
+    // Open to a side: a log not sunk in the ground, or the floor of a fountain's rim or a low wall, where a step is a drop or into the water
+    static boolean bare(World world, BlockPos block) {
+        return Direction.Type.HORIZONTAL.stream().map(block::offset).anyMatch(side -> world.getBlockState(side).getCollisionShape(world, side).isEmpty());
+    }
+
     static Optional<Duties.Stop> reachable(NpcEntity npc, List<BlockPos> places, Duties.Kind kind) {
         return firstPath(npc, places, 1).map(path -> new Duties.Stop(path.getTarget(), kind));
     }

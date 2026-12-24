@@ -7,6 +7,9 @@ import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 
 // Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper wakes only to a blow or a call
 public class SightGoal extends ActiveTargetGoal<LivingEntity> {
+    // Ticks it keeps an enemy out of sight, as vanilla's revenge goal does
+    static final int UNSEEN = 300;
+
     private final NpcEntity npc;
 
     public SightGoal(NpcEntity npc) {
@@ -19,11 +22,11 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
         return npc.isFighter() && !npc.isSleeping() && super.canStart();
     }
 
-    // Kept when something else clears it, and for as long out of sight, as vanilla's revenge goal does: the safe way round can hide the enemy
+    // Kept when something else clears it, and a while out of sight: the safe way round can hide the enemy
     @Override
     public void start() {
         super.start();
         target = targetEntity;
-        maxTimeWithoutVisibility = 300;
+        maxTimeWithoutVisibility = UNSEEN;
     }
 }

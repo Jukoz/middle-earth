@@ -111,9 +111,14 @@ public class NpcSchedule {
         };
     }
 
-    // At its bed: to rest, in hiding, or out of the rain unless it is on guard or works at its stations. Wading is not rain
+    // In hiding, or out of the rain unless it is on guard or works at its stations. Wading is not rain
+    public static boolean takesShelter(NpcEntity npc) {
+        return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !atTrade(npc) && !onShift(npc);
+    }
+
+    // At its bed: to rest or for shelter
     public static boolean staysIn(NpcEntity npc) {
-        return activity(npc) == Activity.REST || NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !atTrade(npc) && !onShift(npc);
+        return activity(npc) == Activity.REST || takesShelter(npc);
     }
 
     public static boolean onShift(NpcEntity npc) {

@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 
 import java.util.EnumSet;
 
-// A fighter with nobody left to fight goes after an enemy its site was called about, out of sight and out of its bed too
+// Answers a call: a fighter with nobody to fight goes after the enemy, out of sight and out of its bed too
 public class SearchGoal extends TrackTargetGoal {
     private final NpcEntity npc;
 
@@ -15,8 +15,7 @@ public class SearchGoal extends TrackTargetGoal {
         super(npc, true);
         this.npc = npc;
         setControls(EnumSet.of(Control.TARGET));
-        // As SightGoal's
-        setMaxTimeWithoutVisibility(300);
+        setMaxTimeWithoutVisibility(SightGoal.UNSEEN);
     }
 
     @Override

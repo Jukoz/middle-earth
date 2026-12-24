@@ -64,10 +64,6 @@ public class Duties {
         Stop(BlockPos pos, Kind kind) {
             this(pos, kind, Optional.empty());
         }
-
-        Stop with(Item load) {
-            return new Stop(pos, kind, Optional.of(load));
-        }
     }
 
     // Seconds at most on the way to a place, and before it looks again when it found none or chose to stroll

@@ -192,7 +192,7 @@ public class NpcEntity extends PathAwareEntity {
                 return target != null && predicate.test(getServerWorld(mob), mob, target);
             }
 
-            // One struck or called goes further for it than it sees, as far as the chase
+            // One struck goes further for it than it sees, as far as the chase
             @Override
             protected double getFollowRange() {
                 return isFighter() ? NpcSchedule.CHASE_RADIUS : super.getFollowRange();
