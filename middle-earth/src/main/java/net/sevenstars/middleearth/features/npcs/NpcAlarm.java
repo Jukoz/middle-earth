@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs;
 import net.minecraft.SharedConstants;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
@@ -65,17 +66,17 @@ public class NpcAlarm {
     }
 
     // The bed it hides at: its own, the nearest of a neighbour while an enemy it heard of is near that, or its own again when each has one near
+    // At a neighbour's it stays there until an enemy comes near or the alarm is over
     public static BlockPos shelter(NpcEntity npc) {
         BlockPos own = npc.household().bed().orElseThrow();
         List<LivingEntity> enemies = npc.alarm().known(npc.getEntityWorld()).toList();
         Predicate<BlockPos> safe = bed -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), UNSAFE));
-        if(safe.test(own))
-            return own;
         List<BlockPos> beds = mates(npc, NEIGHBOUR).stream().flatMap(mate -> mate.household().bed().stream())
                 .filter(bed -> safe.test(bed) && Residents.tagged(npc.getEntityWorld(), bed)).toList();
-        // It keeps to the one it is on its way to
         BlockPos bound = npc.getPositionTarget();
-        return beds.contains(bound) ? bound : beds.stream().min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))).orElse(own);
+        if(beds.contains(bound))
+            return bound;
+        return safe.test(own) ? own : beds.stream().min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))).orElse(own);
     }
 
     // One it heard of a short while ago
@@ -83,15 +84,20 @@ public class NpcAlarm {
         return pick(npc, npc.alarm().known(npc.getEntityWorld()));
     }
 
-    // Of those it may go for, in sight or not, the nearest that not enough others are on, or else the nearest
+    // Of those it may go for, in sight or not, the nearest that not enough others are on, or else the nearest. One after a commoner comes before the others
     public static <T extends LivingEntity> Optional<T> pick(NpcEntity npc, Stream<T> among) {
         List<T> enemies = among.filter(enemy -> NpcSchedule.inChase(npc, enemy) && npc.canTarget(enemy))
-                .sorted(Comparator.comparingDouble(npc::squaredDistanceTo)).toList();
+                .sorted(Comparator.<T, Boolean>comparing(enemy -> !huntsCommoner(enemy)).thenComparingDouble(npc::squaredDistanceTo)).toList();
         return enemies.stream().filter(enemy -> !isTakenOn(npc, enemy)).findFirst().or(() -> enemies.stream().findFirst());
     }
 
+    private static boolean huntsCommoner(LivingEntity enemy) {
+        return enemy instanceof MobEntity mob && mob.getTarget() instanceof NpcEntity victim && !victim.isFighter();
+    }
+
+    // Those who run from it are not on it
     private static boolean isTakenOn(NpcEntity npc, LivingEntity enemy) {
-        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, enemy.getBoundingBox().expand(NpcSchedule.CALL_RADIUS), other -> other != npc && other.getTarget() == enemy).size() >= ENOUGH;
+        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, enemy.getBoundingBox().expand(NpcSchedule.CALL_RADIUS), other -> other != npc && other.getTarget() == enemy && other.fights()).size() >= ENOUGH;
     }
 
     // One it heard of is no news to call about, or an enemy nobody finds would be looked for without end

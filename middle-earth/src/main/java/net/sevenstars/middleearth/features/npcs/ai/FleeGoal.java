@@ -6,6 +6,7 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 
@@ -166,8 +167,11 @@ public class FleeGoal extends Goal {
         return path == null && (!goesBack || struck()) ? away(enemy, refuge) : path;
     }
 
+    // Towards the bed it hides at, unless the enemy is there
     private @Nullable Path away(LivingEntity enemy, Optional<Refuge> refuge) {
-        Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.map(r -> r.keeps(npc, pos)).orElse(true), pos -> pos.getSquaredDistance(enemy.getEntityPos()));
+        Optional<Vec3d> shelter = npc.household().bed().map(bed -> NpcAlarm.shelter(npc).toCenterPos()).filter(bed -> !enemy.getEntityPos().isInRange(bed, NEAR));
+        Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.map(r -> r.keeps(npc, pos)).orElse(true),
+                pos -> Math.sqrt(pos.getSquaredDistance(enemy.getEntityPos())) - shelter.map(bed -> Math.sqrt(pos.getSquaredDistance(bed))).orElse(0.0));
         return path != null && distance(path, enemy.getEntityPos()) >= npc.distanceTo(enemy) + GAIN ? path : null;
     }
 
