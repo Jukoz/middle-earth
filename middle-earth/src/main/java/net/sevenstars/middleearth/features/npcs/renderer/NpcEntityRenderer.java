@@ -89,6 +89,9 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
             state.equippedChestStack = ItemStack.EMPTY;
             state.equippedLegsStack = ItemStack.EMPTY;
             state.equippedFeetStack = ItemStack.EMPTY;
+        }
+        // A sleeper has laid down what it holds
+        if(npc.isSleeping() || !state.within(ClientConfigME.LOD_NPC_ARMOR_DISTANCE)) {
             state.leftHandItemState.clear();
             state.rightHandItemState.clear();
         }
@@ -103,6 +106,8 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     // A two-handed pose takes the other arm as well, as a player's does: the off arm only holds what it holds
     @Override
     protected ArmPose getArmPose(NpcEntity npc, Arm arm) {
+        if(npc.isSleeping())
+            return ArmPose.EMPTY;
         if(arm != npc.getMainArm() && handPose(npc, npc.getMainArm()).isTwoHanded())
             return npc.getStackInArm(arm).isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
         return handPose(npc, arm);
