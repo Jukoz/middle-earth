@@ -167,11 +167,11 @@ public class FleeGoal extends Goal {
         return path == null && (!goesBack || struck()) ? away(enemy, refuge) : path;
     }
 
-    // Towards the bed it hides at, if one is safe
+    // Towards the nearest fighter of its own, or it would bring the enemy to a neighbour
     private @Nullable Path away(LivingEntity enemy, Optional<Refuge> refuge) {
-        Optional<Vec3d> shelter = NpcAlarm.shelter(npc).map(BlockPos::toCenterPos);
+        Optional<Vec3d> helper = NpcAlarm.helper(npc).map(NpcEntity::getEntityPos);
         Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.map(r -> r.keeps(npc, pos)).orElse(true),
-                pos -> distance(pos, enemy.getEntityPos()) - shelter.map(bed -> distance(pos, bed)).orElse(0.0));
+                pos -> distance(pos, enemy.getEntityPos()) - helper.map(spot -> distance(pos, spot)).orElse(0.0));
         return path != null && distance(path, enemy.getEntityPos()) >= npc.distanceTo(enemy) + GAIN ? path : null;
     }
 

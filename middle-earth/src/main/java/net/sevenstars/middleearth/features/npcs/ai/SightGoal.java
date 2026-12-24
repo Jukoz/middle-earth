@@ -30,6 +30,15 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
         targetEntity = NpcAlarm.pick(npc, getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate.setBaseMaxDistance(range), npc, getSearchBox(range)).stream()).orElse(null);
     }
 
+    // One further off is let go for one it would pass by
+    @Override
+    public boolean shouldContinue() {
+        LivingEntity enemy = npc.getTarget();
+        boolean passes = enemy != null && !npc.isInRange(enemy, NpcAlarm.BESIDE)
+                && !getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate, npc, npc.getBoundingBox().expand(NpcAlarm.BESIDE)).isEmpty();
+        return !passes && super.shouldContinue();
+    }
+
     // Kept when something else clears it, and a while out of sight: the safe way round can hide the enemy
     @Override
     public void start() {

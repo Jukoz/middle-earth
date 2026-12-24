@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Predicate;
+import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 
 public class NpcAlarm {
@@ -31,12 +31,18 @@ public class NpcAlarm {
     private static final double SHUN_RANGE = 32;
     // Blocks from a bed within which an enemy keeps one that hides away from it
     private static final double UNSAFE = 24;
+    // Blocks from the bed it hides at within which an enemy drives it out
+    private static final double AT_DOOR = 8;
     // Blocks within which a neighbour is whose bed it may run to instead
     private static final double NEIGHBOUR = 64;
     // Blocks round an enemy within which its band is called about with it
     private static final double BAND_RANGE = 16;
     // On one enemy, before the next goes for another
     private static final int ENOUGH = 2;
+    // Blocks within which an enemy is not left to others or passed by
+    public static final double BESIDE = 4;
+    // Blocks by which one after a commoner counts as nearer
+    private static final double RESCUE = 8;
     // Blocks from one who fell within which the others come to the spot
     private static final double MOURN_RANGE = 32;
 
@@ -66,17 +72,23 @@ public class NpcAlarm {
     }
 
     // The bed it hides at: its own, or the nearest of a neighbour while an enemy is near that. None when each has one near
-    // At a neighbour's it stays there until an enemy comes near or the alarm is over
+    // At a neighbour's it stays there until an enemy is at the door or the alarm is over
     public static Optional<BlockPos> shelter(NpcEntity npc) {
-        List<LivingEntity> enemies = Stream.concat(npc.alarm().known(npc.getEntityWorld()), Stream.ofNullable(npc.getTarget())).toList();
-        Predicate<BlockPos> safe = bed -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), UNSAFE));
+        List<LivingEntity> enemies = npc.alarm().known(npc.getEntityWorld()).toList();
+        BiPredicate<BlockPos, Double> clear = (bed, range) -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), range));
         List<BlockPos> beds = mates(npc, NEIGHBOUR).stream().flatMap(mate -> mate.household().bed().stream())
-                .filter(bed -> safe.test(bed) && Residents.tagged(npc.getEntityWorld(), bed)).toList();
+                .filter(bed -> Residents.tagged(npc.getEntityWorld(), bed)).toList();
         // The last one it chose: the spot stays when a flight clears the home point
         BlockPos bound = npc.getPositionTarget();
-        if(beds.contains(bound))
+        if(beds.contains(bound) && clear.test(bound, AT_DOOR))
             return Optional.of(bound);
-        return npc.household().bed().filter(safe).or(() -> beds.stream().min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))));
+        return npc.household().bed().filter(bed -> clear.test(bed, UNSAFE))
+                .or(() -> beds.stream().filter(bed -> clear.test(bed, UNSAFE)).min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))));
+    }
+
+    // Whom one in flight runs to
+    public static Optional<NpcEntity> helper(NpcEntity npc) {
+        return mates(npc, NpcSchedule.CALL_RADIUS).stream().filter(mate -> mate.isFighter() && !mate.isSleeping()).min(Comparator.comparingDouble(npc::squaredDistanceTo));
     }
 
     // One it heard of a short while ago
@@ -84,11 +96,11 @@ public class NpcAlarm {
         return pick(npc, npc.alarm().known(npc.getEntityWorld()));
     }
 
-    // Of those it may go for, in sight or not, the nearest that not enough others are on, or else the nearest. A mob after a commoner of its own side comes before the others
+    // Of those it may go for, in sight or not, the nearest that not enough others are on, or else the nearest. A mob after a commoner of its own side counts as nearer, though never as beside it
     public static <T extends LivingEntity> Optional<T> pick(NpcEntity npc, Stream<T> among) {
         List<T> enemies = among.filter(enemy -> NpcSchedule.inChase(npc, enemy) && npc.canTarget(enemy))
-                .sorted(Comparator.<T, Boolean>comparing(enemy -> !huntsCommoner(npc, enemy)).thenComparingDouble(npc::squaredDistanceTo)).toList();
-        return enemies.stream().filter(enemy -> !isTakenOn(npc, enemy)).findFirst().or(() -> enemies.stream().findFirst());
+                .sorted(Comparator.comparingDouble(enemy -> huntsCommoner(npc, enemy) ? Math.max(BESIDE, npc.distanceTo(enemy) - RESCUE) : npc.distanceTo(enemy))).toList();
+        return enemies.stream().filter(enemy -> npc.isInRange(enemy, BESIDE) || !isTakenOn(npc, enemy)).findFirst().or(() -> enemies.stream().findFirst());
     }
 
     private static boolean huntsCommoner(NpcEntity npc, LivingEntity enemy) {
