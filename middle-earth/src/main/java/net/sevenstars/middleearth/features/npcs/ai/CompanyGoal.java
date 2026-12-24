@@ -42,6 +42,13 @@ public class CompanyGoal extends Goal {
         waitedFor = npc.getTarget();
         left = getTickCount(PATIENCE);
         npc.getNavigation().stop();
+        // Still in the fight for the client, which would light its torch again
+        npc.setAttacking(true);
+    }
+
+    @Override
+    public void stop() {
+        npc.setAttacking(false);
     }
 
     @Override

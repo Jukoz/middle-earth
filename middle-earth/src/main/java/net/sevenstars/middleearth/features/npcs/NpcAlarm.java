@@ -126,7 +126,7 @@ public class NpcAlarm {
         return enemy instanceof MobEntity mob && mob.getTarget() instanceof NpcEntity victim && !victim.isFighter() && isMate(victim, npc);
     }
 
-    // Close to a band with no company, and none of the others who fight that band is nearer to this enemy. Nobody waits while the band is after a commoner
+    // Close to a band with no company, while others fight that band too and none of them is nearer to this enemy. Nobody waits while the band is after a commoner
     public static boolean isAhead(NpcEntity npc, LivingEntity enemy) {
         if(npc.isInRange(enemy, STAND_OFF) || !npc.isInRange(enemy, STAND_OFF_END))
             return false;
