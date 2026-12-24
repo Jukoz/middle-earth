@@ -66,6 +66,7 @@ import net.sevenstars.middleearth.features.npcs.ai.FishGoal;
 import net.sevenstars.middleearth.features.npcs.ai.FleeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.GoHomeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.HuntGoal;
+import net.sevenstars.middleearth.features.npcs.ai.MournGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
@@ -172,6 +173,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(4, new OpenGoal(this));
         goalSelector.add(5, new RestGoal(this));
         goalSelector.add(6, new GoHomeGoal(this, 0.6, RUN));
+        goalSelector.add(6, new MournGoal(this));
         goalSelector.add(6, new WorkGoal(this));
         goalSelector.add(6, new FishGoal(this));
         goalSelector.add(6, new HuntGoal(this));
@@ -225,7 +227,7 @@ public class NpcEntity extends PathAwareEntity {
             npc.wildHome = leader == null ? pos : leader.wildHome;
             if(leader != null)
                 npc.follow(leader);
-            npc.setUp(npcClass, Optional.empty());
+            npc.setUp(npcClass, Optional.empty(), NpcNames.near(world, pos));
             npc.spawnMount();
         }, pos, SpawnReason.EVENT, true, false);
     }
@@ -715,8 +717,10 @@ public class NpcEntity extends PathAwareEntity {
         if(getVehicle() instanceof LivingEntity mount && mount.getControllingPassenger() == this)
             Mount.release(mount);
         super.onDeath(source);
-        if(getEntityWorld() instanceof ServerWorld world)
+        if(getEntityWorld() instanceof ServerWorld world) {
             alarm.killedBy(world, this, source.getAttacker());
+            NpcAlarm.mourn(world, this);
+        }
     }
 
     // Killed or discarded

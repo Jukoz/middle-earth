@@ -26,10 +26,10 @@ public class NpcNames {
     // Orcs have one list for both
     private record Names(List<String> men, List<String> women) {}
 
-    private static final Names ORCS = names("Azgur, Bolgrat, Dushnak, Fagrub, Ghashur, Gorzak, Grishnar, Hargul, Krimpak, Lugrat, Mauzog, Nazdur, Orgush, Radbag, Shagram, Snagrat, Ufgash, Urzul, Yazgat, Zagdush");
-    private static final Names NORTHMEN = names("Alrik, Arn, Asmund, Bersi, Brandur, Dagmar, Eskil, Finn, Gunnar, Halvard, Ivar, Ketil, Leif, Orm, Ragnar, Sigurd, Stigr, Torsten, Ulf, Yngvar",
+    private static final Names ORCS = names("Azgur, Bolgrat, Dushnak, Fagrub, Ghashur, Gorzak, Grishnar, Hargul, Krimpak, Lugrat, Mauzog, Nazdur, Orgush, Radbag, Shagram, Snagrat, Ufgash, Urzul, Yazgat, Zagdush, Balgur, Brughash, Drubnak, Gashnar, Grubak, Kruldug, Lagdur, Mugrish, Rukhnar, Skurgat, Throqash, Uzgrim");
+    private static final Names NORTHMEN = names("Alrik, Arn, Asmund, Bersi, Brandur, Dagmar, Eskil, Finn, Gunnar, Halvard, Ivar, Ketil, Leif, Orm, Ragnar, Sigurd, Stigr, Torsten, Ulf, Yngvar, Aki, Bjorn, Egil, Einar, Frode, Geir, Hakon, Helgi, Knut, Olaf, Roald, Sven",
             "Alfhild, Asta, Bergljot, Dagny, Eira, Embla, Frida, Gudrun, Hilda, Inga, Liv, Ragna, Runa, Signe, Sigrid, Solveig, Thora, Tove, Unn, Ylva");
-    private static final Names DUNEDAIN = names("Adrahil, Amlach, Angbor, Arandur, Baranor, Belecthor, Borlas, Cirion, Dervorin, Duilin, Egalmoth, Forlong, Golasgil, Hallas, Hirluin, Ingold, Malbeth, Orodir, Targon, Turamir",
+    private static final Names DUNEDAIN = names("Adrahil, Amlach, Angbor, Arandur, Baranor, Belecthor, Borlas, Cirion, Dervorin, Duilin, Egalmoth, Forlong, Golasgil, Hallas, Hirluin, Ingold, Malbeth, Orodir, Targon, Turamir, Aldamir, Belegorn, Calmacil, Derufin, Elatan, Falastur, Galador, Herion, Minardil, Ostoher, Tarannon, Vorondil",
             "Aerwen, Almarian, Andril, Berethil, Elwen, Emeldir, Finduil, Gilwen, Gloredhel, Hareth, Ivorwen, Laurien, Lothwen, Meleth, Meneliel, Mirien, Morneth, Riannel, Silmarien, Vidumavi");
 
     private static final Map<RegistryKey<Race>, Names> RACES = Map.of(
@@ -46,7 +46,7 @@ public class NpcNames {
 
     // Men differ by realm. The Black Numenoreans of Mordor are kin to Gondor
     private static final Map<RegistryKey<Faction>, Names> REALMS_OF_MEN = Map.of(
-            FactionRegistry.ROHAN, names("Aldhelm, Beornred, Cenred, Ceorl, Deorwin, Eadric, Eadwulf, Folcred, Fram, Garulf, Godric, Guthlaf, Heorstan, Herefara, Holdwine, Leofric, Osric, Wulfgar, Wulfstan, Wynstan",
+            FactionRegistry.ROHAN, names("Aldhelm, Beornred, Cenred, Ceorl, Deorwin, Eadric, Eadwulf, Folcred, Fram, Garulf, Godric, Guthlaf, Heorstan, Herefara, Holdwine, Leofric, Osric, Wulfgar, Wulfstan, Wynstan, Aelfric, Brytta, Cuthred, Dunstan, Edric, Grimwald, Haleth, Hereward, Leofstan, Oswin, Sigeric, Wilfrid",
                     "Aelfled, Aelfwyn, Beornwyn, Cwen, Cyneburg, Eadgyth, Ealswith, Edlyn, Frithswith, Godgifu, Godwyn, Hildeburg, Hildeth, Leofwyn, Mildred, Osgyth, Sunngifu, Wulfrun, Wynflaed, Wynn"),
             FactionRegistry.GONDOR, DUNEDAIN,
             FactionRegistry.MORDOR, DUNEDAIN);

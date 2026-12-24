@@ -33,12 +33,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 // Where a guard or one with no station goes in its work hours, and anybody in its free time, one place after another. It moves on when it has been there a while, not by the clock
-// A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt, and brings home what it found. Free time is spent on seats and in the square
+// A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt, and brings home what it found. Free time is spent on seats and in the square. All of them first go to where one of their own fell
 public class Duties {
     // With the seconds it stays there, and the blocks and the tool of one done to a block. A post and a patrol spot are markers, the others it finds
     public enum Kind {
         POST(50), PATROL(4), ROUND(8), CHORE(25, BlockTagsME.NPC_CHORES, Items.AIR), GATHER(25, BlockTagsME.NPC_FORAGE, Items.AIR), CHOP(40, BlockTags.LOGS, Items.IRON_AXE),
-        FISH(60), HUNT(40), HAUL(3), SIT(90), MEET(40);
+        FISH(60), HUNT(40), HAUL(3), SIT(90), MEET(40), MOURN(20);
 
         private final int stay;
         private final @Nullable TagKey<Block> blocks;
@@ -81,6 +81,8 @@ public class Duties {
     // The patrol spots it has still to go by before they start over
     private final List<BlockPos> lap = new ArrayList<>();
     private Optional<BlockPos> post = Optional.empty();
+    // Where one of its own fell, until it sets out for there
+    private Optional<BlockPos> fallen = Optional.empty();
     private boolean arrived;
     private int left;
     private @Nullable Activity during;
@@ -92,6 +94,16 @@ public class Duties {
 
     public boolean doing(Kind... kinds) {
         return stop.filter(found -> List.of(kinds).contains(found.kind)).isPresent();
+    }
+
+    // Before all else but a fight and shelter
+    public void mourn(BlockPos where) {
+        fallen = Optional.of(where);
+        left = 0;
+    }
+
+    public boolean mourns() {
+        return fallen.isPresent() || doing(Kind.MOURN);
     }
 
     public boolean atLeisure() {
@@ -158,6 +170,11 @@ public class Duties {
     }
 
     private Optional<Stop> choose(ServerWorld world, NpcEntity npc, Activity activity, Optional<Stop> done) {
+        if(fallen.isPresent()) {
+            List<BlockPos> spot = List.of(fallen.get());
+            fallen = Optional.empty();
+            return Spots.reachable(npc, spot, Kind.MOURN);
+        }
         // A duty, as a lord's, has no work of its own
         if(activity != Activity.WORK || npc.identity().job().filter(job -> job.value().category() == NpcJob.Category.DUTY).isPresent())
             return Pastimes.pastime(world, npc);

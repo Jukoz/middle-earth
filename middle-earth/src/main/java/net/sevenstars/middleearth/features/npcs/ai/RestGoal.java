@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -33,7 +32,7 @@ public class RestGoal extends Goal {
 
     // Not while it has someone to fight
     private boolean resting() {
-        return npc.getTarget() == null && NpcSchedule.activity(npc) == Activity.REST;
+        return npc.getTarget() == null && NpcSchedule.rests(npc);
     }
 
     private boolean near(BlockPos bed) {

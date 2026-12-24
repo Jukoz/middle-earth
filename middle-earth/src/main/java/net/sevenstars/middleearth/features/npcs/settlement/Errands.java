@@ -66,7 +66,7 @@ public class Errands {
         Optional<Item> load = switch(done.kind()) {
             case GATHER, CHOP -> Optional.of(state.getBlock().asItem()).filter(item -> done.kind().isDoneTo(state) && item != Items.AIR);
             case FISH -> Optional.of(Items.COD);
-            case CHORE, HUNT, HAUL, MEET, SIT, POST, PATROL, ROUND -> Optional.empty();
+            case CHORE, HUNT, HAUL, MEET, MOURN, SIT, POST, PATROL, ROUND -> Optional.empty();
         };
         return load.map(item -> new Duties.Stop(npc.household().bed().orElseThrow(), Duties.Kind.HAUL, Optional.of(item)));
     }

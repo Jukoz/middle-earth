@@ -5,8 +5,8 @@
       "keyframes": [
         {"ticks": 10, "value": "minecraft:idle"},
         {"ticks": 2000, "value": "minecraft:work"},
-        {"ticks": 5500, "value": "minecraft:idle"},
-        {"ticks": 6500, "value": "minecraft:work"},
+        {"ticks": 5000, "value": "minecraft:idle"},
+        {"ticks": 7000, "value": "minecraft:work"},
         {"ticks": 9000, "value": "minecraft:idle"},
         {"ticks": 13000, "value": "minecraft:rest"}
       ]

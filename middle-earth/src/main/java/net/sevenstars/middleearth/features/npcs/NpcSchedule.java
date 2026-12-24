@@ -50,6 +50,8 @@ public class NpcSchedule {
     public static final EnvironmentAttribute<Activity> WATCH = track("npc_watch");
     // Ticks over which a village goes to bed and gets up, each bed keeping its own place in the spread
     private static final int SPREAD = 1500;
+    // One guard in this many of those that shun the sun looks out by day
+    private static final int LOOKOUTS = 3;
     private static final RegistryKey<Timeline> SCHEDULE = RegistryKey.of(RegistryKeys.TIMELINE, MiddleEarth.id("npc_schedule"));
 
     // Built once at server start, by checkTimeline
@@ -92,7 +94,7 @@ public class NpcSchedule {
 
     // What the npc's track says at its bed, null when it has none. An outlaw is idle there
     // A day resident is late by its bed's offset, so each rises, works and sleeps in its own place in the spread
-    // One that shuns the sun keeps night hours, the day track half a period late
+    // One that shuns the sun keeps night hours, the day track half a period late, but for the lookouts
     public static @Nullable Activity activity(NpcEntity npc) {
         Optional<BlockPos> bed = npc.household().bed();
         if(bed.isEmpty())
@@ -101,7 +103,7 @@ public class NpcSchedule {
         BlockPos head = bed.get();
         long time = npc.getEntityWorld().getTimeOfDay();
         if(identity.npcClass().value().shunsSun())
-            return day.get(time + half - offset(head));
+            return day.get(time + (npc.isGuard() && offset(head) % LOOKOUTS == 0 ? 0 : half) - offset(head));
         return switch(identity.routine()) {
             case OUTLAW -> Activity.IDLE;
             case DAY, TIMID_DAY -> day.get(time - offset(head));
@@ -118,9 +120,14 @@ public class NpcSchedule {
         return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !atTrade(npc) && !onShift(npc);
     }
 
+    // Due in bed. Nobody sleeps through an alarm, or before they have been to one who fell
+    public static boolean rests(NpcEntity npc) {
+        return activity(npc) == Activity.REST && !NpcAlarm.hides(npc) && !npc.duties().mourns();
+    }
+
     // At its bed: to rest or for shelter
     public static boolean staysIn(NpcEntity npc) {
-        return activity(npc) == Activity.REST || takesShelter(npc);
+        return rests(npc) || takesShelter(npc);
     }
 
     public static boolean onShift(NpcEntity npc) {
@@ -129,7 +136,7 @@ public class NpcSchedule {
 
     // Its work hours, when it has stations to work at
     public static boolean atTrade(NpcEntity npc) {
-        return activity(npc) == Activity.WORK && !npc.household().links().isEmpty();
+        return activity(npc) == Activity.WORK && !npc.duties().mourns() && !npc.household().links().isEmpty();
     }
 
     // Where it should be at now, not fighting. At work a trade's stations in turn, each bed at its own place in the spread, or else where its duties take it
