@@ -279,7 +279,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     private boolean isLocked(int x, int y, int z) {
         BlockState state = stateAt(x, y, z);
         Openable kind = Openable.of(state, stateAt(x, y - 1, z));
-        return kind != null && !state.get(Properties.OPEN) && !kind.mayOpen((NpcEntity) entity, context.getWorld(), new BlockPos(x, y, z), state);
+        return kind != null && !state.get(Properties.OPEN) && !kind.mayOpen((NpcEntity) entity, new BlockPos(x, y, z), state);
     }
 
     // A gate or a large door is walkable where there is a floor under it, not a gate or fence; most gates in Dale hang in the air

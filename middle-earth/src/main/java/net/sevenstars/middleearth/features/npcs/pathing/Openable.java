@@ -5,6 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.TrapdoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.SoundCategory;
@@ -12,15 +13,12 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
-import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.settlement.OffLimits;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.stream.Stream;
 
 // What an NPC may open, for the path rules and the open goal alike. All four kinds are open or shut by Properties.OPEN
 public enum Openable {
@@ -48,21 +46,18 @@ public enum Openable {
         return hatch ? HATCH : null;
     }
 
-    // Prisoners open nothing, and no npc opens a door beside an off limits block
-    public boolean mayOpen(NpcEntity npc, BlockView world, BlockPos pos, BlockState state) {
-        return !npc.isPrisoner() && markerCells(pos, state).noneMatch(cell -> world.getBlockState(cell).isOf(NpcBlocks.OFF_LIMITS));
+    // Prisoners open nothing, and no npc opens what is off limits
+    public boolean mayOpen(NpcEntity npc, BlockPos pos, BlockState state) {
+        return !npc.isPrisoner() && !OffLimits.isTagged(npc.getEntityWorld(), anchor(pos, state));
     }
 
-    // Where an off limits block keeps an openable shut: beside any cell it fills when shut
-    public Stream<BlockPos> markerCells(BlockPos pos, BlockState state) {
-        Box cells = shutBox(anchor(pos, state), state);
-        return BlockPos.stream(BlockPos.ofFloored(cells.getMinPos()), BlockPos.ofFloored(cells.getMaxPos()).add(-1, -1, -1))
-                .flatMap(cell -> Direction.Type.HORIZONTAL.stream().map(cell::offset));
-    }
-
-    // The cell the thing is opened and shut at: a large door's origin, else where it stands
+    // The one cell that stands for the whole thing: a large door's origin, a door's lower half, else where it stands
     public BlockPos anchor(BlockPos pos, BlockState state) {
-        return this == LARGE_DOOR ? ((LargeDoorBlock) state.getBlock()).getOrigin(pos, state) : pos;
+        return switch(this) {
+            case LARGE_DOOR -> ((LargeDoorBlock) state.getBlock()).getOrigin(pos, state);
+            case DOOR -> state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.down() : pos;
+            default -> pos;
+        };
     }
 
     // The cells it fills when shut, a door's upper half included

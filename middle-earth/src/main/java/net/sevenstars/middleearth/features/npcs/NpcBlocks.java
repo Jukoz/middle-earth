@@ -15,8 +15,6 @@ public class NpcBlocks {
     // Where a guard stands watch, and where it walks by
     public static final Block GUARD_POST = marker("guard_post");
     public static final Block PATROL_SPOT = marker("patrol_spot");
-    // No npc opens a door, gate or hatch beside it
-    public static final Block OFF_LIMITS = marker("off_limits");
 
     // Tickets are not used: who is at a post is known by where the guards are bound
     public static final PointOfInterestType GUARD_POSTS = PointOfInterestHelper.register(MiddleEarth.id("guard_post"), 0, 1, GUARD_POST);

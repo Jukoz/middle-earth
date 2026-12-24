@@ -862,7 +862,6 @@ public class BlockModelProvider extends FabricModelProvider {
         // Borrowed textures until these have their own
         registerMarker(blockStateModelGenerator, NpcBlocks.GUARD_POST, Identifier.ofVanilla("item/iron_sword"));
         registerMarker(blockStateModelGenerator, NpcBlocks.PATROL_SPOT, Identifier.ofVanilla("item/iron_boots"));
-        registerMarker(blockStateModelGenerator, NpcBlocks.OFF_LIMITS, MiddleEarth.id("block/structure_nest_disabled"));
     }
 
     private static void registerMarker(BlockStateModelGenerator blockStateModelGenerator, Block block, Identifier texture) {

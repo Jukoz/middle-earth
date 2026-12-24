@@ -4,8 +4,6 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DoorBlock;
-import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
@@ -20,7 +18,6 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
@@ -28,6 +25,7 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTags;
+import net.sevenstars.middleearth.features.npcs.settlement.OffLimits;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
@@ -35,7 +33,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -45,7 +42,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-// Fails datagen when a shipped bed or marker holds data the game cannot use
+// Fails datagen when a shipped bed or door holds data the game cannot use
 public class NestCheck implements DataProvider {
     // Beds meant to have a trade and nowhere to work at it
     private static final Set<String> IDLE = Set.of("longbeards/house.nbt [3,1,6]: ");
@@ -81,7 +78,7 @@ public class NestCheck implements DataProvider {
             throw new UncheckedIOException(e);
         }
         if(!failures.isEmpty())
-            throw new IllegalStateException("Bad bed and marker data:\n" + String.join("\n", failures));
+            throw new IllegalStateException("Bad bed and off limits data:\n" + String.join("\n", failures));
     }
 
     private static void check(String name, NbtCompound template, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
@@ -98,20 +95,14 @@ public class NestCheck implements DataProvider {
         }
         List<NbtCompound> blocks = template.getListOrEmpty("blocks").streamCompounds().toList();
         Map<BlockPos, BlockState> cells = blocks.stream().collect(Collectors.toMap(NestCheck::cell, block -> states.get(block.getInt("state", 0)), (first, second) -> second));
-        Set<BlockPos> markable = new HashSet<>();
-        cells.forEach((pos, state) -> {
-            Openable opening = Openable.of(state, cells.getOrDefault(pos.down(), Blocks.AIR.getDefaultState()));
-            // An npc opens a door by its lower half
-            if(opening != null && state.get(DoorBlock.HALF, DoubleBlockHalf.LOWER) == DoubleBlockHalf.LOWER)
-                opening.markerCells(pos, state).forEach(markable::add);
-        });
         for(NbtCompound block : blocks) {
             BlockPos pos = cell(block);
             BlockState state = cells.get(pos);
             String at = name + " " + block.getListOrEmpty("pos") + ": ";
             NbtCompound data = block.getCompoundOrEmpty("nbt");
-            if(state.isOf(NpcBlocks.OFF_LIMITS) && !markable.contains(pos))
-                failures.add(at + "off limits beside nothing an npc opens");
+            Openable opening = Openable.of(state, cells.getOrDefault(pos.down(), Blocks.AIR.getDefaultState()));
+            if(data.contains(OffLimits.KEY) && (opening == null || !opening.anchor(pos, state).equals(pos)))
+                failures.add(at + "off limits on what no npc opens, or not at its anchor");
             NbtCompound tagData = data.getCompoundOrEmpty("fabric:attachments").getCompound(Residents.BED_TAG.identifier().toString()).orElse(null);
             if(tagData == null)
                 continue;

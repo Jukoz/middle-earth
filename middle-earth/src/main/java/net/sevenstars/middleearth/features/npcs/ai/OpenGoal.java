@@ -68,7 +68,7 @@ public class OpenGoal extends Goal {
         World world = npc.getEntityWorld();
         BlockState state = world.getBlockState(at);
         Openable kind = Openable.of(state, world.getBlockState(at.down()));
-        if(kind == null || state.get(Properties.OPEN) || !kind.mayOpen(npc, world, at, state))
+        if(kind == null || state.get(Properties.OPEN) || !kind.mayOpen(npc, at, state))
             return false;
         // A door hung as a shutter beside the way is walked past; opened, its leaf would swing across
         if(kind == Openable.DOOR) {

@@ -5,13 +5,14 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.common.feature.Feature;
 import net.sevenstars.middleearth.features.npcs.classes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.settlement.OffLimits;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.features.npcs.wild.WildFolk;
 
 public class Npcs implements Feature {
     @Override
     public void register() {
-        Feature.load(NpcBlocks.class, NpcComponents.class, NpcTrackedData.class, NpcEntityTypes.class, NpcItems.class);
+        Feature.load(NpcBlocks.class, OffLimits.class, NpcComponents.class, NpcTrackedData.class, NpcEntityTypes.class, NpcItems.class);
         NpcEntityTypes.ALL.forEach(type -> FabricDefaultAttributeRegistry.register(type, NpcEntity.setAttributes()));
         Residents.register();
         WildFolk.register();
