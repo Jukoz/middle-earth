@@ -5,15 +5,19 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
@@ -32,25 +36,26 @@ public class Duties {
     // Seconds at a place, and the longest on the way to one
     private static final int POST_STAY = 50, ROUND_STAY = 8, PATROL_STAY = 4, CHORE_STAY = 25;
     private static final int WALK = 150;
-    // Blocks round the bed it goes on its rounds, the whole grounds where no structure says how far they go. A chase starts from there, and its ring is round the bed
+    // Blocks round the bed it goes on its rounds, the whole grounds where no structure says how far they go
     private static final int GROUNDS = 32;
-    // Blocks from the bed to the furthest mark it goes to. With a post's sight it is the chase ring
-    private static final int MARK_REACH = 48;
     private static final int CHORE_REACH = 16, CHORE_HEIGHT = 5;
     private static final int CHORE_SAMPLES = 400;
     private static final int SPOT_SAMPLES = 128;
     // Spots a way is looked for to, each a search
     private static final int TRIES = 4;
-    // Longest way to one, in blocks
+    // Longest way to one, in blocks, and how far from the bed a mark can be. One further off is gone to from a spot between
     private static final int LONGEST = 96;
     // One round in this many is indoors
     private static final int INDOORS = 4;
+
+    // On guard it sees as far as it may take an enemy on, 32 without
+    private static final EntityAttributeModifier WATCHFUL = new EntityAttributeModifier(MiddleEarth.id("watchful"), NpcSchedule.GUARD_SIGHT_RADIUS - 32, EntityAttributeModifier.Operation.ADD_VALUE);
 
     private Optional<BlockPos> place = Optional.empty();
     // The patrol spots it has not been by since its last post
     private final List<BlockPos> lap = new ArrayList<>();
     private Optional<BlockPos> post = Optional.empty();
-    private boolean arrived, marked;
+    private boolean guarding, arrived, marked;
     private int left, stay;
 
     public static boolean guards(NpcEntity npc) {
@@ -67,17 +72,23 @@ public class Duties {
         return marked && place.isPresent();
     }
 
+    // On its shift, a fight in it included
+    public boolean guarding() {
+        return guarding;
+    }
+
     // Once a second. A fight stops the count, so it goes back to where it was
     public void update(ServerWorld world, NpcEntity npc) {
         if(npc.getTarget() != null)
             return;
-        if(NpcSchedule.activity(npc) != Activity.WORK) {
+        boolean guards = guards(npc), working = NpcSchedule.activity(npc) == Activity.WORK;
+        guard(npc, guards && working);
+        if(!working) {
             place = Optional.empty();
             lap.clear();
             left = 0;
             return;
         }
-        boolean guards = guards(npc);
         // Its trade's stations go by the clock, and a lord or a prisoner has nowhere to be
         if(!guards && (!npc.household().links().isEmpty() || npc.identity().job().filter(job -> job.value().category() == NpcJob.Category.DUTY).isPresent()))
             return;
@@ -89,8 +100,20 @@ public class Duties {
         if(left-- > 0 || npc.isSleeping() || !npc.isOnGround() && !npc.isTouchingWater())
             return;
         arrived = false;
-        left = WALK;
         place = guards ? next(world, npc) : chore(world, npc);
+        // With nowhere to go it soon looks again
+        left = place.isPresent() ? WALK : ROUND_STAY;
+    }
+
+    private void guard(NpcEntity npc, boolean on) {
+        if(guarding == on)
+            return;
+        guarding = on;
+        EntityAttributeInstance range = npc.getAttributeInstance(EntityAttributes.FOLLOW_RANGE);
+        if(on)
+            range.updateModifier(WATCHFUL);
+        else
+            range.removeModifier(WATCHFUL);
     }
 
     private Optional<BlockPos> next(ServerWorld world, NpcEntity npc) {
@@ -136,8 +159,11 @@ public class Duties {
     // Where one stands at each such mark of its site
     private static List<BlockPos> marks(ServerWorld world, NpcEntity npc, Mark mark) {
         List<BlockPos> places = new ArrayList<>();
-        for(Marks.Marked found : Marks.near(world, npc.household().bed().orElseThrow(), MARK_REACH))
-            if(found.mark() == mark && npc.household().refuge().filter(site -> !site.within(Vec3d.ofCenter(found.pos()))).isEmpty())
+        BlockPos bed = npc.household().bed().orElseThrow();
+        StructureStart site = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
+        for(Marks.Marked found : Marks.near(world, bed, LONGEST))
+            // By column: a road follows the ground out of its box
+            if(found.mark() == mark && (!site.hasChildren() || site.getBoundingBox().intersectsXZ(found.pos().getX(), found.pos().getZ(), found.pos().getX(), found.pos().getZ())))
                 places.add(Marks.standing(world, found.pos()));
         return places;
     }
