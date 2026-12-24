@@ -15,11 +15,6 @@ public record Place(Map<Nest, WeightedPool<RegistryKey<NpcClass>>> nests) {
             Codec.unboundedMap(Nest.CODEC, WeightedPool.createNonEmptyCodec(NpcClass.KEY_CODEC)).fieldOf("nests").forGetter(Place::nests)
     ).apply(instance, Place::new));
 
-    // Whether any of its nests can roll the class
-    public boolean rolls(RegistryKey<NpcClass> npcClass) {
-        return nests.values().stream().anyMatch(nest -> nest.getEntries().stream().anyMatch(entry -> entry.value().equals(npcClass)));
-    }
-
     public static Builder builder() {
         return new Builder();
     }

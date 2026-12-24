@@ -152,17 +152,6 @@ public class Residents {
         return world.isRegionLoaded(bed.getX() - WakeSpot.REACH, bed.getZ() - WakeSpot.REACH, bed.getX() + WakeSpot.REACH, bed.getZ() + WakeSpot.REACH);
     }
 
-    // The bed lost its tag, so its resident goes: at once when it is loaded, otherwise it no longer holds the bed and leaves at its next check
-    public static void release(ServerWorld world, BlockPos bed) {
-        Either<UUID, Long> entry = record(world).get(bed);
-        forget(world, bed);
-        if(entry != null)
-            entry.ifLeft(resident -> {
-                if(world.getEntity(resident) instanceof NpcEntity npc)
-                    npc.discard();
-            });
-    }
-
     // Nobody is due for a bed that is gone or no longer tagged
     private static void forget(ServerWorld world, BlockPos bed) {
         record(world).remove(bed);

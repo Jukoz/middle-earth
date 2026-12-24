@@ -182,7 +182,6 @@ public class ItemModelProvider extends FabricModelProvider {
         registerPalettedItem(ResourceItemsME.SHIELD_BORDER, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.SHIELD_PLATE, itemModelGenerator);
 
-        itemModelGenerator.output.accept(NpcItems.TAG_WAND, ItemModels.basic(Identifier.ofVanilla("item/stick")));
 
         List<SelectItemModel.SwitchCase> eggs = new ArrayList<>();
         registries.join().getOrThrow(DynamicRegistriesME.NPC_CLASS).streamKeys().map(NpcItems::modelName).sorted().forEach(name -> eggs.add(eggCase(itemModelGenerator, name)));

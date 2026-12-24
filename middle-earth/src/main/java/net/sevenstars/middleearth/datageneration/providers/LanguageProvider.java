@@ -9,7 +9,6 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.features.npcs.datagen.NpcSpeechTranslations;
-import net.sevenstars.middleearth.features.npcs.datagen.NpcTranslations;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
@@ -130,7 +129,6 @@ public class LanguageProvider extends FabricLanguageProvider {
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);
-        NpcTranslations.generate(translationBuilder);
         NpcSpeechTranslations.generate(translationBuilder);
 
         createBannerTranslation(translationBuilder, "item", "round_shield");

@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.npcs;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
 import net.sevenstars.middleearth.common.feature.Feature;
-import net.sevenstars.middleearth.features.npcs.renderer.NpcDebugLines;
 import net.sevenstars.middleearth.features.npcs.renderer.NpcEntityRenderer;
 import net.sevenstars.middleearth.features.npcs.renderer.NpcPartModels;
 
@@ -13,6 +12,5 @@ public class NpcsClient implements ClientFeature {
         // The part model layers register as the class loads, which must be before models bake
         Feature.load(NpcPartModels.class);
         NpcEntityTypes.ALL.forEach(type -> EntityRendererRegistry.register(type, NpcEntityRenderer::new));
-        NpcDebugLines.register();
     }
 }

@@ -115,7 +115,7 @@ public class NestCheck implements DataProvider {
             return;
         }
         if(BedTags.needsLinks(registries, tag) && !IDLE.contains(at))
-            failures.add(at + "a " + BedTags.pretty(tag.job().orElseThrow()) + " with no link to work at");
+            failures.add(at + "a " + tag.job().orElseThrow().getValue().getPath() + " with no link to work at");
         Optional<NpcJob> job = BedTags.job(registries, tag).map(RegistryEntry::value);
         RegistryWrapper.Impl<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
         boolean shifts = BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().map(key -> classes.getOrThrow(key).value())
