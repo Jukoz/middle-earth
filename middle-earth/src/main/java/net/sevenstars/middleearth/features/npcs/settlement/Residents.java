@@ -25,6 +25,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcHousehold;
 import net.sevenstars.middleearth.features.npcs.NpcIdentity;
+import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
@@ -47,7 +48,7 @@ public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     // A guard may chase round its bed as well as its post, so the length of its way to a post comes on top
-    private static final int LOST_RADIUS = Duties.LONGEST + 96;
+    private static final int LOST_RADIUS = Duties.LONGEST + NpcSchedule.CHASE_RADIUS + 32;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
 

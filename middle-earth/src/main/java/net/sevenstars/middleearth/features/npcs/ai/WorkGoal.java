@@ -16,6 +16,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,10 +56,12 @@ public class WorkGoal extends Goal {
 
     // The block to work at the place it holds, null when there is none
     private @Nullable BlockPos toWork(World world, BlockPos link) {
-        if(NpcSchedule.atChore(npc) && world.getBlockState(link).isIn(BlockTagsME.NPC_CHORES))
-            return link;
+        if(!NpcSchedule.atPlace(npc))
+            return null;
+        if(npc.household().links().isEmpty())
+            return npc.duties().doing(Duties.Kind.CHORE) && world.getBlockState(link).isIn(BlockTagsME.NPC_CHORES) ? link : null;
         Optional<NpcJob.Work> work = npc.identity().job().flatMap(job -> job.value().work());
-        if(work.isEmpty() || !NpcSchedule.atLink(npc))
+        if(work.isEmpty())
             return null;
         // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
         if(!work.get().stall() || !world.getBlockState(link).getCollisionShape(world, link).isEmpty())

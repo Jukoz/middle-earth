@@ -40,7 +40,7 @@ public class NpcSchedule {
     private static final int SIGHT_RADIUS = 32;
     public static final int GUARD_SIGHT_RADIUS = 48;
     // Blocks from its home point that a fighter follows an enemy to, then gives up and walks home
-    private static final int CHASE_RADIUS = 64;
+    public static final int CHASE_RADIUS = 64;
     // Blocks from a fighter within which an enemy is fought wherever the fighter stands
     private static final int DEFENCE = 4;
 
@@ -174,16 +174,6 @@ public class NpcSchedule {
     // Holding the place it should be at now
     public static boolean atPlace(NpcEntity npc) {
         return link(npc).filter(npc.getPositionTarget()::equals).isPresent();
-    }
-
-    // Holding one of its links
-    public static boolean atLink(NpcEntity npc) {
-        return npc.getTarget() == null && npc.household().links().contains(npc.getPositionTarget());
-    }
-
-    // Holding the chore it found
-    public static boolean atChore(NpcEntity npc) {
-        return atPlace(npc) && npc.duties().doing(Duties.Kind.CHORE);
     }
 
     // An enemy a fighter may take on sight: in view inside the ring round its home point

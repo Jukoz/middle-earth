@@ -125,34 +125,35 @@ public class Duties {
     }
 
     private Optional<Stop> next(ServerWorld world, NpcEntity npc) {
-        Set<BlockPos> taken = taken(world, npc);
-        Optional<Stop> next = nextSpot(npc, taken);
+        // Taken by others, and then also those it tries in this choice
+        Set<BlockPos> closed = taken(world, npc);
+        Optional<Stop> next = nextSpot(npc, closed);
         if(next.isPresent())
             return next;
         // The lap is over, also when others are at all that is left of it
-        if(taken.containsAll(lap)) {
+        if(closed.containsAll(lap)) {
             lap.clear();
             lap.addAll(marks(world, npc, NpcBlocks.PATROL_SPOTS));
         }
-        return nextPost(world, npc, taken).or(() -> nextSpot(npc, taken)).or(() -> round(world, npc));
+        return nextPost(world, npc, closed).or(() -> nextSpot(npc, closed)).or(() -> round(world, npc));
     }
 
     // The nearest it has not been by that no other guard is at and it can walk to
-    private Optional<Stop> nextSpot(NpcEntity npc, Set<BlockPos> taken) {
+    private Optional<Stop> nextSpot(NpcEntity npc, Set<BlockPos> closed) {
         place().ifPresent(lap::remove);
-        List<BlockPos> free = lap.stream().filter(spot -> !taken.contains(spot)).sorted(Comparator.comparingDouble(spot -> spot.getSquaredDistance(npc.getBlockPos()))).limit(TRIES).toList();
+        List<BlockPos> free = lap.stream().filter(spot -> !closed.contains(spot)).sorted(Comparator.comparingDouble(spot -> spot.getSquaredDistance(npc.getBlockPos()))).limit(TRIES).toList();
         Optional<Stop> next = reachable(npc, free, Kind.PATROL);
         // Off the lap with those it cannot get to, and not looked for again in this choice
         List<BlockPos> tried = next.map(stop -> free.subList(0, free.indexOf(stop.pos()) + 1)).orElse(free);
         lap.removeAll(tried);
-        taken.addAll(tried);
+        closed.addAll(tried);
         return next;
     }
 
     // One no other guard is at, the last it had only when there is no other
-    private Optional<Stop> nextPost(ServerWorld world, NpcEntity npc, Set<BlockPos> taken) {
+    private Optional<Stop> nextPost(ServerWorld world, NpcEntity npc, Set<BlockPos> closed) {
         List<BlockPos> free = marks(world, npc, NpcBlocks.GUARD_POSTS);
-        free.removeIf(found -> place().equals(Optional.of(found)) || taken.contains(found));
+        free.removeIf(found -> place().equals(Optional.of(found)) || closed.contains(found));
         Util.shuffle(free, npc.getRandom());
         if(post.isPresent() && free.remove(post.get()))
             free.add(post.get());
