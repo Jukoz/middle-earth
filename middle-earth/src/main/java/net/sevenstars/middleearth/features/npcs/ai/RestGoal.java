@@ -37,8 +37,8 @@ public class RestGoal extends Goal {
     }
 
     private boolean near(BlockPos bed) {
-        // Wherever the walk home stops counts too: a corner cell of that ring is past the reach
-        return npc.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(bed)) < REACH * REACH || bed.equals(npc.getPositionTarget()) && npc.isInPositionTargetRange();
+        // Wherever the walk home stops counts too: a corner cell of that ring is past the reach. Its home point can still have the day's radius
+        return npc.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(bed)) < REACH * REACH || npc.getBlockPos().getSquaredDistance(bed) < NpcSchedule.STATION_RADIUS * NpcSchedule.STATION_RADIUS;
     }
 
     private boolean lost(BlockPos bed) {
