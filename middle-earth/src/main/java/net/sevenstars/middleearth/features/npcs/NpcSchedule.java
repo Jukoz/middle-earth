@@ -162,8 +162,7 @@ public class NpcSchedule {
                 npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
             return;
         }
-        BlockPos bed = npc.household().bed().get();
-        BlockPos home = NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc).orElse(bed) : bed;
+        BlockPos home = NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc) : npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
         if(link.isPresent()) {

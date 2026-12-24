@@ -29,9 +29,9 @@ public class NpcAlarm {
     private static final int FORGIVEN = 2;
     // Blocks within which one on its way to hide minds an enemy
     private static final double SHUN_RANGE = 32;
-    // Blocks from a bed within which an enemy keeps one that hides away from it
+    // Blocks from a bed within which an enemy keeps it from being chosen to hide at
     private static final double UNSAFE = 24;
-    // Blocks from the bed it hides at within which an enemy drives it out
+    // Blocks from a neighbour's bed it hides at within which an enemy drives it out
     private static final double AT_DOOR = 8;
     // Blocks within which a neighbour is whose bed it may run to instead
     private static final double NEIGHBOUR = 64;
@@ -40,7 +40,7 @@ public class NpcAlarm {
     // On one enemy, before the next goes for another
     private static final int ENOUGH = 2;
     // Blocks within which an enemy is not left to others or passed by
-    public static final double BESIDE = 4;
+    public static final double AT_HAND = 4;
     // Blocks by which one after a commoner counts as nearer
     private static final double RESCUE = 8;
     // Blocks from one who fell within which the others come to the spot
@@ -71,9 +71,10 @@ public class NpcAlarm {
         return !npc.isFighter() && npc.alarm().known(npc.getEntityWorld()).findAny().isPresent();
     }
 
-    // The bed it hides at: its own, or the nearest of a neighbour while an enemy is near that. None when each has one near
+    // The bed it hides at: its own, the nearest of a neighbour while an enemy is near that, or its own again when each has one near
     // At a neighbour's it stays there until an enemy is at the door or the alarm is over
-    public static Optional<BlockPos> shelter(NpcEntity npc) {
+    public static BlockPos shelter(NpcEntity npc) {
+        BlockPos own = npc.household().bed().orElseThrow();
         List<LivingEntity> enemies = npc.alarm().known(npc.getEntityWorld()).toList();
         BiPredicate<BlockPos, Double> clear = (bed, range) -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), range));
         List<BlockPos> beds = mates(npc, NEIGHBOUR).stream().flatMap(mate -> mate.household().bed().stream())
@@ -81,9 +82,9 @@ public class NpcAlarm {
         // The last one it chose: the spot stays when a flight clears the home point
         BlockPos bound = npc.getPositionTarget();
         if(beds.contains(bound) && clear.test(bound, AT_DOOR))
-            return Optional.of(bound);
-        return npc.household().bed().filter(bed -> clear.test(bed, UNSAFE))
-                .or(() -> beds.stream().filter(bed -> clear.test(bed, UNSAFE)).min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))));
+            return bound;
+        return clear.test(own, UNSAFE) ? own
+                : beds.stream().filter(bed -> clear.test(bed, UNSAFE)).min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))).orElse(own);
     }
 
     // Whom one in flight runs to
@@ -96,11 +97,21 @@ public class NpcAlarm {
         return pick(npc, npc.alarm().known(npc.getEntityWorld()));
     }
 
-    // Of those it may go for, in sight or not, the nearest that not enough others are on, or else the nearest. A mob after a commoner of its own side counts as nearer, though never as beside it
+    // Of those it may go for, in sight or not, the nearest that is at hand or that not enough others are on, or else the nearest
     public static <T extends LivingEntity> Optional<T> pick(NpcEntity npc, Stream<T> among) {
         List<T> enemies = among.filter(enemy -> NpcSchedule.inChase(npc, enemy) && npc.canTarget(enemy))
-                .sorted(Comparator.comparingDouble(enemy -> huntsCommoner(npc, enemy) ? Math.max(BESIDE, npc.distanceTo(enemy) - RESCUE) : npc.distanceTo(enemy))).toList();
-        return enemies.stream().filter(enemy -> npc.isInRange(enemy, BESIDE) || !isTakenOn(npc, enemy)).findFirst().or(() -> enemies.stream().findFirst());
+                .sorted(Comparator.comparingDouble(enemy -> rank(npc, enemy))).toList();
+        return enemies.stream().filter(enemy -> isAtHand(npc, enemy) || !isTakenOn(npc, enemy)).findFirst().or(() -> enemies.stream().findFirst());
+    }
+
+    public static boolean isAtHand(NpcEntity npc, LivingEntity enemy) {
+        return npc.isInRange(enemy, AT_HAND);
+    }
+
+    // Its distance. A mob after a commoner of its own side counts as nearer, though never before one at hand
+    private static double rank(NpcEntity npc, LivingEntity enemy) {
+        double distance = npc.distanceTo(enemy);
+        return isAtHand(npc, enemy) || !huntsCommoner(npc, enemy) ? distance : Math.max(AT_HAND, distance - RESCUE);
     }
 
     private static boolean huntsCommoner(NpcEntity npc, LivingEntity enemy) {

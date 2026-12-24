@@ -6,6 +6,8 @@ import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 
+import java.util.Optional;
+
 // Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper sees nothing
 public class SightGoal extends ActiveTargetGoal<LivingEntity> {
     // Ticks it keeps an enemy out of sight, as vanilla's revenge goal does
@@ -26,17 +28,23 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
     // Vanilla takes the nearest, which would bring everybody on the same one
     @Override
     protected void findClosestTarget() {
-        double range = getFollowRange();
-        targetEntity = NpcAlarm.pick(npc, getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate.setBaseMaxDistance(range), npc, getSearchBox(range)).stream()).orElse(null);
+        targetEntity = pick(getFollowRange()).orElse(null);
     }
 
-    // One further off is let go for one it would pass by
+    // It turns from one further off on one it would pass by
     @Override
     public boolean shouldContinue() {
         LivingEntity enemy = npc.getTarget();
-        boolean passes = enemy != null && !npc.isInRange(enemy, NpcAlarm.BESIDE)
-                && !getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate, npc, npc.getBoundingBox().expand(NpcAlarm.BESIDE)).isEmpty();
-        return !passes && super.shouldContinue();
+        if(enemy != null && !NpcAlarm.isAtHand(npc, enemy))
+            pick(NpcAlarm.AT_HAND).filter(other -> NpcAlarm.isAtHand(npc, other)).ifPresent(other -> {
+                targetEntity = other;
+                start();
+            });
+        return super.shouldContinue();
+    }
+
+    private Optional<LivingEntity> pick(double range) {
+        return NpcAlarm.pick(npc, getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate.setBaseMaxDistance(getFollowRange()), npc, getSearchBox(range)).stream());
     }
 
     // Kept when something else clears it, and a while out of sight: the safe way round can hide the enemy
