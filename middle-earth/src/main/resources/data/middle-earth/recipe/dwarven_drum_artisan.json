@@ -1,0 +1,16 @@
+{
+  "type": "middle-earth:artisan_table",
+  "category": "instrument",
+  "disposition": "neutral",
+  "ingredients": [
+    "middle-earth:dwarven_drum_shell",
+    "middle-earth:dwarven_drum_rim",
+    "middle-earth:dwarven_drum_beater",
+    "minecraft:leather"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:dwarven_drum"
+  },
+  "xp": 0
+}

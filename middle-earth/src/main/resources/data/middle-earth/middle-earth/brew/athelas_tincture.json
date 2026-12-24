@@ -7,11 +7,16 @@
   "effects": [
     {
       "id": "minecraft:regeneration",
-      "duration": 160,
+      "duration": 300,
       "amplifier": 0
     }
   ],
   "clears": [
-    "minecraft:poison"
+    "minecraft:poison",
+    "minecraft:wither",
+    "minecraft:darkness",
+    "minecraft:nausea",
+    "middle-earth:dread",
+    "middle-earth:enshrouded"
   ]
 }

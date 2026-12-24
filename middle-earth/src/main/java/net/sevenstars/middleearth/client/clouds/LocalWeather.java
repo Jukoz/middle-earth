@@ -26,7 +26,7 @@ public final class LocalWeather {
     private static final float[] sweep = {0, 0, 1, 0, 0, 1};
     private static boolean active;
     /** a full build of cloud takes this many ticks at an ordinary wind, a full fade-in of rain this many */
-    private static final float CLOUD_TICKS = 20 * 180;
+    private static final float CLOUD_TICKS = 20 * 30;
     private static long lastTick = Long.MIN_VALUE;
     private static WeatherState state = WeatherState.CLEAR;
     private static boolean raw;

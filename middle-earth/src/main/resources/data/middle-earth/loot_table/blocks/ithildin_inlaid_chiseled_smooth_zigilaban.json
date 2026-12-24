@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "middle-earth:blocks/ithildin_inlaid_chiseled_smooth_zigilaban",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:ithildin_inlaid_chiseled_smooth_zigilaban"
+        }
+      ]
+    }
+  ]
+}

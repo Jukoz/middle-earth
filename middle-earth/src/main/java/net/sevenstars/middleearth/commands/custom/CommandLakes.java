@@ -22,8 +22,7 @@ public class CommandLakes {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess access, CommandManager.RegistrationEnvironment environment) {
         dispatcher.register(CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
-                .then(CommandManager.literal("lakes")
+                .then(CommandManager.literal("lakes").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .executes(context -> report(context.getSource(), DEFAULT_CELLS))
                 .then(CommandManager.argument("cells", IntegerArgumentType.integer(1, MAX_CELLS))
                 .executes(context -> report(context.getSource(), IntegerArgumentType.getInteger(context, "cells"))))));

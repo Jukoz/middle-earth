@@ -1,0 +1,213 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "sheet": "middle-earth:block/board_games/piece_bone",
+    "particle": "middle-earth:block/board_games/piece_bone"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        7
+      ],
+      "to": [
+        10,
+        2,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            4,
+            2
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            4,
+            0,
+            8,
+            2
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            8,
+            0,
+            12,
+            2
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            12,
+            0,
+            16,
+            2
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            2,
+            4
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            4,
+            4
+          ],
+          "texture": "#sheet"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        0.25,
+        7.25
+      ],
+      "to": [
+        6,
+        1.75,
+        8.75
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            2,
+            4.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            5,
+            2,
+            5.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            6,
+            2,
+            6.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            7,
+            2,
+            7.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            8,
+            2,
+            9.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0.25,
+        7.25
+      ],
+      "to": [
+        10.5,
+        1.75,
+        8.75
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12,
+            2,
+            12.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            13,
+            2,
+            13.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            14,
+            2,
+            14.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            15,
+            2,
+            15.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1.5,
+            5.5
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            2,
+            4,
+            3.5,
+            5.5
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

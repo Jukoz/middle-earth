@@ -16,7 +16,10 @@ public final class Ruins {
     public static void register() {
         Registry.register(Registries.STRUCTURE_TYPE, MiddleEarth.id("himring_fortress"), HIMRING_FORTRESS);
         HimringFortressPiece.register();
+        HimringBreakthroughPiece.register();
+        net.sevenstars.middleearth.entity.ghost.HimringGhostEvents.register();
         RuinSeedProcessor.register();
+        DigSpotProcessor.register();
         net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.register();
         Registry.register(Registries.STRUCTURE_TYPE, MiddleEarth.id("island_ruin"), ISLAND_RUIN);
         IslandRuinPiece.register();

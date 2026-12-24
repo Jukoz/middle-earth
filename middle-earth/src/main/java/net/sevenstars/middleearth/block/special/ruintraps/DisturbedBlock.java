@@ -11,7 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-// Gravel or sand that has been brushed out and lies loose. Left alone long enough it silts up into a dig spot again
+// Gravel, sand, dirt, mud or silt that has been brushed out and lies loose. Left alone long enough it silts up into a dig spot again
 // (see DisturbedBlockEntity)
 public class DisturbedBlock extends BlockWithEntity {
     public static final MapCodec<DisturbedBlock> CODEC = createCodec(DisturbedBlock::new);
@@ -26,7 +26,7 @@ public class DisturbedBlock extends BlockWithEntity {
     }
 
     Block buried() {
-        return this == RuinTrapBlocks.DISTURBED_SAND ? RuinTrapBlocks.BURIED_SAND : RuinTrapBlocks.BURIED_GRAVEL;
+        return RuinTrapBlocks.REFILLS.getOrDefault(this, RuinTrapBlocks.BURIED_GRAVEL);
     }
 
     @Override

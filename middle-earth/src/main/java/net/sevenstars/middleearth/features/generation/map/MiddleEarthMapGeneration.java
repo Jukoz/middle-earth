@@ -55,6 +55,16 @@ public class MiddleEarthMapGeneration {
     }
 
     public void generate() throws Exception {
+        // the painted map and base height are only needed while baking: holding them after costs ~63 MB of heap
+        try {
+            bake();
+        } finally {
+            initialMap = null;
+            baseHeightImage = null;
+        }
+    }
+
+    private void bake() throws Exception {
         MiddleEarth.LOGGER.logInfoMsg("");
         MiddleEarth.LOGGER.logInfoMsg("================ MiddleEarthMapGeneration ================");
         MapDataCleanup.deleteStale();
@@ -96,13 +106,13 @@ public class MiddleEarthMapGeneration {
             generateBiomes(initialMap, iterationToGenerate);
         }
 
-        if(fileUtils.getRunImage(MiddleEarthMapConfigs.BASE_HEIGHT_PATH + MiddleEarthMapConfigs.BASE_EDGE_IMAGE_NAME) == null) {
+        if(!present(MiddleEarthMapConfigs.BASE_HEIGHT_PATH + MiddleEarthMapConfigs.BASE_EDGE_IMAGE_NAME)) {
             announceBuild("edges");
             MiddleEarth.LOGGER.logInfoMsg("Begin EDGE generation;");
             generateBaseEdgeImage(initialMap);
         }
 
-        if(fileUtils.getRunImage(MiddleEarthMapConfigs.BASE_HEIGHT_PATH + MiddleEarthMapConfigs.BASE_DEPTH_IMAGE_NAME) == null) {
+        if(!present(MiddleEarthMapConfigs.BASE_HEIGHT_PATH + MiddleEarthMapConfigs.BASE_DEPTH_IMAGE_NAME)) {
             announceBuild("depth");
             MiddleEarth.LOGGER.logInfoMsg("Begin DEPTH generation;");
             generateBaseDepthImage(initialMap);
@@ -117,8 +127,11 @@ public class MiddleEarthMapGeneration {
         }
     }
 
-    public static BufferedImage getEdgeHeightImage() {
-        return edgeHeightImage;
+    /** the edge image baked this launch, handed over once so only its reader keeps it; null when it came from disk */
+    public static synchronized BufferedImage takeEdgeHeightImage() {
+        BufferedImage image = edgeHeightImage;
+        edgeHeightImage = null;
+        return image;
     }
 
     private boolean validateBaseColors(BufferedImage initialMap) {
@@ -373,11 +386,9 @@ public class MiddleEarthMapGeneration {
 
     private boolean validateBaseHeightDatas() {
         String path = MiddleEarthMapConfigs.BASE_HEIGHT_PATH + MiddleEarthMapConfigs.BASE_HEIGHT_IMAGE_NAME;
-        if(fileUtils.getRunImage(path) == null){
-            return false;
-        }
+        if(!present(path)) return false;
         baseHeightImage = fileUtils.getRunImage(path);
-        return true;
+        return baseHeightImage != null;
     }
 
     private final static int BASE_HEIGHT_BLUR_SIZE = 25;

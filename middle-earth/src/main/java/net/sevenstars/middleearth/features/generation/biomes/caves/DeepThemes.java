@@ -45,6 +45,11 @@ public final class DeepThemes {
         return Theme.WET;
     }
 
+    // a passage of this radius centred here stays clear of the border walls
+    public static boolean clear(int x, int z, long seed, float radius) {
+        return borderDistance(x, z, seed) >= BORDER + radius;
+    }
+
     public static boolean border(int x, int z, long seed) {
         return borderDistance(x, z, seed) < BORDER;
     }

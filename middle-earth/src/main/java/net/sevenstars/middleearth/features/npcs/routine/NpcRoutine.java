@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -21,6 +22,8 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.structureManager.features.NestSurvey;
 import net.sevenstars.middleearth.dev.NpcDebug;
 import net.sevenstars.middleearth.dev.NpcFailureRecorder;
+import net.sevenstars.middleearth.features.cooking.brew.BrewContents;
+import net.sevenstars.middleearth.features.cooking.brew.DrinkVesselItem;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.entity.seat.SeatEntity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -90,6 +93,8 @@ public class NpcRoutine {
     private BlockPos spot = BlockPos.ORIGIN;
     private @Nullable Vec3d lookTarget = null;
     private @Nullable Item carried = null;
+    // The brew a carried drink holds, stamped on when it is put down
+    private @Nullable Identifier carriedBrew = null;
     private long phaseEnd = 0;
     private long deadline = 0;
     private long restUntil = 0;
@@ -746,7 +751,7 @@ public class NpcRoutine {
 
     void loseCarried(ServerWorld world) {
         if(carried != null) {
-            ItemStack left = new ItemStack(carried, carriedCount);
+            ItemStack left = carriedStack(world);
             BlockPos source = carriedFromStore ? dropOff() : null;
             Inventory inventory = source != null && isLoaded(world, source) ? RoutineStores.inventoryAt(world, source) : null;
             if(inventory != null) {
@@ -761,6 +766,7 @@ public class NpcRoutine {
             }
         }
         carried = null;
+        carriedBrew = null;
         carriedCount = 1;
         carriedFromStore = false;
     }
@@ -858,6 +864,23 @@ public class NpcRoutine {
 
     void setCarried(@Nullable Item carried) {
         this.carried = carried;
+        this.carriedBrew = null;
+    }
+
+    void setCarriedBrew(@Nullable Identifier brew) {
+        this.carriedBrew = brew;
+    }
+
+    ItemStack carriedStack(ServerWorld world) {
+        ItemStack stack = new ItemStack(carried, carriedCount);
+        if(carriedBrew == null)
+            return stack;
+        // a house brew if the maker's people or place has one for this drink
+        ItemStack full = DrinkVesselItem.fill(stack, world, npc.getJobId() == null ? BrewContents.base(carriedBrew)
+                : net.sevenstars.middleearth.features.drinks.Drinks.pour(world, carriedBrew, npc.getJobId(), npc.getFactionIdentifier(),
+                        npc.getBlockPos(), npc.getName().getString()));
+        full.setCount(carriedCount);
+        return full;
     }
 
     int carriedCount() {
@@ -874,6 +897,7 @@ public class NpcRoutine {
 
     void carryFromStore(Item item, int count, BlockPos store) {
         carried = item;
+        carriedBrew = null;
         carriedCount = count;
         carriedFromStore = true;
         dropOff = store;

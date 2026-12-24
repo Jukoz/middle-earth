@@ -275,6 +275,17 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements ExtendedScre
         return input.isOf(ResourceItemsME.UNFINISHED_PIECE) ? List.of() : matches(world, input);
     }
 
+    /**
+     * Every shape the pieces on the anvil are the right material for, whatever their count; {@link #shapes} is the subset
+     * their exact count can make. None once shaping has begun.
+     */
+    public List<RecipeEntry<AnvilShapingRecipe>> allShapes(ServerWorld world) {
+        ItemStack input = getStack(0);
+        if (input.isEmpty() || input.isOf(ResourceItemsME.UNFINISHED_PIECE)) return List.of();
+        return world.getRecipeManager().getAllOfType(AnvilShapingRecipe.Type.INSTANCE).stream()
+            .filter(entry -> entry.value().getIngredient().test(input)).toList();
+    }
+
     /** What the pieces on the anvil would become by this recipe, in their metal. */
     public ItemStack preview(ServerWorld world, AnvilShapingRecipe recipe) {
         ItemStack input = getStack(0);

@@ -125,6 +125,8 @@ public class TreeConfiguredFeatureRegistryME {
     public static final RegistryKey<ConfiguredFeature<?, ?>> WHITE_SPRUCE_TREE_KEY = registerKey("white_spruce_tree");
     public static final RegistryKey<ConfiguredFeature<?, ?>> WHITE_SPRUCE_BUSH_TREE_KEY = registerKey("white_spruce_bush_tree");
     public static final RegistryKey<ConfiguredFeature<?, ?>> WILLOW_TREE_KEY = registerKey("willow_tree");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> UMBRELLA_THORN_TREE_KEY = registerKey("umbrella_thorn_tree");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> SCRUB_THORN_TREE_KEY = registerKey("scrub_thorn_tree");
 
     public static void bootstrap(Registerable<ConfiguredFeature<?, ?>> context) {
         ForestFloors.bootstrapConfigured(context);
@@ -143,6 +145,14 @@ public class TreeConfiguredFeatureRegistryME {
             new SlenderTrunkPlacer(11, 3, 0, growth(0.18f, 0.7f, 4.5f, 22f), 0.4f, 2.8f, 35f, 0.95f, 0.4f, 0.5f),
             WoodBlockSetRegistryME.ASPEN_SET.leaves, slenderPads(leaves(WoodBlockSetRegistryME.ASPEN_SET.leaves))).build());
         
+        // umbrella thorn: a leaning trunk forked into spreading limbs under flat, wide crowns; the scrub form stays low and bushy
+        register(context, UMBRELLA_THORN_TREE_KEY, Feature.TREE, procedural(Blocks.ACACIA_LOG,
+            new AcaciaTrunkPlacer(9, 2, 0, growth(0.18f, 1.1f, 3f, 13f), 0.45f, 0.5f, 0.75f, 5.5f, 0.5f),
+            NatureBlockRegistryME.UMBRELLA_THORN_LEAVES, thornCanopy(leaves(NatureBlockRegistryME.UMBRELLA_THORN_LEAVES))).build());
+        register(context, SCRUB_THORN_TREE_KEY, Feature.TREE, procedural(Blocks.ACACIA_LOG,
+            new AcaciaTrunkPlacer(5, 1, 0, growth(0.18f, 0.7f, 2f, 6f), 0.6f, 0.35f, 0.9f, 3.5f, 0.2f),
+            NatureBlockRegistryME.UMBRELLA_THORN_LEAVES, thornCanopy(leaves(NatureBlockRegistryME.UMBRELLA_THORN_LEAVES))).build());
+
         register(context, BEECH_TREE_KEY, Feature.TREE, procedural(WoodBlockSetRegistryME.BEECH_SET.logBlocks.log(),
             new BroadleafTrunkPlacer(13, 3, 0, growth(0.2f, 1.3f, 5f, 35f), 0.75f, 0.15f, 0.25f, 5f, 6f, 100, 0.1f, 0.2f, 0.05f, 0.45f),
             WoodBlockSetRegistryME.BEECH_SET.leaves, broadleafPads(leaves(WoodBlockSetRegistryME.BEECH_SET.leaves))).build());
@@ -507,6 +517,11 @@ public class TreeConfiguredFeatureRegistryME {
     // flat shelves along the great mallorns' level limbs
     private static ClusterFoliagePlacer mallornShelves(List<BlockState> leaves) {
         return new ClusterFoliagePlacer(ConstantIntProvider.create(3), ConstantIntProvider.create(0), 0.55f, 0.08f, 4f, leaves, 1);
+    }
+
+    // thin, level, gappy layers: the acacia umbrella
+    static ClusterFoliagePlacer thornCanopy(List<BlockState> leaves) {
+        return new ClusterFoliagePlacer(ConstantIntProvider.create(2), ConstantIntProvider.create(0), 0.25f, 0.22f, 4f, leaves, 0);
     }
 
     // birch and aspen: few gaps, so the thin pads still read as a full crown

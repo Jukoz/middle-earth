@@ -188,8 +188,10 @@ public class SubBiomes {
                 .addSubBiomeData(0.45f, 2.0f, BiomeKeyRegistryME.RHUN_HIDDEN_BLOSSOM));
 
         subBiomesMap.put(BiomeKeyRegistryME.KHAND, new SubBiome(56, 1.1f)
-                .addSubBiomeData(-2.0f, -0.30f, BiomeKeyRegistryME.KHAND_SCRUB)
-                .addSubBiomeData(0.25f, 2.01f, BiomeKeyRegistryME.KHAND_UPLANDS, true));
+                .addSubBiomeData(-2.0f, -0.62f, BiomeKeyRegistryME.KHAND_SALT_FLATS)
+                .addSubBiomeData(-0.62f, -0.28f, BiomeKeyRegistryME.KHAND_SCRUB)
+                .addSubBiomeData(0.14f, 0.24f, BiomeKeyRegistryME.KHAND_GROVES)
+                .addSubBiomeData(0.30f, 2.01f, BiomeKeyRegistryME.KHAND_UPLANDS, true));
 
         subBiomesMap.put(BiomeKeyRegistryME.UMBAR, new SubBiome()
                 .addSubBiomeData(-1.0f, -0.36f, BiomeKeyRegistryME.UMBAR_WOODS));

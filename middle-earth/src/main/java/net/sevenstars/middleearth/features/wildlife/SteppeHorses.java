@@ -26,7 +26,7 @@ public class SteppeHorses {
             builder -> builder.persistent(Codec.INT).syncWith(PacketCodecs.INTEGER, AttachmentSyncPredicate.all()));
 
     private static final List<RegistryKey<Biome>> STEPPE = List.of(RHUN, RHUN_FIELD, EASTERN_RHOVANION, SOUTHEAST_RHOVANION,
-            SOUTHEAST_RHOVANION_FIELD, KHAND, KHAND_SCRUB, KHAND_UPLANDS);
+            SOUTHEAST_RHOVANION_FIELD, KHAND, KHAND_SCRUB, KHAND_UPLANDS, KHAND_GROVES);
 
     static void register() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {

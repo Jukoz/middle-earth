@@ -26,14 +26,14 @@ public class CommandUtils {
     }
 
     public static void simpleCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> executes, String player, LiteralArgumentBuilder<ServerCommandSource> executes2) {
+        // the check sits on the sub-command: every Middle-earth command shares the root, and only the first one to
+        // register it would decide the root's check for all of them
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(baseCommand)
+                .then(literal(baseCommand).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .then(executes)));
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(baseCommand)
+                .then(literal(baseCommand).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                     .then(argument(player, EntityArgumentType.player())
                             .then(executes2))));
     }

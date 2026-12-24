@@ -39,6 +39,26 @@
               "damage": 0.0
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_feanorian_helmet",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_feanorian_boots",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_feanorian_sword",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_feanorian_spear",
+          "weight": 1
         }
       ]
     }

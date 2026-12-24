@@ -57,7 +57,7 @@ class RoutineReturn {
             return;
         }
         RoutineStores.rollLoot(world, store);
-        ItemStack left = HopperBlockEntity.transfer(null, inventory, new ItemStack(routine.carried(), routine.carriedCount()), null);
+        ItemStack left = HopperBlockEntity.transfer(null, inventory, routine.carriedStack(world), null);
         routine.site.getStock().changed();
         // A full store still counts as the work done
         routine.did("deliver", left.isEmpty() ? "stored " + itemName(routine.carried()) + " in the store at " + store.toShortString()

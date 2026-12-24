@@ -12,7 +12,7 @@ import net.minecraft.entity.AnimationState;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 
-// Client side of the ravens: the assets repo raven with its four feather textures, hopping on the ground, idling
+// Client side of the ravens: the assets repo raven with its four feather textures, crow-hopping on the ground, idling
 // with small fidgets, flapping in flight. The thrush of Erebor uses the same model, smaller and with its own feathers.
 public class RavenRenderer extends MobEntityRenderer<RavenEntity, RavenRenderer.State, RavenRenderer.Model> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(MiddleEarth.id("raven"), "main");
@@ -53,6 +53,7 @@ public class RavenRenderer extends MobEntityRenderer<RavenEntity, RavenRenderer.
         state.flying = raven.isInAir();
         state.idle.copyFrom(raven.idleState);
         state.fly.copyFrom(raven.flyState);
+        state.hop.copyFrom(raven.hopState);
     }
 
     @Override
@@ -63,19 +64,21 @@ public class RavenRenderer extends MobEntityRenderer<RavenEntity, RavenRenderer.
     public static class State extends LivingEntityRenderState {
         public final AnimationState idle = new AnimationState();
         public final AnimationState fly = new AnimationState();
+        public final AnimationState hop = new AnimationState();
         public int variant;
         public boolean flying;
     }
 
     public static class Model extends EntityModel<State> {
         private final ModelPart head;
-        private final Animation idle, hop, fly;
+        private final Animation idle, hop, hopOnce, fly;
 
         public Model(ModelPart root) {
             super(root);
             head = root.getChild("root").getChild("body").getChild("head");
             idle = RavenAnimations.IDLE.createAnimation(root);
             hop = RavenAnimations.HOP.createAnimation(root);
+            hopOnce = RavenAnimations.HOP_ONCE.createAnimation(root);
             fly = RavenAnimations.FLY.createAnimation(root);
         }
 
@@ -87,7 +90,9 @@ public class RavenRenderer extends MobEntityRenderer<RavenEntity, RavenRenderer.
             if (state.flying) fly.apply(state.fly, state.age);
             else {
                 idle.apply(state.idle, state.age);
-                hop.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 1.0F, 2.0F);
+                // ravens bound in single hops; a bird pushed along the ground between them shuffles
+                if (state.hop.isRunning()) hopOnce.apply(state.hop, state.age);
+                else hop.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 1.0F, 2.0F);
             }
         }
 

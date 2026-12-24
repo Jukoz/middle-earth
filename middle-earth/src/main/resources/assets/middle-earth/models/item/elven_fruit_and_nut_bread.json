@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "middle-earth:item/elven_fruit_and_nut_bread"
+  }
+}

@@ -14,11 +14,13 @@ import net.minecraft.client.gl.GlGpuBuffer;
 public final class ArenaSlice extends GlGpuBuffer {
     final SectionArena.Arena arena;
     public final long offset;
+    final long region;
 
-    ArenaSlice(SectionArena.Arena arena, long offset, long size, int usage, BufferManager manager) {
+    ArenaSlice(SectionArena.Arena arena, long offset, long size, long region, int usage, BufferManager manager) {
         super(() -> SectionArena.SLICE_LABEL, manager, usage, size, arena.glId, null);
         this.arena = arena;
         this.offset = offset;
+        this.region = region;
     }
 
     public com.mojang.blaze3d.buffers.GpuBuffer arenaBuffer() {
@@ -29,6 +31,6 @@ public final class ArenaSlice extends GlGpuBuffer {
     public void close() {
         if (closed) return;
         closed = true;
-        SectionArena.release(arena, offset, size());
+        SectionArena.release(arena, offset, size(), region);
     }
 }

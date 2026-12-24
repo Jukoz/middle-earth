@@ -145,6 +145,8 @@ public class BiomesME {
         createKhandBiome(context, BiomeKeyRegistryME.KHAND, 0);
         createKhandBiome(context, BiomeKeyRegistryME.KHAND_SCRUB, 1);
         createKhandBiome(context, BiomeKeyRegistryME.KHAND_UPLANDS, 2);
+        createKhandBiome(context, BiomeKeyRegistryME.KHAND_SALT_FLATS, 3);
+        createKhandBiome(context, BiomeKeyRegistryME.KHAND_GROVES, 4);
         createLamedonBiome(context, BiomeKeyRegistryME.LAMEDON, 0);
         createLamedonBiome(context, BiomeKeyRegistryME.LAMEDON_HILLS, 1);
         createLebennin(context, BiomeKeyRegistryME.LEBENNIN, 0);
@@ -3407,34 +3409,54 @@ public class BiomesME {
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings);
     }
 
-    /** Khand, land of the Variags south-east of Mordor: dry steppe on sandstone between Rhûn and Near Harad. 0 steppe, 1 thorn scrub, 2 stony uplands. */
+    /**
+     * Khand, land of the Variags south-east of Mordor, as a steppe mosaic between Rhûn and Near Harad:
+     * 0 feather-grass steppe, 1 wormwood semi-desert, 2 stony uplands, 3 salt pans, 4 aspen and willow groves.
+     * Steppe flowers and wormwood come from EastFlora.
+     */
     public static void createKhandBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int step) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addHaradMobs(spawnSettings);
-        SpawnSettingsBuilderME.addSteppeHorses(spawnSettings, step == 1 ? 3 : 6);
+        if(step != 3) SpawnSettingsBuilderME.addSteppeHorses(spawnSettings, step == 1 ? 3 : 6);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
         BiomeFeaturesME.addDisks(undergroundOres);
         BiomeFeaturesME.addDryDirtOre(vegetation);
+
+        if(step == 3) { // Salt pans
+            BiomeFeaturesME.addVeryRareDryGrass(vegetation);
+            BiomeFeaturesME.addSmallDryShrub(vegetation);
+            registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, 0.8f, false);
+            return;
+        }
+
         BiomeFeaturesME.addCoarseDirtOre(vegetation);
         BiomeFeaturesME.addGrass(vegetation);
-        BiomeFeaturesME.addDryGrass(vegetation);
-        BiomeFeaturesME.addSmallDryShrub(vegetation);
         BiomeFeaturesME.addSandStoneBoulder(vegetation);
 
-        if(step == 0) { // Steppe
+        if(step == 0) { // Feather-grass steppe
             SpawnSettingsBuilderME.addRabbits(spawnSettings);
-            BiomeFeaturesME.addSparseGrass(vegetation);
+            BiomeFeaturesME.addDryGrass(vegetation);
             BiomeFeaturesME.addSparseWheatGrass(vegetation);
             BiomeFeaturesME.addThistle(vegetation);
-        } else if(step == 1) { // Thorn scrub
+        } else if(step == 1) { // Wormwood semi-desert
             SpawnSettingsBuilderME.addCamel(spawnSettings);
+            BiomeFeaturesME.addDryGrass(vegetation);
+            BiomeFeaturesME.addSmallDryShrub(vegetation);
             vegetation.add(VegetationPlacedFeatures.PATCH_DEAD_BUSH_2);
             BiomeFeaturesME.addScorchedShrub(vegetation);
-            BiomeFeaturesME.addRareAcaciaTrees(vegetation);
-        } else { // Stony uplands
+            BiomeFeaturesME.addScrubThornTrees(vegetation);
+        } else if(step == 2) { // Stony uplands
+            BiomeFeaturesME.addDryGrass(vegetation);
+            BiomeFeaturesME.addSmallDryShrub(vegetation);
             BiomeFeaturesME.addGravelOre(vegetation);
             BiomeFeaturesME.addDryHeather(vegetation);
+        } else { // Aspen and willow groves
+            SpawnSettingsBuilderME.addRabbits(spawnSettings);
+            BiomeFeaturesME.addGrassyDirtOre(vegetation);
+            BiomeFeaturesME.addTallGrass(vegetation);
+            BiomeFeaturesME.addAspenTrees(vegetation);
+            BiomeFeaturesME.addWillowTrees(vegetation);
         }
 
         registerBiome(context, biomeRegistryKey, spawnSettings, generationSettings, 0.8f, false);

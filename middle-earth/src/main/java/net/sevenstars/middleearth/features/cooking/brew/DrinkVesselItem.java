@@ -71,8 +71,8 @@ public class DrinkVesselItem extends Item {
             .styled(style -> style.withItalic(false)));
         var consumable = ConsumableComponents.drink().consumeSeconds(1.6F);
         if (brew != null) {
-            int grade = BrewContents.strength(world, drink, brew) > 0 ? BrewContents.grade(drink.age()) : 0;
-            List<StatusEffectInstance> effects = new java.util.ArrayList<>(brew.effects().stream().map(effect -> BrewContents.aged(effect, grade)).toList());
+            int grade = BrewContents.effectGrade(world, drink, brew);
+            List<StatusEffectInstance> effects = new java.util.ArrayList<>(brew.effects().stream().map(effect -> BrewContents.aged(effect, grade, brew)).toList());
             if (BrewContents.strength(world, drink, brew) > 0) {
                 effects.add(merry(BrewContents.strength(world, drink, brew) - 1 + BrewContents.grade(drink.age())));
             }
@@ -133,7 +133,7 @@ public class DrinkVesselItem extends Item {
         if (lookup == null) return false;
         return lookup.getOptional(net.sevenstars.middleearth.registries.DynamicRegistriesME.BREW)
             .flatMap(brews -> brews.getOptional(net.minecraft.registry.RegistryKey.of(net.sevenstars.middleearth.registries.DynamicRegistriesME.BREW, drink.brew())))
-            .map(entry -> entry.value().strength() > 0).orElse(false);
+            .map(entry -> entry.value().strength() > 0 || entry.value().aging() > 0).orElse(false);
     }
 
     @Override
@@ -142,8 +142,11 @@ public class DrinkVesselItem extends Item {
         if (drink != null && world instanceof ServerWorld) {
             Brew.get(world, drink.brew()).ifPresent(brew -> {
                 brew.clears().forEach(user::removeStatusEffect);
-                int grade = BrewContents.strength(world, drink, brew) > 0 ? BrewContents.grade(drink.age()) : 0;
-                brew.effects().forEach(effect -> user.addStatusEffect(BrewContents.aged(effect, grade)));
+                // harm lands before the drink's own effects, so its Resistance can't soften it
+                float harm = Math.min(brew.harm(), user.getHealth() - 1);
+                if (harm > 0) user.damage((ServerWorld) world, world.getDamageSources().magic(), harm);
+                int grade = BrewContents.effectGrade(world, drink, brew);
+                brew.effects().forEach(effect -> user.addStatusEffect(BrewContents.aged(effect, grade, brew)));
                 cheer(user, BrewContents.strength(world, drink, brew), drink.age());
                 if (Dorwinion.isVintage(drink)) Dorwinion.drank(user);
                 if (Dorwinion.sparkling(drink)) user.addStatusEffect(new StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.SPEED, 600));

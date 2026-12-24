@@ -215,7 +215,8 @@ public class GearItemData {
             noCape = nbt.getBoolean("no_cape").get();
         }
         if(nbt.get("cape") != null){
-            cape = BackAttachmentsME.valueOf(nbt.getString("cape").get().toUpperCase(java.util.Locale.ROOT));
+            cape = BackAttachmentsME.byName(nbt.getString("cape").get());
+            if (cape == null) throw new IllegalArgumentException("Unknown back attachment: " + nbt.getString("cape").get());
 
             if(nbt.getInt("cape_color").isPresent()){
                 capeColor = nbt.getInt("cape_color").get();

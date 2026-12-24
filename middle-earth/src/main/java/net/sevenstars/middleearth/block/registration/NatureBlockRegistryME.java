@@ -526,12 +526,17 @@ public class NatureBlockRegistryME {
     public static final Block THON_VELEG_SAPLING = registerMegaSapling("thon_veleg_sapling", TreeConfiguredFeatureRegistryME.THON_VELEG_TREE_KEY, TreeConfiguredFeatureRegistryME.MEGA_THON_VELEG_TREE_KEY);
     public static final Block WHITE_SPRUCE_SAPLING = registerSimpleSapling("white_spruce_sapling", TreeConfiguredFeatureRegistryME.WHITE_SPRUCE_TREE_KEY);
     public static final Block WILLOW_SAPLING = registerSimpleSapling("willow_sapling", TreeConfiguredFeatureRegistryME.WILLOW_TREE_KEY);
+    public static final Block UMBRELLA_THORN_SAPLING = registerSimpleSapling("umbrella_thorn_sapling", TreeConfiguredFeatureRegistryME.UMBRELLA_THORN_TREE_KEY);
 
     public static final Block LEBETHRON_LEAVES = registerBlock("lebethron_leaves",
             (settings) -> new TintedParticleLeavesBlock(0.01F, settings), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
 
     public static final Block BERRY_HOLLY_LEAVES = registerBlock("berry_holly_leaves",
             (settings) -> new TintedParticleLeavesBlock(0.01F, settings), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
+
+    // the flat-topped thorn acacia of Harad, Khand and Umbar
+    public static final Block UMBRELLA_THORN_LEAVES = registerBlock("umbrella_thorn_leaves",
+            (settings) -> new TintedParticleLeavesBlock(0.01F, settings), AbstractBlock.Settings.copy(Blocks.ACACIA_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
 
     // fruiting halves of the clove and nutmeg leaves: picked by hand back to the set's plain leaves (see SpiceLeavesBlock)
     public static final Block CLOVE_BUD_LEAVES = registerBlock("clove_bud_leaves",
@@ -686,15 +691,15 @@ public class NatureBlockRegistryME {
     public static final Block TALL_WILD_WHEAT = registerBlock("tall_wild_wheat",
             (settings) -> new CustomTallPlantBlock(settings, true), AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
     public static final Block WILD_PIPEWEED = registerBlock("wild_pipeweed",
-            (settings) -> new CustomTallPlantBlock(settings, true), AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP),true);
+            (settings) -> new PickableTallPlantBlock(settings, true, WildHarvest.snip(() -> net.sevenstars.middleearth.item.ResourceItemsME.PIPEWEED, 2)), AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP),true);
     public static final Block WILD_FLAX = registerCrossBlock("wild_flax",
             WildCropBlock::new, AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
     public static final Block WILD_TOMATO = registerCrossBlock("wild_tomato",
-            WildCropBlock::new, AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
+            s -> new PickableWildCropBlock(s, WildHarvest.fruit(() -> net.sevenstars.middleearth.item.FoodItemsME.TOMATO, 2)), AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
     public static final Block WILD_BELL_PEPPER = registerCrossBlock("wild_bell_pepper",
-            WildCropBlock::new, AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
+            s -> new PickableWildCropBlock(s, WildHarvest.fruit(() -> net.sevenstars.middleearth.item.FoodItemsME.BELL_PEPPER, 2)), AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
     public static final Block WILD_CUCUMBER = registerCrossBlock("wild_cucumber",
-            WildCropBlock::new, AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
+            s -> new PickableWildCropBlock(s, WildHarvest.fruit(() -> net.sevenstars.middleearth.item.FoodItemsME.CUCUMBER, 1)), AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
     public static final Block WILD_GARLIC = registerCrossBlock("wild_garlic",
             WildCropBlock::new, AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);
     public static final Block WILD_ONION = registerCrossBlock("wild_onion",

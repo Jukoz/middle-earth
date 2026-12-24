@@ -51,6 +51,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.refinery.RefineryCrucible;
+import net.sevenstars.middleearth.block.special.refinery.RefineryFuelbox;
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlockEntity;
 import net.sevenstars.middleearth.block.special.refinery.RefineryLayout;
@@ -87,6 +88,10 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
     private static final Vec3d BELLOWS = new Vec3d(40, 0, 56);
     private static final float[][] PILE = {{22, 25.15F, 22, 20}, {26, 25.45F, 26, 110}, {26, 25.75F, 22, 65}, {22, 26.05F, 26, 160},
         {24, 26.4F, 24, 35}, {24.5F, 26.7F, 23.5F, 125}};
+    // fire bed spots under the pot (model pixels: x, y, z, turn), filled front to back, the later ones heaped on top
+    private static final float[][] COAL_BED = {{24, 3.3F, 27, 15}, {21, 3.3F, 26, 100}, {27, 3.3F, 26, 200}, {22, 3.3F, 22, 60},
+        {26, 3.3F, 22, 150}, {24, 3.3F, 19.5F, 250}, {20.5F, 3.3F, 19.5F, 300}, {27.5F, 3.3F, 19.5F, 30},
+        {23, 3.9F, 25, 80}, {26, 3.9F, 24, 170}, {22.5F, 3.9F, 21, 230}, {25.5F, 3.9F, 20, 320}};
     private static final int BASIN_SHOWN = 8;
     private static final float[][] BASIN_SPOTS = {{0, 0, 10}, {2.5F, 1.5F, 80}, {-2.5F, 1, 150}, {1, -2.5F, 210},
         {-1.5F, -2, 290}, {3.5F, -1, 40}, {-3.5F, -1.5F, 120}, {0.5F, 3, 260}};
@@ -279,6 +284,8 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
                 state.pileSpot[state.pileCount++] = i;
             }
         }
+
+        coalBed(state, hearth, world, fire);
 
         state.ripple = 0;
         state.nuggets.clear();
@@ -494,6 +501,7 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
             state.nugget.render(matrices, queue, FULL_BRIGHT, OverlayTexture.DEFAULT_UV, 0);
             matrices.pop();
         }
+        drawCoalBed(state, matrices, queue);
         Vec3d floor = RefineryHearthBlockEntity.nuggetAt(RefineryHearthBlockEntity.NUGGET_LIFE);
         for (int i = 0; i < state.basinCount; i++) {
             float[] spot = BASIN_SPOTS[i];
@@ -505,6 +513,42 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
             matrices.pop();
         }
         matrices.pop();
+    }
+
+    /**
+     * The Kiln's store shown in the fire bed under the pot: one piece of its first fuel per {@link #COAL_BED} spot it
+     * fills, a full Kiln of coal filling them all, so the fuel left can be read through the bars.
+     */
+    private void coalBed(State state, RefineryHearthBlockEntity hearth, World world, boolean fire) {
+        state.coalCount = 0;
+        RefineryFuelbox fuelbox = hearth.fuelbox();
+        if (fuelbox == null) return;
+        ItemStack shown = ItemStack.EMPTY;
+        for (ItemStack stack : fuelbox.stacks()) {
+            if (!stack.isEmpty() && RefineryFuelbox.isFuel(world, stack)) {
+                shown = stack.copyWithCount(1);
+                break;
+            }
+        }
+        if (shown.isEmpty()) return;
+        double full = RefineryFuelbox.SIZE * 64.0;
+        state.coalCount = MathHelper.clamp((int) Math.ceil(fuelbox.total() / full * COAL_BED.length), 1, COAL_BED.length);
+        state.coalLight = fire ? FULL_BRIGHT : state.light.getOrDefault("pot", FULL_BRIGHT);
+        items.clearAndUpdate(state.coal, shown, ItemDisplayContext.FIXED, world, null, 0);
+    }
+
+    private void drawCoalBed(State state, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+        for (int k = 0; k < state.coalCount; k++) {
+            float[] at = COAL_BED[k];
+            matrices.push();
+            matrices.translate(at[0], at[1], at[2]);
+            matrices.scale(16, 16, 16);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(at[3]));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
+            matrices.scale(0.4F, 0.4F, 0.4F);
+            state.coal.render(matrices, queue, state.coalLight, OverlayTexture.DEFAULT_UV, 0);
+            matrices.pop();
+        }
     }
 
     // the loaded items lie flat on the pot's top, as a campfire shows its food
@@ -806,6 +850,8 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryHearthBlock
         float ripple;
         boolean stream, potPool, potMetal, pouring, ingotMould, ingotGlow;
         int pileCount;
+        int coalCount, coalLight;
+        final ItemRenderState coal = new ItemRenderState();
         final int[] pileSpot = new int[RefineryCrucible.SIZE];
         final ItemRenderState[] pile = new ItemRenderState[RefineryCrucible.SIZE];
 

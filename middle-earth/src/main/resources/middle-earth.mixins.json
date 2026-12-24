@@ -6,6 +6,7 @@
   "mixins": [
     "BiomeClimateMixin",
     "SnowSettleMixin",
+    "RiverSourceMixin",
     "SnowMeltMixin",
     "RiverFlowMixin",
     "AbstractHorseEntityMixin",
@@ -114,6 +115,7 @@
     "client.PlayerEntityRendererRingMixin",
     "client.PlayerEntityRenderStateRingMixin",
     "client.ReekLightMixin",
+    "client.LeafParticleTintMixin",
     "client.ReekSunMixin"
   ],
   "server": [

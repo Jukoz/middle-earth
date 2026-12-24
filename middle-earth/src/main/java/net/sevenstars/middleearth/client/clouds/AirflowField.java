@@ -36,12 +36,13 @@ public final class AirflowField {
     private static volatile float[] rainField;
     private static volatile int rainX, rainZ;
 
-    private static final java.util.concurrent.ExecutorService WORKER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+    // held to the core budget's sky permits, shared with the cloud map and the skyline
+    private static final java.util.concurrent.ExecutorService WORKER = net.sevenstars.middleearth.perf.cpu.CoreBudget.SKY.wrap(java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ME airflow");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY);
         return t;
-    });
+    }));
 
     /** Where the textures were built, in texels from the cloud map's origin, packed for the shader (Cond.w). */
     public float packedOffset(CloudWeatherMap map) {

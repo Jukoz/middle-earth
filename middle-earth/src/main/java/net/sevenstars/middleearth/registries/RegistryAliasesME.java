@@ -18,6 +18,9 @@ public class RegistryAliasesME {
     /** Renames inside the current mod id: both middle-earth:old and me:old point at middle-earth:new. */
     public static List<ManualAlias> renamedAliases = new ArrayList<>(){
         {
+            // The brewer's table showpiece was dropped; a placed one becomes a keg.
+            add(new ManualAlias(Registries.BLOCK, "alcohol_table", "keg"));
+            add(new ManualAlias(Registries.ITEM, "alcohol_table", "keg"));
             // Gem rework: the old gem items became the raw gems.
             add(new ManualAlias(Registries.ITEM, "adamant", "raw_adamant"));
             add(new ManualAlias(Registries.ITEM, "ruby", "raw_ruby"));
@@ -25,6 +28,17 @@ public class RegistryAliasesME {
             // The lapidary lamps became the focused lamps.
             add(new ManualAlias(Registries.ITEM, "refraction_lamp", "citrine_bullseye_lamp"));
             add(new ManualAlias(Registries.ITEM, "edhel_beam_lamp", "mirdain_beam_lamp"));
+            // The sunken Noldor and Second Age Lindon gear gave way to the Fëanorean and Eregion relic sets; old
+            // pieces become the broken pieces that replace them.
+            add(new ManualAlias(Registries.ITEM, "sunk_noldor_helmet", "broken_feanorian_helmet"));
+            add(new ManualAlias(Registries.ITEM, "sunk_noldor_chestplate", "broken_feanorian_chestplate"));
+            add(new ManualAlias(Registries.ITEM, "sunk_noldor_leggings", "broken_feanorian_leggings"));
+            add(new ManualAlias(Registries.ITEM, "sunk_noldor_boots", "broken_feanorian_boots"));
+            add(new ManualAlias(Registries.ITEM, "second_age_lindon_helmet", "broken_eregion_helmet"));
+            add(new ManualAlias(Registries.ITEM, "second_age_lindon_chestplate", "broken_eregion_chestplate"));
+            add(new ManualAlias(Registries.ITEM, "second_age_lindon_leggings", "broken_eregion_leggings"));
+            add(new ManualAlias(Registries.ITEM, "second_age_lindon_boots", "broken_eregion_boots"));
+            add(new ManualAlias(Registries.ITEM, "second_age_lindon_cape", "broken_eregion_cloak"));
             // The water pumps became the placeable pumps.
             add(new ManualAlias(Registries.ITEM, "water_pump", "standard_pump"));
             add(new ManualAlias(Registries.ITEM, "numenorean_water_pump", "numenorean_pump"));
@@ -42,6 +56,7 @@ public class RegistryAliasesME {
     public static List<ManualAlias> manualAliases = new ArrayList<>(){
         {
             add(new ManualAlias(Registries.ITEM, "strawberry", "strawberries"));
+            add(new ManualAlias(Registries.ITEM, "coffee_cherries", "coffee_berries"));
 
             add(new ManualAlias(Registries.ITEM, "hanging_cobweb", "hanging_webs"));
             add(new ManualAlias(Registries.BLOCK, "hanging_cobweb", "hanging_webs"));

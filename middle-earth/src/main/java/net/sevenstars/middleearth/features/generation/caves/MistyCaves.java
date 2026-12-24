@@ -57,6 +57,10 @@ public final class MistyCaves {
     final int offsetZ;
     final long seed;
 
+    public long seed() {
+        return seed;
+    }
+
     public MistyCaves(long seed) {
         this.seed = seed;
         int hash = Long.hashCode(seed);
@@ -339,6 +343,7 @@ public final class MistyCaves {
                 }
                 if (rivers < 0) continue;
                 lake.keepRivers(rivers);
+                lake.keepOpenings(rivers >>> 8);
                 found.add(lake);
             }
         }
@@ -375,11 +380,10 @@ public final class MistyCaves {
         if (!rimFits(map, lake, limit)) return "rim fails";
         if (!basinFits(map, lake)) return "basin hits the deep floor (floor " + DepthBands.deepFloor(map, lake.x, lake.z, seed) + ")";
         if (!tunnelFits(map, lake)) return "tunnel fails";
-        int rivers = 0;
-        for (int i = 0; i < lake.rivers; i++) {
-            if (riverFits(map, lake, i)) rivers++;
-        }
-        return "LAKE, water y " + lake.waterTop + ", " + rivers + "/" + lake.rivers + " rivers";
+        int fits = computeFits(map, lake);
+        int rivers = Integer.bitCount(fits & 0xFF), openings = Integer.bitCount(fits >>> 8 & 0xFF), passages = Integer.bitCount(fits >>> 16 & 0xFF);
+        return "LAKE, water y " + lake.waterTop + ", " + rivers + "/" + lake.rivers + " rivers, " + passages + " spring passages, "
+                + openings + "/" + lake.openings + " side passages";
     }
 
     // Gundabad and Moria's three mountains (Caradhras, Celebdil, Fanuidhol)
@@ -448,9 +452,26 @@ public final class MistyCaves {
         if (abyssNear(map, lake.x - reach, lake.z - reach, lake.x + reach, lake.z + reach)) return -1;
         float limit = lake.waterTop + lake.ceilingMax() + 1 + LAKE_SURFACE_CLEARANCE;
         if (surface(lake.x, lake.z) < limit || !rimFits(map, lake, limit) || !basinFits(map, lake) || !tunnelFits(map, lake)) return -1;
+        // a bit for each river that fits (0..), each side passage (8..) and the dry passage beyond each river's spring (16..)
         int rivers = 0;
         for (int i = 0; i < lake.rivers; i++) {
-            if (riverFits(map, lake, i)) rivers |= 1 << i;
+            if (!riverFits(map, lake, i)) continue;
+            rivers |= 1 << i;
+            float y = lake.springTop[i] + 3 + Lake.SPRING_PASSAGE * 0.15f;
+            boolean fits = pointFits(map, (int) lake.endX[i], (int) lake.endZ[i], y, Lake.SPRING_RADIUS);
+            for (float along = 0; along <= Lake.SPRING_PASSAGE && fits; along += RIVER_STEP) {
+                fits = pointFits(map, (int) (lake.endX[i] + lake.riverDx[i] * along), (int) (lake.endZ[i] + lake.riverDz[i] * along), y, 3);
+            }
+            if (fits) rivers |= 1 << (16 + i);
+        }
+        float[] p = new float[3];
+        for (int i = 0; i < lake.openings; i++) {
+            boolean fits = true;
+            for (float along = 0; along <= lake.openLength[i] && fits; along += RIVER_STEP) {
+                lake.openingPoint(i, along, p);
+                fits = pointFits(map, (int) p[0], (int) p[2], p[1], lake.openRadius[i]);
+            }
+            if (fits) rivers |= 1 << (8 + i);
         }
         return rivers;
     }
@@ -494,6 +515,13 @@ public final class MistyCaves {
         return surface(endX, endZ) >= lake.tunnelY + LAKE_TUNNEL_SLOPE * LAKE_TUNNEL_LENGTH + 20;
     }
 
+    // a passage point stays in the Misty deeps, off the walls between regions, under the range and clear of the deep floor
+    private boolean pointFits(MiddleEarthMapRuntime map, int x, int z, float y, float radius) {
+        if (weight(map, x, z) < LAKE_RIM_WEIGHT || !DeepThemes.clear(x, z, seed, radius + 4)) return false;
+        if (y - radius < DepthBands.deepFloor(map, x, z, seed) + LAKE_FLOOR_CLEARANCE) return false;
+        return surface(x, z) >= y + radius + LAKE_SURFACE_CLEARANCE;
+    }
+
     // a river stays under the range, off the walls between regions, clear of the deep floor and of any abyss
     private boolean riverFits(MiddleEarthMapRuntime map, Lake lake, int i) {
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -502,8 +530,9 @@ public final class MistyCaves {
             float offset = lake.riverAmp[i] * ramp * MathHelper.sin(along * TURN / lake.riverWave[i] + lake.riverPhase[i]);
             int x = (int) (lake.riverX[i] + lake.riverDx[i] * along - lake.riverDz[i] * offset);
             int z = (int) (lake.riverZ[i] + lake.riverDz[i] * along + lake.riverDx[i] * offset);
-            int water = lake.riverSurface(along);
-            if (weight(map, x, z) < LAKE_RIM_WEIGHT || !open(x, z)) return false;
+            int water = lake.riverSurface(i, along);
+            float half = lake.riverHalfWidth(i, along) + RIVER_SHELL;
+            if (weight(map, x, z) < LAKE_RIM_WEIGHT || !DeepThemes.clear(x, z, seed, half)) return false;
             if (water - RIVER_WATER_DEPTH - RIVER_SHELL < DepthBands.deepFloor(map, x, z, seed) + LAKE_FLOOR_CLEARANCE) return false;
             if (surface(x, z) < water + RIVER_ROOF + LAKE_SURFACE_CLEARANCE) return false;
             minX = Math.min(minX, x);
@@ -511,7 +540,7 @@ public final class MistyCaves {
             maxX = Math.max(maxX, x);
             maxZ = Math.max(maxZ, z);
         }
-        int pad = (int) RIVER_HALF_WIDTH + RIVER_SHELL + LAKE_ABYSS_GAP;
+        int pad = (int) RIVER_HALF_WIDTH * 2 + RIVER_SHELL + LAKE_ABYSS_GAP;
         return !abyssNear(map, minX - pad, minZ - pad, maxX + pad, maxZ + pad);
     }
 
@@ -577,18 +606,21 @@ public final class MistyCaves {
             float nz = (z - lake.z) / lake.rz;
             float h2 = nx * nx + nz * nz;
             float shellLimit = wobble + LAKE_SHELL / Math.min(lake.rx, lake.rz);
-            if (h2 < shellLimit * shellLimit) {
+            float gate = shellLimit + ROUGH;
+            if (h2 < gate * gate) {
                 boolean up = y > top;
                 float e = up ? (y - top - 0.5f) / height : (top + 0.5f - y) / lake.depth;
                 float inner = h2 / (wobble * wobble);
-                if (inner + e * e < 1) {
+                // the dome and walls warp both ways; under the water they only close in, so the shell still holds it
+                float rough = lake.rough(x, y, z);
+                if (inner + e * e < 1 + (up ? rough : Math.min(0, rough))) {
                     if (onIsland(lake, x, y, z) || inPillar(lake, x, y, z, height, inner)) return LAKE_STONE;
                     if (up) return LAKE_AIR;
                     if (column[index + 2] > 0.5f && inner > LEDGE_INNER) return LAKE_STONE;
                     if (inner > SHELF_INNER && y <= top - SHELF_DEPTH) return LAKE_STONE;
                     return LAKE_WATER;
                 }
-                if (!up) {
+                if (!up && h2 < shellLimit * shellLimit) {
                     float es = (top + 0.5f - y) / (lake.depth + LAKE_SHELL);
                     shell = h2 / (shellLimit * shellLimit) + es * es < 1;
                 }
@@ -596,20 +628,28 @@ public final class MistyCaves {
         }
         boolean riverShell = false;
         for (int i = 0; i < lake.rivers; i++) {
+            int spring = lake.springState(i, x, y, z);
+            if (spring == 1) return LAKE_AIR;
+            if (spring == 2) return LAKE_WATER;
+            if (spring == 3) riverShell = true;
             float across = column[index + 4 + 2 * i];
             if (Float.isNaN(across)) continue;
             float along = column[index + 3 + 2 * i];
             float half = lake.riverHalfWidth(i, along);
-            int surface = lake.riverSurface(along);
+            int surface = lake.riverSurface(i, along);
             float a = Math.abs(across);
             if (y > surface) {
-                float roof = RIVER_ROOF * (0.5f + 0.5f * half / RIVER_HALF_WIDTH);
-                if (half > 0 && sq(a / (half + 1)) + sq((y - surface - 0.5f) / roof) < 1) return LAKE_AIR;
-            } else if (y > surface - RIVER_WATER_DEPTH) {
+                // the channel's roof warps a little, as the caves do; the noise is only sampled where it could matter
+                if (half > 0 && a < half + 1 && y < surface + RIVER_ROOF * 1.2f + 1) {
+                    float roof = RIVER_ROOF * (0.5f + 0.5f * Math.min(1, half / RIVER_HALF_WIDTH)) * (1 + 0.6f * lake.rough(x, y, z));
+                    if (sq(a / (half + 1)) + sq((y - surface - 0.5f) / roof) < 1) return LAKE_AIR;
+                }
+            } else if (y > surface - (lake.inFan(along) ? 1 : RIVER_WATER_DEPTH)) {
                 if (a < half - (y < surface ? 0.7f : 0)) return LAKE_WATER;
             }
             if (y <= surface && y > surface - RIVER_WATER_DEPTH - RIVER_SHELL && a < half + RIVER_SHELL) riverShell = true;
         }
+        if (!shell && !riverShell && lake.inOpening(x, y, z)) return LAKE_AIR;
         return shell || riverShell ? LAKE_STONE : LAKE_NONE;
     }
 

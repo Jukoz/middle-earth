@@ -82,10 +82,16 @@ public record BrewContents(Identifier brew, int age, Optional<String> name, Opti
         return age < GameplayConfigME.BREW_FINE_DAYS ? 0 : age < GameplayConfigME.BREW_AGED_DAYS ? 1 : 2;
     }
 
-    /** Fine brews' own effects last a quarter longer, aged ones half again. */
-    public static StatusEffectInstance aged(StatusEffectInstance effect, int grade) {
+    /** The grade a drink's own effects are stretched by: alcoholic brews, and any brew with its own aging. */
+    public static int effectGrade(World world, BrewContents drink, Brew brew) {
+        return strength(world, drink, brew) > 0 || brew.aging() > 0 ? grade(drink.age()) : 0;
+    }
+
+    /** Fine brews' own effects last a quarter longer, aged ones half again, unless the brew sets its own aging. */
+    public static StatusEffectInstance aged(StatusEffectInstance effect, int grade, Brew brew) {
         if (grade == 0 || effect.isInfinite()) return new StatusEffectInstance(effect);
-        return new StatusEffectInstance(effect.getEffectType(), effect.getDuration() * (4 + grade) / 4, effect.getAmplifier(),
+        float stretch = brew.aging() > 0 ? 1 + (brew.aging() - 1) * grade / 2F : (4 + grade) / 4F;
+        return new StatusEffectInstance(effect.getEffectType(), Math.round(effect.getDuration() * stretch), effect.getAmplifier(),
             effect.isAmbient(), effect.shouldShowParticles(), effect.shouldShowIcon());
     }
 

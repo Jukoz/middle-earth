@@ -1,5 +1,9 @@
 package net.sevenstars.middleearth.client.trees;
 
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.block.BlockState;
@@ -12,9 +16,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.client.settings.MeOptions;
 
-import java.util.Iterator;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Leaf detail by distance. Up close leaves keep the full see-through look with the faces between touching leaves;
@@ -43,8 +44,13 @@ public final class LeafDetail {
     private static volatile boolean active;
     private static volatile double cameraX, cameraY, cameraZ;
 
-    // section -> how far it was from the camera when built (blocks * 16, shifted left one), or a pending mark: tick << 1 | 1
-    private static final Map<Long, Long> BUILT = new ConcurrentHashMap<>();
+    // section -> how far it was from the camera when built (blocks * 16, shifted left one), or a pending mark: tick << 1 | 1.
+    // Written by the section builders, read on the client thread; every access holds its lock
+    private static final Long2LongOpenHashMap BUILT = new Long2LongOpenHashMap();
+
+    static {
+        BUILT.defaultReturnValue(-1);
+    }
     private static long tick;
 
     private static final ThreadLocal<Build> BUILD = new ThreadLocal<>();
@@ -55,7 +61,22 @@ public final class LeafDetail {
     public static void register() {
         if (!ENABLED) return;
         ClientTickEvents.END_CLIENT_TICK.register(LeafDetail::tick);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BUILT.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
+        ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
+            int cx = chunk.getPos().x, cz = chunk.getPos().z;
+            int bottom = world.getBottomSectionCoord(), top = world.getTopSectionCoord();
+            synchronized (BUILT) {
+                if (BUILT.isEmpty()) return;
+                for (int sy = bottom; sy <= top; sy++) BUILT.remove(ChunkSectionPos.asLong(cx, sy, cz));
+            }
+        });
+    }
+
+    private static void clear() {
+        synchronized (BUILT) {
+            BUILT.clear();
+            BUILT.trim();
+        }
     }
 
     /** The section being meshed on this thread, with the camera it is meshed for and the block being drawn. */
@@ -105,8 +126,10 @@ public final class LeafDetail {
         Build build = BUILD.get();
         if (build == null) return;
         BUILD.remove();
-        if (build.leaves) BUILT.put(build.section, ((long) (build.distance * 16)) << 1);
-        else BUILT.remove(build.section);
+        synchronized (BUILT) {
+            if (build.leaves) BUILT.put(build.section, ((long) (build.distance * 16)) << 1);
+            else BUILT.remove(build.section);
+        }
     }
 
     public static void atBlock(Build build, BlockPos pos) {
@@ -174,11 +197,14 @@ public final class LeafDetail {
         far = newFar;
         ringsChanged = true;
         long expired = (Math.max(0, tick - RETRY_TICKS) << 1) | 1;
-        for (Map.Entry<Long, Long> entry : BUILT.entrySet()) {
-            long value = entry.getValue();
-            if ((value & 1) != 0) continue;
-            double built = (value >>> 1) / 16.0;
-            if (touchesBand(built, built, oldNear, oldFar) || touchesBand(built, built, newNear, newFar)) entry.setValue(expired);
+        synchronized (BUILT) {
+            for (ObjectIterator<Long2LongMap.Entry> it = BUILT.long2LongEntrySet().fastIterator(); it.hasNext(); ) {
+                Long2LongMap.Entry entry = it.next();
+                long value = entry.getLongValue();
+                if ((value & 1) != 0) continue;
+                double built = (value >>> 1) / 16.0;
+                if (touchesBand(built, built, oldNear, oldFar) || touchesBand(built, built, newNear, newFar)) entry.setValue(expired);
+            }
         }
     }
 
@@ -187,7 +213,7 @@ public final class LeafDetail {
         boolean cutout = client.options.getCutoutLeaves().getValue();
         if (client.world == null || client.worldRenderer == null || !cutout) {
             active = false;
-            BUILT.clear();
+            clear();
             dueCount = 0;
             scanX = Double.NaN;
             return;
@@ -213,10 +239,11 @@ public final class LeafDetail {
         int budget = builder == null ? perTick : Math.min(perTick, room - builder.getScheduledTaskCount());
         for (; budget > 0 && dueNext < dueCount; dueNext++) {
             long section = dueSections[(int) dueOrder[dueNext]];
-            Long value = BUILT.get(section);
-            // built again or scheduled since the scan: no longer due
-            if (value == null || value != dueValues[(int) dueOrder[dueNext]]) continue;
-            BUILT.put(section, (tick << 1) | 1);
+            synchronized (BUILT) {
+                // built again or scheduled since the scan: no longer due
+                if (BUILT.get(section) != dueValues[(int) dueOrder[dueNext]]) continue;
+                BUILT.put(section, (tick << 1) | 1);
+            }
             client.worldRenderer.scheduleChunkRender(ChunkSectionPos.unpackX(section), ChunkSectionPos.unpackY(section), ChunkSectionPos.unpackZ(section));
             budget--;
         }
@@ -242,10 +269,17 @@ public final class LeafDetail {
         dueNext = 0;
         double keep = (client.options.getClampedViewDistance() + 2) * 16 * 1.8;
         double keepSq = keep * keep;
-        for (Iterator<Map.Entry<Long, Long>> it = BUILT.entrySet().iterator(); it.hasNext(); ) {
-            Map.Entry<Long, Long> entry = it.next();
-            long section = entry.getKey();
-            long value = entry.getValue();
+        synchronized (BUILT) {
+            scanLocked(camera, keepSq);
+        }
+        java.util.Arrays.sort(dueOrder, 0, dueCount);
+    }
+
+    private static void scanLocked(Vec3d camera, double keepSq) {
+        for (ObjectIterator<Long2LongMap.Entry> it = BUILT.long2LongEntrySet().fastIterator(); it.hasNext(); ) {
+            Long2LongMap.Entry entry = it.next();
+            long section = entry.getLongKey();
+            long value = entry.getLongValue();
             double dx = ChunkSectionPos.unpackX(section) * 16 + 8 - camera.x, dy = ChunkSectionPos.unpackY(section) * 16 + 8 - camera.y,
                     dz = ChunkSectionPos.unpackZ(section) * 16 + 8 - camera.z;
             double sq = dx * dx + dy * dy + dz * dz;
@@ -270,6 +304,5 @@ public final class LeafDetail {
             dueOrder[dueCount] = (long) (distance * 16) << 32 | dueCount;
             dueCount++;
         }
-        java.util.Arrays.sort(dueOrder, 0, dueCount);
     }
 }

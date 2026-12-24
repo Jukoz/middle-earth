@@ -10,6 +10,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Rarity;
+import net.sevenstars.middleearth.item.utils.RelicSettings;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
@@ -830,28 +831,67 @@ public class EquipmentItemsME {
             Item::new, mountArmor(ItemSettingsME::horseArmor, ArmorMaterialsME.LORIEN_HORSE_ARMOR, FactionRegistry.LOTHLORIEN));
     //endregion
 
-    //region NOLDORIN RELICS
-    // drowned Noldorin gear from the sunken ruins off the Beleriand islands
-    public static final Item SUNK_NOLDOR_HELMET = registerCustomModelArmorPiece("sunk_noldor_helmet",
-            CustomHelmetItem::new, ArmorMaterialsME.ELVEN_STEEL_T4, new Item.Settings());
-    public static final Item SUNK_NOLDOR_CHESTPLATE = registerArmorPiece("sunk_noldor_chestplate",
-            CustomChestplateItem::new, ArmorMaterialsME.ELVEN_STEEL_T4, new Item.Settings());
-    public static final Item SUNK_NOLDOR_LEGGINGS = registerArmorPiece("sunk_noldor_leggings",
-            CustomLeggingsItem::new, ArmorMaterialsME.ELVEN_STEEL_T4, new Item.Settings());
-    public static final Item SUNK_NOLDOR_BOOTS = registerArmorPiece("sunk_noldor_boots",
-            CustomBootsItem::new, ArmorMaterialsME.ELVEN_STEEL_T4, new Item.Settings());
+    //region RELIC SETS
+    // war-gear of the House of Fëanor, drowned with Beleriand; found broken in Himring and the sunken halls, and
+    // reforged at the artisan table
+    public static final Item FEANORIAN_HELMET = registerCustomModelArmorPiece("feanorian_helmet",
+            CustomHelmetItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("feanorian_helmet"));
+    public static final Item FEANORIAN_LORD_HELMET = registerCustomModelArmorPiece("feanorian_lord_helmet",
+            CustomHelmetItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("feanorian_lord_helmet"));
+    public static final Item FEANORIAN_CHESTPLATE = registerCustomModelArmorPiece("feanorian_chestplate",
+            CustomChestplateItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("feanorian_chestplate"));
+    public static final Item FEANORIAN_LEGGINGS = registerArmorPiece("feanorian_leggings",
+            CustomLeggingsItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("feanorian_leggings"));
+    public static final Item FEANORIAN_BOOTS = registerArmorPiece("feanorian_boots",
+            CustomBootsItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("feanorian_boots"));
+    public static final Item FEANORIAN_CLOAK = registerBackAttachment("feanorian_cloak",
+            ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.FEANORIAN_CLOAK, RelicSettings.repaired("feanorian_cloak"));
+    public static final Item BROKEN_FEANORIAN_HELMET = registerCustomModelArmorPiece("broken_feanorian_helmet",
+            CustomHelmetItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_FEANORIAN_LORD_HELMET = registerCustomModelArmorPiece("broken_feanorian_lord_helmet",
+            CustomHelmetItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_FEANORIAN_CHESTPLATE = registerCustomModelArmorPiece("broken_feanorian_chestplate",
+            CustomChestplateItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_FEANORIAN_LEGGINGS = registerArmorPiece("broken_feanorian_leggings",
+            CustomLeggingsItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_FEANORIAN_BOOTS = registerArmorPiece("broken_feanorian_boots",
+            CustomBootsItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_FEANORIAN_CLOAK = registerBackAttachment("broken_feanorian_cloak",
+            ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.BROKEN_FEANORIAN_CLOAK, RelicSettings.broken());
+    public static final Item BROKEN_FEANORIAN_SWORD = registerGeneratedItem("broken_feanorian_sword",
+            Item::new, RelicSettings.brokenWeapon());
+    public static final Item BROKEN_FEANORIAN_SPEAR = registerGeneratedItem("broken_feanorian_spear",
+            Item::new, RelicSettings.brokenWeapon());
+    public static final Item BROKEN_FEANORIAN_SHIELD = registerGeneratedItem("broken_feanorian_shield",
+            Item::new, RelicSettings.brokenWeapon());
 
-    // Second Age Lindon and Eregion war-gear, a rare find in the ruins of Ost-in-Edhil
-    public static final Item SECOND_AGE_LINDON_HELMET = registerCustomModelArmorPiece("second_age_lindon_helmet",
-            CustomHelmetItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, new Item.Settings());
-    public static final Item SECOND_AGE_LINDON_CHESTPLATE = registerArmorPiece("second_age_lindon_chestplate",
-            CustomChestplateItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, new Item.Settings());
-    public static final Item SECOND_AGE_LINDON_LEGGINGS = registerArmorPiece("second_age_lindon_leggings",
-            CustomLeggingsItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, new Item.Settings());
-    public static final Item SECOND_AGE_LINDON_BOOTS = registerArmorPiece("second_age_lindon_boots",
-            CustomBootsItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, new Item.Settings());
-    public static final Item SECOND_AGE_LINDON_CAPE = registerBackAttachment("second_age_lindon_cape",
-            ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.SECOND_AGE_LINDON_CAPE, new Item.Settings());
+    // war-gear of the Gwaith-i-Mírdain of Ost-in-Edhil, found broken in the ruins of Eregion
+    public static final Item EREGION_HELMET = registerCustomModelArmorPiece("eregion_helmet",
+            CustomHelmetItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("eregion_helmet"));
+    public static final Item EREGION_CHESTPLATE = registerCustomModelArmorPiece("eregion_chestplate",
+            CustomChestplateItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("eregion_chestplate"));
+    public static final Item EREGION_LEGGINGS = registerArmorPiece("eregion_leggings",
+            CustomLeggingsItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("eregion_leggings"));
+    public static final Item EREGION_BOOTS = registerArmorPiece("eregion_boots",
+            CustomBootsItem::new, ArmorMaterialsME.ELVEN_STEEL_T5, RelicSettings.repaired("eregion_boots"));
+    public static final Item EREGION_CLOAK = registerBackAttachment("eregion_cloak",
+            ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.EREGION_CLOAK, RelicSettings.repaired("eregion_cloak"));
+    public static final Item BROKEN_EREGION_HELMET = registerCustomModelArmorPiece("broken_eregion_helmet",
+            CustomHelmetItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_EREGION_CHESTPLATE = registerCustomModelArmorPiece("broken_eregion_chestplate",
+            CustomChestplateItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_EREGION_LEGGINGS = registerArmorPiece("broken_eregion_leggings",
+            CustomLeggingsItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_EREGION_BOOTS = registerArmorPiece("broken_eregion_boots",
+            CustomBootsItem::new, ArmorMaterialsME.RELIC_BROKEN, RelicSettings.broken());
+    public static final Item BROKEN_EREGION_CLOAK = registerBackAttachment("broken_eregion_cloak",
+            ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.BROKEN_EREGION_CLOAK, RelicSettings.broken());
+    public static final Item BROKEN_EREGION_SWORD = registerGeneratedItem("broken_eregion_sword",
+            Item::new, RelicSettings.brokenWeapon());
+    public static final Item BROKEN_EREGION_SPEAR = registerGeneratedItem("broken_eregion_spear",
+            Item::new, RelicSettings.brokenWeapon());
+    public static final Item BROKEN_EREGION_SHIELD = registerGeneratedItem("broken_eregion_shield",
+            Item::new, RelicSettings.brokenWeapon());
     //endregion
 
     //region WOODLAND_REALM

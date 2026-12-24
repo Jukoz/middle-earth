@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middle-earth:block/elven_harp"
+    },
+    "facing=east": {
+      "model": "middle-earth:block/elven_harp",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middle-earth:block/elven_harp",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middle-earth:block/elven_harp",
+      "y": 270
+    }
+  }
+}

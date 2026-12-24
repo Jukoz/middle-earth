@@ -25,11 +25,6 @@ public final class BrewClient {
         BlockRenderLayerMap.putBlock(BrewBlocks.RED_GRAPE_BUSH, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BrewBlocks.WHITE_GRAPE_BUSH, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(BrewBlocks.KEG, BlockRenderLayer.CUTOUT);
-        BlockRenderLayerMap.putBlock(net.sevenstars.middleearth.features.cooking.showpiece.Showpieces.ALCOHOL_TABLE, BlockRenderLayer.CUTOUT);
-        BlockRenderLayerMap.putBlock(net.sevenstars.middleearth.features.cooking.showpiece.Showpieces.WEAPON_RACK, BlockRenderLayer.CUTOUT);
-        BlockRenderLayerMap.putBlock(net.sevenstars.middleearth.features.cooking.showpiece.Showpieces.WEAPON_RACK_DOUBLE, BlockRenderLayer.CUTOUT);
-        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(net.sevenstars.middleearth.features.cooking.showpiece.Showpieces.WEAPON_RACK_ENTITY,
-                net.sevenstars.middleearth.features.cooking.showpiece.WeaponRackRenderer::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(net.sevenstars.middleearth.features.cooking.CookingBlockEntities.SET_DRINKS, SetDrinksRenderer::new);
         KegBlock.openSignScreen = pos -> MinecraftClient.getInstance().setScreen(new KegSignScreen(pos));
         ClientTickEvents.END_CLIENT_TICK.register(BrewClient::sway);

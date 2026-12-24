@@ -38,7 +38,12 @@ public class MeAdvancedOptionsScreen extends GameOptionsScreen {
             List<SimpleOption<?>> options = new ArrayList<>();
             for (MeOptions.Lever lever : MeOptions.levers()) if (lever.group.equals(group)) options.add(lever.option);
             if (group.equals("sky")) options.add(MeOptions.SKY_WITH_SHADERS);
-            if (group.equals("lighting")) options.add(MeOptions.COLOURED_LIGHT);
+            if (group.equals("lighting")) {
+                options.add(MeOptions.COLOURED_LIGHT);
+                options.add(MeOptions.LIGHT_SHADOWS_HELD);
+                options.add(MeOptions.LIGHT_SHADOWS_PLACED);
+                options.add(MeOptions.LIGHT_SHADOWS_OTHERS);
+            }
             if (group.equals("effects")) options.add(MeOptions.FOG_DISTANCE);
             if (group.equals("entities")) {
                 options.add(MeOptions.NPC_SPRITES);
@@ -47,7 +52,7 @@ public class MeAdvancedOptionsScreen extends GameOptionsScreen {
             body.addAll(options.toArray(SimpleOption[]::new));
         }
         body.addHeader(MeOptions.key("group.engine"));
-        body.addAll(MeOptions.ENGINE_MESH, MeOptions.ENGINE_POOL, MeOptions.ENGINE_ARENA, MeOptions.ENGINE_LIGHT);
+        body.addAll(MeOptions.ENGINE_MESH, MeOptions.ENGINE_POOL, MeOptions.ENGINE_ARENA, MeOptions.ENGINE_MULTIDRAW, MeOptions.ENGINE_MESHER, MeOptions.ENGINE_COMPACT, MeOptions.ENGINE_HIZ, MeOptions.ENGINE_LIGHT, MeOptions.THREAD_AUTO, MeOptions.MEMORY_ADAPTIVE);
         body.addHeader(MeOptions.key("group.debug"));
         body.addAll(MeOptions.GPU_TIMINGS, MeOptions.GC_NOTICE, MeOptions.HARDWARE_POPUP);
     }

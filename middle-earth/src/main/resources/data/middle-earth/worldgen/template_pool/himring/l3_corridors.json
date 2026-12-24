@@ -84,6 +84,15 @@
       }
     },
     {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/l3/c_drowned_long",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
+    },
+    {
       "weight": 2,
       "element": {
         "element_type": "minecraft:single_pool_element",

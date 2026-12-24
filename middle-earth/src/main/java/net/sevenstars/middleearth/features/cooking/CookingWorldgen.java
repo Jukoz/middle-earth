@@ -11,7 +11,8 @@ import net.sevenstars.middleearth.MiddleEarth;
 import java.util.Arrays;
 
 /**
- * Wild grape, hop and bean bushes, wild ginger, wild herbs and rock salt veins, added to the ME biomes at load so the shared biome files stay untouched.
+ * The wild plants of cooking and brewing (grape, hop and bean vines, barley, lembas grain, ginger, herbs, berry, tea and coffee bushes,
+ * field mushrooms) and rock salt veins, added to the ME biomes at load so the shared biome files stay untouched.
  * The features themselves are plain JSON under worldgen/configured_feature and worldgen/placed_feature.
  */
 public class CookingWorldgen {
@@ -35,6 +36,18 @@ public class CookingWorldgen {
         "anorien_foothills", "dorwinion_hills", "the_white_downs", "north_downs", "barrow_downs"};
     private static final String[] SAGE = {"ithilien", "ithilien_glade", "gondor_hill", "lossarnach", "lamedon", "dorwinion_hills", "harondor"};
     private static final String[] MARJORAM = {"ithilien", "ithilien_glade", "gondor", "lebennin", "lossarnach", "belfalas_hills", "dorwinion"};
+    // the healing herbs: yarrow on open meadows, comfrey on damp ground by rivers, feverfew on Gondor's warm hills,
+    // chamomile in the fields of the Shire, the Mark and Ithilien
+    private static final String[] YARROW = {"shire", "shire_edge", "shire_hills", "old_arthedain_meadow", "old_cardolan", "rohan",
+        "rohan_field", "anorien", "dale_meadow"};
+    private static final String[] COMFREY = {"shire", "shire_woods", "anduin_vales", "anorien_riverside", "dale_riverside",
+        "long_lake_shores", "lossarnach_valley"};
+    private static final String[] FEVERFEW = {"gondor", "gondor_hill", "ithilien", "lebennin", "lebennin_hills", "lossarnach", "belfalas_hills"};
+    private static final String[] CHAMOMILE = {"shire", "shire_edge", "rohan_field", "ithilien", "ithilien_glade", "anorien",
+        "pelennor_fields"};
+    // mint wants wet feet: stream banks and riversides in the Shire, Gondor and Ithilien
+    private static final String[] MINT = {"shire", "shire_woods", "anorien_riverside", "gondor", "ithilien", "ithilien_glade", "lebennin_shores",
+        "lossarnach_valley"};
     private static final String[] PARSLEY = {"ithilien", "ithilien_glade", "gondor", "lebennin", "lossarnach_valley", "anorien_riverside"};
     // a hardy grain, wild on open grassland, fields and low hills across most of the temperate lands, Nurn's fields included
     private static final String[] BARLEY = {"shire", "shire_edge", "shire_hills", "the_wold", "the_wold_wheat_field", "enedwaith",
@@ -82,6 +95,11 @@ public class CookingWorldgen {
         net.fabricmc.fabric.api.registry.CompostingChanceRegistry.INSTANCE.add(CookingBlocks.WILD_GINGER, 0.5F);   // as the other wild crops
         add(THYME, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_thyme");
         add(SAGE, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_sage");
+        add(YARROW, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_yarrow");
+        add(COMFREY, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_comfrey");
+        add(FEVERFEW, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_feverfew");
+        add(CHAMOMILE, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_chamomile");
+        add(MINT, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_mint");
         add(MARJORAM, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_marjoram");
         add(PARSLEY, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_parsley");
         add(BARLEY, GenerationStep.Feature.VEGETAL_DECORATION, "patch_wild_barley");

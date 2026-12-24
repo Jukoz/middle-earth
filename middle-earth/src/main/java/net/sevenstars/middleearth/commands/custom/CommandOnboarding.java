@@ -30,8 +30,7 @@ public class CommandOnboarding {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [TRY OPEN]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(ONBOARDING_BASE_COMMAND)
+                .then(literal(ONBOARDING_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .then(literal(TRY)
                         .then(literal(OPEN)
                         .then(argument(PLAYER, EntityArgumentType.player())

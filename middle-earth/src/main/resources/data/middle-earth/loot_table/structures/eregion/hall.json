@@ -74,32 +74,81 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "middle-earth:second_age_lindon_helmet",
+          "name": "middle-earth:broken_eregion_helmet",
           "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:second_age_lindon_chestplate",
+          "name": "middle-earth:broken_eregion_chestplate",
           "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:second_age_lindon_leggings",
+          "name": "middle-earth:broken_eregion_leggings",
           "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:second_age_lindon_boots",
+          "name": "middle-earth:broken_eregion_boots",
           "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:second_age_lindon_cape",
+          "name": "middle-earth:broken_eregion_cloak",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_eregion_sword",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_eregion_spear",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_eregion_shield",
           "weight": 1
         },
         {
           "type": "minecraft:empty",
-          "weight": 14
+          "weight": 16
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:eregion_helmet",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:eregion_chestplate",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:eregion_leggings",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:eregion_boots",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:eregion_cloak",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 95
         }
       ]
     },

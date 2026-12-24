@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "sheet": "middle-earth:block/board_games/piece_counter_beryl",
+    "particle": "middle-earth:block/board_games/piece_counter_beryl"
+  },
+  "elements": [
+    {
+      "from": [
+        7.4,
+        0,
+        7.4
+      ],
+      "to": [
+        8.6,
+        0.9,
+        8.6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.2,
+            1.2
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            2,
+            0,
+            3.2,
+            1.2
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            4,
+            0,
+            5.2,
+            0.9
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            6,
+            0,
+            7.2,
+            0.9
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            9.2,
+            0.9
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            10,
+            0,
+            11.2,
+            0.9
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

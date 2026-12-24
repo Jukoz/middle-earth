@@ -20,7 +20,7 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
 
-// Flagstones gone dark and wet over the flooded hollow beneath. Stood on, they groan, and a second later the whole
+// Flagstones gone dark and wet over the flooded hollow beneath. Stood on, they groan and drip into the dark below, and a second later the whole
 // joined stretch of rotten floor gives way into the water
 public class RottenFloorBlock extends Block {
     public static final MapCodec<RottenFloorBlock> CODEC = createCodec(RottenFloorBlock::new);
@@ -41,6 +41,8 @@ public class RottenFloorBlock extends Block {
         if (world instanceof ServerWorld server && entity instanceof PlayerEntity player && !player.isSpectator()
                 && !server.getBlockTickScheduler().isQueued(pos, this)) {
             world.playSound(null, pos, SoundEvents.BLOCK_POINTED_DRIPSTONE_LAND, SoundCategory.BLOCKS, 1.0f, 0.5f);
+            world.playSound(null, pos, SoundEvents.BLOCK_POINTED_DRIPSTONE_DRIP_WATER, SoundCategory.BLOCKS, 1.0f, 0.7f);
+            server.spawnParticles(ParticleTypes.FALLING_WATER, pos.getX() + 0.5, pos.getY() - 0.05, pos.getZ() + 0.5, 8, 0.4, 0.0, 0.4, 0.0);
             server.scheduleBlockTick(pos, this, DELAY);
         }
         super.onSteppedOn(world, pos, state, entity);

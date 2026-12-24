@@ -45,6 +45,14 @@ public abstract class PalettedContainerMixin {
         if (net.sevenstars.middleearth.perf.SharedSlices.isShared(data)) data = net.sevenstars.middleearth.perf.SharedSlices.own(data);
     }
 
+    // and shares it again once read: a client's air and stone sections would otherwise each keep their own copy. Still
+    // under the container's lock, and only when the read completed
+    @org.spongepowered.asm.mixin.injection.Inject(method = "readPacket", at = @At(value = "FIELD", opcode = org.objectweb.asm.Opcodes.PUTFIELD,
+            target = "Lnet/minecraft/world/chunk/PalettedContainer;data:Lnet/minecraft/world/chunk/PalettedContainer$Data;", shift = At.Shift.AFTER))
+    private void middleearth$shareAfterRead(net.minecraft.network.PacketByteBuf buf, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        data = net.sevenstars.middleearth.perf.SharedSlices.share(data);
+    }
+
     @Redirect(method = "<init>*", at = @At(value = "NEW", target = "net/minecraft/util/thread/LockHelper"))
     private LockHelper middleearth$noLockHelper(String name) {
         return MIDDLEEARTH$SHARED_LOCK;

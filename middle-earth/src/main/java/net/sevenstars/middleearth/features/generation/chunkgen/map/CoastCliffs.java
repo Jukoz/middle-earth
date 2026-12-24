@@ -42,7 +42,14 @@ final class CoastCliffs {
     private CoastCliffs() {
     }
 
-    private record Tile(float[] coast, float[] cliff) {
+    private static final class Tile {
+        final float[] coast, cliff;
+        volatile long used;
+
+        Tile(float[] coast, float[] cliff) {
+            this.coast = coast;
+            this.cliff = cliff;
+        }
     }
 
     static float carve(int x, int z, float height) {
@@ -119,7 +126,10 @@ final class CoastCliffs {
 
     // each thread keeps its last tile, so a chunk's columns skip the shared map
     private static final ThreadLocal<Object[]> LAST = ThreadLocal.withInitial(() -> new Object[]{Long.MIN_VALUE, EMPTY});
+    // built tiles kept (~43 KB each), least recently used out first; a generation wave touches only a few
+    private static final int MAX_TILES = 256, MAX_KEYS = 65536;
     private static final java.util.concurrent.atomic.AtomicInteger BUILT = new java.util.concurrent.atomic.AtomicInteger();
+    private static final Object TRIM_LOCK = new Object();
 
     private static Tile tile(int ti, int tk) {
         long key = it.unimi.dsi.fastutil.HashCommon.mix((long) ti << 32 ^ (tk & 0xFFFFFFFFL));
@@ -128,15 +138,40 @@ final class CoastCliffs {
         Tile t = TILES.get(key);
         if (t == null) {
             t = build(ti * TILE, tk * TILE);
-            if ((t != EMPTY && BUILT.incrementAndGet() > 1024) || TILES.size() > 65536) {
-                TILES.clear();
-                BUILT.set(0);
-            }
-            TILES.put(key, t);
+            if (t == EMPTY && TILES.size() > MAX_KEYS) dropEmpty();
+            Tile raced = TILES.putIfAbsent(key, t);
+            if (raced != null) t = raced;
+            else if (t != EMPTY && BUILT.incrementAndGet() > MAX_TILES) trim();
         }
+        if (t != EMPTY) t.used = System.nanoTime();
         last[0] = key;
         last[1] = t;
         return t;
+    }
+
+    // drops the oldest built tiles down to three quarters of the cap, so a trim runs once per 64 new tiles
+    private static void trim() {
+        synchronized (TRIM_LOCK) {
+            if (BUILT.get() <= MAX_TILES) return;
+            // use stamps are copied first: other threads keep writing them while this sorts
+            record Use(Long key, Tile tile, long used) {
+            }
+            java.util.List<Use> built = new java.util.ArrayList<>();
+            for (java.util.Map.Entry<Long, Tile> e : TILES.entrySet()) {
+                if (e.getValue() != EMPTY) built.add(new Use(e.getKey(), e.getValue(), e.getValue().used));
+            }
+            built.sort(java.util.Comparator.comparingLong(Use::used));
+            int excess = built.size() - MAX_TILES * 3 / 4;
+            for (int i = 0; i < excess; i++) {
+                if (TILES.remove(built.get(i).key(), built.get(i).tile())) BUILT.decrementAndGet();
+            }
+        }
+    }
+
+    private static void dropEmpty() {
+        synchronized (TRIM_LOCK) {
+            if (TILES.size() > MAX_KEYS) TILES.values().removeIf(t -> t == EMPTY);
+        }
     }
 
     // signed blocks to the coast (+ land, - sea) and blocks to the nearest cliff-coast column, on the tile's grid

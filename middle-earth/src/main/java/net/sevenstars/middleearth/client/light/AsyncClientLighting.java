@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.client.light;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.util.math.BlockPos;
@@ -27,13 +28,13 @@ import java.util.concurrent.locks.LockSupport;
  * for a chunk's light as before. -Dmiddleearth.asyncClientLight=false keeps vanilla's render-thread lighting.
  */
 public final class AsyncClientLighting extends LightingProvider {
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("middle-earth");
     private static final Thread WORKER = new Thread(AsyncClientLighting::run, "ME Client Light");
     private static volatile @Nullable AsyncClientLighting current;
 
     static {
         WORKER.setDaemon(true);
         WORKER.setPriority(Thread.NORM_PRIORITY - 1);
-        WORKER.start();
     }
 
     // changes asked for on other threads, in order; two buffers swapped each run so neither side allocates per call
@@ -62,6 +63,10 @@ public final class AsyncClientLighting extends LightingProvider {
         super(callbacks, blockLight, skyLight);
         callbacks.owner = this;
         colour = new ColouredLight(this, callbacks.chunks);
+        // the thread starts with the first engine, so it never runs when another light mod has the client
+        synchronized (WORKER) {
+            if (WORKER.getState() == Thread.State.NEW) WORKER.start();
+        }
         current = this;
         LightBrickAtlas.reset();
         // drop bricks still queued from the last world and build this one's from scratch
@@ -72,6 +77,29 @@ public final class AsyncClientLighting extends LightingProvider {
     /** Whether the client world's light runs here (it doesn't when another light-engine mod is installed). */
     public static boolean inUse() {
         return current != null;
+    }
+
+    /** Whether this engine still belongs to the client's world; an old world's last run must not publish. */
+    static boolean isCurrent(LightingProvider lighting) {
+        return current == lighting;
+    }
+
+    /** Lets go of the engine when the player leaves a world. */
+    public static void register() {
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            AsyncClientLighting leaving = current;
+            if (leaving != null) client.execute(() -> leaving.release());
+        });
+    }
+
+    /** Leaving the world: lets the old world go and stands the light path down until the next one. */
+    private void release() {
+        // a new world may already have replaced this engine
+        if (current != this) return;
+        current = null;
+        LightBricks.requestAll();
+        LightBrickAtlas.reset();
+        MeLightPath.recheck();
     }
 
     private static boolean onWorker() {
@@ -85,7 +113,7 @@ public final class AsyncClientLighting extends LightingProvider {
                 try {
                     lighting.work();
                 } catch (Throwable t) {
-                    org.slf4j.LoggerFactory.getLogger("middle-earth").error("Client light update failed", t);
+                    LOGGER.error("Client light update failed", t);
                 }
             }
             LockSupport.park();
@@ -101,9 +129,19 @@ public final class AsyncClientLighting extends LightingProvider {
             draining = ops;
         }
         int count = ops.size;
-        for (int i = 0; i < count; i++) apply(ops.op[i], ops.arg[i], ops.obj[i]);
-        Arrays.fill(ops.obj, 0, count, null);
-        ops.size = 0;
+        try {
+            for (int i = 0; i < count; i++) {
+                try {
+                    apply(ops.op[i], ops.arg[i], ops.obj[i]);
+                } catch (RuntimeException e) {
+                    LOGGER.error("Client light change failed", e);
+                }
+            }
+        } finally {
+            // the buffer comes back as the next pending one, so it must always be emptied
+            Arrays.fill(ops.obj, 0, count, null);
+            ops.size = 0;
+        }
         super.doLightUpdates();
         // chunks can mesh as soon as vanilla light is in; colour follows
         if (!newlyEnabled.isEmpty()) {

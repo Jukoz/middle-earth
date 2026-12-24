@@ -3,5 +3,13 @@
   "strength": 2,
   "ferment": 16000,
   "nutrition": 3,
-  "saturation": 0.6
+  "saturation": 0.6,
+  "aging": 2.0,
+  "effects": [
+    {
+      "id": "minecraft:absorption",
+      "duration": 600,
+      "amplifier": 0
+    }
+  ]
 }

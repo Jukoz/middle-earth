@@ -1,0 +1,60 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "sheet": "middle-earth:block/board_games/cardolan_soldiers_slab",
+    "particle": "middle-earth:block/board_games/cardolan_soldiers_slab"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#sheet",
+          "cullface": "down"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            9.0,
+            4.0,
+            9.75
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            11.0,
+            8.0,
+            11.75
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

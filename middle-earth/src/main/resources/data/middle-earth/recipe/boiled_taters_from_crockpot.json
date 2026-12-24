@@ -1,0 +1,14 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 4,
+  "ingredients": [
+    "minecraft:potato",
+    "minecraft:potato",
+    "minecraft:potato",
+    "#middle-earth:salt"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:boiled_taters"
+  }
+}

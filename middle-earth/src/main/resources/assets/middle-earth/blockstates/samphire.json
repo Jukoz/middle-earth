@@ -1,3 +1,10 @@
 {
-  "variants": { "": { "model": "middle-earth:block/samphire" } }
+  "variants": {
+    "picked=false": {
+      "model": "middle-earth:block/samphire"
+    },
+    "picked=true": {
+      "model": "middle-earth:block/samphire_picked"
+    }
+  }
 }

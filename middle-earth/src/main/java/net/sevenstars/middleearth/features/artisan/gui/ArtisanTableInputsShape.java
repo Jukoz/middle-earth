@@ -100,6 +100,12 @@ public class ArtisanTableInputsShape {
             {InputType.ANY, InputType.ANY, InputType.ANY},
             {InputType.ANY, InputType.ANY, InputType.NONE}});
 
+    // three found pieces across the top, the fresh material below
+    public static ArtisanTableInputsShape INSTRUMENT = new ArtisanTableInputsShape("instrument", new InputType[][]{
+            {InputType.ANY, InputType.ANY, InputType.ANY},
+            {InputType.NONE, InputType.ANY, InputType.NONE},
+            {InputType.NONE, InputType.NONE, InputType.NONE}});
+
     public static ArtisanTableInputsShape LIGHT_SHIELD = new ArtisanTableInputsShape("light_shield", new InputType[][]{
             {InputType.NONE, InputType.ANY, InputType.NONE},
             {InputType.ANY, InputType.ANY, InputType.ANY},

@@ -23,6 +23,9 @@ public class Crops {
             add(net.sevenstars.middleearth.features.cooking.barley.BarleyBlocks.BARLEY_CROP);
             add(net.sevenstars.middleearth.features.cooking.lembas.LembasBlocks.LEMBAS_GRAIN_CROP);
             add(net.sevenstars.middleearth.features.cooking.caraway.CarawayBlocks.CARAWAY_CROP);
+            add(net.sevenstars.middleearth.features.drinks.DrinkIngredients.MILLET_CROP);
+            add(net.sevenstars.middleearth.features.drinks.DrinkIngredients.CARDAMOM_CROP);
+            add(net.sevenstars.middleearth.features.dishes.DishIngredients.OATS_CROP);
             addAll(net.sevenstars.middleearth.features.cooking.herb.HerbBlocks.CROPS.values());
         }
     };

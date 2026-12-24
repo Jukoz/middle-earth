@@ -1,0 +1,16 @@
+{
+  "type": "middle-earth:artisan_table",
+  "category": "instrument",
+  "disposition": "neutral",
+  "ingredients": [
+    "middle-earth:signal_horn_mouthpiece",
+    "middle-earth:signal_horn_body",
+    "middle-earth:signal_horn_bell",
+    "minecraft:leather"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:signal_horn"
+  },
+  "xp": 0
+}

@@ -174,8 +174,13 @@ public final class PotClicks {
         ActionWheels.registerAction(MiddleEarth.id("pot_take_last"), (context, args) -> {
             PotHolder holder = holder(context);
             if (holder == null) return;
+            // what was poured from a bottle goes back into one
+            ItemStack container = holder.pot().lastContainer();
+            int slot = container.isEmpty() || context.player().isCreative() ? -1 : context.player().getInventory().getSlotWithStack(container);
+            if (!container.isEmpty() && !context.player().isCreative() && slot < 0) return;
             ItemStack last = holder.pot().takeLast();
             if (last.isEmpty()) return;
+            if (slot >= 0) context.player().getInventory().getStack(slot).decrement(1);
             context.player().getInventory().offerOrDrop(last);
             done(context.world(), holder, SoundEvents.ENTITY_ITEM_PICKUP);
         });

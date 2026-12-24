@@ -8,6 +8,7 @@ import net.minecraft.item.ToolMaterial;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Rarity;
+import net.sevenstars.middleearth.item.utils.RelicSettings;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
@@ -126,6 +127,26 @@ public class WeaponItemsME {
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
             new Item.Settings());
+
+    // relic arms of the House of Fëanor and of Eregion, reforged from broken finds; edhel steel like the rest
+    public static final Item FEANORIAN_SWORD = registerItemWithModel("feanorian_sword",
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.EDHEL_STEEL, settings), RelicSettings.repaired("feanorian_sword"), true);
+    public static final Item FEANORIAN_SPEAR = registerItemWithSpearModel("feanorian_spear",
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.EDHEL_STEEL, settings.spear(ToolMaterialsME.EDHEL_STEEL,
+                    1.05F, 1.075F, 0.5F, 3.0F,
+                    7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
+            RelicSettings.repaired("feanorian_spear"));
+    public static final Item FEANORIAN_SHIELD = registerShield("feanorian_shield",
+            (settings) -> new CustomShieldItem(ShieldTypesME.MEDIUM_SHIELD, settings), RelicSettings.repaired("feanorian_shield"));
+    public static final Item EREGION_SWORD = registerItemWithModel("eregion_sword",
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.EDHEL_STEEL, settings), RelicSettings.repaired("eregion_sword"), true);
+    public static final Item EREGION_SPEAR = registerItemWithSpearModel("eregion_spear",
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.EDHEL_STEEL, settings.spear(ToolMaterialsME.EDHEL_STEEL,
+                    1.05F, 1.075F, 0.5F, 3.0F,
+                    7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
+            RelicSettings.repaired("eregion_spear"));
+    public static final Item EREGION_SHIELD = registerShield("eregion_shield",
+            (settings) -> new CustomShieldItem(ShieldTypesME.MEDIUM_SHIELD, settings), RelicSettings.repaired("eregion_shield"));
 
     public static final Item KHAZAD_STEEL_SWORD = registerItemWithModel("khazad_steel_sword",
             (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new Item.Settings(), true);

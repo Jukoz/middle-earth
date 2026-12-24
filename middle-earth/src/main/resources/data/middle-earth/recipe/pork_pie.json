@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:flour",
+    "middle-earth:butter",
+    "minecraft:cooked_porkchop"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:pork_pie"
+  }
+}

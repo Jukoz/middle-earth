@@ -7,6 +7,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.structure.Structure;
 import net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator;
+import net.sevenstars.middleearth.features.generation.chunkgen.ShapedGround;
 import net.sevenstars.middleearth.features.generation.chunkgen.map.MiddleEarthHeightMap;
 
 import java.util.Optional;
@@ -26,7 +27,9 @@ public final class StructureWater {
             return planned;
         // Assembled here and handed on
         StructurePiecesCollector pieces = planned.get().generate();
-        boolean flooded = pieces.toList().pieces().stream().map(StructurePiece::getBoundingBox).anyMatch(box -> isFlooded(context, box));
+        // ground shapers reach out over the land round a structure on purpose, shore included
+        boolean flooded = pieces.toList().pieces().stream().filter(piece -> !(piece instanceof ShapedGround))
+                .map(StructurePiece::getBoundingBox).anyMatch(box -> isFlooded(context, box));
         return flooded ? Optional.empty()
                 : Optional.of(new Structure.StructurePosition(planned.get().position(), Either.right(pieces)));
     }

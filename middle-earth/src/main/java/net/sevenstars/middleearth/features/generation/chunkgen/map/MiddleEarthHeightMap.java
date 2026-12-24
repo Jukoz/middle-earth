@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.generation.chunkgen.map;
 
 import net.sevenstars.middleearth.features.generation.map.RiverChannels;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.features.generation.biomes.BiomeGenerationData;
@@ -142,6 +143,9 @@ public final class MiddleEarthHeightMap {
             float blue = riverChannel(map().getHeightRgb(x, z));
             return blue >= BANK_BLUE && !RiverChannels.isCode((int) blue) ? Math.max(w, Math.round(graded)) : w;
         }
+        // a lifted lake stands at one level and a wetland's pools at theirs, never above where they'd run out
+        int body = StandingWater.level(biome, x, z);
+        if (body != Integer.MIN_VALUE) return body;
         float lift = ReliefLayer.waterLift(x, z);
         if (lift < 0.5f) return w;
         // marshes take the level of the river running through them (river bake), painted water or not
@@ -154,7 +158,7 @@ public final class MiddleEarthHeightMap {
     private static final java.util.Map<RegistryKey<Biome>, Boolean> STANDING = new java.util.concurrent.ConcurrentHashMap<>();
 
     // lakes, ponds, the sea and wetlands hold their own level; a river meets them, it doesn't set them
-    private static boolean standingWater(RegistryKey<Biome> key) {
+    static boolean standingWater(RegistryKey<Biome> key) {
         if (key == null) return true;
         if (RIVER_WATER.contains(key) || RIVER_BANKS.contains(key)) return false;
         return STANDING.computeIfAbsent(key, k -> {
@@ -163,6 +167,19 @@ public final class MiddleEarthHeightMap {
                     || p.contains("nen_") || p.contains("marsh") || p.contains("swamp") || p.contains("delta") || p.contains("pool")
                     || p.contains("mere") || p.contains("shore") || p.contains("beach") || p.contains("coast");
         });
+    }
+
+    static boolean wetland(RegistryKey<Biome> key) {
+        return WETLANDS.contains(key);
+    }
+
+    // desert springs set their own level
+    static boolean springWater(RegistryKey<Biome> key) {
+        return key == BiomeKeyRegistryME.HARAD_DESERT || key == BiomeKeyRegistryME.HARAD_OASIS || key == BiomeKeyRegistryME.OASIS;
+    }
+
+    static float riverBlue(int x, int z) {
+        return riverChannel(map().getHeightRgb(x, z));
     }
 
     // blurred river depth from which base's carve puts the bed under the water (3.1); below it a river column is bank
@@ -186,6 +203,9 @@ public final class MiddleEarthHeightMap {
     static float gradedRiverLevel(RegistryKey<Biome> key, int x, int z) {
         if (!ReliefLayer.ENABLED || !ReliefLayer.hasRiverSurface() || standingWater(key)) return Float.NaN;
         float s = ReliefLayer.riverSurface(x, z);
+        // a river the bake missed still falls along its course (the river profile, else its valley floor) rather
+        // than lying at its biome's level
+        if (Float.isNaN(s) && RIVER_WATER.contains(key)) s = riverSurface(x, z);
         return Float.isNaN(s) ? Float.NaN : s + net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator.DIRT_HEIGHT;
     }
 
@@ -265,8 +285,10 @@ public final class MiddleEarthHeightMap {
             // the narrowed-off edge of a painted river is bank: never below its water, so it can't flood back to full width
             if (!Float.isNaN(graded) && river < BANK_BLUE)
                 return Math.max(height, Math.round(graded) - net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator.DIRT_HEIGHT);
+            int body = Float.isNaN(graded) && ReliefLayer.ENABLED ? StandingWater.level(meBiome, xWorld, zWorld) : Integer.MIN_VALUE;
             float waterDifference = !Float.isNaN(graded)
                     ? Math.max(meBiome.getWaterHeight(), Math.round(graded)) - MapBasedCustomBiome.DEFAULT_WATER_HEIGHT
+                    : body != Integer.MIN_VALUE ? body - MapBasedCustomBiome.DEFAULT_WATER_HEIGHT
                     : (float) (meBiome.getWaterHeight() - MapBasedCustomBiome.DEFAULT_WATER_HEIGHT)
                     + (ReliefLayer.ENABLED ? Math.round(ReliefLayer.waterLift(xWorld, zWorld)) : 0);
             height -= waterDifference;
@@ -308,6 +330,76 @@ public final class MiddleEarthHeightMap {
                 }
         }
         return height;
+    }
+
+    // how far dry ground beside a lifted lake or wetland is raised to meet its water, at most
+    private static final float SHORE_RAISE = 2;
+    private static final float LIP_MAX = 32;
+    // a lake's lip slopes back to the land over twice its height, within these
+    private static final int LIP_REACH_MIN = 12, LIP_REACH_MAX = 48, LIP_STEP = 4;
+
+    /**
+     * Dry ground just beside a lifted lake or wetland never lies more than a block below its water, or the water stands
+     * in a wall over it. Beside a wetland it is raised by up to SHORE_RAISE, fading out over 12 blocks. Beside a lake
+     * that sits above the land around it, the land rises into a rock lip a block over the water, up to LIP_MAX, and
+     * slopes smoothly back down over twice the lip's height.
+     */
+    private static float shoreFloor(int x, int z, float height) {
+        if (!ReliefLayer.ENABLED || !StandingWater.near(x, z, 2)) return height;
+        // lake water and river channels keep their beds. A lake's lip may rise through a marsh or a river's blurred
+        // margin beside it; a wetland's bank touches only plain dry land
+        MapBasedCustomBiome biome = map().getBiome(x, z);
+        RegistryKey<Biome> key = biome.getBiomeKey();
+        if (RIVER_WATER.contains(key)) return height;
+        float blue = riverBlue(x, z);
+        boolean lakeWater = !wetland(key) && StandingWater.level(biome, x, z) != Integer.MIN_VALUE;
+        float lip = lakeWater || blue > BANK_BLUE ? height : lakeLip(x, z, height);
+        float bank = standingWater(key) || blue > 0 ? height : wetlandBank(x, z, height);
+        return Math.max(lip, bank);
+    }
+
+    private static float lakeLip(int x, int z, float height) {
+        int dist = -1, level = Integer.MIN_VALUE;
+        for (int d = LIP_STEP; d <= LIP_REACH_MAX && dist < 0; d += LIP_STEP) {
+            level = ringLevel(x, z, d, true);
+            if (level != Integer.MIN_VALUE) dist = d;
+        }
+        if (dist < 0) return height;
+        // halfway in, for a finer distance
+        int inner = ringLevel(x, z, dist - LIP_STEP / 2, true);
+        if (inner != Integer.MIN_VALUE) {
+            level = Math.max(level, inner);
+            dist -= LIP_STEP / 2;
+        }
+        float gap = level + 1 - net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator.DIRT_HEIGHT - height;
+        if (gap <= 0) return height;
+        float reach = MathHelper.clamp(2 * gap, LIP_REACH_MIN, LIP_REACH_MAX);
+        float t = MathHelper.clamp((dist - LIP_STEP) / (reach - LIP_STEP), 0, 1);
+        return height + Math.min(LIP_MAX, gap) * (1 - t * t * (3 - 2 * t));
+    }
+
+    private static float wetlandBank(int x, int z, float height) {
+        for (int ring = 0; ring < BANK_RINGS.length; ring++) {
+            int highest = ringLevel(x, z, BANK_RINGS[ring], false);
+            if (highest == Integer.MIN_VALUE) continue;
+            float floor = highest - net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator.DIRT_HEIGHT;
+            return height >= floor ? height : height + Math.min(SHORE_RAISE, floor - height) * BANK_SHARE[ring];
+        }
+        return height;
+    }
+
+    // the highest lake (or wetland) body level among the eight points a distance off
+    private static int ringLevel(int x, int z, int d, boolean lakes) {
+        int highest = Integer.MIN_VALUE;
+        for (int i = -1; i <= 1; i++)
+            for (int k = -1; k <= 1; k++) {
+                if (i == 0 && k == 0) continue;
+                int nx = x + i * d, nz = z + k * d;
+                MapBasedCustomBiome near = map().getBiome(nx, nz);
+                if (wetland(near.getBiomeKey()) == lakes) continue;
+                highest = Math.max(highest, StandingWater.level(near, nx, nz));
+            }
+        return highest;
     }
 
     private static float getImageNoiseModifier(int xWorld, int zWorld) {
@@ -453,6 +545,11 @@ public final class MiddleEarthHeightMap {
         return softCeiling(LoreStreams.carve(x, z, HelmsDeep.carve(x, z, CoastCliffs.carve(x, z, MapHills.raise(x, z, blended)))));
     }
 
+    // everything but the lore streams' own carve, which is graded against it
+    static float getStreamGround(int x, int z) {
+        return softCeiling(HelmsDeep.carve(x, z, CoastCliffs.carve(x, z, MapHills.raise(x, z, latticeHeight(x, z)))));
+    }
+
     // with the named hills but before Helm's Deep is cut
     static float getRaisedHeight(int x, int z) {
         return MapHills.raise(x, z, latticeHeight(x, z));
@@ -495,6 +592,16 @@ public final class MiddleEarthHeightMap {
     }
 
     static float getUnraisedHeight(int x, int z) {
+        return seaFloor(x, z, shoreFloor(x, z, preShoreHeight(x, z)));
+    }
+
+    /** How far a lake's lip or a wetland's bank raises a column, for the water survey. */
+    public static float shoreRaise(int x, int z) {
+        float before = preShoreHeight(x, z);
+        return shoreFloor(x, z, before) - before;
+    }
+
+    private static float preShoreHeight(int x, int z) {
         float height = getPerlinMapHeight(x, z);
 
         MapBasedCustomBiome mapBiome = getBiomeFromMap(x, z);
@@ -518,7 +625,7 @@ public final class MiddleEarthHeightMap {
             height = lerp(height, oldHeight, percentage);
         }
         height = OwnTerrain.raise(x, z, height);
-        return seaFloor(x, z, bankFloor(x, z, height));
+        return bankFloor(x, z, height);
     }
 
     // Dry land never lies below its biome's water: lowland that dips under sea level (the Pelennor and Lossarnach by the

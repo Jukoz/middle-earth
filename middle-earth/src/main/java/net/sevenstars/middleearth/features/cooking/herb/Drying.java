@@ -22,6 +22,11 @@ public record Drying(String look, Item dried, Item smoked) {
         if (smoked != dried) LOOKS.put(smoked, new String[]{look, "4"});
     }
 
+    /** Every fresh item the rack dries, for the REI page. */
+    public static Map<Item, Drying> all() {
+        return java.util.Collections.unmodifiableMap(FRESH);
+    }
+
     public static @Nullable Drying of(Item fresh) {
         return FRESH.get(fresh);
     }

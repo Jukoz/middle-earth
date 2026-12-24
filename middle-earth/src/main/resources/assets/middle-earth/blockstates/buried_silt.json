@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "dusted=0": {
+      "model": "middle-earth:block/buried_silt_0"
+    },
+    "dusted=1": {
+      "model": "middle-earth:block/buried_silt_1"
+    },
+    "dusted=2": {
+      "model": "middle-earth:block/buried_silt_2"
+    },
+    "dusted=3": {
+      "model": "middle-earth:block/buried_silt_3"
+    }
+  }
+}

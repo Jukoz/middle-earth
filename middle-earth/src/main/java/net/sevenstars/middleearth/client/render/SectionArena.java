@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.client.render;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -37,12 +38,20 @@ public final class SectionArena {
     private static final Long2ObjectOpenHashMap<ArrayDeque<Free>> FREE = new Long2ObjectOpenHashMap<>();
     private static long freeBytes;
 
+    // batched draws read one buffer per call, so a region's meshes are kept together in the arena it last used
+    public static final long NO_REGION = Long.MIN_VALUE;
+    private static final Long2ObjectOpenHashMap<Arena> REGION_ARENA = new Long2ObjectOpenHashMap<>();
+    // live slices per region, so a region is forgotten once none of its meshes remain
+    private static final Long2IntOpenHashMap REGION_LIVE = new Long2IntOpenHashMap();
+    private static long regionHint = NO_REGION;
+
     static final class Arena {
         final GpuBuffer buffer;
         final int glId;
         long top;
         long liveBytes;
         long restedAt;
+        long emptyUntil;
 
         Arena(GpuBuffer buffer) {
             this.buffer = buffer;
@@ -77,19 +86,51 @@ public final class SectionArena {
         return ENABLED && RenderSystem.isOnRenderThread() && (usage & GpuBuffer.USAGE_VERTEX) != 0 && (usage & GpuBuffer.USAGE_INDEX) == 0;
     }
 
+    /** The region (SectionDraws.regionKey) of the mesh about to be uploaded, or NO_REGION. Render thread. */
+    public static void regionHint(long region) {
+        regionHint = region;
+    }
+
     static GpuBuffer acquire(GpuDevice device, Supplier<String> label, int usage, ByteBuffer data) {
         long size = SectionBufferPool.sizeClass(data.remaining());
         Arena arena = null;
         long offset = -1;
         ArrayDeque<Free> free = FREE.get(size);
-        if (free != null && !free.isEmpty() && free.peekFirst().readyAt() <= System.nanoTime()) {
+        long region = regionHint;
+        Arena preferred = region == NO_REGION ? null : REGION_ARENA.get(region);
+        if (preferred != null) {
+            long now = System.nanoTime();
+            // a rested range in the region's arena first (only the first few are looked at), then its untouched tail
+            if (free != null) {
+                int looked = 0;
+                for (var it = free.iterator(); it.hasNext() && looked < 16; looked++) {
+                    Free f = it.next();
+                    if (f.readyAt() > now) break;
+                    if (f.arena() != preferred) continue;
+                    it.remove();
+                    arena = preferred;
+                    offset = f.offset();
+                    freeBytes -= size;
+                    break;
+                }
+            }
+            if (arena == null && preferred.emptyUntil <= now && preferred.top + size <= ARENA_BYTES) {
+                arena = preferred;
+                offset = preferred.top;
+                preferred.top += size;
+                freeBytes -= size;
+            }
+        }
+        if (arena == null && free != null && !free.isEmpty() && free.peekFirst().readyAt() <= System.nanoTime()) {
             Free f = free.pollFirst();
             arena = f.arena();
             offset = f.offset();
             freeBytes -= size;
         }
         if (arena == null) {
+            long now = System.nanoTime();
             for (Arena a : ARENAS) {
+                if (a.emptyUntil > now) continue;
                 if (a.top + size <= ARENA_BYTES) {
                     arena = a;
                     break;
@@ -106,18 +147,38 @@ public final class SectionArena {
             freeBytes -= size;
         }
         arena.liveBytes += size;
-        ArenaSlice slice = new ArenaSlice(arena, offset, size, usage | GpuBuffer.USAGE_COPY_DST,
+        if (region != NO_REGION) {
+            if (arena != preferred) REGION_ARENA.put(region, arena);
+            REGION_LIVE.addTo(region, 1);
+        }
+        ArenaSlice slice = new ArenaSlice(arena, offset, size, region, usage | GpuBuffer.USAGE_COPY_DST,
                 ((GlGpuBufferAccessor) arena.buffer).middleearth$bufferManager());
         device.createCommandEncoder().writeToBuffer(slice.slice(0, data.remaining()), data);
         return slice;
     }
 
-    static void release(Arena arena, long offset, long size) {
+    static void release(Arena arena, long offset, long size, long region) {
+        // a slice let go after its arena was deleted (a renderer reload) has nothing to return
+        if (!ARENAS.contains(arena)) return;
+        if (region != NO_REGION && REGION_LIVE.addTo(region, -1) <= 1) {
+            REGION_LIVE.remove(region);
+            REGION_ARENA.remove(region);
+        }
         long readyAt = System.nanoTime() + REST_NANOS;
         arena.liveBytes -= size;
         arena.restedAt = readyAt;
-        FREE.computeIfAbsent(size, k -> new ArrayDeque<>()).addLast(new Free(arena, offset, readyAt));
         freeBytes += size;
+        if (arena.liveBytes == 0) {
+            // an emptied arena starts over from its first byte, so a reload's rebuild packs it again instead of
+            // scattering new meshes past the old meshes' leftover ranges and growing fresh arenas beside it
+            for (ArrayDeque<Free> list : FREE.values()) list.removeIf(f -> f.arena() == arena);
+            // its regions hold nothing in it any more, so the next mesh of each picks an arena afresh
+            REGION_ARENA.values().removeIf(a -> a == arena);
+            arena.top = 0;
+            arena.emptyUntil = readyAt;
+        } else {
+            FREE.computeIfAbsent(size, k -> new ArrayDeque<>()).addLast(new Free(arena, offset, readyAt));
+        }
         if (arena.liveBytes == 0 && ARENAS.size() > 1 && !PENDING_DROP.contains(arena)) PENDING_DROP.add(arena);
     }
 
@@ -142,6 +203,7 @@ public final class SectionArena {
 
     private static void delete(Arena arena) {
         for (ArrayDeque<Free> list : FREE.values()) list.removeIf(f -> f.arena() == arena);
+        REGION_ARENA.values().removeIf(a -> a == arena);
         freeBytes -= ARENA_BYTES;
         ARENAS.remove(arena);
         arena.buffer.close();
@@ -161,6 +223,8 @@ public final class SectionArena {
         ARENAS.clear();
         FREE.clear();
         PENDING_DROP.clear();
+        REGION_ARENA.clear();
+        REGION_LIVE.clear();
         freeBytes = 0;
     }
 }

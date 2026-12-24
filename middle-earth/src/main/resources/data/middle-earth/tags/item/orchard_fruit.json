@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:apple",
+    "middle-earth:pear",
+    "middle-earth:plum",
+    "middle-earth:cherries",
+    "middle-earth:fig",
+    "middle-earth:apricot",
+    "middle-earth:dates",
+    "middle-earth:mulberries",
+    "middle-earth:pomegranate"
+  ]
+}

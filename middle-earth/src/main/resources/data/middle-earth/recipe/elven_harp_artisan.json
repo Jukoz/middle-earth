@@ -1,0 +1,16 @@
+{
+  "type": "middle-earth:artisan_table",
+  "category": "instrument",
+  "disposition": "neutral",
+  "ingredients": [
+    "middle-earth:elven_harp_pillar",
+    "middle-earth:elven_harp_neck",
+    "middle-earth:elven_harp_soundbox",
+    "minecraft:string"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:elven_harp"
+  },
+  "xp": 0
+}

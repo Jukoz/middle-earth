@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:blackberries",
+    "middle-earth:blackberries",
+    "middle-earth:flour",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:bree_blackberry_tart"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "picked=false": {
+      "model": "middle-earth:block/wild_oats"
+    },
+    "picked=true": {
+      "model": "middle-earth:block/wild_oats_picked"
+    }
+  }
+}

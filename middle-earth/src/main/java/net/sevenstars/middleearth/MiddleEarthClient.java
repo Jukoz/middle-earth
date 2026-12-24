@@ -67,6 +67,7 @@ import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.EntityModelsME;
 import net.sevenstars.middleearth.entity.barrel.BarrelEntityRenderer;
 import net.sevenstars.middleearth.entity.wight.BarrowWightRenderer;
+import net.sevenstars.middleearth.entity.ghost.HimringGhostRenderer;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatRenderer;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollRenderer;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornRenderer;
@@ -152,6 +153,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         BuildersToolRenderer.register();
         BuildersToolSelection.register();
         net.sevenstars.middleearth.client.settings.OptionsScreenButton.register();
+        net.sevenstars.middleearth.client.perf.QuadStats.register();
         net.sevenstars.middleearth.features.smithing.client.SoftMetalTooltip.register();
         net.sevenstars.middleearth.features.smithing.client.AnvilGripClient.register();
         AtlasesME.registerAtlas();
@@ -186,6 +188,8 @@ public class MiddleEarthClient implements ClientModInitializer {
         clientResourceLoader.addReloaderOrdering(ResourceReloaderKeys.Client.LANGUAGES, configReloaderId);
         TrollRiderCamera.register();
         net.sevenstars.middleearth.client.light.LightColours.register();
+        net.sevenstars.middleearth.client.light.AsyncClientLighting.register();
+        net.sevenstars.middleearth.client.lod.LeafParticleColours.register();
 
         EntityModelsME.getModels();
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("sneak_attack"), SneakAttackProperty.CODEC);
@@ -206,6 +210,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         EntityRendererRegistry.register(EntitiesME.PETRIFIED_TROLL, PetrifiedTrollRenderer::new);
         EntityRendererRegistry.register(EntitiesME.BARROW_WIGHT, BarrowWightRenderer::new);
         EntityRendererRegistry.register(EntitiesME.BARROW_WIGHT_ENCHANTER, BarrowWightRenderer::new);
+        EntityRendererRegistry.register(EntitiesME.HIMRING_GHOST, HimringGhostRenderer::new);
 
         EntityRendererRegistry.register(EntitiesME.BROADHOOF_GOAT, BroadhoofGoatRenderer::new);
         EntityRendererRegistry.register(EntitiesME.GREAT_HORN, GreatHornRenderer::new);
@@ -768,6 +773,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.NOLDORIN_STATUE_CRACKED, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.NOLDORIN_STATUE_MOSSY, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.NOLDORIN_STATUE_RUINED, BlockRenderLayer.CUTOUT);
+        net.sevenstars.middleearth.block.registration.StatueRemnantsME.ALL.forEach(r -> BlockRenderLayerMap.putBlock(r.block(), BlockRenderLayer.CUTOUT));
 
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.ARKENSTONE, BlockRenderLayer.TRANSLUCENT);
         BlockRenderLayerMap.putBlock(DecorativeBlockRegistryME.WALL_ARKENSTONE, BlockRenderLayer.TRANSLUCENT);

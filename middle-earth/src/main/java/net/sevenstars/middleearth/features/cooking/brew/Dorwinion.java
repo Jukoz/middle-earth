@@ -56,7 +56,7 @@ public final class Dorwinion {
 
     /** Marks grapes picked at {@code pos} with the region they grew in. */
     public static ItemStack picked(World world, BlockPos pos, ItemStack fruit) {
-        if (isGrape(fruit)) {
+        if (!world.isClient() && isGrape(fruit)) {
             String region = GrapeRegions.at(world, pos);
             if (region != null) fruit.set(GRAPES, region);
         }

@@ -1,0 +1,17 @@
+{
+  "color": 12088115,
+  "strength": 2,
+  "ferment": 13000,
+  "nutrition": 3,
+  "saturation": 0.6,
+  "frothy": true,
+  "foam": 16112613,
+  "aging": 3.0,
+  "effects": [
+    {
+      "id": "minecraft:fire_resistance",
+      "duration": 200,
+      "amplifier": 0
+    }
+  ]
+}

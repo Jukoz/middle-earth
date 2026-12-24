@@ -78,7 +78,7 @@ final class ColouredLight {
         columns.remove(pos.toLong());
         for (int sy = lighting.getBottomY() >> 4, top = (lighting.getTopY() - 1) >> 4; sy <= top; sy++) hues.remove(ChunkSectionPos.asLong(pos.x, sy, pos.z));
         // far columns hold nothing in the atlas; one chunk of slack for a camera that moved since
-        if (MeLightPath.active() && LightBrickAtlas.near(ChunkSectionPos.asLong(pos.x, 0, pos.z), camX, camZ, 1))
+        if (MeLightPath.active() && AsyncClientLighting.isCurrent(lighting) && LightBrickAtlas.near(ChunkSectionPos.asLong(pos.x, 0, pos.z), camX, camZ, 1))
             LightBricks.publish(new LightBricks.DropColumn(pos.x, pos.z));
     }
 
@@ -88,7 +88,7 @@ final class ColouredLight {
 
     void update(long camera) {
         try {
-            if (!MeLightPath.active()) {
+            if (!MeLightPath.active() || !AsyncClientLighting.isCurrent(lighting)) {
                 pendingRecolour.clear();
                 pendingPublish.clear();
                 return;
@@ -96,8 +96,10 @@ final class ColouredLight {
             int cx = ChunkPos.getPackedX(camera), cz = ChunkPos.getPackedZ(camera);
             if (LightBricks.takeRebuildAll()) markEverything();
             else if (camX != Integer.MIN_VALUE && (cx != camX || cz != camZ)) markEntering(cx, cz);
+            boolean moved = cx != camX || cz != camZ;
             camX = cx;
             camZ = cz;
+            if (moved) dropFarHues();
             pendingRecolour.addAll(blockChanged);
             pendingRecolour.addAll(hueDirty);
             pendingPublish.addAll(blockChanged);
@@ -142,6 +144,15 @@ final class ColouredLight {
             }
             int d = Math.max(Math.abs(ChunkSectionPos.unpackX(section) - camX), Math.abs(ChunkSectionPos.unpackZ(section) - camZ));
             rings[d].add(section);
+        }
+    }
+
+    // colours past the recolour reach go stale and are only read by bricks within it: markEntering rebuilds them when
+    // the camera comes back, so keeping them would only let the map fill the whole render distance
+    private void dropFarHues() {
+        if (hues.isEmpty()) return;
+        for (var it = hues.long2ObjectEntrySet().fastIterator(); it.hasNext(); ) {
+            if (!LightBrickAtlas.near(it.next().getLongKey(), camX, camZ, 1)) it.remove();
         }
     }
 
@@ -305,6 +316,8 @@ final class ColouredLight {
     // bricks
 
     private void publishBrick(long sectionPos) {
+        // an old world's last run can overlap the next world's first; its bricks would land at the same coordinates
+        if (!AsyncClientLighting.isCurrent(lighting)) return;
         int sx = ChunkSectionPos.unpackX(sectionPos), sy = ChunkSectionPos.unpackY(sectionPos), sz = ChunkSectionPos.unpackZ(sectionPos);
         if (!columns.contains(ChunkPos.toLong(sx, sz))) return;
         int constant = -1;
@@ -322,8 +335,8 @@ final class ColouredLight {
         }
 
         int t = 0;
-        for (int y = -1; y <= 16; y++)
-            for (int z = -1; z <= 16; z++)
+        for (int z = -1; z <= 16; z++)
+            for (int y = -1; y <= 16; y++)
                 for (int x = -1; x <= 16; x++) {
                     SectionLight light = section(sx + (x >> 4), sy + (y >> 4), sz + (z >> 4));
                     texels[t++] = light.texel(x & 15, y & 15, z & 15);
@@ -336,18 +349,18 @@ final class ColouredLight {
     private static short[] dilate(short[] in) {
         short[] out = in.clone();
         int s = LightBricks.SIDE;
-        for (int y = 0; y < s; y++)
-            for (int z = 0; z < s; z++)
+        for (int z = 0; z < s; z++)
+            for (int y = 0; y < s; y++)
                 for (int x = 0; x < s; x++) {
-                    int i = (y * s + z) * s + x;
+                    int i = (z * s + y) * s + x;
                     if (in[i] != 0) continue;
                     int max = 0;
                     if (x > 0) max = nibbleMax(max, in[i - 1]);
                     if (x < s - 1) max = nibbleMax(max, in[i + 1]);
-                    if (z > 0) max = nibbleMax(max, in[i - s]);
-                    if (z < s - 1) max = nibbleMax(max, in[i + s]);
-                    if (y > 0) max = nibbleMax(max, in[i - s * s]);
-                    if (y < s - 1) max = nibbleMax(max, in[i + s * s]);
+                    if (y > 0) max = nibbleMax(max, in[i - s]);
+                    if (y < s - 1) max = nibbleMax(max, in[i + s]);
+                    if (z > 0) max = nibbleMax(max, in[i - s * s]);
+                    if (z < s - 1) max = nibbleMax(max, in[i + s * s]);
                     out[i] = (short) max;
                 }
         return out;

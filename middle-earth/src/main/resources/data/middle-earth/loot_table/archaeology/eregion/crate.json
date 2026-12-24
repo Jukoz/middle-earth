@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stick",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:copper_coin",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:silver_coin",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:silver_nugget",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:unfinished_piece",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:quartz_shard",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:golden_flower_clasp",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

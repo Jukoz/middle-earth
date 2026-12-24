@@ -18,7 +18,7 @@ import net.minecraft.world.tick.ScheduledTickView;
  * block and drops back out when the crop is broken.
  */
 public class CropStakeBlock extends Block {
-    // the collision stops just short of a full block so the farmland underneath does not count it as solid and dry out
+    // the stake is registered not solid, so the farmland underneath keeps; the collision stays a thin post
     public static final VoxelShape OUTLINE = Block.createCuboidShape(6, 0, 6, 10, 16, 10);
     public static final VoxelShape COLLISION = Block.createCuboidShape(7, 0, 7, 9, 15, 9);
 

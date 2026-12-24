@@ -1,0 +1,7 @@
+{
+  "name": "stew.middle-earth.cave_fish_and_mushroom_stew",
+  "needs": [
+    ["middle-earth:blind_cave_fish", "middle-earth:cooked_blind_cave_fish"],
+    "#middle-earth:mushrooms"
+  ]
+}

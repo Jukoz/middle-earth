@@ -54,9 +54,9 @@ public class NpcJobs {
     // [TRADES]
     public static final RegistryKey<NpcJob> FARMER = registerForNest("farmer", "farmer",
             NpcJob.named(RoutineData.create(Period.DAY).timid().add(Activity.FARM, 4).add(Activity.TABLE, 1).add(Activity.VISIT, 1)).holding(Items.IRON_HOE).atStations(StationKind.FIELD));
-    public static final RegistryKey<NpcJob> BAKER = registerForNest("baker", "baker", trade(StationKind.OVEN));
+    public static final RegistryKey<NpcJob> BAKER = registerForNest("baker", "baker", trade(StationKind.OVEN, StationKind.GRILLE));
     public static final RegistryKey<NpcJob> SMITH = registerForNest("smith", "smith", trade(StationKind.FORGE, StationKind.GRINDSTONE).holding(SmithingItems.SMITHING_HAMMER));
-    public static final RegistryKey<NpcJob> COOK = registerForNest("cook", "cook", trade(StationKind.HEARTH, StationKind.OVEN));
+    public static final RegistryKey<NpcJob> COOK = registerForNest("cook", "cook", trade(StationKind.GRILLE, StationKind.SPIT, StationKind.CROCKPOT, StationKind.HEARTH, StationKind.OVEN));
     public static final RegistryKey<NpcJob> POTTER = registerForNest("potter", "potter", trade(StationKind.HEARTH));
     // Doesn't fell trees or work a log pile. Logs it cuts go on the wood pile
     public static final RegistryKey<NpcJob> WOODCUTTER = registerForNest("woodcutter", "lumber", NpcJob.named(RoutineData.create(Period.DAY).timid()
@@ -76,7 +76,9 @@ public class NpcJobs {
     // Only gives the name. Its party does the travelling
     public static final RegistryKey<NpcJob> TRAVELLER = register("traveller", NpcJob.named());
     public static final RegistryKey<NpcJob> BEEKEEPER = registerForNest("beekeeper", "beekeeper", trade(StationKind.HIVE));
-    public static final RegistryKey<NpcJob> INNKEEPER = registerForNest("innkeeper", "innkeeper", trade(StationKind.HEARTH, StationKind.OVEN));
+    public static final RegistryKey<NpcJob> INNKEEPER = registerForNest("innkeeper", "innkeeper", trade(StationKind.KEG, StationKind.HEARTH, StationKind.OVEN));
+    // Brews at the crockpot and fills from the kegs; what it makes is its own people's drink
+    public static final RegistryKey<NpcJob> BREWER = registerForNest("brewer", "brewer", trade(StationKind.CROCKPOT, StationKind.KEG));
     public static final RegistryKey<NpcJob> STABLES_MASTER = registerForNest("stables_master", "stables_master", trade().atMarkers(MarkerKind.SPAWN_ANIMAL));
 
     // [WARRIORS]

@@ -205,7 +205,8 @@ final class CaveSampler {
         this.rivers = RiverCaves.mayTouchChunk(startX, startZ) ? RiverCaves.of(seed).near(startX, startZ) : null;
         this.loreStreams = LoreStreams.nearChunk(startX, startZ);
         this.orodruin = OrodruinCrater.nearChunk(startX, startZ);
-        this.labyrinths = deepHere ? Labyrinths.near(seed, map, startX, startZ) : null;
+        Lake[] nearLakes = any ? candidate.lakesNear(map, startX, startZ) : tunnels;
+        this.labyrinths = deepHere ? Labyrinths.near(seed, map, startX, startZ, nearLakes) : null;
         if (HelmsDeep.nearChunk(startX, startZ)) {
             this.helmsCeiling = new int[CHUNK_SIZE * CHUNK_SIZE];
             Arrays.fill(helmsCeiling, Integer.MIN_VALUE);
@@ -239,7 +240,7 @@ final class CaveSampler {
         this.mistyBlend = new float[layerCount * MistyCaves.VALUES];
         this.shafts = misty.shaftsNear(map, startX, startZ);
         this.shaftColumns = new float[shafts.length][CORNERS * CORNERS * 2];
-        this.lakes = any ? misty.lakesNear(map, startX, startZ) : tunnels;
+        this.lakes = nearLakes;
         this.lakeWobble = new float[lakes.length][CHUNK_SIZE * CHUNK_SIZE * MistyCaves.LAKE_COLUMN_VALUES];
         for (int i = 0; i < lakes.length; i++) {
             for (int x = 0; x < CHUNK_SIZE; x++) {
@@ -352,6 +353,11 @@ final class CaveSampler {
             int lore = LoreStreams.caveState(x, y, z);
             if (lore == LoreStreams.AIR) return AIR;
             if (lore == LoreStreams.WATER) return WATER;
+            // round a stream's tunnel only the river caves' own water may open
+            if (LoreStreams.quiet(x, y, z)) {
+                int river = rivers == null ? RiverCaves.NONE : rivers.state(x, y, z);
+                return river == RiverCaves.AIR ? AIR : river == RiverCaves.WATER ? WATER : STONE;
+            }
         }
         if (aglarond != null) {
             if (aglarond.carves(x, y, z)) return AIR;
@@ -372,15 +378,17 @@ final class CaveSampler {
         if (misty == null) return otherOpeningAt(x, y, z) || !baseSolid(x, y, z) ? AIR : galleryWater(x, y, z) ? WATER : STONE;
         if (lakes.length > 0 && y >= lakeMinY && y <= MistyCaves.lakeMaxY()) {
             int column = ((x - startX) * CHUNK_SIZE + (z - startZ)) * MistyCaves.LAKE_COLUMN_VALUES;
-            // one lake's water or air wins over another's shell, so a river may spill into a neighbouring dome
-            boolean shell = false;
+            // one lake's water wins over another's shell, so a river may spill into a neighbouring dome, but a shell wins
+            // over another lake's air, so a passage or spring can't open a hole under someone else's water
+            boolean shell = false, air = false;
             for (int i = 0; i < lakes.length; i++) {
                 int state = MistyCaves.lakeState(lakes[i], lakeWobble[i], column, x, y, z);
                 if (state == MistyCaves.LAKE_WATER) return WATER;
-                if (state == MistyCaves.LAKE_AIR) return AIR;
+                air |= state == MistyCaves.LAKE_AIR;
                 shell |= state == MistyCaves.LAKE_STONE;
             }
             if (shell) return STONE;
+            if (air) return AIR;
             for (Lake lake : lakes) {
                 if (MistyCaves.inLakeTunnel(lake, x, y, z)) return AIR;
             }

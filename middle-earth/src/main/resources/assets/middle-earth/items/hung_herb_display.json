@@ -395,6 +395,597 @@
             "model": "middle-earth:item/hung_herb/coffee_0"
           }
         }
+      },
+      {
+        "when": "yarrow",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/yarrow_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/yarrow_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/yarrow_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/yarrow_3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/yarrow_0"
+          }
+        }
+      },
+      {
+        "when": "comfrey",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/comfrey_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/comfrey_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/comfrey_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/comfrey_3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/comfrey_0"
+          }
+        }
+      },
+      {
+        "when": "feverfew",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/feverfew_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/feverfew_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/feverfew_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/feverfew_3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/feverfew_0"
+          }
+        }
+      },
+      {
+        "when": "chamomile",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/chamomile_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/chamomile_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/chamomile_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/chamomile_3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/chamomile_0"
+          }
+        }
+      },
+      {
+        "when": "mint",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/mint_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/mint_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/mint_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/mint_3"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/mint_0"
+          }
+        }
+      },
+      {
+        "when": "meat",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/meat_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/meat_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/meat_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/meat_3"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "cod",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cod_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cod_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cod_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cod_3"
+              }
+            },
+            {
+              "when": "4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cod_4"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/cod_0"
+          }
+        }
+      },
+      {
+        "when": "salmon",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/salmon_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/salmon_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/salmon_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/salmon_3"
+              }
+            },
+            {
+              "when": "4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/salmon_4"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/salmon_0"
+          }
+        }
+      },
+      {
+        "when": "cave_fish",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cave_fish_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cave_fish_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cave_fish_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cave_fish_3"
+              }
+            },
+            {
+              "when": "4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/cave_fish_4"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/cave_fish_0"
+          }
+        }
+      },
+      {
+        "when": "pike",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/pike_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/pike_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/pike_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/pike_3"
+              }
+            },
+            {
+              "when": "4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/pike_4"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/pike_0"
+          }
+        }
+      },
+      {
+        "when": "perch",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/perch_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/perch_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/perch_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/perch_3"
+              }
+            },
+            {
+              "when": "4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/perch_4"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/perch_0"
+          }
+        }
+      },
+      {
+        "when": "carp",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/carp_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/carp_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/carp_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/carp_3"
+              }
+            },
+            {
+              "when": "4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/carp_4"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/carp_0"
+          }
+        }
+      },
+      {
+        "when": "sturgeon",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "0",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/sturgeon_0"
+              }
+            },
+            {
+              "when": "1",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/sturgeon_1"
+              }
+            },
+            {
+              "when": "2",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/sturgeon_2"
+              }
+            },
+            {
+              "when": "3",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/sturgeon_3"
+              }
+            },
+            {
+              "when": "4",
+              "model": {
+                "type": "minecraft:model",
+                "model": "middle-earth:item/hung_herb/sturgeon_4"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "middle-earth:item/hung_herb/sturgeon_0"
+          }
+        }
       }
     ],
     "fallback": {

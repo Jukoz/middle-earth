@@ -1,0 +1,60 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "sheet": "middle-earth:block/board_games/noldorin_kings_board",
+    "particle": "middle-earth:block/board_games/noldorin_kings_board"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#sheet",
+          "cullface": "down"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            8.0,
+            4.0,
+            8.5
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            10.0,
+            8.0,
+            10.5
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

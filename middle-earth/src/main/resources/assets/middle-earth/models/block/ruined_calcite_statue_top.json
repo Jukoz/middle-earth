@@ -1,0 +1,171 @@
+{
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    64,
+    80
+  ],
+  "textures": {
+    "0": "middle-earth:block/ruined_calcite_statue",
+    "particle": "middle-earth:block/ruined_calcite_statue"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        8
+      ],
+      "to": [
+        12,
+        6,
+        12
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          -16,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0.8,
+            9.75,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6,
+            0.8,
+            7,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.75,
+            0.8,
+            13.5,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9.75,
+            0.8,
+            10.75,
+            2.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7,
+            0.0,
+            9.75,
+            0.8
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7,
+            5.2,
+            9.75,
+            6.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        2,
+        1
+      ],
+      "to": [
+        15,
+        6,
+        12
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          12,
+          3,
+          10
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            7.0,
+            2.5,
+            7.8
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.75,
+            4.8,
+            1.75,
+            7.0
+          ],
+          "rotation": 270,
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            4.0,
+            2.5,
+            4.8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.5,
+            4.8,
+            3.5,
+            7.0
+          ],
+          "rotation": 90,
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            4.8,
+            2.5,
+            7.0
+          ],
+          "rotation": 180,
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            4.8,
+            4.25,
+            7.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

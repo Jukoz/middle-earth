@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "wild-things:pheasant",
-    "wild-things:swan"
+    "wild-things:swan",
+    "wild-things:duck",
+    "wild-things:goose"
   ]
 }

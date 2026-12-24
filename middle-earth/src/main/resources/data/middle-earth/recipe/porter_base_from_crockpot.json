@@ -1,0 +1,18 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [
+    "middle-earth:smoked_malt",
+    "middle-earth:barley",
+    "middle-earth:hops"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:brew_base_bottle",
+    "components": {
+      "middle-earth:brew": {
+        "brew": "middle-earth:porter"
+      }
+    }
+  }
+}

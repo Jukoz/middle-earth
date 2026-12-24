@@ -8,7 +8,8 @@ import net.minecraft.sound.BlockSoundGroup;
 import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
-import net.sevenstars.middleearth.block.special.plants.WildCropBlock;
+import net.sevenstars.middleearth.block.special.plants.PickableWildCropBlock;
+import net.sevenstars.middleearth.block.special.plants.WildHarvest;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -22,7 +23,8 @@ public class HerbBlocks {
             if (!herb.grows) continue;
             CROPS.put(herb, NatureBlockRegistryME.registerBlock(herb.id + "_crop", settings -> new HerbCropBlock(settings, herb),
                     AbstractBlock.Settings.copy(Blocks.POTATOES), false));
-            WILD.put(herb, NatureBlockRegistryME.registerBlock("wild_" + herb.id, WildCropBlock::new,
+            WILD.put(herb, NatureBlockRegistryME.registerBlock("wild_" + herb.id,
+                    s -> new PickableWildCropBlock(s, WildHarvest.snip(() -> HerbItems.FRESH.get(herb), 2)),
                     AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true));
         }
     }

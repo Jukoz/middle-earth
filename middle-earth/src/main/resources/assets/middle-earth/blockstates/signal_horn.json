@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middle-earth:block/signal_horn"
+    },
+    "facing=east": {
+      "model": "middle-earth:block/signal_horn",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middle-earth:block/signal_horn",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middle-earth:block/signal_horn",
+      "y": 270
+    }
+  }
+}

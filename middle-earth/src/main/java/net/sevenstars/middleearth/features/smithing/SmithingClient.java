@@ -8,6 +8,8 @@ import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.item.property.bool.BooleanProperties;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.smithing.rack.SmithingRacks;
+import net.sevenstars.middleearth.features.smithing.rack.WeaponRackRenderer;
 import net.sevenstars.middleearth.features.smithing.block.bellows.BellowsBlockEntityRenderer;
 import net.sevenstars.middleearth.features.smithing.block.shapingAnvil.ShapingAnvilEntityRenderer;
 import net.sevenstars.middleearth.features.smithing.client.AnvilBonkParticle;
@@ -49,6 +51,11 @@ public class SmithingClient implements ClientFeature {
         BlockEntityRendererFactories.register(SmithingBlockEntities.COAL_FORGE, ForgeRenderer::new);
         BlockEntityRendererFactories.register(SmithingBlockEntities.LARGE_FORGE, ForgeRenderer::new);
         BlockRenderLayerMap.putBlock(SmithingBlocks.COAL_FORGE, BlockRenderLayer.TRANSLUCENT);
+        BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, SmithingRacks.WEAPON_RACK, SmithingRacks.WEAPON_RACK_DOUBLE);
+        BlockEntityRendererFactories.register(SmithingRacks.WEAPON_RACK_ENTITY, WeaponRackRenderer::new);
+        // the inlay is a cut-out layer over the stone
+        net.sevenstars.middleearth.features.smithing.ithildin.IthildinInlay.INLAID.values()
+            .forEach(block -> BlockRenderLayerMap.putBlock(block, BlockRenderLayer.CUTOUT));
         BlockRenderLayerMap.putBlocks(BlockRenderLayer.CUTOUT, SmithingBlocks.DWARVEN_FORGE, SmithingBlocks.ELVEN_FORGE, SmithingBlocks.ORCISH_FORGE);
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
             if (stack.isOf(SmithingItems.COAL_FORGE)) {

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:cooked_bacon",
+    "middle-earth:boiled_egg",
+    "middle-earth:field_mushroom",
+    "minecraft:baked_potato",
+    "minecraft:bread"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:second_breakfast"
+  }
+}

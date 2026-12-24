@@ -100,7 +100,7 @@ public final class DesertWeather {
     }
 
     private static void heat(ServerWorld world, ServerPlayerEntity player, BlockPos pos) {
-        if (!world.isDay()) return;
+        if (!world.isDay() || player.hasStatusEffect(net.sevenstars.middleearth.features.entjars.EntJars.REFRESHED)) return;
         float over = (Climate.at(world, pos) - WeatherConfigME.DESERT_HEAT_FROM) / HEAT_SPAN;
         if (over <= 0) return;
         float drain = WeatherConfigME.DESERT_HEAT_HUNGER * Math.min(over, 1.5f);

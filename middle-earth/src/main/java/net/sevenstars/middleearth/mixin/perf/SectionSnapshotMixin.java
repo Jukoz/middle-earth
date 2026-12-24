@@ -5,6 +5,7 @@ import net.minecraft.client.render.chunk.ChunkRendererRegion;
 import net.minecraft.client.render.chunk.RenderedChunk;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
+import net.sevenstars.middleearth.client.render.SectionSnapshot;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -13,20 +14,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 // Meshing reads each block and light level of the section (and its one-block rim) many times over for culling and
-// smooth lighting. The region is built for one section on one thread and its blocks are already a copy, so the first
-// read of each spot is kept in flat arrays and the rest come from there.
+// smooth lighting, so the first read of each spot is kept in flat arrays and the rest come from there.
+// The arrays belong to the builder thread, not the region: a region waits in the rebuild queue long before it is
+// built, and per-region arrays kept every queued region ~58 KB heavier. A thread builds one region at a time, so its
+// arrays are wiped whenever it starts reading a different region (SectionSnapshot).
 @Mixin(ChunkRendererRegion.class)
 public abstract class SectionSnapshotMixin {
-    @Unique private static final int SIDE = 18;
-    @Unique private static final int VOLUME = SIDE * SIDE * SIDE;
-
     @Shadow @Final private int baseX;
     @Shadow @Final private int baseY;
     @Shadow @Final private int baseZ;
-
-    @Unique private BlockState[] middleearth$states;
-    @Unique private byte[] middleearth$sky;
-    @Unique private byte[] middleearth$block;
 
     // the centre section's blocks plus one on every side; -1 outside it
     @Unique
@@ -34,8 +30,8 @@ public abstract class SectionSnapshotMixin {
         int x = pos.getX() - ((baseX + 1) << 4) + 1;
         int y = pos.getY() - ((baseY + 1) << 4) + 1;
         int z = pos.getZ() - ((baseZ + 1) << 4) + 1;
-        if ((x | y | z) < 0 || x >= SIDE || y >= SIDE || z >= SIDE) return -1;
-        return (y * SIDE + z) * SIDE + x;
+        if ((x | y | z) < 0 || x >= SectionSnapshot.SIDE || y >= SectionSnapshot.SIDE || z >= SectionSnapshot.SIDE) return -1;
+        return (y * SectionSnapshot.SIDE + z) * SectionSnapshot.SIDE + x;
     }
 
     @Redirect(method = {"getBlockState", "getFluidState"}, at = @At(value = "INVOKE",
@@ -43,8 +39,7 @@ public abstract class SectionSnapshotMixin {
     private BlockState middleearth$snapshotState(RenderedChunk chunk, BlockPos pos) {
         int i = middleearth$index(pos);
         if (i < 0) return chunk.getBlockState(pos);
-        BlockState[] states = middleearth$states;
-        if (states == null) states = middleearth$states = new BlockState[VOLUME];
+        BlockState[] states = SectionSnapshot.of(this).states;
         BlockState state = states[i];
         if (state == null) states[i] = state = chunk.getBlockState(pos);
         return state;
@@ -54,12 +49,8 @@ public abstract class SectionSnapshotMixin {
     public int getLightLevel(LightType type, BlockPos pos) {
         int i = middleearth$index(pos);
         if (i < 0) return ((ChunkRendererRegion) (Object) this).getLightingProvider().get(type).getLightLevel(pos);
-        byte[] levels = type == LightType.SKY ? middleearth$sky : middleearth$block;
-        if (levels == null) {
-            levels = new byte[VOLUME];
-            if (type == LightType.SKY) middleearth$sky = levels;
-            else middleearth$block = levels;
-        }
+        SectionSnapshot snapshot = SectionSnapshot.of(this);
+        byte[] levels = type == LightType.SKY ? snapshot.sky : snapshot.block;
         int level = levels[i];
         if (level == 0) {
             level = ((ChunkRendererRegion) (Object) this).getLightingProvider().get(type).getLightLevel(pos) + 1;

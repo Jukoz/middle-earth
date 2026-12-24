@@ -28,6 +28,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.features.artisan.datagen.ArtisanTableRecipeJsonBuilder;
+import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
@@ -870,6 +871,67 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                         .criterion(hasItem(ResourceItemsME.SHIELD_PLATE),
                                 conditionsFromItem(ResourceItemsME.SHIELD_PLATE))
                         .offerTo(exporter, Registries.ITEM.getId(WeaponItemsME.GALADHRIM_LORD_SHIELD).getPath() + "_artisan");
+
+                //region RELIC ARMS
+                // broken relic arms are reforged around their old hilts and hafts, which sit in the hilt and handle slots
+                ItemStack edhelSteelBlade = new ItemStack(ResourceItemsME.BLADE);
+                edhelSteelBlade.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
+                        getMetalIdentifier(MetalTypes.EDHEL_STEEL))), getPattern()));
+                ItemStack edhelSteelShortBlade = new ItemStack(ResourceItemsME.SHORT_BLADE);
+                edhelSteelShortBlade.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
+                        getMetalIdentifier(MetalTypes.EDHEL_STEEL))), getPattern()));
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.FEANORIAN_SWORD.getDefaultStack(), "sword", DispositionType.GOOD, getXpFor(MetalTypes.EDHEL_STEEL))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelBlade.getItem()), edhelSteelBlade.getComponentChanges()))
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_SWORD)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_SWORD),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_SWORD))
+                        .offerTo(exporter, Registries.ITEM.getId(WeaponItemsME.FEANORIAN_SWORD).getPath() + "_artisan");
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.EREGION_SWORD.getDefaultStack(), "sword", DispositionType.GOOD, getXpFor(MetalTypes.EDHEL_STEEL))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelBlade.getItem()), edhelSteelBlade.getComponentChanges()))
+                        .input(EquipmentItemsME.BROKEN_EREGION_SWORD)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_EREGION_SWORD),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_EREGION_SWORD))
+                        .offerTo(exporter, Registries.ITEM.getId(WeaponItemsME.EREGION_SWORD).getPath() + "_artisan");
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.FEANORIAN_SPEAR.getDefaultStack(), "spear", DispositionType.GOOD, getXpFor(MetalTypes.EDHEL_STEEL) / 2)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelShortBlade.getItem()), edhelSteelShortBlade.getComponentChanges()))
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_SPEAR)
+                        .input(Items.STICK)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_SPEAR),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_SPEAR))
+                        .offerTo(exporter, Registries.ITEM.getId(WeaponItemsME.FEANORIAN_SPEAR).getPath() + "_artisan");
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.EREGION_SPEAR.getDefaultStack(), "spear", DispositionType.GOOD, getXpFor(MetalTypes.EDHEL_STEEL) / 2)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelShortBlade.getItem()), edhelSteelShortBlade.getComponentChanges()))
+                        .input(EquipmentItemsME.BROKEN_EREGION_SPEAR)
+                        .input(Items.STICK)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_EREGION_SPEAR),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_EREGION_SPEAR))
+                        .offerTo(exporter, Registries.ITEM.getId(WeaponItemsME.EREGION_SPEAR).getPath() + "_artisan");
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.FEANORIAN_SHIELD.getDefaultStack(), "medium_shield", DispositionType.GOOD, XP_MEDIUM_SHIELD)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelShieldPlate.getItem()), edhelSteelShieldPlate.getComponentChanges()))
+                        .input(ResourceItemsME.EDHEL_STEEL_NUGGET)
+                        .input(ResourceItemsME.EDHEL_STEEL_NUGGET)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_SHIELD)
+                        .input(Items.RED_DYE)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_SHIELD),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_SHIELD))
+                        .offerTo(exporter, Registries.ITEM.getId(WeaponItemsME.FEANORIAN_SHIELD).getPath() + "_artisan");
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.EREGION_SHIELD.getDefaultStack(), "medium_shield", DispositionType.GOOD, XP_MEDIUM_SHIELD)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelShieldPlate.getItem()), edhelSteelShieldPlate.getComponentChanges()))
+                        .input(ResourceItemsME.EDHEL_STEEL_NUGGET)
+                        .input(ResourceItemsME.EDHEL_STEEL_NUGGET)
+                        .input(Items.GOLD_INGOT)
+                        .input(EquipmentItemsME.BROKEN_EREGION_SHIELD)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_EREGION_SHIELD),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_EREGION_SHIELD))
+                        .offerTo(exporter, Registries.ITEM.getId(WeaponItemsME.EREGION_SHIELD).getPath() + "_artisan");
+                //endregion
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.WOODLAND_REALM_BUCKLER_SHIELD.getDefaultStack(), "medium_shield", DispositionType.GOOD, XP_MEDIUM_SHIELD)
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of("planks")))

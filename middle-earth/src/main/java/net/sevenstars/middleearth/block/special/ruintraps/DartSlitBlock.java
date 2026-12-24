@@ -8,6 +8,7 @@ import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -22,7 +23,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 
 // Gneiss brickwork with a dark slit in it. When a loose flagstone nearby is sprung it looses a short volley of burning
-// darts out of its face, one every few ticks
+// darts out of its face, one every few ticks. A moment before, the mechanism behind it rattles and breathes dust
 public class DartSlitBlock extends Block implements LooseFlagstoneBlock.TrapTarget {
     public static final MapCodec<DartSlitBlock> CODEC = createCodec(DartSlitBlock::new);
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
@@ -68,6 +69,16 @@ public class DartSlitBlock extends Block implements LooseFlagstoneBlock.TrapTarg
         if (state.get(SHOTS) > 0) return;
         world.setBlockState(pos, state.with(SHOTS, VOLLEY), Block.NOTIFY_LISTENERS);
         world.scheduleBlockTick(pos, this, 1);
+    }
+
+    @Override
+    public void warn(ServerWorld world, BlockPos pos, BlockState state) {
+        if (state.get(SHOTS) > 0) return;
+        Direction facing = state.get(FACING);
+        world.playSound(null, pos, SoundEvents.BLOCK_CHAIN_STEP, SoundCategory.BLOCKS, 1.2f, 0.6f);
+        world.playSound(null, pos, SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.BLOCKS, 0.6f, 0.7f);
+        world.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5 + facing.getOffsetX() * 0.55, pos.getY() + 0.5, pos.getZ() + 0.5 + facing.getOffsetZ() * 0.55,
+                6, 0.05, 0.1, 0.05, 0.01);
     }
 
     @Override

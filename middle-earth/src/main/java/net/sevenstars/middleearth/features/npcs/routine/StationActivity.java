@@ -144,7 +144,7 @@ class StationActivity extends RoutineActivity {
         unusableStations.values().removeIf(until -> until <= time);
         workStation = null;
         workAnimal = null;
-        order = TradeRecipes.order(world, routine.site.getStock(), npc.getJobId(), home, npc.getRandom());
+        order = TradeRecipes.order(world, routine.site.getStock(), npc.getJobId(), npc.getFactionIdentifier(), home, npc.getRandom());
         woodNeeded = false;
         if(order == null && needsStock())
             return routine.cannotStart(picked, "nothing in any store for its trade to work with");
@@ -283,6 +283,7 @@ class StationActivity extends RoutineActivity {
         } else if(done && order != null && routine.carried() != null) {
             Item used = routine.carried();
             routine.setCarried(order.output());
+            routine.setCarriedBrew(order.brew());
             if(planks > 0 && workStation != null && RoutineStores.isOven(world, workStation))
                 planks--;
             routine.did("work", "made " + itemName(routine.carried()) + " from " + routine.carriedCount() + " " + itemName(used) + " at " + (workStation == null ? "its station" : workStation.toShortString()));
@@ -397,7 +398,7 @@ class StationActivity extends RoutineActivity {
     }
 
     boolean hasWork(ServerWorld world, RoutineData data, BlockPos home, long time) {
-        boolean ready = TradeRecipes.order(world, routine.site.getStock(), npc.getJobId(), home, npc.getRandom()) != null;
+        boolean ready = TradeRecipes.order(world, routine.site.getStock(), npc.getJobId(), npc.getFactionIdentifier(), home, npc.getRandom()) != null;
         if(!ready && needsStock())
             return false;
         if(isStableWork())

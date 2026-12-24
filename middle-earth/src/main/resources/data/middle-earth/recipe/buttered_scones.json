@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:flour",
+    "middle-earth:flour",
+    "middle-earth:butter",
+    "middle-earth:clotted_cream"
+  ],
+  "result": {
+    "count": 3,
+    "id": "middle-earth:buttered_scones"
+  }
+}

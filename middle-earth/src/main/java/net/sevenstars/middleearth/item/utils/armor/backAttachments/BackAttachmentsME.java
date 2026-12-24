@@ -1,12 +1,15 @@
 package net.sevenstars.middleearth.item.utils.armor.backAttachments;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
 
+import java.util.Locale;
+import java.util.Map;
 import java.util.function.IntFunction;
 
 public enum BackAttachmentsME implements StringIdentifiable {
@@ -86,15 +89,24 @@ public enum BackAttachmentsME implements StringIdentifiable {
     MIRK_BARK_CAPE(59,"mirk_bark_cape"),
     AUTUMN_LEAF_CAPE(60,"autumn_leaf_cape"),
     MANTLE_OF_YAVANNA(61,"mantle_of_yavanna"),
-    SECOND_AGE_LINDON_CAPE(62,"second_age_lindon_cape"),
-    GAURHOTH_CLOAK(63,"gaurhoth_cloak")
+    EREGION_CLOAK(62,"eregion_cloak"),
+    GAURHOTH_CLOAK(63,"gaurhoth_cloak"),
+    FEANORIAN_CLOAK(64,"feanorian_cloak"),
+    BROKEN_FEANORIAN_CLOAK(65,"broken_feanorian_cloak"),
+    BROKEN_EREGION_CLOAK(66,"broken_eregion_cloak")
     ;
 
     private static final IntFunction<BackAttachmentsME> BY_ID = ValueLists.createIndexToValueFunction(BackAttachmentsME::getId, BackAttachmentsME.values(), ValueLists.OutOfBoundsHandling.ZERO);;
     private final String name;
     private final int id;
 
-    public static final Codec<BackAttachmentsME> CODEC = StringIdentifiable.createBasicCodec(BackAttachmentsME::values);
+    // attachments renamed since earlier releases, so gear saved with the old name still loads
+    private static final Map<String, String> RENAMED = Map.of("second_age_lindon_cape", "broken_eregion_cloak");
+
+    public static final Codec<BackAttachmentsME> CODEC = Codec.STRING.comapFlatMap(name -> {
+        BackAttachmentsME attachment = byName(name);
+        return attachment != null ? DataResult.success(attachment) : DataResult.error(() -> "Unknown back attachment: " + name);
+    }, BackAttachmentsME::asString);
     public static final PacketCodec<ByteBuf, BackAttachmentsME> PACKET_CODEC = PacketCodecs.indexed(BY_ID, BackAttachmentsME::getId);
 
     BackAttachmentsME(int id, String name){
@@ -114,5 +126,14 @@ public enum BackAttachmentsME implements StringIdentifiable {
     @Override
     public String asString() {
         return this.name;
+    }
+
+    /** The attachment saved under this name, following renames; null when there is none. */
+    public static BackAttachmentsME byName(String name) {
+        String current = RENAMED.getOrDefault(name.toLowerCase(Locale.ROOT), name.toLowerCase(Locale.ROOT));
+        for (BackAttachmentsME attachment : values()) {
+            if (attachment.name.equals(current)) return attachment;
+        }
+        return null;
     }
 }

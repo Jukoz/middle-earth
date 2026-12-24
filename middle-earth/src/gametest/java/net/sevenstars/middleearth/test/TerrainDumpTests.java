@@ -5,6 +5,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.TestContext;
 import net.sevenstars.middleearth.features.generation.biomes.surface.MapBasedCustomBiome;
 import net.sevenstars.middleearth.features.generation.chunkgen.MiddleEarthChunkGenerator;
+import net.sevenstars.middleearth.features.generation.chunkgen.map.LoreStreams;
 import net.sevenstars.middleearth.features.generation.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.features.generation.dimension.DimensionRegistryME;
 import net.sevenstars.middleearth.features.generation.map.MiddleEarthMapConfigs;
@@ -27,7 +28,8 @@ import java.util.stream.IntStream;
  * Saves the game's final terrain height (every runtime layer) and the map biome, for the terrain QA scripts.
  * Writes terrain_dump/<label>/: map.f32 + map.u16 for the whole world at -Dmiddleearth.dumpStride blocks, and one
  * pair per window listed in terrain_dump/windows.txt ("name mapX mapZ radiusMapPx strideBlocks", map pixels of the
- * 3000 px map, so windows survive a change of map iteration). Heights are world y of the surface; biomes index biomes.txt.
+ * 3000 px map, so windows survive a change of map iteration). Heights are world y of the surface; biomes index biomes.txt;
+ * <name>.w16 is the generated water top there (lake, river or hand-drawn stream), Short.MIN_VALUE where none stands.
  */
 public class TerrainDumpTests {
     private static final Pattern WINDOW = Pattern.compile("^\\s*(\\S+)\\s+([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)\\s+(\\d+)\\s*$");
@@ -120,6 +122,7 @@ public class TerrainDumpTests {
         MiddleEarthMapRuntime map = MiddleEarthMapRuntime.getInstance();
         float[] heights = new float[w * h];
         short[] biomes = new short[w * h];
+        short[] water = new short[w * h];
         int bandRows = Math.max(1, MiddleEarthMapConfigs.REGION_SIZE * MiddleEarthMapConfigs.PIXEL_WEIGHT / stride);
         for (int band = 0; band < h; band += bandRows) {
             int end = Math.min(h, band + bandRows);
@@ -136,6 +139,9 @@ public class TerrainDumpTests {
                         id = biomeIds.computeIfAbsent(key, k -> { biomeNames.add(k); return biomeNames.size() - 1; });
                     }
                     biomes[j * w + i] = (short) id;
+                    int sx = x + HEIGHT_OFFSET, sz = z + HEIGHT_OFFSET;
+                    int top = Math.max(Math.max(MiddleEarthHeightMap.waterHeight(biome, sx, sz), MiddleEarthHeightMap.riverWaterY(sx, sz)), LoreStreams.waterTop(sx, sz));
+                    water[j * w + i] = top > heights[j * w + i] ? (short) top : Short.MIN_VALUE;
                 }
             });
             dropRegions(map);
@@ -146,5 +152,8 @@ public class TerrainDumpTests {
         ByteBuffer bb = ByteBuffer.allocate(biomes.length * 2).order(ByteOrder.LITTLE_ENDIAN);
         bb.asShortBuffer().put(biomes);
         Files.write(out.resolve(name + ".u16"), bb.array());
+        ByteBuffer wb = ByteBuffer.allocate(water.length * 2).order(ByteOrder.LITTLE_ENDIAN);
+        wb.asShortBuffer().put(water);
+        Files.write(out.resolve(name + ".w16"), wb.array());
     }
 }

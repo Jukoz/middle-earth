@@ -36,11 +36,13 @@ import java.util.function.Function;
  * (project_start_to_heightmap) is checked unless its JSON opts out; the limits sit in its own JSON:
  * "middle-earth:max_slope" for each rigid piece (default 6) and "middle-earth:max_site_slope" for the ground under all
  * of them together when there is more than one (default 16); -1 turns a check off. A rejected spot tries the four
- * neighbouring chunks, then the structure is skipped there.
+ * neighbouring chunks, then the structure is skipped there. A structure that fits is then set down on the ground
+ * (StructureGround) unless its JSON has "middle-earth:settle": false.
  */
 public final class StructureFit implements ModInitializer {
     private static final String SLOPE_KEY = MiddleEarth.MOD_ID + ":max_slope";
     private static final String SITE_KEY = MiddleEarth.MOD_ID + ":max_site_slope";
+    private static final String SETTLE_KEY = MiddleEarth.MOD_ID + ":settle";
     private static final int DEFAULT_SLOPE = 6, DEFAULT_SITE_SLOPE = 16;
     private static final String FOLDER = "worldgen/structure";
     private static final int SITE_STEP = 8;
@@ -48,7 +50,7 @@ public final class StructureFit implements ModInitializer {
     private static final int BURIED_DEPTH = 4;
     private static final int[][] NEIGHBOURS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-    public record Fit(int maxSlope, int maxSiteSlope) {}
+    public record Fit(int maxSlope, int maxSiteSlope, boolean settle) {}
 
     private static volatile Map<Identifier, Fit> fits = Map.of();
 
@@ -70,9 +72,10 @@ public final class StructureFit implements ModInitializer {
                 JsonObject json = parsed.getAsJsonObject();
                 boolean surface = json.has("project_start_to_heightmap");
                 if (!surface && !json.has(SLOPE_KEY) && !json.has(SITE_KEY)) continue;
+                boolean settle = !json.has(SETTLE_KEY) || json.get(SETTLE_KEY).getAsBoolean();
                 int slope = json.has(SLOPE_KEY) ? json.get(SLOPE_KEY).getAsInt() : DEFAULT_SLOPE;
                 int site = json.has(SITE_KEY) ? json.get(SITE_KEY).getAsInt() : DEFAULT_SITE_SLOPE;
-                if (slope >= 0 || site >= 0) loaded.put(Identifier.of(path.getNamespace(), name), new Fit(slope, site));
+                if (slope >= 0 || site >= 0) loaded.put(Identifier.of(path.getNamespace(), name), new Fit(slope, site, settle));
             } catch (Exception exception) {
                 MiddleEarth.LOGGER.logWarn("Couldn't read the slope limits of structure " + path + ": " + exception);
             }
@@ -111,7 +114,7 @@ public final class StructureFit implements ModInitializer {
     private static Optional<Structure.StructurePosition> fitted(Structure.Context context, Structure.StructurePosition planned, Fit fit) {
         StructurePiecesCollector pieces = planned.generate();
         if (!fits(context, pieces, fit)) return Optional.empty();
-        StructureGround.settle(context, pieces.toList().pieces());
+        if (fit.settle()) StructureGround.settle(context, pieces.toList().pieces());
         return Optional.of(new Structure.StructurePosition(planned.position(), Either.right(pieces)));
     }
 

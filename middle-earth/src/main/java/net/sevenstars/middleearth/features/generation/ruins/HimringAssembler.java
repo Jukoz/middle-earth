@@ -37,7 +37,8 @@ import java.util.Optional;
 // takes a different outbuilding; the keep's stair and the well shaft drop to the first level. Each of the three levels
 // then grows rooms and corridors out from its entrances, and must also place its way on: the stairwell to the level
 // below, or on the last level the vault, as far from where the level was entered as it fits. Doors left open are
-// joined to a door that meets them, or capped with rubble. A level that can't place its way on is laid again
+// joined to a door that meets them, or capped with rubble. A level that can't place its way on is laid again. Last,
+// where a Catacombs piece lies over a Drowned Deep piece, its floor may rot through into the water (HimringBreakthroughPiece)
 final class HimringAssembler {
     static final Identifier DOOR = MiddleEarth.id("himring_door");
     // a stairwell's lower door: leads on like a door, but no door above can join to it
@@ -52,6 +53,8 @@ final class HimringAssembler {
     private static final int WALL_CLEARANCE = 3;   // rock kept between a piece and the hillside
     private static final float ROOM_CHANCE = 0.5f;
     private static final int ONWARD_REACH = 18;    // how far past a level's edge its way on may stand: one stairwell's length
+    private static final int BREAKTHROUGHS = 2;
+    private static final int OVERLAP_MIN = 5;
     private static final StructureLiquidSettings LIQUIDS = StructureLiquidSettings.IGNORE_WATERLOGGING;
 
     private record Level(RegistryKey<StructurePool> rooms, RegistryKey<StructurePool> corridors, RegistryKey<StructurePool> onward, int radius, int minRooms, int maxRooms) {
@@ -82,6 +85,7 @@ final class HimringAssembler {
     private final BlockPos center;
     private final List<BlockBox> boxes = new ArrayList<>();
     private final Map<StructurePoolElement, Variant[]> variants = new IdentityHashMap<>();
+    private final List<List<PoolStructurePiece>> byLevel = new ArrayList<>();
 
     private HimringAssembler(Structure.Context context, Random random, BlockPos center) {
         this.manager = context.structureTemplateManager();
@@ -112,11 +116,14 @@ final class HimringAssembler {
             else if (JigsawBlock.getFacing(jigsaw.info().state()) == Direction.DOWN) entrances.add(new Open(core, jigsaw));
         }
         outbuildings(plots, pieces);
-        // the keep's stair and the well shaft, then whatever their bottom doors lead into first (the well: the cistern)
+        // the keep's stair, then whatever its foot leads into; the well shaft first, so the levels are laid round it
         List<Open> seeds = new ArrayList<>();
         for (Open entrance : entrances) {
             PoolStructurePiece shaft = attach(entrance, entrance.jigsaw().pool(), box -> true, null);
-            if (shaft == null) continue;
+            if (shaft == null) {
+                MiddleEarth.LOGGER.logError("Himring: nothing fits under " + entrance.jigsaw().pool().getValue());
+                continue;
+            }
             pieces.add(shaft);
             for (Open door : doors(shaft, entrance)) seeds.addAll(lead(door, pieces));
         }
@@ -124,6 +131,7 @@ final class HimringAssembler {
             seeds = level(level, seeds, pieces);
             if (seeds.isEmpty()) break;
         }
+        if (byLevel.size() == LEVELS.size()) breakthroughs(byLevel.get(1), byLevel.get(2), pieces);
         return pieces;
     }
 
@@ -215,6 +223,7 @@ final class HimringAssembler {
             }
             close(open, laid);
             pieces.addAll(laid);
+            byLevel.add(laid);
             if (onward == null) {
                 MiddleEarth.LOGGER.logError("Himring: no way on from level " + (LEVELS.indexOf(level) + 1) + " after " + LEVEL_TRIES + " tries");
                 return List.of();
@@ -225,6 +234,24 @@ final class HimringAssembler {
             return below;
         }
         return List.of();
+    }
+
+    // a few Catacombs pieces over Drowned Deep ones, chosen at random, each offered the chance to rot through
+    private void breakthroughs(List<PoolStructurePiece> upper, List<PoolStructurePiece> lower, List<StructurePiece> pieces) {
+        int made = 0;
+        for (PoolStructurePiece top : shuffled(upper)) {
+            BlockBox a = top.getBoundingBox();
+            for (PoolStructurePiece bottom : shuffled(lower)) {
+                BlockBox b = bottom.getBoundingBox();
+                if (b.getMaxY() >= a.getMinY()) continue;
+                int x0 = Math.max(a.getMinX(), b.getMinX()) + 1, x1 = Math.min(a.getMaxX(), b.getMaxX()) - 1;
+                int z0 = Math.max(a.getMinZ(), b.getMinZ()) + 1, z1 = Math.min(a.getMaxZ(), b.getMaxZ()) - 1;
+                if (x1 - x0 + 1 < OVERLAP_MIN || z1 - z0 + 1 < OVERLAP_MIN) continue;
+                pieces.add(new HimringBreakthroughPiece(new BlockBox(x0, b.getMinY(), z0, x1, a.getMaxY(), z1), a.getMinY()));
+                if (++made >= BREAKTHROUGHS) return;
+                break;
+            }
+        }
     }
 
     // open doors facing each other stay open; the rest get a rubble cap where one fits

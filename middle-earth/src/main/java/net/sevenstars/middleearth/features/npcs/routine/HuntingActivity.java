@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs.routine;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -180,6 +181,8 @@ class HuntingActivity extends RoutineActivity {
         if(!animal.isAlive() || animal.isBaby() || animal.hasPassengers() || animal.hasVehicle() || animal.isLeashed())
             return false;
         if(animal instanceof TameableEntity tameable && tameable.isTamed())
+            return false;
+        if(animal instanceof AbstractHorseEntity mount && mount.isTame())
             return false;
         if(animal.getType().isIn(EntityTypeTagsME.GAME))
             return true;

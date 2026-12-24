@@ -42,6 +42,9 @@ public class BiomeFeaturesME {
     public static void addRareAcaciaTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.RARE_ACACIA_PLACED_TREE_KEY);
     }
+    public static void addScrubThornTrees(List<RegistryKey<PlacedFeature>> vegetation) {
+        vegetation.add(TreePlacedFeatureRegistryME.SCRUB_THORN_PLACED_TREE_KEY);
+    }
     public static void addCommonBeechTrees(List<RegistryKey<PlacedFeature>> vegetation) {
         vegetation.add(TreePlacedFeatureRegistryME.COMMON_BEECH_PLACED_TREE_KEY);
     }

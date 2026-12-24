@@ -37,9 +37,11 @@ public record WeatherClock(long start, int build, float cloud0, float storm0, fl
         return new WeatherClock(Long.MIN_VALUE / 4, 1, rain, thunder, rain, thunder, Math.max(rain, thunder), rain, thunder);
     }
 
-    /** cloud build time in ticks: a blizzard's wall comes in in about 2 minutes, a storm in 2.5, steady rain in 3 */
-    public static int buildTicks(boolean thunder, boolean snow) {
-        return thunder ? (snow ? 20 * 120 : 20 * 150) : 20 * 180;
+    /** cloud build time in ticks: a blizzard's wall comes in in about 25 seconds, a storm in 30, steady rain in 35;
+     * a change asked for with /weather comes in twice as fast */
+    public static int buildTicks(boolean thunder, boolean snow, boolean commanded) {
+        int t = thunder ? (snow ? 20 * 25 : 20 * 30) : 20 * 35;
+        return commanded ? t / 2 : t;
     }
 
     public Phase at(long tick) {

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "picked=false": {
       "model": "middle-earth:block/wild_parsley"
+    },
+    "picked=true": {
+      "model": "middle-earth:block/wild_parsley_picked"
     }
   }
 }

@@ -14,6 +14,7 @@ public class LeavesSets {
     public static List<Block> leaves = new ArrayList<>() {
         {
             add(NatureBlockRegistryME.LEBETHRON_LEAVES);
+            add(NatureBlockRegistryME.UMBRELLA_THORN_LEAVES);
 
             add(NatureBlockRegistryME.BERRY_HOLLY_LEAVES);
             add(NatureBlockRegistryME.CLOVE_BUD_LEAVES);

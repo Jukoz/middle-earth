@@ -40,6 +40,9 @@ public final class CarvingRenderer {
     private static final float MARGIN = 0.875F;
     private static final float LIP = 0.75F;
     private static final float LIFT = 0.002F;
+    // the cut sits this far in front of its lit edge, more with distance, so depth precision always keeps them apart
+    private static final float STEP_MIN = 0.002F;
+    private static final float STEP_PER_BLOCK = 0.0004F;
 
     private CarvingRenderer() {
     }
@@ -121,6 +124,8 @@ public final class CarvingRenderer {
             .translate((float) (centre.x - camera.x) + n.x * LIFT, (float) (centre.y - camera.y) + n.y * LIFT, (float) (centre.z - camera.z) + n.z * LIFT)
             .mul(new Matrix4f(r.x, r.y, r.z, 0, -u.x, -u.y, -u.z, 0, n.x, n.y, n.z, 0, 0, 0, 0, 1))
             .scale(scale, scale, 1);
+        float step = Math.max(STEP_MIN, (float) camera.distanceTo(centre) * STEP_PER_BLOCK);
+        Matrix4f cut = new Matrix4f(m).translate(0, 0, step);
         float y = -lines.size() * lineHeight / 2F + CarvedText.topOffset(carving.script());
         for (CarvedText.Line line : laid) {
             float x = -line.width() / 2F;
@@ -128,7 +133,7 @@ public final class CarvingRenderer {
                 if (!carving.ithildin()) {
                     font.draw(piece.text(), x + piece.x(), y + LIP, lip, false, m, consumers, TextRenderer.TextLayerType.POLYGON_OFFSET, 0, light);
                 }
-                font.draw(piece.text(), x + piece.x(), y, color, false, m, consumers, TextRenderer.TextLayerType.POLYGON_OFFSET, 0, light);
+                font.draw(piece.text(), x + piece.x(), y, color, false, cut, consumers, TextRenderer.TextLayerType.POLYGON_OFFSET, 0, light);
             }
             y += lineHeight;
         }

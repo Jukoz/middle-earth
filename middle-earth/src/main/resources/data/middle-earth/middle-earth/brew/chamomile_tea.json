@@ -1,0 +1,11 @@
+{
+  "color": 15127162,
+  "strength": 0,
+  "nutrition": 1,
+  "saturation": 0.3,
+  "hot": true,
+  "clears": [
+    "middle-earth:hallucination",
+    "minecraft:blindness"
+  ]
+}

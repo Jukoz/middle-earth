@@ -1,0 +1,23 @@
+{
+  "color": 12571258,
+  "strength": 0,
+  "nutrition": 2,
+  "saturation": 0.4,
+  "effects": [
+    {
+      "id": "minecraft:regeneration",
+      "duration": 600,
+      "amplifier": 0
+    },
+    {
+      "id": "minecraft:haste",
+      "duration": 3600,
+      "amplifier": 0
+    },
+    {
+      "id": "middle-earth:refreshed",
+      "duration": 12000,
+      "amplifier": 0
+    }
+  ]
+}

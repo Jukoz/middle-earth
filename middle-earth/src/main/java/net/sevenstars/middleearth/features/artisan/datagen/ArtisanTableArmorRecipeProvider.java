@@ -1476,6 +1476,123 @@ public class ArtisanTableArmorRecipeProvider extends RecipeProvider {
                         .offerTo(exporter);
                 //endregion
 
+                //region RELIC SETS
+                // a broken relic is reforged with new edhel steel, gold and cloth laid in beside it
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.FEANORIAN_HELMET.getDefaultStack(), "helmet", DispositionType.GOOD, XP_T5)
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_HELMET)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelHelmetPlate.getItem()), edhelSteelHelmetPlate.getComponentChanges()))
+                        .input(Items.RED_DYE)
+                        .input(ResourceItemsME.FABRIC)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_HELMET),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_HELMET))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.FEANORIAN_LORD_HELMET.getDefaultStack(), "helmet", DispositionType.GOOD, XP_T5)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelHelmetPlate.getItem()), edhelSteelHelmetPlate.getComponentChanges()))
+                        .input(Items.GOLD_INGOT)
+                        .input(Items.RED_DYE)
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_LORD_HELMET)
+                        .input(ResourceItemsME.FABRIC)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_LORD_HELMET),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_LORD_HELMET))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.FEANORIAN_CHESTPLATE.getDefaultStack(), "chestplate", DispositionType.GOOD, XP_T5)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelChainmail.getItem()), edhelSteelChainmail.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelChainmail.getItem()), edhelSteelChainmail.getComponentChanges()))
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_CHESTPLATE)
+                        .input(ResourceItemsME.SILVER_INGOT)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(Items.RED_DYE)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_CHESTPLATE),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_CHESTPLATE))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.FEANORIAN_LEGGINGS.getDefaultStack(), "leggings", DispositionType.GOOD, XP_T5)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelChainmail.getItem()), edhelSteelChainmail.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelChainmail.getItem()), edhelSteelChainmail.getComponentChanges()))
+                        .input(ResourceItemsME.FABRIC)
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_LEGGINGS)
+                        .input(Items.RED_DYE)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_LEGGINGS),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_LEGGINGS))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.FEANORIAN_BOOTS.getDefaultStack(), "boots", DispositionType.GOOD, XP_T5)
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_BOOTS)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
+                        .input(Items.LEATHER)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_BOOTS),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_BOOTS))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.EREGION_HELMET.getDefaultStack(), "helmet", DispositionType.GOOD, XP_T5)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelHelmetPlate.getItem()), edhelSteelHelmetPlate.getComponentChanges()))
+                        .input(Items.GOLD_INGOT)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
+                        .input(Items.GOLD_INGOT)
+                        .input(EquipmentItemsME.BROKEN_EREGION_HELMET)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_EREGION_HELMET),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_EREGION_HELMET))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.EREGION_CHESTPLATE.getDefaultStack(), "chestplate", DispositionType.GOOD, XP_T5)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
+                        .input(EquipmentItemsME.BROKEN_EREGION_CHESTPLATE)
+                        .input(Items.GOLD_INGOT)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(Items.GREEN_DYE)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_EREGION_CHESTPLATE),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_EREGION_CHESTPLATE))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.EREGION_LEGGINGS.getDefaultStack(), "leggings", DispositionType.GOOD, XP_T5)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelScaleMail.getItem()), edhelSteelScaleMail.getComponentChanges()))
+                        .input(EquipmentItemsME.BROKEN_EREGION_LEGGINGS)
+                        .input(Items.GOLD_INGOT)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_EREGION_LEGGINGS),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_EREGION_LEGGINGS))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.EREGION_BOOTS.getDefaultStack(), "boots", DispositionType.GOOD, XP_T5)
+                        .input(EquipmentItemsME.BROKEN_EREGION_BOOTS)
+                        .componentInput(new ComponentsIngredient(Ingredient.ofItems(edhelSteelArmorPlate.getItem()), edhelSteelArmorPlate.getComponentChanges()))
+                        .input(Items.LEATHER)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_EREGION_BOOTS),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_EREGION_BOOTS))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.FEANORIAN_CLOAK.getDefaultStack(), "back_attachment", DispositionType.GOOD)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(Items.RED_DYE)
+                        .input(EquipmentItemsME.BROKEN_FEANORIAN_CLOAK)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_FEANORIAN_CLOAK),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_FEANORIAN_CLOAK))
+                        .offerTo(exporter);
+
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.EREGION_CLOAK.getDefaultStack(), "back_attachment", DispositionType.GOOD)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(ResourceItemsME.FABRIC)
+                        .input(Items.GREEN_DYE)
+                        .input(EquipmentItemsME.BROKEN_EREGION_CLOAK)
+                        .input(Items.GOLD_NUGGET)
+                        .criterion(hasItem(EquipmentItemsME.BROKEN_EREGION_CLOAK),
+                                conditionsFromItem(EquipmentItemsME.BROKEN_EREGION_CLOAK))
+                        .offerTo(exporter);
+                //endregion
+
                 //region WOODLAND REALM
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.WOODLAND_REALM_ARMING_COAT.getDefaultStack(), "chestplate", DispositionType.GOOD)
                         .input(ResourceItemsME.FABRIC)

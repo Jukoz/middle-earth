@@ -1,0 +1,13 @@
+{
+  "processors": [
+    {
+      "processor_type": "middle-earth:ruin_seeds"
+    },
+    {
+      "processor_type": "middle-earth:dig_spots",
+      "site": "himring",
+      "dig_chance": 0.04,
+      "heap_chance": 0.0
+    }
+  ]
+}

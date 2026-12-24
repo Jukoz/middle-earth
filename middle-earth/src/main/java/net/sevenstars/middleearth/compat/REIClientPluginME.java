@@ -55,6 +55,17 @@ public class REIClientPluginME implements REIClientPlugin {
         registry.addWorkstations(CookingDisplays.BUTCHERING, EntryStacks.of(net.minecraft.item.Items.CRAFTING_TABLE));
         registry.addWorkstations(CookingDisplays.KEG, EntryStacks.of(BrewItems.KEG), EntryStacks.of(BrewItems.BIG_KEG));
         registry.addWorkstations(CookingDisplays.CAMPFIRE, EntryStacks.of(CookingItems.HEARTH_GRILLE));
+        registry.add(new CookingCategory(net.sevenstars.middleearth.features.remedies.compat.RemedyDisplays.MORTAR, net.minecraft.text.Text.translatable(lang + "mortar_and_pestle"), net.sevenstars.middleearth.features.remedies.Remedies.MORTAR));
+        registry.add(new CookingCategory(net.sevenstars.middleearth.features.remedies.compat.RemedyDisplays.ENT_JAR, net.minecraft.text.Text.translatable(lang + "ent_jar"), net.sevenstars.middleearth.features.entjars.EntJars.ENT_JAR));
+        registry.addWorkstations(net.sevenstars.middleearth.features.remedies.compat.RemedyDisplays.MORTAR, EntryStacks.of(net.sevenstars.middleearth.features.remedies.Remedies.MORTAR), EntryStacks.of(net.minecraft.item.Items.CRAFTING_TABLE));
+        registry.addWorkstations(net.sevenstars.middleearth.features.remedies.compat.RemedyDisplays.ENT_JAR, EntryStacks.of(net.sevenstars.middleearth.features.entjars.EntJars.ENT_JAR));
+        registry.add(new CookingCategory(net.sevenstars.middleearth.features.cooking.compat.DryingDisplays.DRYING_RACK, net.minecraft.text.Text.translatable(lang + "drying_rack"), net.sevenstars.middleearth.features.cooking.herb.HerbBlocks.DRYING_RACK));
+        registry.addWorkstations(net.sevenstars.middleearth.features.cooking.compat.DryingDisplays.DRYING_RACK, EntryStacks.of(net.sevenstars.middleearth.features.cooking.herb.HerbBlocks.DRYING_RACK));
+        registry.add(new CookingCategory(net.sevenstars.middleearth.features.drinks.compat.ChurnDisplays.BUTTER_CHURN, net.minecraft.text.Text.translatable(lang + "butter_churn"), net.sevenstars.middleearth.features.drinks.DrinkIngredients.BUTTER_CHURN));
+        registry.addWorkstations(net.sevenstars.middleearth.features.drinks.compat.ChurnDisplays.BUTTER_CHURN, EntryStacks.of(net.sevenstars.middleearth.features.drinks.DrinkIngredients.BUTTER_CHURN));
+        registry.add(new CookingCategory(net.sevenstars.middleearth.features.drinks.compat.NamedBrewDisplays.NAMED_BREWS, net.minecraft.text.Text.translatable(lang + "named_brews"), net.sevenstars.middleearth.features.cooking.brew.BrewBlocks.KEG));
+        registry.add(new CookingCategory(net.sevenstars.middleearth.features.dishes.compat.NamedStewDisplays.NAMED_STEWS, net.minecraft.text.Text.translatable(lang + "named_stews"), CookingBlocks.CROCKPOT));
+        registry.addWorkstations(net.sevenstars.middleearth.features.dishes.compat.NamedStewDisplays.NAMED_STEWS, EntryStacks.of(CookingBlocks.CROCKPOT));
     }
 
     @Override

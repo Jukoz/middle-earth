@@ -29,6 +29,7 @@ import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import net.sevenstars.middleearth.block.special.RocksBlock;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
+import net.sevenstars.middleearth.block.special.plants.WildHarvest;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.BlockDrops;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.CropDrops;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.LeavesDrops;
@@ -114,6 +115,10 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             }
         }
 
+        for (Block trap : net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.INERT_DROPS) {
+            addDrop(trap, drops(Registries.BLOCK.get(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.INERT_DROP)));
+        }
+
         // stone gravels drop like vanilla gravel: flint by chance, the block itself with silk touch
         RegistryWrapper.Impl<Enchantment> gravelEnchantments = this.registries.getOrThrow(RegistryKeys.ENCHANTMENT);
         for (StoneGravelsME.Gravel g : StoneGravelsME.ALL) {
@@ -153,9 +158,12 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                                     .with(ItemEntry.builder(cd.crop_block)))
                             .pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
                                     .conditionally(this.createWithShearsCondition().invert())
-                                    .with(ItemEntry.builder(cd.seeds)
-                                            .conditionally(RandomChanceLootCondition.builder(0.125f)))
-                                    .with(ItemEntry.builder(cd.fruit))));
+                                    .with(wildFruit(cd)))
+                            // seeds roll on their own, so a full plant can give both
+                            .pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
+                                    .conditionally(this.createWithShearsCondition().invert())
+                                    .conditionally(RandomChanceLootCondition.builder(0.125f))
+                                    .with(ItemEntry.builder(cd.seeds))));
         }
 
         for (Block pot : PotDrops.pots) {
@@ -353,5 +361,15 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
 
     public void largeDoorDrop(Block doorblock) {
         addDrop(doorblock, LootTable.builder().pool(this.addSurvivesExplosionCondition(doorblock, LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(doorblock).conditionally(BlockStatePropertyLootCondition.builder(doorblock).properties(StatePredicate.Builder.create().exactMatch(LargeDoorBlock.PART, 0)))))));
+    }
+
+    /** A wild plant that is picked by hand gives its produce when broken only while full; seeds drop either way. */
+    private LeafEntry.Builder<?> wildFruit(CropDrops.CropDrop cd) {
+        LeafEntry.Builder<?> fruit = ItemEntry.builder(cd.fruit);
+        if (cd.crop_block.getDefaultState().contains(WildHarvest.PICKED)) {
+            fruit.conditionally(BlockStatePropertyLootCondition.builder(cd.crop_block)
+                    .properties(StatePredicate.Builder.create().exactMatch(WildHarvest.PICKED, false)));
+        }
+        return fruit;
     }
 }

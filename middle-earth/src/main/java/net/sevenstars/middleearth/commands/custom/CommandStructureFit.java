@@ -49,8 +49,7 @@ public class CommandStructureFit {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess access, CommandManager.RegistrationEnvironment environment) {
         dispatcher.register(CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
-                .then(CommandManager.literal("structure_fit")
+                .then(CommandManager.literal("structure_fit").requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(CommandManager.literal("survey")
                 .executes(context -> survey(context, DEFAULT_RADIUS))
                 .then(CommandManager.argument("radius", IntegerArgumentType.integer(1, MAX_RADIUS))

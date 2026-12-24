@@ -2,6 +2,9 @@
   "values": [
     "middle-earth:snow_troll",
     "middle-earth:stone_troll",
-    "wild-things:snail"
+    "middle-earth:cave_troll",
+    "middle-earth:warg",
+    "middle-earth:gaurhoth",
+    "#middle-earth:shadow_beasts"
   ]
 }

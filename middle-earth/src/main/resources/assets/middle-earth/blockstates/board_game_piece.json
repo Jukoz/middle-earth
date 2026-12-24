@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "piece=hunt_attacker": {
+      "model": "middle-earth:block/board_games/piece_hunt_attacker"
+    },
+    "piece=hunt_defender": {
+      "model": "middle-earth:block/board_games/piece_hunt_defender"
+    },
+    "piece=hunt_king": {
+      "model": "middle-earth:block/board_games/piece_hunt_king"
+    },
+    "piece=soldier_light": {
+      "model": "middle-earth:block/board_games/piece_soldier_light"
+    },
+    "piece=soldier_dark": {
+      "model": "middle-earth:block/board_games/piece_soldier_dark"
+    },
+    "piece=leader_light": {
+      "model": "middle-earth:block/board_games/piece_leader_light"
+    },
+    "piece=leader_dark": {
+      "model": "middle-earth:block/board_games/piece_leader_dark"
+    },
+    "piece=merel_light": {
+      "model": "middle-earth:block/board_games/piece_merel_light"
+    },
+    "piece=merel_dark": {
+      "model": "middle-earth:block/board_games/piece_merel_dark"
+    },
+    "piece=counter_garnet": {
+      "model": "middle-earth:block/board_games/piece_counter_garnet"
+    },
+    "piece=counter_beryl": {
+      "model": "middle-earth:block/board_games/piece_counter_beryl"
+    },
+    "piece=counter_iron": {
+      "model": "middle-earth:block/board_games/piece_counter_iron"
+    },
+    "piece=counter_gold": {
+      "model": "middle-earth:block/board_games/piece_counter_gold"
+    },
+    "piece=bone": {
+      "model": "middle-earth:block/board_games/piece_bone"
+    },
+    "piece=marker": {
+      "model": "middle-earth:block/board_games/piece_marker"
+    }
+  }
+}

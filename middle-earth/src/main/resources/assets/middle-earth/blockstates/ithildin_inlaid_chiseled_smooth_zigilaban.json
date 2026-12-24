@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "middle-earth:block/ithildin_inlaid_chiseled_smooth_zigilaban"
+    },
+    "lit=true": {
+      "model": "middle-earth:block/ithildin_inlaid_chiseled_smooth_zigilaban_lit"
+    }
+  }
+}

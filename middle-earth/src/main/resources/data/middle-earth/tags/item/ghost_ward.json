@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:torch",
+    "minecraft:soul_torch",
+    "minecraft:copper_torch",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:copper_lantern",
+    "minecraft:exposed_copper_lantern",
+    "minecraft:weathered_copper_lantern",
+    "minecraft:oxidized_copper_lantern",
+    "minecraft:waxed_copper_lantern",
+    "minecraft:waxed_exposed_copper_lantern",
+    "minecraft:waxed_weathered_copper_lantern",
+    "minecraft:waxed_oxidized_copper_lantern",
+    "middle-earth:crude_lantern",
+    "middle-earth:dwarven_lantern",
+    "middle-earth:elven_lantern",
+    "middle-earth:lead_lantern",
+    "middle-earth:silver_lantern",
+    "middle-earth:treated_steel_lantern"
+  ]
+}

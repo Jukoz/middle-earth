@@ -64,7 +64,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:sunk_noldor_helmet",
+          "name": "middle-earth:broken_feanorian_helmet",
           "weight": 1,
           "functions": [
             {
@@ -79,7 +79,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:sunk_noldor_boots",
+          "name": "middle-earth:broken_feanorian_boots",
           "weight": 1,
           "functions": [
             {

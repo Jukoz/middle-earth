@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cooked_chicken",
+    "middle-earth:pickles"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:cold_chicken_and_pickles"
+  }
+}

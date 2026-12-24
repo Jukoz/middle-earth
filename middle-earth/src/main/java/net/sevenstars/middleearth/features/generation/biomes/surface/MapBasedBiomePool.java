@@ -237,10 +237,12 @@ public class MapBasedBiomePool {
         add(new Color(0x619d59), new MapBasedCustomBiome(BiomeKeyRegistryME.ISENGARD, 5, BiomeDataConfigsME.landModifier));
         add(new Color(0x6aa262), new MapBasedCustomBiome(BiomeKeyRegistryME.ISENGARD_HILL, 32, BiomeDataConfigsME.landModifier.heightModifier(0.51f)));
         add(new Color(0x04752a), new MapBasedCustomBiome(BiomeKeyRegistryME.ITHILIEN, 5, BiomeDataConfigsME.landModifier));
-        // Khand: painted khand only; scrub and uplands come from SubBiomes
+        // Khand: painted khand only; its other patches come from SubBiomes
         add(new Color(0xb0864c), new MapBasedCustomBiome(BiomeKeyRegistryME.KHAND, 8, BiomeDataConfigsME.landModifier));
         add(new Color(0xb0864d), new MapBasedCustomBiome(BiomeKeyRegistryME.KHAND_SCRUB, 8, BiomeDataConfigsME.landModifier));
         add(new Color(0xb0864e), new MapBasedCustomBiome(BiomeKeyRegistryME.KHAND_UPLANDS, 12, BiomeDataConfigsME.landModifier));
+        add(new Color(0xb0864f), new MapBasedCustomBiome(BiomeKeyRegistryME.KHAND_SALT_FLATS, 6, BiomeDataConfigsME.landModifier));
+        add(new Color(0xb08650), new MapBasedCustomBiome(BiomeKeyRegistryME.KHAND_GROVES, 8, BiomeDataConfigsME.landModifier));
         add(new Color(0x078030), new MapBasedCustomBiome(BiomeKeyRegistryME.ITHILIEN_GLADE, 5, BiomeDataConfigsME.landModifier));
         add(new Color(0x336443), new MapBasedCustomBiome(BiomeKeyRegistryME.ITHILIEN_WASTES, 5, BiomeDataConfigsME.landModifier));
         add(new Color(0x3B724D), new MapBasedCustomBiome(BiomeKeyRegistryME.ITHILIEN_WASTES_GLADE, 5, BiomeDataConfigsME.landModifier));

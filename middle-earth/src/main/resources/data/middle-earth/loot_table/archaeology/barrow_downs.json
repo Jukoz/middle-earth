@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:flint",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:copper_coin",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:silver_coin",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:steel_nugget",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:silver_nugget",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:silver_cup",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

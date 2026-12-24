@@ -1,0 +1,6 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 2,
+  "ingredients": [ "middle-earth:cream", "middle-earth:cream" ],
+  "output": { "count": 1, "id": "middle-earth:clotted_cream" }
+}

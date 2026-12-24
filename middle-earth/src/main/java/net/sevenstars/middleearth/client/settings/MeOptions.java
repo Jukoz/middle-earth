@@ -67,6 +67,11 @@ public final class MeOptions {
     public static final SimpleOption<Boolean> ENTITY_CULLING = SimpleOption.ofBoolean("me_settings.entity_culling", SimpleOption.constantTooltip(key("entity_culling.tip")), true);
     public static final Lever BE_DISTANCE = lever("be_distance", "entities", 2, 2, 3, 4, 4, 1, i -> Text.literal(String.valueOf(BE_DISTANCES[i])));
     public static final Lever SHADOWS = lever("shadows", "lighting", 1, 1, 2, 3, 4, 0, i -> key("shadows." + i));
+    public static final Lever LIGHT_SHADOWS = lever("light_shadows", "lighting", 0, 1, 2, 3, 4, 0, i -> key("shadows." + i));
+    // which lights cast them, outside the presets
+    public static final SimpleOption<Boolean> LIGHT_SHADOWS_HELD = SimpleOption.ofBoolean("me_settings.light_shadows_held", SimpleOption.constantTooltip(key("light_shadows_held.tip")), true);
+    public static final SimpleOption<Boolean> LIGHT_SHADOWS_PLACED = SimpleOption.ofBoolean("me_settings.light_shadows_placed", SimpleOption.constantTooltip(key("light_shadows_placed.tip")), true);
+    public static final SimpleOption<Boolean> LIGHT_SHADOWS_OTHERS = SimpleOption.ofBoolean("me_settings.light_shadows_others", SimpleOption.constantTooltip(key("light_shadows_others.tip")), true);
     // read once at startup from options.txt by LightBrickAtlas
     public static final Lever LIGHT_QUALITY = lever("light_quality", "lighting", 0, 0, 1, 2, 2, 0, MeOptions::lowMedHigh).noScale().restart();
 
@@ -112,6 +117,16 @@ public final class MeOptions {
     public static final SimpleOption<Boolean> ENGINE_LIGHT = SimpleOption.ofBoolean("me_settings.engine_light", SimpleOption.constantTooltip(key("engine_light.tip")), true);
     public static final SimpleOption<Boolean> VRAM_BUDGET = SimpleOption.ofBoolean("me_settings.vram_budget", SimpleOption.constantTooltip(key("vram_budget.tip")), true);
     public static final SimpleOption<Boolean> ENGINE_ARENA = SimpleOption.ofBoolean("me_settings.engine_arena", SimpleOption.constantTooltip(key("engine_arena.tip")), true);
+    public static final SimpleOption<Boolean> ENGINE_MULTIDRAW = SimpleOption.ofBoolean("me_settings.engine_multidraw", SimpleOption.constantTooltip(key("engine_multidraw.tip")), true);
+    public static final SimpleOption<Boolean> ENGINE_MESHER = SimpleOption.ofBoolean("me_settings.engine_mesher", SimpleOption.constantTooltip(key("engine_mesher.tip")), true);
+    public static final SimpleOption<Boolean> ENGINE_COMPACT = SimpleOption.ofBoolean("me_settings.engine_compact", SimpleOption.constantTooltip(key("engine_compact.tip")), true);
+    public static final SimpleOption<Boolean> ENGINE_HIZ = SimpleOption.ofBoolean("me_settings.engine_hiz", SimpleOption.constantTooltip(key("engine_hiz.tip")), true);
+    // Auto lets the core budget share worker cores between meshing, the long view and the sky; Manual keeps fixed sizes
+    public static final SimpleOption<Boolean> THREAD_AUTO = SimpleOption.ofBoolean("me_settings.thread_auto", SimpleOption.constantTooltip(key("thread_auto.tip")),
+            (text, auto) -> auto ? key("auto") : key("manual"), true, auto -> net.sevenstars.middleearth.perf.cpu.CoreBudget.clientAuto = auto);
+    // Adaptive lets the Java heap shrink back to what the game uses while it is calm; Fixed keeps the launcher's settings
+    public static final SimpleOption<Boolean> MEMORY_ADAPTIVE = SimpleOption.ofBoolean("me_settings.memory_adaptive", SimpleOption.constantTooltip(key("memory_adaptive.tip")),
+            (text, adaptive) -> adaptive ? key("adaptive") : key("fixed"), true, adaptive -> net.sevenstars.middleearth.perf.memory.MemoryGovernor.adaptive = adaptive);
     public static final SimpleOption<Boolean> COLOURED_LIGHT = SimpleOption.ofBoolean("me_settings.coloured_light", SimpleOption.constantTooltip(key("coloured_light.tip")), true,
             on -> net.sevenstars.middleearth.client.light.MeLightPath.recheck());
 
@@ -140,10 +155,21 @@ public final class MeOptions {
         visitor.accept("me_engine_pool", ENGINE_POOL);
         visitor.accept("me_engine_light", ENGINE_LIGHT);
         visitor.accept("me_engine_arena", ENGINE_ARENA);
+        visitor.accept("me_engine_multidraw", ENGINE_MULTIDRAW);
+        visitor.accept("me_engine_mesher", ENGINE_MESHER);
+        visitor.accept("me_engine_compact", ENGINE_COMPACT);
+        visitor.accept("me_engine_hiz", ENGINE_HIZ);
+        visitor.accept("me_thread_auto", THREAD_AUTO);
+        net.sevenstars.middleearth.perf.cpu.CoreBudget.clientAuto = THREAD_AUTO.getValue();
+        visitor.accept("me_memory_adaptive", MEMORY_ADAPTIVE);
+        net.sevenstars.middleearth.perf.memory.MemoryGovernor.adaptive = MEMORY_ADAPTIVE.getValue();
         visitor.accept("me_vram_budget", VRAM_BUDGET);
         visitor.accept("me_entity_culling", ENTITY_CULLING);
         visitor.accept("me_npc_sprites", NPC_SPRITES);
         visitor.accept("me_coloured_light", COLOURED_LIGHT);
+        visitor.accept("me_light_shadows_held", LIGHT_SHADOWS_HELD);
+        visitor.accept("me_light_shadows_placed", LIGHT_SHADOWS_PLACED);
+        visitor.accept("me_light_shadows_others", LIGHT_SHADOWS_OTHERS);
         visitor.accept("me_fog_distance", FOG_DISTANCE);
         detectedTier = visitor.visitInt("me_detected_tier", detectedTier);
         detectVersion = visitor.visitInt("me_detect_version", detectVersion);
@@ -288,6 +314,11 @@ public final class MeOptions {
     /** Sun shadows: 0 off, 1 low (contact and far shadows only), 2 medium, 3 high, 4 ultra. */
     public static int shadows() {
         return vanillaVisuals() ? 0 : SHADOWS.effective();
+    }
+
+    /** Shadows from torches and carried lights: 0 off, 1 low (screen-space only), 2 medium, 3 high, 4 ultra. */
+    public static int lightShadows() {
+        return vanillaVisuals() ? 0 : LIGHT_SHADOWS.effective();
     }
 
     /**
@@ -436,7 +467,7 @@ public final class MeOptions {
 
         private boolean offAtZero() {
             return switch (name) {
-                case "far_distance", "far_trees", "clouds", "cloud_shadows", "high_clouds", "lightning", "shadows" -> true;
+                case "far_distance", "far_trees", "clouds", "cloud_shadows", "high_clouds", "lightning", "shadows", "light_shadows" -> true;
                 default -> false;
             };
         }

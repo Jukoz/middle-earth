@@ -90,7 +90,9 @@ public final class RoutineStores {
         return switch (kind) {
             case FORGE -> SoundEvents.BLOCK_ANVIL_USE;
             case OVEN -> SoundEvents.BLOCK_SMOKER_SMOKE;
-            case HEARTH -> SoundEvents.BLOCK_CAMPFIRE_CRACKLE;
+            case HEARTH, GRILLE, SPIT -> SoundEvents.BLOCK_CAMPFIRE_CRACKLE;
+            case CROCKPOT -> SoundEvents.BLOCK_BUBBLE_COLUMN_BUBBLE_POP;
+            case KEG -> SoundEvents.ITEM_BOTTLE_FILL;
             case LOOM -> SoundEvents.UI_LOOM_TAKE_RESULT;
             case WOOD_PILE -> SoundEvents.ITEM_AXE_STRIP;
             case HIVE -> SoundEvents.BLOCK_BEEHIVE_WORK;

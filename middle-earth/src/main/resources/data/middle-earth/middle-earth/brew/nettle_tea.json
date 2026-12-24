@@ -1,0 +1,14 @@
+{
+  "color": 8297038,
+  "strength": 0,
+  "nutrition": 1,
+  "saturation": 0.3,
+  "hot": true,
+  "effects": [
+    {
+      "id": "minecraft:haste",
+      "duration": 400,
+      "amplifier": 0
+    }
+  ]
+}

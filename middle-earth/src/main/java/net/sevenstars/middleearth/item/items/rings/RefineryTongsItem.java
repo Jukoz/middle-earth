@@ -414,9 +414,17 @@ public class RefineryTongsItem extends Item {
      * loses a level, oil never runs out; the hotter the piece, the bigger the hiss, steam, smoke and (in oil) flame.
      */
     private static void quench(ServerWorld world, BlockPos pos, BlockState state, ItemStack tongs, ItemStack piece, PlayerEntity player) {
-        int heat = temperature(piece);
         boolean barrel = state.getBlock() instanceof QuenchingBarrelBlock;
         boolean oil = state.isOf(net.sevenstars.middleearth.features.smithing.SmithingBlocks.OIL_CAULDRON) || QuenchingBarrelBlock.oil(state);
+        quench(world, new Vec3d(pos.getX() + 0.5, pos.getY() + 0.95, pos.getZ() + 0.5), tongs, piece, player, oil);
+        if (barrel) QuenchingBarrelBlock.drainWater(world, pos, state);
+        else if (!oil) LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
+    }
+
+    /** Quenches the piece in the tongs at a spot: a vessel's surface, or the piece itself when oil is poured over it. */
+    public static void quench(ServerWorld world, Vec3d at, ItemStack tongs, ItemStack piece, PlayerEntity player, boolean oil) {
+        int heat = temperature(piece);
+        BlockPos pos = BlockPos.ofFloored(at);
         var progress = piece.get(DataComponentTypesME.SHAPING_PROGRESS);
         if (progress != null && progress.needed() > 0 && progress.done() >= progress.needed()) {
             piece = progress.target().copy();
@@ -424,10 +432,8 @@ public class RefineryTongsItem extends Item {
         piece.remove(DataComponentTypesME.TEMPERATURE_DATA);
         tongs.remove(DataComponentTypes.CONTAINER);
         player.getInventory().offerOrDrop(piece);
-        if (barrel) QuenchingBarrelBlock.drainWater(world, pos, state);
-        else if (!oil) LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
         float strength = Math.min(1F, heat / 120F);
-        double x = pos.getX() + 0.5, y = pos.getY() + 0.95, z = pos.getZ() + 0.5;
+        double x = at.x, y = at.y, z = at.z;
         world.playSound(null, pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.4F + 0.8F * strength, 1.3F - 0.5F * strength);
         int puffs = 3 + Math.round(17 * strength);
         world.spawnParticles(oil ? ParticleTypes.SMOKE : ParticleTypes.POOF, x, y, z, puffs, 0.25, 0.05, 0.25, 0.03);

@@ -29,8 +29,7 @@ public class CommandInformation {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [INFO]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(INFO_BASE_COMMAND)
+                .then(literal(INFO_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(argument(PLAYER, EntityArgumentType.player()) // With Player Target
                     .executes(CommandInformation::getTargetInfo))
                 .executes(CommandInformation::getInfo)));

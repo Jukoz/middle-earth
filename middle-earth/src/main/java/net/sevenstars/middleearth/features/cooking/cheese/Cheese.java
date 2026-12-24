@@ -77,7 +77,7 @@ public final class Cheese {
         int grade = BrewContents.grade(cheese.age());
         wedge.set(DataComponentTypes.FOOD, new FoodComponent(brew.nutrition(), brew.saturation() + 0.6F * grade, false));
         var consumable = ConsumableComponents.food();
-        List<StatusEffectInstance> effects = brew.effects().stream().map(effect -> BrewContents.aged(effect, grade)).toList();
+        List<StatusEffectInstance> effects = brew.effects().stream().map(effect -> BrewContents.aged(effect, grade, brew)).toList();
         if (!effects.isEmpty()) consumable.consumeEffect(new net.minecraft.item.consume.ApplyEffectsConsumeEffect(effects));
         wedge.set(DataComponentTypes.CONSUMABLE, consumable.build());
         return wedge;

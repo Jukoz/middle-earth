@@ -1,0 +1,12 @@
+{
+  "brew": "middle-earth:white_wine",
+  "name": "Ithilien White",
+  "made_by": "brewers in Ithilien",
+  "job": "middle-earth:brewer",
+  "biomes": [
+    "middle-earth:ithilien",
+    "middle-earth:ithilien_glade",
+    "middle-earth:ithilien_wastes",
+    "middle-earth:ithilien_wastes_glade"
+  ]
+}

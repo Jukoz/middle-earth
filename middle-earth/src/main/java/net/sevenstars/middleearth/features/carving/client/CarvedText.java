@@ -94,9 +94,9 @@ public final class CarvedText {
 
     public static int lip(BlockState state, BlockView world, BlockPos pos) {
         int rgb = stone(state, world, pos);
-        int r = Math.min(255, Math.round((rgb >> 16 & 0xFF) * 1.2F + 18));
-        int g = Math.min(255, Math.round((rgb >> 8 & 0xFF) * 1.2F + 18));
-        int b = Math.min(255, Math.round((rgb & 0xFF) * 1.2F + 18));
+        int r = Math.min(255, Math.round((rgb >> 16 & 0xFF) * 1.08F + 6));
+        int g = Math.min(255, Math.round((rgb >> 8 & 0xFF) * 1.08F + 6));
+        int b = Math.min(255, Math.round((rgb & 0xFF) * 1.08F + 6));
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
 

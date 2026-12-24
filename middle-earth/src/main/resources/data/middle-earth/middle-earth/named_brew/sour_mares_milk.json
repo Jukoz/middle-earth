@@ -1,0 +1,10 @@
+{
+  "brew": "middle-earth:milk",
+  "name": "Sour Mare's Milk",
+  "made_by": "brewers of Rhûn",
+  "job": "middle-earth:brewer",
+  "factions": [
+    "rhun",
+    "easterling"
+  ]
+}

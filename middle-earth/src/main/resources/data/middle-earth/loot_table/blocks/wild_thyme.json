@@ -31,6 +31,13 @@
               "items": "minecraft:shears"
             }
           }
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "middle-earth:wild_thyme",
+          "properties": {
+            "picked": "false"
+          }
         }
       ],
       "entries": [

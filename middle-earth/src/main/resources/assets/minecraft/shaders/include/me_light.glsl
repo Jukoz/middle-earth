@@ -47,12 +47,22 @@ vec4 me_brick(sampler3D atlas, ivec3 grid, int lookup, vec3 local) {
     return texture(atlas, texel / vec3(grid * 18));
 }
 
+const vec3 ME_FACE_NORMALS[6] = vec3[6](
+    vec3(0.0, -1.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, -1.0),
+    vec3(0.0, 0.0, 1.0), vec3(-1.0, 0.0, 0.0), vec3(1.0, 0.0, 0.0));
+
+// Where a vertex reads its light: section is the section (in sections, from the position's origin) whose brick to
+// sample, and local the point inside it for me_brick. face is a Direction index (0-5), or 6 for cross plants.
+// A face takes its own block's section and samples half a block out in front of it, so faces on a section
+// boundary read the right brick. Plants sample at the vertex itself; the brick's filtering and its dilated solid
+// texels keep their bases from going dark.
+void me_brick_local(vec3 position, int face, out ivec3 section, out vec3 local) {
+    vec3 n = face < 6 ? ME_FACE_NORMALS[face] : vec3(0.0);
+    section = ivec3(floor((position - 0.5 * n) / 16.0));
+    local = position + 0.5 * n - vec3(section * 16);
+}
+
 // debug view: block light in its own colour, sky light as a dim grey under it
 vec3 me_light_debug(vec4 brick) {
     return brick.rgb + vec3(brick.a * 0.25);
-}
-
-// held and moving lights; a later stage
-vec3 me_dynamic(vec3 worldPos, vec3 normal) {
-    return vec3(0.0);
 }

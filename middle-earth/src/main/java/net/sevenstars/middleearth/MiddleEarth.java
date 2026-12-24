@@ -73,6 +73,7 @@ public class MiddleEarth implements ModInitializer {
 		DecorativeBlockRegistryME.registerModBlocks();
 		StoneBlockSetRegistryME.registerModBlockSets();
 		DecorativeItemsME.registerModItems();
+		net.sevenstars.middleearth.block.registration.StatueRemnantsME.register();
 
 		LOGGER.logInfoMsg("");
 		LOGGER.logInfoMsg("================ MiddleEarth ================");
@@ -83,6 +84,11 @@ public class MiddleEarth implements ModInitializer {
 		EventRegistryME.register();
 		net.sevenstars.middleearth.config.WeatherConfigME.load();
 		net.sevenstars.middleearth.config.GameplayConfigSync.register();
+		net.sevenstars.middleearth.perf.coldsave.ColdCompactor.register();
+		net.sevenstars.middleearth.perf.pregen.Pregen.register();
+		net.sevenstars.middleearth.perf.cpu.CoreBudget.register();
+		net.sevenstars.middleearth.perf.memory.MemoryGovernor.register();
+		net.sevenstars.middleearth.perf.ChunkStats.register();
 		// register on server start
 		// *** FABRIC EVENT ***
 		ServerLifecycleEvents.SERVER_STARTING.register(

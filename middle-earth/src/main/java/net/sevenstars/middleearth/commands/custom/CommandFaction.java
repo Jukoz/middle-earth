@@ -49,8 +49,7 @@ public class CommandFaction {
 
         // [CLEAR]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(FACTION_BASE_COMMAND)
+                .then(literal(FACTION_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(CLEAR) // With Player Target
                     .executes(CommandFaction::clearTargetFaction))))
@@ -60,8 +59,7 @@ public class CommandFaction {
 
         // [JOIN]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(FACTION_BASE_COMMAND)
+                .then(literal(FACTION_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(JOIN) // With Player Target
                     .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
@@ -73,9 +71,8 @@ public class CommandFaction {
                 .executes(CommandFaction::joinFaction)))));
 
         // [JOIN + SET SPAWN]
-        dispatcher.register((literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))) // Require OP
-                .then((literal(FACTION_BASE_COMMAND))
+        dispatcher.register((literal(CommandRegistryME.BASE_COMMAND))
+                .then((literal(FACTION_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)))
                     .then(argument(PLAYER, EntityArgumentType.player())
                         .then((literal(JOIN) // With Player Target
                         .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
@@ -93,8 +90,7 @@ public class CommandFaction {
 
         // [GET BANNER]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(FACTION_BASE_COMMAND)
+                .then(literal(FACTION_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                     .then(literal(BANNER)
                     .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
                     .suggests(new FactionSuggestionProvider())

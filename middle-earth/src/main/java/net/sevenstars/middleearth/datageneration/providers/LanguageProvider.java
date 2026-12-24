@@ -35,6 +35,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Simbelmyne", "Simbelmynë");
         specialNames.put("Taur Nu Fuin", "Taur-nu-Fuin");
         specialNames.put("Numenorean", "Númenórean");
+        specialNames.put("Feanorian", "Fëanorean");
         specialNames.put("Uruk Hai", "Uruk-Hai");
         specialNames.put("Burzum Steel", "Búrzum-Steel");
         specialNames.put("Burzum", "Búrzum");
@@ -61,10 +62,11 @@ public class LanguageProvider extends FabricLanguageProvider {
         specialNames.put("Coal Forge", "Forge Hearth");
         specialNames.put("Crucible Tongs", "Locking Crucible Tongs");
         specialNames.put("Noldorin Statue Aged", "Aged Noldorin Statue");
-        specialNames.put("Feanorian Star Brooch", "Fëanorian Star Brooch");
+        specialNames.put("Feanorian Star Brooch", "Fëanorean Star Brooch");
         specialNames.put("Noldorin Statue Cracked", "Cracked Noldorin Statue");
         specialNames.put("Noldorin Statue Mossy", "Mossy Noldorin Statue");
         specialNames.put("Noldorin Statue Ruined", "Ruined Noldorin Statue");
+        specialNames.put("Sea Buckthorn Berries", "Buckthorn Berries");
     }
 
     @Override

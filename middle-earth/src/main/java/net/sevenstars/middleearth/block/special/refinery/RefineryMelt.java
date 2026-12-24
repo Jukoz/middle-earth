@@ -282,7 +282,8 @@ public final class RefineryMelt {
         int most = 0;
         for (MetalTypes metal : metals) {
             int n = counts.merge(metal, 1, Integer::sum);
-            if (n > most) {
+            // a tie goes to the finer metal (later in MetalTypes), so loading order never changes the base
+            if (n > most || n == most && metal.ordinal() > best.ordinal()) {
                 most = n;
                 best = metal;
             }

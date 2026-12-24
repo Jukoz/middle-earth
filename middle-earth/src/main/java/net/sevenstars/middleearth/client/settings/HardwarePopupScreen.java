@@ -48,7 +48,12 @@ public final class HardwarePopupScreen extends Screen {
         auto = MeOptions.PRESET.getValue() == MeOptions.Preset.AUTO;
         Text ask = Text.translatable(auto ? "me_settings.popup.keep" : "me_settings.popup.ask",
                 Text.translatable("me_settings.preset." + MeOptions.autoPreset().name().toLowerCase(java.util.Locale.ROOT)));
-        MultilineTextWidget body = new MultilineTextWidget(found.copy().append("\n\n").append(ask), textRenderer).setMaxWidth(w).setCentered(true);
+        net.minecraft.text.MutableText text = found.copy().append("\n\n").append(ask);
+        // a heap pinned at the ceiling by -Xms can never be handed back: say so once, with what to change
+        if (net.sevenstars.middleearth.perf.memory.MemoryGovernor.launcherPinsHeap()) {
+            text.append("\n\n").append(Text.translatable("me_settings.popup.pinned", Math.round(Runtime.getRuntime().maxMemory() / (double) (1L << 30))));
+        }
+        MultilineTextWidget body = new MultilineTextWidget(text, textRenderer).setMaxWidth(w).setCentered(true);
         int y = Math.max(40, height / 2 - 60);
         body.setPosition((width - body.getWidth()) / 2, y);
         addDrawableChild(body);

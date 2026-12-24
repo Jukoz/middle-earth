@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "picked=false": {
       "model": "middle-earth:block/wild_thyme"
+    },
+    "picked=true": {
+      "model": "middle-earth:block/wild_thyme_picked"
     }
   }
 }

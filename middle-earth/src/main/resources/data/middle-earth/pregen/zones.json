@@ -1,0 +1,18 @@
+{
+  "faction_spawn_radius": 96,
+  "zones": [
+    { "name": "osgiliath", "tier": 2, "x": 1968, "z": 1781, "radius": 32 },
+    { "name": "pelennor_fields", "tier": 2, "x": 1944, "z": 1786, "radius": 32 },
+    { "name": "mount_doom", "tier": 2, "x": 2130, "z": 1715, "radius": 32 },
+    { "name": "udun", "tier": 2, "x": 2032, "z": 1633, "radius": 32 },
+    { "name": "morgul_vale", "tier": 2, "x": 2022, "z": 1769, "radius": 32 },
+    { "name": "nen_hithoel", "tier": 2, "x": 1806, "z": 1580, "radius": 32 },
+    { "name": "dol_guldur_hill", "tier": 2, "x": 1784, "z": 1209, "radius": 32 },
+    { "name": "caradhras", "tier": 2, "x": 1512, "z": 1119, "radius": 32 },
+    { "name": "lonely_mountain", "tier": 2, "x": 2018, "z": 710, "radius": 32 },
+    { "name": "barrow_downs", "tier": 2, "x": 1064, "z": 942, "radius": 32 },
+    { "name": "old_forest", "tier": 2, "x": 1028, "z": 936, "radius": 32 },
+    { "name": "himling", "tier": 2, "x": 348, "z": 552, "radius": 32 },
+    { "name": "tol_fuin_highlands", "tier": 2, "x": 204, "z": 515, "radius": 32 }
+  ]
+}

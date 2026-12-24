@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "sheet": "middle-earth:block/board_games/knucklebones",
+    "particle": "middle-earth:block/board_games/knucklebones"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        1,
+        15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            0.5,
+            7.5,
+            7.5
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            8.5,
+            0.5,
+            15.5,
+            7.5
+          ],
+          "texture": "#sheet",
+          "cullface": "down"
+        },
+        "north": {
+          "uv": [
+            8.5,
+            8.0,
+            15.5,
+            8.5
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            8.5,
+            8.0,
+            15.5,
+            8.5
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            8.0,
+            15.5,
+            8.5
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            8.0,
+            15.5,
+            8.5
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

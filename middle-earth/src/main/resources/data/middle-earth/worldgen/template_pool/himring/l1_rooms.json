@@ -64,6 +64,15 @@
         "projection": "rigid",
         "processors": "middle-earth:himring"
       }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "middle-earth:himring/cistern",
+        "projection": "rigid",
+        "processors": "middle-earth:himring"
+      }
     }
   ]
 }

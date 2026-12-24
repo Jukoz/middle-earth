@@ -51,12 +51,16 @@ public final class LightColours {
                     JsonObject colours = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("colours");
                     if (colours == null) continue;
                     for (Map.Entry<String, com.google.gson.JsonElement> entry : colours.entrySet()) {
-                        Identifier id = Identifier.tryParse(entry.getKey());
-                        if (id == null || !Registries.BLOCK.containsId(id)) continue;
-                        int hue = normalise(Integer.parseInt(entry.getValue().getAsString().replace("#", ""), 16));
-                        for (BlockState state : Registries.BLOCK.get(id).getStateManager().getStates()) {
-                            int raw = Block.STATE_IDS.getRawId(state);
-                            if (raw >= 0 && raw < table.length) table[raw] = hue;
+                        try {
+                            Identifier id = Identifier.tryParse(entry.getKey());
+                            if (id == null || !Registries.BLOCK.containsId(id)) continue;
+                            int hue = normalise(Integer.parseInt(entry.getValue().getAsString().replace("#", ""), 16));
+                            for (BlockState state : Registries.BLOCK.get(id).getStateManager().getStates()) {
+                                int raw = Block.STATE_IDS.getRawId(state);
+                                if (raw >= 0 && raw < table.length) table[raw] = hue;
+                            }
+                        } catch (RuntimeException e) {
+                            MiddleEarth.LOGGER.logError("Bad light colour " + entry.getKey() + " in " + resource.getPackId() + ": " + e.getMessage());
                         }
                     }
                 } catch (Exception e) {
@@ -65,6 +69,8 @@ public final class LightColours {
             }
         }
         byState = table;
+        // colours already worked out used the old table
+        LightBricks.requestAll();
     }
 
     /** Scales a colour so its brightest channel is 255; black becomes white. */

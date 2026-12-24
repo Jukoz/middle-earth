@@ -142,9 +142,9 @@ public final class CookPot {
     /** Puts one of the stack in, or as many as fit when {@code all}; how many went in. */
     public int addIngredients(ItemStack stack, boolean all, boolean creative) {
         if (!dish.isEmpty() || !accepts(stack)) return 0;
-        // one herb seasons a pot; a cheese in milk may take more
+        // one kind of herb seasons a pot (a tea may take two of it); a cheese in milk may take more
         if (Seasoning.isHerb(stack) && !inMilk()) {
-            if (ingredients.stream().anyMatch(Seasoning::isHerb)) return 0;
+            if (ingredients.stream().anyMatch(h -> Seasoning.isHerb(h) && !ItemStack.areItemsEqual(h, stack))) return 0;
             all = false;
         }
         int added = 0;
@@ -166,15 +166,20 @@ public final class CookPot {
         return liquid != null && liquid.brew().equals(net.sevenstars.middleearth.features.cooking.cheese.Cheese.MILK);
     }
 
+    /** The container the last ingredient came in (a honey bottle's glass bottle), which taking it back costs. */
+    public ItemStack lastContainer() {
+        return ingredients.isEmpty() || !dish.isEmpty() ? ItemStack.EMPTY : ingredients.getLast().getItem().getRecipeRemainder();
+    }
+
     public ItemStack takeLast() {
         if (ingredients.isEmpty() || !dish.isEmpty()) return ItemStack.EMPTY;
         cooked = 0;
         return ingredients.removeLast();
     }
 
-    /** Clears the pot; the ingredients come back, water and any dish are poured out. */
+    /** Clears the pot; the ingredients come back, water, any dish and anything poured in from a bottle are poured out. */
     public List<ItemStack> empty() {
-        List<ItemStack> back = new ArrayList<>(ingredients);
+        List<ItemStack> back = new ArrayList<>(ingredients.stream().filter(stack -> stack.getItem().getRecipeRemainder().isEmpty()).toList());
         ingredients.clear();
         water = 0;
         liquid = null;
@@ -292,7 +297,7 @@ public final class CookPot {
 
     private ItemStack make(ServerWorld world, List<ItemStack> from) {
         ItemStack made = recipe(world, from);
-        return made.isEmpty() ? stew(from) : made;
+        return made.isEmpty() ? net.sevenstars.middleearth.features.dishes.NamedStew.stamp(world, stew(from)) : made;
     }
 
     // the set dish these make, or empty

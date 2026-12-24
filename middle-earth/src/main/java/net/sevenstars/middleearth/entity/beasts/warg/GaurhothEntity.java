@@ -20,9 +20,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.passive.AnimalEntity;
-import net.minecraft.entity.passive.GoatEntity;
 import net.minecraft.entity.passive.PassiveEntity;
-import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.passive.WolfSoundVariants;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -45,8 +43,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatEntity;
-import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornEntity;
 import net.sevenstars.middleearth.entity.goals.BeastActiveTargetGoal;
 import net.sevenstars.middleearth.entity.goals.BeastRevengeGoal;
 import net.sevenstars.middleearth.entity.goals.ChargeAttackGoal;
@@ -123,10 +119,7 @@ public class GaurhothEntity extends WargEntity {
         this.goalSelector.add(9, new LookAroundGoal(this));
         this.targetSelector.add(1, new BeastRevengeGoal(this, new Class[0]).setGroupRevenge());
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, (target, world) -> !GaurhothPelt.isDisguised(target, this)));
-        this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, BroadhoofGoatEntity.class, true));
-        this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, GreatHornEntity.class, true));
-        this.targetSelector.add(11, new BeastActiveTargetGoal<>(this, SheepEntity.class, true));
-        this.targetSelector.add(12, new BeastActiveTargetGoal<>(this, GoatEntity.class, true));
+        this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, LivingEntity.class, true, (target, world) -> WargEntity.isPrey(target)));
     }
 
     @Override

@@ -3,5 +3,23 @@
   "strength": 3,
   "ferment": 8000,
   "nutrition": 2,
-  "saturation": 0.2
+  "saturation": 0.2,
+  "harm": 3.0,
+  "effects": [
+    {
+      "id": "minecraft:strength",
+      "duration": 200,
+      "amplifier": 0
+    },
+    {
+      "id": "minecraft:resistance",
+      "duration": 200,
+      "amplifier": 0
+    },
+    {
+      "id": "middle-earth:churning_gut",
+      "duration": 200,
+      "amplifier": 0
+    }
+  ]
 }

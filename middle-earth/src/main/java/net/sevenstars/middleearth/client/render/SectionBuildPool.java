@@ -15,17 +15,22 @@ public final class SectionBuildPool {
     private SectionBuildPool() {
     }
 
+    /** Builder threads the pool runs: the setting, or half the cores. */
+    public static int threads() {
+        int set = net.sevenstars.middleearth.client.settings.MeOptions.sectionBuilderThreads();
+        return set > 0 ? set : Math.max(2, Runtime.getRuntime().availableProcessors() / 2);
+    }
+
     public static synchronized NameableExecutor get() {
         if (pool == null) {
-            int set = net.sevenstars.middleearth.client.settings.MeOptions.sectionBuilderThreads();
-            int threads = set > 0 ? set : Math.max(2, Runtime.getRuntime().availableProcessors() / 2);
+            int threads = threads();
             AtomicInteger n = new AtomicInteger();
-            pool = new NameableExecutor(Executors.newFixedThreadPool(threads, r -> {
+            pool = new NameableExecutor(net.sevenstars.middleearth.perf.cpu.CoreBudget.meshPool(Executors.newFixedThreadPool(threads, r -> {
                 Thread t = new Thread(r, "ME Section Builder #" + n.incrementAndGet());
                 t.setDaemon(true);
                 t.setPriority(Thread.NORM_PRIORITY + 1);
                 return t;
-            }));
+            })));
         }
         return pool;
     }

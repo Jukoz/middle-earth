@@ -25,6 +25,9 @@ public class CommandRegistryME {
         CommandRegistrationCallback.EVENT.register(CommandStructureEdit::register);
         CommandRegistrationCallback.EVENT.register(CommandStructureFit::register);
         CommandRegistrationCallback.EVENT.register(CommandLakes::register);
+        CommandRegistrationCallback.EVENT.register(net.sevenstars.middleearth.commands.custom.CommandColdSaves::register);
+        CommandRegistrationCallback.EVENT.register(net.sevenstars.middleearth.commands.custom.CommandPregen::register);
+        CommandRegistrationCallback.EVENT.register(net.sevenstars.middleearth.commands.custom.CommandPerf::register);
 
         if(NpcDebug.ENABLED)
             NpcFailureRecorder.register();

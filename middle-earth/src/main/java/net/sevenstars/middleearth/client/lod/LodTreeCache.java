@@ -54,7 +54,7 @@ import java.util.zip.GZIPOutputStream;
  * then down through leaves to the trunk's foot), within a time budget per frame; grouping into trees happens on a
  * worker. Each tree is packed into two longs (its place and size, then its leaves and where its crown starts); lists are kept per chunk in 32x32-chunk regions, persisted per world or
  * server under data/me/lod/trees/<id>/r.<rx>.<rz>.bin, loaded lazily by the tile builders, saved off-thread now and
- * then and on disconnect. Entries are swapped whole, so tile builders read them safely while the worker writes.
+ * then and on disconnect, and let go again once the camera is past the rings that read them. Entries are swapped whole, so tile builders read them safely while the worker writes.
  */
 @Environment(EnvType.CLIENT)
 final class LodTreeCache {
@@ -99,6 +99,9 @@ final class LodTreeCache {
     private static final LongOpenHashSet scanned = new LongOpenHashSet();
     private static final BlockPos.Mutable cursor = new BlockPos.Mutable();
     private static long lastSave = System.nanoTime();
+    private static final long EVICT_EVERY_NS = 5_000_000_000L;
+    private static final int EVICT_MARGIN = 2;
+    private static long lastEvict = System.nanoTime();
     private static boolean registered;
 
     private record Snapshot(short[] top, short[] trunk, byte[] flags, int[] log, int[] leaf, short[] leafLow, long[] built) {
@@ -173,6 +176,16 @@ final class LodTreeCache {
     private static int logId(BlockState s) {
         Block log = TreeParts.isTreePart(s) ? TreeParts.logForPart(s.getBlock()) : null;
         return Registries.BLOCK.getRawId(log != null ? log : s.getBlock());
+    }
+
+    // vines, hanging moss and roots, lichen and other things with nothing to stand on: never a built column, and the
+    // scan looks through them for what stands below
+    private static boolean hangsLoose(BlockState s) {
+        return net.sevenstars.middleearth.perf.StateFlags.hangsLoose(s);
+    }
+
+    private static boolean hangsLoose(int raw) {
+        return raw != 0 && hangsLoose(Registries.BLOCK.get(raw).getDefaultState());
     }
 
     // one built column: x 4 | z 4 | top y + 2048 12 | top block raw id 20 bits | wall block raw id 20 bits (0: as the top)
@@ -270,6 +283,10 @@ final class LodTreeCache {
             lastSave = now;
             saveAsync();
         }
+        if (now - lastEvict > EVICT_EVERY_NS) {
+            lastEvict = now;
+            evictFar();
+        }
         if (queue.isEmpty()) return;
         if (!LodTrees.ready()) {
             if (LodTrees.absent()) {
@@ -308,14 +325,14 @@ final class LodTreeCache {
                 // the client only has the motion-blocking heightmap: step down through leaves to what stands under them
                 int y = chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING, lx, lz);
                 BlockState s = chunk.getBlockState(cursor.set(bx + lx, y, bz + lz));
-                for (int d = 0; d < 40 && (isLeaf(s) || s.isAir()) && y > bottom; d++) s = chunk.getBlockState(cursor.setY(--y));
-                if (s.isAir() || !s.getFluidState().isEmpty() || isLeaf(s) || isLog(s) || TreeParts.isTreePart(s) || natural(s)) continue;
+                for (int d = 0; d < 40 && (isLeaf(s) || s.isAir() || hangsLoose(s)) && y > bottom; d++) s = chunk.getBlockState(cursor.setY(--y));
+                if (s.isAir() || hangsLoose(s) || !s.getFluidState().isEmpty() || isLeaf(s) || isLog(s) || TreeParts.isTreePart(s) || natural(s)) continue;
                 if (y < LodTiles.groundTop(bx + lx, bz + lz) + 1) continue;
                 // the wall under a roof: the first solid block of another kind a few blocks down, for the far sides
                 int wall = 0;
                 for (int d = 1; d <= 5 && wall == 0; d++) {
                     BlockState w = chunk.getBlockState(cursor.set(bx + lx, y - d, bz + lz));
-                    if (!w.isAir() && w.getBlock() != s.getBlock() && w.getFluidState().isEmpty() && !isLeaf(w)) wall = Registries.BLOCK.getRawId(w.getBlock());
+                    if (!w.isAir() && w.getBlock() != s.getBlock() && w.getFluidState().isEmpty() && !isLeaf(w) && !hangsLoose(w)) wall = Registries.BLOCK.getRawId(w.getBlock());
                 }
                 built.add(packBuilt(lx, lz, y, Registries.BLOCK.getRawId(s.getBlock()), wall));
             }
@@ -534,7 +551,9 @@ final class LodTreeCache {
                             int wp = version >= 4 ? in.readShort() & 0xFFFF : 0xFFFF;
                             b[k] = packBuilt(xz & 15, xz >> 4, y, p < palette.length ? palette[p] : 0, wp < palette.length ? palette[wp] : 0);
                         }
-                        r.built.set(idx, b);
+                        // older scans counted hanging plants as built columns
+                        b = java.util.Arrays.stream(b).filter(v -> !hangsLoose(bblock(v))).toArray();
+                        if (b.length > 0) r.built.set(idx, b);
                     }
                 }
                 if (version >= 5) {
@@ -629,6 +648,35 @@ final class LodTreeCache {
         if (d == null) return;
         Map<Long, Region> snapshot = new HashMap<>(regions);
         worker.execute(() -> snapshot.forEach((k, r) -> save(d, k, r)));
+    }
+
+    // Regions past the rings that read real trees and buildings (the tiles below CARD_LEVELS), plus a margin, are let
+    // go so a long ride doesn't keep every region it passed. Saved and dropped on the worker, the only thread that
+    // writes regions, so nothing lands in one between its save and its removal; a tile that later asks loads the file.
+    private static void evictFar() {
+        Path d = dir;
+        if (d == null || regions.isEmpty()) return;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.gameRenderer == null) return;
+        net.minecraft.util.math.Vec3d cam = client.gameRenderer.getCamera().getCameraPos();
+        int level = LodTiles.CARD_LEVELS - 1;
+        int reach = client.options.getClampedViewDistance() * 16 + 64 * ((2 << level) - 1) + LodTiles.tileSize(level);
+        int keep = Math.floorDiv(reach, REGION * 16) + EVICT_MARGIN;
+        int rx = Math.floorDiv((int) Math.floor(cam.x), REGION * 16), rz = Math.floorDiv((int) Math.floor(cam.z), REGION * 16);
+        List<Map.Entry<Long, Region>> far = new ArrayList<>();
+        for (Map.Entry<Long, Region> e : regions.entrySet()) {
+            long k = e.getKey();
+            if (Math.max(Math.abs(ChunkPos.getPackedX(k) - rx), Math.abs(ChunkPos.getPackedZ(k) - rz)) > keep) far.add(Map.entry(k, e.getValue()));
+        }
+        if (far.isEmpty()) return;
+        int gen = generation;
+        worker.execute(() -> {
+            for (Map.Entry<Long, Region> e : far) {
+                if (gen != generation || dir != d) return;
+                save(d, e.getKey(), e.getValue());
+                if (!e.getValue().dirty) regions.remove(e.getKey(), e.getValue());
+            }
+        });
     }
 
     private static void switchWorld(ClientWorld w) {

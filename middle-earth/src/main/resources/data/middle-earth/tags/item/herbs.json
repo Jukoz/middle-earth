@@ -10,6 +10,16 @@
     "middle-earth:parsley",
     "middle-earth:dried_parsley",
     "middle-earth:bay_leaf",
-    "middle-earth:dried_bay_leaf"
+    "middle-earth:dried_bay_leaf",
+    "middle-earth:yarrow",
+    "middle-earth:dried_yarrow",
+    "middle-earth:comfrey",
+    "middle-earth:dried_comfrey",
+    "middle-earth:feverfew",
+    "middle-earth:dried_feverfew",
+    "middle-earth:chamomile",
+    "middle-earth:dried_chamomile",
+    "middle-earth:mint",
+    "middle-earth:dried_mint"
   ]
 }

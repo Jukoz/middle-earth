@@ -120,6 +120,22 @@ final class RuinKit {
             brushable.setLootTable(loot("archaeology/" + table), seed ^ pos.asLong());
     }
 
+    // a dig spot of the given buried ground, rolling the site's finds table
+    void find(int x, int y, int z, net.minecraft.block.Block buried, String site) {
+        if (!chunkBox.contains(x, y, z)) return;
+        BlockPos pos = new BlockPos(x, y, z);
+        RuinRemnants.place(world, pos, buried, RuinRemnants.groundTable(site), seed ^ pos.asLong());
+    }
+
+    // a heap of the site's leavings lying on the floor, of a kind picked by position
+    void heap(int x, int y, int z, String site) {
+        if (!chunkBox.contains(x, y, z)) return;
+        RuinRemnants.Kind kind = RuinRemnants.heap(site, rand(x, y, z, 53));
+        if (kind == null) return;
+        BlockPos pos = new BlockPos(x, y, z);
+        RuinRemnants.place(world, pos, kind.block(), RuinRemnants.heapTable(site, kind), seed ^ pos.asLong());
+    }
+
     // between min and max of the candidate cells (local x,z pairs), picked by hash of the ruin's seed alone, so every
     // chunk of the ruin agrees on them
     static java.util.Set<Long> pickSpots(java.util.List<int[]> candidates, long ruinSeed, int min, int max) {

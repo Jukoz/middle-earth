@@ -3,6 +3,8 @@
     "minecraft:cow",
     "minecraft:pig",
     "minecraft:sheep",
-    "minecraft:chicken"
+    "minecraft:chicken",
+    { "id": "wild-things:duck", "required": false },
+    { "id": "wild-things:goose", "required": false }
   ]
 }

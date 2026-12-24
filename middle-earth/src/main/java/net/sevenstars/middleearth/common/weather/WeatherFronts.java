@@ -20,7 +20,8 @@ public final class WeatherFronts {
 
     public enum Kind { COLD, WARM, STORM }
 
-    public record Front(double x, double z, float radius, float strength, Kind kind, double dirX, double dirZ) {
+    /** id: the same front keeps it all its life, so the sky can ease a front in and out of the few it draws */
+    public record Front(long id, double x, double z, float radius, float strength, Kind kind, double dirX, double dirZ) {
         public boolean storm() {
             return kind == Kind.STORM;
         }
@@ -72,7 +73,7 @@ public final class WeatherFronts {
         float radius = p.kind() == Kind.WARM ? 5000 : 3500;
         double speed = radius * 1.4 / 12000.0;
         double d = -radius * 0.9 + speed * (tick - p.born());
-        return new Front(p.x() + d * st[0], p.z() + d * st[1], radius, (float) env, p.kind(), st[0], st[1]);
+        return new Front(mix(p.born(), 0x200 + p.kind().ordinal()) ^ Double.doubleToLongBits(p.x() * 31 + p.z()), p.x() + d * st[0], p.z() + d * st[1], radius, (float) env, p.kind(), st[0], st[1]);
     }
 
     // the m-th front of a low: born at its own time in the low's life, set where its kind sits round the low, and
@@ -107,7 +108,7 @@ public final class WeatherFronts {
             c = lr * (-0.5 + 1.0 * unit(h, 4));
         }
         double fx = low.x(tick) + tx * a + rx * c, fz = low.z(tick) + tz * a + rz * c;
-        return new Front(fx, fz, radius, (float) (env * (0.55 + 0.45 * unit(h, 7))), kind, dx, dz);
+        return new Front(h, fx, fz, radius, (float) (env * (0.55 + 0.45 * unit(h, 7))), kind, dx, dz);
     }
 
     /** the prevailing wind over the Shire: unit direction toward which it blows, and a 0..1 strength. Kept for old

@@ -19,6 +19,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.registry.RegistryWrapper;
@@ -539,6 +541,26 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * While a band is burning off, the chimney gives smoke in that impurity's colour: lead grey, stone dross earth
+     * brown, any other metal its own colour. A smith who knows the colours can tell what is leaving the melt.
+     */
+    private static void impuritySmoke(World world, BlockPos pos, Direction front, @Nullable RefineryMelt.Band band) {
+        if (band == null || world.random.nextFloat() > 0.35F) {
+            return;
+        }
+        MetalTypes metal = band.metal();
+        int colour = metal == null ? DROSS_SMOKE : metal == MetalTypes.LEAD ? LEAD_SMOKE : metal.getColor();
+        Vec3d top = RefineryLayout.toWorld(pos, front, 24 + (world.random.nextDouble() - 0.5) * 4, 64, 24 + (world.random.nextDouble() - 0.5) * 4);
+        world.addParticleClient(TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | colour),
+            top.x, top.y, top.z, 0, 0.05, 0);
+        if (world.random.nextBoolean()) {
+            world.addParticleClient(new DustParticleEffect(colour, 1.6F), top.x, top.y + 0.2, top.z, 0, 0.02, 0);
+        }
+    }
+
+    private static final int LEAD_SMOKE = 0x8A8D96, DROSS_SMOKE = 0x6E5A46;
+
     /** A random point on the edge of the rectangle x0..x1, z0..z1 (model pixels). */
     private static double[] rim(Random random, double x0, double x1, double z0, double z1) {
         double w = x1 - x0, d = z1 - z0, t = random.nextDouble() * 2 * (w + d);
@@ -587,7 +609,13 @@ public class RefineryHearthBlockEntity extends BlockEntity {
         boolean fire = bars.getBlock() instanceof RefineryPartBlock && bars.get(RefineryPartBlock.LIT);
         if (hearth.melt != null) {
             hearth.melt.stepHeat(0.05, fire);
+            int band = hearth.melt.index();
+            double before = hearth.melt.progress();
             hearth.melt.work(0.05, time);
+            if (hearth.melt.index() == band && hearth.melt.progress() > before && !ParticleBudget.minimal()
+                    && ParticleBudget.near(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, ParticleBudget.CUE_RANGE)) {
+                impuritySmoke(world, pos, front, hearth.melt.band());
+            }
             if (time - hearth.pourAt >= POUR_TICKS + LID_DROP && time - hearth.lowerAt >= SINK_END
                     && ParticleBudget.near(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, ParticleBudget.CUE_RANGE)) {
                 lidOnCues(world, pos, front, hearth.melt.heatStage(), !ParticleBudget.minimal());

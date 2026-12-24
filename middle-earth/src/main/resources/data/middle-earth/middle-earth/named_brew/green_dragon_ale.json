@@ -1,0 +1,10 @@
+{
+  "brew": "middle-earth:shire_ale",
+  "name": "Green Dragon Ale",
+  "made_by": "Shire innkeepers",
+  "job": "middle-earth:innkeeper",
+  "factions": [
+    "shire",
+    "hobbit"
+  ]
+}

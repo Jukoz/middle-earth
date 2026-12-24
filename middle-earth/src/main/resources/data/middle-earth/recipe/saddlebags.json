@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NRN",
+    "LFL",
+    "L L"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "R": "middle-earth:rope",
+    "L": "minecraft:leather",
+    "F": "middle-earth:fabric"
+  },
+  "result": { "id": "middle-earth:saddlebags", "count": 1 }
+}

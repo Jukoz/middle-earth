@@ -20,7 +20,6 @@ public class Cooking implements Feature {
         Feature.load(net.sevenstars.middleearth.features.cooking.lembas.LembasBlocks.class, net.sevenstars.middleearth.features.cooking.lembas.LembasItems.class);
         net.sevenstars.middleearth.features.cooking.lembas.LembasItems.register();
         Feature.load(net.sevenstars.middleearth.features.cooking.caraway.CarawayBlocks.class, net.sevenstars.middleearth.features.cooking.caraway.CarawayItems.class);
-        Feature.load(net.sevenstars.middleearth.features.cooking.showpiece.Showpieces.class);
         Feature.load(CookingItems.class, net.sevenstars.middleearth.features.cooking.brew.BrewItems.class, net.sevenstars.middleearth.features.cooking.brew.BrewEffects.class, net.sevenstars.middleearth.features.cooking.brew.Dorwinion.class,
                 net.sevenstars.middleearth.features.cooking.herb.HerbItems.class, net.sevenstars.middleearth.features.cooking.herb.Seasoning.class);
         Feature.load(net.sevenstars.middleearth.features.cooking.cheese.Cheese.class);

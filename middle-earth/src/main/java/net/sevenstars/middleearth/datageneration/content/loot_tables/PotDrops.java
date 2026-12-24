@@ -32,6 +32,7 @@ public class PotDrops {
             add(DecorativeBlockRegistryME.POTTED_THON_VELEG_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_WHITE_SPRUCE_SAPLING);
             add(DecorativeBlockRegistryME.POTTED_WILLOW_SAPLING);
+            add(DecorativeBlockRegistryME.POTTED_UMBRELLA_THORN_SAPLING);
 
             add(DecorativeBlockRegistryME.POTTED_GREEN_SHRUB);
             add(DecorativeBlockRegistryME.POTTED_ELANOR);

@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.generation.caves;
 
+import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SnowBlock;
@@ -59,6 +60,7 @@ public final class MistyCaveDecorator {
             stalactites(chunk, blocks, caves, lake, startX, startZ, pos);
             glowWorms(chunk, blocks, caves, lake, startX, startZ, pos);
             riverFlow(chunk, blocks, lake, startX, startZ, pos);
+            rubble(chunk, blocks, caves, lake, startX, startZ, pos);
         }
         DepthBands.Edges[] edges = new DepthBands.Edges[CHUNK * CHUNK];
         for (int lx = 0; lx < CHUNK; lx++) {
@@ -98,6 +100,36 @@ public final class MistyCaveDecorator {
         }
     }
 
+    private static final int RUBBLE_CHANCE = 34; // out of 256, on the shore ring
+    private static final int RUBBLE_SALT = 7349;
+
+    // fallen rock along the shore, inside the dome's widest outline, just above the water line
+    private static void rubble(Chunk chunk, BlockBuffer blocks, MistyCaves caves, Lake lake, int startX, int startZ, BlockPos.Mutable pos) {
+        var cobble = StoneBlockSetRegistryME.MEDGON_SET.cobblestoneBlocks;
+        for (int lx = 0; lx < CHUNK; lx++) {
+            for (int lz = 0; lz < CHUNK; lz++) {
+                int x = startX + lx;
+                int z = startZ + lz;
+                float ring = sq((x - lake.x) / lake.rx) + sq((z - lake.z) / lake.rz);
+                if (ring < 0.7f || ring > 1.25f) continue;
+                int h = MistyCaves.mix(x + caves.offsetX, z + caves.offsetZ, RUBBLE_SALT);
+                if ((h & 0xFF) >= RUBBLE_CHANCE) continue;
+                for (int y = lake.waterTop + 1; y <= lake.waterTop + 5; y++) {
+                    BlockState here = blocks.get(x, y, z), below = blocks.get(x, y - 1, z);
+                    if (!here.isAir()) continue;
+                    if (!below.getFluidState().isEmpty() || !below.isFullCube(chunk, pos.set(x, y - 1, z))) break;
+                    int pick = (h >>> 8) & 3;
+                    // medgon cobbles up in the medgon; below it, broken pieces of whatever rock the shore is
+                    BlockState state = pick == 0 ? Blocks.GRAVEL.getDefaultState()
+                            : lake.deep ? (pick == 1 ? below : Blocks.GRAVEL.getDefaultState())
+                            : pick == 1 ? cobble.base().getDefaultState() : cobble.slab().getDefaultState();
+                    blocks.put(x, y, z, state);
+                    break;
+                }
+            }
+        }
+    }
+
     // each one-block step of a river gets a fluid tick, so its water spills on down the channel as it is loaded
     private static void riverFlow(Chunk chunk, BlockBuffer blocks, Lake lake, int startX, int startZ, BlockPos.Mutable pos) {
         float[] place = new float[2];
@@ -108,8 +140,8 @@ public final class MistyCaveDecorator {
                     int z = startZ + lz;
                     lake.riverPlace(i, x + 0.5f, z + 0.5f, place);
                     if (Float.isNaN(place[1]) || place[0] < 0 || Math.abs(place[1]) >= lake.riverHalfWidth(i, place[0])) continue;
-                    int surface = lake.riverSurface(place[0]);
-                    if (surface == lake.riverSurface(place[0] - FLOW_REACH)) continue;
+                    int surface = lake.riverSurface(i, place[0]);
+                    if (surface == lake.riverSurface(i, place[0] - FLOW_REACH)) continue;
                     if (blocks.get(x, surface, z).getFluidState().isEmpty()) continue;
                     chunk.markBlockForPostProcessing(pos.set(x, surface, z));
                 }

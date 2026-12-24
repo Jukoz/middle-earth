@@ -101,6 +101,12 @@ public class BiomeTypes {
         add(BiomeType.SAVANNA,
                 HARAD, HARAD_WOODS, HARAD_OASIS, UMBAR_WOODS, KHAND, KHAND_SCRUB);
 
+        add(BiomeType.FOREST,
+                KHAND_GROVES);
+
+        add(BiomeType.DESERT,
+                KHAND_SALT_FLATS);
+
         add(BiomeType.WASTELAND,
                 BROWN_LANDS, DAGORLAD, DESOLATED_LANDS, GORGOROTH, GORGOROTH_ASHEN_WOODS, GORGOROTH_DELTA, MORDOR,
                 MORDOR_ASHEN_FOREST, MORDOR_HILL, MORDOR_WASTES, MOUNT_DOOM, MOUNT_DOOM_PIT, TOROGWAITH, UDUN,

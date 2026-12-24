@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "sheet": "middle-earth:block/board_games/dwarven_sowing_slab",
+    "particle": "middle-earth:block/board_games/dwarven_sowing_slab"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0,
+        4.0
+      ],
+      "to": [
+        16.0,
+        3,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            4.0
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            5.0,
+            8.0,
+            5.75
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            8.0,
+            4.75
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            6.0,
+            4.0,
+            6.75
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            7.0,
+            4.0,
+            7.75
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

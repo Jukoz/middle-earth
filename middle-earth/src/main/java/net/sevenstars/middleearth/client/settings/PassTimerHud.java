@@ -22,6 +22,21 @@ public final class PassTimerHud implements DebugHudEntry {
     public void render(DebugHudLines lines, @Nullable World world, @Nullable WorldChunk clientChunk, @Nullable WorldChunk chunk) {
         PassTimer.lines(lines::addLine);
         GpuMemory.lines(lines::addLine);
+        if (net.sevenstars.middleearth.client.render.SectionDraws.active())
+            lines.addLine("ME terrain draws: " + net.sevenstars.middleearth.client.render.SectionDraws.callsLastFrame() + " calls for " + net.sevenstars.middleearth.client.render.SectionDraws.sectionsLastFrame() + " section layers");
+        String meshing = net.sevenstars.middleearth.client.render.FastMesherStats.line();
+        if (meshing != null) lines.addLine(meshing);
+        String compact = net.sevenstars.middleearth.client.render.CompactTerrain.line();
+        if (compact != null) lines.addLine(compact);
+        String lightRows = net.sevenstars.middleearth.client.render.RegionLightTable.line();
+        if (lightRows != null) lines.addLine(lightRows);
+        String occlusion = net.sevenstars.middleearth.client.render.HiZ.line();
+        if (occlusion != null) lines.addLine(occlusion);
+        String leafDepth = net.sevenstars.middleearth.client.render.LeafDepth.line();
+        if (leafDepth != null) lines.addLine(leafDepth);
+        String rebuilds = net.sevenstars.middleearth.client.render.RebuildBudget.line();
+        if (rebuilds != null) lines.addLine(rebuilds);
+        if (!net.sevenstars.middleearth.client.render.SectionDraws.drawOrder()) lines.addLine("ME draw order: off");
         lines.addLine("ME entities hidden behind terrain: " + net.sevenstars.middleearth.client.render.EntityCulling.culledLastFrame());
         lines.addLine("ME NPC sprite outfits: " + net.sevenstars.middleearth.client.render.NpcSprites.bakedCount() + " (baked " + net.sevenstars.middleearth.client.render.NpcSprites.bakesTotal() + ")");
     }

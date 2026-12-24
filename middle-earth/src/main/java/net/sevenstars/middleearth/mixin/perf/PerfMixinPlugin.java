@@ -56,11 +56,11 @@ public class PerfMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".settings.")) return true;
         // accessors and added fields are inert, and code outside the gated mixins casts to them
         if (is(mixinClassName, "WorldRendererChunksAccessor", "BuiltChunkStorageInvoker", "ShadowChunkStorageAccessor",
-                "PalettedContainerDataAccessor", "BiomeAccessAccessor", "StateFlagsMixin"))
+                "PalettedContainerDataAccessor", "BiomeAccessAccessor", "StateFlagsMixin", "BrickSamplerUnitsMixin", "EntityRendererInvoker"))
             return true;
         // the memory savings FerriteCore makes in its own way
         if (is(mixinClassName, "StateMixin", "PalettedContainerMixin", "ShapeCacheMixin", "AbstractBlockStateMixin",
-                "BlockShapeFunctionMixin", "PaletteStateCodecMixin"))
+                "BlockShapeFunctionMixin", "PaletteStateCodecMixin", "WrapperSectionsMixin"))
             return memory;
         // our entity culling stands down beside Entity Culling, and beside Sodium, which culls against its own graph
         if (is(mixinClassName, "EntityCullingMixin")) return !ModCompat.SODIUM && !ModCompat.ENTITY_CULLING;
@@ -81,6 +81,23 @@ public class PerfMixinPlugin implements IMixinConfigPlugin {
         if (is(mixinClassName, "ArenaBufferMixin", "UploadPacingMixin", "BudgetViewDistanceMixin", "BudgetStorageMixin",
                 "BudgetGraphMixin", "GlGpuBufferAccessor", "RenderPassVertexBuffersAccessor"))
             return engine("sectionArena", "arena") && engine("bufferPool", "pool") && !ModCompat.SODIUM;
+        // batched terrain draws (region-relative meshes); the holders are inert fields the shadow pass reads either way
+        if (is(mixinClassName, "MeshGroupsBuiltBufferMixin", "MeshGroupsBuffersMixin", "CompactBufferSizeMixin")) return true;
+        if (is(mixinClassName, "RenderPassPipelineAccessor", "SectionMultiDrawMixin", "SectionRegionMeshMixin",
+                "SectionUploadGroupsMixin", "SectionBatchListMixin", "SectionBatchRenderMixin"))
+            return engine("sectionMultiDraw", "multidraw") && engine("sectionArena", "arena") && engine("bufferPool", "pool")
+                    && !ModCompat.SODIUM && !ModCompat.TERRAIN_DRAWS_REPLACED;
+        // Hi-Z occlusion culling; Sodium culls with its own graph, and the switch itself is read every frame
+        if (is(mixinClassName, "HiZFrameMixin", "HiZSectionMixin", "HiZBlockEntityMixin")) return !ModCompat.SODIUM;
+        // section rebuilds: copies let go once built, a limited nearest-first queue, and builds that fail hand back their buffers;
+        // Sodium replaces this pipeline
+        if (is(mixinClassName, "RebuildTaskAccessor", "RebuildSchedulerAccessor", "RebuildRegionAccessor", "RebuildSeenMixin",
+                "RebuildTaskReleaseMixin", "RebuildQueueMixin", "RebuildDispatchMixin"))
+            return !ModCompat.SODIUM;
+        if (is(mixinClassName, "LeafDepthFaceMixin", "LeafDepthSectionMixin", "LeafDepthUpdateMixin")) return !"false".equals(System.getProperty("middleearth.leafDepth")) && !ModCompat.SODIUM;
+        // fast meshing of plain blocks inside Indigo; Sodium meshes sections itself
+        if (is(mixinClassName, "FastMesherContextMixin", "FastMesherSimpleModelMixin", "FastMesherWeightedModelMixin"))
+            return engine("fastMesher", "mesher") && modLoaded("fabric-renderer-indigo") && !ModCompat.SODIUM;
         // chunk tickets, loading, saving and IO; Moonrise and C2ME replace these paths, so all of it stands down together
         if (is(mixinClassName, "ChunkLevelManagerMixin", "ChunkPosDistanceLevelPropagatorMixin",
                 "DistanceFromNearestPlayerTrackerMixin", "NearbyChunkTicketUpdaterMixin", "ServerChunkLoadingManagerMixin",

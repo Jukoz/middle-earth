@@ -20,6 +20,8 @@ import net.minecraft.world.rule.GameRules;
 import net.sevenstars.middleearth.config.GameplayConfigME;
 import net.sevenstars.middleearth.features.generation.biomes.BiomeKeyRegistryME;
 import net.sevenstars.middleearth.features.generation.caves.Labyrinths;
+import net.sevenstars.middleearth.features.generation.caves.Lake;
+import net.sevenstars.middleearth.features.generation.caves.MistyCaves;
 import net.sevenstars.middleearth.features.generation.dimension.DimensionRegistryME;
 import net.sevenstars.middleearth.features.generation.map.MiddleEarthMapRuntime;
 import org.jetbrains.annotations.Nullable;
@@ -42,7 +44,9 @@ public final class DeepCreatureSpawner {
         DeepCreatures.SILENT_ONE, DeepCreatures.FUNGUS_DWARF, DeepCreatures.FUNGUS_ORC, DeepCreatures.FUNGUS_GOBLIN, DeepCreatures.FUNGUS_TROLL);
 
     private enum Kind {ISOPOD, FUNGUS, BABIES, SILENT, FREAR}
-    private static final int[] WEIGHTS = {40, 25, 10, 6, 4};
+    private static final int[] WEIGHTS = {40, 25, 10, 10, 4};
+    private static final int WEIGHT_TOTAL = java.util.Arrays.stream(WEIGHTS).sum();
+    private static final int SILENT_CEILING_MIN = 10, SILENT_CEILING_MAX = 40;
 
     private DeepCreatureSpawner() {
     }
@@ -80,7 +84,7 @@ public final class DeepCreatureSpawner {
     }
 
     private static Kind pick(Random random) {
-        int roll = random.nextInt(85);
+        int roll = random.nextInt(WEIGHT_TOTAL);
         for (int i = 0; i < WEIGHTS.length; i++) {
             if ((roll -= WEIGHTS[i]) < 0) return Kind.values()[i];
         }
@@ -89,7 +93,7 @@ public final class DeepCreatureSpawner {
 
     private static boolean spawn(ServerWorld world, ServerPlayerEntity player, Kind kind, BlockPos floor, RegistryKey<Biome> theme, @Nullable int[] camp, Random random) {
         boolean deep = floor.getY() < DEEP;
-        int open = openAbove(world, floor, 24);
+        int open = openAbove(world, floor, SILENT_CEILING_MAX);
         switch (kind) {
             case ISOPOD -> {
                 if (!deep || hot(world, floor)) return false;
@@ -121,7 +125,7 @@ public final class DeepCreatureSpawner {
                 return true;
             }
             case SILENT -> {
-                if (floor.getY() >= SILENT_BELOW || open < 10 || open >= 24) return false;
+                if (floor.getY() >= SILENT_BELOW || open < SILENT_CEILING_MIN || open >= SILENT_CEILING_MAX) return false;
                 SilentOneEntity silent = place(world, DeepCreatures.SILENT_ONE, floor.up(open - 1), random);
                 if (silent == null) return false;
                 silent.refreshPositionAndAngles(floor.getX() + 0.5, floor.getY() + open - silent.getHeight(), floor.getZ() + 0.5, random.nextFloat() * 360, 0);
@@ -164,20 +168,31 @@ public final class DeepCreatureSpawner {
         }
     }
 
-    // one kraken to a deep lake of the wet region, kept once placed
+    // every lower-tier lake of the wet region holds a kraken: placed in its deepest water at the centre the first time
+    // that chunk is loaded around a player. A slain one comes back only after the configured wait, if ever
     private static void kraken(ServerWorld world, ServerPlayerEntity player) {
         if (world.getTime() % (INTERVAL * 5) != 7) return;
-        Random random = world.getRandom();
-        BlockPos water = waterNear(world, player, random);
-        if (water == null || water.getY() < KRAKEN_WATER_MIN || water.getY() > KRAKEN_WATER_MAX) return;
-        if (theme(world, water) != BiomeKeyRegistryME.NAMELESS_DEEPS) return;
-        // deep enough to hold it: water 5 blocks down from here
-        BlockPos.Mutable bottom = water.mutableCopy();
-        int depth = 0;
-        while (depth < 12 && world.getFluidState(bottom.move(0, -1, 0)).isIn(FluidTags.WATER)) depth++;
-        if (depth < 5) return;
-        if (!world.getEntitiesByClass(LungKrakenEntity.class, new Box(water).expand(GameplayConfigME.KRAKEN_SPACING), k -> true).isEmpty()) return;
-        place(world, DeepCreatures.LUNG_KRAKEN, bottom.up(1).toImmutable(), random);
+        MistyCaves caves = caves(world.getSeed());
+        BlockPos at = player.getBlockPos();
+        for (Lake lake : caves.lakesNear(MiddleEarthMapRuntime.getInstance(), at.getX() & ~15, at.getZ() & ~15)) {
+            if (!lake.deepTier() || lake.topWater() < KRAKEN_WATER_MIN || lake.topWater() > KRAKEN_WATER_MAX) continue;
+            int x = lake.centreX(), z = lake.centreZ();
+            if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+            BlockPos bottom = new BlockPos(x, lake.bottomWater() + 1, z);
+            if (theme(world, bottom) != BiomeKeyRegistryME.NAMELESS_DEEPS) continue;
+            if (!world.getFluidState(bottom).isIn(FluidTags.WATER) || !world.getFluidState(bottom.up(4)).isIn(FluidTags.WATER)) continue;
+            if (!KrakenLakes.due(world, x, z, GameplayConfigME.KRAKEN_RESPAWN_DAYS * 24000L)) continue;
+            if (!world.getEntitiesByClass(LungKrakenEntity.class, new Box(bottom).expand(GameplayConfigME.KRAKEN_SPACING), k -> true).isEmpty()) continue;
+            if (place(world, DeepCreatures.LUNG_KRAKEN, bottom, world.getRandom()) != null) KrakenLakes.mark(world, x, z);
+        }
+    }
+
+    private static volatile MistyCaves cavesForSeed;
+
+    private static MistyCaves caves(long seed) {
+        MistyCaves c = cavesForSeed;
+        if (c == null || c.seed() != seed) cavesForSeed = c = new MistyCaves(seed);
+        return c;
     }
 
     private static int radius() {

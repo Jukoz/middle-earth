@@ -3,16 +3,19 @@ package net.sevenstars.middleearth.client.light;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ShortOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.client.render.RegionLightTable;
 import org.lwjgl.opengl.GL33C;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
+import java.util.Arrays;
 import java.nio.ShortBuffer;
 
 /**
@@ -42,6 +45,7 @@ public final class LightBrickAtlas {
     /** Bricks are kept for sections within this many chunks of the camera, across x and z. */
     public static final int RADIUS = Integer.getInteger("middleearth.lightBrickRadius", new int[]{5, 6, 8}[QUALITY]);
     private static long lastCamera = Long.MIN_VALUE;
+    private static long generation;
     private static boolean probed;
     private static boolean ok;
     private static boolean rgba8;
@@ -109,6 +113,11 @@ public final class LightBrickAtlas {
         return capacity;
     }
 
+    /** Rises whenever a section's lookup may have changed; anything caching lookups refreshes when it moves. */
+    public static long generation() {
+        return generation;
+    }
+
     public static int constants() {
         return CONSTANTS.size();
     }
@@ -131,13 +140,14 @@ public final class LightBrickAtlas {
             dropFar(cx, cz);
         }
         long start = System.nanoTime();
+        refuseFrom = Long.MAX_VALUE;
         long spent = 0;
         int bricks = 0;
         LightBricks.Update update;
         while (spent < BUDGET_BYTES && (update = LightBricks.poll()) != null) {
             switch (update) {
                 case LightBricks.Brick brick -> {
-                    CONSTANTS.remove(brick.sectionPos());
+                    removeConstant(brick.sectionPos());
                     if (!near(brick.sectionPos(), cx, cz, 0)) {
                         free(brick.sectionPos());
                         continue;
@@ -152,8 +162,8 @@ public final class LightBrickAtlas {
                 }
                 case LightBricks.Constant constant -> {
                     free(constant.sectionPos());
-                    if (near(constant.sectionPos(), cx, cz, 0)) CONSTANTS.put(constant.sectionPos(), constant.value());
-                    else CONSTANTS.remove(constant.sectionPos());
+                    if (near(constant.sectionPos(), cx, cz, 0)) putConstant(constant.sectionPos(), constant.value());
+                    else removeConstant(constant.sectionPos());
                 }
                 case LightBricks.DropColumn drop -> dropColumn(drop.chunkX(), drop.chunkZ());
             }
@@ -168,29 +178,56 @@ public final class LightBrickAtlas {
                 && Math.abs(ChunkSectionPos.unpackZ(sectionPos) - cz) <= RADIUS + margin;
     }
 
+    // every change to what lookup() returns goes through these four, so the generation and the renderer's region
+    // tables follow it
+    private static void changed(long sectionPos) {
+        generation++;
+        RegionLightTable.sectionChanged(sectionPos);
+    }
+
+    private static void putConstant(long sectionPos, short value) {
+        if (CONSTANTS.containsKey(sectionPos) && CONSTANTS.get(sectionPos) == value) return;
+        CONSTANTS.put(sectionPos, value);
+        changed(sectionPos);
+    }
+
+    private static void removeConstant(long sectionPos) {
+        if (!CONSTANTS.containsKey(sectionPos)) return;
+        CONSTANTS.remove(sectionPos);
+        changed(sectionPos);
+    }
+
     // sections that left the radius stop being kept up to date, so they go back to vanilla light
     private static void dropFar(int cx, int cz) {
+        LongArrayList far = new LongArrayList();
         for (LongIterator it = SLOTS.keySet().iterator(); it.hasNext(); ) {
             long pos = it.nextLong();
-            if (!near(pos, cx, cz, 0)) {
-                FREE.enqueue(SLOTS.get(pos));
-                it.remove();
-            }
+            if (!near(pos, cx, cz, 0)) far.add(pos);
         }
-        CONSTANTS.keySet().removeIf((long pos) -> !near(pos, cx, cz, 0));
+        for (int i = 0; i < far.size(); i++) free(far.getLong(i));
+        far.clear();
+        for (LongIterator it = CONSTANTS.keySet().iterator(); it.hasNext(); ) {
+            long pos = it.nextLong();
+            if (!near(pos, cx, cz, 0)) far.add(pos);
+        }
+        for (int i = 0; i < far.size(); i++) removeConstant(far.getLong(i));
     }
 
     private static int allocate(long sectionPos) {
-        if (FREE.isEmpty()) evictFarthest();
+        if (FREE.isEmpty()) evictFarthest(sectionPos);
         if (FREE.isEmpty()) return -1;
         int slot = FREE.dequeueInt();
         SLOTS.put(sectionPos, slot);
+        changed(sectionPos);
         return slot;
     }
 
     private static void free(long sectionPos) {
         int slot = SLOTS.remove(sectionPos);
-        if (slot >= 0) FREE.enqueue(slot);
+        if (slot >= 0) {
+            FREE.enqueue(slot);
+            changed(sectionPos);
+        }
     }
 
     // walks the column's own sections, not the whole map: columns unload in bursts as the camera moves
@@ -201,29 +238,48 @@ public final class LightBrickAtlas {
         for (int y = bottom; y <= top; y++) {
             long pos = ChunkSectionPos.asLong(x, y, z);
             free(pos);
-            CONSTANTS.remove(pos);
+            removeConstant(pos);
         }
     }
 
-    // a full atlas gives up the brick farthest from the camera; that section falls back to vanilla light
-    private static void evictFarthest() {
+    // A full atlas gives up the bricks farthest from the camera, a batch at a time so the scan isn't repeated for
+    // every allocation; those sections fall back to vanilla light. An incoming brick no nearer than everything held
+    // is turned away instead.
+    private static final int EVICT_BATCH = 64;
+    // when a scan frees nothing, the farthest held distance; later bricks as far or farther skip the scan this frame
+    private static long refuseFrom = Long.MAX_VALUE;
+
+    private static void evictFarthest(long incoming) {
         Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
         int cx = camera.getBlockPos().getX() >> 4, cy = camera.getBlockPos().getY() >> 4, cz = camera.getBlockPos().getZ() >> 4;
-        long farthest = 0;
-        long best = -1;
-        for (LongIterator it = SLOTS.keySet().iterator(); it.hasNext(); ) {
+        long incomingDistance = distance(incoming, cx, cy, cz);
+        if (incomingDistance >= refuseFrom) return;
+        int n = SLOTS.size();
+        if (n == 0) return;
+        long[] positions = new long[n];
+        long[] keys = new long[n];
+        int i = 0;
+        for (LongIterator it = SLOTS.keySet().iterator(); it.hasNext(); i++) {
             long pos = it.nextLong();
-            long dx = ChunkSectionPos.unpackX(pos) - cx, dy = ChunkSectionPos.unpackY(pos) - cy, dz = ChunkSectionPos.unpackZ(pos) - cz;
-            long d = dx * dx + dy * dy + dz * dz;
-            if (d > best) {
-                best = d;
-                farthest = pos;
-            }
+            positions[i] = pos;
+            keys[i] = distance(pos, cx, cy, cz) << 32 | i;
         }
-        if (best >= 0) free(farthest);
+        Arrays.sort(keys);
+        for (int k = n - 1, freed = 0; k >= 0 && freed < EVICT_BATCH; k--, freed++) {
+            if (keys[k] >>> 32 <= incomingDistance) break;
+            free(positions[(int) keys[k]]);
+        }
+        if (FREE.isEmpty()) refuseFrom = keys[n - 1] >>> 32;
+    }
+
+    private static long distance(long pos, int cx, int cy, int cz) {
+        long dx = ChunkSectionPos.unpackX(pos) - cx, dy = ChunkSectionPos.unpackY(pos) - cy, dz = ChunkSectionPos.unpackZ(pos) - cz;
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private static void clear() {
+        RegionLightTable.clearAll();
+        generation++;
         lastCamera = Long.MIN_VALUE;
         SLOTS.clear();
         CONSTANTS.clear();
@@ -262,7 +318,7 @@ public final class LightBrickAtlas {
         gridY = Math.min(perAxis, Math.max(1, (slots + perAxis - 1) / perAxis));
         gridZ = Math.min(perAxis, Math.max(1, (slots + gridX * gridY - 1) / (gridX * gridY)));
         capacity = gridX * gridY * gridZ;
-        while (GL33C.glGetError() != GL33C.GL_NO_ERROR) {
+        for (int i = 0; i < 8 && GL33C.glGetError() != GL33C.GL_NO_ERROR; i++) {
         }
         int previous = GL33C.glGetInteger(GL33C.GL_TEXTURE_BINDING_3D);
         int id = GL33C.glGenTextures();

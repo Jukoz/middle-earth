@@ -22,6 +22,7 @@ import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollEntity;
 import net.sevenstars.middleearth.entity.stone_troll.StoneTrollEntity;
 import net.sevenstars.middleearth.entity.wight.BarrowWightEnchanterEntity;
 import net.sevenstars.middleearth.entity.wight.BarrowWightEntity;
+import net.sevenstars.middleearth.entity.ghost.HimringGhostEntity;
 import net.sevenstars.middleearth.entity.beasts.warg.GaurhothEntity;
 import net.sevenstars.middleearth.entity.beasts.warg.GaurhothPelt;
 import net.sevenstars.middleearth.entity.beasts.warg.WargEntity;
@@ -76,6 +77,8 @@ public class EntitiesME {
             EntityType.Builder.create(BarrowWightEntity::new, SpawnGroup.MONSTER).dimensions(0.7f, 1.95f));
     public static final EntityType<BarrowWightEnchanterEntity> BARROW_WIGHT_ENCHANTER = register("barrow_wight_enchanter",
             EntityType.Builder.create(BarrowWightEnchanterEntity::new, SpawnGroup.MONSTER).dimensions(0.7f, 1.95f));
+    public static final EntityType<HimringGhostEntity> HIMRING_GHOST = register("himring_ghost",
+            EntityType.Builder.create(HimringGhostEntity::new, SpawnGroup.MONSTER).dimensions(0.6f, 1.95f).makeFireImmune());
 
     ///* Weapons *///
     public static final EntityType<FireOfOrthancEntity> FIRE_OF_ORTHANC = registerEntity("fire_of_orthanc", FireOfOrthancEntity::new, SpawnGroup.MISC, 0.65F, 0.65F);
@@ -133,6 +136,7 @@ public class EntitiesME {
         FabricDefaultAttributeRegistry.register(CAVE_TROLL, CaveTrollEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(BARROW_WIGHT, BarrowWightEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(BARROW_WIGHT_ENCHANTER, BarrowWightEnchanterEntity.setAttributes());
+        FabricDefaultAttributeRegistry.register(HIMRING_GHOST, HimringGhostEntity.setAttributes());
 
         FabricDefaultAttributeRegistry.register(BROADHOOF_GOAT, BroadhoofGoatEntity.setAttributes());
         FabricDefaultAttributeRegistry.register(GREAT_HORN, GreatHornEntity.setAttributes());

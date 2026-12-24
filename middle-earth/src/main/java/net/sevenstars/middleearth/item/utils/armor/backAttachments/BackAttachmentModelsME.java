@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.item.utils.armor.backAttachments;
 
 import net.sevenstars.middleearth.client.model.equipment.chest.ChestplateAddonModel;
+import net.sevenstars.middleearth.client.model.equipment.chest.backAttachments.EregionCloakModel;
 import net.sevenstars.middleearth.client.model.equipment.chest.backAttachments.armored.*;
 import net.sevenstars.middleearth.client.model.equipment.chest.backAttachments.unarmored.*;
 
@@ -14,6 +15,7 @@ public enum BackAttachmentModelsME {
     SURCOAT_FUR_MODELS(new FurSurcoatModel(FurSurcoatModel.getTexturedModelData().createModel()), new UnarmoredFurSurcoatModel(UnarmoredFurSurcoatModel.getTexturedModelData().createModel())),
     NAZGUL_ROBES_MODEL(new NazgulRobesModel(NazgulRobesModel.getTexturedModelData().createModel()), new NazgulRobesModel(NazgulRobesModel.getTexturedModelData().createModel())),
     SKULL_SPIKES(new SkullSpikesModel(SkullSpikesModel.getTexturedModelData().createModel()), new SkullSpikesModel(SkullSpikesModel.getTexturedModelData().createModel())),
+    EREGION_CLOAK_MODELS(new EregionCloakModel(EregionCloakModel.getTexturedModelData().createModel()), new EregionCloakModel(EregionCloakModel.getTexturedModelData().createModel())),
     ;
 
     private final ChestplateAddonModel armoredModel;

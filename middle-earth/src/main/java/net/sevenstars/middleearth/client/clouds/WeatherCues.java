@@ -76,6 +76,8 @@ public final class WeatherCues {
 
     private static int leafTint(MinecraftClient client, net.minecraft.block.BlockState state, ClientWorld world, BlockPos p) {
         int c = client.getBlockColors().getColor(state, world, p, 0);
-        return c == -1 ? 0x6A8F3A : c;
+        if (c != -1) return c;
+        int own = net.sevenstars.middleearth.client.lod.LeafParticleColours.of(state.getBlock());
+        return own != 0 ? own : 0x6A8F3A;
     }
 }

@@ -10,7 +10,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:sunk_noldor_chestplate",
+          "name": "middle-earth:broken_feanorian_chestplate",
           "weight": 4,
           "functions": [
             {

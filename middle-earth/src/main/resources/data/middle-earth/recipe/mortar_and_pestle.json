@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "S S",
+    " S "
+  ],
+  "key": {
+    "T": "minecraft:stick",
+    "S": "minecraft:stone"
+  },
+  "result": {
+    "id": "middle-earth:mortar_and_pestle",
+    "count": 1
+  }
+}

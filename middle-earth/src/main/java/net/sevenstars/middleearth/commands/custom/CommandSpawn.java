@@ -53,8 +53,7 @@ public class CommandSpawn {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [GET OVERWORLD SPAWN]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(SPAWN_BASE_COMMAND)
+                .then(literal(SPAWN_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(argument(PLAYER, EntityArgumentType.player()) // With Player Target
                     .then(literal(GET)
                     .then(literal(OVERWORLD)
@@ -65,8 +64,7 @@ public class CommandSpawn {
 
         // [GET SPAWN ID]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(SPAWN_BASE_COMMAND)
+                .then(literal(SPAWN_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                     .then(argument(PLAYER, EntityArgumentType.player()) // With Player Target
                         .then(literal(GET)
                         .then(literal(MIDDLE_EARTH)
@@ -77,8 +75,7 @@ public class CommandSpawn {
 
         // [TP - MIDDLE_EARTH]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(SPAWN_BASE_COMMAND)
+                .then(literal(SPAWN_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                     .then(argument(PLAYER, EntityArgumentType.player())
                         .then(literal(TP) // With Player Target
                         .then(literal(MIDDLE_EARTH)
@@ -91,8 +88,7 @@ public class CommandSpawn {
 
         // [TP - OVERWORLD]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(SPAWN_BASE_COMMAND)
+                .then(literal(SPAWN_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(TP) // With Player Target
                     .then(literal(OVERWORLD)
@@ -103,8 +99,7 @@ public class CommandSpawn {
 
         // [SET - OVERWORLD]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(SPAWN_BASE_COMMAND)
+                .then(literal(SPAWN_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .then(argument(PLAYER, EntityArgumentType.player())
                                 .then(literal(SET)
                                 .then(literal(OVERWORLD) // With Player Target
@@ -117,8 +112,7 @@ public class CommandSpawn {
 
         // [SET - MIDDLE_EARTH]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(SPAWN_BASE_COMMAND)
+                .then(literal(SPAWN_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                     .then(argument(PLAYER, EntityArgumentType.player())
                         .then(literal(SET)
                         .then(literal(MIDDLE_EARTH) // With Player Target
@@ -133,8 +127,7 @@ public class CommandSpawn {
 
         // [RESET - OVERWORLD]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-            .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-            .then(literal(SPAWN_BASE_COMMAND)
+            .then(literal(SPAWN_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
             .then(argument(PLAYER, EntityArgumentType.player())
                 .then(literal(RESET) // With Player Target
                 .then(literal(OVERWORLD)
@@ -145,8 +138,7 @@ public class CommandSpawn {
 
         // [RESET - MIDDLE_EARTH]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(SPAWN_BASE_COMMAND)
+                .then(literal(SPAWN_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(RESET) // With Player Target
                     .then(literal(MIDDLE_EARTH)
@@ -157,8 +149,7 @@ public class CommandSpawn {
 
         // [TP TO - SPAWN ID]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(TP)
+                .then(literal(TP).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                     .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(TO)
                     .then(argument(SPAWN_ID, IdentifierArgumentType.identifier())

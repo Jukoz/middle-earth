@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.artisan.gui;
 
 import net.sevenstars.middleearth.item.ResourceItemsME;
+import net.sevenstars.middleearth.utils.ItemTagsME;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -32,11 +33,12 @@ public class ArtisanTableSlot extends Slot {
         if(!isEnabled()) return false;
         if(inputType == InputType.ANY) return super.canInsert(stack);
 
+        // a broken relic sword or spear goes back in as the old hilt or haft it is reforged around
         else if(inputType == InputType.HANDLE && !(stack.isOf(Items.STICK) || stack.isOf(ResourceItemsME.ROD)
-                || stack.isOf(Items.BONE) || stack.isOf(ResourceItemsME.DIRTY_BONE))) {
+                || stack.isOf(Items.BONE) || stack.isOf(ResourceItemsME.DIRTY_BONE) || stack.isIn(ItemTagsME.BROKEN_RELIC_WEAPONS))) {
             return false;
         }
-        else if(inputType == InputType.HILT && !(stack.isOf(ResourceItemsME.SWORD_HILT))) {
+        else if(inputType == InputType.HILT && !(stack.isOf(ResourceItemsME.SWORD_HILT) || stack.isIn(ItemTagsME.BROKEN_RELIC_WEAPONS))) {
             return false;
         }
         else if(inputType == InputType.BLADE && !(stack.isOf(ResourceItemsME.SHORT_BLADE) ||

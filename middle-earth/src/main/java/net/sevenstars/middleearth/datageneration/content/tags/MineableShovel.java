@@ -15,6 +15,13 @@ public class MineableShovel {
         add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.DISTURBED_SAND);
         add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_GRAVEL);
         add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_SAND);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.DISTURBED_DIRT);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.DISTURBED_MUD);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.DISTURBED_SILT);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_DIRT);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_MUD);
+        add(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_SILT);
+        addAll(net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.PILES);
         add(BlockRegistryME.RIVER_SAND);
         add(BlockRegistryME.BLACK_SAND);
         add(BlockRegistryME.WHITE_SAND);

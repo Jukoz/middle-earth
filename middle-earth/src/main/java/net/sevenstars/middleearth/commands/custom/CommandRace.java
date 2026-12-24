@@ -43,8 +43,7 @@ public class CommandRace {
 
         // [SET]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(RACE_BASE_COMMAND)
+                .then(literal(RACE_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(SET) // With Player Target
                     .then(argument(RACE_ID, IdentifierArgumentType.identifier())
@@ -57,8 +56,7 @@ public class CommandRace {
 
         // [RESET]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(RACE_BASE_COMMAND)
+                .then(literal(RACE_BASE_COMMAND).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(RESET) // With Player Target
                     .executes(CommandRace::resetTargetRace)))

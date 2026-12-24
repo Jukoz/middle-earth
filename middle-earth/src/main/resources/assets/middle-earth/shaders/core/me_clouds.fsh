@@ -13,6 +13,10 @@ uniform sampler2D ExtraSampler;
 uniform sampler2D TerrainSampler;
 uniform sampler2D ReekSampler;
 uniform sampler2D LodDepthSampler;
+// the weather, tint and valley floor already read through smoothTex at every texel (CloudWeatherMap.smooth)
+uniform sampler2D WeatherSmoothSampler;
+uniform sampler2D TintSmoothSampler;
+uniform sampler2D BaseSmoothSampler;
 
 layout(std140) uniform MeClouds {
     mat4 InvViewProj;
@@ -170,10 +174,14 @@ float capTurn(vec2 uv) {
 
 Sky skyAt(vec2 xz) {
     vec2 uv = (xz - Map.xy) / Map.z;
+    // the wide reads come pre-smoothed, one texel each; /meclouds off speedups reads them the long way, to compare
+    bool baked = (int(Debug.w + 0.5) & 16) == 0;
     // each biome sets its own cover, darkness, base and thickness, read over some 2 km so they fade into their neighbours'
-    vec4 w = smoothTex(WeatherSampler, uv, 16.0);
+    vec4 w = baked ? texture(WeatherSmoothSampler, uv) : smoothTex(WeatherSampler, uv, 16.0);
     // each biome's cloud tint and haze, blended over some 2 km like the rest
-    vec4 t = smoothTex(TintSampler, uv, 16.0);
+    vec4 t = baked ? texture(TintSmoothSampler, uv) : smoothTex(TintSampler, uv, 16.0);
+    vec2 floors = baked ? texture(BaseSmoothSampler, uv).rg
+            : vec2(smoothTex(TerrainSampler, uv, 16.0).g, smoothTex(TerrainSampler, uv, 32.0).g);
     vec4 e = texture(ExtraSampler, uv);
     Sky s;
     // the weather here: the world's own rain and thunder, or a front passing over; between fronts the region's
@@ -189,10 +197,10 @@ Sky skyAt(vec2 xz) {
     // so a real 1.5 km base would look like cirrus. 130-230 blocks over the valley floor reads like a cumulus base;
     // rain brings it down by 20. Over high ground it keeps to the area's floor, so the high peaks stand up into it
     // the floor it keeps to is the region's, smoothed over some 2 km: a real base lies nearly level across a region
-    s.base = smoothTex(TerrainSampler, uv, 16.0).g * 1024.0 + 250.0 + w.b * 100.0 - rain * 20.0;
+    s.base = floors.x * 1024.0 + 250.0 + w.b * 100.0 - rain * 20.0;
     // a covered sky always has some depth of deck, so a thin one can't thin to nothing and open a slot
     // the top keeps to the lie of the land over some 4 km, so a deck's top stays nearly level over valleys
-    float broadBase = smoothTex(TerrainSampler, uv, 32.0).g * 1024.0 + 250.0 + w.b * 100.0 - rain * 20.0;
+    float broadBase = floors.y * 1024.0 + 250.0 + w.b * 100.0 - rain * 20.0;
     s.broad = broadBase;
     s.top = max(s.base, broadBase) + max(w.a * 300.0, 140.0 * smoothstep(0.3, 0.7, s.coverage)) + thunder * 160.0;
     s.tint = t.rgb;
@@ -308,7 +316,7 @@ vec2 cloudField(vec2 xz, Sky s) {
 }
 
 // /meclouds solo: 1 cumulus, 2 stratus, 3 mid deck, 4 cirrus, 5 storm, 6 caps and banners, 7 belts, 8 mist
-// /meclouds off: bit 1 sun light samples, 2 moon light samples, 4 summit caps, banners and belts, 8 cirrus, 16 the far-ray speed-ups off
+// /meclouds off: bit 1 sun light samples, 2 moon light samples, 4 summit caps, banners and belts, 8 cirrus, 16 the speed-ups off (far rays, pre-smoothed sky)
 bool partOff(int bit) {
     return (int(Debug.w + 0.5) & bit) != 0;
 }

@@ -3,12 +3,18 @@
   "strength": 0,
   "nutrition": 4,
   "saturation": 1.0,
-  "hot": true,
   "effects": [
     {
-      "id": "minecraft:regeneration",
-      "duration": 200,
+      "id": "minecraft:saturation",
+      "duration": 1,
+      "amplifier": 0
+    },
+    {
+      "id": "minecraft:strength",
+      "duration": 600,
       "amplifier": 0
     }
-  ]
+  ],
+  "ferment": 12000,
+  "aging": 4.0
 }

@@ -21,9 +21,12 @@ import java.util.Optional;
  * A hot drink (teas, tinctures, mulled brews) never sees a keg: the pot serves it straight into a vessel, and drinking it
  * can also clear effects. A cheese (see {@link net.sevenstars.middleearth.features.cooking.cheese.Cheese}) is kept as a brew too:
  * its colour is the paste, {@code rind} the rind's (-1 for a darker paste).
+ * {@code aging} sets how many times longer its effects last once fully aged (fine is halfway; unset keeps 1.25 / 1.5)
+ * and lets a drink without alcohol age too; {@code harm} is health taken on drinking, never the last half-heart.
  */
 public record Brew(int color, int strength, int ferment, int nutrition, float saturation, List<StatusEffectInstance> effects, boolean frothy, int foam,
-                   boolean hot, List<RegistryEntry<StatusEffect>> clears, boolean cheese, int rind) {
+                   boolean hot, List<RegistryEntry<StatusEffect>> clears, boolean cheese, int rind,
+                   float aging, float harm) {
     public static final Codec<Brew> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codec.INT.fieldOf("color").forGetter(Brew::color),
         Codec.intRange(0, 4).optionalFieldOf("strength", 1).forGetter(Brew::strength),
@@ -36,7 +39,9 @@ public record Brew(int color, int strength, int ferment, int nutrition, float sa
         Codec.BOOL.optionalFieldOf("hot", false).forGetter(Brew::hot),
         StatusEffect.ENTRY_CODEC.listOf().optionalFieldOf("clears", List.of()).forGetter(Brew::clears),
         Codec.BOOL.optionalFieldOf("cheese", false).forGetter(Brew::cheese),
-        Codec.INT.optionalFieldOf("rind", -1).forGetter(Brew::rind)
+        Codec.INT.optionalFieldOf("rind", -1).forGetter(Brew::rind),
+        Codec.floatRange(0, 10).optionalFieldOf("aging", 0F).forGetter(Brew::aging),
+        Codec.floatRange(0, 20).optionalFieldOf("harm", 0F).forGetter(Brew::harm)
     ).apply(instance, Brew::new));
 
     public static boolean isHot(World world, Identifier id) {

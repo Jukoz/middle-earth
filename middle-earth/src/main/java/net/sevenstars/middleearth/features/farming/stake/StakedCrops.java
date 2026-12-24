@@ -3,6 +3,8 @@ package net.sevenstars.middleearth.features.farming.stake;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.MapColor;
+import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.sound.BlockSoundGroup;
@@ -25,7 +27,7 @@ public class StakedCrops {
     private static final ItemRegistrar FOOD = ItemRegistrar.forGroup(ItemGroupsME.FOOD_CONTENTS);
 
     public static final Block CROP_STAKE = BlockRegistrar.register("crop_stake", CropStakeBlock::new,
-        AbstractBlock.Settings.copy(Blocks.OAK_FENCE).strength(0.5F).nonOpaque().sounds(BlockSoundGroup.WOOD));
+        AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).instrument(NoteBlockInstrument.BASS).burnable().strength(0.5F).nonOpaque().sounds(BlockSoundGroup.WOOD));
 
     public static final Block RED_GRAPE_VINE = crop("red_grape_vine", () -> StakedCrops.RED_GRAPE_SEEDS, () -> BrewItems.RED_GRAPES, 2, 4);
     public static final Block WHITE_GRAPE_VINE = crop("white_grape_vine", () -> StakedCrops.WHITE_GRAPE_SEEDS, () -> BrewItems.WHITE_GRAPES, 2, 4);

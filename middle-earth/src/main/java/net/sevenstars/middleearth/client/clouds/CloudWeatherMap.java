@@ -18,6 +18,10 @@ import net.sevenstars.middleearth.features.generation.chunkgen.map.MiddleEarthHe
  *  terrain: ground y (mean of the texel), floor (lowest ground or water nearby), summit (highest nearby), summit id
  *  special: dust (sand, heat shimmer), sea (sea fog, squalls), gloom (shadowed skies), cold (snow, whiteout)
  *  reek:    the Reek over Mordor (see ReekField): density, base and top (y / 1280), sun getting through
+ * plus the shader's wide cubic reads of weather, tint and the cloud base's floor, worked out once per texel here so the
+ * march reads one filtered texel per step instead of sixteen for each:
+ *  weather smooth, tint smooth: the weather and tint read over 16 texels
+ *  base smooth: the valley floor read over 16 texels, then over 32
  */
 @Environment(EnvType.CLIENT)
 public final class CloudWeatherMap {
@@ -25,10 +29,10 @@ public final class CloudWeatherMap {
     public static final int TEXEL = 128;
     private static final int BLUR = 4;
     private static final int CHANNELS = 20;
-    private static final int REEK = 20, ALL_CHANNELS = 24;
+    private static final int REEK = 20, SMOOTH = 24, ALL_CHANNELS = 36;
 
-    private GpuTexture weather, tint, extra, terrain, special, reek;
-    private GpuTextureView weatherView, tintView, extraView, terrainView, specialView, reekView;
+    private GpuTexture weather, tint, extra, terrain, special, reek, weatherSmooth, tintSmooth, baseSmooth;
+    private GpuTextureView weatherView, tintView, extraView, terrainView, specialView, reekView, weatherSmoothView, tintSmoothView, baseSmoothView;
     private int originX = Integer.MIN_VALUE, originZ = Integer.MIN_VALUE;
 
     public int originX() {
@@ -70,6 +74,18 @@ public final class CloudWeatherMap {
         return reekView;
     }
 
+    public GpuTextureView weatherSmoothView() {
+        return weatherSmoothView;
+    }
+
+    public GpuTextureView tintSmoothView() {
+        return tintSmoothView;
+    }
+
+    public GpuTextureView baseSmoothView() {
+        return baseSmoothView;
+    }
+
     public void update(double cameraX, double cameraZ) {
         int cx = Math.floorDiv((int) Math.floor(cameraX), TEXEL), cz = Math.floorDiv((int) Math.floor(cameraZ), TEXEL);
         int ox = (cx - SIZE / 2) * TEXEL, oz = (cz - SIZE / 2) * TEXEL;
@@ -106,12 +122,13 @@ public final class CloudWeatherMap {
 
     private java.util.concurrent.CompletableFuture<float[][]> pending;
     private int builtVersion = -1;
-    private static final java.util.concurrent.ExecutorService BUILDER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+    // held to the core budget's sky permits, shared with the airflow and the skyline
+    private static final java.util.concurrent.ExecutorService BUILDER = net.sevenstars.middleearth.perf.cpu.CoreBudget.SKY.wrap(java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ME cloud map");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY);
         return t;
-    });
+    }));
     private int pendingX, pendingZ;
 
     private void uploadAll(float[][] channels) {
@@ -130,6 +147,12 @@ public final class CloudWeatherMap {
             weatherView = device.createTextureView(weather);
             tintView = device.createTextureView(tint);
             extraView = device.createTextureView(extra);
+            weatherSmooth = device.createTexture("ME cloud weather smooth", usage, TextureFormat.RGBA8, SIZE, SIZE, 1, 1);
+            weatherSmoothView = device.createTextureView(weatherSmooth);
+            tintSmooth = device.createTexture("ME cloud tint smooth", usage, TextureFormat.RGBA8, SIZE, SIZE, 1, 1);
+            tintSmoothView = device.createTextureView(tintSmooth);
+            baseSmooth = device.createTexture("ME cloud base smooth", usage, TextureFormat.RGBA8, SIZE, SIZE, 1, 1);
+            baseSmoothView = device.createTextureView(baseSmooth);
         }
         upload(weather, channels, 0);
         upload(tint, channels, 4);
@@ -137,6 +160,9 @@ public final class CloudWeatherMap {
         upload(terrain, channels, 12);
         upload(special, channels, 16);
         upload(reek, channels, REEK);
+        upload(weatherSmooth, channels, SMOOTH);
+        upload(tintSmooth, channels, SMOOTH + 4);
+        upload(baseSmooth, channels, SMOOTH + 8);
     }
 
     private static void upload(GpuTexture texture, float[][] channels, int first) {
@@ -226,7 +252,12 @@ public final class CloudWeatherMap {
             }
         }
         float[][] all = java.util.Arrays.copyOf(out, ALL_CHANNELS);
-        for (int c = REEK; c < ALL_CHANNELS; c++) {
+        for (int c = 0; c < 8; c++) all[SMOOTH + c] = smooth(out[c], 16);
+        all[SMOOTH + 8] = smooth(out[13], 16);
+        all[SMOOTH + 9] = smooth(out[13], 32);
+        all[SMOOTH + 10] = new float[SIZE * SIZE];
+        all[SMOOTH + 11] = new float[SIZE * SIZE];
+        for (int c = REEK; c < SMOOTH; c++) {
             all[c] = new float[SIZE * SIZE];
             java.util.Arrays.fill(all[c], defaults(c));
         }
@@ -246,6 +277,53 @@ public final class CloudWeatherMap {
             }
         }
         return all;
+    }
+
+    /**
+     * The shader's cubic B-spline read over a grid {@code cells} texels wide (smoothTex in me_clouds.fsh), worked out at
+     * every texel centre from the same 8-bit values the GPU holds. Bilinear filtering between these centres then stands
+     * in for the cubic read: the curve spans 16 or 32 texels, so a straight line across one texel stays within a byte.
+     */
+    static float[] smooth(float[] channel, int cells) {
+        float[] q = new float[SIZE * SIZE];
+        for (int i = 0; i < q.length; i++) q[i] = byteOf(channel[i]) / 255f;
+        // each output texel reads four taps; each tap is one hardware bilinear read between two texels (clamped to the
+        // edge), the same along both axes, so the filter runs as a row pass then a column pass
+        int[] lo = new int[SIZE * 4], hi = new int[SIZE * 4];
+        float[] wLo = new float[SIZE * 4], wHi = new float[SIZE * 4];
+        for (int x = 0; x < SIZE; x++) {
+            double p = (x + 0.5) / cells - 0.5;
+            double i = Math.floor(p), f = p - i;
+            double[] w = {(1 - f) * (1 - f) * (1 - f) / 6, (4 - 6 * f * f + 3 * f * f * f) / 6,
+                    (1 + 3 * f + 3 * f * f - 3 * f * f * f) / 6, f * f * f / 6};
+            for (int k = 0; k < 4; k++) {
+                double s = (i + k - 0.5) * cells - 0.5;
+                int j = (int) Math.floor(s);
+                double fr = s - j;
+                lo[x * 4 + k] = Math.max(0, Math.min(SIZE - 1, j));
+                hi[x * 4 + k] = Math.max(0, Math.min(SIZE - 1, j + 1));
+                wLo[x * 4 + k] = (float) (w[k] * (1 - fr));
+                wHi[x * 4 + k] = (float) (w[k] * fr);
+            }
+        }
+        float[] rows = new float[SIZE * SIZE];
+        for (int z = 0; z < SIZE; z++) {
+            int r = z * SIZE;
+            for (int x = 0; x < SIZE; x++) {
+                float v = 0;
+                for (int k = 0; k < 4; k++) v += wLo[x * 4 + k] * q[r + lo[x * 4 + k]] + wHi[x * 4 + k] * q[r + hi[x * 4 + k]];
+                rows[r + x] = v;
+            }
+        }
+        float[] out = new float[SIZE * SIZE];
+        for (int z = 0; z < SIZE; z++) {
+            for (int x = 0; x < SIZE; x++) {
+                float v = 0;
+                for (int k = 0; k < 4; k++) v += wLo[z * 4 + k] * rows[lo[z * 4 + k] * SIZE + x] + wHi[z * 4 + k] * rows[hi[z * 4 + k] * SIZE + x];
+                out[z * SIZE + x] = v;
+            }
+        }
+        return out;
     }
 
     static float groundY(int x, int z) {
@@ -311,6 +389,8 @@ public final class CloudWeatherMap {
             case 2 -> 0.4f;
             case 3 -> 0.33f;
             case 4, 5, 6, REEK + 3 -> 1;
+            // the smoothed copies of a constant sky are that constant
+            case SMOOTH, SMOOTH + 1, SMOOTH + 2, SMOOTH + 3, SMOOTH + 4, SMOOTH + 5, SMOOTH + 6 -> defaults(channel - SMOOTH);
             default -> 0;
         };
     }
@@ -330,6 +410,12 @@ public final class CloudWeatherMap {
             weather.close();
             tint.close();
             extra.close();
+            weatherSmoothView.close();
+            weatherSmooth.close();
+            tintSmoothView.close();
+            tintSmooth.close();
+            baseSmoothView.close();
+            baseSmooth.close();
             weather = null;
         }
     }

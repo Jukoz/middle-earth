@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "middle-earth:noldorin_statue_cracked",
+  "result": {
+    "count": 1,
+    "id": "middle-earth:broken_cracked_noldorin_statue"
+  }
+}

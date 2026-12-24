@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "middle-earth:barrow_wight"
+    "middle-earth:barrow_wight",
+    "middle-earth:barrow_wight_enchanter",
+    "middle-earth:fungus_stricken_dwarf",
+    "middle-earth:fungus_stricken_orc",
+    "middle-earth:fungus_stricken_goblin",
+    "middle-earth:fungus_stricken_troll"
   ]
 }

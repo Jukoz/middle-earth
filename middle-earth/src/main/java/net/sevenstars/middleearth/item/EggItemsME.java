@@ -53,6 +53,8 @@ public class EggItemsME {
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.BARROW_WIGHT)), new Item.Settings());
     public static final Item BARROW_WIGHT_ENCHANTER_SPAWN_EGG = registerItem("barrow_wight_enchanter_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.BARROW_WIGHT_ENCHANTER)), new Item.Settings());
+    public static final Item HIMRING_GHOST_SPAWN_EGG = registerItem("himring_ghost_spawn_egg",
+            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.HIMRING_GHOST)), new Item.Settings());
 
     // Npcs
     public static final Item NPC_SPAWN_EGG = registerSpecialEgg("npc_spawn_egg",

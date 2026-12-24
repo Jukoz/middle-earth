@@ -21,7 +21,18 @@ public class MiddleEarthMapRuntime {
 
     // filled from the world generation threads
     private final Map<Vector2i, MiddleEarthMapRegion> regions = new ConcurrentHashMap<>();
-    private BufferedImage edgeImage;
+    // the edge image kept as each pixel's channel sum, capped where the edge value has already fallen to 0
+    private byte[] edgeSums;
+    private int edgeWidth, edgeHeight;
+    private static final int EDGE_SUM_CAP = 64;
+    private static final float[] EDGE_VALUES = new float[EDGE_SUM_CAP + 1];
+    static {
+        for (int sum = 0; sum <= EDGE_SUM_CAP; sum++) {
+            float average = (float) sum / 3;
+            if (average > 0.01f) average *= 12;
+            EDGE_VALUES[sum] = Math.max(0, 1 - (average / 255));
+        }
+    }
     private float[] depths; // blocks, one per pixel of the depth map
     private int depthSize;
     private final MiddleEarthMapUtils middleEarthMapUtils;
@@ -43,12 +54,23 @@ public class MiddleEarthMapRuntime {
     }
 
     private MiddleEarthMapRuntime() {
-        edgeImage = MiddleEarthMapGeneration.getEdgeHeightImage();
+        BufferedImage edgeImage = MiddleEarthMapGeneration.takeEdgeHeightImage();
         if(edgeImage == null) {
             String path = MiddleEarthMapConfigs.BASE_HEIGHT_PATH + MiddleEarthMapConfigs.BASE_EDGE_IMAGE_NAME;
-            BufferedImage image = FileUtils.getInstance().getRunImage(path);
-            if(image != null){
-                edgeImage = image;
+            edgeImage = FileUtils.getInstance().getRunImage(path);
+        }
+        if(edgeImage != null) {
+            edgeWidth = edgeImage.getWidth();
+            edgeHeight = edgeImage.getHeight();
+            edgeSums = new byte[edgeWidth * edgeHeight];
+            int[] row = new int[edgeWidth];
+            for(int z = 0; z < edgeHeight; z++) {
+                edgeImage.getRGB(0, z, edgeWidth, 1, row, 0, edgeWidth);
+                for(int x = 0; x < edgeWidth; x++) {
+                    int rgb = row[x];
+                    int sum = ((rgb >> 16) & 0xFF) + ((rgb >> 8) & 0xFF) + (rgb & 0xFF);
+                    edgeSums[z * edgeWidth + x] = (byte) Math.min(EDGE_SUM_CAP, sum);
+                }
             }
         }
         middleEarthMapUtils = MiddleEarthMapUtils.getInstance();
@@ -109,17 +131,10 @@ public class MiddleEarthMapRuntime {
         posZ /= middleEarthMapUtils.ratioZ;
         if(!middleEarthMapUtils.isWorldCoordinateInBorder(posX, posZ)) return -0.67f;
 
-        if(edgeImage == null) return 1.001f;
+        if(edgeSums == null) return 1.001f;
+        if(posX < 0 || posZ < 0 || posX >= edgeWidth || posZ >= edgeHeight) throw new ArrayIndexOutOfBoundsException("Coordinate out of bounds!");
 
-        int edgeRgb = edgeImage.getRGB(posX, posZ);
-
-        float average = (float)(((edgeRgb >> 16) & 0xFF) + ((edgeRgb >> 8) & 0xFF) + (edgeRgb & 0xFF)) / 3;
-
-        if(average > 0.01f) {
-            average *= 12;
-        }
-
-        return Math.max(0, 1 - (average / 255));
+        return EDGE_VALUES[edgeSums[posZ * edgeWidth + posX]];
     }
 
     private static int imageCoordinate(int pos){
@@ -141,9 +156,9 @@ public class MiddleEarthMapRuntime {
     // resident regions, least recently used out first: a quarter of the heap at ~64 MB a region (what one costs when its
     // images stay decoded on the heap; a mapped region costs almost nothing), 16 to 256. 12 GB of heap keeps 48
     private static final int MAX_REGIONS = (int) Math.max(16, Math.min(256, Runtime.getRuntime().maxMemory() / 4 / (64L << 20)));
-    // regions whose disk cache failed decode onto the heap: those alone get a sixth of the heap (5 on a 2 GB heap),
-    // not the 16 the floor above allows, which would be ~1 GB and run a default launcher out of memory
-    private static final int HEAP_REGIONS = (int) Math.max(2, Math.min(MAX_REGIONS, Runtime.getRuntime().maxMemory() / 6 / (64L << 20)));
+    // regions whose disk cache failed decode onto the heap: at most 4 (~256 MB), fewer on a small heap; losing one
+    // only costs a re-decode, while the 16 the floor above allows would be ~1 GB
+    private static final int HEAP_REGIONS = (int) Math.max(2, Math.min(4, Runtime.getRuntime().maxMemory() / 6 / (64L << 20)));
     private static volatile boolean heapWarned;
     // a thread loading this many regions within SCAN_WINDOW ms is walking the map: map-wide readers belong on MapSampler
     private static final int SCAN_LIMIT = 24;

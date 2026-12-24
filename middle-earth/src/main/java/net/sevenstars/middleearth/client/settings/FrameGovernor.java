@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.client.settings;
 
+import net.sevenstars.middleearth.client.render.FrameContext;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -22,8 +23,8 @@ import java.util.Arrays;
 public final class FrameGovernor {
     private static final Logger LOGGER = LoggerFactory.getLogger("middle-earth/settings");
     private static final MeOptions.Lever[] LADDER = {
-            MeOptions.FAR_DETAIL, MeOptions.REGION_EFFECTS, MeOptions.AMBIENT_PARTICLES, MeOptions.SHADOWS, MeOptions.CLOUDS, MeOptions.FAR_DISTANCE,
-            MeOptions.FAR_DETAIL, MeOptions.REGION_EFFECTS, MeOptions.AMBIENT_PARTICLES, MeOptions.SHADOWS, MeOptions.CLOUDS, MeOptions.FAR_DISTANCE,
+            MeOptions.FAR_DETAIL, MeOptions.REGION_EFFECTS, MeOptions.AMBIENT_PARTICLES, MeOptions.LIGHT_SHADOWS, MeOptions.SHADOWS, MeOptions.CLOUDS, MeOptions.FAR_DISTANCE,
+            MeOptions.FAR_DETAIL, MeOptions.REGION_EFFECTS, MeOptions.AMBIENT_PARTICLES, MeOptions.LIGHT_SHADOWS, MeOptions.SHADOWS, MeOptions.CLOUDS, MeOptions.FAR_DISTANCE,
             MeOptions.PRECIPITATION, MeOptions.LEAF_FAR_RING, MeOptions.FAR_DISTANCE, MeOptions.CLOUDS, MeOptions.FAR_DISTANCE};
     private static final long WINDOW = 3_000_000_000L;
     private static final int CAP = 4096;
@@ -67,6 +68,7 @@ public final class FrameGovernor {
                 e.frameNs = now - last;
                 e.target = targetFps();
                 e.step = step;
+                FrameContext.fill(e, client, now);
                 e.commit();
             }
             head = (head + 1) % CAP;
@@ -152,6 +154,14 @@ public final class FrameGovernor {
         long p99 = slowestPercentile(now);
         if (p99 <= 0) return;
         double avgFps = averageFps(now);
+        // health for the core budget, against the same kind of line: 90% of the target (at most 60), or 30 fps with none
+        double healthLine = target > 0 ? Math.min(target * 0.9, 60) : 30;
+        long healthBudget = (long) (1e9 / healthLine);
+        boolean healthMiss = avgFps < healthLine || p99 > healthBudget * 2;
+        net.sevenstars.middleearth.perf.cpu.CoreBudget.reportFrame(healthMiss, avgFps >= healthLine * 1.25 && p99 < healthBudget * 3 / 2);
+        net.sevenstars.middleearth.perf.memory.MemoryGovernor.reportFrame(healthMiss);
+        CoreBudgetHud.ensure(client);
+        MemoryHud.ensure(client);
         if (target > 0) {
             // quality only drops below 60 fps whatever the target (below 90% of a lower target), and only on a sustained
             // miss: three seconds in a row with the average under that line, or with the slowest 1% at half of it
@@ -265,7 +275,7 @@ public final class FrameGovernor {
         gcTime = t;
         if (first || !g1 || !MeOptions.GC_NOTICE.getValue() || dc < 20 || dt / dc < 15) return;
         LOGGER.warn("Garbage collection paused the game {} times in the last minute, {} ms on average. For smoother play add "
-                + "these Java arguments in your launcher: -XX:+UseZGC -XX:+ZGenerational", dc, dt / dc);
+                + "these Java arguments in your launcher: -XX:+UseZGC -XX:+ZGenerational -XX:+UseStringDeduplication -XX:ZUncommitDelay=30", dc, dt / dc);
         SystemToast.add(client.getToastManager(), SystemToast.Type.PERIODIC_NOTIFICATION,
                 Text.translatable("me_settings.gc_toast.title"), Text.translatable("me_settings.gc_toast.body"));
         MeOptions.GC_NOTICE.setValue(false);

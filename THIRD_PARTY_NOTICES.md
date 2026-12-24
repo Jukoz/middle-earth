@@ -36,6 +36,12 @@ contributors, released into the public domain (0BSD for newer releases).
 Permission checks use fabric-permissions-api (me.lucko:fabric-permissions-api), Copyright (c) lucko (Luck) and
 contributors, under the MIT License. It is bundled in the mod jar with its licence.
 
+## Instrument notes
+
+The harp, flute, signal horn and drum notes (`sounds/instruments/`) are cut, pitched and re-encoded from the
+Versilian Studios Chamber Orchestra 2 Community Edition samples (github.com/sgossner/VSCO-2-CE), released into the
+public domain under CC0 1.0. Credit to Versilian Studios and Sam Gossner.
+
 ## Minecraft
 
 Some textures are recoloured from Minecraft's own textures, and the shader overrides under `assets/minecraft/shaders`

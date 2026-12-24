@@ -29,6 +29,14 @@ public class Features {
             new net.sevenstars.middleearth.features.barrows.Barrows(),
             new net.sevenstars.middleearth.features.carving.StoneCarvings(),
             new net.sevenstars.middleearth.features.khand.Khand(),
-            new net.sevenstars.middleearth.features.water.ice.WaterIce()
+            new net.sevenstars.middleearth.features.water.ice.WaterIce(),
+            new net.sevenstars.middleearth.features.entjars.EntJars(),
+            new net.sevenstars.middleearth.features.remedies.Remedies(),
+            new net.sevenstars.middleearth.features.drinks.DrinkIngredients(),
+            new net.sevenstars.middleearth.features.drinks.Drinks(),
+            new net.sevenstars.middleearth.features.dishes.DishIngredients(),
+            new net.sevenstars.middleearth.features.dishes.Dishes(),
+            new net.sevenstars.middleearth.features.instruments.Instruments(),
+            new net.sevenstars.middleearth.features.boardgames.BoardGames()
     );
 }

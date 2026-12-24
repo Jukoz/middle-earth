@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "middle-earth:block/broken_tuff_statue"
+    },
+    "facing=east": {
+      "model": "middle-earth:block/broken_tuff_statue",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "middle-earth:block/broken_tuff_statue",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "middle-earth:block/broken_tuff_statue",
+      "y": 270
+    }
+  }
+}

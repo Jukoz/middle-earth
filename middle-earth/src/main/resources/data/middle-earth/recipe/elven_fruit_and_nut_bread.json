@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:flour",
+    "#middle-earth:nuts",
+    "#middle-earth:orchard_fruit",
+    "minecraft:honey_bottle"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:elven_fruit_and_nut_bread"
+  }
+}

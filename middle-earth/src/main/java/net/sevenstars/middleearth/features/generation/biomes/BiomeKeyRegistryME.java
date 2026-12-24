@@ -137,6 +137,8 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     public static final RegistryKey<Biome> ITHILIEN_WASTES = register("ithilien_wastes");
     public static final RegistryKey<Biome> ITHILIEN_WASTES_GLADE = register("ithilien_wastes_glade");
     public static final RegistryKey<Biome> KHAND = register("khand");
+    public static final RegistryKey<Biome> KHAND_GROVES = register("khand_groves");
+    public static final RegistryKey<Biome> KHAND_SALT_FLATS = register("khand_salt_flats");
     public static final RegistryKey<Biome> KHAND_SCRUB = register("khand_scrub");
     public static final RegistryKey<Biome> KHAND_UPLANDS = register("khand_uplands");
     public static final RegistryKey<Biome> LAMEDON = register("lamedon");

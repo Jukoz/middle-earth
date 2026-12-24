@@ -3,6 +3,8 @@ package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
+import net.minecraft.entity.LivingEntity;
+import net.sevenstars.of_beasts_and_wild_things.entity.EntityTypeTagsWT;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -33,6 +35,8 @@ public class DuckEntity extends WaterfowlEntity {
         super.initGoals();
         this.goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 6.0F, 1.0, 1.4,
             player -> !player.isSpectator() && !holdsFood(player)));
+        this.goalSelector.add(2, new FleeEntityGoal<>(this, LivingEntity.class, 8.0F, 1.0, 1.4,
+            living -> living.getType().isIn(EntityTypeTagsWT.PREDATORS)));
     }
 
     @Override

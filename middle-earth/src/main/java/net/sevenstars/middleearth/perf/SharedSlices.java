@@ -12,7 +12,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Most block and biome containers in a 960-block world hold one value for the whole section (all air, all stone, one
  * biome). Their data (an empty storage and a one-entry palette) never changes in place: a write of another value
  * resizes the container onto new data. So every such container shares one copy per value; only a client reading a
- * chunk packet writes into a one-entry palette, and PalettedContainerMixin gives that container its own copy first.
+ * chunk packet writes into a one-entry palette, and PalettedContainerMixin gives that container its own copy first and
+ * shares the result again once the read is done.
  */
 public final class SharedSlices {
     private record Key(PaletteType type, int size, Object value) {

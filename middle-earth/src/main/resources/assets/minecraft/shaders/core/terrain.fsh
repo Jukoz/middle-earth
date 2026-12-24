@@ -99,6 +99,11 @@ void main() {
     vec3 ddx = dFdx(meRel), ddy = dFdy(meRel);
     vec2 dShore = vec2(dFdx(vertexColor.a), dFdy(vertexColor.a)) * -63.75;
     vec4 color = (UseRgss == 1 ? sampleRGSS(Sampler0, texCoord0, 1.0f / TextureSize) : sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize)) * vertexColor;
+#ifdef ALPHA_CUTOUT
+    // opaque cutout (leaves, plants): a see-through texel is dropped before any further work. This assumes cutout
+    // vertex alpha is 1; only water carries a shore distance in it, which the divide below undoes
+    if (ALPHA_CUTOUT > 0.3 && color.a < ALPHA_CUTOUT) discard;
+#endif
     // Middle-earth: shore waves. Sea water carries its distance to land in the vertex alpha (FluidRendererFlowMixin):
     // crests roll in, bunch up and brighten towards the shore, then break into a wash at the waterline. Their timing
     // matches RiverFlow.wavePhase, which sets off the spray; 170 waves a day, so the day's wrap is seamless
@@ -192,4 +197,8 @@ void main() {
         shade = mix(shade, 1.0, fogged);
         fragColor.a = (plant * 64.0 + floor(clamp(shade, 0.0, 1.0) * 63.0 + 0.5)) / 255.0;
     }
+#ifdef ME_OVERDRAW
+    // developer view (-Dmiddleearth.overdrawView): each shaded fragment adds a fixed warmth under additive blending
+    fragColor = vec4(0.08, 0.04, 0.02, 1.0);
+#endif
 }

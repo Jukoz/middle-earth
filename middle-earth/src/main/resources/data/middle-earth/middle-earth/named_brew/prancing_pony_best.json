@@ -1,0 +1,9 @@
+{
+  "brew": "middle-earth:bree_beer",
+  "name": "Prancing Pony Best",
+  "made_by": "Bree innkeepers",
+  "job": "middle-earth:innkeeper",
+  "factions": [
+    "bree"
+  ]
+}

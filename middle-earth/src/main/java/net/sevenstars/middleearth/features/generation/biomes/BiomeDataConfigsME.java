@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.generation.biomes;
 
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
+import net.sevenstars.middleearth.features.cooking.salt.SaltBlocks;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.minecraft.block.Blocks;
 import net.sevenstars.middleearth.features.generation.biomes.BiomeGenerationData.RidgeAxis;
@@ -345,6 +346,11 @@ public class BiomeDataConfigsME {
             .addSlopeData(34, BlockRegistryME.DRY_DIRT)
             .addSlopeData(42, Blocks.COARSE_DIRT)
             .addSlopeData(54, Blocks.SANDSTONE)
+            .addSlopeData(MAX_ANGLE, Blocks.TERRACOTTA);
+    // Khand's salt pans: a white salt crust on the flats, bare dry dirt where they tilt
+    public static SlopeMap khandSaltPan = new SlopeMap().addSlopeData(14, SaltBlocks.WHITE_ROCK_SALT)
+            .addSlopeData(30, BlockRegistryME.DRY_DIRT)
+            .addSlopeData(44, Blocks.SANDSTONE)
             .addSlopeData(MAX_ANGLE, Blocks.TERRACOTTA);
     public static SlopeMap corsairCoasts = new SlopeMap().addSlopeData(32, BlockRegistryME.CHALKSOIL_GRASS_BLOCK)
             .addSlopeData(36, BlockRegistryME.COARSE_CHALKSOIL)

@@ -68,6 +68,8 @@ public class GameplayConfigME {
     public static int DEEP_SPAWN_RADIUS = 40;
     /** Blocks between Lung Krakens. */
     public static int KRAKEN_SPACING = 70;
+    /** In-game days before a lake's slain kraken comes back; 0 means never. */
+    public static int KRAKEN_RESPAWN_DAYS = 7;
 
     /** Loads the file once; later calls do nothing. */
     public static void load() {
@@ -136,6 +138,7 @@ public class GameplayConfigME {
         add("Most cave fish around one player.", "deepFishCap", 8);
         add("Blocks from a player that deep creatures and fish spawn within (17 or more).", "deepSpawnRadius", 40);
         add("Blocks between Lung Krakens.", "krakenSpacing", 70);
+        add("In-game days before a lake's slain kraken comes back (0 for never).", "krakenRespawnDays", 7);
     }
 
     private static int atLeast(String key, int def, int min) {
@@ -169,6 +172,7 @@ public class GameplayConfigME {
         DEEP_FISH_CAP = atLeast("deepFishCap", 8, 0);
         DEEP_SPAWN_RADIUS = atLeast("deepSpawnRadius", 40, 17);
         KRAKEN_SPACING = atLeast("krakenSpacing", 70, 1);
+        KRAKEN_RESPAWN_DAYS = atLeast("krakenRespawnDays", 7, 0);
 
         MiddleEarth.LOGGER.logDebugMsg("All gameplay configs (" + configs.getConfigsList().size() + ") have been set properly");
     }

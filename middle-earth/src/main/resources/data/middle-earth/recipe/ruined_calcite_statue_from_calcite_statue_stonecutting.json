@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "middle-earth:calcite_statue",
+  "result": {
+    "count": 1,
+    "id": "middle-earth:ruined_calcite_statue"
+  }
+}

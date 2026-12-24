@@ -33,6 +33,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.client.render.CompactTerrain;
+import net.sevenstars.middleearth.client.render.SectionDraws;
 import net.sevenstars.middleearth.mixin.perf.ShadowChunkStorageAccessor;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -64,24 +66,30 @@ public final class MeShadowMaps {
     private static final int ENTITY_UBO = 64 + MAX_ENTITIES * 32;
     private static final float SUN_SPREAD = 0.02f;   // the penumbra's growth per block between caster and receiver
 
-    private static final RenderPipeline CASTER_SOLID = caster("me_shadow_caster_solid", false);
-    private static final RenderPipeline CASTER_CUTOUT = caster("me_shadow_caster_cutout", true);
-    private static final RenderPipeline ENTITY = RenderPipeline.builder()
-            .withLocation(Identifier.of(MiddleEarth.MOD_ID, "pipeline/me_shadow_entity"))
-            .withVertexShader(Identifier.of(MiddleEarth.MOD_ID, "core/me_shadow_entity"))
-            .withFragmentShader(Identifier.of(MiddleEarth.MOD_ID, "core/me_shadow_caster"))
-            .withUniform("MeShadowEntities", UniformType.UNIFORM_BUFFER)
-            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-            .withDepthWrite(true)
-            .withColorWrite(false)
-            .withCull(false)
-            .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES)
-            .build();
+    private static final RenderPipeline CASTER_SOLID = caster("me_shadow_caster_solid", false, false);
+    private static final RenderPipeline CASTER_CUTOUT = caster("me_shadow_caster_cutout", true, false);
+    private static final RenderPipeline CASTER_SOLID_COMPACT = caster("me_shadow_caster_solid_compact", false, true);
+    private static final RenderPipeline CASTER_CUTOUT_COMPACT = caster("me_shadow_caster_cutout_compact", true, true);
+    private static final RenderPipeline ENTITY = entityPipeline("me_shadow_entity");
 
-    private static RenderPipeline caster(String name, boolean cutout) {
+    static RenderPipeline entityPipeline(String name) {
+        return RenderPipeline.builder()
+                .withLocation(Identifier.of(MiddleEarth.MOD_ID, "pipeline/" + name))
+                .withVertexShader(Identifier.of(MiddleEarth.MOD_ID, "core/me_shadow_entity"))
+                .withFragmentShader(Identifier.of(MiddleEarth.MOD_ID, "core/me_shadow_caster"))
+                .withUniform("MeShadowEntities", UniformType.UNIFORM_BUFFER)
+                .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+                .withDepthWrite(true)
+                .withColorWrite(false)
+                .withCull(false)
+                .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES)
+                .build();
+    }
+
+    static RenderPipeline caster(String name, boolean cutout, boolean compact) {
         RenderPipeline.Builder b = RenderPipeline.builder()
                 .withLocation(Identifier.of(MiddleEarth.MOD_ID, "pipeline/" + name))
-                .withVertexShader(Identifier.of(MiddleEarth.MOD_ID, "core/me_shadow_caster"))
+                .withVertexShader(Identifier.of(MiddleEarth.MOD_ID, compact ? "core/me_shadow_caster_compact" : "core/me_shadow_caster"))
                 .withFragmentShader(Identifier.of(MiddleEarth.MOD_ID, "core/me_shadow_caster"))
                 .withUniform("ChunkSection", UniformType.UNIFORM_BUFFER)
                 .withUniform("MeShadowCaster", UniformType.UNIFORM_BUFFER)
@@ -90,7 +98,7 @@ public final class MeShadowMaps {
                 .withColorWrite(false)
                 .withCull(false)
                 .withDepthBias(1.5f, 0f)
-                .withVertexFormat(BlockRenderLayer.SOLID.getPipeline().getVertexFormat(), VertexFormat.DrawMode.QUADS);
+                .withVertexFormat(compact ? CompactTerrain.FORMAT : BlockRenderLayer.SOLID.getPipeline().getVertexFormat(), VertexFormat.DrawMode.QUADS);
         if (cutout) b.withShaderDefine("ALPHA_CUTOUT", 0.5f).withSampler("Sampler0");
         return b.build();
     }
@@ -103,8 +111,8 @@ public final class MeShadowMaps {
     private static int count, configuredLevel = -1, configuredRadius = -1;
     private static int frame, sectionBudget, taps, entityLimit;
     private static MappableRingBuffer casterUbo, entityUbo;
-    private static GpuBuffer sphereVertices, sphereIndices;
-    private static int sphereIndexCount;
+    static GpuBuffer sphereVertices, sphereIndices;
+    static int sphereIndexCount;
     private static final List<GpuTexture> colorTargets = new ArrayList<>();
     private static final List<GpuTextureView> colorViews = new ArrayList<>();
 
@@ -113,6 +121,7 @@ public final class MeShadowMaps {
 
     /** A section's geometry changed (any thread). */
     public static void sectionChanged(long sectionPos) {
+        MeLightShadows.sectionChanged(sectionPos);
         if (count == 0) return;
         if (queued.incrementAndGet() > 4096) {
             queued.decrementAndGet();
@@ -274,6 +283,10 @@ public final class MeShadowMaps {
         }
     }
 
+    static void forgetWorld() {
+        lastWorld = null;
+    }
+
     static void close() {
         for (int i = 0; i < MAX_CASCADES; i++) {
             if (cascades[i] != null) cascades[i].release();
@@ -311,7 +324,7 @@ public final class MeShadowMaps {
         entityLimit = ultra ? MAX_ENTITIES : level >= 3 ? 48 : 24;
     }
 
-    private static BuiltChunkStorage storage(MinecraftClient client) {
+    static BuiltChunkStorage storage(MinecraftClient client) {
         try {
             return ((ShadowChunkStorageAccessor) client.worldRenderer).middleearth$chunks();
         } catch (ClassCastException e) {
@@ -514,7 +527,8 @@ public final class MeShadowMaps {
         int drawSlice(MinecraftClient client, int maxSections, int maxIndices) {
             int end = (int) Math.min((long) next + maxSections, todo.size());
             int drawn = 0;
-            List<RenderPass.RenderObject<GpuBufferSlice[]>> solid = new ArrayList<>(), cutout = new ArrayList<>();
+            // solid, cutout, then the same two for sections packed into the compact vertex format
+            List<List<RenderPass.RenderObject<GpuBufferSlice[]>>> lists = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
             List<DynamicUniforms.ChunkSectionsValue> sections = new ArrayList<>();
             GpuTextureView atlas = client.getTextureManager().getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE).getGlTextureView();
             int atlasW = atlas.getWidth(0), atlasH = atlas.getHeight(0);
@@ -532,11 +546,12 @@ public final class MeShadowMaps {
                     Buffers buffers = data.getBuffersForLayer(layer);
                     if (buffers == null || buffers.getIndexCount() == 0) continue;
                     int slot = sections.size();
-                    BlockPos o = chunk.getOrigin();
+                    BlockPos o = SectionDraws.drawOrigin(chunk, layer);
                     sections.add(new DynamicUniforms.ChunkSectionsValue(identity, o.getX(), o.getY(), o.getZ(), 1f, atlasW, atlasH));
                     drawn += buffers.getIndexCount();
                     if (buffers.getIndexBuffer() == null) quadIndexCount = Math.max(quadIndexCount, buffers.getIndexCount());
-                    (layer == BlockRenderLayer.SOLID ? solid : cutout).add(new RenderPass.RenderObject<>(0, buffers.getVertexBuffer(),
+                    int list = (layer == BlockRenderLayer.SOLID ? 0 : 1) + (SectionDraws.isCompact(buffers) ? 2 : 0);
+                    lists.get(list).add(new RenderPass.RenderObject<>(0, buffers.getVertexBuffer(),
                             buffers.getIndexBuffer(), buffers.getIndexBuffer() == null ? null : buffers.getIndexType(), 0, buffers.getIndexCount(),
                             (slices, uploader) -> uploader.upload("ChunkSection", slices[slot])));
                 }
@@ -555,16 +570,13 @@ public final class MeShadowMaps {
             GpuTextureView target = backView;
             try (RenderPass pass = encoder.createRenderPass(() -> "ME shadow cascade", colorTarget(size), OptionalInt.empty(),
                     target, first ? OptionalDouble.of(1.0) : OptionalDouble.empty())) {
-                if (!solid.isEmpty()) {
-                    pass.setPipeline(CASTER_SOLID);
+                RenderPipeline[] pipelines = {CASTER_SOLID, CASTER_CUTOUT, CASTER_SOLID_COMPACT, CASTER_CUTOUT_COMPACT};
+                for (int l = 0; l < 4; l++) {
+                    if (lists.get(l).isEmpty()) continue;
+                    pass.setPipeline(pipelines[l]);
                     pass.setUniform("MeShadowCaster", casterUbo.getBlocking());
-                    pass.drawMultipleIndexed(solid, quadIndices, quads.getIndexType(), List.of("ChunkSection"), slices);
-                }
-                if (!cutout.isEmpty()) {
-                    pass.setPipeline(CASTER_CUTOUT);
-                    pass.setUniform("MeShadowCaster", casterUbo.getBlocking());
-                    pass.bindTexture("Sampler0", atlas, RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
-                    pass.drawMultipleIndexed(cutout, quadIndices, quads.getIndexType(), List.of("ChunkSection"), slices);
+                    if ((l & 1) == 1) pass.bindTexture("Sampler0", atlas, RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
+                    pass.drawMultipleIndexed(lists.get(l), quadIndices, quads.getIndexType(), List.of("ChunkSection"), slices);
                 }
             }
             casterUbo.rotate();
@@ -695,7 +707,7 @@ public final class MeShadowMaps {
     }
 
     // a low sphere, stretched per entity into the ellipsoid round its box
-    private static void ensureSphere() {
+    static void ensureSphere() {
         if (sphereVertices != null) return;
         int lat = 6, lon = 10;
         ByteBuffer v = ByteBuffer.allocateDirect((lat + 1) * (lon + 1) * 12).order(ByteOrder.nativeOrder());

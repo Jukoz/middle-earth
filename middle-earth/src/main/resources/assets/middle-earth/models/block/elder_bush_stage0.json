@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "middle-earth:block/elder_bush_stage0"
+  }
+}

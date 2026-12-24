@@ -23,6 +23,10 @@ public class ClientFeatures {
             new net.sevenstars.middleearth.features.wildlife.WildlifeClient(),
             new net.sevenstars.middleearth.features.deepcreatures.client.DeepCreaturesClient(),
             new net.sevenstars.middleearth.features.carving.client.CarvingClient(),
-            new net.sevenstars.middleearth.features.water.ice.WaterIceClient()
+            new net.sevenstars.middleearth.features.water.ice.WaterIceClient(),
+            new net.sevenstars.middleearth.features.entjars.EntJarsClient(),
+            new net.sevenstars.middleearth.features.drinks.DrinksClient(),
+            new net.sevenstars.middleearth.features.instruments.client.InstrumentsClient(),
+            new net.sevenstars.middleearth.features.boardgames.client.BoardGamesClient()
     );
 }

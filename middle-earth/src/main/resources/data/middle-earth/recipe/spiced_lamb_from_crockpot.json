@@ -1,0 +1,14 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 4,
+  "ingredients": [
+    "minecraft:mutton",
+    "middle-earth:cardamom_pods",
+    "middle-earth:onion",
+    "middle-earth:flour"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:spiced_lamb"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.sevenstars.middleearth.mixin.coldsave",
+  "plugin": "net.sevenstars.middleearth.mixin.coldsave.ColdSaveMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ColdRegionFileMixin",
+    "ColdRegionStorageMixin",
+    "RegionBasedStorageAccessor",
+    "StorageIoWorkerAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

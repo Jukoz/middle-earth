@@ -195,8 +195,9 @@ public final class IslandRuinPiece extends StructurePiece implements FittedPiece
         if (r <= 2.5) {
             for (int y = floor; y < floor + 16; y++) kit.clear(x, y, z);
             double roll = kit.rand(x, 0, z, 3);
-            if (isFind(ax, az)) kit.find(x, floor - 1, z, false, "tol_fuin");
+            if (isFind(ax, az)) kit.find(x, floor - 1, z, net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_DIRT, "tol_fuin");
             else kit.set(x, floor - 1, z, roll < 0.5 ? Blocks.COARSE_DIRT.getDefaultState() : kit.weathered("gneiss_tiles", x, floor - 1, z, 0.3, 0.3));
+            if (!isFind(ax, az) && kit.rand(x, 2, z, 51) < 0.08) kit.heap(x, floor, z, "tol_fuin");
             return;
         }
         if (r <= 3.5) {
@@ -291,6 +292,10 @@ public final class IslandRuinPiece extends StructurePiece implements FittedPiece
             if (Math.abs(tx) <= 1 && Math.abs(tz) <= 1) {
                 if (isFind(ax, az)) kit.find(x, y - 1, z, false, "tol_fuin");
                 else kit.set(x, y - 1, z, kit.weathered("gneiss_tiles", x, y - 1, z, 0.3, 0.5));
+                if (Math.abs(tx) + Math.abs(tz) == 1 && kit.rand(x, 7, z, 55) < 0.2) {
+                    kit.heap(x, y, z, "tol_fuin");
+                    return;
+                }
                 if (Math.abs(tx) == 1 && Math.abs(tz) == 1 && kit.rand(x, 3, z, 27) < 0.75) {
                     int h = 1 + (int) (kit.rand(x, 4, z, 29) * 2);
                     for (int c = y; c < y + h; c++) kit.set(x, c, z, RuinKit.block("delduwath_pine_fence"));
@@ -365,6 +370,7 @@ public final class IslandRuinPiece extends StructurePiece implements FittedPiece
             if (isFind(ax, az)) kit.find(x, floor - 1, z, false, "eregion");
             else kit.set(x, floor - 1, z, r < 0.25 ? Blocks.COARSE_DIRT.getDefaultState() : kit.weathered("limestone_tiles", x, floor - 1, z, 0.35, 0.2));
             if (ax == -5 && az == -2) kit.set(x, floor, z, Blocks.CAMPFIRE.getDefaultState().with(Properties.LIT, false));
+            else if (!isFind(ax, az) && kit.rand(x, 2, z, 81) < 0.05) kit.heap(x, floor, z, "eregion");
             else if (kit.rand(x, 1, z, 79) < 0.05) kit.set(x, floor, z, RuinKit.block("holly_leaves").with(Properties.PERSISTENT, true));
             return;
         }
@@ -424,7 +430,9 @@ public final class IslandRuinPiece extends StructurePiece implements FittedPiece
         int y = kit.ground(x, z);
         double roll = kit.rand(x, 0, z, 37);
         boolean dais = ax >= 6 && ax <= 9 && Math.abs(az) <= 3;
-        if (isFind(ax, az)) kit.find(x, y, z, kit.rand(x, 5, z, 37) < 0.5, "sunken_ruin");
+        double drift = kit.rand(x, 5, z, 37);
+        if (isFind(ax, az) && drift < 0.33) kit.find(x, y, z, net.sevenstars.middleearth.block.special.ruintraps.RuinTrapBlocks.BURIED_SILT, "sunken_ruin");
+        else if (isFind(ax, az)) kit.find(x, y, z, drift < 0.66, "sunken_ruin");
         else if (roll < 0.6) kit.set(x, y, z, kit.weathered("calcite_tiles", x, y, z, 0.35, 0.25));
         else kit.set(x, y, z, Blocks.SAND.getDefaultState());
         if (dais) {
@@ -447,6 +455,10 @@ public final class IslandRuinPiece extends StructurePiece implements FittedPiece
             return;
         }
         if (!water(kit, x, y + 1, z)) return;
+        if (!isFind(ax, az) && kit.rand(x, 6, z, 57) < 0.04) {
+            kit.heap(x, y + 1, z, "sunken_ruin");
+            return;
+        }
         double weed = kit.rand(x, 3, z, 47);
         if (weed < 0.05 && Math.abs(az) >= 5) {
             int h = 2 + (int) (kit.rand(x, 4, z, 49) * 5);

@@ -1,0 +1,11 @@
+{
+  "brew": "middle-earth:red_wine",
+  "name": "Old Winyards",
+  "made_by": "Shire brewers",
+  "job": "middle-earth:brewer",
+  "factions": [
+    "shire",
+    "hobbit"
+  ],
+  "grades": 2
+}

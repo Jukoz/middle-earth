@@ -10,7 +10,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:sunk_noldor_helmet",
+          "name": "middle-earth:broken_feanorian_helmet",
           "weight": 4,
           "functions": [
             {

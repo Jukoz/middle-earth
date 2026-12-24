@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SsS",
+    "S S"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "s": "minecraft:string"
+  },
+  "result": {
+    "id": "middle-earth:drying_rack",
+    "count": 1
+  }
+}

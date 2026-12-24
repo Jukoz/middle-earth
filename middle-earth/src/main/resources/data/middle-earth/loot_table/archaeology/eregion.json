@@ -7,17 +7,22 @@
         {
           "type": "minecraft:item",
           "name": "middle-earth:noldorin_pottery_shard",
-          "weight": 30
+          "weight": 26
         },
         {
           "type": "minecraft:item",
           "name": "middle-earth:noldorin_mosaic_tile",
-          "weight": 22
+          "weight": 18
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:copper_coin",
+          "weight": 6
         },
         {
           "type": "minecraft:item",
           "name": "middle-earth:silver_coin",
-          "weight": 10
+          "weight": 1
         },
         {
           "type": "minecraft:item",
@@ -26,17 +31,62 @@
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:eregion_seal",
+          "name": "middle-earth:edhel_steel_nugget",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:quartz_shard",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:citrine_shard",
           "weight": 5
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:second_age_lindon_helmet",
+          "name": "middle-earth:raw_sapphire",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:raw_beryl",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:raw_moonstone",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:raw_opal",
           "weight": 1
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:second_age_lindon_boots",
+          "name": "middle-earth:eregion_seal",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_eregion_helmet",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_eregion_boots",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_eregion_sword",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "middle-earth:broken_eregion_spear",
           "weight": 1
         }
       ]

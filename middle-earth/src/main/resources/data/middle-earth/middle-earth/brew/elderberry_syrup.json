@@ -1,0 +1,14 @@
+{
+  "color": 5119560,
+  "strength": 0,
+  "nutrition": 2,
+  "saturation": 0.4,
+  "hot": true,
+  "effects": [
+    {
+      "id": "middle-earth:warmed",
+      "duration": 1200,
+      "amplifier": 0
+    }
+  ]
+}

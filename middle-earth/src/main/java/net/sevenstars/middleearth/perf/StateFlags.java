@@ -24,6 +24,11 @@ public final class StateFlags {
     private StateFlags() {
     }
 
+    /** Nothing to stand on: vines, hanging moss and roots, lichen, flowers and the like. */
+    public static boolean hangsLoose(BlockState s) {
+        return s.getCollisionShape(net.minecraft.world.EmptyBlockView.INSTANCE, net.minecraft.util.math.BlockPos.ORIGIN).isEmpty();
+    }
+
     public static boolean isLeaf(BlockState s) {
         return (flags(s) & LEAF) != 0;
     }

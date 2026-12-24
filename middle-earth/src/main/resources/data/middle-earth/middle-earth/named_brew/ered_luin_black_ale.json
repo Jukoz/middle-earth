@@ -1,0 +1,14 @@
+{
+  "brew": "middle-earth:stout",
+  "name": "Ered Luin Black Ale",
+  "made_by": "dwarf brewers of the Blue Mountains",
+  "job": "middle-earth:brewer",
+  "biomes": [
+    "middle-earth:blue_mountains",
+    "middle-earth:blue_mountains_base",
+    "middle-earth:blue_mountains_foothills",
+    "middle-earth:blue_mountains_high_lands",
+    "middle-earth:blue_mountains_peaks",
+    "middle-earth:blue_mountains_woods"
+  ]
+}

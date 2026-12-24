@@ -9,6 +9,7 @@ import net.sevenstars.middleearth.common.feature.ClientFeature;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.sevenstars.middleearth.features.wildlife.animals.*;
+import net.sevenstars.middleearth.features.wildlife.saddlebags.SaddlebagsClient;
 
 public class WildlifeClient implements ClientFeature {
     @Override
@@ -35,6 +36,15 @@ public class WildlifeClient implements ClientFeature {
         EntityRendererRegistry.register(EastAnimals.RAVEN, RavenRenderer::new);
         EntityRendererRegistry.register(EastAnimals.THRUSH, RavenRenderer::thrush);
         EntityRendererRegistry.register(EastAnimals.HERON, HeronRenderer::new);
+
+        EntityModelLayerRegistry.registerModelLayer(ShirePonyRenderer.LAYER, ShirePonyRenderer.Model::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ShirePonyRenderer.BABY_LAYER, ShirePonyRenderer.Model::getBabyTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(ShirePonyRenderer.SADDLE_LAYER, () -> ShirePonyRenderer.Model.getSaddleTexturedModelData(false));
+        EntityModelLayerRegistry.registerModelLayer(ShirePonyRenderer.BABY_SADDLE_LAYER, () -> ShirePonyRenderer.Model.getSaddleTexturedModelData(true));
+        EntityRendererRegistry.register(ShirePonies.SHIRE_PONY, ShirePonyRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(StoutsnoutRenderer.LAYER, StoutsnoutRenderer.Model::getTexturedModelData);
+        EntityRendererRegistry.register(Stoutsnouts.STOUTSNOUT_BOAR, StoutsnoutRenderer::new);
+        SaddlebagsClient.register();
     }
 
     private static final int SILVER_SAGE = 0xFFB3C1A2;

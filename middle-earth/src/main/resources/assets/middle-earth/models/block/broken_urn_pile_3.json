@@ -1,0 +1,232 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": true,
+  "textures": {
+    "sheet": "middle-earth:block/broken_urn_pile",
+    "particle": "middle-earth:block/broken_urn_pile"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        3,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.5,
+            0.0,
+            3.0,
+            1.5
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            0.0,
+            4.5,
+            1.5
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            1.5,
+            1.5,
+            2.25
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            1.5,
+            1.5,
+            3.0,
+            2.25
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            1.5,
+            4.5,
+            2.25
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            1.5,
+            6.0,
+            2.25
+          ],
+          "texture": "#sheet"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        3
+      ],
+      "to": [
+        4,
+        1,
+        6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.75,
+            2.25,
+            5.5,
+            3.0
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            2.25,
+            6.25,
+            3.0
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            3.0,
+            4.75,
+            3.25
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            4.75,
+            3.0,
+            5.5,
+            3.25
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            3.0,
+            6.25,
+            3.25
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            6.25,
+            3.0,
+            7.0,
+            3.25
+          ],
+          "texture": "#sheet"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          2.5,
+          0.5,
+          4.5
+        ]
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        11
+      ],
+      "to": [
+        6,
+        1,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10.5,
+            2.25,
+            11.25,
+            2.75
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            11.25,
+            2.25,
+            12.0,
+            2.75
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            10.0,
+            2.75,
+            10.5,
+            3.0
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            10.5,
+            2.75,
+            11.25,
+            3.0
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            11.25,
+            2.75,
+            11.75,
+            3.0
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            11.75,
+            2.75,
+            12.5,
+            3.0
+          ],
+          "texture": "#sheet"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          4.5,
+          0.5,
+          12.0
+        ]
+      }
+    }
+  ]
+}

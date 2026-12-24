@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "middle-earth:zigilaban_statue",
+  "result": {
+    "count": 1,
+    "id": "middle-earth:broken_zigilaban_statue"
+  }
+}

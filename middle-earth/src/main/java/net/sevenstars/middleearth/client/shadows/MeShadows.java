@@ -13,6 +13,7 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
@@ -39,6 +40,7 @@ import java.util.OptionalInt;
  * pixel with how dark full shade would leave it (only its sky light dims, so torchlight, caves and night keep vanilla
  * brightness and get only a lighter AO). A half-resolution pass works out the sun's reach and AO; a full-resolution
  * pass applies it.
+ * Shadows from torches and carried lights (MeLightShadows) ride the same two passes, in any dimension.
  * Visual only: no light level changes. Steps aside for an Iris shader pack. -Dmiddleearth.shadows=false turns it off.
  */
 @Environment(EnvType.CLIENT)
@@ -63,6 +65,8 @@ public final class MeShadows {
             .withUniform("MeHorizonGrid", UniformType.UNIFORM_BUFFER)
             .withSampler("Skyline")
             .withSampler("SkylineOld")
+            .withUniform("MeLightShadows", UniformType.UNIFORM_BUFFER)
+            .withSampler("LightAtlas")
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
             .withCull(false)
@@ -101,7 +105,7 @@ public final class MeShadows {
     private static final Matrix4f PROJECTION = new Matrix4f();
     private static boolean registered;
 
-    private static MappableRingBuffer contactUbo, applyUbo, mapsUbo, horizonUbo;
+    private static MappableRingBuffer contactUbo, applyUbo, mapsUbo, horizonUbo, lightsUbo;
     private static final GpuTiming TOTAL = new GpuTiming(""), MAPS = new GpuTiming("maps ");
     private static GpuTexture scene, half;
     private static GpuTextureView sceneView, halfView;
@@ -117,6 +121,12 @@ public final class MeShadows {
             registered = true;
             // after opaque terrain, before entities: their blob shadows and translucent layers blend into the tag
             WorldRenderEvents.BEFORE_ENTITIES.register(context -> draw());
+            // leaving a world frees the maps and lets go of the old world
+            ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+                close();
+                MeShadowMaps.forgetWorld();
+                MeLightShadows.forgetWorld();
+            }));
         }
     }
 
@@ -134,22 +144,32 @@ public final class MeShadows {
             close();
             return;
         }
-        int level = level();
-        if (level <= 0 || !world.getDimension().hasSkyLight()) {
+        // the sun's shadows only where there is a sky; light-source shadows anywhere
+        int level = world.getDimension().hasSkyLight() ? level() : 0;
+        int lightLevel = MeLightShadows.level();
+        if (level <= 0 && lightLevel <= 0) {
             clearTag(client.getFramebuffer());
             close();
             return;
         }
         float tickProgress = client.getRenderTickCounter().getTickProgress(false);
 
-        // the sun (or the moon by night) along the same path the clouds light themselves by
-        float phi = skyAngle(world.getTimeOfDay(), tickProgress) * MathHelper.TAU;
-        float sunX = -MathHelper.sin(phi), sunY = MathHelper.cos(phi);
-        boolean day = sunY > -0.05f;
-        float elevation = Math.abs(sunY);
-        float strength = (day ? 0.9f : 0.35f) * MathHelper.clamp(elevation * 5f - 0.1f, 0f, 1f);
-        strength *= 1f - 0.8f * world.getRainGradient(tickProgress);
-        Vector3f light = new Vector3f(day ? sunX : -sunX, day ? sunY : -sunY, 0).normalize();
+        float strength = 0;
+        boolean day = true;
+        Vector3f light = new Vector3f(0, 1, 0);
+        if (level > 0) {
+            // the sun (or the moon by night) along the same path the clouds light themselves by
+            float phi = skyAngle(world.getTimeOfDay(), tickProgress) * MathHelper.TAU;
+            float sunX = -MathHelper.sin(phi), sunY = MathHelper.cos(phi);
+            day = sunY > -0.05f;
+            float elevation = Math.abs(sunY);
+            strength = (day ? 0.9f : 0.35f) * MathHelper.clamp(elevation * 5f - 0.1f, 0f, 1f);
+            strength *= 1f - 0.8f * world.getRainGradient(tickProgress);
+            light.set(day ? sunX : -sunX, day ? sunY : -sunY, 0).normalize();
+        } else {
+            MeShadowMaps.close();
+            TerrainHorizons.closeGrid();
+        }
         Vector3f sun = VIEW.transformDirection(new Vector3f(light)).normalize();
 
         int steps = level >= 4 ? 16 : level >= 2 ? 12 : 8;
@@ -157,8 +177,12 @@ public final class MeShadows {
         float reach = level >= 4 ? 1.3f : 1f;
         float fadeDistance = level >= 4 ? 160 : 96;
 
+        Vec3d cam = client.gameRenderer.getCamera().getCameraPos();
+        PassTimer.begin("light shadows");
+        MeLightShadows.update(client, world, lightLevel, cam, tickProgress);
+        PassTimer.end("light shadows");
         Framebuffer main = client.getFramebuffer();
-        if (strength <= 0.01f && !ao) {
+        if (strength <= 0.01f && !ao && !MeLightShadows.active()) {
             clearTag(main);
             return;
         }
@@ -177,17 +201,19 @@ public final class MeShadows {
             applyUbo = new MappableRingBuffer(() -> "ME shadow apply UBO", 130, APPLY_UBO);
             mapsUbo = new MappableRingBuffer(() -> "ME shadow maps UBO", 130, MeShadowMaps.UBO_SIZE);
             horizonUbo = new MappableRingBuffer(() -> "ME shadow skyline UBO", 130, TerrainHorizons.UBO_SIZE);
+            lightsUbo = new MappableRingBuffer(() -> "ME light shadows UBO", 130, MeLightShadows.UBO_SIZE);
         }
 
         PassTimer.begin("shadows");
         TOTAL.begin();
-        // the baked skyline: the far view reads the sun from here, the real land past the maps reads the grid round the camera
-        Vec3d cam = client.gameRenderer.getCamera().getCameraPos();
-        TerrainHorizons.frame(light, strength, level, day);
-        // the grid reads Middle-earth's height map, so only there, and only where the far view would draw it too
-        if (client.isIntegratedServerRunning() && net.sevenstars.middleearth.features.generation.dimension.DimensionRegistryME.isInMiddleEarth(world)) {
-            TerrainHorizons.updateGrid(cam, level);
-        } else TerrainHorizons.closeGrid();
+        if (level > 0) {
+            // the baked skyline: the far view reads the sun from here, the real land past the maps reads the grid round the camera
+            TerrainHorizons.frame(light, strength, level, day);
+            // the grid reads Middle-earth's height map, so only there, and only where the far view would draw it too
+            if (client.isIntegratedServerRunning() && net.sevenstars.middleearth.features.generation.dimension.DimensionRegistryME.isInMiddleEarth(world)) {
+                TerrainHorizons.updateGrid(cam, level);
+            } else TerrainHorizons.closeGrid();
+        }
         // the shadow maps (Medium and up) while the sun or moon is up enough to cast
         if (level < 2) MeShadowMaps.close();
         else if (strength > 0.01f) {
@@ -206,6 +232,9 @@ public final class MeShadows {
             // the grid takes over where the outermost shadow map ends, or past the contact shadows without maps
             float start = MeShadowMaps.reach() > 0 ? MeShadowMaps.reach() / 1.42f : fadeDistance;
             TerrainHorizons.writeGridUniforms(mapped.data(), VIEW, cam, start);
+        }
+        try (var mapped = encoder.mapBuffer(lightsUbo.getBlocking(), false, true)) {
+            MeLightShadows.writeUniforms(mapped.data(), VIEW, cam);
         }
         encoder.copyTextureToTexture(main.getColorAttachment(), scene, 0, 0, 0, 0, 0, w, h);
         Matrix4f inverse = new Matrix4f(PROJECTION).invert();
@@ -228,6 +257,8 @@ public final class MeShadows {
             MeShadowMaps.bind(pass, main.getDepthAttachmentView());
             pass.setUniform("MeHorizonGrid", horizonUbo.getBlocking());
             TerrainHorizons.bindGrid(pass, main.getDepthAttachmentView());
+            pass.setUniform("MeLightShadows", lightsUbo.getBlocking());
+            MeLightShadows.bind(pass, main.getDepthAttachmentView());
             pass.bindTexture("SceneSampler", sceneView, nearest);
             pass.draw(0, 3);
         }
@@ -243,6 +274,7 @@ public final class MeShadows {
         applyUbo.rotate();
         mapsUbo.rotate();
         horizonUbo.rotate();
+        lightsUbo.rotate();
         TOTAL.end(level, w, h);
         PassTimer.end("shadows");
     }
@@ -258,6 +290,7 @@ public final class MeShadows {
     private static void close() {
         MeShadowMaps.close();
         TerrainHorizons.closeGrid();
+        MeLightShadows.close();
         closeTargets();
     }
 

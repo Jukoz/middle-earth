@@ -46,6 +46,12 @@ public final class MeCloudRenderer {
     private static final double WIND_PERIOD = 50400; // a common multiple of the noise scales in the shader
     // the noise offset the local wind has carried the clouds by, and the way the wind blows, eased over ~20 s
     private static double windOffX, windOffZ, windLast = -1;
+    // no front and no change of the fair-weather cover turns the whole sky faster than this: a front coming into the
+    // eight drawn or leaving them fades over it, as the cover does when the camera moves on; a teleport starts afresh
+    private static final float EASE_SECONDS = 30;
+    private static final it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap shownFronts = new it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap();
+    private static float shownFair = -1;
+    private static double easeX = Double.NaN, easeZ = Double.NaN;
     private static float windDownX = 0.94f, windDownZ = 0.34f;
 
     public static final RenderPipeline PIPELINE = RenderPipeline.builder()
@@ -62,13 +68,16 @@ public final class MeCloudRenderer {
             .withSampler("TerrainSampler")
             .withSampler("ReekSampler")
             .withSampler("LodDepthSampler")
+            .withSampler("WeatherSmoothSampler")
+            .withSampler("TintSmoothSampler")
+            .withSampler("BaseSmoothSampler")
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withDepthWrite(false)
             .withCull(false)
             .withVertexFormat(VertexFormats.EMPTY, VertexFormat.DrawMode.TRIANGLES)
             .build();
 
-    public static final RenderPipeline BLUR = RenderPipeline.builder()
+    public static final RenderPipeline BLUR =RenderPipeline.builder()
             .withLocation(Identifier.of(MiddleEarth.MOD_ID, "pipeline/me_clouds_blur"))
             .withVertexShader(Identifier.of(MiddleEarth.MOD_ID, "core/me_clouds"))
             .withFragmentShader(Identifier.of(MiddleEarth.MOD_ID, "core/me_clouds_blur"))
@@ -242,10 +251,16 @@ public final class MeCloudRenderer {
             fronts = new java.util.ArrayList<>();
         }
         fronts.sort(java.util.Comparator.comparingDouble(fr -> Math.hypot(fr.x() - camera.x, fr.z() - camera.z) - fr.radius()));
+        boolean jumped = !(Math.hypot(camera.x - easeX, camera.z - easeZ) <= 1500);
+        easeX = camera.x;
+        easeZ = camera.z;
+        fronts = forced != null ? fronts : easeFronts(fronts, dt, jumped);
         int frontCount = Math.min(8, fronts.size());
         float stormMax = 0;
         for (int f = 0; f < frontCount; f++) if (fronts.get(f).storm()) stormMax = Math.max(stormMax, fronts.get(f).strength());
-        float fair = forced != null ? forced[2] : WeatherFronts.fair(camera.x, camera.z, tick);
+        float fairNow = WeatherFronts.fair(camera.x, camera.z, tick);
+        shownFair = jumped || shownFair < 0 ? fairNow : approach(shownFair, fairNow, (float) dt / EASE_SECONDS);
+        float fair = forced != null ? forced[2] : shownFair;
         if (forced != null) stormMax = forced[1];
         float[][] ground = weather.terrainChannels();
         if (ground != null) {
@@ -359,6 +374,9 @@ public final class MeCloudRenderer {
             pass.bindTexture("TerrainSampler", weather.terrainView(), clamp);
             pass.bindTexture("ReekSampler", weather.reekView(), clamp);
             pass.bindTexture("LodDepthSampler", lodDepth != null ? lodDepth : main.getDepthAttachmentView(), nearest);
+            pass.bindTexture("WeatherSmoothSampler", weather.weatherSmoothView(), clamp);
+            pass.bindTexture("TintSmoothSampler", weather.tintSmoothView(), clamp);
+            pass.bindTexture("BaseSmoothSampler", weather.baseSmoothView(), clamp);
             pass.draw(0, 3);
         }
         // blend this frame into the reprojected history
@@ -426,5 +444,34 @@ public final class MeCloudRenderer {
         n = (n ^ (n >>> 33)) * 0xff51afd7ed558ccdL;
         n = (n ^ (n >>> 33)) * 0xc4ceb9fe1a85ec53L;
         return ((n ^ (n >>> 33)) >>> 40) / (float) (1L << 24);
+    }
+    // the fronts as drawn: each eased toward its strength if among the nearest eight, toward nothing if not
+    private static java.util.List<WeatherFronts.Front> easeFronts(java.util.List<WeatherFronts.Front> nearestFirst, double dt, boolean jumped) {
+        int n = nearestFirst.size();
+        float[] prev = new float[n], target = new float[n];
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            WeatherFronts.Front f = nearestFirst.get(i);
+            target[i] = i < 8 ? f.strength() : 0;
+            prev[i] = jumped ? target[i] : shownFronts.getOrDefault(f.id(), 0f);
+            order[i] = i;
+        }
+        java.util.Arrays.sort(order, (a, b) -> prev[a] != prev[b] ? Float.compare(prev[b], prev[a]) : Integer.compare(a, b));
+        shownFronts.clear();
+        java.util.List<WeatherFronts.Front> drawn = new java.util.ArrayList<>(8);
+        float rate = (float) dt / EASE_SECONDS;
+        for (int k = 0; k < n && drawn.size() < 8; k++) {
+            int i = order[k];
+            float shown = approach(prev[i], target[i], rate);
+            if (shown < 0.002f) continue;
+            WeatherFronts.Front f = nearestFirst.get(i);
+            shownFronts.put(f.id(), shown);
+            drawn.add(new WeatherFronts.Front(f.id(), f.x(), f.z(), f.radius(), shown, f.kind(), f.dirX(), f.dirZ()));
+        }
+        return drawn;
+    }
+
+    private static float approach(float v, float to, float step) {
+        return v < to ? Math.min(to, v + step) : Math.max(to, v - step);
     }
 }

@@ -177,10 +177,40 @@ final class LodTiles {
             buf.flip();
             return buf;
         }
+
+        // a smooth tile's surface is one shared (CELLS + 1)^2 vertex grid; everything written after it is plain quads.
+        // Returns the triangles for both, in the same corner order the quad index buffer uses, or null for a quad-only mesh.
+        ByteBuffer indices() {
+            if (gridVerts == 0) return null;
+            int verts = buf.position() / VERTEX_BYTES;
+            int quadVerts = verts - gridVerts;
+            int count = CELLS * CELLS * 6 + quadVerts / 4 * 6;
+            boolean wide = verts > 0xFFFF;
+            ByteBuffer out = MemoryUtil.memAlloc(count * (wide ? 4 : 2));
+            int row = CELLS + 1;
+            for (int j = 0; j < CELLS; j++) {
+                for (int i = 0; i < CELLS; i++) {
+                    int a = j * row + i, b = a + 1, d = a + row, e = d + 1;
+                    index(out, wide, a, d, e, b);
+                }
+            }
+            for (int q = gridVerts; q + 3 < verts; q += 4) index(out, wide, q, q + 1, q + 2, q + 3);
+            out.flip();
+            return out;
+        }
+
+        private static void index(ByteBuffer out, boolean wide, int a, int b, int c, int d) {
+            for (int v : new int[]{a, b, c, c, d, a}) {
+                if (wide) out.putInt(v);
+                else out.putShort((short) v);
+            }
+        }
+
+        int gridVerts;
     }
 
-    /** terrain quads, and tree card quads (null when none), in native buffers the caller uploads and frees */
-    record Output(ByteBuffer terrain, ByteBuffer trees) {
+    /** terrain vertices with their triangles (null for plain quads), and tree card quads (null when none), in native buffers the caller uploads and frees */
+    record Output(ByteBuffer terrain, ByteBuffer indices, ByteBuffer trees) {
     }
 
     /** Off-thread: the tile's terrain and tree cards. */
@@ -349,9 +379,14 @@ final class LodTiles {
 
         Mesh mesh = new Mesh(level);
         mesh.horizon = horizon;
-        if (blocky) blockyMesh(mesh, cell, x0, z0, cols, top, colour, side, water);
-        else smoothMesh(mesh, cell, x0, z0, cols, top, colour, water);
-        if (level < BUILT_LEVELS) buildings(mesh, level, cell, x0, z0);
+        try {
+            if (blocky) blockyMesh(mesh, cell, x0, z0, cols, top, colour, side, water);
+            else smoothMesh(mesh, cell, x0, z0, cols, top, colour, water);
+            if (level < BUILT_LEVELS) buildings(mesh, level, cell, x0, z0);
+        } catch (Throwable t) {
+            MemoryUtil.memFree(mesh.buf);
+            throw t;
+        }
         ByteBuffer cardData = null;
         int farTrees = net.sevenstars.middleearth.client.settings.MeOptions.farTrees();
         if (silhouettes && farTrees > 0 && level < (farTrees == 1 ? CARD_LEVELS : GREAT_CARD_LEVELS)) {
@@ -366,9 +401,15 @@ final class LodTiles {
             }
             cardData = cards.finish();
         } else if (!silhouettes && level < TREE_LEVELS) {
-            trees(mesh, level, cell, x0, z0, cols, top, trees, water, registry, map);
+            try {
+                trees(mesh, level, cell, x0, z0, cols, top, trees, water, registry, map);
+            } catch (Throwable t) {
+                MemoryUtil.memFree(mesh.buf);
+                throw t;
+            }
         }
-        return new Output(mesh.finish(), cardData);
+        ByteBuffer indices = mesh.indices();
+        return new Output(mesh.finish(), indices, cardData);
     }
 
     static final int BUILT_LEVELS = 5;
@@ -464,16 +505,19 @@ final class LodTiles {
 
     private static void smoothMesh(Mesh m, int cell, int x0, int z0, int cols, float[] top, int[] colour, boolean[] water) {
         float skirt = 2f * cell;
+        // each grid vertex carries the mean block-face shade of the slope around it, so shading runs smoothly across
+        // the mesh's triangles; the shader only adds the stair strips on top of it. Neighbouring cells share them.
+        for (int j = 0; j <= CELLS; j++) {
+            for (int i = 0; i <= CELLS; i++) {
+                int a = j * cols + i;
+                m.v(x0 + i * cell, top[a], z0 + j * cell, colour[a], stairShade(top, cols, i, j, cell));
+            }
+        }
+        m.gridVerts = (CELLS + 1) * (CELLS + 1);
         for (int j = 0; j < CELLS; j++) {
             for (int i = 0; i < CELLS; i++) {
                 int a = j * cols + i, b = a + 1, d = a + cols, e = d + 1;
                 float ax = x0 + i * cell, az = z0 + j * cell, bx = ax + cell, bz = az + cell;
-                // each vertex carries the mean block-face shade of the slope around it, so shading runs smoothly
-                // across the mesh's triangles; the shader only adds the stair strips on top of it
-                m.v(ax, top[a], az, colour[a], stairShade(top, cols, i, j, cell));
-                m.v(ax, top[d], bz, colour[d], stairShade(top, cols, i, j + 1, cell));
-                m.v(bx, top[e], bz, colour[e], stairShade(top, cols, i + 1, j + 1, cell));
-                m.v(bx, top[b], az, colour[b], stairShade(top, cols, i + 1, j, cell));
                 // skirts carry the ground's own shade, so a sliver of one at a tile seam doesn't show as a dark line
                 if (i == 0 && !(water[a] && water[d])) m.quad(new float[]{ax, top[a] - skirt, az}, new float[]{ax, top[d] - skirt, bz}, new float[]{ax, top[d], bz}, new float[]{ax, top[a], az}, colour[a], stairShade(top, cols, i, j, cell));
                 if (i == CELLS - 1 && !(water[b] && water[e])) m.quad(new float[]{bx, top[b] - skirt, az}, new float[]{bx, top[b], az}, new float[]{bx, top[e], bz}, new float[]{bx, top[e] - skirt, bz}, colour[b], stairShade(top, cols, i + 1, j, cell));

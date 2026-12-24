@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "middle-earth:block/ithildin_inlaid_chiseled_izheraban_tiles"
+    },
+    "lit=true": {
+      "model": "middle-earth:block/ithildin_inlaid_chiseled_izheraban_tiles_lit"
+    }
+  }
+}

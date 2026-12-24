@@ -360,10 +360,8 @@ public final class RiverCaves {
             return x >= minX && x <= maxX && z >= minZ && z <= maxZ;
         }
 
-        // the lowest y of this column that is quiet
-        int quietFrom(int x, int z) {
-            return Integer.MAX_VALUE;
-        }
+        // the lowest y of this column that is quiet: every piece keeps other caves off its water
+        abstract int quietFrom(int x, int z);
     }
 
     record Node(float x, float z, float w, float h, int bank, int depth) {
@@ -543,7 +541,7 @@ public final class RiverCaves {
             this.radius = radius;
             this.lowY = water - 4;
             this.highY = water + POOL_BANK_TOP;
-            int reach = (int) Math.ceil(radius + POOL_BANK_MAX) + 1;
+            int reach = (int) Math.ceil(radius + POOL_BANK_MAX + QUIET) + 1;
             this.minX = (int) x - reach;
             this.maxX = (int) x + reach;
             this.minZ = (int) z - reach;
@@ -560,6 +558,12 @@ public final class RiverCaves {
                 return -dy < 1 + 2 * (1 - sq(d / radius)) ? WATER : NONE;
             }
             return d < radius + (dy - 1) * POOL_BANK ? AIR : NONE;
+        }
+
+        @Override
+        int quietFrom(int bx, int bz) {
+            if (!super.reaches(bx, bz)) return Integer.MAX_VALUE;
+            return sq(bx + 0.5f - x) + sq(bz + 0.5f - z) < sq(radius + POOL_BANK_MAX + QUIET) ? water - 4 - QUIET : Integer.MAX_VALUE;
         }
     }
 }

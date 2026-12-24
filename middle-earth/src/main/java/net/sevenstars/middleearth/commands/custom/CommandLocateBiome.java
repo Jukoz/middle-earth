@@ -43,8 +43,7 @@ public class CommandLocateBiome {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         dispatcher.register(CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
-                .then(CommandManager.literal(LOCATE)
+                .then(CommandManager.literal(LOCATE).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                 .then(CommandManager.literal(BIOME)
                 .then(CommandManager.argument(BIOME, IdentifierArgumentType.identifier())
                 .suggests(new MapBiomeSuggestionProvider())

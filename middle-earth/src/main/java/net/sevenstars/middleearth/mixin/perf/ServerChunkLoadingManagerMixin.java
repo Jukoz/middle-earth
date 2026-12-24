@@ -93,11 +93,12 @@ public abstract class ServerChunkLoadingManagerMixin {
     private java.util.concurrent.CompletableFuture<?> middleearth$serializeOnSavers(java.util.function.Supplier<?> supplier, java.util.concurrent.Executor vanilla,
                                                                                  Operation<java.util.concurrent.CompletableFuture<?>> original) {
         // compressed here as well, so the world's single disk thread only writes bytes (see PrecompressedChunks)
-        java.util.function.Supplier<?> encoding = () -> {
+        // each save takes one of the core budget's save permits while it runs
+        java.util.function.Supplier<?> encoding = () -> net.sevenstars.middleearth.perf.cpu.CoreBudget.SAVES.run(() -> {
             Object nbt = supplier.get();
             if (nbt instanceof net.minecraft.nbt.NbtCompound compound) net.sevenstars.middleearth.perf.PrecompressedChunks.encode(compound);
             return nbt;
-        };
+        });
         java.util.concurrent.CompletableFuture<?> packing = original.call(encoding, MIDDLEEARTH$SERIALIZERS);
         middleearth$packing = packing;
         return packing;

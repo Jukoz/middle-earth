@@ -41,16 +41,14 @@ public class CommandCustomEquipment {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
-                .then(literal(EQUIPMENT)
+                .then(literal(EQUIPMENT).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                     .then(literal(BACK_ATTACHMENT)
                         .then(argument(BACK_ATTACHMENT_VALUE, StringArgumentType.string())
                                 .suggests(new AllBackAttachmentsSuggestionProvider())
                                 .executes(CommandCustomEquipment::setBackAttachment)))));
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
-                .then(literal(EQUIPMENT)
+                .then(literal(EQUIPMENT).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                     .then(literal(HELMET_ATTACHMENT)
                         .then(argument(HELMENT_ATTACHMENT_VALUE, StringArgumentType.string())
                                 .suggests(new AllHelmetAttachmentsSuggestionProvider())

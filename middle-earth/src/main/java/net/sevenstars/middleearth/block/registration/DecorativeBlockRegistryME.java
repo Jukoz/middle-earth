@@ -530,6 +530,8 @@ public class DecorativeBlockRegistryME {
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.WHITE_SPRUCE_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
     public static final Block POTTED_WILLOW_SAPLING = registerBlock("potted_willow_sapling",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.WILLOW_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
+    public static final Block POTTED_UMBRELLA_THORN_SAPLING = registerBlock("potted_umbrella_thorn_sapling",
+            (settings) -> new FlowerPotBlock(NatureBlockRegistryME.UMBRELLA_THORN_SAPLING, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));
 
     public static final Block POTTED_GREEN_SHRUB = registerBlock("potted_green_shrub",
             (settings) -> new FlowerPotBlock(NatureBlockRegistryME.GREEN_SHRUB, settings),  AbstractBlock.Settings.create().breakInstantly().nonOpaque().pistonBehavior(PistonBehavior.DESTROY));

@@ -62,6 +62,7 @@ public class MineablePickaxe {
             add(DecorativeBlockRegistryME.PUMICE_STATUE);
             add(DecorativeBlockRegistryME.TUFF_STATUE);
             add(DecorativeBlockRegistryME.ZIGILABAN_STATUE);
+            net.sevenstars.middleearth.block.registration.StatueRemnantsME.ALL.forEach(r -> add(r.block()));
 
             add(DecorativeBlockRegistryME.CRUDE_ROD);
             add(DecorativeBlockRegistryME.TREATED_STEEL_ROD);

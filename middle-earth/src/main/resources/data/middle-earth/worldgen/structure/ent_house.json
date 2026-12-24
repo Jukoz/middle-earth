@@ -1,0 +1,7 @@
+{
+  "type": "middle-earth:ent_house",
+  "biomes": "#middle-earth:has_structure/ent_house",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

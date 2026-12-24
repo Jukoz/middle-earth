@@ -130,6 +130,14 @@ public class QuenchingBarrelBlock extends Block {
             return change(world, pos, state, player, hand, stack, with(state, Content.WATER, level - 1),
                 PotionContentsComponent.createStack(Items.POTION, Potions.WATER), SoundEvents.ITEM_BOTTLE_FILL, GameEvent.FLUID_PICKUP);
         }
+        if (OilCauldron.pourable(stack) && (empty || content == Content.OIL && level < FULL)) {
+            return change(world, pos, state, player, hand, stack, with(state, Content.OIL, level + 1),
+                new ItemStack(Items.GLASS_BOTTLE), SoundEvents.ITEM_BOTTLE_EMPTY, GameEvent.FLUID_PLACE);
+        }
+        if (stack.isOf(Items.GLASS_BOTTLE) && content == Content.OIL && level > 0) {
+            return change(world, pos, state, player, hand, stack, with(state, Content.OIL, level - 1),
+                new ItemStack(SmithingItems.OIL_BOTTLE), SoundEvents.ITEM_BOTTLE_FILL, GameEvent.FLUID_PICKUP);
+        }
         return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
     }
 

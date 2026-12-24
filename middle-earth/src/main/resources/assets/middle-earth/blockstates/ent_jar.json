@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "content=water,level=0": {
+      "model": "middle-earth:block/ent_jar"
+    },
+    "content=water,level=1": {
+      "model": "middle-earth:block/ent_jar_level_1"
+    },
+    "content=water,level=2": {
+      "model": "middle-earth:block/ent_jar_level_2"
+    },
+    "content=water,level=3": {
+      "model": "middle-earth:block/ent_jar_level_3"
+    },
+    "content=water,level=4": {
+      "model": "middle-earth:block/ent_jar_level_4"
+    },
+    "content=deep_root,level=0": {
+      "model": "middle-earth:block/ent_jar"
+    },
+    "content=deep_root,level=1": {
+      "model": "middle-earth:block/ent_jar_level_1"
+    },
+    "content=deep_root,level=2": {
+      "model": "middle-earth:block/ent_jar_level_2"
+    },
+    "content=deep_root,level=3": {
+      "model": "middle-earth:block/ent_jar_level_3"
+    },
+    "content=deep_root,level=4": {
+      "model": "middle-earth:block/ent_jar_level_4"
+    },
+    "content=clear_spring,level=0": {
+      "model": "middle-earth:block/ent_jar"
+    },
+    "content=clear_spring,level=1": {
+      "model": "middle-earth:block/ent_jar_level_1"
+    },
+    "content=clear_spring,level=2": {
+      "model": "middle-earth:block/ent_jar_level_2"
+    },
+    "content=clear_spring,level=3": {
+      "model": "middle-earth:block/ent_jar_level_3"
+    },
+    "content=clear_spring,level=4": {
+      "model": "middle-earth:block/ent_jar_level_4"
+    }
+  }
+}

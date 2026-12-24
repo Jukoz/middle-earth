@@ -41,7 +41,16 @@ public final class PerfSettings {
             new Key("lookahead", "true", "Start generating chunks ahead of moving players"),
             new Key("saveHandoff", "true", "Hand chunk saves to the disk thread only once packed"),
             new Key("maxSavesInFlight", "256", "Most chunk saves queued at once"),
-            new Key("chunkLoadSlots", "auto", "Player chunk requests loading at once; auto is two per CPU thread"));
+            new Key("chunkLoadSlots", "auto", "Player chunk requests loading at once; auto is two per CPU thread"),
+            new Key("coldSaves", "false", "Pack Middle-earth regions nobody has visited for a while into smaller files while the server is idle (no block changes)"),
+            new Key("coldAfterHours", "72", "Hours since a region was last saved before it may be packed"),
+            new Key("coldKeepRegions", "2", "Regions (512 blocks each) around every player that are never packed"),
+            new Key("pregenMaxPlayers", "20", "Pre-generation waits while more players than this are online (dedicated servers)"),
+            new Key("pregenMaxTickMs", "40", "Pre-generation starts no new chunks while ticks average longer than this"),
+            new Key("pregenFullSpeedWhenEmpty", "true", "Pre-generate at full speed while nobody is online"),
+            new Key("cpuAllocator", "watch", "One budget of worker cores shared by all background work: watch reports what it would do, on makes server work (world generation, chunk saves, cold packing) follow it, off turns it off"),
+            new Key("cpuReserve", "-1", "Cores kept free for the main threads and the system; -1 picks automatically"),
+            new Key("memory", "adaptive", "adaptive lets the Java heap shrink back to what the server uses while it is quiet and grow freely under load; fixed leaves the launcher's memory settings alone"));
 
     private static Properties file;
 

@@ -97,10 +97,16 @@ public final class WeatherSetup implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(levers()));
     }
 
+    /** set by /weather: the next change of the global weather comes in at the command's faster pace */
+    public static volatile boolean commanded;
+
     /** starts a new phase schedule whenever the global weather's target changes, and tells every player */
     private static void tickClock(MinecraftServer s) {
         ServerWorld w = s.getOverworld();
         if (w == null) return;
+        // a /weather command sets the weather within this tick: the flag never outlives it
+        boolean byCommand = commanded;
+        commanded = false;
         long tick = w.getTime();
         var props = w.getLevelProperties();
         float rain = props.isRaining() ? 1 : 0, thunder = props.isRaining() && props.isThundering() ? 1 : 0;
@@ -112,7 +118,7 @@ public final class WeatherSetup implements ModInitializer {
         if (c.toRain() == rain && c.toThunder() == thunder) return;
         Climate.Precip p = WeatherOverrides.current().precip();
         boolean snow = p == Climate.Precip.SNOW || p == Climate.Precip.SLEET || p == Climate.Precip.FREEZING_RAIN;
-        WeatherClock n = c.next(tick, rain, thunder, WeatherClock.buildTicks(thunder > 0, snow));
+        WeatherClock n = c.next(tick, rain, thunder, WeatherClock.buildTicks(thunder > 0, snow, byCommand));
         WeatherClock.setServer(n);
         for (ServerPlayerEntity pl : s.getPlayerManager().getPlayerList()) ServerPlayNetworking.send(pl, new WeatherClock.Payload(n));
     }

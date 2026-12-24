@@ -110,6 +110,14 @@ public class SmithingItems {
     private static final ItemRegistrar RESOURCES = ItemRegistrar.forGroup(ItemGroupsME.RESOURCES_CONTENTS);
     public static final Item OIL_BUCKET = registerSimple(RESOURCES.register("oil_bucket", Item::new,
             new Item.Settings().recipeRemainder(Items.BUCKET).maxCount(1)));
+    public static final Item OIL_BOTTLE = registerSimple(RESOURCES.register("oil_bottle",
+            net.sevenstars.middleearth.features.smithing.item.OilBottleItem::new,
+            new Item.Settings().maxDamage(net.sevenstars.middleearth.features.smithing.item.OilBottleItem.QUENCHES)));
+
+    static {
+        // named "Bottle of Oil" in TranslationEntries.manualEntries rather than from its id
+        net.sevenstars.middleearth.datageneration.content.TranslationEntries.itemEntries.remove(OIL_BOTTLE);
+    }
 
     private static Item registerSimple(Item item) {
         SimpleItemModel.items.add(item);

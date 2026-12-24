@@ -1,0 +1,232 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": true,
+  "textures": {
+    "sheet": "middle-earth:block/bone_wreckage",
+    "particle": "middle-earth:block/bone_wreckage"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        1,
+        6
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.25,
+            0.0,
+            2.5,
+            0.25
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            0.0,
+            4.75,
+            0.25
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.25,
+            0.25,
+            0.5
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            2.5,
+            0.5
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            0.25,
+            2.75,
+            0.5
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            2.75,
+            0.25,
+            5.0,
+            0.5
+          ],
+          "texture": "#sheet"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          6.5,
+          0.5,
+          5.5
+        ]
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        9
+      ],
+      "to": [
+        13,
+        1,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.25,
+            0.0,
+            7.5,
+            0.25
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            0.0,
+            9.75,
+            0.25
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            0.25,
+            5.25,
+            0.5
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            5.25,
+            0.25,
+            7.5,
+            0.5
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            0.25,
+            7.75,
+            0.5
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            7.75,
+            0.25,
+            10.0,
+            0.5
+          ],
+          "texture": "#sheet"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          8.5,
+          0.5,
+          9.5
+        ]
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        11
+      ],
+      "to": [
+        12,
+        1,
+        15
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.0,
+            1.5,
+            6.25,
+            2.5
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            6.25,
+            1.5,
+            7.5,
+            2.5
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            2.5,
+            5.0,
+            2.75
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            5.0,
+            2.5,
+            6.25,
+            2.75
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            6.25,
+            2.5,
+            7.25,
+            2.75
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            2.5,
+            8.5,
+            2.75
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

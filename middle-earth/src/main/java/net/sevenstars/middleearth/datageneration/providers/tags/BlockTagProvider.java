@@ -425,6 +425,12 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         mineablePickaxe.add(BlockRegistryME.STONE_MYCELIUM);
 
         mineablePickaxe.add(DecorativeBlockRegistryME.FIRE_OF_ORTHANC);
+        mineablePickaxe.add(net.sevenstars.middleearth.features.entjars.EntJars.ENT_JAR);
+        mineablePickaxe.add(net.sevenstars.middleearth.features.boardgames.BoardGames.CARDOLAN_SOLDIERS_SLAB);
+        mineablePickaxe.add(net.sevenstars.middleearth.features.boardgames.BoardGames.DWARVEN_SOWING_SLAB);
+        mineablePickaxe.add(net.sevenstars.middleearth.features.boardgames.BoardGames.MERELS_BOARD);
+        mineablePickaxe.add(net.sevenstars.middleearth.features.remedies.Remedies.MORTAR);
+        mineableAxe.add(net.sevenstars.middleearth.features.drinks.DrinkIngredients.BUTTER_CHURN);
 
         mineablePickaxe.add(DecorativeBlockRegistryME.DWARVEN_LANTERN);
         mineablePickaxe.add(DecorativeBlockRegistryME.WALL_DWARVEN_LANTERN);
@@ -464,6 +470,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         mineableAxe.add(ArtisanBlocks.ORCISH_ARTISAN_TABLE);
         mineableAxe.add(InscriptionBlocks.INSCRIPTION_TABLE);
         mineableAxe.add(DecorativeBlockRegistryME.LAPIDARY_TABLE);
+        mineableAxe.add(net.sevenstars.middleearth.features.boardgames.BoardGames.NOLDORIN_KINGS_BOARD);
 
         mineablePickaxe.add(BlockRegistryME.BRICK_VERTICAL_SLAB);
         mineablePickaxe.add(BlockRegistryME.MUD_BRICK_VERTICAL_SLAB);

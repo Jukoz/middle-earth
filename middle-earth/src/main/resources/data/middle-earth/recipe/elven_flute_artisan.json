@@ -1,0 +1,16 @@
+{
+  "type": "middle-earth:artisan_table",
+  "category": "instrument",
+  "disposition": "neutral",
+  "ingredients": [
+    "middle-earth:elven_flute_head_joint",
+    "middle-earth:elven_flute_body",
+    "middle-earth:elven_flute_foot_joint",
+    "minecraft:honeycomb"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:elven_flute"
+  },
+  "xp": 0
+}

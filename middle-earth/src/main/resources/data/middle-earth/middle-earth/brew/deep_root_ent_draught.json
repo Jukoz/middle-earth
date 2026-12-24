@@ -1,0 +1,18 @@
+{
+  "color": 10514476,
+  "strength": 0,
+  "nutrition": 4,
+  "saturation": 1.2,
+  "effects": [
+    {
+      "id": "minecraft:resistance",
+      "duration": 3600,
+      "amplifier": 0
+    },
+    {
+      "id": "middle-earth:ent_grown",
+      "duration": 12000,
+      "amplifier": 0
+    }
+  ]
+}

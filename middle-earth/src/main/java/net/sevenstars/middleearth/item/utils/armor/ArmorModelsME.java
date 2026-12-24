@@ -7,8 +7,10 @@ import net.sevenstars.middleearth.client.model.equipment.head.helmets.dwarves.Er
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.dwarves.EreborHornsHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.dwarves.EreborWingsHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.EgladilSentinelHelmetModel;
+import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.EregionHelmetModel;
+import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.FeanorianHelmetModel;
+import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.FeanorianLordHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.LorienHelmetModel;
-import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.NoldorinHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.elves.woodlandrealm.*;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.humans.dale.DaleFeatherHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.humans.dale.DaleHelmetModel;
@@ -100,8 +102,12 @@ public class ArmorModelsME {
         EGLADIL_SENTINEL_HELMET(EquipmentItemsME.EGLADIL_SENTINEL_HELMET, new EgladilSentinelHelmetModel(EgladilSentinelHelmetModel.getTexturedModelData().createModel())),
         EGLADIL_COMMANDER_HELMET(EquipmentItemsME.EGLADIL_COMMANDER_HELMET, new EgladilSentinelHelmetModel(EgladilSentinelHelmetModel.getTexturedModelData().createModel())),
         GALADHRIM_LORD_HELMET(EquipmentItemsME.GALADHRIM_LORD_HELMET, new LorienHelmetModel(LorienHelmetModel.getTexturedModelData().createModel())),
-        SUNK_NOLDOR_HELMET(EquipmentItemsME.SUNK_NOLDOR_HELMET, new NoldorinHelmetModel(NoldorinHelmetModel.getTexturedModelData().createModel())),
-        SECOND_AGE_LINDON_HELMET(EquipmentItemsME.SECOND_AGE_LINDON_HELMET, new NoldorinHelmetModel(NoldorinHelmetModel.getTexturedModelData().createModel())),
+        FEANORIAN_HELMET(EquipmentItemsME.FEANORIAN_HELMET, new FeanorianHelmetModel(FeanorianHelmetModel.getTexturedModelData().createModel())),
+        BROKEN_FEANORIAN_HELMET(EquipmentItemsME.BROKEN_FEANORIAN_HELMET, new FeanorianHelmetModel(FeanorianHelmetModel.getTexturedModelData().createModel())),
+        FEANORIAN_LORD_HELMET(EquipmentItemsME.FEANORIAN_LORD_HELMET, new FeanorianLordHelmetModel(FeanorianLordHelmetModel.getTexturedModelData().createModel())),
+        BROKEN_FEANORIAN_LORD_HELMET(EquipmentItemsME.BROKEN_FEANORIAN_LORD_HELMET, new FeanorianLordHelmetModel(FeanorianLordHelmetModel.getTexturedModelData().createModel())),
+        EREGION_HELMET(EquipmentItemsME.EREGION_HELMET, new EregionHelmetModel(EregionHelmetModel.getTexturedModelData().createModel())),
+        BROKEN_EREGION_HELMET(EquipmentItemsME.BROKEN_EREGION_HELMET, new EregionHelmetModel(EregionHelmetModel.getTexturedModelData().createModel())),
 
         WOODLAND_REALM_BRONZE_TRIMMED_RANGER(EquipmentItemsME.WOODLAND_REALM_BRONZE_TRIMMED_RANGER_HELMET, new WoodlandRealmRangerHelmetModel(WoodlandRealmRangerHelmetModel.getTexturedModelData().createModel())),
         WOODLAND_REALM_SILVER_TRIMMED_RANGER(EquipmentItemsME.WOODLAND_REALM_SILVER_TRIMMED_RANGER_HELMET, new WoodlandRealmRangerHelmetModel(WoodlandRealmRangerHelmetModel.getTexturedModelData().createModel())),
@@ -228,6 +234,11 @@ public class ArmorModelsME {
 
         MORDOR_BLACK_NUMENOREAN_PLATE_CHESTPLATE(EquipmentItemsME.MORDOR_BLACK_NUMENOREAN_PLATE_CHESTPLATE, new MordorBNChestplateModel(MordorBNChestplateModel.getTexturedModelData().createModel())),
 
+        FEANORIAN_CHESTPLATE(EquipmentItemsME.FEANORIAN_CHESTPLATE, new FeanorianChestplateModel(FeanorianChestplateModel.getTexturedModelData().createModel())),
+        BROKEN_FEANORIAN_CHESTPLATE(EquipmentItemsME.BROKEN_FEANORIAN_CHESTPLATE, new FeanorianChestplateModel(FeanorianChestplateModel.getTexturedModelData().createModel())),
+        EREGION_CHESTPLATE(EquipmentItemsME.EREGION_CHESTPLATE, new EregionChestplateModel(EregionChestplateModel.getTexturedModelData().createModel())),
+        BROKEN_EREGION_CHESTPLATE(EquipmentItemsME.BROKEN_EREGION_CHESTPLATE, new EregionChestplateModel(EregionChestplateModel.getTexturedModelData().createModel())),
+
         DOL_GULDUR_MARAUDER_CHESTPLATE(EquipmentItemsME.DOL_GULDUR_MARAUDER_CHESTPLATE, new DGMarauderChestplateModel(DGMarauderChestplateModel.getTexturedModelData().createModel())),
         WEATHERED_DOL_GULDUR_MARAUDER_CHESTPLATE(EquipmentItemsME.WEATHERED_DOL_GULDUR_MARAUDER_CHESTPLATE, new DGMarauderChestplateModel(DGMarauderChestplateModel.getTexturedModelData().createModel())),
 
@@ -331,7 +342,10 @@ public class ArmorModelsME {
         WOODLAND_REALM_SOLDIER_CAPE(BackAttachmentsME.WOODLAND_REALM_SOLDIER_CAPE, BackAttachmentModelsME.MEDIUM_MODELS),
 
         MANTLE_OF_YAVANNA(BackAttachmentsME.MANTLE_OF_YAVANNA, BackAttachmentModelsME.MEDIUM_MODELS),
-        SECOND_AGE_LINDON_CAPE(BackAttachmentsME.SECOND_AGE_LINDON_CAPE, BackAttachmentModelsME.WIDE_MODELS),
+        FEANORIAN_CLOAK(BackAttachmentsME.FEANORIAN_CLOAK, BackAttachmentModelsME.WIDE_PAULDRON_MODELS),
+        BROKEN_FEANORIAN_CLOAK(BackAttachmentsME.BROKEN_FEANORIAN_CLOAK, BackAttachmentModelsME.WIDE_PAULDRON_MODELS),
+        EREGION_CLOAK(BackAttachmentsME.EREGION_CLOAK, BackAttachmentModelsME.EREGION_CLOAK_MODELS),
+        BROKEN_EREGION_CLOAK(BackAttachmentsME.BROKEN_EREGION_CLOAK, BackAttachmentModelsME.EREGION_CLOAK_MODELS),
 
         ORCISH_CAPE(BackAttachmentsME.ORCISH_CAPE, BackAttachmentModelsME.MEDIUM_MODELS),
         ORCISH_LONG_CAPE(BackAttachmentsME.ORCISH_LONG_CAPE, BackAttachmentModelsME.MEDIUM_MODELS),

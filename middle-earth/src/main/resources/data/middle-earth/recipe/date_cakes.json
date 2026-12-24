@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:dates",
+    "middle-earth:dates",
+    "middle-earth:flour",
+    "middle-earth:cardamom_pods"
+  ],
+  "result": {
+    "count": 2,
+    "id": "middle-earth:date_cakes"
+  }
+}

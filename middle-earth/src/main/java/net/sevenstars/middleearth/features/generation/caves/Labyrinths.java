@@ -8,6 +8,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.Chunk;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
@@ -29,7 +30,8 @@ import java.util.Map;
 //                Gundabad. Neighbouring cells' mazes join at their borders
 //  lurker bores  below -150 in the gnawed deeps: round tubes pinching from 8 blocks to 2, between junction chambers
 //                one per 64-block cell, joined to their neighbours in a tangle
-// Some junctions hold a dead camp: dwarves lean toward Moria, orcs toward Gundabad.
+// Some junctions hold a dead camp, and so does the ledge path of one lake in four: dwarves lean toward Moria, orcs
+// toward Gundabad.
 // Everything a chunk needs is rasterised once into per-column air runs over the chunk and a small margin.
 public final class Labyrinths {
     private static final int ORC_CELL = 96;
@@ -48,7 +50,10 @@ public final class Labyrinths {
     private static final int LURK_BOTTOM = -235;
     private static final int LURK_FLOOR_GAP = 6;
 
-    private static final int CAMP_ONE_IN = 5; // junctions
+    private static final int CAMP_ONE_IN = 3; // junctions
+    private static final int LAKE_CAMP_ONE_IN = 4; // lakes
+    private static final float LEDGE_SHARE = 0.95f; // of the outline, out on the ledge path
+    private static final int CAMP_FLOOR_REACH = 6;
     private static final int[] GUNDABAD = {50550, 20010};
     private static final int[] MORIA = {48600, 36300};
     private static final double GUNDABAD_REACH = 4000;
@@ -69,9 +74,15 @@ public final class Labyrinths {
     }
 
     public static Near near(long seed, MiddleEarthMapRuntime map, int startX, int startZ) {
+        return near(seed, map, startX, startZ, new MistyCaves(seed).lakesNear(map, startX, startZ));
+    }
+
+    // with the lakes around the chunk already found
+    public static Near near(long seed, MiddleEarthMapRuntime map, int startX, int startZ, Lake[] lakes) {
         Near near = new Near(seed, map, startX, startZ);
         near.orcs();
         near.lurkers();
+        near.lakeCamps(lakes);
         return near.empty() ? null : near;
     }
 
@@ -151,7 +162,27 @@ public final class Labyrinths {
         }
 
         private boolean empty() {
-            return minY > maxY;
+            return minY > maxY && camps.isEmpty();
+        }
+
+        // a camp on the ledge path of one lake in LAKE_CAMP_ONE_IN, off to one side of the tunnel mouth at its middle
+        private void lakeCamps(Lake[] lakes) {
+            MistyCaves caves = new MistyCaves(seed);
+            for (Lake lake : lakes) {
+                long h = hash(seed, lake.x, lake.z, 0x1AC);
+                if (Math.floorMod(h, LAKE_CAMP_ONE_IN) != 0) continue;
+                float angle = lake.ledgeAngle + ((h >>> 8 & 1) == 0 ? 1 : -1) * 0.07f * MathHelper.TAU;
+                float dx = MathHelper.cos(angle), dz = MathHelper.sin(angle);
+                // the outline where the camp stands, found by stepping onto it twice
+                float wobble = caves.outline(lake.wobble, lake.x + dx * lake.rx, lake.z + dz * lake.rz);
+                for (int i = 0; i < 2; i++) {
+                    wobble = caves.outline(lake.wobble, lake.x + dx * lake.rx * wobble * LEDGE_SHARE, lake.z + dz * lake.rz * wobble * LEDGE_SHARE);
+                }
+                int x = Math.round(lake.x + dx * lake.rx * wobble * LEDGE_SHARE);
+                int z = Math.round(lake.z + dz * lake.rz * wobble * LEDGE_SHARE);
+                int half = 2;
+                if (touches(x - half, x + half, z - half, z + half)) camps.add(new Camp(x, z, lake.waterTop, half, dwarf(x, z, h), true));
+            }
         }
 
         public boolean carves(int x, int y, int z) {
@@ -519,14 +550,14 @@ public final class Labyrinths {
 
         private void camp(Chunk chunk, BlockBuffer blocks, Camp camp, BlockPos.Mutable pos) {
             java.util.Random random = new java.util.Random(hash(seed, camp.x, camp.z, 0xCA3));
-            int floor = camp.floor;
-            if (camp.round) {
-                // the chamber's floor under its centre
-                int y = camp.floor + 6;
-                while (y > camp.floor - 8 && !solid(blocks.get(camp.x, y, camp.z))) y--;
-                floor = y;
+            // the floor under the camp's centre nearest the height it was laid out at, the fire on it; no floor, no camp
+            int floor = Integer.MIN_VALUE;
+            for (int d = 0; d <= CAMP_FLOOR_REACH && floor == Integer.MIN_VALUE; d++) {
+                if (standable(blocks, camp.x, camp.floor - d, camp.z)) floor = camp.floor - d;
+                else if (d > 0 && standable(blocks, camp.x, camp.floor + d, camp.z)) floor = camp.floor + d;
             }
-            place(chunk, blocks, camp.x, floor, camp.z, Blocks.CAMPFIRE.getDefaultState().with(CampfireBlock.LIT, false), null, pos);
+            if (floor == Integer.MIN_VALUE) return;
+            place(chunk, blocks, camp.x, floor + 1, camp.z, Blocks.CAMPFIRE.getDefaultState().with(CampfireBlock.LIT, false), null, pos);
             int bedrolls = 2 + random.nextInt(2);
             for (int i = 0; i < bedrolls; i++) {
                 int[] at = spot(random, camp, floor, blocks);
@@ -553,6 +584,10 @@ public final class Labyrinths {
                     ArmedRemains.mark(chunk, pos.set(at[0], at[1], at[2]), body, camp.dwarf ? ArmedRemains.MORIA : ArmedRemains.ORC_CAMP, random.nextLong());
                 }
             }
+        }
+
+        private static boolean standable(BlockBuffer blocks, int x, int y, int z) {
+            return solid(blocks.get(x, y, z)) && blocks.get(x, y + 1, z).isAir() && blocks.get(x, y + 2, z).isAir();
         }
 
         // an empty spot on the camp's floor, or null after a few tries

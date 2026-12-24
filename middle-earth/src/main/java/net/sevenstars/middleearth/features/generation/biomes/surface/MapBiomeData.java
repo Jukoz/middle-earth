@@ -300,6 +300,10 @@ public class MapBiomeData {
                 new BiomeColorsDTO(BiomeAmbianceME.SOUTHERN, 0x3C9EC6, 0x0A2E3C, 0xB09A58, 0xA89656), CaveType.HARAD));
         addBiome(new BiomeData(BiomeKeyRegistryME.KHAND_UPLANDS, BiomeDataConfigsME.khandSteppe, BiomeDataConfigsME.sandstoneLayers,
                 new BiomeColorsDTO(BiomeAmbianceME.SOUTHERN, 0x3C9EC6, 0x0A2E3C, 0xA89A62, 0xA0965E), CaveType.HARAD));
+        addBiome(new BiomeData(BiomeKeyRegistryME.KHAND_SALT_FLATS, BiomeDataConfigsME.khandSaltPan, BiomeDataConfigsME.sandstoneLayers,
+                new BiomeColorsDTO(BiomeAmbianceME.SOUTHERN, 0x5FB0C8, 0x0A2E3C, 0xBDB27A, 0xB2A872), CaveType.HARAD));
+        addBiome(new BiomeData(BiomeKeyRegistryME.KHAND_GROVES, BiomeDataConfigsME.khandSteppe, BiomeDataConfigsME.sandstoneLayers,
+                new BiomeColorsDTO(BiomeAmbianceME.SOUTHERN, 0x3C9EC6, 0x0A2E3C, 0x9AA55A, 0x8E9E52), CaveType.HARAD));
         // ITHILIEN
         addBiome(new BiomeData(BiomeKeyRegistryME.ITHILIEN, BiomeDataConfigsME.grassPlains, BiomeDataConfigsME.gondorLayers,
                 new BiomeColorsDTO(BiomeAmbianceME.CLEAR, defaultWater, defaultWaterFog, 5152072, 4889668)));

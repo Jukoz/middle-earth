@@ -53,5 +53,10 @@ public class REICommonPluginME implements REICommonPlugin {
         }
 
         net.sevenstars.middleearth.features.cooking.compat.CookingDisplays.register(registry, GameInstance.getServer());
+        net.sevenstars.middleearth.features.remedies.compat.RemedyDisplays.register(registry, GameInstance.getServer());
+        net.sevenstars.middleearth.features.cooking.compat.DryingDisplays.register(registry);
+        net.sevenstars.middleearth.features.drinks.compat.ChurnDisplays.register(registry, GameInstance.getServer());
+        net.sevenstars.middleearth.features.drinks.compat.NamedBrewDisplays.register(registry, GameInstance.getServer());
+        net.sevenstars.middleearth.features.dishes.compat.NamedStewDisplays.register(registry, GameInstance.getServer());
     }
 }

@@ -2,12 +2,11 @@ package net.sevenstars.of_beasts_and_wild_things.entity.waterfowl;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FluidBlock;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityStatuses;
@@ -171,14 +170,13 @@ public abstract class WaterfowlEntity extends AnimalEntity {
 
     @Override
     protected void mobTick(ServerWorld world) {
-        // bob on the surface instead of sinking: same float as the swan
+        // ride on the surface with the lower third of the body under. The lift is proportional to how far the bird
+        // sits from that line, so it settles there instead of bobbing; fully under, it rises at the swan's 0.1
         if (this.isTouchingWater()) {
-            ShapeContext shape = ShapeContext.of(this);
-            if (!shape.isAbove(FluidBlock.COLLISION_SHAPE, this.getBlockPos(), true)
-                || world.getFluidState(this.getBlockPos().up()).isIn(FluidTags.WATER))
-                this.setVelocity(this.getVelocity().x, 0.1, this.getVelocity().z);
-            else
-                this.setOnGround(true);
+            boolean under = world.getFluidState(this.getBlockPos().up()).isIn(FluidTags.WATER);
+            double lift = under ? 0.1 : (this.getFluidHeight(FluidTags.WATER) - this.getHeight() * 0.35) * 0.4;
+            this.setVelocity(this.getVelocity().x, MathHelper.clamp(lift, -0.05, 0.1), this.getVelocity().z);
+            if (!under) this.setOnGround(true);
         }
         super.mobTick(world);
     }

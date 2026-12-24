@@ -49,7 +49,7 @@ public final class Seasoning {
         ConsumableComponent use = food.get(DataComponentTypes.CONSUMABLE);
         if (use != null) {
             List<ConsumeEffect> effects = new ArrayList<>(use.onConsumeEffects());
-            effects.add(new RemoveEffectsConsumeEffect(kind.cure));
+            if (kind.cure != null) effects.add(new RemoveEffectsConsumeEffect(kind.cure));
             food.set(DataComponentTypes.CONSUMABLE, new ConsumableComponent(use.consumeSeconds(), use.useAction(), use.sound(),
                     use.hasConsumeParticles(), effects));
         }

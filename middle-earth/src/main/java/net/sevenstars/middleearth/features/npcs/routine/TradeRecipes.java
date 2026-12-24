@@ -13,6 +13,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
+import net.sevenstars.middleearth.features.cooking.barley.BarleyItems;
+import net.sevenstars.middleearth.features.cooking.brew.BrewItems;
 import net.sevenstars.middleearth.features.farming.FarmingItems;
 import net.sevenstars.middleearth.item.FoodItemsME;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
@@ -24,13 +26,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 // Every input is something other jobs carry home, so the trades live off each other
 public final class TradeRecipes {
-    private record Recipe(Set<Item> inputs, int count, Item output) {}
+    // A drink recipe also names its brew, picked by the maker's faction
+    private record Recipe(Set<Item> inputs, int count, Item output, @Nullable Function<String, Identifier> brew) {
+        Recipe(Set<Item> inputs, int count, Item output) {
+            this(inputs, count, output, null);
+        }
+    }
 
-    public record Order(BlockPos from, Item input, int count, Item output) {}
+    public record Order(BlockPos from, Item input, int count, Item output, @Nullable Identifier brew) {}
 
     // No inputs means nothing to do, unless lenient (a smith still mends tools)
     // Cooking is a furnace recipe type that counts for inputs of that kind
@@ -54,18 +62,51 @@ public final class TradeRecipes {
         List<Recipe> bakery = List.of(
                 new Recipe(Set.of(Items.WHEAT, wildWheat), 3, Items.BREAD),
                 new Recipe(Set.of(Items.SWEET_BERRIES, FoodItemsME.STRAWBERRIES, FoodItemsME.TOUGH_BERRIES), 3, FoodItemsME.BERRY_PIE));
+        bakery = new ArrayList<>(bakery);
+        bakery.add(new Recipe(Set.of(BarleyItems.BARLEY), 3, BarleyItems.BARLEY_BREAD));
+        List<Recipe> brewery = List.of(
+                new Recipe(Set.of(Items.WHEAT, wildWheat, BarleyItems.BARLEY, BarleyItems.MALT), 3, BrewItems.DECANTER, TradeRecipes::ale),
+                new Recipe(Set.of(Items.HONEYCOMB, Items.HONEY_BOTTLE), 2, BrewItems.DECANTER, faction -> brew("mead")),
+                new Recipe(Set.of(BrewItems.RED_GRAPES), 3, BrewItems.WINE_BOTTLE, faction -> brew("red_wine")),
+                new Recipe(Set.of(BrewItems.WHITE_GRAPES), 3, BrewItems.WINE_BOTTLE, faction -> brew("white_wine")),
+                new Recipe(Set.of(Items.APPLE), 3, BrewItems.DECANTER, faction -> brew("cider")));
         List<Recipe> pottery = List.of(
                 new Recipe(Set.of(Items.CLAY_BALL), 1, Items.BRICK),
                 new Recipe(Set.of(Items.CLAY), 1, Items.TERRACOTTA));
 
         // Smoker recipes count for a kitchen too, covering fish and game
         add(NpcJobs.COOK, new Trade(kitchen, RecipeType.SMOKING, stack -> true, false));
-        add(NpcJobs.INNKEEPER, new Trade(kitchen, RecipeType.SMOKING, stack -> true, false));
+        // an inn also pours its people's ale
+        List<Recipe> inn = new ArrayList<>(kitchen);
+        inn.add(brewery.getFirst());
+        add(NpcJobs.INNKEEPER, new Trade(inn, RecipeType.SMOKING, stack -> true, false));
         add(NpcJobs.BAKER, new Trade(bakery, null, stack -> false, false));
+        add(NpcJobs.BREWER, new Trade(brewery, null, stack -> false, false));
         // Ore from miners. Ore only, or the armoury's swords get melted down
         add(NpcJobs.SMITH, new Trade(List.of(), RecipeType.BLASTING,
                 stack -> stack.isIn(ConventionalItemTags.ORES) || stack.isIn(ConventionalItemTags.RAW_MATERIALS), true));
         add(NpcJobs.POTTER, new Trade(pottery, null, stack -> false, true));
+    }
+
+    private static Identifier brew(String path) {
+        return net.sevenstars.middleearth.MiddleEarth.id(path);
+    }
+
+    // Each people's everyday ale, by the faction's id
+    private static Identifier ale(String faction) {
+        if(faction.contains("longbeard") || faction.contains("durin") || faction.contains("dwar") || faction.contains("erebor")
+                || faction.contains("iron_hills") || faction.contains("blue_mountains"))
+            return brew("stout");
+        if(faction.contains("mordor") || faction.contains("gundabad") || faction.contains("isengard") || faction.contains("misty")
+                || faction.contains("goblin") || faction.contains("orc") || faction.contains("dol_guldur"))
+            return brew("orc_draught");
+        if(faction.contains("shire") || faction.contains("hobbit"))
+            return brew("shire_ale");
+        if(faction.contains("bree"))
+            return brew("bree_beer");
+        if(faction.contains("rohan"))
+            return brew("rohan_ale");
+        return brew("ale");
     }
 
     private static void add(RegistryKey<NpcJob> job, Trade trade) {
@@ -81,20 +122,25 @@ public final class TradeRecipes {
     }
 
     // What to make is random, so a kitchen doesn't only cook fish. Taken from the nearest store that has it
-    public static @Nullable Order order(ServerWorld world, SiteStock stock, @Nullable Identifier job, BlockPos home, Random random) {
+    public static @Nullable Order order(ServerWorld world, SiteStock stock, @Nullable Identifier job, @Nullable Identifier faction, BlockPos home, Random random) {
         if(!worksFromStock(job))
             return null;
         Trade trade = TRADES.get(job);
         List<Order> possible = new ArrayList<>();
         for(SiteStock.Holding holding : stock.all(world)) {
             for(Recipe recipe : trade.recipes()) {
-                if(recipe.inputs().contains(holding.item()) && holding.count() >= recipe.count())
-                    possible.add(new Order(holding.place(), holding.item(), recipe.count(), recipe.output()));
+                if(!recipe.inputs().contains(holding.item()) || holding.count() < recipe.count())
+                    continue;
+                Identifier brew = recipe.brew() == null ? null : recipe.brew().apply(faction == null ? "" : faction.getPath());
+                // a drink this maker's people don't make
+                if(recipe.brew() != null && brew == null)
+                    continue;
+                possible.add(new Order(holding.place(), holding.item(), recipe.count(), recipe.output(), brew));
             }
             if(trade.cooking() != null && trade.cookable().test(holding.item().getDefaultStack())) {
                 Item cooked = cookedOf(world, trade.cooking(), holding.item());
                 if(cooked != null)
-                    possible.add(new Order(holding.place(), holding.item(), 1, cooked));
+                    possible.add(new Order(holding.place(), holding.item(), 1, cooked, null));
             }
         }
         if(possible.isEmpty())

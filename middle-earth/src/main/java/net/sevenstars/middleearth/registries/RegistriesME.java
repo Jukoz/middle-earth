@@ -105,6 +105,8 @@ public class RegistriesME {
             alias.registry().addAlias(Identifier.of(MiddleEarth.MOD_ID, alias.oldName()), Identifier.of(MiddleEarth.MOD_ID, alias.newName()));
             alias.registry().addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, alias.oldName()), Identifier.of(MiddleEarth.MOD_ID, alias.newName()));
         }
+        // The rest of a dropped brewer's table is cleared, leaving only the keg in its place
+        Registries.BLOCK.addAlias(MiddleEarth.id("alcohol_table_part"), Identifier.ofVanilla("air"));
     }
 
     private static void addAlias(Registry<?> registry, String oldName, String newName, List<String> log) {
@@ -184,6 +186,7 @@ public class RegistriesME {
         FlammableBlockRegistry.getDefaultInstance().add(StorageBlocks.WOOD_PILE, 5, 5);
 
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.LEBETHRON_LEAVES, 30, 60);
+        FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.UMBRELLA_THORN_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.BERRY_HOLLY_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.CLOVE_BUD_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.NUTMEG_FRUIT_LEAVES, 30, 60);
@@ -690,6 +693,8 @@ public class RegistriesME {
         });
 
         registry.add(NatureBlockRegistryME.LEBETHRON_LEAVES, 0.3F);
+        registry.add(NatureBlockRegistryME.UMBRELLA_THORN_LEAVES, 0.3F);
+        registry.add(NatureBlockRegistryME.UMBRELLA_THORN_SAPLING, 0.3F);
         registry.add(NatureBlockRegistryME.BERRY_HOLLY_LEAVES, 0.4F);
         registry.add(NatureBlockRegistryME.CLOVE_BUD_LEAVES, 0.4F);
         registry.add(NatureBlockRegistryME.NUTMEG_FRUIT_LEAVES, 0.4F);

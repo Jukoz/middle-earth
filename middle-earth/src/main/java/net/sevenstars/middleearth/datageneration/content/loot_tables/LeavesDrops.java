@@ -32,6 +32,7 @@ public class LeavesDrops {
             add(new LeavesDrop(WoodBlockSetRegistryME.WHITE_SPRUCE_SET.leaves, NatureBlockRegistryME.WHITE_SPRUCE_SAPLING));
             add(new LeavesDrop(WoodBlockSetRegistryME.WILLOW_SET.leaves, NatureBlockRegistryME.WILLOW_SAPLING));
             add(new LeavesDrop(NatureBlockRegistryME.LEBETHRON_LEAVES, NatureBlockRegistryME.LEBETHRON_SAPLING));
+            add(new LeavesDrop(NatureBlockRegistryME.UMBRELLA_THORN_LEAVES, NatureBlockRegistryME.UMBRELLA_THORN_SAPLING));
             add(new LeavesDrop(NatureBlockRegistryME.BERRY_HOLLY_LEAVES, NatureBlockRegistryME.HOLLY_SAPLING));
             add(new LeavesDrop(WoodBlockSetRegistryME.CINNAMON_SET.leaves, NatureBlockRegistryME.CINNAMON_SAPLING));
             add(new LeavesDrop(WoodBlockSetRegistryME.CLOVE_SET.leaves, NatureBlockRegistryME.CLOVE_SAPLING));

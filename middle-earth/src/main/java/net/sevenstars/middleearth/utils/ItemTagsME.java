@@ -18,6 +18,11 @@ public class ItemTagsME {
     public static TagKey<Item> REPAIRS_STEEL_ARMOR = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("repairs_steel_armor"));
     public static TagKey<Item> REPAIRS_KHAZAD_STEEL_ARMOR = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("repairs_khazad_steel_armor"));
     public static TagKey<Item> REPAIRS_EDHEL_STEEL_ARMOR = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("repairs_edhel_steel_armor"));
+    // left empty: broken relic armour is only mended by reforging it at the artisan table
+    public static TagKey<Item> REPAIRS_BROKEN_RELIC_ARMOR = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("repairs_broken_relic_armor"));
+    // broken relic arms carry no weapon or shield components, so remains tell them apart by these
+    public static TagKey<Item> BROKEN_RELIC_WEAPONS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("broken_relic_weapons"));
+    public static TagKey<Item> BROKEN_RELIC_SHIELDS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("broken_relic_shields"));
     public static TagKey<Item> REPAIRS_BURZUM_STEEL_ARMOR = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("repairs_burzum_steel_armor"));
 
     public static TagKey<Item> BONE_TOOL_MATERIALS = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("bone_tool_materials"));

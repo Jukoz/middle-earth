@@ -48,6 +48,9 @@ public class TreeGenerationME {
     public static final TrunkPlacerType<BroadleafTrunkPlacer> BROADLEAF_TRUNK_PLACER = RegistryUtils.register(
             trunkRegistry, "broadleaf_trunk", new TrunkPlacerType<>(BroadleafTrunkPlacer.CODEC)
     );
+    public static final TrunkPlacerType<AcaciaTrunkPlacer> ACACIA_TRUNK_PLACER = RegistryUtils.register(
+            trunkRegistry, "acacia_trunk", new TrunkPlacerType<>(AcaciaTrunkPlacer.CODEC)
+    );
     public static final TrunkPlacerType<SlenderTrunkPlacer> SLENDER_TRUNK_PLACER = RegistryUtils.register(
             trunkRegistry, "slender_trunk", new TrunkPlacerType<>(SlenderTrunkPlacer.CODEC)
     );

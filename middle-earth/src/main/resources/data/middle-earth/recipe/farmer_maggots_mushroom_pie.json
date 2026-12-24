@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:flour",
+    "middle-earth:butter",
+    "middle-earth:field_mushroom",
+    "middle-earth:field_mushroom"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:farmer_maggots_mushroom_pie"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "stew.middle-earth.riders_stew",
+  "needs": [
+    ["minecraft:mutton", "minecraft:cooked_mutton", "middle-earth:raw_horse", "middle-earth:cooked_horse"],
+    "middle-earth:barley",
+    "middle-earth:onion"
+  ]
+}

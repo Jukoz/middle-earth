@@ -73,7 +73,10 @@ public final class TerrainHorizons {
         }
         float max = sum / 16 + BASE;
         synchronized (map) {
-            if (map.size() > 120_000) map.clear();
+            if (map.size() > 120_000) {
+                map.clear();
+                map.trim();
+            }
             map.put(key, max);
         }
         return max;
@@ -164,8 +167,19 @@ public final class TerrainHorizons {
     private static final it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap[] SKY = {
             new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap(), new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap()};
 
+    private static volatile int skyKey;
+
     // the packed skyline at a lattice point, from the world's coarse heights only, cached (any thread)
     private static int skyAt(int x, int z, int key) {
+        if (key != skyKey) {
+            // the other reach's cache is stale once the setting changed: free it rather than keep both
+            skyKey = key;
+            var other = SKY[2 - key];
+            synchronized (other) {
+                other.clear();
+                other.trim();
+            }
+        }
         var map = SKY[key - 1];
         long k = ((long) Math.floorDiv(x, LATTICE) << 32) | (Math.floorDiv(z, LATTICE) & 0xFFFFFFFFL);
         synchronized (map) {
@@ -174,7 +188,10 @@ public final class TerrainHorizons {
         Local none = new Local(new float[4], 2, Float.MAX_VALUE, Float.MAX_VALUE, 8);
         int v = horizon(none, x, z, MiddleEarthHeightMap.getHeight(x, z) + BASE, key == 2 ? 8192 : 4096);
         synchronized (map) {
-            if (map.size() > 400_000) map.clear();
+            if (map.size() > 400_000) {
+                map.clear();
+                map.trim();
+            }
             map.put(k, v);
         }
         return v;
@@ -245,12 +262,12 @@ public final class TerrainHorizons {
     // the real chunks past the shadow maps: a grid round the camera
 
     private static final int CELLS = 384, SPACING = 4, SPAN = CELLS * SPACING, SNAP = 128, MARGIN = 64;
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
+    private static final ExecutorService WORKER = net.sevenstars.middleearth.perf.cpu.CoreBudget.SKY.wrap(Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ME skyline");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY);
         return t;
-    });
+    }));
     private record Built(int ox, int oz, ByteBuffer data) {
     }
     private static final AtomicReference<Built> ready = new AtomicReference<>();

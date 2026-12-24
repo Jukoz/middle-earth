@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "herbs=0": {
+      "model": "middle-earth:block/mortar_and_pestle"
+    },
+    "herbs=1": {
+      "model": "middle-earth:block/mortar_and_pestle_1"
+    },
+    "herbs=2": {
+      "model": "middle-earth:block/mortar_and_pestle_2"
+    },
+    "herbs=3": {
+      "model": "middle-earth:block/mortar_and_pestle_3"
+    }
+  }
+}

@@ -7,7 +7,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The pot-herbs of Ithilien. Each one seasons a dish, and the seasoned dish, eaten, clears one bad effect. All but bay grow as wild plants
+ * The pot-herbs of Ithilien and the healing herbs. Each one seasons a dish, and the seasoned dish, eaten, clears its bad effect if it has one. All but bay grow as wild plants
  * and garden crops; bay leaves come from the bay laurel tree.
  */
 public enum Herb {
@@ -15,13 +15,19 @@ public enum Herb {
     SAGE("sage", StatusEffects.WEAKNESS, true),
     MARJORAM("marjoram", StatusEffects.MINING_FATIGUE, true),
     PARSLEY("parsley", StatusEffects.NAUSEA, true),
-    BAY("bay_leaf", StatusEffects.SLOWNESS, false);
+    BAY("bay_leaf", StatusEffects.SLOWNESS, false),
+    // the healing herbs: yarrow and comfrey season without curing anything; their worth is in a poultice
+    YARROW("yarrow", null, true),
+    COMFREY("comfrey", null, true),
+    FEVERFEW("feverfew", StatusEffects.POISON, true),
+    CHAMOMILE("chamomile", StatusEffects.BLINDNESS, true),
+    MINT("mint", StatusEffects.NAUSEA, true);
 
     public final String id;
-    public final RegistryEntry<StatusEffect> cure;
+    public final @Nullable RegistryEntry<StatusEffect> cure;
     public final boolean grows;
 
-    Herb(String id, RegistryEntry<StatusEffect> cure, boolean grows) {
+    Herb(String id, @Nullable RegistryEntry<StatusEffect> cure, boolean grows) {
         this.id = id;
         this.cure = cure;
         this.grows = grows;

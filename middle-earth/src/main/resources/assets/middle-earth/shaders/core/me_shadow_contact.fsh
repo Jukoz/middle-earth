@@ -2,7 +2,8 @@
 
 // Half resolution: per pixel, how much sun reaches it (faces turned away, the sun's shadow maps with edges that
 // soften with distance from the caster, and a short march toward the sun through the depth buffer for the small
-// shadows a map misses) and how open it is to the sky around it (AO).
+// shadows a map misses), how open it is to the sky around it (AO), and how much block light the shadows of nearby
+// torches and carried lights take (the blue channel).
 // Only terrain tagged by terrain.fsh is touched: alpha below 128/255, low six bits the shade multiplier, bit 6 foliage.
 uniform sampler2D DepthSampler;
 uniform sampler2D SceneSampler;
@@ -38,9 +39,21 @@ layout(std140) uniform MeHorizonGrid {
     vec4 HParams;     // x: how far the new grid has faded in, y: distance its shadows start at, z: AO weight, w: on
 };
 
+// torches, lanterns and carried lights (MeLightShadows): six depth faces each in one atlas, 3 by 2 faces a light
+uniform sampler2D LightAtlas;
+layout(std140) uniform MeLightShadows {
+    mat4 LInvView;     // view space to world space round the camera
+    vec4 LParams;      // x: lights, y: face size in texels, z, w: atlas size
+    vec4 LParams2;     // x: screen-space march steps, y: map taps, z: furthest a light's reach goes from the camera, w: on
+    vec4 LPos[12];     // where each light is, against the camera; w: its light level
+    vec4 LMap[12];     // where its faces were drawn from; w: its atlas tile, -1 for none, -2 for a light that casts none
+    vec4 LInfo[12];    // x: how far it has faded in, y: far plane, z: near plane
+};
+
 // debug views: 0 normal, 1 no skyline (far ridge shadows and valley shade),
 // 2 no shadow maps, 3 no contact shadows or AO, 4 map coverage (dark: past the maps), 5 which map (lighter = nearer),
-// 6 how squarely each pixel faces the sun from its depth-buffer normal (should hold still as the view tilts)
+// 6 how squarely each pixel faces the sun from its depth-buffer normal (should hold still as the view tilts),
+// 7 the light-source shadows alone
 #define ME_DEBUG 0
 
 in vec2 texCoord;
@@ -203,6 +216,113 @@ vec2 skyline(vec3 P) {
     return v;
 }
 
+// per face: forward, right, up (the same table as MeLightShadows.FACES)
+const vec3 FACE_F[6] = vec3[](vec3(1, 0, 0), vec3(-1, 0, 0), vec3(0, 1, 0), vec3(0, -1, 0), vec3(0, 0, 1), vec3(0, 0, -1));
+const vec3 FACE_R[6] = vec3[](vec3(0, 0, -1), vec3(0, 0, 1), vec3(1, 0, 0), vec3(1, 0, 0), vec3(1, 0, 0), vec3(-1, 0, 0));
+const vec3 FACE_U[6] = vec3[](vec3(0, 1, 0), vec3(0, 1, 0), vec3(0, 0, -1), vec3(0, 0, 1), vec3(0, 1, 0), vec3(0, 1, 0));
+
+// how much of light i's faces see the point (world space round the camera, nudged off its surface)
+float lightMap(int i, vec3 at, float spin) {
+    vec3 d = at - LMap[i].xyz;
+    vec3 a = abs(d);
+    int f = a.x >= a.y && a.x >= a.z ? (d.x > 0.0 ? 0 : 1) : a.y >= a.z ? (d.y > 0.0 ? 2 : 3) : (d.z > 0.0 ? 4 : 5);
+    float m = dot(d, FACE_F[f]);
+    float near = LInfo[i].z, far = LInfo[i].y;
+    if (m <= near || m >= far) return 1.0;
+    float size = LParams.y;
+    int tile = int(LMap[i].w);
+    vec2 origin = vec2(float((tile % 2) * 3 + f % 3), float((tile / 2) * 2 + f / 3)) * size;
+    vec2 px = origin + (vec2(dot(d, FACE_R[f]), dot(d, FACE_U[f])) / m * 0.5 + 0.5) * size;
+    float bias = 0.05 + 3.0 * m / size;
+    int n = int(LParams2.y);
+    float lit = 0.0;
+    for (int k = 0; k < 12; k++) {
+        if (k >= n) break;
+        // taps stay inside the face, so none reads its neighbour in the atlas
+        vec2 q = clamp(px + disc(k, n, spin) * 1.5, origin + 1.0, origin + size - 1.0);
+        float z = textureLod(LightAtlas, q / LParams.zw, 0.0).r * 2.0 - 1.0;
+        float occ = 2.0 * far * near / (far + near - z * (far - near));
+        lit += occ >= m - bias ? 1.0 : 0.0;
+    }
+    return lit / float(n);
+}
+
+// a short march toward a light (view space) through the depth buffer, for creases and small things its faces miss
+float lightMarch(vec3 P, vec3 N, vec3 L, float dist, float noise) {
+    vec3 toL = L - P;
+    float len = length(toL);
+    float reach = min(len - 0.6, 3.0);
+    if (reach < 0.2) return 1.0;
+    vec3 dir = toL / len;
+    int steps = int(LParams2.x);
+    float bias = 0.015 + dist * 0.0015;
+    float thick = 1.1 + dist * 0.02;
+    vec3 start = P + N * (0.02 + dist * 0.002);
+    float occ = 0.0;
+    for (int i = 0; i < 12; i++) {
+        if (i >= steps) break;
+        float f = (float(i) + noise) / float(steps);
+        f *= f;
+        vec3 s = start + dir * (reach * f + 0.03);
+        vec4 c = Proj * vec4(s, 1.0);
+        if (c.w <= 0.0) break;
+        vec2 uv = c.xy / c.w * 0.5 + 0.5;
+        if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) break;
+        float diff = sceneZ(uv) - s.z;
+        if (diff > bias && diff < thick) {
+            bool blade = plantAt(min(ivec2(uv * vec2(fullSize)), fullSize - 1));
+            if (blade && diff > 0.12 + dist * 0.003) continue;
+            occ = max(occ, (1.0 - 0.4 * f) * (blade ? 0.45 : 1.0));
+            if (occ > 0.97) break;
+        }
+    }
+    return 1.0 - occ;
+}
+
+// vanilla's light curve from a level, near enough for a ratio
+float levelBright(float l) {
+    float x = clamp(l / 15.0, 0.0, 1.0);
+    return x / (4.0 - 3.0 * x) + 0.03;
+}
+
+// what the point's block light keeps once the nearby lights' shadows are counted: each light's level there falls off
+// one per block as vanilla's does, and a hidden or turned-away light gives up to five levels of it
+float lightShadows(vec3 P, vec3 N, float dist, float noise, bool foliage) {
+    int count = int(LParams.x);
+    if (count == 0 || LParams2.w < 0.5 || dist > LParams2.z || ME_DEBUG == 3) return 1.0;
+    vec3 W = (LInvView * vec4(P, 1.0)).xyz;
+    vec3 NW = normalize(mat3(LInvView) * N);
+    vec3 air = W + NW * 0.5;
+    float spin = noise * 6.2831853;
+    float base = 0.0, kept = 0.0;
+    int marched = 0;
+    for (int i = 0; i < 12; i++) {
+        if (i >= count) break;
+        vec3 d = air - LPos[i].xyz;
+        float e = LPos[i].w - (abs(d.x) + abs(d.y) + abs(d.z));
+        if (e <= 0.0) continue;
+        base = max(base, e);
+        // a light that casts no shadow (LMap.w -2) still counts toward the light the point has
+        if (LMap[i].w < -1.5) {
+            kept = max(kept, e);
+            continue;
+        }
+        vec3 toL = LPos[i].xyz - W;
+        float v = foliage ? 1.0 : mix(0.4, 1.0, smoothstep(-0.15, 0.2, dot(NW, toL / max(length(toL), 0.001))));
+        if (LMap[i].w >= 0.0) v = min(v, lightMap(i, W + NW * (0.04 + 0.01 * length(toL)), spin));
+        // the march for the first two lights that reach the point
+        if (marched < 2 && v > 0.05 && LParams2.x > 0.0) {
+            vec3 L = transpose(mat3(LInvView)) * (LPos[i].xyz - LInvView[3].xyz);
+            v = min(v, lightMarch(P, N, L, dist, noise));
+            marched++;
+        }
+        v = mix(1.0, v, LInfo[i].x);
+        kept = max(kept, e - 5.0 * (1.0 - v));
+    }
+    if (base <= 0.0) return 1.0;
+    return levelBright(kept) / levelBright(base);
+}
+
 void main() {
     fullSize = textureSize(DepthSampler, 0);
     ivec2 p = min(ivec2(gl_FragCoord.xy) * 2, fullSize - 1);
@@ -222,13 +342,13 @@ void main() {
     // the near terms ease out over a long stretch, so where they end never shows as a band that walks with you
     float fade = smoothstep(Params.z * 0.3, Params.z, dist);
     bool skyOn = HParams.w > 0.5 && ME_DEBUG != 1;
-    if (dist > max(Params.z, MapParams.x > 0.0 ? MapParams.w : 0.0)) {
+    if (dist > max(max(Params.z, LParams2.w > 0.5 ? LParams2.z : 0.0), MapParams.x > 0.0 ? MapParams.w : 0.0)) {
         // off the maps and the near terms: the baked skyline alone, ridges shading the land and valleys seeing less sky
-        if (ME_DEBUG >= 4) {
-            fragColor = vec4(0.0, 1.0, 0.0, 1.0);
-        } else if (skyOn) {
+        if (ME_DEBUG >= 4 && ME_DEBUG != 7) {
+            fragColor = vec4(0.0, 1.0, 1.0, 1.0);
+        } else if (skyOn && ME_DEBUG != 7) {
             vec2 sky = skyline(P);
-            fragColor = vec4(sky.x, mix(1.0, sky.y, HParams.z * skyShare), 0.0, 1.0);
+            fragColor = vec4(sky.x, mix(1.0, sky.y, HParams.z * skyShare), 1.0, 1.0);
         }
         return;
     }
@@ -339,6 +459,8 @@ void main() {
             ao *= mix(1.0, sky.y, valleyShare);
         }
     }
+    // only the block light's share: under open daylit sky the sun's own shadows carry it
+    float blockLit = mix(1.0, lightShadows(P, N, dist, noise, foliage), 1.0 - skyShare);
     if (ME_DEBUG == 4) {
         vis = mapCover;
         ao = 1.0;
@@ -348,6 +470,9 @@ void main() {
     } else if (ME_DEBUG == 6) {
         vis = dot(N, Sun.xyz) * 0.5 + 0.5;
         ao = 1.0;
+    } else if (ME_DEBUG == 7) {
+        vis = 1.0;
+        ao = 1.0;
     }
-    fragColor = vec4(vis, ao, 0.0, 1.0);
+    fragColor = vec4(vis, ao, ME_DEBUG >= 4 && ME_DEBUG != 7 ? 1.0 : blockLit, 1.0);
 }

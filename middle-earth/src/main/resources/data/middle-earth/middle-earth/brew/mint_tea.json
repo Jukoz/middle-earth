@@ -1,0 +1,11 @@
+{
+  "color": 11061368,
+  "strength": 0,
+  "nutrition": 1,
+  "saturation": 0.3,
+  "hot": true,
+  "clears": [
+    "minecraft:nausea",
+    "minecraft:hunger"
+  ]
+}

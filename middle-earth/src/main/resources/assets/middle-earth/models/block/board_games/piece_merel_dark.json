@@ -1,0 +1,145 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "sheet": "middle-earth:block/board_games/piece_merel_dark",
+    "particle": "middle-earth:block/board_games/piece_merel_dark"
+  },
+  "elements": [
+    {
+      "from": [
+        6.75,
+        0,
+        6.75
+      ],
+      "to": [
+        9.25,
+        1,
+        9.25
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            2.5,
+            2.5
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            3,
+            0,
+            5.5,
+            2.5
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            6,
+            0,
+            8.5,
+            1
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            9,
+            0,
+            11.5,
+            1
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            12,
+            0,
+            14.5,
+            1
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            0,
+            3,
+            2.5,
+            4
+          ],
+          "texture": "#sheet"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        1,
+        7.25
+      ],
+      "to": [
+        8.75,
+        1.5,
+        8.75
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            3,
+            4.5,
+            4.5
+          ],
+          "texture": "#sheet"
+        },
+        "down": {
+          "uv": [
+            5,
+            3,
+            6.5,
+            4.5
+          ],
+          "texture": "#sheet"
+        },
+        "north": {
+          "uv": [
+            7,
+            3,
+            8.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "south": {
+          "uv": [
+            9,
+            3,
+            10.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "west": {
+          "uv": [
+            11,
+            3,
+            12.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        },
+        "east": {
+          "uv": [
+            13,
+            3,
+            14.5,
+            3.5
+          ],
+          "texture": "#sheet"
+        }
+      }
+    }
+  ]
+}

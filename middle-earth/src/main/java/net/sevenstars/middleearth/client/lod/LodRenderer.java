@@ -75,6 +75,10 @@ public final class LodRenderer {
     private static final int MAX_UPLOADS_PER_FRAME = 6;
     private static final int WORKERS = Math.max(1, Math.min(3, Runtime.getRuntime().availableProcessors() / 3));
     private static final int KEEP_FRAMES = 900;
+    // frames the far view may sit unused (shader pack, outside Middle-earth, far distance 0) before its tiles are freed
+    private static final int IDLE_FRAMES = 300;
+    // far tiles held in video memory at most; the farthest unused ones go first and rebuild when needed
+    private static final long TILE_BUDGET = 384L << 20;
 
     public static final RenderPipeline PIPELINE = RenderPipeline.builder()
             .withLocation(Identifier.of(MiddleEarth.MOD_ID, "pipeline/me_lod"))
@@ -142,19 +146,24 @@ public final class LodRenderer {
     private static java.util.Set<Tile> lastDrawn = new java.util.HashSet<>();
     private static final int[] boundX0 = new int[12], boundZ0 = new int[12], boundX1 = new int[12], boundZ1 = new int[12];
     private static ClientWorld lastWorld;
+    private static int idleFrames;
+    private static long tileBytes;
     private static long frame;
 
     // bumped by clear(): a tile still building from before it (old settings, old world) is dropped when it lands
     private static volatile int generation;
 
-    private record Built(long key, int gen, ByteBuffer data, ByteBuffer trees) {
+    private record Built(long key, int gen, ByteBuffer data, ByteBuffer indices, ByteBuffer trees) {
     }
 
     private static final class Tile {
         final GpuBuffer vertices;
+        final GpuBuffer indices;   // the tile's own triangles (smooth tiles), or null for plain quads
+        final VertexFormat.IndexType indexType;
+        final int indexCount;
         final GpuBuffer treeVertices;   // tree cards, or null
         final int level;
-        final int quads, treeQuads;
+        final int treeQuads;
         final int x0, z0, size;
         long lastUsed;
         double shownAt = -1;
@@ -163,9 +172,11 @@ public final class LodRenderer {
             return shownAt < 0 ? 0 : (float) Math.min(1, (now - shownAt) / FADE_SECONDS);
         }
 
-        Tile(GpuBuffer vertices, int quads, GpuBuffer treeVertices, int treeQuads, int level, int x0, int z0, int size) {
+        Tile(GpuBuffer vertices, GpuBuffer indices, VertexFormat.IndexType indexType, int indexCount, GpuBuffer treeVertices, int treeQuads, int level, int x0, int z0, int size) {
             this.vertices = vertices;
-            this.quads = quads;
+            this.indices = indices;
+            this.indexType = indexType;
+            this.indexCount = indexCount;
             this.treeVertices = treeVertices;
             this.treeQuads = treeQuads;
             this.level = level;
@@ -174,8 +185,14 @@ public final class LodRenderer {
             this.size = size;
         }
 
+        long bytes() {
+            return vertices.size() + (indices != null ? indices.size() : 0) + (treeVertices != null ? treeVertices.size() : 0);
+        }
+
         void close() {
+            tileBytes -= bytes();
             vertices.close();
+            if (indices != null) indices.close();
             if (treeVertices != null) treeVertices.close();
         }
     }
@@ -204,6 +221,12 @@ public final class LodRenderer {
                 }
             });
             LodTreeCache.register();
+            // leaving a world frees the far land at once instead of holding it until the next world draws
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
+                    client.execute(() -> {
+                        clear();
+                        lastWorld = null;
+                    }));
         }
     }
 
@@ -266,7 +289,11 @@ public final class LodRenderer {
         coverCache.clear();
         fadeOuter = 0;
         if (client.world != null) LodTreeCache.tick(client.world);
-        if (!active()) return;
+        if (!active()) {
+            if (++idleFrames == IDLE_FRAMES) clear();
+            return;
+        }
+        idleFrames = 0;
         frame++;
         Vec3d cam = client.gameRenderer.getCamera().getCameraPos();
 
@@ -387,7 +414,7 @@ public final class LodRenderer {
         fadeOuter = viewRadius - 24 - FADE_BAND >= realReach ? viewRadius - 24 : 0;
 
         int maxQuads = 0;
-        for (Tile t : visible) maxQuads = Math.max(maxQuads, Math.max(t.quads, t.treeQuads));
+        for (Tile t : visible) maxQuads = Math.max(maxQuads, Math.max(t.indices == null ? t.indexCount / 6 : 0, t.treeQuads));
         RenderSystem.ShapeIndexBuffer quadIndices = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
         GpuBuffer indices = quadIndices.getIndexBuffer(maxQuads * 6);
         if (ubo == null) ubo = new MappableRingBuffer(() -> "ME LOD UBO", 130, UBO_SIZE);
@@ -460,7 +487,9 @@ public final class LodRenderer {
                 if (!(d.outgoing() == 0 && d.threshold() <= 0)) {
                     pass.setUniform("MeFade", fadeUbo.getBlocking().slice((long) Math.min(i + 1, MAX_DRAWS - 1) * fadeStride, FADE_BYTES));
                     pass.setVertexBuffer(0, d.tile().vertices);
-                    pass.drawIndexed(0, 0, d.tile().quads * 6, 1);
+                    if (d.tile().indices != null) pass.setIndexBuffer(d.tile().indices, d.tile().indexType);
+                    else pass.setIndexBuffer(indices, quadIndices.getIndexType());
+                    pass.drawIndexed(0, 0, d.tile().indexCount, 1);
                 }
             }
             // the tree cards after all the land, each with its tile's own fade
@@ -468,6 +497,7 @@ public final class LodRenderer {
             if (treeAtlas != null) {
                 pass.setPipeline(LodTreeCards.PIPELINE);
                 pass.bindTexture("TreeAtlas", treeAtlas, samplers.get(FilterMode.NEAREST, true));
+                pass.setIndexBuffer(indices, quadIndices.getIndexType());
                 for (int i = 0; i < draws.size(); i++) {
                     Draw d = draws.get(i);
                     if (d.tile().treeVertices == null || (d.outgoing() == 0 && d.threshold() <= 0)) continue;
@@ -723,12 +753,12 @@ public final class LodRenderer {
     private static void submit(long k) {
         if (workers == null) {
             AtomicInteger n = new AtomicInteger();
-            workers = Executors.newFixedThreadPool(WORKERS, r -> {
+            workers = net.sevenstars.middleearth.perf.cpu.CoreBudget.LOD.wrap(Executors.newFixedThreadPool(WORKERS, r -> {
                 Thread t = new Thread(r, "ME long views " + n.incrementAndGet());
                 t.setDaemon(true);
                 t.setPriority(Thread.MIN_PRIORITY);
                 return t;
-            });
+            }));
         }
         int level = (int) (k >>> 58);
         int tx = (int) ((k >>> 29) & 0x1FFFFFFFL) << 3 >> 3, tz = (int) (k & 0x1FFFFFFFL) << 3 >> 3;
@@ -738,10 +768,10 @@ public final class LodRenderer {
         workers.execute(() -> {
             try {
                 LodTiles.Output out = LodTiles.build(level, tx, tz);
-                ready.add(new Built(k, gen, out.terrain(), out.trees()));
+                ready.add(new Built(k, gen, out.terrain(), out.indices(), out.trees()));
             } catch (Throwable t) {
                 LOG.warn("Long view tile {} {} {} failed", level, tx, tz, t);
-                ready.add(new Built(k, gen, null, null));
+                ready.add(new Built(k, gen, null, null, null));
             } finally {
                 inFlight.decrementAndGet();
             }
@@ -788,18 +818,24 @@ public final class LodRenderer {
             if (current) pending.remove(b.key);
             if (!current || b.data == null || !b.data.hasRemaining()) {
                 if (b.data != null) MemoryUtil.memFree(b.data);
+                if (b.indices != null) MemoryUtil.memFree(b.indices);
                 if (b.trees != null) MemoryUtil.memFree(b.trees);
                 continue;
             }
             GpuBuffer buffer = device.createBuffer(() -> "ME long view tile", GpuBuffer.USAGE_VERTEX, b.data);
             GpuBuffer trees = b.trees != null ? device.createBuffer(() -> "ME long view trees", GpuBuffer.USAGE_VERTEX, b.trees) : null;
+            boolean wide = b.indices != null && b.data.limit() / LodTiles.VERTEX_BYTES > 0xFFFF;
+            GpuBuffer triangles = b.indices != null ? device.createBuffer(() -> "ME long view tile indices", GpuBuffer.USAGE_INDEX, b.indices) : null;
+            int indexCount = b.indices != null ? b.indices.limit() / (wide ? 4 : 2) : b.data.limit() / LodTiles.VERTEX_BYTES / 4 * 6;
             int level = (int) (b.key >>> 58);
             int size = LodTiles.tileSize(level);
             int tx = (int) ((b.key >>> 29) & 0x1FFFFFFFL) << 3 >> 3, tz = (int) (b.key & 0x1FFFFFFFL) << 3 >> 3;
-            Tile tile = new Tile(buffer, b.data.limit() / LodTiles.VERTEX_BYTES / 4,
+            Tile tile = new Tile(buffer, triangles, wide ? VertexFormat.IndexType.INT : VertexFormat.IndexType.SHORT, indexCount,
                     trees, b.trees != null ? b.trees.limit() / LodTreeCards.VERTEX_BYTES / 4 : 0, level, tx * size, tz * size, size);
+            tileBytes += tile.bytes();
             Tile old = tiles.put(b.key, tile);
             MemoryUtil.memFree(b.data);
+            if (b.indices != null) MemoryUtil.memFree(b.indices);
             if (b.trees != null) MemoryUtil.memFree(b.trees);
             tile.lastUsed = frame;
             if (old != null) {
@@ -817,6 +853,20 @@ public final class LodRenderer {
             e.getValue().close();
             return true;
         });
+        if (tileBytes <= TILE_BUDGET) return;
+        // over budget: tiles not drawn this frame go, longest unused first, then coarsest
+        List<Map.Entry<Long, Tile>> idle = new ArrayList<>();
+        for (Map.Entry<Long, Tile> e : tiles.entrySet()) if (e.getValue().lastUsed < frame) idle.add(e);
+        idle.sort((a, b) -> a.getValue().lastUsed != b.getValue().lastUsed
+                ? Long.compare(a.getValue().lastUsed, b.getValue().lastUsed)
+                : Integer.compare(b.getValue().level, a.getValue().level));
+        for (Map.Entry<Long, Tile> e : idle) {
+            if (tileBytes <= TILE_BUDGET) break;
+            Tile t = tiles.remove(e.getKey());
+            lastDrawn.remove(t);
+            leaving.remove(t);
+            t.close();
+        }
     }
 
     /** how far the finer tiles over a tile have faded in (0..1, the least of them); skipped or culled ones count as in */
@@ -854,12 +904,14 @@ public final class LodRenderer {
         lastDrawn = new java.util.HashSet<>();
         for (Tile t : tiles.values()) t.close();
         tiles.clear();
+        tileBytes = 0;
         pending.clear();
         stale.clear();
         staleKeys.clear();
         Built b;
         while ((b = ready.poll()) != null) {
             if (b.data != null) MemoryUtil.memFree(b.data);
+            if (b.indices != null) MemoryUtil.memFree(b.indices);
             if (b.trees != null) MemoryUtil.memFree(b.trees);
         }
     }

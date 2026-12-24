@@ -55,6 +55,8 @@ public class ChestplateArmorRenderer implements ArmorRenderer {
                 this.chestplateAddonModel.body.visible = true;
                 this.chestplateAddonModel.rightArm.visible = true;
                 this.chestplateAddonModel.leftArm.visible = true;
+                this.chestplateAddonModel.rightLeg.visible = true;
+                this.chestplateAddonModel.leftLeg.visible = true;
                 if(texture.contains("_chestplate.png")){
                     CustomArmorRenderer.renderArmor(matrices, queue, light, stack, this.chestplateAddonModel, state, contextModel, ArmorTextureIds.id(ArmorTextureIds.replaceAll(texture, "_chestplate.png", "_addition.png")), dyeable);
                 } else {

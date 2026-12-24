@@ -49,6 +49,48 @@ public class InGameShotsClientTest implements FabricClientGameTest {
     private static final int VIEW_DISTANCE = 12, PREGEN = 12;
     private static final String ONLY = System.getenv().getOrDefault("ME_SHOTS", "");
 
+    // ME_OPTS ("me_shadows=0,me_far_distance=0") overrides options.txt lines for comparison runs
+    // reloads the world renderer five times where it stands, as a settings change does, so outside sampling can check
+    // that memory settles back instead of climbing with each one
+    private static void reloads(ClientGameTestContext ctx) {
+        ctx.waitTicks(300);
+        for (int i = 1; i <= 5; i++) {
+            int n = i;
+            ctx.runOnClient(client -> {
+                client.worldRenderer.reload();
+                LOG.info("Renderer reload {}", n);
+            });
+            ctx.waitTicks(400);
+            ctx.runOnClient(client -> {
+                StringBuilder sb = new StringBuilder("Video memory after reload " + n + ":");
+                net.sevenstars.middleearth.client.settings.GpuMemory.lines(line -> sb.append("\n  ").append(line));
+                sb.append(String.format(java.util.Locale.ROOT, "%n  section arenas %d", net.sevenstars.middleearth.client.render.SectionArena.arenaCount()));
+                LOG.info("{}", sb);
+            });
+        }
+    }
+
+    private static void applyOptionOverrides(MinecraftClient client) {
+        String spec = System.getenv().getOrDefault("ME_OPTS", "");
+        if (spec.isBlank()) return;
+        client.options.write();
+        java.nio.file.Path file = client.runDirectory.toPath().resolve("options.txt");
+        try {
+            java.util.List<String> lines = new java.util.ArrayList<>(java.nio.file.Files.readAllLines(file));
+            for (String pair : spec.split(",")) {
+                String key = pair.substring(0, pair.indexOf('=')), value = pair.substring(pair.indexOf('=') + 1);
+                lines.removeIf(line -> line.startsWith(key + ":"));
+                lines.add(key + ":" + value);
+            }
+            java.nio.file.Files.write(file, lines);
+            client.options.load();
+            client.worldRenderer.reload();
+            org.slf4j.LoggerFactory.getLogger("ME tests").info("Option overrides applied: {}", spec);
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @Override
     public void runTest(ClientGameTestContext ctx) {
         mapPreparation(ctx);
@@ -60,6 +102,7 @@ public class InGameShotsClientTest implements FabricClientGameTest {
                 client.options.getViewDistance().setValue(VIEW_DISTANCE);
                 client.options.getCloudRenderMode().setValue(CloudRenderMode.FANCY);
                 client.options.hudHidden = true;
+                applyOptionOverrides(client);
             });
             command(sp, "gamemode spectator @a");
             command(sp, "time set noon");
@@ -68,6 +111,8 @@ public class InGameShotsClientTest implements FabricClientGameTest {
             section("falls", () -> fallsAndPools(ctx, sp));
             section("doom", () -> mountDoom(ctx, sp));
             section("fog", () -> fog(ctx, sp));
+            section("reloads", () -> reloads(ctx));
+            section("leaves", () -> leafParticleColours(ctx));
             section("vanilla", () -> vanillaVisuals(ctx, sp));
             command(sp, "time set noon");
             command(sp, "weather clear");
@@ -386,6 +431,31 @@ public class InGameShotsClientTest implements FabricClientGameTest {
 
     private static void shot(ClientGameTestContext ctx, String name) {
         LOG.info("Screenshot {}", ctx.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix()));
+    }
+
+    // leaves meant to look pale, whose falling leaves may be pale too
+    private static final java.util.Set<String> PALE_LEAVES = java.util.Set.of("mallorn_leaves", "silver_mallorn_leaves", "lebethron_leaves",
+            "white_lebethron_leaves", "frosted_leaves", "snowy_leaves", "pale_oak_leaves");
+
+    // every leaves block's falling-leaf colour: its tint, or for untinted leaves the texture's own colour, never plain grey
+    private static void leafParticleColours(ClientGameTestContext ctx) {
+        java.util.List<String> grey = ctx.computeOnClient(client -> {
+            java.util.List<String> out = new java.util.ArrayList<>();
+            for (net.minecraft.block.Block b : net.minecraft.registry.Registries.BLOCK) {
+                if (!(b instanceof net.minecraft.block.TintedParticleLeavesBlock)) continue;
+                net.minecraft.util.Identifier id = net.minecraft.registry.Registries.BLOCK.getId(b);
+                int tint = client.getBlockColors().getColor(b.getDefaultState(), null, null, 0);
+                int rgb = tint != -1 ? tint : net.sevenstars.middleearth.client.lod.LeafParticleColours.of(b);
+                int r = rgb >> 16 & 0xFF, g = rgb >> 8 & 0xFF, bl = rgb & 0xFF;
+                int max = Math.max(r, Math.max(g, bl)), min = Math.min(r, Math.min(g, bl));
+                float saturation = max == 0 ? 0 : (max - min) / (float) max;
+                LOG.info("Falling leaf colour {}: #{} ({})", id, String.format("%06X", rgb & 0xFFFFFF), tint != -1 ? "tint" : "texture");
+                if (saturation < 0.12f && !PALE_LEAVES.contains(id.getPath())) out.add(id.toString());
+            }
+            return out;
+        });
+        if (!grey.isEmpty()) throw new AssertionError("grey falling leaves: " + grey);
+        LOG.info("Falling leaf colours: none grey");
     }
 
     private static void section(String name, Runnable body) {

@@ -225,6 +225,8 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
             biomeRegistry.getOrThrow(BiomeKeyRegistryME.ITHILIEN_WASTES_GLADE),
             biomeRegistry.getOrThrow(BiomeKeyRegistryME.KHAND),
             biomeRegistry.getOrThrow(BiomeKeyRegistryME.KHAND_SCRUB),
+            biomeRegistry.getOrThrow(BiomeKeyRegistryME.KHAND_SALT_FLATS),
+            biomeRegistry.getOrThrow(BiomeKeyRegistryME.KHAND_GROVES),
             biomeRegistry.getOrThrow(BiomeKeyRegistryME.KHAND_UPLANDS),
             biomeRegistry.getOrThrow(BiomeKeyRegistryME.LAMEDON),
             biomeRegistry.getOrThrow(BiomeKeyRegistryME.LAMEDON_HILLS),
@@ -473,6 +475,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         MiddleEarthHeightMap.ChunkHeights heights = MiddleEarthHeightMap.getChunkHeights(chunkX, chunkZ);
         BakedBoulders boulders = new BakedBoulders(getBiomeSource(), chunkX, chunkZ, seed, structureStarts);
         List<Footing> footings = footings(structureStarts);
+        List<ShapedGround> shapers = shapers(structureStarts);
         int[] shoreWater = shoreWater(chunkX, chunkZ, heights);
 
         for(int x = 0; x < CHUNK_SIZE; x++) {
@@ -494,7 +497,9 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                 waterHeight = Math.max(waterHeight, shoreWater[x * CHUNK_SIZE + z]);
                 RegistryKey<Biome> biomeRegistryKey = biomeData.getBiomeKey();
 
-                float height = adaptToStructures(footings, posX, posZ, heights.at(x, z));
+                float height = heights.at(x, z);
+                for (ShapedGround shaper : shapers) height = shaper.shapeGround(posX, posZ, height);
+                height = adaptToStructures(footings, posX, posZ, height);
                 int surfaceY = (int) (DIRT_HEIGHT + height);
 
                 int floor = floors == null ? DepthBands.SHALLOW_FLOOR : floors.floor(x, z);
@@ -715,6 +720,14 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
             }
         }
         return footings;
+    }
+
+    private static List<ShapedGround> shapers(List<StructureStart> structureStarts) {
+        List<ShapedGround> shapers = new ArrayList<>(0);
+        for (StructureStart start : structureStarts)
+            for (StructurePiece piece : start.getChildren())
+                if (piece instanceof ShapedGround shaper) shapers.add(shaper);
+        return shapers;
     }
 
     // the top of the natural ground at the corners, edge midpoints and centre

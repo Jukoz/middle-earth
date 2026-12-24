@@ -67,15 +67,7 @@ final class LodTreeCards {
             started = true;
             Thread t = new Thread(() -> {
                 try {
-                    int[][] levels = LodTrees.atlasPixels();
-                    int w = LodTrees.atlasWidth(), h = LodTrees.atlasHeight();
-                    NativeImage[] images = new NativeImage[levels.length];
-                    for (int l = 0; l < levels.length; l++) {
-                        int lw = w >> l, lh = h >> l;
-                        images[l] = new NativeImage(lw, lh, false);
-                        for (int y = 0; y < lh; y++) for (int x = 0; x < lw; x++) images[l].setColorArgb(x, y, levels[l][y * lw + x]);
-                    }
-                    pixels = images;
+                    pixels = LodTrees.atlasImages();
                 } catch (Throwable e) {
                     org.slf4j.LoggerFactory.getLogger("ME long views").warn("Tree card atlas failed", e);
                 }

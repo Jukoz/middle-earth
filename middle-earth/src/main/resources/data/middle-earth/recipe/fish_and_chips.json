@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "middle-earth:fried_fish",
+    "minecraft:baked_potato"
+  ],
+  "result": {
+    "count": 1,
+    "id": "middle-earth:fish_and_chips"
+  }
+}

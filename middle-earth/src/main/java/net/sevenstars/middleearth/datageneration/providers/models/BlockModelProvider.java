@@ -20,6 +20,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.HangingMossBlock;
 import net.minecraft.block.enums.BlockFace;
 import net.minecraft.block.enums.DoorHinge;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.Thickness;
 import net.minecraft.client.data.*;
 import net.minecraft.client.render.item.tint.GrassTintSource;
@@ -37,6 +38,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import net.sevenstars.middleearth.block.special.RocksBlock;
+import net.sevenstars.middleearth.block.special.plants.WildHarvest;
 import net.sevenstars.middleearth.block.special.doors.*;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabShape;
@@ -543,7 +545,9 @@ public class BlockModelProvider extends FabricModelProvider {
 
         //TODO find out why some blocks are null here
         for (Block block : TintableCrossModel.notTintedBlocks) {
-            if (block != null)
+            if (block != null && block.getDefaultState().contains(WildHarvest.PICKED))
+                registerPickableCross(blockStateModelGenerator, block);
+            else if (block != null)
                 blockStateModelGenerator.registerTintableCross(block, BlockStateModelGenerator.CrossType.NOT_TINTED);
         }
 
@@ -575,11 +579,13 @@ public class BlockModelProvider extends FabricModelProvider {
         }
 
         for (Block block : SimpleDoubleBlockModel.doubleBlocks) {
-            registerDoubleBlock(blockStateModelGenerator, block, BlockStateModelGenerator.CrossType.NOT_TINTED);
+            if (block.getDefaultState().contains(WildHarvest.PICKED)) registerPickableDoubleBlock(blockStateModelGenerator, block);
+            else registerDoubleBlock(blockStateModelGenerator, block, BlockStateModelGenerator.CrossType.NOT_TINTED);
         }
 
         for (Block block : SimpleDoubleBlockModel.doubleBlocksItems) {
-            registerDoubleBlock(blockStateModelGenerator, block, BlockStateModelGenerator.CrossType.NOT_TINTED);
+            if (block.getDefaultState().contains(WildHarvest.PICKED)) registerPickableDoubleBlock(blockStateModelGenerator, block);
+            else registerDoubleBlock(blockStateModelGenerator, block, BlockStateModelGenerator.CrossType.NOT_TINTED);
         }
 
         for (Block block : SimpleMushroomBlockModel.mushroomBlocks) {
@@ -1227,6 +1233,29 @@ public class BlockModelProvider extends FabricModelProvider {
 
         blockStateModelGenerator.registerParentedItemModel(block, ModelIds.getBlockModelId(block));
         blockStateModelGenerator.blockStateCollector.accept(blockstate);
+    }
+
+    /** A wild plant with a full and a picked look; the item keeps the full one. */
+    public final void registerPickableCross(BlockStateModelGenerator generator, Block block) {
+        BlockStateModelGenerator.CrossType type = BlockStateModelGenerator.CrossType.NOT_TINTED;
+        generator.registerItemModel(block.asItem(), type.registerItemModel(generator, block));
+        WeightedVariant full = createWeightedVariant(generator.createSubModel(block, "", type.getCrossModel(), TextureMap::cross));
+        WeightedVariant picked = createWeightedVariant(generator.createSubModel(block, "_picked", type.getCrossModel(), TextureMap::cross));
+        generator.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block).with(
+                BlockStateVariantMap.models(WildHarvest.PICKED).register(false, full).register(true, picked)));
+    }
+
+    public final void registerPickableDoubleBlock(BlockStateModelGenerator generator, Block block) {
+        BlockStateModelGenerator.CrossType type = BlockStateModelGenerator.CrossType.NOT_TINTED;
+        generator.registerItemModel(block, "_top");
+        WeightedVariant top = createWeightedVariant(generator.createSubModel(block, "_top", type.getCrossModel(), TextureMap::cross));
+        WeightedVariant bottom = createWeightedVariant(generator.createSubModel(block, "_bottom", type.getCrossModel(), TextureMap::cross));
+        WeightedVariant topPicked = createWeightedVariant(generator.createSubModel(block, "_top_picked", type.getCrossModel(), TextureMap::cross));
+        WeightedVariant bottomPicked = createWeightedVariant(generator.createSubModel(block, "_bottom_picked", type.getCrossModel(), TextureMap::cross));
+        generator.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(block).with(
+                BlockStateVariantMap.models(Properties.DOUBLE_BLOCK_HALF, WildHarvest.PICKED)
+                        .register(DoubleBlockHalf.UPPER, false, top).register(DoubleBlockHalf.LOWER, false, bottom)
+                        .register(DoubleBlockHalf.UPPER, true, topPicked).register(DoubleBlockHalf.LOWER, true, bottomPicked)));
     }
 
     public final void registerDoubleBlock(BlockStateModelGenerator blockStateModelGenerator, Block doubleBlock, BlockStateModelGenerator.CrossType tintType) {

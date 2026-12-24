@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -25,7 +26,8 @@ import java.util.List;
 import java.util.Set;
 
 // An iron grate set in the wall, the old cistern behind it. Sprung, it bursts open and the room floods: still water
-// rises a layer at a time, up to the grate's own height, through the air connected to the cell in front of it
+// rises a layer at a time, up to the grate's own height, through the air connected to the cell in front of it. A moment
+// before, water gurgles behind the bars and drips from them
 public class SluiceGrateBlock extends Block implements LooseFlagstoneBlock.TrapTarget {
     public static final MapCodec<SluiceGrateBlock> CODEC = createCodec(SluiceGrateBlock::new);
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
@@ -71,6 +73,16 @@ public class SluiceGrateBlock extends Block implements LooseFlagstoneBlock.TrapT
         world.setBlockState(pos, state.with(FLOOD, 1), Block.NOTIFY_ALL);
         world.playSound(null, pos, SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 1.5f, 0.5f);
         world.scheduleBlockTick(pos, this, 4);
+    }
+
+    @Override
+    public void warn(ServerWorld world, BlockPos pos, BlockState state) {
+        if (state.get(FLOOD) > 0) return;
+        Direction facing = state.get(FACING);
+        world.playSound(null, pos, SoundEvents.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundCategory.BLOCKS, 2.0f, 0.5f);
+        world.playSound(null, pos, SoundEvents.BLOCK_POINTED_DRIPSTONE_DRIP_WATER, SoundCategory.BLOCKS, 1.0f, 0.8f);
+        world.spawnParticles(ParticleTypes.FALLING_WATER, pos.getX() + 0.5 + facing.getOffsetX() * 0.55, pos.getY() + 0.3, pos.getZ() + 0.5 + facing.getOffsetZ() * 0.55,
+                10, 0.3, 0.2, 0.3, 0.0);
     }
 
     // each step floods the connected air up to one layer higher than the last

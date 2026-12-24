@@ -19,9 +19,8 @@ public class CommandDimensionTeleport {
     private static final String PLAYER = "player";
     private static final String LOCATION = "location";
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
-        dispatcher.register((CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)))
-                .then((CommandManager.literal(TP))
+        dispatcher.register((CommandManager.literal(CommandRegistryME.BASE_COMMAND))
+                .then((CommandManager.literal(TP).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)))
                 .then(CommandManager.argument(PLAYER, EntityArgumentType.player())
                 .then(CommandManager.argument(LOCATION, Vec3ArgumentType.vec3())
                 .executes(CommandDimensionTeleport::run)))));

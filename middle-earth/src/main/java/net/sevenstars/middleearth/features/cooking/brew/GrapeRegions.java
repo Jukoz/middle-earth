@@ -66,7 +66,7 @@ public final class GrapeRegions {
         region("harondor", "harondor");
         region("harad", "harad", "harad_desert", "harad_great_dunes", "harad_stone_badlands", "harad_oasis", "harad_woods", "oasis", "mangrove_pond", "torogwaith");
         region("umbar", "umbar", "umbar_woods", "corsair_coasts");
-        region("khand", "khand", "khand_scrub", "khand_uplands");
+        region("khand", "khand", "khand_scrub", "khand_uplands", "khand_salt_flats", "khand_groves");
         region("mordor", "mordor", "mordor_hill", "mordor_wastes", "mordor_ashen_forest", "gorgoroth", "gorgoroth_ashen_woods", "gorgoroth_delta", "udun",
             "mount_doom", "mount_doom_pit", "ephel_duath", "ephel_duath_base", "ephel_duath_peaks", "ered_lithui", "ered_lithui_base", "ered_lithui_peaks",
             "morgul_vale", "morgul_forest", "morgul_river");
@@ -108,7 +108,7 @@ public final class GrapeRegions {
             for (int i = 0; i < 16; i++) {
                 double a = Math.PI * 2 * i / 16;
                 int x = pos.getX() + (int) Math.round(Math.cos(a) * r), z = pos.getZ() + (int) Math.round(Math.sin(a) * r);
-                int y = world.getTopY(Heightmap.Type.WORLD_SURFACE_WG, x, z);
+                int y = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z);
                 String found = of(world.getBiome(new BlockPos(x, y, z)));
                 if (found != null) return found;
             }

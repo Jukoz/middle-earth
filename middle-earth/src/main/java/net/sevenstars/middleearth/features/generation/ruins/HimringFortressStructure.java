@@ -18,13 +18,13 @@ import java.util.Optional;
 
 // One fixed site: the fortress stands on the crown of Himling and nowhere else. The structure set offers every chunk,
 // and only the site's chunk answers. The court floor is set so even the outer courtyard stands above every rise out to
-// the edge of the earthworks; the ground piece builds the mound up to it, then HimringAssembler lays the jigsaw templates (walls, outbuildings, three levels below)
+// the outer wall; the ground piece raises the hill to it, then HimringAssembler lays the jigsaw templates (walls, outbuildings, three levels below)
 public final class HimringFortressStructure extends Structure {
     public static final MapCodec<HimringFortressStructure> CODEC = createCodec(HimringFortressStructure::new);
 
     static final int SITE_X = IslandRuinStructure.scaled(11136);
     static final int SITE_Z = IslandRuinStructure.scaled(17680);
-    private static final int SAMPLE_RADIUS = HimringFortressPiece.REACH;
+    private static final int SAMPLE_RADIUS = HimringFortressPiece.OUTER_WALL;
     private static final int SAMPLE_STEP = 4;
     private static final int RAISE = 2;
 
@@ -43,7 +43,7 @@ public final class HimringFortressStructure extends Structure {
         List<StructurePiece> pieces = HimringAssembler.assemble(context, random, center, rotation);
         if (pieces.isEmpty()) return Optional.empty();
         StructurePiecesCollector collector = new StructurePiecesCollector();
-        collector.addPiece(new HimringFortressPiece(center, floor, rotation));
+        collector.addPiece(new HimringFortressPiece(center, floor, rotation, floor - HimringFortressPiece.TERRACE_DROP - 1 - groundRound(SITE_X, SITE_Z)));
         pieces.forEach(collector::addPiece);
         return Optional.of(new StructurePosition(center, Either.right(collector)));
     }
@@ -54,6 +54,19 @@ public final class HimringFortressStructure extends Structure {
             for (int dz = -SAMPLE_RADIUS; dz <= SAMPLE_RADIUS; dz += SAMPLE_STEP)
                 top = Math.max(top, MiddleEarthHeightMap.getHeight(x + dx, z + dz));
         return (int) (1 + RAISE + HimringFortressPiece.TERRACE_DROP + MiddleEarthChunkGenerator.DIRT_HEIGHT + top);
+    }
+
+    // the island's own ground just outside the outer wall, on average: what the hill falls back to
+    private static float groundRound(int x, int z) {
+        float sum = 0;
+        int n = 0;
+        for (int i = 0; i < 32; i++) {
+            double a = i * Math.PI / 16;
+            int r = HimringFortressPiece.OUTER_WALL + 8;
+            sum += MiddleEarthChunkGenerator.DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x + (int) Math.round(r * Math.cos(a)), z + (int) Math.round(r * Math.sin(a)));
+            n++;
+        }
+        return sum / n;
     }
 
     @Override

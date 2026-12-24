@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "middle-earth:warg", "required": false },
+    { "id": "middle-earth:gaurhoth", "required": false },
+    { "id": "middle-earth:brown_bear", "required": false },
+    "minecraft:wolf",
+    "minecraft:fox"
+  ]
+}

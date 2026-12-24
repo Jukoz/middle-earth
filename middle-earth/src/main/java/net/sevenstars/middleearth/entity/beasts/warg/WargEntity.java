@@ -37,9 +37,8 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
+import net.sevenstars.middleearth.entity.EntityTypeTagsME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
-import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatEntity;
-import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornEntity;
 import net.sevenstars.middleearth.entity.goals.*;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -106,10 +105,15 @@ public class WargEntity extends AbstractBeastEntity {
         this.goalSelector.add(9, new LookAroundGoal(this));
         this.targetSelector.add(3, new BeastRevengeGoal(this, new Class[0]).setGroupRevenge());
         this.targetSelector.add(4, new BeastTargetPlayerGoal(this, this.getDisposition()));
-        this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, BroadhoofGoatEntity.class, true));
-        this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, GreatHornEntity.class, true));
-        this.targetSelector.add(11, new BeastActiveTargetGoal<>(this, SheepEntity.class, true));
-        this.targetSelector.add(12, new BeastActiveTargetGoal<>(this, GoatEntity.class, true));
+        this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, LivingEntity.class, true, (target, world) -> isPrey(target)));
+    }
+
+    /** Prey from the warg_prey tag; a tamed or ridden animal only when its kind is also in warg_prey_when_tamed. */
+    public static boolean isPrey(LivingEntity target) {
+        if (!target.getType().isIn(EntityTypeTagsME.WARG_PREY)) return false;
+        boolean kept = target instanceof TameableEntity tameable && tameable.isTamed()
+                || target instanceof AbstractHorseEntity mount && mount.isTame() || target.hasPassengers();
+        return !kept || target.getType().isIn(EntityTypeTagsME.WARG_PREY_WHEN_TAMED);
     }
 
     @Override

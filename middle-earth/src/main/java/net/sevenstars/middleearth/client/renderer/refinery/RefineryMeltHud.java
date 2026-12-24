@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
@@ -16,8 +17,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.WorldChunk;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.refinery.RefineryCrucible;
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlock;
 import net.sevenstars.middleearth.block.special.refinery.RefineryHearthBlockEntity;
@@ -47,6 +51,9 @@ public final class RefineryMeltHud {
     private static final int GAP = 10, PAD = 3, MARK = 4;
     private static final int FACE = 0x30C6C6C6, LIGHT = 0x40FFFFFF, SHADOW = 0x40555555, OUTLINE = 0x60000000, TEXT = 0xFFFFFFFF;
     private static final int CLEARED = 0xFF6FCF4A, BURNT = 0xFFC03020, AHEAD = 0x80A0A0A0, BAR_BACK = 0xA0202020;
+    private static final Identifier HEAT_FLAME = MiddleEarth.id("textures/gui/refinery/heat_flame.png");
+    private static final int FLAME_W = 16, FLAME_H = 24, FLAME_FRAMES = 8, FLAME_ROWS = 5;
+    private static final int[] FLAME_FPS = {3, 4, 6, 8, 12};
 
     private RefineryMeltHud() {
     }
@@ -159,11 +166,17 @@ public final class RefineryMeltHud {
         int stepW = step == null ? 0 : 16 + 3 + font.getWidth(step.text);
         int n = rounds ? melt.bands.size() : 0;
         int roundsW = rounds ? Math.max(n * (MARK + 1) - 1, 16 + 3 + 30) : 0;
-        int width = Math.max(stepW, roundsW) + 2 * PAD;
-        int height = (step == null ? 0 : 16) + (step != null && rounds ? 3 : 0) + (rounds ? MARK + 2 + 16 : 0) + 2 * PAD;
+        int flameW = melt == null ? 0 : FLAME_W + 3;
+        int width = Math.max(stepW, roundsW) + flameW + 2 * PAD;
+        int height = Math.max((step == null ? 0 : 16) + (step != null && rounds ? 3 : 0) + (rounds ? MARK + 2 + 16 : 0),
+            melt == null ? 0 : FLAME_H) + 2 * PAD;
         int right = context.getScaledWindowWidth() / 2 - GAP, left = right - width;
         int top = context.getScaledWindowHeight() / 2 - height / 2;
         panel(context, left, top, width, height);
+        if (melt != null) {
+            flame(context, client, melt, lit(client.world, hearth), right - PAD - FLAME_W, top + (height - FLAME_H) / 2);
+            width -= flameW;
+        }
         int x = left + PAD, y = top + PAD;
         if (step != null) {
             context.drawItem(step.icon, x, y);
@@ -191,6 +204,20 @@ public final class RefineryMeltHud {
                 context.drawItem(product(melt), x, y);
             }
         }
+    }
+
+    /**
+     * The flame meter: the fire under the pot as a looping flame, one row of the sheet per heat state (embers with the
+     * fire out, then too cool, in the band, hot, burning), each faster than the last; past the burn line it jitters.
+     */
+    private static void flame(DrawContext context, MinecraftClient client, RefineryMelt melt, boolean lit, int x, int y) {
+        double stage = melt.heatStage();
+        int row = !lit ? 0 : 1 + MathHelper.clamp((int) stage, 0, 3);
+        long ticks = client.world == null ? 0 : client.world.getTime();
+        int frame = (int) (ticks * FLAME_FPS[row] / 20 % FLAME_FRAMES);
+        int jitter = row == 4 ? (int) ((ticks * 7 + frame) % 3) - 1 : 0;
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, HEAT_FLAME, x + jitter, y, frame * FLAME_W, row * FLAME_H,
+            FLAME_W, FLAME_H, FLAME_FRAMES * FLAME_W, FLAME_ROWS * FLAME_H);
     }
 
     private static ItemStack product(RefineryMelt melt) {

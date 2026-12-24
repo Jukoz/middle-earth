@@ -152,7 +152,7 @@ public class WeatherConfigME {
         add("Minutes between chances for a cell to start a front.", "frontEveryMinutes", 30.0);
         add("Minutes a front lasts.", "frontLifeMinutes", 48.0);
         add("Blocks a second a front travels.", "frontSpeed", 3.0);
-        add("Seconds rain takes to fade in or out.", "rainFadeSeconds", 60);
+        add("Seconds rain takes to fade in or out.", "rainFadeSeconds", 20);
         add("How strong the wind blows everywhere. 1 is normal, 0 is still air.", "windStrength", 1.0);
         configs.addLineJump();
 
@@ -206,7 +206,7 @@ public class WeatherConfigME {
         FRONT_PERIOD = Math.round(num("frontEveryMinutes", 30, 1, 1440) * 1200);
         FRONT_LIFE = Math.round(num("frontLifeMinutes", 48, 1, 1440) * 1200);
         FRONT_SPEED = num("frontSpeed", 3, 0, 40) / 20.0;
-        RAIN_FADE_TICKS = (int) Math.round(num("rainFadeSeconds", 60, 1, 3600) * 20);
+        RAIN_FADE_TICKS = (int) Math.round(num("rainFadeSeconds", 20, 1, 3600) * 20);
         WIND_STRENGTH = num("windStrength", 1, 0, 5);
 
         SANDSTORM_CHANCE = num("sandstormChance", 0.33, 0, 1);

@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * Light handed from the client light thread to the render engine's brick atlas. The
  * render thread drains it once a frame within its upload budget; nothing here is ever changed after it is queued.
  * <p>
- * A brick is one section plus a one-block rim, 18x18x18 texels indexed (y * 18 + z) * 18 + x, starting one block below
+ * A brick is one section plus a one-block rim, 18x18x18 texels indexed (z * 18 + y) * 18 + x (GL's own order for a 3D texture), starting one block below
  * and west and north of the section's corner. Each texel is RGBA4 as GL_UNSIGNED_SHORT_4_4_4_4: red, green and blue
  * block light in the top three nibbles, sky light in the low one. The brightest of red, green and blue always equals
  * vanilla's block light there. Solid texels hold the brightest of their open neighbours, so filtering doesn't darken

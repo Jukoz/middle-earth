@@ -2,7 +2,9 @@
   "biomes": [
     "middle-earth:khand",
     "middle-earth:khand_scrub",
-    "middle-earth:khand_uplands"
+    "middle-earth:khand_uplands",
+    "middle-earth:khand_salt_flats",
+    "middle-earth:khand_groves"
   ],
   "temperature_offset": 3,
   "day_night_swing": 12

@@ -13,6 +13,8 @@ public final class ModCompat {
     public static final boolean FERRITECORE = loaded("ferritecore");
     /** Distant Horizons or Voxy draw their own far terrain. */
     public static final boolean DISTANT_LOD = loaded("distanthorizons") || loaded("voxy");
+    /** Mods that draw or redirect vanilla's terrain section draws: our batched terrain draws stand down beside them. */
+    public static final boolean TERRAIN_DRAWS_REPLACED = DISTANT_LOD || loaded("imm_ptl_core") || loaded("vulkanmod");
     /** Moonrise, or the C2ME modules that rewrite chunk tickets, chunk IO, the chunk serializer or lighting. */
     public static final boolean CHUNK_SYSTEM_REPLACED = loaded("moonrise") || loaded("c2me-rewrites-chunk-system")
             || loaded("c2me-rewrites-chunkio") || loaded("c2me-opts-chunkio") || loaded("c2me-notickvd")

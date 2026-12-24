@@ -16,6 +16,7 @@ import net.minecraft.entity.ai.brain.task.*;
 import net.minecraft.entity.player.PlayerEntity;
 import net.sevenstars.api.entity.ai.brain.task.EatBerriesTask;
 import net.sevenstars.api.entity.ai.brain.task.FleeFromEntityTask;
+import net.sevenstars.of_beasts_and_wild_things.entity.EntityTypeTagsWT;
 import net.sevenstars.api.entity.ai.brain.task.MoveTowardsBlockTask;
 
 public class DeerBrain {
@@ -44,7 +45,7 @@ public class DeerBrain {
 
     private static void addIdleActivities(Brain<DeerEntity> brain) {
         brain.setTaskList(Activity.IDLE, ImmutableList.of(
-                Pair.of(0, new FleeFromEntityTask<DeerEntity>(ImmutableList.of(PlayerEntity.class), 5, 1.5F)),
+                Pair.of(0, new FleeFromEntityTask<DeerEntity>(ImmutableList.of(PlayerEntity.class), EntityTypeTagsWT.PREDATORS, 5, 1.5F)),
                 Pair.of(1, new RandomTask(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryModuleState.VALUE_ABSENT, MemoryModuleType.LONG_JUMP_COOLING_DOWN, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
                         Pair.of(MoveTowardsBlockTask.create(1.0F, Blocks.SWEET_BERRY_BUSH), 5),
                         Pair.of(new EatBerriesTask(), 5),

@@ -26,7 +26,7 @@ public class EastBrews {
             "rose_hip_tea", new String[]{"Rose-hip Tea", "Rose-hip Tea"},
             "rose_hip_wine", new String[]{"Rose-hip Wine", "Rose-hip Must"},
             "sea_buckthorn_juice", new String[]{"Sea Buckthorn Juice", "Sea Buckthorn Juice"},
-            "beorns_mead", new String[]{"Beorn's Mead", "Beorn's Mead Must"},
+            "beorns_mead", new String[]{"Beorning Mead", "Beorning Mead Must"},
             "dorwinion_spiced_wine", new String[]{"Dorwinion Spiced Wine", "Dorwinion Spiced Wine"});
 
     static void register() {

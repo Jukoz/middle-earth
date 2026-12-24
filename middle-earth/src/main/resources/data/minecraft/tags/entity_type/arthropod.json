@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#middle-earth:ungolieni"
+    "#middle-earth:ungolieni",
+    "middle-earth:nameless_thing_3"
   ]
 }

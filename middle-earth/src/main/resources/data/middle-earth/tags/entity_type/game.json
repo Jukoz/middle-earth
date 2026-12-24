@@ -1,6 +1,7 @@
 {
   "values": [
     "minecraft:rabbit",
+    "middle-earth:wild_boar",
     { "id": "wild-things:deer", "required": false },
     { "id": "wild-things:pheasant", "required": false }
   ]

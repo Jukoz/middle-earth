@@ -1,0 +1,15 @@
+{
+  "brew": "middle-earth:red_wine",
+  "name": "Esgaroth Trade Wine",
+  "made_by": "brewers of Dale and the Long Lake",
+  "job": "middle-earth:brewer",
+  "biomes": [
+    "middle-earth:dale",
+    "middle-earth:dale_city",
+    "middle-earth:dale_forest",
+    "middle-earth:dale_meadow",
+    "middle-earth:dale_riverside",
+    "middle-earth:long_lake",
+    "middle-earth:long_lake_shores"
+  ]
+}

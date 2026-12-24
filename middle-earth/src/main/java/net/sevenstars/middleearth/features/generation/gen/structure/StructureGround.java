@@ -45,6 +45,9 @@ public final class StructureGround implements ModInitializer {
     private static final int SAMPLE_STEP = 2;
     // a piece whose ground row is this far over the ground under it is held up on purpose (stilts, a tree, a bridge)
     private static final int RAISED = 8;
+    // a piece whose top lies this far under the ground is underground (a hold's halls, a burrow) and doesn't sit on it;
+    // it still moves with the building it touches, so its corridors stay joined
+    private static final int BURIED = 4;
     /** dev switch for the structure survey; on by default */
     public static volatile boolean settleBuildings = !Boolean.getBoolean("me.noSettle");
 
@@ -129,26 +132,31 @@ public final class StructureGround implements ModInitializer {
         return median == Integer.MIN_VALUE ? 0 : MathHelper.clamp(median, -cap, cap);
     }
 
-    /** the median height of the ground over the building's ground row, or MIN_VALUE when it stands raised on purpose */
+    /**
+     * the median height of the ground over the building's ground row, counting only the pieces that sit on the ground;
+     * MIN_VALUE when none do (it stands raised on purpose, or is all underground)
+     */
     public static int medianOffset(IntBinaryOperator groundTop, Building building) {
         int[] offsets = new int[64];
         int count = 0;
         for (PoolStructurePiece piece : building.pieces) {
             BlockBox box = piece.getBoundingBox();
             int ground = groundY(piece);
-            int raised = 0, seen = 0;
+            int raised = 0, buried = 0, seen = 0;
             int start = count;
             for (int x = box.getMinX(); x <= box.getMaxX(); x += SAMPLE_STEP) {
                 for (int z = box.getMinZ(); z <= box.getMaxZ(); z += SAMPLE_STEP) {
-                    int offset = groundTop.applyAsInt(x, z) - ground;
+                    int top = groundTop.applyAsInt(x, z);
+                    int offset = top - ground;
                     if (offset < -RAISED) raised++;
+                    if (top - box.getMaxY() > BURIED) buried++;
                     seen++;
                     if (count == offsets.length) offsets = Arrays.copyOf(offsets, count * 2);
                     offsets[count++] = offset;
                 }
             }
-            // a piece held well over the ground on purpose isn't something to set down; ignore its samples
-            if (raised * 2 > seen) count = start;
+            // a piece held well over the ground on purpose, or buried under it, isn't what sets the building down
+            if (raised * 2 > seen || buried * 2 > seen) count = start;
         }
         if (count == 0) return Integer.MIN_VALUE;
         Arrays.sort(offsets, 0, count);

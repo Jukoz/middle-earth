@@ -12,4 +12,7 @@ public interface ServerChunkLoadingManagerAccessor {
 
     @org.spongepowered.asm.mixin.gen.Invoker("isAnyPlayerTicking")
     boolean middleearth$isAnyPlayerTicking(net.minecraft.util.math.ChunkPos pos);
+
+    @Accessor("chunkHolders")
+    it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<net.minecraft.server.world.ChunkHolder> middleearth$getChunkHolders();
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "picked=false": {
+      "model": "middle-earth:block/wild_cardamom"
+    },
+    "picked=true": {
+      "model": "middle-earth:block/wild_cardamom_picked"
+    }
+  }
+}

@@ -12,6 +12,7 @@ import net.sevenstars.middleearth.features.storage.StorageItems;
 import net.sevenstars.middleearth.features.cooking.CookingBlocks;
 
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
+import net.sevenstars.middleearth.features.smithing.rack.SmithingRacks;
 import net.sevenstars.middleearth.features.smithing.block.coalforge.CoalForgeBlock;
 import net.sevenstars.middleearth.features.smithing.block.coalforge.ForgeStone;
 
@@ -1256,14 +1257,17 @@ public class RecipeProvider extends FabricRecipeProvider {
                                 conditionsFromItem(ResourceItemsME.MITHRIL_INGOT))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "thikil_mahalul" + "_from_alloying_tags")));
 
-                // Ithildin: one nugget mould's worth (9 dust) in any heated crucible, no people gate
+                // Ithildin: mithril, edhel steel and silver with a raw moonstone, which goes into the melt without adding
+                // metal; one nugget mould's worth (9 dust), only in a Dwarven or Elven Foundry or Refinery
                 AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, "ithildin", INGOT_LIQUID_VALUE, 5)
-                        .input(ResourceItemsME.MITHRIL_NUGGET)
-                        .input(ResourceItemsME.MITHRIL_NUGGET)
-                        .input(ResourceItemsME.EDHEL_STEEL_NUGGET)
-                        .input(ResourceItemsME.KHAZAD_STEEL_NUGGET)
-                        .criterion(hasItem(ResourceItemsME.MITHRIL_NUGGET),
-                                conditionsFromItem(ResourceItemsME.MITHRIL_NUGGET))
+                        .input(ResourceItemsME.MITHRIL_INGOT)
+                        .input(ResourceItemsME.EDHEL_STEEL_INGOT)
+                        .input(ResourceItemsME.SILVER_INGOT)
+                        .input(ResourceItemsME.RAW_MOONSTONE)
+                        .peoples(net.sevenstars.middleearth.features.smithing.block.SmithingStyle.DWARVEN,
+                                net.sevenstars.middleearth.features.smithing.block.SmithingStyle.ELVEN)
+                        .criterion(hasItem(ResourceItemsME.MITHRIL_INGOT),
+                                conditionsFromItem(ResourceItemsME.MITHRIL_INGOT))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "ithildin" + "_from_alloying")));
 
                 AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, "edhel_steel", INGOT_LIQUID_VALUE * 3, 3)
@@ -1305,6 +1309,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                 });
                 createColdStockRecipes(exporter);
                 createOilRecipes(exporter);
+                createRackRecipes(exporter);
 
                 createMeltBulkRecipeTag(exporter, TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")), "copper");
                 createMeltBulkRecipeTag(exporter, TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "tin")), "tin");
@@ -1935,7 +1940,8 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('L', ItemTags.LOGS)
                         .input('B', Items.BUCKET)
                         .criterion(hasItem(Items.BUCKET),
-                                conditionsFromItem(Items.BUCKET));
+                                conditionsFromItem(Items.BUCKET))
+                        .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.ORCISH_DRUM, 1)
                         .pattern("SLS")
@@ -3623,9 +3629,36 @@ public class RecipeProvider extends FabricRecipeProvider {
 
             // cold smithing: soft ingots and raw pieces stacked on the anvil become stock; the stack's exact count picks the shape
             // oil from tapped resin, a bucket's worth (a full cauldron)
+            // weapon racks: stick posts and plank rails, an iron or bronze nugget for the pegs
+            private void createRackRecipes(RecipeExporter exporter) {
+                Ingredient nugget = Ingredient.ofItems(Items.IRON_NUGGET, ResourceItemsME.BRONZE_NUGGET);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.DECORATIONS, SmithingRacks.WEAPON_RACK_ITEM)
+                        .pattern("S S")
+                        .pattern("PNP")
+                        .input('S', Items.STICK)
+                        .input('P', ItemTags.PLANKS)
+                        .input('N', nugget)
+                        .criterion(hasItem(Items.IRON_NUGGET), conditionsFromItem(Items.IRON_NUGGET))
+                        .offerTo(exporter);
+                ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.DECORATIONS, SmithingRacks.WEAPON_RACK_DOUBLE_ITEM)
+                        .pattern("PNP")
+                        .pattern("PSP")
+                        .pattern("PNP")
+                        .input('S', Items.STICK)
+                        .input('P', ItemTags.PLANKS)
+                        .input('N', nugget)
+                        .criterion(hasItem(Items.IRON_NUGGET), conditionsFromItem(Items.IRON_NUGGET))
+                        .offerTo(exporter);
+            }
+
             private void createOilRecipes(RecipeExporter exporter) {
                 ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.MISC, SmithingItems.OIL_BUCKET)
                         .input(Items.BUCKET).input(Items.RESIN_CLUMP, 8)
+                        .criterion(hasItem(Items.RESIN_CLUMP), conditionsFromItem(Items.RESIN_CLUMP))
+                        .offerTo(exporter);
+                // a bottle is one cauldron level, poured over a hot piece it quenches three times
+                ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.MISC, SmithingItems.OIL_BOTTLE)
+                        .input(Items.GLASS_BOTTLE).input(Items.RESIN_CLUMP, 3)
                         .criterion(hasItem(Items.RESIN_CLUMP), conditionsFromItem(Items.RESIN_CLUMP))
                         .offerTo(exporter);
             }

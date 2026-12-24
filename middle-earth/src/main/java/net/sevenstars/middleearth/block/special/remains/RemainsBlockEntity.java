@@ -35,10 +35,11 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Gear on skeleton and skull blocks: a helm per skull, one chest piece on ribcage poses, two props among the bones,
- * and a pouch (coins and the like) that is never drawn and comes out last. Worldgen leaves only a remains site and a
- * seed; the gear is rolled from the site's loot tables ({@code <site>/head}, {@code /chest}, {@code /prop},
- * {@code /pouch}, each rolled once per slot) the first time the server sends, touches or breaks the block.
+ * Gear on skeleton and skull blocks: a helm per skull, one chest piece on ribcage poses, two props among the bones
+ * that together make one fighter's kit, and a pouch (coins and the like) that is never drawn and comes out last.
+ * Worldgen leaves only a remains site and a seed; the gear is rolled from the site's loot tables ({@code <site>/head},
+ * {@code /chest}, {@code /prop}, {@code /pouch}), once per slot, with a prop rolled again a few times over if it would
+ * break the kit, the first time the server sends, touches or breaks the block.
  */
 public class RemainsBlockEntity extends BlockEntity {
     public static final int MAX_HELMS = 5;
@@ -186,9 +187,27 @@ public class RemainsBlockEntity extends BlockEntity {
         LootWorldContext context = new LootWorldContext.Builder(server).build(LootContextTypes.EMPTY);
         for (int i = 0; i < RemainsLayout.skulls(state); i++) fill(i, first(table(server, from, "head"), context, random, RemainsLayout.Kind.HELM));
         if (RemainsLayout.ribcage(state)) fill(CHEST, first(table(server, from, "chest"), context, random, RemainsLayout.Kind.CHEST));
-        for (int i = 0; i < RemainsLayout.props(state); i++) fill(FIRST_PROP + i, first(table(server, from, "prop"), context, random, RemainsLayout.Kind.PROP));
+        rollProps(state, table(server, from, "prop"), context, random);
         pouch.addAll(table(server, from, "pouch").generateLoot(context, random.nextLong()));
         markDirty();
+    }
+
+    // a fighter's kit: one weapon and one shield at most, no shield beside a bow, and no item twice
+    private static final int PROP_TRIES = 6;
+
+    private void rollProps(BlockState state, LootTable table, LootWorldContext context, Random random) {
+        List<ItemStack> kit = new ArrayList<>();
+        for (int i = 0; i < RemainsLayout.props(state); i++) {
+            for (int attempt = 0; attempt < PROP_TRIES; attempt++) {
+                ItemStack stack = first(table, context, random, RemainsLayout.Kind.PROP);
+                if (stack.isEmpty()) break;
+                if (RemainsLayout.goesWith(kit, stack)) {
+                    kit.add(stack);
+                    fill(FIRST_PROP + i, stack);
+                    break;
+                }
+            }
+        }
     }
 
     private void fill(int slot, ItemStack stack) {

@@ -3,8 +3,17 @@
   "minVersion": "0.8",
   "package": "net.sevenstars.middleearth.mixin.wildlife",
   "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "HorseScreenHandlerSaddlebagsMixin",
+    "MountScreenHandlerAccessor",
+    "MountScreenHandlerSaddlebagsMixin",
+    "ShulkerBoxSaddlebagsMixin"
+  ],
   "client": [
-    "HorseEntityRendererMixin"
+    "HorseEntityRendererMixin",
+    "LivingEntityRendererSaddlebagsMixin",
+    "MountScreenAccessor",
+    "MountScreenSaddlebagsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

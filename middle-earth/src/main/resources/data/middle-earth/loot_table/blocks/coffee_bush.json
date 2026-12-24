@@ -20,7 +20,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "middle-earth:coffee_cherries"
+          "name": "middle-earth:coffee_berries"
         }
       ],
       "functions": [
@@ -58,7 +58,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "middle-earth:coffee_cherries"
+          "name": "middle-earth:coffee_berries"
         }
       ],
       "functions": [

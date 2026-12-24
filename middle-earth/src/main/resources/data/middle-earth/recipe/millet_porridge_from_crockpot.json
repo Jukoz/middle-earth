@@ -1,0 +1,13 @@
+{
+  "type": "middle-earth:crockpot",
+  "ingredients_amount": 3,
+  "ingredients": [
+    "middle-earth:millet",
+    "middle-earth:millet",
+    "middle-earth:cream"
+  ],
+  "output": {
+    "count": 1,
+    "id": "middle-earth:millet_porridge"
+  }
+}

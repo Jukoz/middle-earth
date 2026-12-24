@@ -52,7 +52,8 @@
     "middle-earth-wildlife.mixins.json",
     "middle-earth-ruins.mixins.json",
     "middle-earth-carving.mixins.json",
-    "middle-earth-climate.mixins.json"
+    "middle-earth-climate.mixins.json",
+    "middle-earth-coldsave.mixins.json"
   ],
 
   "accessWidener" : "middle-earth.accesswidener",

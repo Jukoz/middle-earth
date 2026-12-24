@@ -1,12 +1,16 @@
 package net.sevenstars.middleearth.features.generation.caves;
 
+import net.sevenstars.middleearth.features.generation.noise.SimplexNoise;
 import net.minecraft.util.math.MathHelper;
 
 import static net.sevenstars.middleearth.features.generation.caves.MistyCaves.mix;
 import static net.sevenstars.middleearth.features.generation.caves.MistyCaves.sq;
 
 // a dark lake cavern: black still water under a high dome, an islet with a boulder, shore shelves, a ledge path round
-// one wall, a stretch of low roof, and one or two rivers running down into it. Two tiers: medgon level and the deep dark
+// one wall, a stretch of low roof, and one or two rivers running down into it. Two tiers: medgon level and the deep dark.
+// The dome and walls are warped like the caves around them, 2-4 rough side passages run out from the shore into the
+// cave network, and each river rises in a spring chamber at the end of a dry passage, drops over a fall or two on its
+// way and fans out shallow where it meets the lake
 public final class Lake {
     static final float TURN = (float) (Math.PI * 2);
     static final int LAKE_CELL = 192; // multiple of 16, so a chunk sits in one cell
@@ -46,7 +50,18 @@ public final class Lake {
     static final float RIVER_SLOPE = 0.06f; // rise per block upstream, taken in one-block steps
     static final int RIVER_SHELL = 2;
     static final int RIVER_STRAIGHT = 30; // blocks off the shore before the meander sets in
-    static final int RIVER_STEP = 8; // between fit checks along a river
+    static final int RIVER_STEP = 4; // between fit checks along a river or passage, under a border wall's thickness
+    static final int RIVER_FALLS = 2; // at most, each FALL_DROP blocks
+    static final int FALL_DROP = 2;
+    static final float FAN_LENGTH = 12; // blocks off the shore over which a river widens to double
+    static final float SPRING_RADIUS = 5;
+    static final float SPRING_PASSAGE = 28; // dry passage beyond the spring, toward the caves it drains
+
+    static final float ROUGH = 0.3f; // warp of the dome and walls, as a share of the basin's squared radius
+    static final float ROUGH_SCALE = 9;
+    static final int OPENING_MAX = 4;
+    static final float OPENING_RADIUS = 3.5f; // plus up to 2
+    static final float OPENING_LENGTH = 28; // plus up to 28
 
     final int x;
     final int z;
@@ -82,6 +97,23 @@ public final class Lake {
     final float[] riverAmp = new float[RIVER_MAX];
     final float[] riverWave = new float[RIVER_MAX];
     final float[] riverPhase = new float[RIVER_MAX];
+    final int[] falls = new int[RIVER_MAX];
+    final float[][] fallAt = new float[RIVER_MAX][RIVER_FALLS];
+    final boolean[] passage = new boolean[RIVER_MAX];
+    final float[] endX = new float[RIVER_MAX]; // where each river rises
+    final float[] endZ = new float[RIVER_MAX];
+    final int[] springTop = new int[RIVER_MAX];
+    float openReach; // from the centre, past which no side passage reaches
+    int openings; // cut down to those that fit
+    final float[] openX = new float[OPENING_MAX];
+    final float[] openZ = new float[OPENING_MAX];
+    final float[] openDx = new float[OPENING_MAX];
+    final float[] openDz = new float[OPENING_MAX];
+    final float[] openY = new float[OPENING_MAX];
+    final float[] openRise = new float[OPENING_MAX];
+    final float[] openLength = new float[OPENING_MAX];
+    final float[] openRadius = new float[OPENING_MAX];
+    final float[] openPhase = new float[OPENING_MAX];
 
     Lake(MistyCaves caves, int x, int z, int h, boolean deep) {
         this.x = x;
@@ -137,7 +169,69 @@ public final class Lake {
             riverAmp[i] = 8 + (mix(h, 53, i) & 0xFF) / 255f * 6;
             riverWave[i] = 90 + (mix(h, 54, i) & 0xFF) / 255f * 40;
             riverPhase[i] = (mix(h, 55, i) & 0xFF) / 255f * TURN;
+            falls[i] = (mix(h, 56, i) & 0xFF) % (RIVER_FALLS + 1);
+            for (int f = 0; f < falls[i]; f++) {
+                float lo = 25, hi = riverLength[i] - 20;
+                fallAt[i][f] = lo + (mix(h, 57 + f, i) & 0xFF) / 255f * (hi - lo);
+            }
+            passage[i] = true;
+            settleSpring(i);
         }
+        // side passages out from the shore, spread round the lake
+        this.openings = 2 + (mix(h, 60, 0) & 0xFF) % (OPENING_MAX - 1);
+        for (int i = 0; i < openings; i++) {
+            float angle = ledgeAngle + TURN * (i + 0.5f) / openings + ((mix(h, 61, i) & 0xFF) / 255f - 0.5f) * 0.5f;
+            openDx[i] = MathHelper.cos(angle);
+            openDz[i] = MathHelper.sin(angle);
+            float r = rimAlong(openDx[i], openDz[i]);
+            float from = r * caves.outline(wobble, x + openDx[i] * r, z + openDz[i] * r) - 3;
+            openX[i] = x + openDx[i] * from;
+            openZ[i] = z + openDz[i] * from;
+            openRadius[i] = OPENING_RADIUS + (mix(h, 62, i) & 0xFF) / 255f * 2;
+            openY[i] = waterTop + 2 + openRadius[i];
+            openRise[i] = -0.12f + (mix(h, 63, i) & 0xFF) / 255f * 0.32f;
+            openLength[i] = OPENING_LENGTH + (mix(h, 64, i) & 0xFF) / 255f * 28;
+            openPhase[i] = (mix(h, 65, i) & 0xFF) / 255f * TURN;
+        }
+        settleOpenings();
+    }
+
+    private void settleSpring(int i) {
+        float along = riverLength[i];
+        float offset = riverAmp[i] * MathHelper.sin(along * TURN / riverWave[i] + riverPhase[i]);
+        endX[i] = riverX[i] + riverDx[i] * along - riverDz[i] * offset;
+        endZ[i] = riverZ[i] + riverDz[i] * along + riverDx[i] * offset;
+        springTop[i] = riverSurface(i, along);
+    }
+
+    private void settleOpenings() {
+        openReach = 0;
+        for (int i = 0; i < openings; i++) {
+            float sx = openX[i] - x, sz = openZ[i] - z;
+            float start = (float) Math.sqrt(sx * sx + sz * sz);
+            openReach = Math.max(openReach, start + openLength[i] + 4 + openRadius[i] + 2);
+        }
+    }
+
+    public int centreX() {
+        return x;
+    }
+
+    public int centreZ() {
+        return z;
+    }
+
+    public boolean deepTier() {
+        return deep;
+    }
+
+    /** The y of the lowest water block at the lake's centre. */
+    public int bottomWater() {
+        return waterTop - depth + 1;
+    }
+
+    public int topWater() {
+        return waterTop;
     }
 
     // keeps the rivers whose bit is set, in order
@@ -153,9 +247,103 @@ public final class Lake {
             riverAmp[kept] = riverAmp[i];
             riverWave[kept] = riverWave[i];
             riverPhase[kept] = riverPhase[i];
+            falls[kept] = falls[i];
+            fallAt[kept] = fallAt[i].clone();
+            passage[kept] = (mask & 1 << (16 + i)) != 0;
+            settleSpring(kept);
             kept++;
         }
         rivers = kept;
+    }
+
+    // keeps the side passages whose bit is set, in order
+    void keepOpenings(int mask) {
+        int kept = 0;
+        for (int i = 0; i < openings; i++) {
+            if ((mask & 1 << i) == 0) continue;
+            openX[kept] = openX[i];
+            openZ[kept] = openZ[i];
+            openDx[kept] = openDx[i];
+            openDz[kept] = openDz[i];
+            openY[kept] = openY[i];
+            openRise[kept] = openRise[i];
+            openLength[kept] = openLength[i];
+            openRadius[kept] = openRadius[i];
+            openPhase[kept] = openPhase[i];
+            kept++;
+        }
+        openings = kept;
+        settleOpenings();
+    }
+
+    // a point along a side passage: x, y, z of its centre line
+    void openingPoint(int i, float along, float[] out) {
+        float swing = 4 * MathHelper.sin(along * TURN / 50 + openPhase[i]) * MathHelper.clamp(along / 10, 0, 1);
+        out[0] = openX[i] + openDx[i] * along - openDz[i] * swing;
+        out[1] = openY[i] + openRise[i] * along + 1.5f * MathHelper.sin(along * TURN / 23 + openPhase[i]);
+        out[2] = openZ[i] + openDz[i] * along + openDx[i] * swing;
+    }
+
+    // inside a side passage, above the lake's water
+    boolean inOpening(int px, int py, int pz) {
+        if (py <= waterTop + 1 || openings == 0) return false;
+        if (sq(px - x) + sq(pz - z) > openReach * openReach) return false;
+        for (int i = 0; i < openings; i++) {
+            float dx = px + 0.5f - openX[i], dz = pz + 0.5f - openZ[i];
+            float along = dx * openDx[i] + dz * openDz[i];
+            if (along < -2 || along > openLength[i]) continue;
+            float swing = 4 * MathHelper.sin(along * TURN / 50 + openPhase[i]) * MathHelper.clamp(along / 10, 0, 1);
+            float across = -dx * openDz[i] + dz * openDx[i] - swing;
+            float cy = openY[i] + openRise[i] * along + 1.5f * MathHelper.sin(along * TURN / 23 + openPhase[i]);
+            float r = openRadius[i] * (0.75f + 0.25f * MathHelper.sin(along * TURN / 17 + 2 * openPhase[i]));
+            if (sq(across / r) + sq((py + 0.5f - cy) / (r * 0.75f)) < 1) return true;
+        }
+        return false;
+    }
+
+    // where a river rises: x, z of the end of its channel
+    void riverEnd(int i, float[] out) {
+        out[0] = endX[i];
+        out[1] = endZ[i];
+    }
+
+    // 1 inside the spring chamber's air, 2 in its pool, 3 in the rock holding the pool, 0 elsewhere; the dry passage
+    // beyond it counts as air
+    int springState(int i, int px, int py, int pz) {
+        int surface = springTop[i];
+        if (py <= surface - 3 || py > surface + 9 + SPRING_PASSAGE * 0.15f) return 0;
+        float dx = px + 0.5f - endX[i], dz = pz + 0.5f - endZ[i];
+        float reach = SPRING_PASSAGE + SPRING_RADIUS;
+        if (dx * dx + dz * dz > reach * reach) return 0;
+        float d2 = (dx * dx + dz * dz) / (SPRING_RADIUS * SPRING_RADIUS);
+        if (py > surface) {
+            if (d2 + sq((py - surface - 0.5f) / 4.5f) < 1) return 1;
+            if (passage[i] && py > surface + 1) {
+                float along = dx * riverDx[i] + dz * riverDz[i];
+                if (along > 0 && along < SPRING_PASSAGE) {
+                    float across = -dx * riverDz[i] + dz * riverDx[i] - 2.5f * MathHelper.sin(along * TURN / 30 + riverPhase[i]);
+                    float cy = surface + 3 + along * 0.15f;
+                    if (sq(across / 2.6f) + sq((py + 0.5f - cy) / 2.2f) < 1) return 1;
+                }
+            }
+            return 0;
+        }
+        if (py == surface && d2 < 0.55f) return 2;
+        if (py > surface - 3 && d2 < 1) return 3;
+        return 0;
+    }
+
+    // the passage beyond a river's spring: x, z of its far end
+    void passageEnd(int i, float[] out) {
+        riverEnd(i, out);
+        out[0] += riverDx[i] * SPRING_PASSAGE;
+        out[1] += riverDz[i] * SPRING_PASSAGE;
+    }
+
+    // warp of the dome and walls at a block, -ROUGH..ROUGH
+    float rough(int px, int py, int pz) {
+        return ROUGH * (float) SimplexNoise.noise(
+                (px + wobble) / ROUGH_SCALE, py / (ROUGH_SCALE * 0.7f), (pz - wobble) / ROUGH_SCALE);
     }
 
     private float rimAlong(float dx, float dz) {
@@ -181,9 +369,16 @@ public final class Lake {
         return waterTop - depth - LAKE_SHELL;
     }
 
-    // water surface of a river at a distance upstream from the shore
-    int riverSurface(float along) {
-        return waterTop + (int) Math.floor(RIVER_SLOPE * Math.max(0, along));
+    // water surface of a river at a distance upstream from the shore, stepping up at its falls
+    int riverSurface(int i, float along) {
+        int s = waterTop + (int) Math.floor(RIVER_SLOPE * Math.max(0, along));
+        for (int f = 0; f < falls[i]; f++) if (along > fallAt[i][f]) s += FALL_DROP;
+        return s;
+    }
+
+    // shallow over the fan where it meets the lake
+    boolean inFan(float along) {
+        return along < FAN_LENGTH * 0.7f;
     }
 
     // out: distance upstream, then distance across measured square to the channel; NaN across when off the river's length
@@ -204,10 +399,10 @@ public final class Lake {
         out[1] = across / (float) Math.sqrt(1 + lean * lean);
     }
 
-    // half width of the channel, closing over the last stretch into the spring it rises from
+    // half width of the channel: doubled at the shore over the fan, full width up to the spring chamber it rises in
     float riverHalfWidth(int i, float along) {
-        float end = riverLength[i] - along;
-        return end >= 10 ? RIVER_HALF_WIDTH : RIVER_HALF_WIDTH * Math.max(0, end + 2) / 12f;
+        if (along > riverLength[i]) return 0;
+        return RIVER_HALF_WIDTH * (1 + MathHelper.clamp(1 - along / FAN_LENGTH, 0, 1));
     }
 
     boolean touches(int startX, int startZ) {
@@ -222,8 +417,19 @@ public final class Lake {
             float ox = startX + 8 - riverX[i];
             float oz = startZ + 8 - riverZ[i];
             float along = MathHelper.clamp(ox * riverDx[i] + oz * riverDz[i], 0, riverLength[i]);
-            float across = riverAmp[i] + RIVER_HALF_WIDTH + RIVER_SHELL + 13;
+            float across = riverAmp[i] + RIVER_HALF_WIDTH * 2 + RIVER_SHELL + 13;
             if (sq(ox - along * riverDx[i]) + sq(oz - along * riverDz[i]) <= across * across) return true;
+            float ex = startX + 8 - endX[i], ez = startZ + 8 - endZ[i];
+            float run = MathHelper.clamp(ex * riverDx[i] + ez * riverDz[i], 0, SPRING_PASSAGE);
+            float spring = SPRING_RADIUS + 3 + 13;
+            if (sq(ex - run * riverDx[i]) + sq(ez - run * riverDz[i]) <= spring * spring) return true;
+        }
+        for (int i = 0; i < openings; i++) {
+            float ox = startX + 8 - openX[i];
+            float oz = startZ + 8 - openZ[i];
+            float along = MathHelper.clamp(ox * openDx[i] + oz * openDz[i], 0, openLength[i]);
+            float across = 4 + openRadius[i] + 13;
+            if (sq(ox - along * openDx[i]) + sq(oz - along * openDz[i]) <= across * across) return true;
         }
         return false;
     }

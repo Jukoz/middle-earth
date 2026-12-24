@@ -1,0 +1,10 @@
+{
+  "type": "middle-earth:ent_house",
+  "biomes": "#middle-earth:has_structure/wellinghall",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "great": true,
+  "site_x": 46928,
+  "site_z": 45584
+}

@@ -273,12 +273,24 @@ public class RefineryCrucible extends SimpleInventory {
         return false;
     }
 
+    // an alloy's own metal stays out, unless another alloy calls for it (edhel steel in ithildin)
+    private boolean alloyIngredient(ItemStack stack) {
+        for (AlloyingRecipe recipe : alloys.get()) {
+            for (Ingredient input : recipe.inputs) {
+                if (input.test(stack)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     @Override
     public boolean isValid(int slot, ItemStack stack) {
         if (slot >= METALS) {
             return isCatalyst(stack);
         }
-        if (alloyMetal(stack)) {
+        if (alloyMetal(stack) && !alloyIngredient(stack)) {
             return false;
         }
         List<ItemStack> items = metalsExcept(slot);
