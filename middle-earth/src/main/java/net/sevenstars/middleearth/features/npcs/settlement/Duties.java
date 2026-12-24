@@ -71,6 +71,8 @@ public class Duties {
     // Blocks round the bed it goes on its rounds, the whole grounds where no structure says how far they go
     private static final int GROUNDS = 32;
     private static final int SPOT_SAMPLES = 128;
+    // Blocks from one who fell at which the others stand, and from each other
+    private static final int RING = 3, APART = 3;
     // One round in this many is indoors
     private static final int INDOORS = 4;
 
@@ -81,7 +83,7 @@ public class Duties {
     // The patrol spots it has still to go by before they start over
     private final List<BlockPos> lap = new ArrayList<>();
     private Optional<BlockPos> post = Optional.empty();
-    // Where one of its own fell, until it sets out for there
+    // Where one of its own fell, until it has been there
     private Optional<BlockPos> fallen = Optional.empty();
     private boolean arrived;
     private int left;
@@ -97,12 +99,19 @@ public class Duties {
     }
 
     // Before all else but a fight and shelter
-    public void mourn(BlockPos where) {
-        fallen = Optional.of(where);
+    // Of several who fell it goes to the one nearest its bed
+    public void mourn(BlockPos bed, BlockPos where) {
+        if(!doing(Kind.MOURN) && fallen.filter(other -> other.getSquaredDistance(bed) <= where.getSquaredDistance(bed)).isEmpty())
+            fallen = Optional.of(where);
+    }
+
+    // Whom it mourns lies there
+    public Optional<BlockPos> fallen() {
+        return fallen;
     }
 
     public boolean mourns() {
-        return fallen.isPresent() || doing(Kind.MOURN);
+        return fallen.isPresent();
     }
 
     public boolean atLeisure() {
@@ -143,7 +152,7 @@ public class Duties {
         }
         // Its seat has gone to somebody else
         boolean lost = !npc.hasVehicle() && stop.filter(seat -> seat.kind == Kind.SIT && !SeatBlock.isFree(world, seat.pos)).isPresent();
-        if(fallen.isEmpty() && !lost && left-- > 0 || npc.isSleeping())
+        if(mourns() == doing(Kind.MOURN) && !lost && left-- > 0 || npc.isSleeping())
             return;
         // It gets up first, as no way is found from a seat
         if(npc.hasVehicle()) {
@@ -155,8 +164,9 @@ public class Duties {
             return;
         // To the one who fell first. Once it has been there its day says again where it belongs
         if(mourns()) {
-            stop = fallen.flatMap(spot -> Spots.reachable(npc, List.of(spot), Kind.MOURN));
-            fallen = Optional.empty();
+            stop = doing(Kind.MOURN) ? Optional.empty() : Spots.reachable(npc, ring(world, npc, fallen.get()), Kind.MOURN);
+            if(stop.isEmpty())
+                fallen = Optional.empty();
             arrived = false;
             left = stop.isPresent() ? WALK : 0;
             return;
@@ -170,6 +180,8 @@ public class Duties {
 
     // Not the last post, which it leaves to others after its next shift too
     private void reset() {
+        if(doing(Kind.MOURN))
+            fallen = Optional.empty();
         stop = Optional.empty();
         lap.clear();
         arrived = false;
@@ -232,6 +244,17 @@ public class Duties {
         if(next.isPresent())
             post = next.map(Stop::pos);
         return next;
+    }
+
+    // Floors in a loose ring round the one who fell that nobody else is bound for, those clear of the others first
+    private static List<BlockPos> ring(ServerWorld world, NpcEntity npc, BlockPos centre) {
+        Set<BlockPos> taken = Spots.taken(Spots.others(world, npc, Spots.BOUND));
+        List<BlockPos> floors = BlockPos.stream(centre.add(-RING, -1, -RING), centre.add(RING, 1, RING)).map(BlockPos::toImmutable)
+                .filter(spot -> !spot.isWithinDistance(centre, RING - 1) && !taken.contains(spot) && Spots.onWholeFloor(world, spot)
+                        && world.getBlockState(spot).getCollisionShape(world, spot).isEmpty()).collect(Collectors.toList());
+        Util.shuffle(floors, npc.getRandom());
+        floors.sort(Comparator.comparing(spot -> taken.stream().anyMatch(other -> other.isWithinDistance(spot, APART))));
+        return floors;
     }
 
     private static Optional<Stop> round(ServerWorld world, NpcEntity npc) {

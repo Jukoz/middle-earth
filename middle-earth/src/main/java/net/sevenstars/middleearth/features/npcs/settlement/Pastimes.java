@@ -5,8 +5,9 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.block.special.SeatBlock;
 import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -16,10 +17,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 // Where a resident spends its free time: on a seat, or standing about with others in the middle of its site
+// Its habits go by its bed and stay the same: a favourite seat and meal, and which of the two it would rather do
 public class Pastimes {
-    // One time in this many it has no plan and strolls, and of the rest one in this many it would rather stand about
+    // One time in this many it has no plan and strolls, and one resident in this many would rather stand about
     private static final int STROLLS = 4, STANDS = 3;
     // Blocks round the middle they stand in, the fire of a camp or a village's square
     private static final int SQUARE = 6;
@@ -32,7 +35,11 @@ public class Pastimes {
     static Optional<Duties.Stop> pastime(ServerWorld world, NpcEntity npc) {
         if(npc.getRandom().nextInt(STROLLS) == 0)
             return Optional.empty();
-        return npc.getRandom().nextInt(STANDS) == 0 ? stand(world, npc).or(() -> sit(world, npc)) : sit(world, npc).or(() -> stand(world, npc));
+        return habits(npc).nextInt(STANDS) == 0 ? stand(world, npc).or(() -> sit(world, npc)) : sit(world, npc).or(() -> stand(world, npc));
+    }
+
+    private static Random habits(NpcEntity npc) {
+        return Random.create(MathHelper.hashCode(npc.household().bed().orElseThrow()));
     }
 
     private static Optional<Duties.Stop> stand(ServerWorld world, NpcEntity npc) {
@@ -41,7 +48,7 @@ public class Pastimes {
 
     // Every other time with something to eat
     private static Optional<Duties.Stop> sit(ServerWorld world, NpcEntity npc) {
-        Optional<Item> meal = npc.getRandom().nextBoolean() ? Optional.empty() : Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, npc.getRandom()).map(RegistryEntry::value);
+        Optional<Item> meal = npc.getRandom().nextBoolean() ? Optional.empty() : Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, habits(npc)).map(RegistryEntry::value);
         return Spots.reachable(npc, seats(world, npc), Duties.Kind.SIT).map(stop -> new Duties.Stop(stop.pos(), stop.kind(), meal));
     }
 
@@ -62,11 +69,12 @@ public class Pastimes {
         return free(world, npc, floors).stream().filter(spot -> Spots.onWholeFloor(world, spot) && !Spots.bare(world, spot.down())).toList();
     }
 
-    // Those nobody else is bound for. Every other time the ones beside somebody at leisure come first, which can be out of its reach
+    // Those nobody else is bound for, in its own order of liking. Every other time the ones beside somebody at leisure come first, which can be out of its reach
     private static List<BlockPos> free(ServerWorld world, NpcEntity npc, List<BlockPos> spots) {
         List<NpcEntity> others = Spots.others(world, npc, Spots.BOUND);
         Set<BlockPos> taken = Spots.taken(others);
-        List<BlockPos> free = Util.copyShuffled(spots.stream().filter(spot -> !taken.contains(spot)), npc.getRandom());
+        BlockPos bed = npc.household().bed().orElseThrow();
+        List<BlockPos> free = spots.stream().filter(spot -> !taken.contains(spot)).sorted(Comparator.comparingLong(spot -> MathHelper.hashCode(spot.subtract(bed)))).collect(Collectors.toList());
         if(npc.getRandom().nextBoolean()) {
             List<BlockPos> company = others.stream().filter(other -> other.duties().atLeisure()).flatMap(other -> other.duties().place().stream()).toList();
             free.sort(Comparator.comparing(spot -> company.stream().noneMatch(other -> other.isWithinDistance(spot, COMPANY))));

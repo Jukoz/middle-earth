@@ -165,6 +165,11 @@ public class NpcSchedule {
         BlockPos home = npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
+        // It does not run into the enemy to hide
+        if(NpcAlarm.hides(npc) && NpcAlarm.isUnsafe(npc, home)) {
+            npc.setPositionTarget(npc.getBlockPos(), STATION_RADIUS);
+            return;
+        }
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();

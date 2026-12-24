@@ -8,7 +8,7 @@ import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 
 import java.util.EnumSet;
 
-// Stands still with its head bowed where one of its own fell
+// Stands still by where one of its own fell, with its head bowed to it
 public class MournGoal extends Goal {
     private final NpcEntity npc;
 
@@ -29,7 +29,6 @@ public class MournGoal extends Goal {
 
     @Override
     public void tick() {
-        Vec3d ground = Vec3d.ofBottomCenter(npc.getPositionTarget());
-        npc.getLookControl().lookAt(ground.x, ground.y, ground.z);
+        npc.duties().fallen().map(Vec3d::ofBottomCenter).ifPresent(ground -> npc.getLookControl().lookAt(ground.x, ground.y, ground.z));
     }
 }

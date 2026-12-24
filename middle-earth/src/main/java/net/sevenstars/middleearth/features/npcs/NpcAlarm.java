@@ -6,6 +6,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import org.jetbrains.annotations.Nullable;
@@ -25,6 +26,8 @@ public class NpcAlarm {
     private static final int FORGIVEN = 2;
     // Blocks within which one on its way to hide minds an enemy
     private static final double SHUN_RANGE = 32;
+    // Blocks from its bed within which an enemy keeps one that hides from going there
+    private static final double UNSAFE = 10;
     // Blocks round an enemy within which its band is called about with it
     private static final double BAND_RANGE = 16;
     // On one enemy, before the next goes for another
@@ -55,6 +58,11 @@ public class NpcAlarm {
     // A commoner that heard of an enemy a short while ago. It keeps to its house, or with none to where it belongs
     public static boolean hides(NpcEntity npc) {
         return !npc.isFighter() && npc.alarm().known(npc.getEntityWorld()).findAny().isPresent();
+    }
+
+    // An enemy it heard of is near the place
+    public static boolean isUnsafe(NpcEntity npc, BlockPos pos) {
+        return npc.alarm().known(npc.getEntityWorld()).anyMatch(enemy -> pos.isWithinDistance(enemy.getEntityPos(), UNSAFE));
     }
 
     // One it heard of a short while ago
@@ -129,7 +137,7 @@ public class NpcAlarm {
     // When it is safe those near go to where it fell
     static void mourn(ServerWorld world, NpcEntity fallen) {
         for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, fallen.getBoundingBox().expand(MOURN_RANGE), other -> other.isResident() && isMate(other, fallen)))
-            mate.duties().mourn(fallen.getBlockPos());
+            mate.duties().mourn(mate.household().bed().orElseThrow(), fallen.getBlockPos());
     }
 
     // The enemy and its band, once a minute. One called about a short while ago brings up no others, or two nobody finds would keep the alarm up without end
