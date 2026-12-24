@@ -55,6 +55,12 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     @Override
+    public void clear() {
+        super.clear();
+        shunned = List.of();
+    }
+
+    @Override
     public int getSuccessors(PathNode[] successors, PathNode node) {
         current = node;
         int count = super.getSuccessors(successors, node);

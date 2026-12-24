@@ -29,7 +29,7 @@ public class TalkGoal extends Goal {
     public boolean canStart() {
         if(!npc.onceASecond() || !isFree(npc))
             return false;
-        mate = npc.closest(npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(RANGE), TalkGoal::isFree), RANGE);
+        mate = npc.closest(getServerWorld(npc), npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(RANGE), TalkGoal::isFree), RANGE);
         return mate != null;
     }
 

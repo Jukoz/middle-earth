@@ -15,7 +15,6 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -23,12 +22,14 @@ import net.sevenstars.middleearth.utils.BlockTagsME;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
 // Where a resident with no station finds something to do. All of it is only acted: nothing is picked, felled, caught or shot
 public class Errands {
-    private static final List<Duties.Kind> KINDS = List.of(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP, Duties.Kind.FISH, Duties.Kind.HUNT, Duties.Kind.MEET);
     // Blocks from its prey a hunter stops at
     private static final int SHOT = 8;
     // Blocks from the bed it goes out on the land, and about the house
@@ -37,12 +38,23 @@ public class Errands {
     // Blocks of open water it casts over, and the most the water lies below the bank
     private static final int CAST = 3, BANK = 2;
 
+    // The block each of these is done to
+    private static final Map<Duties.Kind, TagKey<Block>> BLOCKS = Map.of(Duties.Kind.CHORE, BlockTagsME.NPC_CHORES, Duties.Kind.GATHER, BlockTagsME.NPC_FORAGE, Duties.Kind.CHOP, BlockTags.LOGS);
+    // The errands, each with where it can be done
+    private static final Map<Duties.Kind, BiFunction<ServerWorld, NpcEntity, List<BlockPos>>> PLACES = Map.of(
+            Duties.Kind.CHORE, Errands::chores,
+            Duties.Kind.GATHER, (world, npc) -> land(world, npc).filter(top -> remains(world.getBlockState(top), Duties.Kind.GATHER)).toList(),
+            Duties.Kind.CHOP, (world, npc) -> land(world, npc).map(top -> trunk(world, top)).flatMap(Optional::stream).toList(),
+            Duties.Kind.FISH, (world, npc) -> land(world, npc).filter(top -> bank(world, top)).toList(),
+            Duties.Kind.HUNT, (world, npc) -> Util.copyShuffled(prey(npc, new Box(npc.household().bed().orElseThrow()).expand(REACH)).stream().map(Entity::getBlockPos), npc.getRandom()),
+            Duties.Kind.MEET, Pastimes::square);
+
     // The first kind, in a random order, with any place here. If it can walk to none of the few it tries it looks again later, as each try is a path search
     static Optional<Duties.Stop> errand(ServerWorld world, NpcEntity npc) {
         // In the rain only about the house
-        List<Duties.Kind> kinds = Spots.rains(world, npc) ? List.of(Duties.Kind.CHORE) : KINDS;
+        Set<Duties.Kind> kinds = Spots.rains(world, npc) ? Set.of(Duties.Kind.CHORE) : PLACES.keySet();
         for(Duties.Kind kind : Util.copyShuffled(kinds.stream(), npc.getRandom())) {
-            List<BlockPos> places = places(kind, world, npc);
+            List<BlockPos> places = PLACES.get(kind).apply(world, npc);
             if(places.isEmpty())
                 continue;
             if(kind != Duties.Kind.HUNT)
@@ -57,42 +69,29 @@ public class Errands {
     static Optional<Duties.Stop> haul(World world, NpcEntity npc, Duties.Stop done) {
         BlockState state = world.getBlockState(done.pos());
         Optional<Item> load = switch(done.kind()) {
-            case GATHER -> picked(state, BlockTagsME.NPC_FORAGE);
-            case CHOP -> picked(state, BlockTags.LOGS);
+            case GATHER, CHOP -> Optional.of(state.getBlock().asItem()).filter(item -> remains(state, done.kind()) && item != Items.AIR);
             case FISH -> Optional.of(Items.COD);
-            case CHORE, HUNT, HAUL, MEET, SIT, POST, PATROL, ROUND -> Optional.empty();
+            default -> Optional.empty();
         };
-        return load.map(item -> new Duties.Stop(npc.household().bed().orElseThrow(), Duties.Kind.HAUL).with(item));
+        return load.map(item -> new Duties.Stop(npc.household().bed().orElseThrow(), Duties.Kind.HAUL, load));
     }
 
     // The block can be gone or another since the errand was chosen
-    private static Optional<Item> picked(BlockState state, TagKey<Block> kind) {
-        return Optional.of(state.getBlock().asItem()).filter(item -> state.isIn(kind) && item != Items.AIR);
+    static boolean remains(BlockState state, Duties.Kind kind) {
+        return BLOCKS.containsKey(kind) && state.isIn(BLOCKS.get(kind));
     }
 
-    private static List<BlockPos> places(Duties.Kind kind, ServerWorld world, NpcEntity npc) {
+    private static List<BlockPos> chores(ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.household().bed().orElseThrow();
-        return switch(kind) {
-            case CHORE -> chores(world, npc.getRandom(), bed);
-            case GATHER -> land(world, npc, bed).filter(top -> world.getBlockState(top).isIn(BlockTagsME.NPC_FORAGE)).toList();
-            case CHOP -> land(world, npc, bed).map(top -> trunk(world, top)).flatMap(Optional::stream).toList();
-            case FISH -> land(world, npc, bed).filter(top -> bank(world, top)).toList();
-            case HUNT -> Util.copyShuffled(prey(npc, new Box(bed).expand(REACH)).stream().map(Entity::getBlockPos), npc.getRandom());
-            case MEET -> Pastimes.square(world, npc);
-            case HAUL, SIT, POST, PATROL, ROUND -> throw new IllegalArgumentException(kind + " is no errand");
-        };
-    }
-
-    private static List<BlockPos> chores(ServerWorld world, Random random, BlockPos bed) {
         List<BlockPos> chores = new ArrayList<>();
-        for(BlockPos pos : BlockPos.iterateRandomly(random, SAMPLES, bed.getX() - HOUSE, bed.getY() - HOUSE_HEIGHT, bed.getZ() - HOUSE, bed.getX() + HOUSE, bed.getY() + HOUSE_HEIGHT, bed.getZ() + HOUSE))
-            if(world.isPosLoaded(pos) && world.getBlockState(pos).isIn(BlockTagsME.NPC_CHORES) && !world.hasRain(pos.up()))
+        for(BlockPos pos : BlockPos.iterateRandomly(npc.getRandom(), SAMPLES, bed.getX() - HOUSE, bed.getY() - HOUSE_HEIGHT, bed.getZ() - HOUSE, bed.getX() + HOUSE, bed.getY() + HOUSE_HEIGHT, bed.getZ() + HOUSE))
+            if(world.isPosLoaded(pos) && remains(world.getBlockState(pos), Duties.Kind.CHORE) && !world.hasRain(pos.up()))
                 chores.add(pos.toImmutable());
         return chores;
     }
 
-    private static Stream<BlockPos> land(ServerWorld world, NpcEntity npc, BlockPos bed) {
-        return Spots.columns(world, npc.getRandom(), bed, REACH, SAMPLES).stream();
+    private static Stream<BlockPos> land(ServerWorld world, NpcEntity npc) {
+        return Spots.columns(world, npc.getRandom(), npc.household().bed().orElseThrow(), REACH, SAMPLES).stream();
     }
 
     // The foot of a tree: logs with leaves over them, which a house's have not

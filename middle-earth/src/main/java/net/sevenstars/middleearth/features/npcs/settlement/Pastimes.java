@@ -37,12 +37,12 @@ public class Pastimes {
     }
 
     private static Optional<Duties.Stop> stand(ServerWorld world, NpcEntity npc) {
-        return Spots.reachable(npc, square(world, npc), Duties.Kind.MEET).map(stop -> stop.with(Items.AIR));
+        return Spots.reachable(npc, square(world, npc), Duties.Kind.MEET);
     }
 
     // Every other time with something to eat
     private static Optional<Duties.Stop> sit(ServerWorld world, NpcEntity npc) {
-        Item meal = npc.getRandom().nextBoolean() ? Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, npc.getRandom()).map(RegistryEntry::value).orElse(Items.AIR) : Items.AIR;
+        Item meal = Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, npc.getRandom()).map(RegistryEntry::value).filter(food -> npc.getRandom().nextBoolean()).orElse(Items.AIR);
         return Spots.reachable(npc, seats(world, npc), Duties.Kind.SIT).map(stop -> stop.with(meal));
     }
 
@@ -63,12 +63,15 @@ public class Pastimes {
         return free(world, npc, floors).stream().filter(spot -> Spots.onWholeFloor(world, spot)).toList();
     }
 
-    // Those nobody else is bound for. Every other time the ones beside somebody come first, which can be out of its reach
+    // Those nobody else is bound for. Every other time the ones beside somebody at leisure come first, which can be out of its reach
     private static List<BlockPos> free(ServerWorld world, NpcEntity npc, List<BlockPos> spots) {
-        Set<BlockPos> taken = Spots.taken(world, npc);
+        List<NpcEntity> others = Spots.others(world, npc);
+        Set<BlockPos> taken = Spots.taken(others);
         List<BlockPos> free = Util.copyShuffled(spots.stream().filter(spot -> !taken.contains(spot)), npc.getRandom());
-        if(npc.getRandom().nextBoolean())
-            free.sort(Comparator.comparing(spot -> taken.stream().noneMatch(other -> other.isWithinDistance(spot, COMPANY))));
+        if(npc.getRandom().nextBoolean()) {
+            List<BlockPos> company = others.stream().filter(other -> other.duties().doing(Duties.Kind.SIT, Duties.Kind.MEET)).flatMap(other -> other.duties().place().stream()).toList();
+            free.sort(Comparator.comparing(spot -> company.stream().noneMatch(other -> other.isWithinDistance(spot, COMPANY))));
+        }
         return free;
     }
 }

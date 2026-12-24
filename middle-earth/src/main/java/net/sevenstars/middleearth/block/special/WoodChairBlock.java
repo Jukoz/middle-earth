@@ -3,16 +3,13 @@ package net.sevenstars.middleearth.block.special;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.block.Waterloggable;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 
-public class WoodChairBlock extends SeatBlock implements Waterloggable {
+public class WoodChairBlock extends ChairBlock {
 
     public WoodChairBlock(Settings settings) {
         super(settings);
@@ -26,11 +23,5 @@ public class WoodChairBlock extends SeatBlock implements Waterloggable {
             case EAST -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(0, 0, 2, 12, 9, 14), Block.createCuboidShape(0, 9, 2, 3, 16, 14), BooleanBiFunction.OR);
             case WEST -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(4, 0, 2, 16, 9, 14), Block.createCuboidShape(13, 9, 2, 16, 16, 14), BooleanBiFunction.OR);
         };
-    }
-
-    // Its back is behind the sitter, table or not
-    @Override
-    protected Direction front(World world, BlockPos pos, BlockState state) {
-        return state.get(FACING);
     }
 }

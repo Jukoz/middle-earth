@@ -21,6 +21,10 @@ import java.util.List;
 public class SeatEntity extends VehicleEntity {
     public SeatEntity(EntityType<?> type, World world) {
         super(type, world);
+        setNoGravity(true);
+        setSilent(true);
+        setInvisible(true);
+        setInvulnerable(true);
     }
 
     @Override
@@ -31,29 +35,8 @@ public class SeatEntity extends VehicleEntity {
     @Override
     public void tick() {
         World world = this.getEntityWorld();
-        if(world.isClient()) return;
-
-        BlockState state = world.getBlockState(this.getBlockPos());
-        if(!this.hasPassengers() || !(state.getBlock() instanceof SeatBlock)) {
+        if(!world.isClient() && (!this.hasPassengers() || !(world.getBlockState(this.getBlockPos()).getBlock() instanceof SeatBlock)))
             this.discard();
-        } else if(!state.get(SeatBlock.OCCUPIED)) {
-            // A rider who logged out on the seat comes back with it
-            world.setBlockState(this.getBlockPos(), state.with(SeatBlock.OCCUPIED, true));
-        }
-    }
-
-    // Also runs when the rider logs out, which removes the seat without another tick
-    @Override
-    public void onRemove(RemovalReason reason) {
-        super.onRemove(reason);
-        World world = this.getEntityWorld();
-        if(world.isClient() || reason == RemovalReason.UNLOADED_TO_CHUNK) return;
-
-        BlockPos pos = this.getBlockPos();
-        BlockState state = world.getBlockState(pos);
-        if(state.getBlock() instanceof SeatBlock && state.get(SeatBlock.OCCUPIED)) {
-            world.setBlockState(pos, state.with(SeatBlock.OCCUPIED, false));
-        }
     }
 
     @Override

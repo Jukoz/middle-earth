@@ -16,7 +16,7 @@ import java.util.EnumSet;
 // A goal and not a look set once a second, as the look control turns back to the body after two ticks
 public abstract class BoutGoal extends Goal {
     // Ticks to the first stroke, and the most added to a bout
-    protected static final int STROKE = 30;
+    private static final int STROKE = 30;
     private static final int BOUT_SPREAD = 100;
 
     protected final NpcEntity npc;
@@ -55,8 +55,7 @@ public abstract class BoutGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return npc.getEntityWorld().getTime() < end && npc.getTarget() == null && npc.hasPositionTarget() && npc.getPositionTarget().equals(link)
-                && npc.isInPositionTargetRange() && lasts();
+        return npc.getEntityWorld().getTime() < end && npc.getPositionTarget().equals(link) && NpcSchedule.atPlace(npc) && lasts();
     }
 
     @Override

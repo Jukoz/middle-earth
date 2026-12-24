@@ -43,7 +43,7 @@ public class NpcAlarm {
         return from != null && from.count > FORGIVEN && from.lapse > now;
     }
 
-    // It keeps to its house
+    // A commoner that heard of an enemy a short while ago. It keeps to its house, or with none to where it belongs
     public static boolean hides(NpcEntity npc) {
         long now = npc.getEntityWorld().getTime();
         return !npc.isFighter() && npc.alarm().heard.values().stream().anyMatch(end -> end > now);

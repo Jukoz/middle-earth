@@ -1,11 +1,9 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
-import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
@@ -18,7 +16,6 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.settlement.Duties;
-import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -34,6 +31,7 @@ public class WorkGoal extends BoutGoal {
 
     // The block the strokes fall on: the link, or the floor of a stall
     private @Nullable BlockPos block;
+    private Item tool = Items.AIR;
 
     public WorkGoal(NpcEntity npc) {
         super(npc, BOUT);
@@ -41,7 +39,15 @@ public class WorkGoal extends BoutGoal {
 
     @Override
     protected boolean finds(BlockPos place) {
-        block = toWork(npc.getEntityWorld(), place);
+        World world = npc.getEntityWorld();
+        if(NpcSchedule.atTrade(npc)) {
+            Optional<NpcJob.Work> work = npc.identity().job().flatMap(job -> job.value().work());
+            block = work.map(found -> struck(world, place, found.stall())).orElse(null);
+            tool = work.map(NpcJob.Work::tool).orElse(Items.AIR);
+        } else {
+            block = npc.duties().worksAt(world.getBlockState(place)) ? place : null;
+            tool = npc.duties().doing(Duties.Kind.CHOP) ? Items.IRON_AXE : Items.AIR;
+        }
         return block != null;
     }
 
@@ -57,9 +63,7 @@ public class WorkGoal extends BoutGoal {
 
     @Override
     protected Item tool() {
-        if(!NpcSchedule.atTrade(npc))
-            return npc.duties().doing(Duties.Kind.CHOP) ? Items.IRON_AXE : Items.AIR;
-        return work().map(NpcJob.Work::tool).orElse(Items.AIR);
+        return tool;
     }
 
     @Override
@@ -71,26 +75,10 @@ public class WorkGoal extends BoutGoal {
         return npc.getRandom().nextInt(RUN) == 0 ? REST + npc.getRandom().nextInt(REST_SPREAD + 1) : QUICK;
     }
 
-    // Null when there is none
-    private @Nullable BlockPos toWork(World world, BlockPos place) {
-        BlockState state = world.getBlockState(place);
-        if(!NpcSchedule.atTrade(npc))
-            return npc.duties().doing(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP) && isErrand(state) ? place : null;
-        Optional<NpcJob.Work> work = work();
-        if(work.isEmpty())
-            return null;
-        // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
-        if(!work.get().stall() || !state.getCollisionShape(world, place).isEmpty())
+    // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass. Null with no animal about
+    private static @Nullable BlockPos struck(World world, BlockPos place, boolean stall) {
+        if(!stall || !world.getBlockState(place).getCollisionShape(world, place).isEmpty())
             return place;
         return world.getEntitiesByClass(AnimalEntity.class, new Box(place).expand(STALL_REACH), Entity::isAlive).isEmpty() ? null : place.down();
-    }
-
-    // The block can be gone or another since the errand was chosen
-    private static boolean isErrand(BlockState state) {
-        return state.isIn(BlockTagsME.NPC_CHORES) || state.isIn(BlockTagsME.NPC_FORAGE) || state.isIn(BlockTags.LOGS);
-    }
-
-    private Optional<NpcJob.Work> work() {
-        return npc.identity().job().flatMap(job -> job.value().work());
     }
 }

@@ -53,7 +53,8 @@ public class GoHomeGoal extends Goal {
         if(failedFor == null || moved(failedFor, home))
             return true;
         long since = npc.getEntityWorld().getTime() - failedAt;
-        return since >= wait || since >= CHANGE_GAP && npc.getNavigation() instanceof NpcNavigation navigation && navigation.changedNearby() > failedAt;
+        // Enemies in the way move off, so one that hides does not wait longer each time
+        return since >= (NpcAlarm.hides(npc) ? RETRY : wait) || since >= CHANGE_GAP && npc.getNavigation() instanceof NpcNavigation navigation && navigation.changedNearby() > failedAt;
     }
 
     private boolean moved(BlockPos from, BlockPos to) {
@@ -77,19 +78,18 @@ public class GoHomeGoal extends Goal {
         }
         Path path = npc.getNavigation().findPathTo(home, 1);
         // No path at all is a walker that is not at a valid position, in the air: not a way that does not reach
-        if(path != null) {
+        if(path != null)
             walkingTo = home;
-            reaching = path.reachesTarget();
-        }
         npc.getNavigation().startMovingAlong(path, speed());
     }
 
-    // An alarm can be raised on the way, and the enemies move: vanilla spaces the replans
+    // An alarm can be raised on the way, and the navigation plans it anew
     @Override
     public void tick() {
         npc.getNavigation().setSpeed(speed());
-        if(!NpcAlarm.shunned(npc).isEmpty())
-            npc.getNavigation().recalculatePath();
+        Path path = npc.getNavigation().getCurrentPath();
+        if(path != null)
+            reaching = path.reachesTarget();
     }
 
     private double speed() {

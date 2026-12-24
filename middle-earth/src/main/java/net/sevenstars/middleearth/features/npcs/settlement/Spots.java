@@ -41,10 +41,14 @@ public class Spots {
                 bed, LONGEST, PointOfInterestStorage.OccupationStatus.ANY).collect(Collectors.toList());
     }
 
-    // Where the others are bound. Twice the longest way: a marker can be that far from the bed, and one bound for it that far beyond
-    static Set<BlockPos> taken(ServerWorld world, NpcEntity npc) {
-        Box box = new Box(npc.household().bed().orElseThrow()).expand(2 * LONGEST);
-        return world.getEntitiesByClass(NpcEntity.class, box, other -> other != npc).stream().map(NpcEntity::getPositionTarget).collect(Collectors.toCollection(HashSet::new));
+    // Twice the longest way: a marker can be that far from the bed, and one bound for it that far beyond
+    static List<NpcEntity> others(ServerWorld world, NpcEntity npc) {
+        return world.getEntitiesByClass(NpcEntity.class, new Box(npc.household().bed().orElseThrow()).expand(2 * LONGEST), other -> other != npc);
+    }
+
+    // Where they are bound. One that flees keeps its place
+    static Set<BlockPos> taken(List<NpcEntity> others) {
+        return others.stream().map(NpcEntity::getPositionTarget).collect(Collectors.toCollection(HashSet::new));
     }
 
     // Over its house

@@ -18,6 +18,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
@@ -34,11 +35,10 @@ import java.util.stream.Stream;
 public class SeatBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    public static final BooleanProperty OCCUPIED = Properties.OCCUPIED;
 
     public SeatBlock(Settings settings) {
         super(settings);
-        setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(WATERLOGGED, false).with(OCCUPIED, false));
+        setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(WATERLOGGED, false));
     }
 
     @Override
@@ -59,8 +59,8 @@ public class SeatBlock extends Block {
 
     // A seat nobody is on, with room for a head over it
     public static boolean isFree(World world, BlockPos pos) {
-        BlockState state = world.getBlockState(pos);
-        return state.getBlock() instanceof SeatBlock && !state.get(OCCUPIED) && !world.getBlockState(pos.up()).isOpaque();
+        return world.getBlockState(pos).getBlock() instanceof SeatBlock && !world.getBlockState(pos.up()).isOpaque()
+                && world.getEntitiesByClass(SeatEntity.class, new Box(pos), seat -> true).isEmpty();
     }
 
     // The way one sits on it: to a table beside it, else the way it faces
@@ -75,21 +75,16 @@ public class SeatBlock extends Block {
         float yaw = ((SeatBlock) state.getBlock()).front(world, pos, state).getPositiveHorizontalDegrees();
         SeatEntity seat = new SeatEntity(EntitiesME.SEAT_ENTITY, world);
         seat.refreshPositionAndAngles(pos.toCenterPos(), yaw, 0);
-        seat.setNoGravity(true);
-        seat.setSilent(true);
-        seat.setInvisible(true);
-        seat.setInvulnerable(true);
         if(!world.spawnEntity(seat))
             return false;
         rider.startRiding(seat, true, true);
         rider.setYaw(yaw);
         rider.setHeadYaw(yaw);
-        world.setBlockState(pos, state.with(OCCUPIED, true));
         return true;
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(Properties.HORIZONTAL_FACING, WATERLOGGED, OCCUPIED);
+        builder.add(Properties.HORIZONTAL_FACING, WATERLOGGED);
     }
 
     @Nullable

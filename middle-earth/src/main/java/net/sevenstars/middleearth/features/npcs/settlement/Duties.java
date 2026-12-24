@@ -1,10 +1,12 @@
 package net.sevenstars.middleearth.features.npcs.settlement;
 
 import net.minecraft.entity.ai.brain.Activity;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
@@ -43,8 +45,9 @@ public class Duties {
 
     // With what it holds from the way there on: air for empty hands, and nothing for what it has in hand anyway
     record Stop(BlockPos pos, Kind kind, Optional<Item> load) {
+        // Empty hands among friends
         Stop(BlockPos pos, Kind kind) {
-            this(pos, kind, Optional.empty());
+            this(pos, kind, kind == Kind.MEET ? Optional.of(Items.AIR) : Optional.empty());
         }
 
         Stop with(Item load) {
@@ -52,7 +55,7 @@ public class Duties {
         }
     }
 
-    // Seconds at most on the way to a place, and before it looks again when it found none
+    // Seconds at most on the way to a place, and before it looks again when it found none or chose to stroll
     private static final int WALK = 150, RETRY = 8;
     // Blocks round the bed it goes on its rounds, the whole grounds where no structure says how far they go
     private static final int GROUNDS = 32;
@@ -78,6 +81,11 @@ public class Duties {
 
     public boolean doing(Kind... kinds) {
         return stop.filter(found -> List.of(kinds).contains(found.kind)).isPresent();
+    }
+
+    // The block of its errand, still what it was chosen for
+    public boolean worksAt(BlockState state) {
+        return stop.filter(found -> Errands.remains(state, found.kind)).isPresent();
     }
 
     public Optional<Item> load() {
@@ -107,13 +115,12 @@ public class Duties {
             left = stop.orElseThrow().kind.stay;
         }
         // Its seat has gone to somebody else
-        if(doing(Kind.SIT) && !npc.hasVehicle() && !SeatBlock.isFree(world, stop.orElseThrow().pos))
-            left = 0;
-        if(left-- > 0 || npc.isSleeping())
+        boolean lost = !npc.hasVehicle() && stop.filter(seat -> seat.kind == Kind.SIT && !SeatBlock.isFree(world, seat.pos)).isPresent();
+        if(!lost && left-- > 0 || npc.isSleeping())
             return;
         // It gets up first, as no way is found from a seat
         if(npc.hasVehicle()) {
-            stop = Optional.empty();
+            reset();
             return;
         }
         // Nor in the air
@@ -155,7 +162,7 @@ public class Duties {
 
     private Optional<Stop> next(ServerWorld world, NpcEntity npc) {
         // Taken by others, and then also those it tries in this choice
-        Set<BlockPos> closed = Spots.taken(world, npc);
+        Set<BlockPos> closed = Spots.taken(Spots.others(world, npc));
         Optional<Stop> next = nextSpot(npc, closed);
         if(next.isPresent())
             return next;

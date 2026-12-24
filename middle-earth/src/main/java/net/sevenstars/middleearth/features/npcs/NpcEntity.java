@@ -115,9 +115,9 @@ public class NpcEntity extends PathAwareEntity {
     private static final String SIDEARM_KEY = "Sidearm";
     private static final String STOWED_KEY = "Stowed";
     // Blocks it sees off guard
+    public static final int BASE_SIGHT = 32;
     // Speed of one that flees or runs to hide
     private static final double RUN = 1;
-    public static final int BASE_SIGHT = 32;
 
     private final NpcAlarm alarm = new NpcAlarm();
     private NpcHousehold household = NpcHousehold.EMPTY;
@@ -400,8 +400,8 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     // Of those within the range that it can see
-    public <T extends LivingEntity> @Nullable T closest(List<T> among, double range) {
-        return ((ServerWorld) getEntityWorld()).getClosestEntity(among, TargetPredicate.createNonAttackable().setBaseMaxDistance(range), this, getX(), getY(), getZ());
+    public <T extends LivingEntity> @Nullable T closest(ServerWorld world, List<T> among, double range) {
+        return world.getClosestEntity(among, TargetPredicate.createNonAttackable().setBaseMaxDistance(range), this, getX(), getY(), getZ());
     }
 
     // Staggered

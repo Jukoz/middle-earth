@@ -15,7 +15,7 @@ import java.util.EnumSet;
 
 // Sits on the seat it has gone to, and eats what it has brought, until its time there is over
 public class SitGoal extends Goal {
-    // Ticks of chewing, ended before the food would be eaten up, and between two bites
+    // Ticks of chewing at most, and between two bites
     private static final int BITE = 24, REST = 60, REST_SPREAD = 100;
 
     private final NpcEntity npc;
@@ -66,7 +66,8 @@ public class SitGoal extends Goal {
             next = now + REST + npc.getRandom().nextInt(REST_SPREAD + 1);
         } else {
             npc.setCurrentHand(Hand.MAIN_HAND);
-            next = now + BITE;
+            // Short of eating it up, as goals run every second tick
+            next = now + Math.min(BITE, npc.getItemUseTimeLeft() - 2);
         }
     }
 

@@ -8,6 +8,8 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.NpcAlarm;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -72,6 +74,15 @@ public class NpcNavigation extends MobNavigation {
     @Override
     public @Nullable BlockPos getTargetPos() {
         return walked == null ? null : walked.target();
+    }
+
+    // The enemies one on its way to hide keeps clear of move. Too soon after the last replan, vanilla's tick tries again
+    @Override
+    public void tick() {
+        NpcEntity npc = (NpcEntity) entity;
+        if(!isIdle() && npc.onceASecond() && !NpcAlarm.shunned(npc).isEmpty())
+            recalculatePath();
+        super.tick();
     }
 
     public long changedNearby() {
