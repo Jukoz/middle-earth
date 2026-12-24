@@ -162,7 +162,8 @@ public class NpcSchedule {
                 npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
             return;
         }
-        BlockPos home = NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc) : npc.household().bed().get();
+        BlockPos bed = npc.household().bed().get();
+        BlockPos home = NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc).orElse(bed) : bed;
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
         if(link.isPresent()) {
@@ -222,7 +223,7 @@ public class NpcSchedule {
         return inRing(npc, target.getBlockPos(), Duties.guarding(npc) ? GUARD_SIGHT_RADIUS : SIGHT_RADIUS);
     }
 
-    // An enemy it heard of and may look for: where it could follow it to
+    // An enemy it may go for, seen or only heard of: where it could follow it to
     public static boolean inChase(NpcEntity npc, LivingEntity target) {
         return npc.isInRange(target, CALL_RADIUS) && inChaseRing(npc, target.getBlockPos());
     }

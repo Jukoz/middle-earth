@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.server.world.ServerWorld;
 import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
@@ -27,9 +26,8 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
     // Vanilla takes the nearest, which would bring everybody on the same one
     @Override
     protected void findClosestTarget() {
-        ServerWorld world = getServerWorld(npc);
-        targetPredicate.setBaseMaxDistance(getFollowRange());
-        targetEntity = NpcAlarm.pick(npc, world.getEntitiesByClass(LivingEntity.class, getSearchBox(getFollowRange()), other -> targetPredicate.test(world, npc, other)).stream()).orElse(null);
+        double range = getFollowRange();
+        targetEntity = NpcAlarm.pick(npc, getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate.setBaseMaxDistance(range), npc, getSearchBox(range)).stream()).orElse(null);
     }
 
     // Kept when something else clears it, and a while out of sight: the safe way round can hide the enemy

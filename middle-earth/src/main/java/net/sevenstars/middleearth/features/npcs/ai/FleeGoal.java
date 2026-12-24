@@ -167,11 +167,11 @@ public class FleeGoal extends Goal {
         return path == null && (!goesBack || struck()) ? away(enemy, refuge) : path;
     }
 
-    // Towards the bed it hides at, unless the enemy is there
+    // Towards the bed it hides at, if one is safe
     private @Nullable Path away(LivingEntity enemy, Optional<Refuge> refuge) {
-        Optional<Vec3d> shelter = npc.household().bed().map(bed -> NpcAlarm.shelter(npc).toCenterPos()).filter(bed -> !enemy.getEntityPos().isInRange(bed, NEAR));
+        Optional<Vec3d> shelter = NpcAlarm.shelter(npc).map(BlockPos::toCenterPos);
         Path path = pathTo(pos -> onItsSide(pos, enemy) && refuge.map(r -> r.keeps(npc, pos)).orElse(true),
-                pos -> Math.sqrt(pos.getSquaredDistance(enemy.getEntityPos())) - shelter.map(bed -> Math.sqrt(pos.getSquaredDistance(bed))).orElse(0.0));
+                pos -> distance(pos, enemy.getEntityPos()) - shelter.map(bed -> distance(pos, bed)).orElse(0.0));
         return path != null && distance(path, enemy.getEntityPos()) >= npc.distanceTo(enemy) + GAIN ? path : null;
     }
 
@@ -196,6 +196,10 @@ public class FleeGoal extends Goal {
     }
 
     private static double distance(Path path, Vec3d to) {
-        return Math.sqrt(path.getEnd().getBlockPos().getSquaredDistance(to));
+        return distance(path.getEnd().getBlockPos(), to);
+    }
+
+    private static double distance(BlockPos from, Vec3d to) {
+        return Math.sqrt(from.getSquaredDistance(to));
     }
 }

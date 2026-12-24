@@ -65,18 +65,18 @@ public class NpcAlarm {
         return !npc.isFighter() && npc.alarm().known(npc.getEntityWorld()).findAny().isPresent();
     }
 
-    // The bed it hides at: its own, the nearest of a neighbour while an enemy it heard of is near that, or its own again when each has one near
+    // The bed it hides at: its own, or the nearest of a neighbour while an enemy is near that. None when each has one near
     // At a neighbour's it stays there until an enemy comes near or the alarm is over
-    public static BlockPos shelter(NpcEntity npc) {
-        BlockPos own = npc.household().bed().orElseThrow();
-        List<LivingEntity> enemies = npc.alarm().known(npc.getEntityWorld()).toList();
+    public static Optional<BlockPos> shelter(NpcEntity npc) {
+        List<LivingEntity> enemies = Stream.concat(npc.alarm().known(npc.getEntityWorld()), Stream.ofNullable(npc.getTarget())).toList();
         Predicate<BlockPos> safe = bed -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), UNSAFE));
         List<BlockPos> beds = mates(npc, NEIGHBOUR).stream().flatMap(mate -> mate.household().bed().stream())
                 .filter(bed -> safe.test(bed) && Residents.tagged(npc.getEntityWorld(), bed)).toList();
+        // The last one it chose: the spot stays when a flight clears the home point
         BlockPos bound = npc.getPositionTarget();
         if(beds.contains(bound))
-            return bound;
-        return safe.test(own) ? own : beds.stream().min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))).orElse(own);
+            return Optional.of(bound);
+        return npc.household().bed().filter(safe).or(() -> beds.stream().min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))));
     }
 
     // One it heard of a short while ago
@@ -84,15 +84,15 @@ public class NpcAlarm {
         return pick(npc, npc.alarm().known(npc.getEntityWorld()));
     }
 
-    // Of those it may go for, in sight or not, the nearest that not enough others are on, or else the nearest. One after a commoner comes before the others
+    // Of those it may go for, in sight or not, the nearest that not enough others are on, or else the nearest. A mob after a commoner of its own side comes before the others
     public static <T extends LivingEntity> Optional<T> pick(NpcEntity npc, Stream<T> among) {
         List<T> enemies = among.filter(enemy -> NpcSchedule.inChase(npc, enemy) && npc.canTarget(enemy))
-                .sorted(Comparator.<T, Boolean>comparing(enemy -> !huntsCommoner(enemy)).thenComparingDouble(npc::squaredDistanceTo)).toList();
+                .sorted(Comparator.<T, Boolean>comparing(enemy -> !huntsCommoner(npc, enemy)).thenComparingDouble(npc::squaredDistanceTo)).toList();
         return enemies.stream().filter(enemy -> !isTakenOn(npc, enemy)).findFirst().or(() -> enemies.stream().findFirst());
     }
 
-    private static boolean huntsCommoner(LivingEntity enemy) {
-        return enemy instanceof MobEntity mob && mob.getTarget() instanceof NpcEntity victim && !victim.isFighter();
+    private static boolean huntsCommoner(NpcEntity npc, LivingEntity enemy) {
+        return enemy instanceof MobEntity mob && mob.getTarget() instanceof NpcEntity victim && !victim.isFighter() && isMate(victim, npc);
     }
 
     // Those who run from it are not on it
