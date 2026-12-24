@@ -7,7 +7,6 @@ import net.sevenstars.middleearth.features.storage.StorageClient;
 import net.sevenstars.middleearth.features.inscription.InscriptionClient;
 import net.sevenstars.middleearth.features.artisan.ArtisanClient;
 import net.sevenstars.middleearth.features.npcs.NpcsClient;
-import net.sevenstars.middleearth.features.structureedit.StructureEditClient;
 
 import java.util.List;
 
@@ -18,7 +17,6 @@ public class ClientFeatures {
             new StorageClient(),
             new InscriptionClient(),
             new ArtisanClient(),
-            new NpcsClient(),
-            new StructureEditClient()
+            new NpcsClient()
     );
 }

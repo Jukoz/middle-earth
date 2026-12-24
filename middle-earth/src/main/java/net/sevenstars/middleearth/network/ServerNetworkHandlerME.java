@@ -13,9 +13,6 @@ import net.sevenstars.middleearth.features.smithing.network.ForgeModeSwitchPacke
 import net.sevenstars.middleearth.features.smithing.network.ForgeOutputPacket;
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
 
-import net.sevenstars.middleearth.features.structureedit.net.PacketBuilderEdit;
-import net.sevenstars.middleearth.features.structureedit.net.PacketJigsawFits;
-
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -36,10 +33,8 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         PayloadTypeRegistry.playS2C().register(ArtisanRecipePacket.ID, ArtisanRecipePacket.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketOpenMapScreen.ID, PacketOpenMapScreen.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketConfigAction.ID, PacketConfigAction.CODEC);
-        PayloadTypeRegistry.playS2C().register(PacketJigsawFits.ID, PacketJigsawFits.CODEC);
 
         // REGISTRY : Client to server
-        PayloadTypeRegistry.playC2S().register(PacketBuilderEdit.ID, PacketBuilderEdit.CODEC);
         PayloadTypeRegistry.playC2S().register(PacketSetAffiliation.ID, PacketSetAffiliation.CODEC);
         PayloadTypeRegistry.playC2S().register(PacketSetRace.ID, PacketSetRace.CODEC);
         PayloadTypeRegistry.playC2S().register(PacketTeleportToDynamicWorldCoordinate.ID, PacketTeleportToDynamicWorldCoordinate.CODEC);
@@ -59,7 +54,6 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         PayloadTypeRegistry.playC2S().register(HoodStateTogglePacket.ID, PacketCodecs.codec(MapCodec.unit(new HoodStateTogglePacket()).codec()));
 
         // Application [SERVER SIDE]
-        ServerPlayNetworking.registerGlobalReceiver(PacketBuilderEdit.ID, wrapServerHandler(connection, PacketBuilderEdit::process));
         ServerPlayNetworking.registerGlobalReceiver(PacketSetAffiliation.ID, wrapServerHandler(connection, PacketSetAffiliation::process));
         ServerPlayNetworking.registerGlobalReceiver(PacketSetRace.ID, wrapServerHandler(connection, PacketSetRace::process));
         ServerPlayNetworking.registerGlobalReceiver(PacketTeleportToCurrentOverworldSpawn.ID, wrapServerHandler(connection, PacketTeleportToCurrentOverworldSpawn::process));

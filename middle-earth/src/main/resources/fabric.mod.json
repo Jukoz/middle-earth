@@ -36,8 +36,7 @@
     ]
   },
   "mixins": [
-    "middle-earth.mixins.json",
-    "middle-earth.structureedit.mixins.json"
+    "middle-earth.mixins.json"
   ],
 
   "accessWidener" : "middle-earth.accesswidener",

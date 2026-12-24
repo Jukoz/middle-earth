@@ -122,7 +122,7 @@ public class Residents {
     }
 
     private static void tick(ServerWorld world) {
-        // Nobody moves in while the world is frozen, as it is in /structedit
+        // Nobody moves in while the world is frozen
         if(!world.getTickManager().shouldTick())
             return;
         Set<BlockPos> queued = world.getAttachedOrCreate(PENDING);
