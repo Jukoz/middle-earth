@@ -5,11 +5,13 @@ import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.StructureTerrainAdaptation;
 import net.sevenstars.middleearth.utils.noises.BlendedNoise;
 import net.sevenstars.middleearth.world.chunkgen.MiddleEarthChunkGenerator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class StructureGround {
@@ -19,20 +21,47 @@ public final class StructureGround {
     private static final int MAX_DROP = 4;
     // Pieces whose top is deeper than this don't touch the surface
     private static final int BURIED_DEPTH = 4;
-    private static final int SLOPE_WIDTH = 10;
+    // Pieces further above or below the ground than this don't shape it
+    private static final int MAX_GAP = 9;
+    // Vanilla doesn't look for structures further from a chunk than this
+    private static final int MAX_REACH = 12;
+    private static final int CORNER_RADIUS = 6;
+    // What the bulge leaves of the reach
+    private static final int SLOPE_WIDTH = (int) (MAX_REACH + CORNER_RADIUS - CORNER_RADIUS * MathHelper.SQUARE_ROOT_OF_TWO);
     private static final int BANK_WIDTH = 4;
     // Just reaches the blocks touching a corner
-    private static final double MIN_BANK = 1.5;
-    private static final double MAX_BANK = 3.5;
-    private static final double BANK_NOISE_STRETCH = 5;
+    private static final double MIN_EDGE = 1.5;
+    private static final double MAX_EDGE = 3.5;
+    private static final double EDGE_NOISE_STRETCH = 5;
 
-    private StructureGround() {}
+    private record Pad(BlockBox box, int height, boolean fillOnly) {}
+
+    private final List<BlockBox> boxes = new ArrayList<>();
+    private final List<Pad> pads = new ArrayList<>();
+
+    public StructureGround(ChunkPos chunk, List<StructureStart> starts) {
+        for(StructureStart start : starts) {
+            StructureTerrainAdaptation adaptation = start.getStructure().getTerrainAdaptation();
+            if(adaptation == StructureTerrainAdaptation.NONE)
+                continue;
+            boolean levelled = adaptation == StructureTerrainAdaptation.BEARD_BOX;
+            for(StructurePiece piece : start.getChildren()) {
+                BlockBox box = piece.getBoundingBox();
+                if(!box.intersectsXZ(chunk.getStartX() - MAX_REACH, chunk.getStartZ() - MAX_REACH,
+                        chunk.getEndX() + MAX_REACH, chunk.getEndZ() + MAX_REACH))
+                    continue;
+                boxes.add(box);
+                if(isRigid(piece))
+                    pads.add(new Pad(box, levelled ? box.getMinY() : box.getMinY() - 1, !levelled));
+            }
+        }
+    }
 
     // Deep water under any piece, or a big drop under a building
     public static boolean isUnsuitable(StructureStart start) {
         for(StructurePiece piece : start.getChildren()) {
             BlockBox box = piece.getBoundingBox();
-            boolean grounded = isGrounded(start, piece);
+            boolean grounded = isRigid(piece) && start.getStructure().getTerrainAdaptation() != StructureTerrainAdaptation.NONE;
             for(int x = box.getMinX(); x <= box.getMaxX(); x++) {
                 for(int z = box.getMinZ(); z <= box.getMaxZ(); z++) {
                     int floor = MiddleEarthChunkGenerator.getFloorHeight(x, z);
@@ -47,52 +76,79 @@ public final class StructureGround {
         return false;
     }
 
-    public static float groundHeight(List<StructureStart> starts, int x, int z, float ground, int waterHeight) {
-        boolean underWater = (int) ground < waterHeight;
-        int slopeWidth = underWater ? BANK_WIDTH : SLOPE_WIDTH;
-        float height = ground;
-        float bestInfluence = 0;
-        float nearest = Float.MAX_VALUE;
-        for(StructureStart start : starts) {
-            for(StructurePiece piece : start.getChildren()) {
-                BlockBox box = piece.getBoundingBox();
-                int dx = Math.max(0, Math.max(box.getMinX() - x, x - box.getMaxX()));
-                int dz = Math.max(0, Math.max(box.getMinZ() - z, z - box.getMaxZ()));
-                float distance = (float) Math.sqrt(dx * dx + dz * dz);
-                if(!isBuried(box, (int) ground + 1))
-                    nearest = Math.min(nearest, distance);
+    public float getHeight(int x, int z, float ground, int waterHeight) {
+        if(boxes.isEmpty())
+            return ground;
+        double edge = unevenEdge(x, z);
+        float height = padHeight(x, z, ground, waterHeight, edge);
+        return (int) ground < waterHeight ? Math.max(height, bankHeight(x, z, ground, waterHeight, edge)) : height;
+    }
 
-                float influence = 1 - distance / slopeWidth;
-                if(influence <= bestInfluence || !isGrounded(start, piece) || !isNearSurface(box, (int) ground))
-                    continue;
-                boolean levelled = start.getStructure().getTerrainAdaptation() == StructureTerrainAdaptation.BEARD_BOX;
-                // Ground levelled below the water would fill up
-                float target = levelled ? Math.max(box.getMinY(), waterHeight) : box.getMinY() - 1;
-                // The others are only filled under, never dug out
-                if(!levelled && target <= ground)
-                    continue;
-                bestInfluence = influence;
-                height = MathHelper.lerp(influence, ground, target);
-            }
+    private float padHeight(int x, int z, float ground, int waterHeight, double edge) {
+        int width = (int) ground < waterHeight ? BANK_WIDTH : SLOPE_WIDTH;
+        double influence = 0;
+        double heights = 0;
+        double weights = 0;
+        for(Pad pad : pads) {
+            if(!isNearSurface(pad.box, (int) ground))
+                continue;
+            // Never dug out
+            if(pad.fillOnly && pad.height <= ground)
+                continue;
+            // Ground levelled below the water would fill up
+            int height = Math.max(pad.height, waterHeight);
+            double distance = distance(pad.box, x, z, 0);
+            if(distance == 0)
+                return height;
+            double slope = slope(pad.box, x, z, edge, width);
+            influence = Math.max(influence, slope);
+            // Between two buildings the closer one counts most
+            double weight = slope / (distance * distance);
+            heights += weight * height;
+            weights += weight;
         }
-        return underWater ? Math.max(height, bankHeight(nearest, x, z, ground, waterHeight)) : height;
+        return weights == 0 ? ground : (float) MathHelper.lerp(influence, ground, heights / weights);
     }
 
-    // Dry up to an uneven edge, then down to the bed
-    private static float bankHeight(float distance, int x, int z, float bed, int waterHeight) {
-        double noise = BlendedNoise.noise(x / BANK_NOISE_STRETCH, z / BANK_NOISE_STRETCH);
-        double edge = MathHelper.clamp((MIN_BANK + MAX_BANK) / 2 + 2 * noise, MIN_BANK, MAX_BANK);
-        return (float) MathHelper.clampedMap(distance, edge, BANK_WIDTH, waterHeight, bed);
+    // Keeps the water off every piece, roads too
+    private float bankHeight(int x, int z, float bed, int waterHeight, double edge) {
+        double influence = 0;
+        for(BlockBox box : boxes) {
+            if(!isBuried(box, (int) bed + 1))
+                influence = Math.max(influence, slope(box, x, z, edge, BANK_WIDTH));
+        }
+        return (float) MathHelper.lerp(influence, bed, waterHeight);
     }
 
-    private static boolean isGrounded(StructureStart start, StructurePiece piece) {
-        return start.getStructure().getTerrainAdaptation() != StructureTerrainAdaptation.NONE
-                && piece instanceof PoolStructurePiece poolPiece
+    // 1 up to the edge, then down to 0
+    private static double slope(BlockBox box, int x, int z, double edge, int width) {
+        return MathHelper.clampedMap(roundedDistance(box, x, z), edge, width, 1, 0);
+    }
+
+    private static double unevenEdge(int x, int z) {
+        double noise = BlendedNoise.noise(x / EDGE_NOISE_STRETCH, z / EDGE_NOISE_STRETCH);
+        return MathHelper.clamp((MIN_EDGE + MAX_EDGE) / 2 + 2 * noise, MIN_EDGE, MAX_EDGE);
+    }
+
+    // Bulges out along the sides so the corners don't stick out
+    private static double roundedDistance(BlockBox box, int x, int z) {
+        int radius = Math.min(CORNER_RADIUS, Math.min(box.getBlockCountX(), box.getBlockCountZ()) / 2);
+        return Math.max(0, distance(box, x, z, radius) - radius * MathHelper.SQUARE_ROOT_OF_TWO);
+    }
+
+    private static double distance(BlockBox box, int x, int z, int inset) {
+        double dx = Math.max(0, Math.max(box.getMinX() + inset - x, x - box.getMaxX() + inset));
+        double dz = Math.max(0, Math.max(box.getMinZ() + inset - z, z - box.getMaxZ() + inset));
+        return MathHelper.hypot(dx, dz);
+    }
+
+    private static boolean isRigid(StructurePiece piece) {
+        return piece instanceof PoolStructurePiece poolPiece
                 && poolPiece.getPoolElement().getProjection() == StructurePool.Projection.RIGID;
     }
 
     private static boolean isNearSurface(BlockBox box, int surface) {
-        return surface >= box.getMinY() - SLOPE_WIDTH - 1 && surface <= box.getMaxY() + SLOPE_WIDTH + 1;
+        return surface >= box.getMinY() - MAX_GAP - 1 && surface <= box.getMaxY() + MAX_GAP + 1;
     }
 
     private static boolean isBuried(BlockBox box, int ground) {

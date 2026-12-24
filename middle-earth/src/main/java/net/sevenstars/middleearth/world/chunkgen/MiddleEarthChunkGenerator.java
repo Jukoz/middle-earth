@@ -9,7 +9,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.structure.StructureStart;
 import net.minecraft.util.math.*;
 import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
@@ -107,7 +106,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
     public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) {
         int bottomY = chunk.getBottomY();
         long seed = region.getSeed();
-        List<StructureStart> structureStarts = structures.getStructureStarts(chunk.getPos(), s -> true);
+        StructureGround structureGround = new StructureGround(chunk.getPos(), structures.getStructureStarts(chunk.getPos(), s -> true));
         CaveSampler caves = new CaveSampler(chunk.getPos().getStartX(), chunk.getPos().getStartZ(), bottomY, chunk.getTopYInclusive());
 
         for(int x = 0; x < 16; x++) {
@@ -151,8 +150,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                     height = MiddleEarthHeightMap.lerp(height, oldHeight, percentage);
                 }
 
-                if(!structureStarts.isEmpty())
-                    height = StructureGround.groundHeight(structureStarts, posX, posZ, DIRT_HEIGHT + height, waterHeight) - DIRT_HEIGHT;
+                height = structureGround.getHeight(posX, posZ, DIRT_HEIGHT + height, waterHeight) - DIRT_HEIGHT;
 
                 chunk.setBlockState(chunk.getPos().getBlockPos(x, bottomY, z), Blocks.BEDROCK.getDefaultState(), 0);
                 for(int y = bottomY + 1; y <= LAVA_HEIGHT; y++) {
