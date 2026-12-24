@@ -225,9 +225,13 @@ public class NpcEntity extends PathAwareEntity {
     public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
         return npcClass.value().entityType().spawn(world, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
-            if(leader != null)
+            Set<String> taken = NpcNames.near(world, pos);
+            if(leader != null) {
                 npc.follow(leader);
-            npc.setUp(npcClass, Optional.empty(), NpcNames.near(world, pos));
+                // A rider is not in the world yet when its passengers spawn
+                leader.identity().name().ifPresent(taken::add);
+            }
+            npc.setUp(npcClass, Optional.empty(), taken);
             npc.spawnMount();
         }, pos, SpawnReason.EVENT, true, false);
     }

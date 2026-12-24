@@ -121,7 +121,7 @@ public class NestCheck implements DataProvider {
     }
 
     // Data the game cannot use fails, and so does a job with nowhere to do its work, and a watch that does not match the classes the nest can roll.
-    // A host needs a watch exactly when it can roll a class that is not flagged and keeps shifts, since a flagged class keeps night hours and never reads one
+    // A host needs a watch exactly when it can roll a class that is not flagged and keeps shifts, since a flagged class never reads one
     private static void bedProblems(BedTag tag, String at, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
         Optional<String> unusable = BedTags.unusable(registries, tag);
         if(unusable.isPresent()) {

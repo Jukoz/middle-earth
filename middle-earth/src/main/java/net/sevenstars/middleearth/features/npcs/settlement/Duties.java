@@ -99,7 +99,6 @@ public class Duties {
     // Before all else but a fight and shelter
     public void mourn(BlockPos where) {
         fallen = Optional.of(where);
-        left = 0;
     }
 
     public boolean mourns() {
@@ -144,7 +143,7 @@ public class Duties {
         }
         // Its seat has gone to somebody else
         boolean lost = !npc.hasVehicle() && stop.filter(seat -> seat.kind == Kind.SIT && !SeatBlock.isFree(world, seat.pos)).isPresent();
-        if(!lost && left-- > 0 || npc.isSleeping())
+        if(fallen.isEmpty() && !lost && left-- > 0 || npc.isSleeping())
             return;
         // It gets up first, as no way is found from a seat
         if(npc.hasVehicle()) {
@@ -154,6 +153,14 @@ public class Duties {
         // Nor in the air
         if(!npc.footed())
             return;
+        // To the one who fell first. Once it has been there its day says again where it belongs
+        if(mourns()) {
+            stop = fallen.flatMap(spot -> Spots.reachable(npc, List.of(spot), Kind.MOURN));
+            fallen = Optional.empty();
+            arrived = false;
+            left = stop.isPresent() ? WALK : 0;
+            return;
+        }
         Optional<Stop> done = arrived ? stop : Optional.empty();
         arrived = false;
         stop = choose(world, npc, activity, done);
@@ -170,11 +177,6 @@ public class Duties {
     }
 
     private Optional<Stop> choose(ServerWorld world, NpcEntity npc, Activity activity, Optional<Stop> done) {
-        if(fallen.isPresent()) {
-            List<BlockPos> spot = List.of(fallen.get());
-            fallen = Optional.empty();
-            return Spots.reachable(npc, spot, Kind.MOURN);
-        }
         // A duty, as a lord's, has no work of its own
         if(activity != Activity.WORK || npc.identity().job().filter(job -> job.value().category() == NpcJob.Category.DUTY).isPresent())
             return Pastimes.pastime(world, npc);

@@ -8,7 +8,6 @@ import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
 import java.util.EnumSet;
 
 // A fighter with nobody to fight goes after an enemy its site was called about, or one it hears, out of sight and out of its bed too
@@ -44,8 +43,7 @@ public class SearchGoal extends TrackTargetGoal {
     private @Nullable LivingEntity audible() {
         if(npc.getRandom().nextInt(CHANCE) != 0)
             return null;
-        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(HEARING), other -> other.isAlive() && NpcSchedule.inChase(npc, other) && npc.canTarget(other)).stream()
-                .min(Comparator.comparingDouble(npc::squaredDistanceTo)).orElse(null);
+        return NpcAlarm.pick(npc, npc.getEntityWorld().getNonSpectatingEntities(NpcEntity.class, npc.getBoundingBox().expand(HEARING)).stream()).orElse(null);
     }
 
     @Override

@@ -10,7 +10,6 @@ import net.minecraft.world.World;
 
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -58,10 +57,16 @@ public class NpcAlarm {
         return !npc.isFighter() && npc.alarm().known(npc.getEntityWorld()).findAny().isPresent();
     }
 
-    // An enemy it heard of a short while ago that it may go for, in sight or not: the nearest that not enough others are on
+    // One it heard of a short while ago
     public static Optional<LivingEntity> wanted(NpcEntity npc) {
-        return npc.alarm().known(npc.getEntityWorld()).filter(enemy -> NpcSchedule.inChase(npc, enemy) && npc.canTarget(enemy))
-                .min(Comparator.<LivingEntity, Boolean>comparing(enemy -> isTakenOn(npc, enemy)).thenComparingDouble(npc::squaredDistanceTo));
+        return pick(npc, npc.alarm().known(npc.getEntityWorld()));
+    }
+
+    // Of those it may go for, in sight or not, the nearest that not enough others are on, or else the nearest
+    public static <T extends LivingEntity> Optional<T> pick(NpcEntity npc, Stream<T> among) {
+        List<T> enemies = among.filter(enemy -> NpcSchedule.inChase(npc, enemy) && npc.canTarget(enemy))
+                .sorted(Comparator.comparingDouble(npc::squaredDistanceTo)).toList();
+        return enemies.stream().filter(enemy -> !isTakenOn(npc, enemy)).findFirst().or(() -> enemies.stream().findFirst());
     }
 
     private static boolean isTakenOn(NpcEntity npc, LivingEntity enemy) {
@@ -123,17 +128,19 @@ public class NpcAlarm {
 
     // When it is safe those near go to where it fell
     static void mourn(ServerWorld world, NpcEntity fallen) {
-        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, fallen.getBoundingBox().expand(MOURN_RANGE), other -> isMate(other, fallen)))
+        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, fallen.getBoundingBox().expand(MOURN_RANGE), other -> other.isResident() && isMate(other, fallen)))
             mate.duties().mourn(fallen.getBlockPos());
     }
 
-    // The enemy and its band, once a minute for each
+    // The enemy and its band, once a minute. One called about a short while ago brings up no others, or two nobody finds would keep the alarm up without end
     public void call(ServerWorld world, NpcEntity caller, LivingEntity target) {
-        List<LivingEntity> band = new ArrayList<>(world.getEntitiesByClass(NpcEntity.class, target.getBoundingBox().expand(BAND_RANGE), other -> other != target && other.isAlive() && caller.canTarget(other)));
-        band.addFirst(target);
-        for(LivingEntity enemy : band)
-            if(isOver(called, NpcRelations.judged(enemy), world.getTime()))
-                raise(world, caller, enemy);
+        long now = world.getTime();
+        if(!isOver(called, NpcRelations.judged(target), now))
+            return;
+        raise(world, caller, target);
+        for(NpcEntity other : world.getEntitiesByClass(NpcEntity.class, target.getBoundingBox().expand(BAND_RANGE), caller::canTarget))
+            if(isOver(called, NpcRelations.judged(other), now))
+                raise(world, caller, other);
     }
 
     // Commoners hide, the caller too once it is out of danger. A fighter with nobody to fight goes for the enemy by its search goal

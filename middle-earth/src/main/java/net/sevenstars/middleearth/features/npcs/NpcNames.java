@@ -13,6 +13,7 @@ import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,7 +21,7 @@ import java.util.stream.Collectors;
 
 // The names of each people. They are the same in every language
 public class NpcNames {
-    // Blocks round a resident's bed in which no two share a name
+    // Blocks round a new NPC within which it takes no name in use
     private static final int NEIGHBOURS = 160;
 
     // Orcs have one list for both
@@ -59,10 +60,10 @@ public class NpcNames {
         return new Names(List.of(men.split(", ")), List.of(women.split(", ")));
     }
 
-    // The names in use round a bed
-    static Set<String> near(ServerWorld world, BlockPos bed) {
-        return world.getEntitiesByClass(NpcEntity.class, new Box(bed).expand(NEIGHBOURS), NpcEntity::hasIdentity).stream()
-                .flatMap(npc -> npc.identity().name().stream()).collect(Collectors.toSet());
+    // The names in use round a spot
+    static Set<String> near(ServerWorld world, BlockPos pos) {
+        return world.getEntitiesByClass(NpcEntity.class, new Box(pos).expand(NEIGHBOURS), NpcEntity::hasIdentity).stream()
+                .flatMap(npc -> npc.identity().name().stream()).collect(Collectors.toCollection(HashSet::new));
     }
 
     // One not taken, while there are any left

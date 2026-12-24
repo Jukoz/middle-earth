@@ -32,7 +32,7 @@ public record NpcClass(
         // Dropped on death
         IntProvider experience,
         Routine routine,
-        // Keeps night hours: its day is the day track half a day late
+        // Keeps night hours: its day is the day track half a day late, but for the guards that look out by day
         boolean shunsSun
 ) {
     // Dropped on death, both ends included

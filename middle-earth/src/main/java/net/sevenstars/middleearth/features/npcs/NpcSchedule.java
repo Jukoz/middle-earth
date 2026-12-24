@@ -120,7 +120,7 @@ public class NpcSchedule {
         return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !atTrade(npc) && !onShift(npc);
     }
 
-    // Due in bed. Nobody sleeps through an alarm, or before they have been to one who fell
+    // Due in bed. An alarm keeps a commoner up, while a fighter is woken by its target. Nobody rests before they have been to one who fell
     public static boolean rests(NpcEntity npc) {
         return activity(npc) == Activity.REST && !NpcAlarm.hides(npc) && !npc.duties().mourns();
     }
@@ -134,7 +134,7 @@ public class NpcSchedule {
         return npc.isGuard() && activity(npc) == Activity.WORK;
     }
 
-    // Its work hours, when it has stations to work at
+    // Its work hours, when it has stations to work at and nobody to mourn
     public static boolean atTrade(NpcEntity npc) {
         return activity(npc) == Activity.WORK && !npc.duties().mourns() && !npc.household().links().isEmpty();
     }
@@ -153,17 +153,7 @@ public class NpcSchedule {
     // At its place, or with none round the bed, close to it while it stays in. In a fight the chase ring is round where its duties took it, or its bed
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
-            // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter has its bed, or where it was born or left, else none
-            BlockPos home = null;
-            if(npc.fights())
-                home = npc.isResident() ? npc.duties().place().orElse(npc.household().bed().get()) : npc.wildHome();
-            // Once it has followed an enemy out of that ring and is on its site, the ring is round the middle
-            if(home != null && !home.isWithinDistance(npc.getBlockPos(), CHASE_RADIUS) && onSite(npc, npc.getBlockPos()))
-                home = BlockPos.ofFloored(npc.household().refuge().get().centre());
-            if(home == null)
-                npc.clearPositionTarget();
-            else
-                npc.setPositionTarget(home, CHASE_RADIUS);
+            chaseCentre(npc).ifPresentOrElse(centre -> npc.setPositionTarget(centre, CHASE_RADIUS), npc::clearPositionTarget);
             return;
         }
         if(activity(npc) == null) {
@@ -203,6 +193,19 @@ public class NpcSchedule {
 
     private static boolean inChaseRing(NpcEntity npc, BlockPos pos) {
         return inRing(npc, pos, CHASE_RADIUS) || onSite(npc, pos);
+    }
+
+    // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter has its place or its bed, or where it was born or left, else none
+    private static Optional<BlockPos> chaseCentre(NpcEntity npc) {
+        if(!npc.fights())
+            return Optional.empty();
+        if(!npc.isResident())
+            return Optional.ofNullable(npc.wildHome());
+        BlockPos home = npc.duties().place().orElse(npc.household().bed().get());
+        // Once it has followed an enemy out of that ring and is on its site, the ring is round the middle
+        if(!home.isWithinDistance(npc.getBlockPos(), CHASE_RADIUS) && onSite(npc, npc.getBlockPos()))
+            return Optional.of(BlockPos.ofFloored(npc.household().refuge().get().centre()));
+        return Optional.of(home);
     }
 
     public static boolean atStation(NpcEntity npc, BlockPos station) {
