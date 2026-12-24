@@ -14,14 +14,19 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.Optional;
 
-public record NpcIdentity(RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcTextureData textures) {
+// One from an old save has no name
+public record NpcIdentity(RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, Optional<String> name, NpcTextureData textures) {
     public static final Codec<NpcIdentity> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             RegistryFixedCodec.of(DynamicRegistriesME.NPC_CLASS).fieldOf("class").forGetter(NpcIdentity::npcClass),
             RegistryFixedCodec.of(DynamicRegistriesME.NPC_JOB).optionalFieldOf("job").forGetter(NpcIdentity::job),
+            Codec.STRING.optionalFieldOf("name").forGetter(NpcIdentity::name),
             NpcTextureData.CODEC.optionalFieldOf("textures", NpcTextureData.NONE).forGetter(NpcIdentity::textures)
     ).apply(instance, NpcIdentity::new));
 
     public static final PacketCodec<RegistryByteBuf, NpcIdentity> PACKET_CODEC = PacketCodecs.registryCodec(CODEC);
+
+    // With what it is
+    public static final String NAMED_KEY = "npc.middle-earth.named";
 
     // The job's if it has one, else the class's
     public Routine routine() {

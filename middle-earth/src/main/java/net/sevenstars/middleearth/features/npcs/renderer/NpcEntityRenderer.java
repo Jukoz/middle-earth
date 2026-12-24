@@ -17,15 +17,20 @@ import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.CrossbowItem;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.features.npcs.NpcTextureData;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
+import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.registries.AtlasesME;
 import net.sevenstars.middleearth.utils.ItemTagsME;
 
@@ -37,6 +42,8 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     // In ticks
     private static final int BLINK_INTERVAL = 80;
     private static final int BLINK_DURATION = 3;
+    private static final ItemStack TORCH = new ItemStack(Items.TORCH);
+    private static final int TORCH_LIGHT = 11;
 
     public NpcEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new BipedEntityModel<>(context.getPart(EntityModelLayers.PLAYER)), 0.5f);
@@ -84,6 +91,11 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
         state.canShowBeard = helmet.isEmpty() || !helmet.isIn(ItemTagsME.CHARACTER_HELMET_HIDE_BEARD);
         state.canShowFeet = npc.isSleeping() || npc.getEquippedStack(EquipmentSlot.FEET).isEmpty();
 
+        if(carriesTorch(npc)) {
+            boolean left = npc.getMainArm() == Arm.RIGHT;
+            itemModelResolver.updateForLivingEntity(left ? state.leftHandItemState : state.rightHandItemState, TORCH, left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, npc);
+        }
+
         // Armour and held items are skipped past this distance
         if(npc.isSleeping() || !state.within(ClientConfigME.LOD_NPC_ARMOR_DISTANCE)) {
             state.equippedHeadStack = ItemStack.EMPTY;
@@ -93,6 +105,18 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
             state.leftHandItemState.clear();
             state.rightHandItemState.clear();
         }
+    }
+
+    // Out at night it lights its way with its free hand. Only drawn, so it has nothing to drop. Those who shun the sun see in the dark
+    private boolean carriesTorch(NpcEntity npc) {
+        World world = npc.getEntityWorld();
+        return world.isNight() && !npc.isSleeping() && !npc.isAttacking() && npc.getOffHandStack().isEmpty() && !npc.identity().npcClass().value().shunsSun()
+                && !TwoHandedItems.isTwoHanded(npc.getMainHandStack()) && !handPose(npc, npc.getMainArm()).isTwoHanded() && world.isSkyVisible(npc.getBlockPos());
+    }
+
+    @Override
+    protected int getBlockLight(NpcEntity npc, BlockPos pos) {
+        return carriesTorch(npc) ? TORCH_LIGHT : super.getBlockLight(npc, pos);
     }
 
     // Its name shows while it is looked at, as a named mob's does
@@ -108,7 +132,7 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
             return ArmPose.EMPTY;
         if(arm != npc.getMainArm() && handPose(npc, npc.getMainArm()).isTwoHanded())
             return npc.getStackInArm(arm).isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM;
-        return handPose(npc, arm);
+        return arm != npc.getMainArm() && carriesTorch(npc) ? ArmPose.ITEM : handPose(npc, arm);
     }
 
     // What the arm does with its item: the player's mapping, which is private to the player renderer. A loaded crossbow is held up

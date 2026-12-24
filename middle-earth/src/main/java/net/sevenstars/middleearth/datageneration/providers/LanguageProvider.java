@@ -8,6 +8,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
+import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.datagen.NpcSpeechTranslations;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -129,6 +130,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);
+        translationBuilder.add(NpcIdentity.NAMED_KEY, "%s, %s");
         NpcSpeechTranslations.generate(translationBuilder);
 
         createBannerTranslation(translationBuilder, "item", "round_shield");

@@ -281,7 +281,7 @@ public class NpcEntity extends PathAwareEntity {
         NpcClass npcClass = entry.value();
         TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
         EntityCategories category = textures.randomCategory(random);
-        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, job, NpcTextureData.roll(textures.roll(category, random), random))));
+        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, job, NpcNames.roll(npcClass, category, random), NpcTextureData.roll(textures.roll(category, random), random))));
 
         List<AttributeRoll> rolls = new ArrayList<>(getRace().npcAttributes(category));
         rolls.addAll(npcClass.attributes());
@@ -470,6 +470,11 @@ public class NpcEntity extends PathAwareEntity {
     protected Text getDefaultName() {
         if(!hasIdentity())
             return super.getDefaultName();
+        Text title = title();
+        return identity().name().<Text>map(name -> Text.translatable(NpcIdentity.NAMED_KEY, name, title)).orElse(title);
+    }
+
+    private Text title() {
         NpcIdentity identity = identity();
         // A trade replaces the class name and takes the faction's
         Optional<RegistryEntry<NpcJob>> trade = identity.job().filter(job -> job.value().category() == NpcJob.Category.TRADE);
