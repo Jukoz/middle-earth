@@ -85,7 +85,7 @@ public class Duties {
     private Optional<BlockPos> post = Optional.empty();
     // Where one of its own fell, until it sets out for there
     private Optional<BlockPos> fallen = Optional.empty();
-    // The one it set out for last
+    // Whom its mourning stop is for, of no meaning at any other stop
     private Optional<BlockPos> grave = Optional.empty();
     private boolean arrived;
     private int left;

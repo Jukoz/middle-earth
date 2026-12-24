@@ -8,6 +8,7 @@ import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -27,8 +28,10 @@ public class NpcAlarm {
     private static final int FORGIVEN = 2;
     // Blocks within which one on its way to hide minds an enemy
     private static final double SHUN_RANGE = 32;
-    // Blocks from a bed within which an enemy keeps one that hides away from it, and to a neighbour it runs to instead
-    private static final double UNSAFE = 24, NEIGHBOUR = 64;
+    // Blocks from a bed within which an enemy keeps one that hides away from it
+    private static final double UNSAFE = 24;
+    // Blocks within which a neighbour is whose bed it may run to instead
+    private static final double NEIGHBOUR = 64;
     // Blocks round an enemy within which its band is called about with it
     private static final double BAND_RANGE = 16;
     // On one enemy, before the next goes for another
@@ -68,8 +71,11 @@ public class NpcAlarm {
         Predicate<BlockPos> safe = bed -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), UNSAFE));
         if(safe.test(own))
             return own;
-        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(NEIGHBOUR), other -> isMate(other, npc)).stream()
-                .flatMap(mate -> mate.household().bed().stream()).filter(safe).min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))).orElse(own);
+        List<BlockPos> beds = mates(npc, NEIGHBOUR).stream().flatMap(mate -> mate.household().bed().stream())
+                .filter(bed -> safe.test(bed) && Residents.tagged(npc.getEntityWorld(), bed)).toList();
+        // It keeps to the one it is on its way to
+        BlockPos bound = npc.getPositionTarget();
+        return beds.contains(bound) ? bound : beds.stream().min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))).orElse(own);
     }
 
     // One it heard of a short while ago
@@ -142,9 +148,9 @@ public class NpcAlarm {
     }
 
     // When it is safe those near go to where it fell
-    static void mourn(ServerWorld world, NpcEntity fallen) {
-        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, fallen.getBoundingBox().expand(MOURN_RANGE), other -> other.isResident() && isMate(other, fallen)))
-            mate.duties().mourn(mate.household().bed().orElseThrow(), fallen.getBlockPos());
+    static void mourn(NpcEntity fallen) {
+        for(NpcEntity mate : mates(fallen, MOURN_RANGE))
+            mate.household().bed().ifPresent(bed -> mate.duties().mourn(bed, fallen.getBlockPos()));
     }
 
     // The enemy and its band, once a minute. One called about a short while ago brings up no others, or two nobody finds would keep the alarm up without end
@@ -170,7 +176,7 @@ public class NpcAlarm {
         if(offender instanceof PlayerEntity player && isOver(heard, player, now))
             NpcSpeech.tell(caller, player, NpcSpeech.Tone.FOE);
         remember(heard, offender, now);
-        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(NpcSchedule.CALL_RADIUS), other -> isMate(other, caller))) {
+        for(NpcEntity mate : mates(caller, NpcSchedule.CALL_RADIUS)) {
             // One voice for all, those who stay out of it too. They can still call for help when it is their turn
             remember(mate.alarm().heard, offender, now);
             LivingEntity fought = mate.getTarget();
@@ -192,6 +198,10 @@ public class NpcAlarm {
 
     private static boolean isOver(Map<UUID, Long> ends, Entity enemy, long now) {
         return ends.getOrDefault(enemy.getUuid(), 0L) <= now;
+    }
+
+    private static List<NpcEntity> mates(NpcEntity npc, double range) {
+        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(range), other -> isMate(other, npc));
     }
 
     // A friend of the same site or the same party

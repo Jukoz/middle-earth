@@ -125,7 +125,7 @@ public class NpcSchedule {
         return activity(npc) == Activity.REST && !NpcAlarm.hides(npc) && !npc.duties().mourns();
     }
 
-    // Due at its bed: to rest or for shelter
+    // Due at a bed: its own to rest, or for shelter, which can be a neighbour's
     public static boolean staysIn(NpcEntity npc) {
         return rests(npc) || takesShelter(npc);
     }
@@ -162,16 +162,13 @@ public class NpcSchedule {
                 npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
             return;
         }
-        BlockPos home = npc.household().bed().get();
+        BlockPos home = NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc) : npc.household().bed().get();
         int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
-        // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
             radius = npc.duties().doing(Duties.Kind.ROUND) ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
-        } else if(NpcAlarm.hides(npc)) {
-            home = NpcAlarm.shelter(npc);
-            radius = STATION_RADIUS;
+        // A bed that is broken or replaced is not gone to: it wanders round where it was
         } else if(npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
         npc.setPositionTarget(home, radius);

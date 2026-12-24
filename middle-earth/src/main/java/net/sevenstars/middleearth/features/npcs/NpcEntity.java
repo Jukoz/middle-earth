@@ -723,7 +723,7 @@ public class NpcEntity extends PathAwareEntity {
         super.onDeath(source);
         if(getEntityWorld() instanceof ServerWorld world) {
             alarm.killedBy(world, this, source.getAttacker());
-            NpcAlarm.mourn(world, this);
+            NpcAlarm.mourn(this);
         }
     }
 
