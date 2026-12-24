@@ -126,12 +126,13 @@ public class NpcAlarm {
         return enemy instanceof MobEntity mob && mob.getTarget() instanceof NpcEntity victim && !victim.isFighter() && isMate(victim, npc);
     }
 
-    // Close to a band with no company, and others are on their way to it behind this one. Nobody waits while the band is after a commoner
+    // Close to a band with no company, and none of the others who fight that band is nearer to this enemy. Nobody waits while the band is after a commoner
     public static boolean isAhead(NpcEntity npc, LivingEntity enemy) {
         if(npc.isInRange(enemy, STAND_OFF) || !npc.isInRange(enemy, STAND_OFF_END))
             return false;
         List<LivingEntity> band = npc.getEntityWorld().getEntitiesByClass(LivingEntity.class, enemy.getBoundingBox().expand(PAIR_RANGE), npc::canTarget);
-        if(band.size() < 2 || band.stream().anyMatch(one -> huntsCommoner(npc, one)))
+        // A rider and its mount are one
+        if(band.stream().map(NpcRelations::judged).distinct().count() < 2 || band.stream().anyMatch(one -> huntsCommoner(npc, one)))
             return false;
         List<NpcEntity> others = mates(npc, FOLLOWERS).stream().filter(mate -> mate.fights() && band.contains(mate.getTarget())).toList();
         return !others.isEmpty() && others.stream().noneMatch(mate -> mate.isInRange(npc, COMPANY) || mate.distanceTo(enemy) < npc.distanceTo(enemy));
