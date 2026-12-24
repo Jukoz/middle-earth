@@ -149,7 +149,7 @@ public class NpcSchedule {
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
-            boolean round = Duties.guards(npc) && !npc.household().links().contains(home);
+            boolean round = Duties.guards(npc) && !npc.household().links().contains(home) && !npc.household().route().contains(home);
             radius = round ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
         } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;

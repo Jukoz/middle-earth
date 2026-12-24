@@ -120,6 +120,8 @@ public class NestCheck implements DataProvider {
         RegistryWrapper.Impl<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
         boolean shifts = BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().map(key -> classes.getOrThrow(key).value())
                 .anyMatch(npcClass -> NpcIdentity.routine(npcClass, job) == Routine.SHIFTS && !npcClass.shunsSun());
+        if(!tag.route().isEmpty() && (tag.job().isPresent() || BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().anyMatch(key -> classes.getOrThrow(key).value().routine().timid())))
+            failures.add(at + "has a route but can roll one that is no guard");
         if(shifts != tag.watch().isPresent())
             failures.add(at + (shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it"));
     }

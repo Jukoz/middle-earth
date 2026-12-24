@@ -20,16 +20,19 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 
 // Where a guard or one with no station goes in its work hours, one place after another. It moves on when it has been there a while, not by the clock
-// A guard stands at its posts in turn, or with none walks the grounds and the walls and looks in on somebody's work or cell. Anybody else forages or finds a chore about the house
+// A guard stands at a post, walks its route once round and goes to the next post. With neither it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else forages or finds a chore about the house
 public class Duties {
     // Seconds at a place, and the longest on the way to one
-    private static final int POST_STAY = 50, ROUND_STAY = 8, CHORE_STAY = 25;
-    private static final int WALK = 60;
+    private static final int POST_STAY = 50, ROUND_STAY = 8, ROUTE_STAY = 4, CHORE_STAY = 25;
+    private static final int WALK = 150;
     // Blocks round the bed it goes on its rounds, the whole grounds where no structure says how far they go. A chase starts from there, and its ring is round the bed
     private static final int GROUNDS = 32;
     private static final int CHORE_REACH = 16, CHORE_HEIGHT = 5;
@@ -43,8 +46,10 @@ public class Duties {
     private static final int INDOORS = 4;
 
     private Optional<BlockPos> place = Optional.empty();
+    // What is left of the way round
+    private final Deque<BlockPos> lap = new ArrayDeque<>();
     private boolean arrived;
-    private int left;
+    private int left, stay;
     private int post = -1;
 
     public static boolean guards(NpcEntity npc) {
@@ -62,6 +67,7 @@ public class Duties {
             return;
         if(NpcSchedule.activity(npc) != Activity.WORK) {
             place = Optional.empty();
+            lap.clear();
             left = 0;
             return;
         }
@@ -72,19 +78,52 @@ public class Duties {
             return;
         if(!arrived && place.filter(npc.getPositionTarget()::equals).isPresent() && npc.isInPositionTargetRange()) {
             arrived = true;
-            left = !guards ? CHORE_STAY : posts.contains(place.get()) ? POST_STAY : ROUND_STAY;
+            left = stay;
         }
         if(left-- > 0)
             return;
         arrived = false;
         left = WALK;
-        if(!guards)
-            place = chore(world, npc);
+        place = guards ? next(world, npc) : chore(world, npc);
+    }
+
+    private Optional<BlockPos> next(ServerWorld world, NpcEntity npc) {
+        List<BlockPos> posts = npc.household().links(), route = npc.household().route();
+        stay = ROUTE_STAY;
+        Optional<BlockPos> point = nextPoint(npc);
+        if(point.isPresent())
+            return point;
+        if(!route.isEmpty())
+            startLap(world, npc, route);
+        stay = POST_STAY;
+        // Without a post it rests where the lap starts
+        if(posts.isEmpty())
+            point = nextPoint(npc);
         // Its only post, with a round between
-        else if(posts.isEmpty() || posts.size() == 1 && place.equals(Optional.of(posts.getFirst())))
-            place = round(world, npc);
-        else
-            place = Optional.of(nextPost(world, npc, posts));
+        else if(posts.size() > 1 || !route.isEmpty() || !place.equals(Optional.of(posts.getFirst())))
+            point = Optional.of(nextPost(world, npc, posts));
+        if(point.isPresent())
+            return point;
+        stay = ROUND_STAY;
+        return round(world, npc);
+    }
+
+    // The next on the way round that it can walk to
+    private Optional<BlockPos> nextPoint(NpcEntity npc) {
+        while(!lap.isEmpty()) {
+            Optional<BlockPos> point = reachable(npc, List.of(lap.poll()));
+            if(point.isPresent())
+                return point;
+        }
+        return Optional.empty();
+    }
+
+    // Once round from the nearest point that no other guard is at
+    private void startLap(ServerWorld world, NpcEntity npc, List<BlockPos> route) {
+        BlockPos start = route.stream().filter(point -> !taken(world, npc, point)).min(Comparator.comparingDouble(point -> point.getSquaredDistance(npc.getBlockPos()))).orElse(route.getFirst());
+        int from = route.indexOf(start);
+        lap.addAll(route.subList(from, route.size()));
+        lap.addAll(route.subList(0, from));
     }
 
     // The next that no other guard is at or on its way to, if there is one
@@ -151,8 +190,9 @@ public class Duties {
         return places;
     }
 
-    private static Optional<BlockPos> chore(ServerWorld world, NpcEntity npc) {
+    private Optional<BlockPos> chore(ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.household().bed().orElseThrow();
+        stay = CHORE_STAY;
         List<BlockPos> chores = new ArrayList<>();
         for(BlockPos pos : BlockPos.iterateRandomly(npc.getRandom(), CHORE_SAMPLES, bed.getX() - CHORE_REACH, bed.getY() - CHORE_HEIGHT, bed.getZ() - CHORE_REACH,
                 bed.getX() + CHORE_REACH, bed.getY() + CHORE_HEIGHT, bed.getZ() + CHORE_REACH))
