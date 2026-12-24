@@ -33,9 +33,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 // Where a guard or one with no station goes in its work hours, one place after another. It moves on when it has been there a while, not by the clock
-// A guard shares its site's marks with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no marks it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else forages or finds a chore about the house
+// A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else forages or finds a chore about the house
 public class Duties {
-    // With the seconds it stays there. A post and a patrol spot are marks, the others it finds
+    // With the seconds it stays there. A post and a patrol spot are markers, the others it finds
     public enum Kind {
         POST(50), PATROL(4), ROUND(8), CHORE(25);
 
@@ -57,7 +57,7 @@ public class Duties {
     private static final int SPOT_SAMPLES = 128;
     // Spots a way is looked for to, each a search
     private static final int TRIES = 4;
-    // Longest way to one, in blocks, and how far from the bed a mark can be. One further off is gone to from a spot between
+    // Longest way to one, in blocks, and how far from the bed a marker can be. One further off is gone to from a spot between
     static final int LONGEST = 96;
     // One round in this many is indoors
     private static final int INDOORS = 4;
@@ -133,7 +133,7 @@ public class Duties {
         // The lap is over, also when others are at all that is left of it
         if(closed.containsAll(lap)) {
             lap.clear();
-            lap.addAll(marks(world, npc, NpcBlocks.PATROL_SPOTS));
+            lap.addAll(markers(world, npc, NpcBlocks.PATROL_SPOTS));
         }
         return nextPost(world, npc, closed).or(() -> nextSpot(npc, closed)).or(() -> round(world, npc));
     }
@@ -152,7 +152,7 @@ public class Duties {
 
     // One no other guard is at, the last it had only when there is no other
     private Optional<Stop> nextPost(ServerWorld world, NpcEntity npc, Set<BlockPos> closed) {
-        List<BlockPos> free = marks(world, npc, NpcBlocks.GUARD_POSTS);
+        List<BlockPos> free = markers(world, npc, NpcBlocks.GUARD_POSTS);
         free.removeIf(found -> place().equals(Optional.of(found)) || closed.contains(found));
         Util.shuffle(free, npc.getRandom());
         if(post.isPresent() && free.remove(post.get()))
@@ -163,8 +163,8 @@ public class Duties {
         return next;
     }
 
-    // Each such marker of its site, or with no structure each within the longest way of the bed
-    private static List<BlockPos> marks(ServerWorld world, NpcEntity npc, PointOfInterestType kind) {
+    // Each marker of the kind in its site, or with no structure each within the longest way of the bed
+    private static List<BlockPos> markers(ServerWorld world, NpcEntity npc, PointOfInterestType kind) {
         BlockPos bed = npc.household().bed().orElseThrow();
         StructureStart site = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         return world.getPointOfInterestStorage().getPositions(type -> type.value() == kind,
@@ -173,7 +173,7 @@ public class Duties {
                 bed, LONGEST, PointOfInterestStorage.OccupationStatus.ANY).collect(Collectors.toList());
     }
 
-    // Where the others are bound. Twice the longest way: a mark can be that far from the bed, and one bound for it that far beyond
+    // Where the others are bound. Twice the longest way: a marker can be that far from the bed, and one bound for it that far beyond
     private static Set<BlockPos> taken(ServerWorld world, NpcEntity npc) {
         Box box = new Box(npc.household().bed().orElseThrow()).expand(2 * LONGEST);
         return world.getEntitiesByClass(NpcEntity.class, box, other -> other != npc).stream().map(NpcEntity::getPositionTarget).collect(Collectors.toCollection(HashSet::new));

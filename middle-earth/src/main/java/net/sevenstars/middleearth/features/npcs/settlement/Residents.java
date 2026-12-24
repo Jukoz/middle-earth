@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
@@ -41,7 +40,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 // Who lives in each tagged bed: the resident's id, or the game time the next one is due
 public class Residents {
@@ -55,16 +53,7 @@ public class Residents {
     // On the bed's head half. Made here, before any chunk or template is read: an attachment of an unknown type is dropped for good
     public static final AttachmentType<BedTag> BED_TAG = AttachmentRegistry.createPersistent(MiddleEarth.id("bed_tag"), BedTag.CODEC);
 
-    private record Row(BlockPos bed, Either<UUID, Long> entry) {
-        static final Codec<Row> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                BlockPos.CODEC.fieldOf("bed").forGetter(Row::bed),
-                Codec.either(Uuids.INT_STREAM_CODEC, Codec.LONG).fieldOf("entry").forGetter(Row::entry)
-        ).apply(instance, Row::new));
-    }
-
-    public static final Codec<Map<BlockPos, Either<UUID, Long>>> CODEC = Row.CODEC.listOf().xmap(
-            rows -> rows.stream().collect(Collectors.toMap(Row::bed, Row::entry, (first, second) -> second, HashMap::new)),
-            map -> map.entrySet().stream().map(row -> new Row(row.getKey(), row.getValue())).toList());
+    public static final Codec<Map<BlockPos, Either<UUID, Long>>> CODEC = PosMapCodec.of("bed", "entry", Codec.either(Uuids.INT_STREAM_CODEC, Codec.LONG));
     private static final AttachmentType<Map<BlockPos, Either<UUID, Long>>> RECORD = AttachmentRegistry.create(MiddleEarth.id("residents"), builder -> builder.persistent(CODEC).initializer(HashMap::new));
 
     // Beds to look at, not saved

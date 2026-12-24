@@ -1,7 +1,5 @@
 package net.sevenstars.middleearth.features.npcs.settlement;
 
-import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.Block;
@@ -27,9 +25,7 @@ public class OffLimits {
 
     // With the block that was tagged: another one put in its place is not off limits
     private static final AttachmentType<Map<BlockPos, Block>> TAGGED = AttachmentRegistry.createPersistent(MiddleEarth.id("off_limits"),
-            Codec.mapPair(BlockPos.CODEC.fieldOf("pos"), Registries.BLOCK.getCodec().fieldOf("block")).codec().listOf().xmap(
-                    rows -> rows.stream().collect(Pair.toMap()),
-                    tagged -> tagged.entrySet().stream().map(entry -> Pair.of(entry.getKey(), entry.getValue())).toList()));
+            PosMapCodec.of("pos", "block", Registries.BLOCK.getCodec()));
 
     public static boolean isTagged(World world, BlockPos pos) {
         if(!world.isPosLoaded(pos))
@@ -44,11 +40,23 @@ public class OffLimits {
         chunk.setAttached(TAGGED, tagged);
     }
 
-    // From a template to the chunks it is placed in. A generating structure is placed one chunk at a time, in the box
+    public static void untag(Chunk chunk, BlockPos pos) {
+        Map<BlockPos, Block> tagged = new HashMap<>(chunk.getAttachedOrElse(TAGGED, Map.of()));
+        if(tagged.remove(pos) != null)
+            chunk.setAttached(TAGGED, tagged.isEmpty() ? null : tagged);
+    }
+
+    // From a template to the chunks it is placed in, over what was tagged there. A generating structure is placed one chunk at a time, in the box
     public static void place(ServerWorldAccess world, List<StructureBlockInfo> blocks, @Nullable BlockBox box) {
-        for(StructureBlockInfo info : blocks)
-            if(info.nbt() != null && info.nbt().contains(KEY) && (box == null || box.contains(info.pos())))
-                tag(world.getChunk(info.pos()), info.pos(), info.state().getBlock());
+        for(StructureBlockInfo info : blocks) {
+            if(box != null && !box.contains(info.pos()))
+                continue;
+            Chunk chunk = world.getChunk(info.pos());
+            if(info.nbt() != null && info.nbt().contains(KEY))
+                tag(chunk, info.pos(), info.state().getBlock());
+            else if(chunk.hasAttached(TAGGED))
+                untag(chunk, info.pos());
+        }
     }
 
     // And back, for a block saved into a template
