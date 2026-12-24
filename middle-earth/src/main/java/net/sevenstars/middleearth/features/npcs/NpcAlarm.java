@@ -43,7 +43,7 @@ public class NpcAlarm {
     public static final double AT_HAND = 4;
     // Blocks from an enemy between which one alone waits for company: nearer it is in the fight already
     private static final double STAND_OFF = 12, STAND_OFF_END = 24;
-    // Blocks round that enemy within which two npcs make a band, and whoever is after one of them is on its way to it
+    // Blocks round that enemy within which others are of one band with it
     private static final double PAIR_RANGE = 8;
     // Blocks within which another is company
     private static final double COMPANY = 4;
@@ -130,10 +130,10 @@ public class NpcAlarm {
     public static boolean isAhead(NpcEntity npc, LivingEntity enemy) {
         if(npc.isInRange(enemy, STAND_OFF) || !npc.isInRange(enemy, STAND_OFF_END))
             return false;
-        List<NpcEntity> band = npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, enemy.getBoundingBox().expand(PAIR_RANGE), npc::canTarget);
+        List<LivingEntity> band = npc.getEntityWorld().getEntitiesByClass(LivingEntity.class, enemy.getBoundingBox().expand(PAIR_RANGE), npc::canTarget);
         if(band.size() < 2 || band.stream().anyMatch(one -> huntsCommoner(npc, one)))
             return false;
-        List<NpcEntity> others = mates(npc, FOLLOWERS).stream().filter(mate -> mate.fights() && mate.getTarget().isInRange(enemy, PAIR_RANGE)).toList();
+        List<NpcEntity> others = mates(npc, FOLLOWERS).stream().filter(mate -> mate.fights() && band.contains(mate.getTarget())).toList();
         return !others.isEmpty() && others.stream().noneMatch(mate -> mate.isInRange(npc, COMPANY) || mate.distanceTo(enemy) < npc.distanceTo(enemy));
     }
 
