@@ -17,7 +17,9 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
@@ -25,8 +27,6 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTags;
-import net.sevenstars.middleearth.features.npcs.settlement.Mark;
-import net.sevenstars.middleearth.features.npcs.settlement.Marks;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
@@ -100,8 +100,8 @@ public class NestCheck implements DataProvider {
             BlockState state = states.get(block.getInt("state", 0));
             String at = name + " " + block.getListOrEmpty("pos") + ": ";
             NbtCompound data = block.getCompoundOrEmpty("nbt");
-            if(data.contains(Marks.KEY))
-                markProblem(data, state, cells.getOrDefault(cell(block).down(), Blocks.AIR.getDefaultState())).ifPresent(problem -> failures.add(at + problem));
+            if(state.isOf(NpcBlocks.OFF_LIMITS) && !guardsADoor(cell(block), cells))
+                failures.add(at + "off limits beside nothing an npc opens");
             NbtCompound tagData = data.getCompoundOrEmpty("fabric:attachments").getCompound(Residents.BED_TAG.identifier().toString()).orElse(null);
             if(tagData == null)
                 continue;
@@ -119,15 +119,10 @@ public class NestCheck implements DataProvider {
         return new BlockPos(pos.getInt(0, 0), pos.getInt(1, 0), pos.getInt(2, 0));
     }
 
-    private static Optional<String> markProblem(NbtCompound data, BlockState state, BlockState below) {
-        Optional<Mark> mark = data.get(Marks.KEY, Mark.CODEC);
-        if(mark.isEmpty())
-            return Optional.of("no such mark as " + data.get(Marks.KEY));
-        if(state.isAir())
-            return Optional.of("a mark on air");
-        Openable kind = Openable.of(state, below);
-        return mark.get() == Mark.OFF_LIMITS && (kind == null || !kind.markedAt(BlockPos.ORIGIN, state).equals(BlockPos.ORIGIN))
-                ? Optional.of("off limits on what no npc opens, or not on its lower half or origin") : Optional.empty();
+    // Beside an opening an npc could go through
+    private static boolean guardsADoor(BlockPos pos, Map<BlockPos, BlockState> cells) {
+        return Direction.Type.HORIZONTAL.stream().map(pos::offset).anyMatch(beside -> cells.containsKey(beside)
+                && Openable.of(cells.get(beside), cells.getOrDefault(beside.down(), Blocks.AIR.getDefaultState())) != null);
     }
 
     // Data the game cannot use fails, and so does a job with nowhere to do its work, and a watch that does not match the classes the nest can roll.
@@ -145,7 +140,7 @@ public class NestCheck implements DataProvider {
         boolean shifts = BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().map(key -> classes.getOrThrow(key).value())
                 .anyMatch(npcClass -> NpcIdentity.routine(npcClass, job) == Routine.SHIFTS && !npcClass.shunsSun());
         if(!tag.links().isEmpty() && tag.job().isEmpty() && BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().noneMatch(key -> classes.getOrThrow(key).value().routine().timid()))
-            failures.add(at + "links a guard, whose posts are marks on the floor");
+            failures.add(at + "links a guard, whose posts are blocks on the floor");
         if(shifts != tag.watch().isPresent())
             failures.add(at + (shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it"));
     }

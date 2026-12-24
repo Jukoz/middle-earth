@@ -37,7 +37,6 @@
     "StructureMixin",
     "StructurePoolBasedGeneratorMixin",
     "StructurePoolGeneratorMixin",
-    "StructureTemplateMixin",
     "ToolComponentMixin",
     "ToolItemMixin",
     "TrunkPlacerTypeInvoker"

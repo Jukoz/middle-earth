@@ -17,7 +17,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.poi.PointOfInterest;
+import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.poi.PointOfInterestType;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
@@ -29,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 // Where a guard or one with no station goes in its work hours, one place after another. It moves on when it has been there a while, not by the clock
 // A guard shares its site's marks with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no marks it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else forages or finds a chore about the house
@@ -122,7 +127,7 @@ public class Duties {
         if(next.isPresent())
             return next;
         lap.clear();
-        lap.addAll(marks(world, npc, Mark.PATROL));
+        lap.addAll(marks(world, npc, NpcBlocks.PATROL_SPOTS));
         next = nextPost(world, npc).or(() -> nextSpot(world, npc));
         if(next.isPresent())
             return next;
@@ -144,7 +149,7 @@ public class Duties {
 
     // One no other guard is at, the last it had only when there is no other
     private Optional<BlockPos> nextPost(ServerWorld world, NpcEntity npc) {
-        List<BlockPos> free = marks(world, npc, Mark.GUARD_POST);
+        List<BlockPos> free = marks(world, npc, NpcBlocks.GUARD_POSTS);
         free.removeIf(found -> place.equals(Optional.of(found)) || taken(world, npc, found));
         Util.shuffle(free, npc.getRandom());
         post.filter(free::remove).ifPresent(free::add);
@@ -156,16 +161,13 @@ public class Duties {
         return next;
     }
 
-    // Where one stands at each such mark of its site
-    private static List<BlockPos> marks(ServerWorld world, NpcEntity npc, Mark mark) {
-        List<BlockPos> places = new ArrayList<>();
+    // Each such marker of its site
+    private static List<BlockPos> marks(ServerWorld world, NpcEntity npc, PointOfInterestType kind) {
         BlockPos bed = npc.household().bed().orElseThrow();
         StructureStart site = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
-        for(Marks.Marked found : Marks.near(world, bed, LONGEST))
-            // By column: a road follows the ground out of its box
-            if(found.mark() == mark && (!site.hasChildren() || site.getBoundingBox().intersectsXZ(found.pos().getX(), found.pos().getZ(), found.pos().getX(), found.pos().getZ())))
-                places.add(Marks.standing(world, found.pos()));
-        return places;
+        return world.getPointOfInterestStorage().getInCircle(type -> type.value() == kind, bed, LONGEST, PointOfInterestStorage.OccupationStatus.ANY).map(PointOfInterest::getPos)
+                // By column: a road follows the ground out of its box
+                .filter(pos -> world.isPosLoaded(pos) && (!site.hasChildren() || site.getBoundingBox().intersectsXZ(pos.getX(), pos.getZ(), pos.getX(), pos.getZ()))).collect(Collectors.toList());
     }
 
     private static boolean taken(ServerWorld world, NpcEntity npc, BlockPos place) {
