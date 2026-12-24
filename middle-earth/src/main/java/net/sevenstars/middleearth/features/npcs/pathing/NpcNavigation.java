@@ -4,7 +4,6 @@ import com.google.common.collect.MapMaker;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -34,8 +33,8 @@ public class NpcNavigation extends MobNavigation {
 
     private record Search(BlockPos target, int distance, int length) {}
 
-    public NpcNavigation(MobEntity mob, World world) {
-        super(mob, world);
+    public NpcNavigation(NpcEntity npc, World world) {
+        super(npc, world);
         setMaxFollowRange(FOLLOW_RANGE);
         setRangeMultiplier(SEARCH);
         setCanOpenDoors(true);

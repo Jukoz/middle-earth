@@ -15,7 +15,6 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
-import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -40,14 +39,9 @@ public class WorkGoal extends BoutGoal {
     @Override
     protected boolean finds(BlockPos place) {
         World world = npc.getEntityWorld();
-        if(NpcSchedule.atTrade(npc)) {
-            Optional<NpcJob.Work> work = npc.identity().job().flatMap(job -> job.value().work());
-            block = work.map(found -> struck(world, place, found.stall())).orElse(null);
-            tool = work.map(NpcJob.Work::tool).orElse(Items.AIR);
-        } else {
-            block = npc.duties().worksAt(world.getBlockState(place)) ? place : null;
-            tool = npc.duties().doing(Duties.Kind.CHOP) ? Items.IRON_AXE : Items.AIR;
-        }
+        Optional<NpcJob.Work> work = NpcSchedule.atTrade(npc) ? npc.identity().job().flatMap(job -> job.value().work()) : npc.duties().work(world.getBlockState(place));
+        block = work.map(found -> struck(world, place, found.stall())).orElse(null);
+        tool = work.map(NpcJob.Work::tool).orElse(Items.AIR);
         return block != null;
     }
 

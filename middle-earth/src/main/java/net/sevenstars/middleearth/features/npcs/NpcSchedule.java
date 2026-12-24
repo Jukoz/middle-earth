@@ -113,13 +113,16 @@ public class NpcSchedule {
 
     // At its bed: to rest, in hiding, or out of the rain unless it is on guard or works at its stations
     public static boolean staysIn(NpcEntity npc) {
-        Activity activity = activity(npc);
-        return activity == Activity.REST || NpcAlarm.hides(npc) || inRain(npc) && !atTrade(npc) && !(npc.isGuard() && activity == Activity.WORK);
+        return activity(npc) == Activity.REST || NpcAlarm.hides(npc) || inRain(npc) && !atTrade(npc) && !onShift(npc);
     }
 
     // At its head: the feet of one that wades are under the water, and wading is not rain
     private static boolean inRain(NpcEntity npc) {
         return npc.getEntityWorld().hasRain(BlockPos.ofFloored(npc.getX(), npc.getBoundingBox().maxY, npc.getZ()));
+    }
+
+    public static boolean onShift(NpcEntity npc) {
+        return npc.isGuard() && activity(npc) == Activity.WORK;
     }
 
     // Its work hours, when it has stations to work at

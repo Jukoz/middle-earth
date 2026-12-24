@@ -53,8 +53,12 @@ public class GoHomeGoal extends Goal {
         if(failedFor == null || moved(failedFor, home))
             return true;
         long since = npc.getEntityWorld().getTime() - failedAt;
-        // Enemies in the way move off, so one that hides does not wait longer each time
-        return since >= (NpcAlarm.hides(npc) ? RETRY : wait) || since >= CHANGE_GAP && npc.getNavigation() instanceof NpcNavigation navigation && navigation.changedNearby() > failedAt;
+        return since >= patience() || since >= CHANGE_GAP && npc.getNavigation() instanceof NpcNavigation navigation && navigation.changedNearby() > failedAt;
+    }
+
+    // Enemies in the way move off, so one that hides does not wait longer each time
+    private int patience() {
+        return NpcAlarm.hides(npc) ? RETRY : wait;
     }
 
     private boolean moved(BlockPos from, BlockPos to) {
@@ -78,8 +82,10 @@ public class GoHomeGoal extends Goal {
         }
         Path path = npc.getNavigation().findPathTo(home, 1);
         // No path at all is a walker that is not at a valid position, in the air: not a way that does not reach
-        if(path != null)
+        if(path != null) {
             walkingTo = home;
+            reaching = path.reachesTarget();
+        }
         npc.getNavigation().startMovingAlong(path, speed());
     }
 
@@ -118,7 +124,7 @@ public class GoHomeGoal extends Goal {
             boolean heldUp = reaching && npc.getNavigation().getCurrentPath() == null;
             double distance = npc.getBlockPos().getSquaredDistance(home);
             boolean nearer = distance < failedDistance;
-            wait = !heldUp && !nearer && failedFor != null && !moved(failedFor, home) ? Math.min(wait * 2, MAX_RETRY) : RETRY;
+            wait = !heldUp && !nearer && !NpcAlarm.hides(npc) && failedFor != null && !moved(failedFor, home) ? Math.min(wait * 2, MAX_RETRY) : RETRY;
             failedFor = home;
             failedDistance = distance;
             failedAt = npc.getEntityWorld().getTime();

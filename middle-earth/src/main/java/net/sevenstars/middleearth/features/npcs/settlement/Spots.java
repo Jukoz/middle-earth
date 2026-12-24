@@ -26,6 +26,8 @@ public class Spots {
     static final int TRIES = 4;
     // Longest way to one, in blocks, and how far from the bed a marker can be. One further off is gone to from a spot between
     static final int LONGEST = 96;
+    // A marker can be the longest way from the bed, and one bound for it that far beyond
+    static final int BOUND = 2 * LONGEST;
 
     static Optional<StructureStart> site(ServerWorld world, BlockPos bed) {
         return Optional.of(world.getStructureAccessor().getStructureContaining(bed, entry -> true)).filter(StructureStart::hasChildren);
@@ -41,9 +43,9 @@ public class Spots {
                 bed, LONGEST, PointOfInterestStorage.OccupationStatus.ANY).collect(Collectors.toList());
     }
 
-    // Twice the longest way: a marker can be that far from the bed, and one bound for it that far beyond
-    static List<NpcEntity> others(ServerWorld world, NpcEntity npc) {
-        return world.getEntitiesByClass(NpcEntity.class, new Box(npc.household().bed().orElseThrow()).expand(2 * LONGEST), other -> other != npc);
+    // Within the distance of its bed
+    static List<NpcEntity> others(ServerWorld world, NpcEntity npc, int distance) {
+        return world.getEntitiesByClass(NpcEntity.class, new Box(npc.household().bed().orElseThrow()).expand(distance), other -> other != npc);
     }
 
     // Where they are bound. One that flees keeps its place

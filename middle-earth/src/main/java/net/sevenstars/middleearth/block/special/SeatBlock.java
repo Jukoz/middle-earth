@@ -60,7 +60,7 @@ public class SeatBlock extends Block {
     // A seat nobody is on, with room for a head over it
     public static boolean isFree(World world, BlockPos pos) {
         return world.getBlockState(pos).getBlock() instanceof SeatBlock && !world.getBlockState(pos.up()).isOpaque()
-                && world.getEntitiesByClass(SeatEntity.class, new Box(pos), seat -> true).isEmpty();
+                && world.getNonSpectatingEntities(SeatEntity.class, new Box(pos)).isEmpty();
     }
 
     // The way one sits on it: to a table beside it, else the way it faces

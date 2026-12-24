@@ -42,7 +42,7 @@ public class Pastimes {
 
     // Every other time with something to eat
     private static Optional<Duties.Stop> sit(ServerWorld world, NpcEntity npc) {
-        Item meal = Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, npc.getRandom()).map(RegistryEntry::value).filter(food -> npc.getRandom().nextBoolean()).orElse(Items.AIR);
+        Item meal = npc.getRandom().nextBoolean() ? Items.AIR : Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, npc.getRandom()).map(RegistryEntry::value).orElse(Items.AIR);
         return Spots.reachable(npc, seats(world, npc), Duties.Kind.SIT).map(stop -> stop.with(meal));
     }
 
@@ -65,11 +65,11 @@ public class Pastimes {
 
     // Those nobody else is bound for. Every other time the ones beside somebody at leisure come first, which can be out of its reach
     private static List<BlockPos> free(ServerWorld world, NpcEntity npc, List<BlockPos> spots) {
-        List<NpcEntity> others = Spots.others(world, npc);
+        List<NpcEntity> others = Spots.others(world, npc, Spots.BOUND);
         Set<BlockPos> taken = Spots.taken(others);
         List<BlockPos> free = Util.copyShuffled(spots.stream().filter(spot -> !taken.contains(spot)), npc.getRandom());
         if(npc.getRandom().nextBoolean()) {
-            List<BlockPos> company = others.stream().filter(other -> other.duties().doing(Duties.Kind.SIT, Duties.Kind.MEET)).flatMap(other -> other.duties().place().stream()).toList();
+            List<BlockPos> company = others.stream().filter(other -> other.duties().atLeisure()).flatMap(other -> other.duties().place().stream()).toList();
             free.sort(Comparator.comparing(spot -> company.stream().noneMatch(other -> other.isWithinDistance(spot, COMPANY))));
         }
         return free;

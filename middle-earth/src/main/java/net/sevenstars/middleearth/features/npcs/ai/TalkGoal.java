@@ -4,7 +4,6 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.util.Hand;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
-import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -34,7 +33,7 @@ public class TalkGoal extends Goal {
     }
 
     private static boolean isFree(NpcEntity npc) {
-        return npc.duties().doing(Duties.Kind.SIT, Duties.Kind.MEET) && NpcSchedule.atPlace(npc);
+        return npc.duties().atLeisure() && NpcSchedule.atPlace(npc);
     }
 
     @Override

@@ -1,16 +1,18 @@
 package net.sevenstars.middleearth.features.npcs.settlement;
 
-import net.minecraft.entity.ai.brain.Activity;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -20,6 +22,7 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -32,22 +35,44 @@ import java.util.stream.Collectors;
 // Where a guard or one with no station goes in its work hours, and anybody in its free time, one place after another. It moves on when it has been there a while, not by the clock
 // A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt, and brings home what it found. Free time is spent on seats and in the square
 public class Duties {
-    // With the seconds it stays there. A post and a patrol spot are markers, the others it finds
+    // With the seconds it stays there, and the blocks and the tool of one done to a block, or what it holds on the way. A post and a patrol spot are markers, the others it finds
     public enum Kind {
-        POST(50), PATROL(4), ROUND(8), CHORE(25), GATHER(25), CHOP(40), FISH(60), HUNT(40), HAUL(3), SIT(90), MEET(40);
+        POST(50), PATROL(4), ROUND(8), CHORE(25, BlockTagsME.NPC_CHORES, Items.AIR), GATHER(25, BlockTagsME.NPC_FORAGE, Items.AIR), CHOP(40, BlockTags.LOGS, Items.IRON_AXE),
+        FISH(60), HUNT(40), HAUL(3), SIT(90, Items.AIR), MEET(40, Items.AIR);
 
         private final int stay;
+        private final @Nullable TagKey<Block> blocks;
+        private final Item tool;
+        private final Optional<Item> load;
 
         Kind(int stay) {
+            this(stay, null, Items.AIR, Optional.empty());
+        }
+
+        Kind(int stay, TagKey<Block> blocks, Item tool) {
+            this(stay, blocks, tool, Optional.empty());
+        }
+
+        Kind(int stay, Item load) {
+            this(stay, null, Items.AIR, Optional.of(load));
+        }
+
+        Kind(int stay, @Nullable TagKey<Block> blocks, Item tool, Optional<Item> load) {
             this.stay = stay;
+            this.blocks = blocks;
+            this.tool = tool;
+            this.load = load;
+        }
+
+        boolean isDoneTo(BlockState state) {
+            return blocks != null && state.isIn(blocks);
         }
     }
 
     // With what it holds from the way there on: air for empty hands, and nothing for what it has in hand anyway
     record Stop(BlockPos pos, Kind kind, Optional<Item> load) {
-        // Empty hands among friends
         Stop(BlockPos pos, Kind kind) {
-            this(pos, kind, kind == Kind.MEET ? Optional.of(Items.AIR) : Optional.empty());
+            this(pos, kind, kind.load);
         }
 
         Stop with(Item load) {
@@ -83,9 +108,13 @@ public class Duties {
         return stop.filter(found -> List.of(kinds).contains(found.kind)).isPresent();
     }
 
-    // The block of its errand, still what it was chosen for
-    public boolean worksAt(BlockState state) {
-        return stop.filter(found -> Errands.remains(state, found.kind)).isPresent();
+    public boolean atLeisure() {
+        return doing(Kind.SIT, Kind.MEET);
+    }
+
+    // What its errand does to the block there, which can be gone or another since it was chosen
+    public Optional<NpcJob.Work> work(BlockState state) {
+        return stop.filter(found -> found.kind.isDoneTo(state)).map(found -> new NpcJob.Work(found.kind.tool, false));
     }
 
     public Optional<Item> load() {
@@ -102,7 +131,7 @@ public class Duties {
         if(npc.getTarget() != null)
             return;
         Activity activity = NpcSchedule.activity(npc);
-        setGuarding(npc, npc.isGuard() && activity == Activity.WORK);
+        setGuarding(npc, NpcSchedule.onShift(npc));
         // Its trade's stations go by the clock, and a prisoner has nowhere to be
         boolean chooses = activity != null && !NpcSchedule.staysIn(npc) && !NpcSchedule.atTrade(npc) && !npc.isPrisoner();
         if(!chooses || activity != during)
@@ -162,7 +191,7 @@ public class Duties {
 
     private Optional<Stop> next(ServerWorld world, NpcEntity npc) {
         // Taken by others, and then also those it tries in this choice
-        Set<BlockPos> closed = Spots.taken(Spots.others(world, npc));
+        Set<BlockPos> closed = Spots.taken(Spots.others(world, npc, Spots.BOUND));
         Optional<Stop> next = nextSpot(npc, closed);
         if(next.isPresent())
             return next;
@@ -226,7 +255,7 @@ public class Duties {
     private static Optional<Stop> indoors(ServerWorld world, NpcEntity npc) {
         BlockPos own = npc.household().bed().orElseThrow();
         List<BlockPos> places = new ArrayList<>();
-        for(NpcEntity other : world.getEntitiesByClass(NpcEntity.class, new Box(own).expand(Spots.LONGEST), resident -> resident != npc)) {
+        for(NpcEntity other : Spots.others(world, npc, Spots.LONGEST)) {
             Optional<BlockPos> bed = other.household().bed().filter(found -> found.isWithinDistance(own, GROUNDS));
             if(bed.isPresent())
                 (other.isPrisoner() ? bed : Util.getRandomOrEmpty(other.household().links(), npc.getRandom())).ifPresent(places::add);
