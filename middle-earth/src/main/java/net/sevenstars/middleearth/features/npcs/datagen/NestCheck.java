@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs.datagen;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
@@ -15,14 +16,17 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTags;
-import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlock;
+import net.sevenstars.middleearth.features.npcs.settlement.Mark;
+import net.sevenstars.middleearth.features.npcs.settlement.Marks;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
@@ -31,10 +35,12 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 // Fails datagen when a shipped bed or marker holds data the game cannot use
@@ -88,12 +94,14 @@ public class NestCheck implements DataProvider {
             if(identifier == null || !Registries.ENTITY_TYPE.containsId(identifier))
                 failures.add(name + " " + entity.getListOrEmpty("blockPos") + ": the entity id '" + id + "' is not a registered entity type");
         }
-        for(NbtCompound block : template.getListOrEmpty("blocks").streamCompounds().toList()) {
+        List<NbtCompound> blocks = template.getListOrEmpty("blocks").streamCompounds().toList();
+        Map<BlockPos, BlockState> cells = blocks.stream().collect(Collectors.toMap(NestCheck::cell, block -> states.get(block.getInt("state", 0)), (first, second) -> second));
+        for(NbtCompound block : blocks) {
             BlockState state = states.get(block.getInt("state", 0));
             String at = name + " " + block.getListOrEmpty("pos") + ": ";
             NbtCompound data = block.getCompoundOrEmpty("nbt");
-            if(state.getBlock() instanceof MarkerBlock && !data.isEmpty())
-                failures.add(at + "a marker carries block entity data");
+            if(data.contains(Marks.KEY))
+                markProblem(data, state, cells.getOrDefault(cell(block).down(), Blocks.AIR.getDefaultState())).ifPresent(problem -> failures.add(at + problem));
             NbtCompound tagData = data.getCompoundOrEmpty("fabric:attachments").getCompound(Residents.BED_TAG.identifier().toString()).orElse(null);
             if(tagData == null)
                 continue;
@@ -104,6 +112,22 @@ public class NestCheck implements DataProvider {
             BedTag tag = BedTag.CODEC.parse(NbtOps.INSTANCE, tagData).getOrThrow(message -> new IllegalStateException(name + ": " + message));
             bedProblems(tag, at, failures, registries);
         }
+    }
+
+    private static BlockPos cell(NbtCompound block) {
+        NbtList pos = block.getListOrEmpty("pos");
+        return new BlockPos(pos.getInt(0, 0), pos.getInt(1, 0), pos.getInt(2, 0));
+    }
+
+    private static Optional<String> markProblem(NbtCompound data, BlockState state, BlockState below) {
+        Optional<Mark> mark = data.get(Marks.KEY, Mark.CODEC);
+        if(mark.isEmpty())
+            return Optional.of("no such mark as " + data.get(Marks.KEY));
+        if(state.isAir())
+            return Optional.of("a mark on air");
+        Openable kind = Openable.of(state, below);
+        return mark.get() == Mark.OFF_LIMITS && (kind == null || !kind.markedAt(BlockPos.ORIGIN, state).equals(BlockPos.ORIGIN))
+                ? Optional.of("off limits on what no npc opens, or not on its lower half or origin") : Optional.empty();
     }
 
     // Data the game cannot use fails, and so does a job with nowhere to do its work, and a watch that does not match the classes the nest can roll.
@@ -120,8 +144,8 @@ public class NestCheck implements DataProvider {
         RegistryWrapper.Impl<NpcClass> classes = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
         boolean shifts = BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().map(key -> classes.getOrThrow(key).value())
                 .anyMatch(npcClass -> NpcIdentity.routine(npcClass, job) == Routine.SHIFTS && !npcClass.shunsSun());
-        if(!tag.route().isEmpty() && (tag.job().isPresent() || BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().anyMatch(key -> classes.getOrThrow(key).value().routine().timid())))
-            failures.add(at + "has a route but can roll one that is no guard");
+        if(!tag.links().isEmpty() && tag.job().isEmpty() && BedTags.classes(tag, BedTags.nest(registries, tag).orElseThrow()).stream().noneMatch(key -> classes.getOrThrow(key).value().routine().timid()))
+            failures.add(at + "links a guard, whose posts are marks on the floor");
         if(shifts != tag.watch().isPresent())
             failures.add(at + (shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it"));
     }

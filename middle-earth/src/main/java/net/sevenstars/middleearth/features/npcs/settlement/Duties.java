@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -20,21 +21,21 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.utils.BlockTagsME;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 
 // Where a guard or one with no station goes in its work hours, one place after another. It moves on when it has been there a while, not by the clock
-// A guard stands at a post, walks its route once round and goes to the next post. With neither it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else forages or finds a chore about the house
+// A guard shares its site's marks with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no marks it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else forages or finds a chore about the house
 public class Duties {
     // Seconds at a place, and the longest on the way to one
-    private static final int POST_STAY = 50, ROUND_STAY = 8, ROUTE_STAY = 4, CHORE_STAY = 25;
+    private static final int POST_STAY = 50, ROUND_STAY = 8, PATROL_STAY = 4, CHORE_STAY = 25;
     private static final int WALK = 150;
     // Blocks round the bed it goes on its rounds, the whole grounds where no structure says how far they go. A chase starts from there, and its ring is round the bed
     private static final int GROUNDS = 32;
+    // Blocks from the bed to the furthest mark it goes to. With a post's sight it is the chase ring
+    private static final int MARK_REACH = 48;
     private static final int CHORE_REACH = 16, CHORE_HEIGHT = 5;
     private static final int CHORE_SAMPLES = 400;
     private static final int SPOT_SAMPLES = 128;
@@ -46,11 +47,11 @@ public class Duties {
     private static final int INDOORS = 4;
 
     private Optional<BlockPos> place = Optional.empty();
-    // What is left of the way round
-    private final Deque<BlockPos> lap = new ArrayDeque<>();
-    private boolean arrived;
+    // The patrol spots it has not been by since its last post
+    private final List<BlockPos> lap = new ArrayList<>();
+    private Optional<BlockPos> post = Optional.empty();
+    private boolean arrived, marked;
     private int left, stay;
-    private int post = -1;
 
     public static boolean guards(NpcEntity npc) {
         return npc.isFighter() && npc.identity().job().isEmpty();
@@ -59,6 +60,11 @@ public class Duties {
     // The place for now. Empty off duty and when it finds none
     public Optional<BlockPos> place() {
         return place;
+    }
+
+    // Whether that is a mark, and not a place it found
+    public boolean marked() {
+        return marked && place.isPresent();
     }
 
     // Once a second. A fight stops the count, so it goes back to where it was
@@ -72,15 +78,15 @@ public class Duties {
             return;
         }
         boolean guards = guards(npc);
-        List<BlockPos> posts = npc.household().links();
         // Its trade's stations go by the clock, and a lord or a prisoner has nowhere to be
-        if(!guards && (!posts.isEmpty() || npc.identity().job().filter(job -> job.value().category() == NpcJob.Category.DUTY).isPresent()))
+        if(!guards && (!npc.household().links().isEmpty() || npc.identity().job().filter(job -> job.value().category() == NpcJob.Category.DUTY).isPresent()))
             return;
         if(!arrived && place.filter(npc.getPositionTarget()::equals).isPresent() && npc.isInPositionTargetRange()) {
             arrived = true;
             left = stay;
         }
-        if(left-- > 0)
+        // No way is found from a bed or in the air
+        if(left-- > 0 || npc.isSleeping() || !npc.isOnGround() && !npc.isTouchingWater())
             return;
         arrived = false;
         left = WALK;
@@ -88,51 +94,52 @@ public class Duties {
     }
 
     private Optional<BlockPos> next(ServerWorld world, NpcEntity npc) {
-        List<BlockPos> posts = npc.household().links(), route = npc.household().route();
-        stay = ROUTE_STAY;
-        Optional<BlockPos> point = nextPoint(npc);
-        if(point.isPresent())
-            return point;
-        if(!route.isEmpty())
-            startLap(world, npc, route);
-        stay = POST_STAY;
-        // Without a post it rests where the lap starts
-        if(posts.isEmpty())
-            point = nextPoint(npc);
-        // Its only post, with a round between
-        else if(posts.size() > 1 || !route.isEmpty() || !place.equals(Optional.of(posts.getFirst())))
-            point = Optional.of(nextPost(world, npc, posts));
-        if(point.isPresent())
-            return point;
+        marked = true;
+        Optional<BlockPos> next = nextSpot(world, npc);
+        if(next.isPresent())
+            return next;
+        lap.clear();
+        lap.addAll(marks(world, npc, Mark.PATROL));
+        next = nextPost(world, npc).or(() -> nextSpot(world, npc));
+        if(next.isPresent())
+            return next;
+        marked = false;
         stay = ROUND_STAY;
         return round(world, npc);
     }
 
-    // The next on the way round that it can walk to
-    private Optional<BlockPos> nextPoint(NpcEntity npc) {
-        while(!lap.isEmpty()) {
-            Optional<BlockPos> point = reachable(npc, List.of(lap.poll()));
-            if(point.isPresent())
-                return point;
+    // The nearest it has not been by that no other guard is at and it can walk to
+    private Optional<BlockPos> nextSpot(ServerWorld world, NpcEntity npc) {
+        stay = PATROL_STAY;
+        place.ifPresent(lap::remove);
+        List<BlockPos> free = lap.stream().filter(spot -> !taken(world, npc, spot)).sorted(Comparator.comparingDouble(spot -> spot.getSquaredDistance(npc.getBlockPos()))).toList();
+        Optional<BlockPos> next = reachable(npc, free);
+        // With those before it, which it cannot get to
+        next.ifPresent(spot -> lap.removeAll(free.subList(0, free.indexOf(spot) + 1)));
+        return next;
+    }
+
+    // One no other guard is at, the last it had only when there is no other
+    private Optional<BlockPos> nextPost(ServerWorld world, NpcEntity npc) {
+        List<BlockPos> free = marks(world, npc, Mark.GUARD_POST);
+        free.removeIf(found -> place.equals(Optional.of(found)) || taken(world, npc, found));
+        Util.shuffle(free, npc.getRandom());
+        post.filter(free::remove).ifPresent(free::add);
+        Optional<BlockPos> next = reachable(npc, free);
+        if(next.isPresent()) {
+            post = next;
+            stay = POST_STAY;
         }
-        return Optional.empty();
+        return next;
     }
 
-    // Once round from the nearest point that no other guard is at
-    private void startLap(ServerWorld world, NpcEntity npc, List<BlockPos> route) {
-        BlockPos start = route.stream().filter(point -> !taken(world, npc, point)).min(Comparator.comparingDouble(point -> point.getSquaredDistance(npc.getBlockPos()))).orElse(route.getFirst());
-        int from = route.indexOf(start);
-        lap.addAll(route.subList(from, route.size()));
-        lap.addAll(route.subList(0, from));
-    }
-
-    // The next that no other guard is at or on its way to, if there is one
-    private BlockPos nextPost(ServerWorld world, NpcEntity npc, List<BlockPos> posts) {
-        post = post < 0 ? npc.getRandom().nextInt(posts.size()) : post + 1;
-        for(int i = 0; i < posts.size() && taken(world, npc, posts.get(post % posts.size())); i++)
-            post++;
-        post %= posts.size();
-        return posts.get(post);
+    // Where one stands at each such mark of its site
+    private static List<BlockPos> marks(ServerWorld world, NpcEntity npc, Mark mark) {
+        List<BlockPos> places = new ArrayList<>();
+        for(Marks.Marked found : Marks.near(world, npc.household().bed().orElseThrow(), MARK_REACH))
+            if(found.mark() == mark && npc.household().refuge().filter(site -> !site.within(Vec3d.ofCenter(found.pos()))).isEmpty())
+                places.add(Marks.standing(world, found.pos()));
+        return places;
     }
 
     private static boolean taken(ServerWorld world, NpcEntity npc, BlockPos place) {

@@ -5,6 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.TrapdoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.SoundCategory;
@@ -17,7 +18,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.settlement.MarkerBlock;
+import net.sevenstars.middleearth.features.npcs.settlement.Mark;
+import net.sevenstars.middleearth.features.npcs.settlement.Marks;
 import org.jetbrains.annotations.Nullable;
 
 // What an NPC may open, for the path rules and the open goal alike. All four kinds are open or shut by Properties.OPEN
@@ -46,14 +48,19 @@ public enum Openable {
         return hatch ? HATCH : null;
     }
 
-    // Prisoners open nothing, and no npc opens a door an off-limits marker faces
+    // Prisoners open nothing, and no npc opens a door marked off limits
     public boolean mayOpen(NpcEntity npc, BlockView world, BlockPos pos, BlockState state) {
-        return !npc.isPrisoner() && !MarkerBlock.isOffLimits(world, shutBox(anchor(pos, state), state));
+        return !npc.isPrisoner() && Marks.at(npc.getEntityWorld(), markedAt(pos, state)).filter(Mark.OFF_LIMITS::equals).isEmpty();
     }
 
     // The cell the thing is opened and shut at: a large door's origin, else where it stands
     public BlockPos anchor(BlockPos pos, BlockState state) {
         return this == LARGE_DOOR ? ((LargeDoorBlock) state.getBlock()).getOrigin(pos, state) : pos;
+    }
+
+    // Its one cell that carries a mark: a door's lower half
+    public BlockPos markedAt(BlockPos pos, BlockState state) {
+        return this == DOOR && state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.down() : anchor(pos, state);
     }
 
     // The cells it fills when shut, a door's upper half included

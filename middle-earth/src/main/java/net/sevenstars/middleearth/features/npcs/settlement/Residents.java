@@ -172,7 +172,7 @@ public class Residents {
         // Asked of vanilla once, never per tick
         StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
         Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
-        NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links(bed, facing), refuge, tag.watch(), tag.route(bed, facing));
+        NpcHousehold household = new NpcHousehold(Optional.of(bed), tag.links(bed, facing), refuge, tag.watch());
         NpcEntity npc = NpcEntity.spawn(world, npcClass, job, household, bed.up());
         if(npc == null) {
             set(world, bed, Either.right(world.getTime()));

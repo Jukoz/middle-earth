@@ -122,13 +122,13 @@ public class NpcSchedule {
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
 
-    // Work is at a link, anything else round the bed, close to it at rest or while it gets wet. In a fight the point it fought from stays as the chase ring's centre
+    // Work is at a link, anything else round the bed, close to it at rest or while it gets wet. In a fight its bed is the chase ring's centre
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
-            // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter keeps the post it fought from or else its bed, or where it was born or left, else none
+            // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter has its bed, or where it was born or left, else none
             BlockPos home = null;
             if(npc.fights())
-                home = !npc.isResident() ? npc.wildHome() : npc.household().links().contains(npc.getPositionTarget()) ? npc.getPositionTarget() : npc.household().bed().get();
+                home = npc.isResident() ? npc.household().bed().get() : npc.wildHome();
             if(home == null)
                 npc.clearPositionTarget();
             else
@@ -149,7 +149,7 @@ public class NpcSchedule {
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         if(link.isPresent()) {
             home = link.get();
-            boolean round = Duties.guards(npc) && !npc.household().links().contains(home) && !npc.household().route().contains(home);
+            boolean round = Duties.guards(npc) && !npc.duties().marked();
             radius = round ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
         } else if(npc.isPrisoner() || staysIn && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
@@ -167,7 +167,7 @@ public class NpcSchedule {
         return !npc.hasPositionTarget() || npc.getPositionTarget().isWithinDistance(pos, radius);
     }
 
-    // Holding one of its links. In a fight the link stays as the chase ring's centre
+    // Holding one of its links
     public static boolean atLink(NpcEntity npc) {
         return npc.getTarget() == null && npc.household().links().contains(npc.getPositionTarget());
     }
@@ -179,7 +179,7 @@ public class NpcSchedule {
 
     // An enemy a fighter may take on sight: in view inside the ring round its home point
     public static boolean inSight(NpcEntity npc, LivingEntity target) {
-        return inRing(npc, target.getBlockPos(), atLink(npc) ? POST_SIGHT_RADIUS : SIGHT_RADIUS);
+        return inRing(npc, target.getBlockPos(), atLink(npc) || npc.duties().marked() ? POST_SIGHT_RADIUS : SIGHT_RADIUS);
     }
 
     // An enemy it may take or keep: any threat to a commoner, to a fighter one within its chase ring or at its heels
