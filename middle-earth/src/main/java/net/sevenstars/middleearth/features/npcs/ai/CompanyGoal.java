@@ -11,11 +11,11 @@ import java.util.EnumSet;
 
 // One who comes to a band ahead of the others waits a while for them, not to die there alone
 public class CompanyGoal extends Goal {
-    // Ticks it waits at most, once for each enemy
+    // Ticks it waits at most, and not twice running for the same enemy
     private static final int PATIENCE = 100;
 
     private final NpcEntity npc;
-    private @Nullable LivingEntity enemy;
+    private @Nullable LivingEntity waitedFor;
     private int left;
 
     public CompanyGoal(NpcEntity npc) {
@@ -25,12 +25,12 @@ public class CompanyGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return npc.getTarget() != enemy && waits();
+        return npc.getTarget() != waitedFor && waits();
     }
 
     @Override
     public boolean shouldContinue() {
-        return npc.getTarget() == enemy && left > 0 && waits();
+        return npc.getTarget() == waitedFor && left > 0 && waits();
     }
 
     private boolean waits() {
@@ -39,7 +39,7 @@ public class CompanyGoal extends Goal {
 
     @Override
     public void start() {
-        enemy = npc.getTarget();
+        waitedFor = npc.getTarget();
         left = getTickCount(PATIENCE);
         npc.getNavigation().stop();
     }
@@ -47,6 +47,6 @@ public class CompanyGoal extends Goal {
     @Override
     public void tick() {
         left--;
-        npc.getLookControl().lookAt(enemy, 30, 30);
+        npc.getLookControl().lookAt(waitedFor, 30, 30);
     }
 }

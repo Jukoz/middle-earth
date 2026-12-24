@@ -43,6 +43,7 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
         return super.shouldContinue();
     }
 
+    // The range is of the box searched, whose corners reach further
     private Optional<LivingEntity> pick(double range) {
         return NpcAlarm.pick(npc, getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate.setBaseMaxDistance(getFollowRange()), npc, getSearchBox(range)).stream());
     }
