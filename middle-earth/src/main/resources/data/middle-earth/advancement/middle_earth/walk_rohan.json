@@ -9,11 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:rohan",
-                  "middle-earth:rohan_forest",
-                  "middle-earth:the_wold"
-                ]
+                "biomes": "#middle-earth:realm/rohan"
               }
             }
           }

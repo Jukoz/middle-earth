@@ -9,13 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:shire",
-                  "middle-earth:shire_forest",
-                  "middle-earth:shire_hills",
-                  "middle-earth:shire_edge",
-                  "middle-earth:shire_woods"
-                ]
+                "biomes": "#middle-earth:region/shire"
               }
             }
           }

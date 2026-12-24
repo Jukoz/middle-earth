@@ -9,6 +9,7 @@ import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.datageneration.content.tags.BiomeType;
 import net.sevenstars.middleearth.datageneration.content.tags.BiomeTypes;
+import net.sevenstars.middleearth.features.regions.Region;
 
 import java.util.Comparator;
 import java.util.List;
@@ -35,6 +36,10 @@ public class BiomeTagProvider extends FabricTagProvider<Biome> {
             for (BiomeType type : BiomeTypes.of(biome)) {
                 builder(type.tag).add(biome);
             }
+        }
+
+        for (Region region : Region.ALL) {
+            builder(region.tag()).add(region.biomes());
         }
     }
 }

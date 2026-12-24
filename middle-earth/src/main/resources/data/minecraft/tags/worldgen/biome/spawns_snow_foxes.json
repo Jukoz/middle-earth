@@ -1,8 +1,7 @@
 {
   "replace": false,
   "values": [
-    "middle-earth:forodwaith",
-    "middle-earth:southern_forochel",
-    "middle-earth:northern_wastelands"
+    "#middle-earth:region/forodwaith",
+    "#middle-earth:region/forochel"
   ]
 }

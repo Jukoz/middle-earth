@@ -9,24 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": [
-                  "middle-earth:mordor",
-                  "middle-earth:mordor_ashen_forest",
-                  "middle-earth:mordor_hill",
-                  "middle-earth:mordor_wastes",
-                  "middle-earth:morgul_vale",
-                  "middle-earth:morgul_forest",
-                  "middle-earth:gorgoroth",
-                  "middle-earth:gorgoroth_ashen_woods",
-                  "middle-earth:gorgoroth_delta",
-                  "middle-earth:nurn",
-                  "middle-earth:nurn_forest",
-                  "middle-earth:nurn_hill",
-                  "middle-earth:nurn_edge",
-                  "middle-earth:nurn_edge_woods",
-                  "middle-earth:nurn_river",
-                  "middle-earth:nurn_sea"
-                ]
+                "biomes": "#middle-earth:realm/mordor"
               }
             }
           }
