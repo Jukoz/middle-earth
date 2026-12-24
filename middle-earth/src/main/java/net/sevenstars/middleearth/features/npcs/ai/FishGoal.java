@@ -1,11 +1,11 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -19,14 +19,14 @@ import net.sevenstars.middleearth.features.npcs.settlement.Errands;
 import org.jetbrains.annotations.Nullable;
 
 // On a bank it casts, waits and reels in, with nothing on the line
-public class FishGoal extends WorkGoal {
+public class FishGoal extends BoutGoal {
     private static final int BOUT = 500;
     // Ticks the line is out, and between two casts
     private static final int WAIT = 100, WAIT_SPREAD = 80, REST = 30;
     // Vanilla's rod with the line out, which it shows only for a player
     private static final Identifier CAST_ROD = MiddleEarth.id("fishing_rod_cast");
 
-    private BlockPos water;
+    private @Nullable BlockPos water;
     // On the water or on its way there, null with the line in
     private @Nullable NpcBobberEntity bobber;
 
@@ -35,14 +35,15 @@ public class FishGoal extends WorkGoal {
     }
 
     @Override
-    protected boolean finds() {
-        water = npc.duties().doing(Duties.Kind.FISH) ? Errands.water(npc.getEntityWorld(), link).orElse(null) : null;
+    protected boolean finds(BlockPos place) {
+        water = npc.duties().doing(Duties.Kind.FISH) ? Errands.water(npc.getEntityWorld(), place).orElse(null) : null;
         return water != null;
     }
 
+    // The bobber can go by itself, as when its chunk unloads
     @Override
     protected boolean lasts() {
-        return npc.getEntityWorld().getFluidState(water).isIn(FluidTags.WATER);
+        return npc.getEntityWorld().getFluidState(water).isIn(FluidTags.WATER) && (bobber == null || !bobber.isRemoved());
     }
 
     @Override
@@ -51,15 +52,21 @@ public class FishGoal extends WorkGoal {
     }
 
     @Override
+    protected Item tool() {
+        return Items.FISHING_ROD;
+    }
+
+    @Override
     protected int stroke(ServerWorld world) {
         npc.swingHand(Hand.MAIN_HAND);
-        boolean cast = bobber == null;
-        if(cast)
+        if(bobber == null) {
             castOut();
-        else
-            reelIn();
-        world.playSound(null, npc.getBlockPos(), cast ? SoundEvents.ENTITY_FISHING_BOBBER_THROW : SoundEvents.ENTITY_FISHING_BOBBER_RETRIEVE, SoundCategory.NEUTRAL, 0.5f, 1);
-        return cast ? WAIT + npc.getRandom().nextInt(WAIT_SPREAD + 1) : REST;
+            npc.playSound(SoundEvents.ENTITY_FISHING_BOBBER_THROW, 0.5f, 1);
+            return WAIT + npc.getRandom().nextInt(WAIT_SPREAD + 1);
+        }
+        reelIn();
+        npc.playSound(SoundEvents.ENTITY_FISHING_BOBBER_RETRIEVE, 0.5f, 1);
+        return REST;
     }
 
     @Override

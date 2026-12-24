@@ -31,7 +31,6 @@ public record NpcJob(Category category, Optional<Routine> routine, Gear gear, Op
     // Nothing of its class in either hand
     public static final Gear UNARMED = Gear.builder().none(EquipmentSlot.MAINHAND).none(EquipmentSlot.OFFHAND).build();
 
-    // Putting the tool away would take a duty's weapon with it
     public NpcJob {
         if(category == Category.DUTY && work.isPresent())
             throw new IllegalArgumentException("A duty cannot have work, it carries its class's weapon");

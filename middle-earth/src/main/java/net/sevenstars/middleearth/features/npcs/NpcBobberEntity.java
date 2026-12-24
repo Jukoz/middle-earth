@@ -13,7 +13,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.entity.EntitiesME;
 
 // The bobber on an NPC's line: vanilla's removes itself without a player. It catches nothing
 public class NpcBobberEntity extends ProjectileEntity {
@@ -30,7 +29,7 @@ public class NpcBobberEntity extends ProjectileEntity {
     // Thrown so that it comes down on the water
     public static NpcBobberEntity cast(NpcEntity npc, BlockPos water) {
         World world = npc.getEntityWorld();
-        NpcBobberEntity bobber = new NpcBobberEntity(EntitiesME.NPC_BOBBER, world);
+        NpcBobberEntity bobber = new NpcBobberEntity(NpcEntityTypes.BOBBER, world);
         bobber.setOwner(npc);
         bobber.setPosition(npc.getEyePos());
         Vec3d way = Vec3d.ofCenter(water).subtract(npc.getEyePos());
@@ -41,6 +40,12 @@ public class NpcBobberEntity extends ProjectileEntity {
 
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {}
+
+    // A current would move it each tick, and each move counts as a new splash
+    @Override
+    public boolean isPushedByFluids() {
+        return false;
+    }
 
     // On both sides, so that it flies and bobs between the server's updates
     @Override
@@ -63,6 +68,8 @@ public class NpcBobberEntity extends ProjectileEntity {
             server.spawnParticles(ParticleTypes.SPLASH, getX(), pos.getY() + 1, getZ(), 8, 0.1, 0, 0.1, 0);
         }
         setVelocity(Vec3d.ZERO);
-        setPosition(getX(), pos.getY() + fluid.getHeight(world, pos) - BOB * (1.5 + MathHelper.sin(world.getTime() * 0.15f)), getZ());
+        double depth = fluid.getHeight(world, pos) - BOB * (1.5 + MathHelper.sin(world.getTime() * 0.15f));
+        // Not below the block, as in the shallowest water it would sink into the ground
+        setPosition(getX(), pos.getY() + Math.max(depth, 0), getZ());
     }
 }

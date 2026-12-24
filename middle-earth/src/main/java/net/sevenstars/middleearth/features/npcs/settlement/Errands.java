@@ -6,6 +6,7 @@ import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -18,29 +19,42 @@ import net.sevenstars.middleearth.utils.BlockTagsME;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.stream.Stream;
 
 // Where a resident with no station finds something to do. All of it is only acted: nothing is picked, felled, caught or shot
 public class Errands {
-    static final List<Duties.Kind> KINDS = List.of(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP, Duties.Kind.FISH, Duties.Kind.HUNT);
+    private static final List<Duties.Kind> KINDS = List.of(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP, Duties.Kind.FISH, Duties.Kind.HUNT);
     // Blocks from its prey a hunter stops at
-    static final int SHOT = 8;
+    private static final int SHOT = 8;
     // Blocks from the bed it goes out on the land, and about the house
     private static final int REACH = 48, HOUSE = 16, HOUSE_HEIGHT = 5;
     private static final int SAMPLES = 400;
     // Blocks of open water it casts over, and the most the water lies below the bank
     private static final int CAST = 3, BANK = 2;
 
-    static List<BlockPos> places(Duties.Kind kind, ServerWorld world, NpcEntity npc) {
+    // The first kind, in a random order, with any place here. If it can walk to none of the few it tries it looks again later, as each try is a path search
+    static Optional<Duties.Stop> errand(ServerWorld world, NpcEntity npc) {
+        for(Duties.Kind kind : Util.copyShuffled(KINDS.stream(), npc.getRandom())) {
+            List<BlockPos> places = places(kind, world, npc);
+            if(places.isEmpty())
+                continue;
+            if(kind != Duties.Kind.HUNT)
+                return Duties.reachable(npc, places, kind);
+            // It stands where its prey is in range
+            return Duties.firstPath(npc, places, SHOT).map(path -> new Duties.Stop(path.getEnd().getBlockPos(), kind));
+        }
+        return Optional.empty();
+    }
+
+    private static List<BlockPos> places(Duties.Kind kind, ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.household().bed().orElseThrow();
         return switch(kind) {
             case CHORE -> chores(world, npc.getRandom(), bed);
-            case GATHER -> land(world, npc, bed, top -> Optional.of(top).filter(pos -> world.getBlockState(pos).isIn(BlockTagsME.NPC_FORAGE)));
-            case CHOP -> land(world, npc, bed, top -> trunk(world, top));
-            case FISH -> land(world, npc, bed, top -> Optional.of(top).filter(pos -> water(world, pos).isPresent()
-                    && world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP)));
-            case HUNT -> prey(npc, new Box(bed).expand(REACH)).stream().map(Entity::getBlockPos).toList();
-            default -> List.of();
+            case GATHER -> land(world, npc, bed).filter(top -> world.getBlockState(top).isIn(BlockTagsME.NPC_FORAGE)).toList();
+            case CHOP -> land(world, npc, bed).map(top -> trunk(world, top)).flatMap(Optional::stream).toList();
+            case FISH -> land(world, npc, bed).filter(top -> bank(world, top)).toList();
+            case HUNT -> Util.copyShuffled(prey(npc, new Box(bed).expand(REACH)).stream().map(Entity::getBlockPos), npc.getRandom());
+            case POST, PATROL, ROUND -> throw new IllegalArgumentException(kind + " is no errand");
         };
     }
 
@@ -52,8 +66,8 @@ public class Errands {
         return chores;
     }
 
-    private static List<BlockPos> land(ServerWorld world, NpcEntity npc, BlockPos bed, Function<BlockPos, Optional<BlockPos>> place) {
-        return columns(world, npc.getRandom(), bed, REACH, SAMPLES).stream().map(place).flatMap(Optional::stream).toList();
+    private static Stream<BlockPos> land(ServerWorld world, NpcEntity npc, BlockPos bed) {
+        return columns(world, npc.getRandom(), bed, REACH, SAMPLES).stream();
     }
 
     // The open cell on top of the ground in random columns round the centre
@@ -80,6 +94,15 @@ public class Errands {
     // Not sunk in the ground
     private static boolean bare(World world, BlockPos log) {
         return Direction.Type.HORIZONTAL.stream().map(log::offset).anyMatch(side -> world.getBlockState(side).getCollisionShape(world, side).isEmpty());
+    }
+
+    private static boolean bank(World world, BlockPos top) {
+        return water(world, top).isPresent() && onWholeFloor(world, top);
+    }
+
+    // The position is the cell stood in
+    public static boolean onWholeFloor(World world, BlockPos pos) {
+        return world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP);
     }
 
     // Where a line cast from the bank comes down

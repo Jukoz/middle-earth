@@ -349,7 +349,7 @@ public class NpcEntity extends PathAwareEntity {
             }
         }
         // Saved at work, it takes its tool up again with the goal
-        holdTool(false);
+        putAway();
     }
 
     // A summon or a spawner given only the id: its class came with the read, and its mount comes here
@@ -396,17 +396,20 @@ public class NpcEntity extends PathAwareEntity {
         return (age + getId()) % 20 == 0 && random.nextInt(3) == 0 && !hasVehicle();
     }
 
-    // Its errand's tool or its trade's in hand while it works, and after that again what it held before
-    public void holdTool(boolean working) {
-        if(working == (stowed != null))
+    // Air empties its hand
+    public void takeUp(Item tool) {
+        if(stowed != null)
             return;
-        ItemStack held = getMainHandStack();
-        equipStack(EquipmentSlot.MAINHAND, working ? new ItemStack(tool()) : stowed);
-        stowed = working ? held : null;
+        stowed = getMainHandStack();
+        equipStack(EquipmentSlot.MAINHAND, new ItemStack(tool));
     }
 
-    private Item tool() {
-        return duties.tool().or(() -> identity().job().flatMap(job -> job.value().work()).map(NpcJob.Work::tool)).orElse(Items.AIR);
+    // Back to what it held before
+    public void putAway() {
+        if(stowed == null)
+            return;
+        equipStack(EquipmentSlot.MAINHAND, stowed);
+        stowed = null;
     }
 
     // In the air it has no path to judge: knocked back by a blow, or on a hop

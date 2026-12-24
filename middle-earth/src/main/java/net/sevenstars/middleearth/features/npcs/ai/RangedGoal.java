@@ -215,7 +215,11 @@ public class RangedGoal extends Goal {
             weapon.set(DataComponentTypes.CHARGED_PROJECTILES, ChargedProjectilesComponent.DEFAULT);
             npc.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1, 1 / (npc.getRandom().nextFloat() * 0.5f + 1.8f) + 0.53f);
         } else
-            npc.playSound(SoundEvents.ENTITY_ARROW_SHOOT, 1, 1 / (npc.getRandom().nextFloat() * 0.4f + 0.8f));
+            playLoose(npc);
         cooldown = hard ? INTERVAL_HARD : INTERVAL;
+    }
+
+    static void playLoose(NpcEntity npc) {
+        npc.playSound(SoundEvents.ENTITY_ARROW_SHOOT, 1, 1 / (npc.getRandom().nextFloat() * 0.4f + 0.8f));
     }
 }

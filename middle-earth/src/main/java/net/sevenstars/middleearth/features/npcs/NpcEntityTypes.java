@@ -10,7 +10,7 @@ import net.sevenstars.middleearth.resources.datas.races.Race;
 
 import java.util.List;
 
-// One type per race, under the race's id
+// One type per race, under the race's id, and the bobber of those who fish
 public class NpcEntityTypes {
     public static final EntityType<NpcEntity> HUMAN = register(RaceRegistry.HUMAN);
     public static final EntityType<NpcEntity> ELF = register(RaceRegistry.ELF);
@@ -22,6 +22,9 @@ public class NpcEntityTypes {
     public static final EntityType<NpcEntity> SNAGA = register(RaceRegistry.SNAGA);
 
     public static final List<EntityType<NpcEntity>> ALL = List.of(HUMAN, ELF, DWARF, HOBBIT, ORC, URUK, GOBLIN, SNAGA);
+
+    public static final EntityType<NpcBobberEntity> BOBBER = EntitiesME.register("npc_bobber", EntityType.Builder.<NpcBobberEntity>create(NpcBobberEntity::new, SpawnGroup.MISC)
+            .dropsNothing().disableSaving().disableSummon().dimensions(0.25f, 0.25f).maxTrackingRange(4).trackingTickInterval(5));
 
     public static EntityType<NpcEntity> of(RegistryKey<Race> race) {
         return ALL.stream().filter(type -> Registries.ENTITY_TYPE.getId(type).equals(race.getValue())).findFirst()
