@@ -76,10 +76,9 @@ public class TagWandDialogs {
         } else {
             BedTag value = tag.get();
             Optional<String> unusable = BedTags.unusable(world.getRegistryManager(), value);
-            List<String> links = BedTags.links(bed, value).stream().map(BlockPos::toShortString).toList();
             body.add(Text.literal(BedTags.summary(value)).formatted(unusable.isEmpty() ? Formatting.GREEN : Formatting.RED));
             body.add(nestHint(value.nest()).copy().formatted(Formatting.GRAY));
-            body.add(Text.translatable(key("body_links"), links.isEmpty() ? Text.translatable(key("none")) : Text.literal(String.join("  |  ", links))));
+            body.add(Text.translatable(key("body_links"), BedTags.linkList(bed, value)));
             if(unusable.isPresent())
                 body.add(Text.translatable(key("body_unusable"), unusable.get()).formatted(Formatting.RED));
             else if(BedTags.needsLinks(world.getRegistryManager(), value))

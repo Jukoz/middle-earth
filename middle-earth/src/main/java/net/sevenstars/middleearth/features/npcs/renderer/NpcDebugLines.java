@@ -13,6 +13,8 @@ import net.sevenstars.middleearth.client.renderer.DebugDraw;
 import net.sevenstars.middleearth.features.npcs.NpcDebugSync;
 import net.sevenstars.middleearth.features.npcs.settlement.TagWand;
 
+import java.util.List;
+
 // Draws npc paths, homes, stations, beds and markers while the tagging wand is held
 // The data comes from NpcDebugSync and is not drawn once it is over a second old
 @Environment(EnvType.CLIENT)
@@ -72,9 +74,9 @@ public class NpcDebugLines {
         }
         for(NpcDebugSync.Spot spot : latest.spots()) {
             label(spot.label(), Vec3d.ofBottomCenter(spot.pos()).add(0, SPOT_LABEL_HEIGHT, 0), spot.color(), camera);
-            for(BlockPos link : spot.links()) {
-                DebugDraw.dashedLine(Vec3d.ofCenter(spot.pos()).add(0, 0.3, 0), Vec3d.ofCenter(link), LINK);
-                DebugDraw.block(client.world, link, LINK);
+            for(List<BlockPos> field : spot.links()) {
+                DebugDraw.dashedLine(Vec3d.ofCenter(spot.pos()).add(0, 0.3, 0), Vec3d.ofCenter(field.getFirst()), LINK);
+                field.forEach(link -> DebugDraw.block(client.world, link, LINK));
             }
         }
     }

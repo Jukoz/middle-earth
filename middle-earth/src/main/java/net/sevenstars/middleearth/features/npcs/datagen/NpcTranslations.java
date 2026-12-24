@@ -21,7 +21,7 @@ public class NpcTranslations {
         builder.add(BedTags.key("check_untagged"), "untagged: nobody will live here");
         builder.add(BedTags.key("check_unusable"), "%s: nobody will live here, %s");
         builder.add(BedTags.key("check_no_links"), "%s has no links: nowhere to work");
-        builder.add(BedTags.key("check_more"), "...and %s more");
+        builder.add(BedTags.key("more"), "...and %s more");
         builder.add(BedTags.key("too_far"), "Too far from the bed: a link must be within %s blocks");
         builder.add(BedTags.key("already_linked"), "The bed already has a link to %s");
         builder.add(BedTags.key("foreign_class"), "Note: none of %2$s's nests roll %1$s. It will still spawn here as an override");
@@ -36,6 +36,7 @@ public class NpcTranslations {
         builder.add(BedTags.key("wand.select_first"), "Click a bed with the wand first");
         builder.add(BedTags.key("wand.link_untagged"), "Bed %s has no tag yet. Tag it before linking");
         builder.add(BedTags.key("wand.linked"), "Linked %s at %s to bed %s");
+        builder.add(BedTags.key("wand.field"), "field of %s %s");
         builder.add(BedTags.key("wand.unlinked"), "Unlinked %s at %s from bed %s");
         builder.add(BedTags.key("wand.status_bed"), "Bed %s: %s");
         builder.add(BedTags.key("wand.status_no_bed"), "No bed selected");
@@ -47,7 +48,7 @@ public class NpcTranslations {
         builder.add(BedTags.key("wand.body_untagged"), "Untagged. Pick a place, then a nest");
         builder.add(BedTags.key("wand.body_links"), "Links: %s");
         builder.add(BedTags.key("wand.body_unusable"), "Nobody will live here: %s");
-        builder.add(BedTags.key("wand.none"), "none");
+        builder.add(BedTags.key("none"), "none");
         builder.add(BedTags.key("wand.button_place"), "Place: %s");
         builder.add(BedTags.key("wand.button_nest"), "Nest: %s");
                 builder.add(BedTags.key("wand.button_job"), "Job: %s");

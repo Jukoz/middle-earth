@@ -11,6 +11,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.collection.Weighted;
@@ -24,14 +25,18 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 // Every rule for reading and editing a bed's tag, shared by the commands, the wand, its labels and the debug lines
 public class BedTags {
     // Farther than this from its bed a link is refused, as a misclick
     public static final int LINK_REACH = 32;
+    private static final int LINKS_SHOWN = 8;
 
     public static final DynamicCommandExceptionType NOT_BED = new DynamicCommandExceptionType(pos -> Text.translatable(key("not_bed"), pos));
     public static final DynamicCommandExceptionType UNTAGGED = new DynamicCommandExceptionType(pos -> Text.translatable(key("untagged"), pos));
@@ -119,25 +124,33 @@ public class BedTags {
 
     // Adds the link, or with add false takes it away. A link the bed already has, or lacks, is refused
     public static BedTag link(BlockEntity bed, BlockPos target, boolean add) throws CommandSyntaxException {
-        BedTag tag = tagOrThrow(bed);
-        BlockPos offset = BedTag.offset(bed.getPos(), facing(bed), target);
-        List<BlockPos> links = new ArrayList<>(tag.links());
-        if(add) {
-            if(!bed.getPos().isWithinDistance(target, LINK_REACH))
-                throw TOO_FAR.create(LINK_REACH);
-            if(links.contains(offset))
-                throw LINKED.create(target.toShortString());
-            links.add(offset);
-        } else if(!links.remove(offset))
-            throw NO_LINK.create(target.toShortString());
-        return edit(bed, old -> old.withLinks(links));
+        if(links(bed, tagOrThrow(bed)).contains(target) == add)
+            throw (add ? LINKED : NO_LINK).create(target.toShortString());
+        return setLinks(bed, Set.of(target), add);
     }
 
-    // Adds the link, or takes it away when the bed already has it. True when it was added
-    public static boolean toggleLink(BlockEntity bed, BlockPos target) throws CommandSyntaxException {
-        boolean add = !links(bed, tagOrThrow(bed)).contains(target);
-        link(bed, target, add);
+    // Adds the links the bed lacks, or takes them all away when it lacks none. True when they were added
+    public static boolean toggleLinks(BlockEntity bed, Set<BlockPos> targets) throws CommandSyntaxException {
+        boolean add = !links(bed, tagOrThrow(bed)).containsAll(targets);
+        setLinks(bed, targets, add);
         return add;
+    }
+
+    private static BedTag setLinks(BlockEntity bed, Set<BlockPos> targets, boolean add) throws CommandSyntaxException {
+        if(add && !targets.stream().allMatch(target -> inReach(bed, target)))
+            throw TOO_FAR.create(LINK_REACH);
+        return edit(bed, tag -> {
+            Set<BlockPos> links = new LinkedHashSet<>(links(bed, tag));
+            if(add)
+                links.addAll(targets);
+            else
+                links.removeAll(targets);
+            return tag.withLinks(links.stream().map(link -> BedTag.offset(bed.getPos(), facing(bed), link)).toList());
+        });
+    }
+
+    public static boolean inReach(BlockEntity bed, BlockPos target) {
+        return bed.getPos().isWithinDistance(target, LINK_REACH);
     }
 
     // Every write releases the resident and queues the bed, so the resident is rebuilt from the tag
@@ -221,9 +234,17 @@ public class BedTags {
         return key.getValue().getPath().replace('_', ' ');
     }
 
+    // The first few links and how many more, as a field has dozens
+    public static Text linkList(BlockEntity bed, BedTag tag) {
+        List<BlockPos> links = links(bed, tag);
+        if(links.isEmpty())
+            return Text.translatable(key("none"));
+        MutableText list = Text.literal(links.stream().limit(LINKS_SHOWN).map(BlockPos::toShortString).collect(Collectors.joining("  |  ")));
+        return links.size() <= LINKS_SHOWN ? list : list.append(" ").append(Text.translatable(key("more"), links.size() - LINKS_SHOWN));
+    }
+
     public static Text describe(BlockEntity bed, BedTag tag) {
-        String links = links(bed, tag).stream().map(BlockPos::toShortString).reduce((a, b) -> a + "  |  " + b).orElse("none");
-        var text = Text.translatable(key("show"), bed.getPos().toShortString(), summary(tag), links);
+        var text = Text.translatable(key("show"), bed.getPos().toShortString(), summary(tag), linkList(bed, tag));
         tag.watch().ifPresent(watch -> text.append(Text.translatable(key("show_watch"), watch.asString())));
         tag.npcClass().ifPresent(npcClass -> text.append(Text.translatable(key("show_class"), pretty(npcClass))));
         return text;

@@ -21,6 +21,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTags;
+import net.sevenstars.middleearth.features.npcs.settlement.Fields;
 import net.sevenstars.middleearth.features.npcs.settlement.TagWand;
 
 import java.util.ArrayList;
@@ -50,13 +51,13 @@ public class NpcDebugSync {
                 Npc::new);
     }
 
-    // A bed or a marker. Markers have no links. The colour is 0xAARRGGBB
-    public record Spot(BlockPos pos, String label, int color, List<BlockPos> links) {
+    // A bed or a marker. Links are grouped by field, nearest first; markers have none. The colour is 0xAARRGGBB.
+    public record Spot(BlockPos pos, String label, int color, List<List<BlockPos>> links) {
         static final PacketCodec<RegistryByteBuf, Spot> CODEC = PacketCodec.tuple(
                 BlockPos.PACKET_CODEC, Spot::pos,
                 PacketCodecs.STRING, Spot::label,
                 PacketCodecs.INTEGER, Spot::color,
-                BlockPos.PACKET_CODEC.collect(PacketCodecs.toList()), Spot::links,
+                BlockPos.PACKET_CODEC.<RegistryByteBuf>cast().collect(PacketCodecs.toList()).collect(PacketCodecs.toList()), Spot::links,
                 Spot::new);
     }
 
@@ -129,7 +130,7 @@ public class NpcDebugSync {
             return new Spot(bed.getPos(), prefix + "untagged", BAD, List.of());
         BedTag tag = tagged.get();
         String label = prefix + tag.nest().asString() + tag.job().map(job -> " / " + BedTags.pretty(job)).orElse("");
-        List<BlockPos> links = BedTags.links(bed, tag);
+        List<List<BlockPos>> links = Fields.group(world, bed.getPos(), BedTags.links(bed, tag));
         Optional<String> unusable = BedTags.unusable(world.getRegistryManager(), tag);
         if(unusable.isPresent())
             return new Spot(bed.getPos(), label + ", " + unusable.get(), BAD, links);

@@ -27,9 +27,11 @@ import net.sevenstars.middleearth.MiddleEarth;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 // The tagging wand. Click a bed to select it, again to edit it in a dialog (TagWandDialogs). An untagged bed takes the stamp, the last tag picked,
-// on the first click. With a bed selected, click any other block to link or unlink it. Sneak-click a bed to clear it, the air to drop the selection and stamp
+// on the first click. With a bed selected, click any other block to link or unlink it, or a field whole.
+// Sneak-click a field for one block of it, a bed to clear it, the air to drop the selection and stamp
 public class TagWand {
     private static final int STATUS_EVERY = 20;
     // Server ticks, as world time stands still in /structedit. A click's message stays this long
@@ -151,9 +153,12 @@ public class TagWand {
             say(player, Text.translatable(key("link_untagged"), at).formatted(Formatting.RED));
             return;
         }
-        boolean added = BedTags.toggleLink(bed, target);
-        Text block = world.getBlockState(target).getBlock().getName();
-        say(player, Text.translatable(key(added ? "linked" : "unlinked"), block, target.toShortString(), at)
+        BlockPos start = Fields.soil(world, target);
+        Set<BlockPos> targets = player.isSneaking() ? Set.of(start) : Fields.at(world, start, pos -> BedTags.inReach(bed, pos));
+        boolean added = BedTags.toggleLinks(bed, targets);
+        Text block = world.getBlockState(start).getBlock().getName();
+        Text what = targets.size() == 1 ? block : Text.translatable(key("field"), targets.size(), block);
+        say(player, Text.translatable(key(added ? "linked" : "unlinked"), what, start.toShortString(), at)
                 .formatted(added ? Formatting.GREEN : Formatting.YELLOW));
     }
 

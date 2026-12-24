@@ -161,7 +161,7 @@ public class TagCommands {
                 : Text.translatable(BedTags.key("check"), found.size(), beds.size(), radius), false);
         found.stream().limit(CHECK_LINES).forEach(line -> context.getSource().sendFeedback(() -> line, false));
         if(found.size() > CHECK_LINES)
-            context.getSource().sendFeedback(() -> Text.translatable(BedTags.key("check_more"), found.size() - CHECK_LINES), false);
+            context.getSource().sendFeedback(() -> Text.translatable(BedTags.key("more"), found.size() - CHECK_LINES), false);
         return found.size();
     }
 
