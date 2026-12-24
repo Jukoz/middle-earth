@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 // The names of each people. They are the same in every language
 public class NpcNames {
     // Blocks round a resident's bed in which no two share a name
-    private static final int NEIGHBOURS = 96;
+    private static final int NEIGHBOURS = 160;
 
     // Orcs have one list for both
     private record Names(List<String> men, List<String> women) {}

@@ -193,6 +193,11 @@ public class NpcSchedule {
         return inRing(npc, target.getBlockPos(), Duties.guarding(npc) ? GUARD_SIGHT_RADIUS : SIGHT_RADIUS);
     }
 
+    // An enemy it heard of and may look for: where it could follow it to
+    public static boolean inChase(NpcEntity npc, LivingEntity target) {
+        return npc.isInRange(target, CHASE_RADIUS) && inRing(npc, target.getBlockPos(), CHASE_RADIUS);
+    }
+
     // An enemy it may take or keep: any threat to a commoner, to a fighter one within its chase ring or at its heels
     public static boolean withinReach(NpcEntity npc, LivingEntity target) {
         return inRing(npc, npc.getBlockPos(), CHASE_RADIUS) || !npc.isFighter() || npc.squaredDistanceTo(target) <= DEFENCE * DEFENCE;

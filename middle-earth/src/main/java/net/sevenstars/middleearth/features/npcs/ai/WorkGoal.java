@@ -23,7 +23,7 @@ import java.util.Optional;
 public class WorkGoal extends BoutGoal {
     private static final int BOUT = 100;
     // Ticks between strokes, and after one in this many, at which it rests
-    private static final int QUICK = 12, REST = 50, REST_SPREAD = 30, RUN = 4;
+    private static final int QUICK = 10, REST = 25, REST_SPREAD = 20, RUN = 6;
     // A stall with no animal this near its cell is not worked
     private static final int STALL_REACH = 3;
 

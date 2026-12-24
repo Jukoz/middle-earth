@@ -69,6 +69,7 @@ import net.sevenstars.middleearth.features.npcs.ai.HuntGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
+import net.sevenstars.middleearth.features.npcs.ai.SearchGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
 import net.sevenstars.middleearth.features.npcs.ai.SidearmGoal;
 import net.sevenstars.middleearth.features.npcs.ai.SightGoal;
@@ -199,6 +200,7 @@ public class NpcEntity extends PathAwareEntity {
         });
         targetSelector.add(2, new ThreatGoal(this));
         targetSelector.add(2, new SightGoal(this));
+        targetSelector.add(3, new SearchGoal(this));
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {

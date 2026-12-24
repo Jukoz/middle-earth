@@ -6,13 +6,17 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.World;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public class NpcAlarm {
     // Vanilla forgets attackers after 5 seconds, which would end fights with neutrals
@@ -24,7 +28,7 @@ public class NpcAlarm {
 
     // By offender, not saved
     private final Map<UUID, Blows> blows = new HashMap<>();
-    // Enemy to the tick it may shout about it again, after its own shout or one in its hearing. A commoner hides until then. Not saved
+    // Enemy to the tick it may shout about it again, after its own shout or one in its hearing. Until then a commoner hides and a fighter looks for it. Not saved
     private final Map<UUID, Long> heard = new HashMap<>();
     // Enemy to the tick it may call for help against it again, after its own call or one it came to. Not saved
     private final Map<UUID, Long> called = new HashMap<>();
@@ -44,8 +48,26 @@ public class NpcAlarm {
 
     // A commoner that heard of an enemy a short while ago. It keeps to its house, or with none to where it belongs
     public static boolean hides(NpcEntity npc) {
-        long now = npc.getEntityWorld().getTime();
-        return !npc.isFighter() && npc.alarm().heard.values().stream().anyMatch(end -> end > now);
+        return !npc.isFighter() && npc.alarm().known(npc.getEntityWorld()).findAny().isPresent();
+    }
+
+    // The nearest enemy it heard of a short while ago that it may go for, in sight or not
+    public static Optional<LivingEntity> wanted(NpcEntity npc) {
+        return npc.alarm().known(npc.getEntityWorld()).filter(enemy -> NpcSchedule.inChase(npc, enemy) && npc.canTarget(enemy))
+                .min(Comparator.comparingDouble(npc::squaredDistanceTo));
+    }
+
+    // Goes for one it heard of. That is no news to call about, or an enemy nobody finds would be looked for without end
+    public void answer(NpcEntity npc, LivingEntity enemy) {
+        remember(called, enemy, npc.getEntityWorld().getTime());
+        npc.setTarget(enemy);
+    }
+
+    // Heard of a short while ago and still alive
+    private Stream<LivingEntity> known(World world) {
+        long now = world.getTime();
+        return heard.entrySet().stream().filter(entry -> entry.getValue() > now)
+                .flatMap(entry -> world.getEntity(entry.getKey()) instanceof LivingEntity enemy && enemy.isAlive() ? Stream.of(enemy) : Stream.empty());
     }
 
     // The enemies its way to hide keeps clear of. One after it is fled from instead

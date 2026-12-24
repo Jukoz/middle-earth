@@ -7,6 +7,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.special.SeatBlock;
 import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -59,7 +61,12 @@ public class Pastimes {
         if(site.isEmpty() || npc.household().underground() || Spots.rains(world, npc))
             return List.of();
         List<BlockPos> floors = Spots.columns(world, npc.getRandom(), site.get().getChildren().getFirst().getBoundingBox().getCenter(), SQUARE, SAMPLES);
-        return free(world, npc, floors).stream().filter(spot -> Spots.onWholeFloor(world, spot)).toList();
+        return free(world, npc, floors).stream().filter(spot -> Spots.onWholeFloor(world, spot) && !raised(world, spot)).toList();
+    }
+
+    // On a fountain's rim or a low wall: a step to one side is a drop, or into the water
+    private static boolean raised(World world, BlockPos spot) {
+        return Direction.Type.HORIZONTAL.stream().map(side -> spot.offset(side).down()).anyMatch(floor -> world.getBlockState(floor).getCollisionShape(world, floor).isEmpty());
     }
 
     // Those nobody else is bound for. Every other time the ones beside somebody at leisure come first, which can be out of its reach
