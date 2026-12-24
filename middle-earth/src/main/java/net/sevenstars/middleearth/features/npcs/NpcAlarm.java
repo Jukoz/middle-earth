@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public class NpcAlarm {
@@ -26,8 +27,8 @@ public class NpcAlarm {
     private static final int FORGIVEN = 2;
     // Blocks within which one on its way to hide minds an enemy
     private static final double SHUN_RANGE = 32;
-    // Blocks from its bed within which an enemy keeps one that hides from going there
-    private static final double UNSAFE = 10;
+    // Blocks from a bed within which an enemy keeps one that hides away from it, and to a neighbour it runs to instead
+    private static final double UNSAFE = 24, NEIGHBOUR = 64;
     // Blocks round an enemy within which its band is called about with it
     private static final double BAND_RANGE = 16;
     // On one enemy, before the next goes for another
@@ -55,14 +56,20 @@ public class NpcAlarm {
         return from != null && from.count > FORGIVEN && from.lapse > now;
     }
 
-    // A commoner that heard of an enemy a short while ago. It keeps to its house, or stays where it is while an enemy is near its bed
+    // A commoner that heard of an enemy a short while ago. It keeps to its house, or to a neighbour's
     public static boolean hides(NpcEntity npc) {
         return !npc.isFighter() && npc.alarm().known(npc.getEntityWorld()).findAny().isPresent();
     }
 
-    // An enemy it heard of is near the place
-    public static boolean isUnsafe(NpcEntity npc, BlockPos pos) {
-        return npc.alarm().known(npc.getEntityWorld()).anyMatch(enemy -> pos.isWithinDistance(enemy.getEntityPos(), UNSAFE));
+    // The bed it hides at: its own, the nearest of a neighbour while an enemy it heard of is near that, or its own again when each has one near
+    public static BlockPos shelter(NpcEntity npc) {
+        BlockPos own = npc.household().bed().orElseThrow();
+        List<LivingEntity> enemies = npc.alarm().known(npc.getEntityWorld()).toList();
+        Predicate<BlockPos> safe = bed -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), UNSAFE));
+        if(safe.test(own))
+            return own;
+        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(NEIGHBOUR), other -> isMate(other, npc)).stream()
+                .flatMap(mate -> mate.household().bed().stream()).filter(safe).min(Comparator.comparingDouble(bed -> bed.getSquaredDistance(npc.getEntityPos()))).orElse(own);
     }
 
     // One it heard of a short while ago

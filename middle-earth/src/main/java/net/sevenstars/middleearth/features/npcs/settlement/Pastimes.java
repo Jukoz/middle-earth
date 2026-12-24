@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 public class Pastimes {
     // One time in this many it has no plan and strolls, and one resident in this many would rather stand about
     private static final int STROLLS = 4, STANDS = 3;
+    // One time in this many it does the other for once
+    private static final int CHANGES = 5;
     // Blocks round the middle they stand in, the fire of a camp or a village's square
     private static final int SQUARE = 6;
     private static final int SAMPLES = 24;
@@ -35,7 +37,8 @@ public class Pastimes {
     static Optional<Duties.Stop> pastime(ServerWorld world, NpcEntity npc) {
         if(npc.getRandom().nextInt(STROLLS) == 0)
             return Optional.empty();
-        return habits(npc).nextInt(STANDS) == 0 ? stand(world, npc).or(() -> sit(world, npc)) : sit(world, npc).or(() -> stand(world, npc));
+        boolean stands = habits(npc).nextInt(STANDS) == 0 ^ npc.getRandom().nextInt(CHANGES) == 0;
+        return stands ? stand(world, npc).or(() -> sit(world, npc)) : sit(world, npc).or(() -> stand(world, npc));
     }
 
     private static Random habits(NpcEntity npc) {

@@ -150,7 +150,7 @@ public class NpcSchedule {
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
 
-    // At its place, or with none round the bed, close to it while it stays in. One that hides stays where it is while an enemy is near its bed
+    // At its place, or with none round the bed, close to it while it stays in. One that hides may be at a neighbour's
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
             chaseCentre(npc).ifPresentOrElse(centre -> npc.setPositionTarget(centre, CHASE_RADIUS), npc::clearPositionTarget);
@@ -169,9 +169,8 @@ public class NpcSchedule {
         if(link.isPresent()) {
             home = link.get();
             radius = npc.duties().doing(Duties.Kind.ROUND) ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
-        } else if(NpcAlarm.hides(npc) && NpcAlarm.isUnsafe(npc, home)) {
-            // It does not run into the enemy to hide
-            home = npc.getBlockPos();
+        } else if(NpcAlarm.hides(npc)) {
+            home = NpcAlarm.shelter(npc);
             radius = STATION_RADIUS;
         } else if(npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
