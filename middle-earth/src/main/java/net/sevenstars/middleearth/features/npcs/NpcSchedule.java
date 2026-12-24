@@ -150,7 +150,7 @@ public class NpcSchedule {
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
     }
 
-    // At its place, or with none round the bed, close to it while it stays in. In a fight the chase ring is round where its duties took it, or its bed
+    // At its place, or with none round the bed, close to it while it stays in.
     public static void setHome(NpcEntity npc) {
         if(npc.getTarget() != null) {
             chaseCentre(npc).ifPresentOrElse(centre -> npc.setPositionTarget(centre, CHASE_RADIUS), npc::clearPositionTarget);
@@ -195,7 +195,7 @@ public class NpcSchedule {
         return inRing(npc, pos, CHASE_RADIUS) || onSite(npc, pos);
     }
 
-    // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter has its place or its bed, or where it was born or left, else none
+    // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter has where its duties took it, or its bed, or where it was born or left, else none
     private static Optional<BlockPos> chaseCentre(NpcEntity npc) {
         if(!npc.fights())
             return Optional.empty();

@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 // The names of each people. They are the same in every language
 public class NpcNames {
-    // Blocks round a new NPC within which it takes no name in use
+    // Blocks round a new resident or wild NPC within which it takes no name in use
     private static final int NEIGHBOURS = 160;
 
     // Orcs have one list for both
