@@ -513,7 +513,7 @@ public class NpcEntity extends PathAwareEntity {
         return target != null && (isFighter() || !NpcRelations.isEnemy(this, target));
     }
 
-    // Calls the site's fighters whichever goal took the enemy. The home point is the chase ring's centre from the first target to the last
+    // Calls the site's fighters whichever goal took the enemy. The home point is the chase ring's centre while it has a target
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         boolean fighting = getTarget() != null;

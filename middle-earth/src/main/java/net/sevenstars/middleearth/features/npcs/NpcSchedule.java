@@ -39,8 +39,10 @@ public class NpcSchedule {
     // Blocks round its home point in which a fighter takes on an enemy in view, larger on guard. Less than the chase, or it would take back the one it gave up
     private static final int SIGHT_RADIUS = 32;
     public static final int GUARD_SIGHT_RADIUS = 48;
-    // Blocks from its home point that a fighter follows an enemy to, then gives up and walks home
+    // Blocks from its home point, or the middle of its site, that a fighter follows an enemy to, then gives up and walks home
     public static final int CHASE_RADIUS = 64;
+    // Blocks a call for help carries, and that a helper comes: across a village
+    public static final int CALL_RADIUS = 2 * CHASE_RADIUS;
     // Blocks from a fighter within which an enemy is fought wherever the fighter stands
     private static final int DEFENCE = 4;
 
@@ -148,6 +150,9 @@ public class NpcSchedule {
             BlockPos home = null;
             if(npc.fights())
                 home = npc.isResident() ? npc.duties().place().orElse(npc.household().bed().get()) : npc.wildHome();
+            // Once it has followed an enemy out of that ring and is on its site, the ring is round the middle
+            if(home != null && !home.isWithinDistance(npc.getBlockPos(), CHASE_RADIUS) && onSite(npc, npc.getBlockPos()))
+                home = BlockPos.ofFloored(npc.household().refuge().get().centre());
             if(home == null)
                 npc.clearPositionTarget();
             else
@@ -184,6 +189,15 @@ public class NpcSchedule {
                 || Duties.guarding(npc) && npc.household().bed().filter(bed -> bed.isWithinDistance(pos, radius)).isPresent();
     }
 
+    // Within a chase of the middle of its site
+    private static boolean onSite(NpcEntity npc, BlockPos pos) {
+        return npc.household().refuge().filter(refuge -> pos.isWithinDistance(refuge.centre(), CHASE_RADIUS)).isPresent();
+    }
+
+    private static boolean inChaseRing(NpcEntity npc, BlockPos pos) {
+        return inRing(npc, pos, CHASE_RADIUS) || onSite(npc, pos);
+    }
+
     public static boolean atStation(NpcEntity npc, BlockPos station) {
         return npc.getBlockPos().isWithinDistance(station, STATION_RADIUS);
     }
@@ -200,11 +214,11 @@ public class NpcSchedule {
 
     // An enemy it heard of and may look for: where it could follow it to
     public static boolean inChase(NpcEntity npc, LivingEntity target) {
-        return npc.isInRange(target, CHASE_RADIUS) && inRing(npc, target.getBlockPos(), CHASE_RADIUS);
+        return npc.isInRange(target, CALL_RADIUS) && inChaseRing(npc, target.getBlockPos());
     }
 
-    // An enemy it may take or keep: any threat to a commoner, to a fighter one within its chase ring or at its heels
+    // An enemy it may take or keep: any threat to a commoner, to a fighter any while it is inside its own chase ring, or one at its heels
     public static boolean withinReach(NpcEntity npc, LivingEntity target) {
-        return inRing(npc, npc.getBlockPos(), CHASE_RADIUS) || !npc.isFighter() || npc.squaredDistanceTo(target) <= DEFENCE * DEFENCE;
+        return inChaseRing(npc, npc.getBlockPos()) || !npc.isFighter() || npc.squaredDistanceTo(target) <= DEFENCE * DEFENCE;
     }
 }

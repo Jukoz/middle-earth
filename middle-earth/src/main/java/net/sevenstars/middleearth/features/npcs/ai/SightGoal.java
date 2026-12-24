@@ -5,7 +5,7 @@ import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 
-// Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper wakes only to a blow or a call
+// Vanilla's goal never asks the home point: this one keeps to the sight ring round it. A sleeper sees nothing
 public class SightGoal extends ActiveTargetGoal<LivingEntity> {
     // Ticks it keeps an enemy out of sight, as vanilla's revenge goal does
     static final int UNSEEN = 300;

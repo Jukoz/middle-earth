@@ -44,8 +44,6 @@ public class RangedGoal extends Goal {
     private static final int REPATH = 25;
     private static final int REPATH_SPREAD = 10;
     private static final int UNREACHED = 20;
-    // Blocks past the chase radius that a search may cover, for a way round
-    private static final int ROOM = 16;
     // Ticks in view before it holds its ground, and between changes of strafe
     private static final int SEEN = 20;
     private static final int STRAFE = 20;
@@ -175,7 +173,7 @@ public class RangedGoal extends Goal {
     // Between searches the navigation walks the path it has. A search that finds none, as when it is knocked into the air, leaves that path be
     private void closeIn(LivingEntity target) {
         EntityNavigation navigation = npc.getNavigation();
-        Path path = navigation.findPathTo(target.getBlockPos(), 1, NpcSchedule.CHASE_RADIUS + ROOM);
+        Path path = navigation.findPathTo(target.getBlockPos(), 1, NpcSchedule.CALL_RADIUS);
         if(path == null) {
             repath = 1;
             return;

@@ -57,9 +57,11 @@ public class NpcAlarm {
                 .min(Comparator.comparingDouble(npc::squaredDistanceTo));
     }
 
-    // Goes for one it heard of. That is no news to call about, or an enemy nobody finds would be looked for without end
-    public void answer(NpcEntity npc, LivingEntity enemy) {
-        remember(called, enemy, npc.getEntityWorld().getTime());
+    // One it heard of is no news to call about, or an enemy nobody finds would be looked for without end
+    public void goFor(NpcEntity npc, LivingEntity enemy) {
+        long now = npc.getEntityWorld().getTime();
+        if(!isOver(heard, enemy, now))
+            remember(called, enemy, now);
         npc.setTarget(enemy);
     }
 
@@ -126,16 +128,16 @@ public class NpcAlarm {
         if(offender instanceof PlayerEntity player && isOver(heard, player, now))
             NpcSpeech.tell(caller, player, NpcSpeech.Tone.FOE);
         remember(heard, offender, now);
-        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(NpcSchedule.CHASE_RADIUS), other -> isMate(other, caller))) {
+        for(NpcEntity mate : world.getEntitiesByClass(NpcEntity.class, caller.getBoundingBox().expand(NpcSchedule.CALL_RADIUS), other -> isMate(other, caller))) {
             // One voice for all, those who stay out of it too. They can still call for help when it is their turn
             remember(mate.alarm().heard, offender, now);
             LivingEntity fought = mate.getTarget();
             // One in a fight of its own is left to it, and one further from the enemy than it goes for it stays out of it
-            boolean comes = fought == null && mate.isFighter() && mate.isInRange(target, NpcSchedule.CHASE_RADIUS);
+            boolean comes = fought == null && mate.isFighter() && mate.isInRange(target, NpcSchedule.CALL_RADIUS);
             // So that it does not call again itself
             if(comes)
                 remember(mate.alarm().called, offender, now);
-            // One with no quarrel of its own takes up the caller's, a friend only a wronged player's
+            // It shares the caller's grudge, against a friend of its own only when a player wronged the caller
             if((comes || fought != null && NpcRelations.judged(fought) == offender) && (wronged || !NpcRelations.regards(mate, offender).isFriendly()))
                 mate.alarm().bearGrudge(offender, now);
         }
