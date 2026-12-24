@@ -72,26 +72,24 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
         state.parts = textures.parts();
         state.simplified = ClientConfigME.ENABLE_SIMPLIFIED_CHARACTER_RENDERING && state.parts.containsKey(NpcRenderedPart.SIMPLIFIED_SKIN);
         state.emissiveEyes = textures.emissiveEyes() && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
-        state.blinking = npc.age % BLINK_INTERVAL >= BLINK_INTERVAL - BLINK_DURATION;
+        state.blinking = npc.isSleeping() || npc.age % BLINK_INTERVAL >= BLINK_INTERVAL - BLINK_DURATION;
         state.detailed = state.within(ClientConfigME.LOD_NPC_FEATURES_DISTANCE);
 
-        ItemStack helmet = npc.getEquippedStack(EquipmentSlot.HEAD);
+        // A sleeper has laid down what it wears and holds
+        ItemStack helmet = npc.isSleeping() ? ItemStack.EMPTY : npc.getEquippedStack(EquipmentSlot.HEAD);
         var attachment = helmet.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA);
         boolean hoodDown = attachment == null || attachment.down();
         state.canShowEars = helmet.isEmpty() || helmet.isIn(ItemTagsME.CHARACTER_HELMET_SHOW_EARS) && hoodDown;
         state.canShowHair = helmet.isEmpty() || !helmet.isIn(ItemTagsME.CHARACTER_HELMET_HIDE_HAIR) && hoodDown;
         state.canShowBeard = helmet.isEmpty() || !helmet.isIn(ItemTagsME.CHARACTER_HELMET_HIDE_BEARD);
-        state.canShowFeet = npc.getEquippedStack(EquipmentSlot.FEET).isEmpty();
+        state.canShowFeet = npc.isSleeping() || npc.getEquippedStack(EquipmentSlot.FEET).isEmpty();
 
-        // armour and held items are skipped past this distance
-        if(!state.within(ClientConfigME.LOD_NPC_ARMOR_DISTANCE)) {
+        // Armour and held items are skipped past this distance
+        if(npc.isSleeping() || !state.within(ClientConfigME.LOD_NPC_ARMOR_DISTANCE)) {
             state.equippedHeadStack = ItemStack.EMPTY;
             state.equippedChestStack = ItemStack.EMPTY;
             state.equippedLegsStack = ItemStack.EMPTY;
             state.equippedFeetStack = ItemStack.EMPTY;
-        }
-        // A sleeper has laid down what it holds
-        if(npc.isSleeping() || !state.within(ClientConfigME.LOD_NPC_ARMOR_DISTANCE)) {
             state.leftHandItemState.clear();
             state.rightHandItemState.clear();
         }

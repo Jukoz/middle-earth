@@ -26,7 +26,10 @@ import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.seat.SeatEntity;
+import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.stream.Stream;
 
 public class SeatBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
@@ -47,8 +50,8 @@ public class SeatBlock extends Block {
         if(player.shouldCancelInteraction())
             return ActionResult.SUCCESS;
         if(!isFree(world, pos)) {
-            String reason = state.get(OCCUPIED) ? "occupied" : "space_not_empty";
-            player.sendMessage(Text.translatable("alert.%s.seat.%s".formatted(MiddleEarth.MOD_ID, reason)), true);
+            String key = world.getBlockState(pos.up()).isOpaque() ? "alert.%s.seat.space_not_empty" : "alert.%s.seat.occupied";
+            player.sendMessage(Text.translatable(key.formatted(MiddleEarth.MOD_ID)), true);
             return ActionResult.SUCCESS;
         }
         return seat(world, pos, player) ? ActionResult.SUCCESS : ActionResult.CONSUME;
@@ -60,10 +63,16 @@ public class SeatBlock extends Block {
         return state.getBlock() instanceof SeatBlock && !state.get(OCCUPIED) && !world.getBlockState(pos.up()).isOpaque();
     }
 
-    // Sits it down facing the way the seat does
+    // The way one sits on it: to a table beside it, else the way it faces
+    protected Direction front(World world, BlockPos pos, BlockState state) {
+        Direction facing = state.get(FACING);
+        return Stream.of(facing, facing.getOpposite(), facing.rotateYClockwise(), facing.rotateYCounterclockwise())
+                .filter(side -> world.getBlockState(pos.offset(side)).isIn(BlockTagsME.TABLE)).findFirst().orElse(facing);
+    }
+
     public static boolean seat(World world, BlockPos pos, LivingEntity rider) {
         BlockState state = world.getBlockState(pos);
-        float yaw = state.get(FACING).getPositiveHorizontalDegrees();
+        float yaw = ((SeatBlock) state.getBlock()).front(world, pos, state).getPositiveHorizontalDegrees();
         SeatEntity seat = new SeatEntity(EntitiesME.SEAT_ENTITY, world);
         seat.refreshPositionAndAngles(pos.toCenterPos(), yaw, 0);
         seat.setNoGravity(true);

@@ -7,7 +7,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.settlement.Errands;
+import net.sevenstars.middleearth.features.npcs.settlement.Spots;
 import org.jetbrains.annotations.Nullable;
 
 public class StrollGoal extends WanderAroundFarGoal {
@@ -77,7 +77,7 @@ public class StrollGoal extends WanderAroundFarGoal {
 
     // Vanilla's checks plus a full floor, so a stroll never ends on a ladder
     private boolean isStrollEnd(PathNode end) {
-        return end.penalty == 0 && mob.isInPositionTargetRange(end.getBlockPos()) && Errands.onWholeFloor(mob.getEntityWorld(), end.getBlockPos());
+        return end.penalty == 0 && mob.isInPositionTargetRange(end.getBlockPos()) && Spots.onWholeFloor(mob.getEntityWorld(), end.getBlockPos());
     }
 
     private @Nullable Path findStroll(BlockPos spot) {

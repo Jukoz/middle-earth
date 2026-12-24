@@ -7,6 +7,8 @@ import net.minecraft.block.Waterloggable;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
@@ -26,5 +28,11 @@ public class StoneChairBlock extends SeatBlock implements Waterloggable {
             case NORTH -> VoxelShapes.combineAndSimplify(Block.createCuboidShape(0, 0, 2, 16, 10, 16), Block.createCuboidShape(0, 10, 13, 16, 16, 16), BooleanBiFunction.OR);
             default -> VoxelShapes.cuboid(1,1,1,1,1,1);
         };
+    }
+
+    // Its back is behind the sitter, table or not
+    @Override
+    protected Direction front(World world, BlockPos pos, BlockState state) {
+        return state.get(FACING);
     }
 }

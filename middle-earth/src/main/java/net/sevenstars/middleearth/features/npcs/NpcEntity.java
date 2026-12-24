@@ -115,6 +115,8 @@ public class NpcEntity extends PathAwareEntity {
     private static final String SIDEARM_KEY = "Sidearm";
     private static final String STOWED_KEY = "Stowed";
     // Blocks it sees off guard
+    // Speed of one that flees or runs to hide
+    private static final double RUN = 1;
     public static final int BASE_SIGHT = 32;
 
     private final NpcAlarm alarm = new NpcAlarm();
@@ -158,7 +160,7 @@ public class NpcEntity extends PathAwareEntity {
             }
         });
         // A commoner flees an enemy and stands its ground once cornered; an archer never strikes with its bow or crossbow
-        goalSelector.add(2, new FleeGoal(this, 1.0));
+        goalSelector.add(2, new FleeGoal(this, RUN));
         goalSelector.add(3, new SidearmGoal(this));
         goalSelector.add(3, new RangedGoal(this, 1.0));
         // The off-hand shield goes up against a shooter and down within reach, beside the melee goal
@@ -167,7 +169,7 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(4, new StrikeGoal(this, 1.0));
         goalSelector.add(4, new OpenGoal(this));
         goalSelector.add(5, new RestGoal(this));
-        goalSelector.add(6, new GoHomeGoal(this, 0.6));
+        goalSelector.add(6, new GoHomeGoal(this, 0.6, RUN));
         goalSelector.add(6, new WorkGoal(this));
         goalSelector.add(6, new FishGoal(this));
         goalSelector.add(6, new HuntGoal(this));
@@ -395,6 +397,11 @@ public class NpcEntity extends PathAwareEntity {
             duties.update(world, this);
             NpcSchedule.setHome(this);
         }
+    }
+
+    // Of those within the range that it can see
+    public <T extends LivingEntity> @Nullable T closest(List<T> among, double range) {
+        return ((ServerWorld) getEntityWorld()).getClosestEntity(among, TargetPredicate.createNonAttackable().setBaseMaxDistance(range), this, getX(), getY(), getZ());
     }
 
     // Staggered

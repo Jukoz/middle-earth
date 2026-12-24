@@ -47,7 +47,7 @@ public abstract class BoutGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if(!npc.startsBout() || !npc.isInPositionTargetRange() || !NpcSchedule.atPlace(npc))
+        if(!npc.startsBout() || !NpcSchedule.atPlace(npc))
             return false;
         link = npc.getPositionTarget();
         return finds(link) && lasts();

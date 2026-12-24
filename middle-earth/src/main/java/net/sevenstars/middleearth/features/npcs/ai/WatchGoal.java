@@ -33,7 +33,7 @@ public class WatchGoal extends Goal {
     }
 
     private boolean stands() {
-        return Duties.guarding(npc) && npc.isInPositionTargetRange() && NpcSchedule.atPlace(npc);
+        return Duties.guarding(npc) && NpcSchedule.atPlace(npc);
     }
 
     @Override

@@ -18,4 +18,8 @@ public record NpcHousehold(Optional<BlockPos> bed, List<BlockPos> links,
             Refuge.CODEC.optionalFieldOf("refuge").forGetter(NpcHousehold::refuge),
             Watch.CODEC.optionalFieldOf("watch").forGetter(NpcHousehold::watch)
     ).apply(instance, NpcHousehold::new));
+
+    public boolean underground() {
+        return refuge.filter(Refuge::underground).isPresent();
+    }
 }

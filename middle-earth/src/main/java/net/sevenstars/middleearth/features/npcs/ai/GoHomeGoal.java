@@ -4,6 +4,7 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.util.math.BlockPos;
+import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import org.jetbrains.annotations.Nullable;
@@ -18,11 +19,10 @@ public class GoHomeGoal extends Goal {
     // Ticks after such a try before a change to the blocks nearby brings another
     private static final int CHANGE_GAP = 60;
 
-    // Its speed when it runs to hide, as it flees
-    private static final double HASTE = 1;
-
     private final NpcEntity npc;
     private final double speed;
+    // To hide
+    private final double haste;
     // The home the walk under way is for, and whether its path reaches it
     private @Nullable BlockPos walkingTo;
     private boolean reaching;
@@ -35,9 +35,10 @@ public class GoHomeGoal extends Goal {
     // The navigation the walk turned retargeting off on: a rider's is its mount's, which the walk can outlast
     private @Nullable MobNavigation skipping;
 
-    public GoHomeGoal(NpcEntity npc, double speed) {
+    public GoHomeGoal(NpcEntity npc, double speed, double haste) {
         this.npc = npc;
         this.speed = speed;
+        this.haste = haste;
         setControls(EnumSet.of(Control.MOVE));
     }
 
@@ -80,7 +81,19 @@ public class GoHomeGoal extends Goal {
             walkingTo = home;
             reaching = path.reachesTarget();
         }
-        npc.getNavigation().startMovingAlong(path, npc.alarm().hides(npc.getEntityWorld().getTime()) ? HASTE : speed);
+        npc.getNavigation().startMovingAlong(path, speed());
+    }
+
+    // An alarm can be raised on the way, and the enemies move: vanilla spaces the replans
+    @Override
+    public void tick() {
+        npc.getNavigation().setSpeed(speed());
+        if(!NpcAlarm.shunned(npc).isEmpty())
+            npc.getNavigation().recalculatePath();
+    }
+
+    private double speed() {
+        return NpcAlarm.hides(npc) ? haste : speed;
     }
 
     // A walk has failed when it ended with the navigation idle and the walker still out of range; one cut off by another goal, or for a home that has moved, has not

@@ -1,5 +1,9 @@
 package net.sevenstars.middleearth.features.npcs.settlement;
 
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Util;
@@ -7,54 +11,64 @@ import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.block.special.SeatBlock;
 import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.Refuge;
+import net.sevenstars.middleearth.utils.ItemTagsME;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 // Where a resident spends its free time: on a seat, or standing about with others in the middle of its site
 public class Pastimes {
-    // One time in this many it has no plan and strolls, and of the rest one in this many it stands about
+    // One time in this many it has no plan and strolls, and of the rest one in this many it would rather stand about
     private static final int STROLLS = 4, STANDS = 3;
     // Blocks round the middle they stand in, the fire of a camp or a village's square
     private static final int SQUARE = 6;
     private static final int SAMPLES = 24;
-    // Blocks from somebody seated that count as beside them
+    // Blocks from somebody that count as beside them
     private static final int COMPANY = 4;
-    // Blocks from the bed it goes for a seat in the rain
+    // Blocks from the bed it goes for a seat in the rain: further off it would get wet on the way
     private static final int INDOORS = 8;
 
     static Optional<Duties.Stop> pastime(ServerWorld world, NpcEntity npc) {
         if(npc.getRandom().nextInt(STROLLS) == 0)
             return Optional.empty();
-        Optional<Duties.Stop> stands = npc.getRandom().nextInt(STANDS) == 0 ? square(world, npc) : Optional.empty();
-        return stands.or(() -> seat(world, npc)).or(() -> square(world, npc));
+        return npc.getRandom().nextInt(STANDS) == 0 ? stand(world, npc).or(() -> sit(world, npc)) : sit(world, npc).or(() -> stand(world, npc));
     }
 
-    // A free one. Every other time first those beside somebody seated, which can be out of its reach
-    private static Optional<Duties.Stop> seat(ServerWorld world, NpcEntity npc) {
+    private static Optional<Duties.Stop> stand(ServerWorld world, NpcEntity npc) {
+        return Spots.reachable(npc, square(world, npc), Duties.Kind.MEET).map(stop -> stop.with(Items.AIR));
+    }
+
+    // Every other time with something to eat
+    private static Optional<Duties.Stop> sit(ServerWorld world, NpcEntity npc) {
+        Item meal = npc.getRandom().nextBoolean() ? Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, npc.getRandom()).map(RegistryEntry::value).orElse(Items.AIR) : Items.AIR;
+        return Spots.reachable(npc, seats(world, npc), Duties.Kind.SIT).map(stop -> stop.with(meal));
+    }
+
+    private static List<BlockPos> seats(ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.household().bed().orElseThrow();
-        Set<BlockPos> taken = Duties.taken(world, npc);
-        Map<Boolean, List<BlockPos>> seats = Duties.markers(world, npc, NpcBlocks.SEATS).stream().collect(Collectors.partitioningBy(taken::contains));
-        List<BlockPos> free = seats.get(false);
-        free.removeIf(seat -> !SeatBlock.isFree(world, seat) || world.isRaining() && !seat.isWithinDistance(bed, INDOORS));
-        Util.shuffle(free, npc.getRandom());
-        if(npc.getRandom().nextBoolean())
-            free.sort(Comparator.comparing(seat -> seats.get(true).stream().noneMatch(other -> other.isWithinDistance(seat, COMPANY))));
-        return Duties.reachable(npc, free, Duties.Kind.SIT);
+        boolean rains = Spots.rains(world, npc);
+        List<BlockPos> seats = Spots.markers(world, npc, NpcBlocks.SEATS);
+        seats.removeIf(seat -> rains && (!seat.isWithinDistance(bed, INDOORS) || world.hasRain(seat.up())));
+        return free(world, npc, seats).stream().filter(seat -> SeatBlock.isFree(world, seat)).toList();
     }
 
-    // The first piece of a site is the one the others are built round. Underground its top is no floor of the site's
-    static Optional<Duties.Stop> square(ServerWorld world, NpcEntity npc) {
-        StructureStart site = Duties.site(world, npc);
-        if(!site.hasChildren() || world.isRaining() || npc.household().refuge().filter(Refuge::underground).isPresent())
-            return Optional.empty();
-        List<BlockPos> floors = Errands.columns(world, npc.getRandom(), site.getChildren().getFirst().getBoundingBox().getCenter(), SQUARE, SAMPLES).stream()
-                .filter(spot -> Errands.onWholeFloor(world, spot)).toList();
-        return Duties.reachable(npc, floors, Duties.Kind.MEET);
+    // Floors in the middle of its site: its first piece is the one the others are built round. Underground the top of that is no floor of the site's
+    static List<BlockPos> square(ServerWorld world, NpcEntity npc) {
+        Optional<StructureStart> site = Spots.site(world, npc.household().bed().orElseThrow());
+        if(site.isEmpty() || npc.household().underground() || Spots.rains(world, npc))
+            return List.of();
+        List<BlockPos> floors = Spots.columns(world, npc.getRandom(), site.get().getChildren().getFirst().getBoundingBox().getCenter(), SQUARE, SAMPLES);
+        return free(world, npc, floors).stream().filter(spot -> Spots.onWholeFloor(world, spot)).toList();
+    }
+
+    // Those nobody else is bound for. Every other time the ones beside somebody come first, which can be out of its reach
+    private static List<BlockPos> free(ServerWorld world, NpcEntity npc, List<BlockPos> spots) {
+        Set<BlockPos> taken = Spots.taken(world, npc);
+        List<BlockPos> free = Util.copyShuffled(spots.stream().filter(spot -> !taken.contains(spot)), npc.getRandom());
+        if(npc.getRandom().nextBoolean())
+            free.sort(Comparator.comparing(spot -> taken.stream().noneMatch(other -> other.isWithinDistance(spot, COMPANY))));
+        return free;
     }
 }

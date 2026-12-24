@@ -111,10 +111,15 @@ public class NpcSchedule {
         };
     }
 
-    // At its bed: to rest, out of the rain in its free time, or in hiding
+    // At its bed: to rest, in hiding, or out of the rain unless it is on guard or works at its stations
     public static boolean staysIn(NpcEntity npc) {
         Activity activity = activity(npc);
-        return activity == Activity.REST || activity == Activity.IDLE && npc.isTouchingWaterOrRain() || npc.alarm().hides(npc.getEntityWorld().getTime());
+        return activity == Activity.REST || NpcAlarm.hides(npc) || npc.isTouchingWaterOrRain() && !atTrade(npc) && !Duties.guarding(npc);
+    }
+
+    // Its work hours, when it has stations to work at
+    public static boolean atTrade(NpcEntity npc) {
+        return activity(npc) == Activity.WORK && !npc.household().links().isEmpty();
     }
 
     // Where it should be at now, not fighting. At work a trade's stations in turn, each bed at its own place in the spread, or else where its duties take it
@@ -122,7 +127,7 @@ public class NpcSchedule {
         List<BlockPos> links = npc.household().links();
         if(npc.getTarget() != null || staysIn(npc))
             return Optional.empty();
-        if(links.isEmpty() || activity(npc) != Activity.WORK)
+        if(!atTrade(npc))
             return npc.duties().place();
         long turn = Math.floorMod(npc.getEntityWorld().getTime() + offset(npc.household().bed().get()), (long) WORK_SPELL * links.size());
         return Optional.of(links.get((int) (turn / WORK_SPELL)));
@@ -175,9 +180,9 @@ public class NpcSchedule {
         return npc.getBlockPos().isWithinDistance(station, STATION_RADIUS);
     }
 
-    // Holding the place it should be at now
+    // Standing or sitting at the place it should be at now
     public static boolean atPlace(NpcEntity npc) {
-        return link(npc).filter(npc.getPositionTarget()::equals).isPresent();
+        return npc.isInPositionTargetRange() && link(npc).filter(npc.getPositionTarget()::equals).isPresent();
     }
 
     // An enemy a fighter may take on sight: in view inside the ring round its home point

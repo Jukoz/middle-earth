@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
-import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.util.Hand;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -30,13 +29,12 @@ public class TalkGoal extends Goal {
     public boolean canStart() {
         if(!npc.onceASecond() || !isFree(npc))
             return false;
-        mate = getServerWorld(npc).getClosestEntity(npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(RANGE), TalkGoal::isFree),
-                TargetPredicate.createNonAttackable().setBaseMaxDistance(RANGE), npc, npc.getX(), npc.getY(), npc.getZ());
+        mate = npc.closest(npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(RANGE), TalkGoal::isFree), RANGE);
         return mate != null;
     }
 
     private static boolean isFree(NpcEntity npc) {
-        return npc.duties().doing(Duties.Kind.SIT, Duties.Kind.MEET) && npc.isInPositionTargetRange() && NpcSchedule.atPlace(npc);
+        return npc.duties().doing(Duties.Kind.SIT, Duties.Kind.MEET) && NpcSchedule.atPlace(npc);
     }
 
     @Override

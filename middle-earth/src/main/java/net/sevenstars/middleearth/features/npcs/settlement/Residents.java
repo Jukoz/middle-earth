@@ -14,7 +14,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
@@ -46,7 +45,7 @@ public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     // A guard may chase round its bed as well as its post, so the length of its way to a post comes on top
-    private static final int LOST_RADIUS = Duties.LONGEST + NpcSchedule.CHASE_RADIUS + 32;
+    private static final int LOST_RADIUS = Spots.LONGEST + NpcSchedule.CHASE_RADIUS + 32;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
 
@@ -162,8 +161,7 @@ public class Residents {
         Optional<RegistryEntry<NpcJob>> job = BedTags.job(registries, tag);
         Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
         // Asked of vanilla once, never per tick
-        StructureStart start = world.getStructureAccessor().getStructureContaining(bed, entry -> true);
-        Optional<Refuge> refuge = start.hasChildren() ? Optional.of(Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE))) : Optional.empty();
+        Optional<Refuge> refuge = Spots.site(world, bed).map(start -> Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE)));
         // A guard goes by its duties
         List<BlockPos> links = NpcIdentity.isGuard(npcClass.value(), job.map(RegistryEntry::value)) ? List.of() : tag.links(bed, facing);
         NpcHousehold household = new NpcHousehold(Optional.of(bed), links, refuge, tag.watch());

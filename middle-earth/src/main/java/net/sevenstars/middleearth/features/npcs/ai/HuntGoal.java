@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
-import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -29,8 +28,7 @@ public class HuntGoal extends BoutGoal {
 
     @Override
     protected boolean finds(BlockPos place) {
-        prey = npc.duties().doing(Duties.Kind.HUNT) ? getServerWorld(npc).getClosestEntity(Errands.prey(npc, npc.getBoundingBox().expand(RANGE)),
-                TargetPredicate.createNonAttackable().setBaseMaxDistance(RANGE), npc, npc.getX(), npc.getY(), npc.getZ()) : null;
+        prey = npc.duties().doing(Duties.Kind.HUNT) ? npc.closest(Errands.prey(npc, npc.getBoundingBox().expand(RANGE)), RANGE) : null;
         return prey != null;
     }
 

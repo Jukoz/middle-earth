@@ -22,7 +22,7 @@ public class NpcBlocks {
     public static final PointOfInterestType GUARD_POSTS = PointOfInterestHelper.register(MiddleEarth.id("guard_post"), 0, 1, GUARD_POST);
     public static final PointOfInterestType PATROL_SPOTS = PointOfInterestHelper.register(MiddleEarth.id("patrol_spot"), 0, 1, PATROL_SPOT);
 
-    // Every block that can be sat on
+    // Every block that can be sat on, of those registered before the features
     public static final PointOfInterestType SEATS = PointOfInterestHelper.register(MiddleEarth.id("seat"), 0, 1,
             Registries.BLOCK.stream().filter(SeatBlock.class::isInstance).toArray(Block[]::new));
 

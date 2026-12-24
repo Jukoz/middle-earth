@@ -15,6 +15,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import net.sevenstars.middleearth.utils.BlockTagsME;
@@ -26,7 +27,8 @@ import java.util.Optional;
 // A stall is linked by the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
 public class WorkGoal extends BoutGoal {
     private static final int BOUT = 100;
-    private static final int STROKE_SPREAD = 10;
+    // Ticks between strokes, and after one in this many, at which it rests
+    private static final int QUICK = 12, REST = 50, REST_SPREAD = 30, RUN = 4;
     // A stall with no animal this near its cell is not worked
     private static final int STALL_REACH = 3;
 
@@ -55,7 +57,7 @@ public class WorkGoal extends BoutGoal {
 
     @Override
     protected Item tool() {
-        if(npc.household().links().isEmpty())
+        if(!NpcSchedule.atTrade(npc))
             return npc.duties().doing(Duties.Kind.CHOP) ? Items.IRON_AXE : Items.AIR;
         return work().map(NpcJob.Work::tool).orElse(Items.AIR);
     }
@@ -66,17 +68,16 @@ public class WorkGoal extends BoutGoal {
         BlockSoundGroup sound = world.getBlockState(block).getSoundGroup();
         // As vanilla's hit while mining
         world.playSound(null, block, sound.getHitSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1) / 8, sound.getPitch() * 0.5f);
-        return STROKE + npc.getRandom().nextInt(STROKE_SPREAD + 1);
+        return npc.getRandom().nextInt(RUN) == 0 ? REST + npc.getRandom().nextInt(REST_SPREAD + 1) : QUICK;
     }
 
     // Null when there is none
     private @Nullable BlockPos toWork(World world, BlockPos place) {
         BlockState state = world.getBlockState(place);
-        if(npc.household().links().isEmpty())
+        if(!NpcSchedule.atTrade(npc))
             return npc.duties().doing(Duties.Kind.CHORE, Duties.Kind.GATHER, Duties.Kind.CHOP) && isErrand(state) ? place : null;
         Optional<NpcJob.Work> work = work();
-        // In its free time it is somewhere else
-        if(work.isEmpty() || !npc.household().links().contains(place))
+        if(work.isEmpty())
             return null;
         // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass
         if(!work.get().stall() || !state.getCollisionShape(world, place).isEmpty())

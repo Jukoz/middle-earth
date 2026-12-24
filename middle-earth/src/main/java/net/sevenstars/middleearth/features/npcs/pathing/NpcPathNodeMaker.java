@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs.pathing;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.ai.pathing.PathContext;
 import net.minecraft.entity.ai.pathing.PathNode;
@@ -18,14 +19,21 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.chunk.ChunkCache;
+import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.utils.BlockTagsME;
+
+import java.util.List;
 
 // Vanilla has no ladders, walks across fields as if they were road, and does not know a gate, a large door or a hatch can be opened
 public class NpcPathNodeMaker extends LandPathNodeMaker {
     private static final float FIELD_PENALTY = 8f;
     // Same as a field, so an open way up to about that much longer wins
     public static final float OPENABLE_PENALTY = 8f;
+
+    // Blocks from an enemy it shuns within which no step goes nearer to it, though one away does
+    private static final double CLEAR = 8;
 
     // Up to this high it is floor, not furniture
     private static final double RUG = 0.25;
@@ -38,6 +46,13 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     private final BlockPos.Mutable probe = new BlockPos.Mutable();
     // The node whose successors are being made
     private PathNode current;
+    private List<LivingEntity> shunned = List.of();
+
+    @Override
+    public void init(ChunkCache cachedWorld, MobEntity entity) {
+        super.init(cachedWorld, entity);
+        shunned = NpcAlarm.shunned((NpcEntity) entity);
+    }
 
     @Override
     public int getSuccessors(PathNode[] successors, PathNode node) {
@@ -73,7 +88,22 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
                     count = addStep(node, successors, count, x, y, z);
             }
         }
-        return count;
+        return shunned.isEmpty() ? count : dropNearing(node, successors, count);
+    }
+
+    private int dropNearing(PathNode from, PathNode[] successors, int count) {
+        int kept = 0;
+        for(int i = 0; i < count; i++)
+            if(!nears(from, successors[i]))
+                successors[kept++] = successors[i];
+        return kept;
+    }
+
+    private boolean nears(PathNode from, PathNode to) {
+        return shunned.stream().anyMatch(enemy -> {
+            double distance = enemy.squaredDistanceTo(Vec3d.ofBottomCenter(to.getBlockPos()));
+            return distance < CLEAR * CLEAR && distance < enemy.squaredDistanceTo(Vec3d.ofBottomCenter(from.getBlockPos()));
+        });
     }
 
     @Override
