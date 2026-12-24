@@ -12,6 +12,7 @@
     "CarvedPumpkinBlockMixin",
     "ChunkGenerationStepMixin",
     "ChunkGeneratorMixin",
+    "ChunkRegionMixin",
     "ComponentsIngredientMixin",
     "CraftingMixin",
     "CropBlockMixin",

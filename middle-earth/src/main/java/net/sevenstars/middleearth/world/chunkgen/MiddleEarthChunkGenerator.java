@@ -683,6 +683,9 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
     
     @Override
     public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
+        if (world instanceof ShieldedRegion region) {
+            region.middleEarth$setPieces(StructureShield.pieces(world, chunk.getPos()));
+        }
         super.generateFeatures(world, chunk, structureAccessor);
     }
 
