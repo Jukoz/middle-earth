@@ -32,9 +32,18 @@ public class ThreatGoal extends ActiveTargetGoal<LivingEntity> {
     // Let go once it is after someone else, or the player has moved off
     @Override
     public boolean shouldContinue() {
+        if(npc.getTarget() != null && npc.onceASecond())
+            turnOnNearer(npc.getTarget());
         LivingEntity threat = npc.getTarget();
         boolean after = threat instanceof MobEntity mob ? mob.getTarget() == npc : threat == null || npc.squaredDistanceTo(threat) < RANGE * RANGE;
         return after && super.shouldContinue();
+    }
+
+    // Another that comes after it while the first is further off
+    private void turnOnNearer(LivingEntity threat) {
+        findClosestTarget();
+        if(targetEntity != null && npc.squaredDistanceTo(targetEntity) < npc.squaredDistanceTo(threat))
+            start();
     }
 
     // Whose target it is costs a field read, so that comes first; vanilla's predicate then asks the relations and, last, the sight ray

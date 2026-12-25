@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs.ai;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
+import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 
 // Vanilla's melee goal for one that fights, with a weapon in each hand striking in turn and sooner
@@ -13,6 +14,8 @@ public class StrikeGoal extends MeleeAttackGoal {
     private static final double CLOSE = 5;
     // Ticks between walks at one that has moved off: vanilla's next can be a second or two away
     private static final int REPATH = 5;
+    // Blocks between the two at which it stops, or it walks on into its enemy. A mount takes longer to stop
+    private static final double GAP = 0.3, MOUNTED_GAP = 0.8;
 
     private final NpcEntity npc;
     private final double speed;
@@ -42,9 +45,22 @@ public class StrikeGoal extends MeleeAttackGoal {
     public void tick() {
         super.tick();
         LivingEntity target = npc.getTarget();
+        if(target == null)
+            return;
         EntityNavigation navigation = npc.getNavigation();
-        if(--repath <= 0 && target != null && navigation.isIdle() && !npc.isInAttackRange(target) && navigation.startMovingAlong(navigation.findPathTo(target, 0), speed))
+        repath--;
+        if(hasClosedOn(target))
+            navigation.stop();
+        else if(repath <= 0 && navigation.isIdle() && !npc.isInAttackRange(target) && navigation.startMovingAlong(navigation.findPathTo(target, 0), speed))
             repath = REPATH;
+    }
+
+    // Mount to mount when they ride
+    private boolean hasClosedOn(LivingEntity target) {
+        if(npc.getControllingVehicle() instanceof CaveTrollEntity troll)
+            return troll.hasClosedOn(target);
+        double gap = npc.hasVehicle() ? MOUNTED_GAP : GAP;
+        return npc.isInAttackRange(target) && npc.getRootVehicle().getBoundingBox().squaredMagnitude(target.getRootVehicle().getBoundingBox()) <= gap * gap;
     }
 
     private boolean isClose(LivingEntity target) {
@@ -58,7 +74,7 @@ public class StrikeGoal extends MeleeAttackGoal {
 
     @Override
     protected void attack(LivingEntity target) {
-        if(canAttack(target)) {
+        if(canAttack(target) && npc.faces(target)) {
             resetCooldown();
             npc.strike(getServerWorld(npc), target);
         }

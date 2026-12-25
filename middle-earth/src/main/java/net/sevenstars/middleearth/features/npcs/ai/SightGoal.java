@@ -14,6 +14,8 @@ import java.util.function.Predicate;
 public class SightGoal extends ActiveTargetGoal<LivingEntity> {
     // Ticks it keeps an enemy out of sight, as vanilla's revenge goal does
     static final int UNSEEN = 300;
+    // Blocks by which another at hand has to be nearer, or it turns this way and that in a crowd
+    private static final double NEARER = 1;
 
     private final NpcEntity npc;
 
@@ -48,7 +50,7 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
     // One at hand, the nearer, not to pass it by or take its blows. With none there an archer turns on one it can shoot from one it can't, or from one that is not after it on one that is
     private boolean isBetter(LivingEntity other, LivingEntity enemy) {
         if(NpcAlarm.isAtHand(npc, other) || NpcAlarm.isAtHand(npc, enemy))
-            return npc.squaredDistanceTo(other) < npc.squaredDistanceTo(enemy);
+            return npc.distanceTo(other) + NEARER < npc.distanceTo(enemy);
         return npc.holdsRanged() && canShoot(other) && (!canShoot(enemy) || isAfterIt(other) && !isAfterIt(enemy));
     }
 

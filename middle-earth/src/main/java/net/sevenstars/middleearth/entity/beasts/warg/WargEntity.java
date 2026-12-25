@@ -11,6 +11,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.*;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -290,6 +291,13 @@ public class WargEntity extends AbstractBeastEntity {
         return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(x, y + PASSENGER_SADDLE_Y_OFFSET, z);
     }
 
+    // It goes on at its rider's enemy
+    @Override
+    public void release(@Nullable MobEntity rider) {
+        if(rider != null)
+            this.setTarget(rider.getTarget() != null ? rider.getTarget() : rider.getAttacker());
+    }
+
     @Override
     public void tickMovement() {
         super.tickMovement();
@@ -379,9 +387,8 @@ public class WargEntity extends AbstractBeastEntity {
 
         List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f));
 
-        Entity owner = this.getOwner();
         for(Entity entity : entities) {
-            if((owner == null || entity.getUuid() != owner.getUuid()) && entity != this && !this.getPassengerList().contains(entity) && !((entity instanceof WargEntity) && !this.isTame())) {
+            if(!this.isOwnSide(entity) && !((entity instanceof WargEntity) && !this.isTame())) {
                 if(getEntityWorld() instanceof ServerWorld serverWorld)
                     entity.damage(serverWorld, entity.getDamageSources().mobAttack(this), this.getAttackDamage());
 

@@ -32,6 +32,7 @@ import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -48,6 +49,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
 import net.minecraft.storage.ReadView;
@@ -58,6 +60,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -71,6 +75,7 @@ import net.sevenstars.middleearth.features.npcs.ai.HuntGoal;
 import net.sevenstars.middleearth.features.npcs.ai.MournGoal;
 import net.sevenstars.middleearth.features.npcs.ai.OpenGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RangedGoal;
+import net.sevenstars.middleearth.features.npcs.ai.RemountGoal;
 import net.sevenstars.middleearth.features.npcs.ai.RestGoal;
 import net.sevenstars.middleearth.features.npcs.ai.SearchGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ShieldGoal;
@@ -114,6 +119,10 @@ import java.util.UUID;
 public class NpcEntity extends PathAwareEntity {
     private static final TrackedData<Optional<NpcIdentity>> IDENTITY = DataTracker.registerData(NpcEntity.class, NpcTrackedData.NPC_IDENTITY);
     private static final TrackedData<Boolean> SPEAKING = DataTracker.registerData(NpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    // Blocks below its feet that one who steers strikes: from an elk to the ground, not from a troll
+    private static final double REACH_DOWN = 1.5;
+    // Blocks within which the way to an enemy is nothing but noise
+    private static final double ON_TOP = 0.5;
     private static final String IDENTITY_KEY = "Identity";
     private static final String HOUSEHOLD_KEY = "Household";
     private static final String WILD_HOME_KEY = "WildHome";
@@ -143,6 +152,7 @@ public class NpcEntity extends PathAwareEntity {
     // What it held before it took up its tool, null when it has none in hand
     private @Nullable ItemStack stowed;
     private final Duties duties = new Duties();
+    private final LostMount lostMount = new LostMount();
     private boolean badlyWounded;
     // The age from which a shield that an axe's blow knocked down may be raised again
     private int shieldDownUntil;
@@ -171,6 +181,7 @@ public class NpcEntity extends PathAwareEntity {
         });
         // A commoner flees an enemy and stands its ground once cornered; an archer never strikes with its bow or crossbow
         goalSelector.add(2, new FleeGoal(this, RUN));
+        goalSelector.add(2, new RemountGoal(this, RUN));
         goalSelector.add(3, new SidearmGoal(this));
         goalSelector.add(3, new RangedGoal(this, 1.0));
         goalSelector.add(3, new CompanyGoal(this));
@@ -374,6 +385,7 @@ public class NpcEntity extends PathAwareEntity {
         view.put(SIDEARM_KEY, ItemStack.OPTIONAL_CODEC, sidearm);
         view.putNullable(STOWED_KEY, ItemStack.OPTIONAL_CODEC, stowed);
         view.putBoolean(WOUNDED_KEY, badlyWounded);
+        lostMount.write(view);
     }
 
     @Override
@@ -386,6 +398,7 @@ public class NpcEntity extends PathAwareEntity {
         party = view.read(PARTY_KEY, Uuids.INT_STREAM_CODEC).orElse(null);
         sidearm = view.read(SIDEARM_KEY, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         stowed = view.read(STOWED_KEY, ItemStack.OPTIONAL_CODEC).orElse(null);
+        lostMount.read(view);
         // One of another race, from a summon or an edit, is dropped. A spawner names a class and a job and the rest is rolled. An egg has set its class already
         Optional<NpcIdentity> saved = view.read(IDENTITY_KEY, NpcIdentity.CODEC).filter(identity -> isOfRace(identity.npcClass()));
         if(saved.isPresent() && !NpcTextureData.NONE.equals(saved.get().textures()))
@@ -429,6 +442,7 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
+        lostMount.tick(this);
         // Out of a fight wounds heal as a horse's do, most of them by the next day
         if(getTarget() == null && random.nextInt(900) == 0)
             heal(1);
@@ -608,12 +622,28 @@ public class NpcEntity extends PathAwareEntity {
         return Gear.isRanged(weapon) ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
     }
 
-    // A spear's minimum reach is for a player's jab; a mob walks right up and could never strike
-    // The striking hand's, not the item in use: a raised shield in the off hand does not shorten it
     @Override
     public boolean isInAttackRange(LivingEntity entity) {
+        return reaches(struckFor(entity));
+    }
+
+    // A rider can sit over its head, and then its mount will do
+    private LivingEntity struckFor(LivingEntity enemy) {
+        return !reaches(enemy) && enemy.getVehicle() instanceof LivingEntity mount ? mount : enemy;
+    }
+
+    // A spear's minimum reach is for a player's jab; a mob walks right up and could never strike
+    // The striking hand's, not the item in use: a raised shield in the off hand does not shorten it
+    private boolean reaches(LivingEntity entity) {
         AttackRangeComponent range = getStackInHand(nextHand()).get(DataComponentTypes.ATTACK_RANGE);
         return range == null ? super.isInAttackRange(entity) : getAttackBox(range.getEffectiveMaxRange(this)).intersects(entity.getBoundingBox());
+    }
+
+    // Vanilla's rider reaches no lower than its own feet, over the head of one on foot
+    @Override
+    protected Box getAttackBox(double reach) {
+        Box box = super.getAttackBox(reach);
+        return getControllingVehicle() != null ? box.withMinY(box.minY - REACH_DOWN) : box;
     }
 
     public boolean holdsRanged() {
@@ -654,12 +684,19 @@ public class NpcEntity extends PathAwareEntity {
         return preferredHand == Hand.OFF_HAND ? getOffHandStack() : getMainHandStack();
     }
 
+    // One that gets behind it is struck once it has turned. A rider turns only as far as its mount lets it
+    public boolean faces(LivingEntity target) {
+        Vec3d way = target.getEntityPos().subtract(getEntityPos());
+        return hasVehicle() || way.horizontalLengthSquared() < ON_TOP * ON_TOP || Vec3d.fromPolar(0, getHeadYaw()).dotProduct(way) >= 0;
+    }
+
     public void strike(ServerWorld world, LivingEntity target) {
+        LivingEntity struck = struckFor(target);
         swingHand(nextHand());
         ItemStack held = getMainHandStack(), weapon = getWeaponStack();
         // An item's damage counts in the main hand only, so the off hand's stands in for it during the blow
         exchangeModifiers(held, weapon);
-        tryAttack(world, target);
+        tryAttack(world, struck);
         exchangeModifiers(weapon, held);
     }
 
@@ -749,8 +786,8 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public void onDeath(DamageSource source) {
-        if(getVehicle() instanceof LivingEntity mount && mount.getControllingPassenger() == this)
-            Mount.release(mount);
+        if(getControllingVehicle() instanceof LivingEntity mount)
+            Mount.release(mount, this);
         super.onDeath(source);
         if(getEntityWorld() instanceof ServerWorld world) {
             alarm.killedBy(world, this, source.getAttacker());
@@ -766,8 +803,23 @@ public class NpcEntity extends PathAwareEntity {
         if(isSleeping())
             wakeUp();
         // Only the rider takes its mount, which is tame and would otherwise stay for good. A passenger on its back leaves it
-        if(reason == RemovalReason.DISCARDED && getVehicle() instanceof MobEntity mount && mount.getControllingPassenger() == this)
+        if(reason == RemovalReason.DISCARDED && getControllingVehicle() instanceof MobEntity mount)
             mount.discard();
+        lostMount.leaveBehind(world, this);
+    }
+
+    public LostMount lostMount() {
+        return lostMount;
+    }
+
+    // Every way off a mount ends here, one that goes with its mount or its own death too
+    @Override
+    public void dismountVehicle() {
+        Entity vehicle = getVehicle();
+        boolean steered = getControllingVehicle() != null;
+        super.dismountVehicle();
+        if(vehicle != null && isAlive() && !getEntityWorld().isClient())
+            lostMount.thrownOff(vehicle, steered);
     }
 
     // Beside the bed where there is room now, not vanilla's pick of a crate top
@@ -787,11 +839,21 @@ public class NpcEntity extends PathAwareEntity {
             Residents.vacate(world, this, world.getTime() + Residents.RESPAWN_TICKS);
     }
 
+    // Its beast goes where it fits itself, under ceilings its rider does not
+    @Override
+    public boolean isInvulnerableTo(ServerWorld world, DamageSource source) {
+        return source.isOf(DamageTypes.IN_WALL) && getVehicle() instanceof LivingEntity || super.isInvulnerableTo(world, source);
+    }
+
     @Override
     public void tickRiding() {
         super.tickRiding();
-        if(getControllingVehicle() instanceof PathAwareEntity mount)
+        if(getControllingVehicle() instanceof PathAwareEntity mount) {
             bodyYaw = mount.bodyYaw;
+            // Vanilla turns a ridden mob's own swim goal off, and the rider's lifts only the rider
+            if(mount.getFluidHeight(FluidTags.WATER) > mount.getSwimHeight() || mount.isInLava())
+                mount.getJumpControl().setActive();
+        }
         else if(getVehicle() instanceof SeatEntity seat)
             bodyYaw = seat.getYaw();
     }
@@ -837,9 +899,9 @@ public class NpcEntity extends PathAwareEntity {
             super.pushAway(entity);
     }
 
-    // Boats and minecarts pick up passengers with the plain call. A forced call, as Mount makes, skips this
+    // Boats and minecarts pick up passengers with the plain call, which is only for getting back on. A forced call, as Mount makes, skips this
     @Override
     protected boolean canStartRiding(Entity entity) {
-        return false;
+        return entity == lostMount.get(this) && super.canStartRiding(entity);
     }
 }

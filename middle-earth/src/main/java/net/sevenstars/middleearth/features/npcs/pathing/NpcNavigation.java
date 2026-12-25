@@ -23,6 +23,8 @@ public class NpcNavigation extends MobNavigation {
     private static final int NEARBY = 16;
     // Ticks between replans, as vanilla
     private static final int REPLAN_INTERVAL = 20;
+    // Blocks a hop rises
+    private static final double HOP = 1.25;
 
     // World time of the last such change that was not a door or gate
     private long changedNearby;
@@ -79,9 +81,14 @@ public class NpcNavigation extends MobNavigation {
     @Override
     public void tick() {
         NpcEntity npc = (NpcEntity) entity;
-        if(!isIdle() && npc.onceASecond() && !NpcAlarm.shunned(npc).isEmpty())
+        if(!isIdle() && (fellOffPath() || npc.onceASecond() && !NpcAlarm.shunned(npc).isEmpty()))
             recalculatePath();
         super.tick();
+    }
+
+    // Knocked off a wall or a bridge, it would hop under the way it had up there, and in the air it finds no other
+    private boolean fellOffPath() {
+        return entity.isOnGround() && !entity.isClimbing() && currentPath.getCurrentNodePos().getY() - entity.getY() > HOP;
     }
 
     public long changedNearby() {

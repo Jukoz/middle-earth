@@ -21,6 +21,8 @@ import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -81,8 +83,8 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
         }
     }
 
-    // Undoes what spawn gave the mount, once its rider is dead
-    public static void release(LivingEntity mount) {
+    // Undoes what spawn gave the mount, once its rider is dead or lets it go
+    public static void release(LivingEntity mount, @Nullable NpcEntity rider) {
         mount.equipStack(EquipmentSlot.SADDLE, ItemStack.EMPTY);
         mount.equipStack(EquipmentSlot.BODY, ItemStack.EMPTY);
         if(mount instanceof AbstractHorseEntity horse) {
@@ -90,7 +92,7 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
             horse.setOwner(null);
         }
         if(mount instanceof AbstractBeastEntity beast)
-            beast.resetTameness();
+            beast.release(rider);
     }
 
     // Rides along with the chance, otherwise the seat stays empty

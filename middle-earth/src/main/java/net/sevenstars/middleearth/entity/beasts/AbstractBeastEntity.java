@@ -13,6 +13,7 @@ import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -32,10 +33,10 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
-import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -64,6 +65,8 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     public static final int ATTACK_COOLDOWN = 10;
     public static final float RESISTANCE = 0.15f;
+    private static final double RIDDEN_PUSH = 0.05;
+    protected static final int STARTING_TAMENESS = 75;
     protected Vec3d targetDir = Vec3d.ZERO;
 
     // region Initializing
@@ -78,7 +81,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         builder.add(CHEST, false);
         builder.add(RUNNING, false);
         builder.add(FIGHTING, false);
-        builder.add(TAMENESS, 75);
+        builder.add(TAMENESS, STARTING_TAMENESS);
     }
 
     @Override
@@ -118,7 +121,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         super.readCustomData(view);
         this.setSitting(view.getBoolean("Sitting", false));
         this.setHasChest(view.getBoolean("ChestedBeast", false));
-        this.setTameness(view.getInt("Tameness", 75));
+        this.setTameness(view.getInt("Tameness", STARTING_TAMENESS));
         this.onChestedStatusChanged();
         if (this.hasChest()) {
             for (StackWithSlot stackWithSlot : view.getTypedListView("Items", StackWithSlot.CODEC)) {
@@ -171,10 +174,6 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         return isTame() || getTameness() <= 0;
     }
 
-    public void resetTameness(){
-        this.setTameness(75);
-    }
-
     protected boolean isClientWorld() {
         return this.getEntityWorld().isClient();
     }
@@ -190,14 +189,79 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
      */
     public boolean isValidTarget(Entity entity) {
         return entity instanceof LivingEntity livingEntity &&                           // Entity is LivingEntity
-                !this.getPassengerList().contains(livingEntity) &&                      // Is not a passenger
-                !(this.getOwner() != null && this.getOwner().equals(livingEntity)) &&   // Is not its owner
+                !this.isOwnSide(livingEntity) &&                                        // Is not a passenger, its owner or a friend of its rider
                 !(livingEntity instanceof PlayerEntity player && player.isCreative());  // Is not a creative player
     }
 
+    protected boolean isOwnSide(Entity entity) {
+        MobEntity rider = this.getMobRider();
+        return this.getPassengerList().contains(entity) || entity == super.getOwner() ||
+                rider != null && rider.isTeammate(entity);
+    }
+    // endregion
+
+    // region Mob Rider
+    // Only a saddled beast takes its steering from a mob, so a released one carries what is left of the party
+    @Nullable
+    @Override
+    public LivingEntity getControllingPassenger() {
+        LivingEntity controller = super.getControllingPassenger();
+        return controller instanceof MobEntity && !this.hasSaddleEquipped() ? null : controller;
+    }
+
+    @Nullable
+    public MobEntity getMobRider() {
+        return this.getControllingPassenger() instanceof MobEntity rider ? rider : null;
+    }
+
+    // Back to its own ways once its rider is dead or lets it go. Null when that one is not around
+    public void release(@Nullable MobEntity rider) {
+    }
+
+    // A mob's pace is also its input, so a speed of 0.2 crawls. Under a mob rider the input is its own, as under a player
+    @Override
+    public void setMovementSpeed(float speed) {
+        super.setMovementSpeed(speed);
+        if(this.getMobRider() != null) {
+            this.setForwardSpeed(speed > 0 ? this.getMobRiderInput() : 0.0f);
+        }
+    }
+
+    // Set by eye: an elk covers about 0.35 blocks a tick with it and outruns one on foot
+    protected float getMobRiderInput() {
+        return 0.7f;
+    }
+
+    // As under a player: left to itself the body stays behind while it turns on the spot
+    @Override
+    protected void turnHead(float bodyRotation) {
+        if(this.getMobRider() != null) {
+            this.setBodyYaw(this.getYaw());
+        }
+        else {
+            super.turnHead(bodyRotation);
+        }
+    }
+
+    // Vanilla pushes nothing that carries a rider, and two ridden beasts end up inside each other
+    @Override
+    public boolean isPushable() {
+        return super.isPushable() || this.getMobRider() != null;
+    }
+
+    @Override
+    public void pushAwayFrom(Entity entity) {
+        super.pushAwayFrom(entity);
+        if(this.getMobRider() != null && entity instanceof AbstractBeastEntity beast && beast.hasPassengers()) {
+            Vec3d away = this.getEntityPos().subtract(beast.getEntityPos()).getHorizontal().normalize();
+            this.addVelocity(away.multiply(RIDDEN_PUSH));
+        }
+    }
+
+    // A mob rider sits high, and its beast walks under ceilings that would smother it
     @Override
     public boolean isInvulnerableTo(ServerWorld world, DamageSource source) {
-        return source.isOf(DamageTypes.IN_WALL) && getControllingPassenger() instanceof NpcEntity || super.isInvulnerableTo(world, source);
+        return source.isOf(DamageTypes.IN_WALL) && this.getMobRider() != null || super.isInvulnerableTo(world, source);
     }
     // endregion
 
@@ -363,10 +427,6 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         this.setTame(false);
         this.setOwner(null);
         this.setSitting(false);
-
-        if(this.getBrain() != null) {
-            this.getBrain().forget(MemoryModulesME.TAME);
-        }
     }
 
     @Override

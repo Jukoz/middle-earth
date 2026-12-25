@@ -16,6 +16,7 @@ public class MemoryModulesME<U> {
     public static final MemoryModuleType<Integer> ROAR_COOLDOWN = register("roar_cooldown", Codec.INT);
     public static final MemoryModuleType<Integer> SMASH_COOLDOWN = register("smash_cooldown", Codec.INT);
     public static final MemoryModuleType<Integer> FOOD_EATEN_COUNT = register("food_eaten_count", Codec.INT);
+    // Unused, but a troll saved with it would lose its other memories
     public static final MemoryModuleType<Boolean> TAME = register("tame", Codec.BOOL);
     public static final MemoryModuleType<Boolean> SITTING = register("sitting", Codec.BOOL);
     private final Optional<Codec<Memory<U>>> codec;

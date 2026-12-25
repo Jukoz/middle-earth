@@ -98,7 +98,7 @@ public class FleeGoal extends Goal {
         }
         npc.lookAtEntity(enemy, 30, 30);
         npc.getLookControl().lookAt(enemy, 30, 30);
-        if(--cooldown <= 0 && npc.isInAttackRange(enemy) && npc.getVisibilityCache().canSee(enemy)) {
+        if(--cooldown <= 0 && npc.isInAttackRange(enemy) && npc.faces(enemy) && npc.getVisibilityCache().canSee(enemy)) {
             cooldown = BLOW_INTERVAL;
             npc.strike(getServerWorld(npc), enemy);
         }

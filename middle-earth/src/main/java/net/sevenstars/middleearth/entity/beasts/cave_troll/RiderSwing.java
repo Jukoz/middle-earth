@@ -11,7 +11,6 @@ import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -52,23 +51,26 @@ public final class RiderSwing {
 
         float charge = rider.getAttackCooldownProgress(0.5f);
         rider.resetTicksSinceLastAttack();
-        troll.swingHand(Hand.MAIN_HAND);
 
-        DamageSource source = troll.getDamageSources().playerAttack(rider);
-        ItemStack club = troll.getMainHandStack();
-        if(target.damage(world, source, damage(world, troll, club, target, source, charge))) {
+        land(world, troll, target, damage(world, troll, target, charge), charge * charge);
+    }
+
+    static void land(ServerWorld world, CaveTrollEntity troll, Entity target, float damage, double knockback) {
+        DamageSource source = troll.attackSource();
+        troll.swingHand(Hand.MAIN_HAND);
+        if(target.damage(world, source, damage)) {
             if(target instanceof LivingEntity living) {
-                troll.knockAway(living, charge * charge);
+                troll.knockAway(living, knockback);
             }
-            EnchantmentHelper.onTargetDamaged(world, target, source, club);
+            EnchantmentHelper.onTargetDamaged(world, target, source, troll.getMainHandStack());
         }
         troll.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.5f, 0.6f);
     }
 
     // Vanilla's charge scaling
-    private static float damage(ServerWorld world, CaveTrollEntity troll, ItemStack club, Entity target, DamageSource source, float charge) {
+    private static float damage(ServerWorld world, CaveTrollEntity troll, Entity target, float charge) {
         float base = (float)weaponDamage(troll) * DAMAGE_MULTIPLIER;
-        float enchantDamage = EnchantmentHelper.getDamage(world, club, target, source, base) - base;
+        float enchantDamage = EnchantmentHelper.getDamage(world, troll.getMainHandStack(), target, troll.attackSource(), base) - base;
         return base * (0.2f + charge * charge * 0.8f) + enchantDamage * charge;
     }
 
@@ -79,7 +81,7 @@ public final class RiderSwing {
     }
 
     // The stat a player would have holding the troll's weapon
-    private static double playerStat(CaveTrollEntity troll, RegistryEntry<EntityAttribute> attribute, double base) {
+    static double playerStat(CaveTrollEntity troll, RegistryEntry<EntityAttribute> attribute, double base) {
         return troll.getMainHandStack().getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT)
                 .applyOperations(attribute, base, EquipmentSlot.MAINHAND);
     }
