@@ -31,7 +31,7 @@ import java.util.EnumSet;
 // A crossbow is loaded by vanilla as it is drawn, and loosed here as a bow is, so that it is never worn down
 public class RangedGoal extends Goal {
     // In blocks
-    private static final float RANGE = 16;
+    static final float RANGE = 16;
     private static final float SQUARED_RANGE = RANGE * RANGE;
     // Ticks between shots, as a skeleton's
     private static final int INTERVAL = 40;
@@ -44,8 +44,9 @@ public class RangedGoal extends Goal {
     private static final int REPATH = 25;
     private static final int REPATH_SPREAD = 10;
     private static final int UNREACHED = 20;
-    // Ticks in view before it holds its ground, and between changes of strafe
-    private static final int SEEN = 20;
+    // Ticks in view before it holds its ground: it does not walk on at one that comes at it
+    private static final int SEEN = 5;
+    // Ticks between changes of strafe
     private static final int STRAFE = 20;
     // The sight counter below which it gives up the draw
     private static final int UNSEEN = -60;
