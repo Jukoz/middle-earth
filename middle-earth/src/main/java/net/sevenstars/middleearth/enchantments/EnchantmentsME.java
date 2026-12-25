@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.enchantments;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.EnchantmentLevelBasedValue;
 import net.minecraft.enchantment.effect.AttributeEnchantmentEffect;
 import net.minecraft.enchantment.effect.value.AddEnchantmentEffect;
@@ -10,6 +11,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.loot.condition.EntityPropertiesLootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.predicate.entity.EntityPredicate;
@@ -19,6 +21,7 @@ import net.minecraft.registry.tag.EnchantmentTags;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 
 /**
@@ -33,6 +36,7 @@ public class EnchantmentsME {
     public static final RegistryKey<Enchantment> CELERITY = of("celerity");
     public static final RegistryKey<Enchantment> FIRST_STRIKE = of("first_strike");
     public static final RegistryKey<Enchantment> GROUNDED = of("grounded");
+    public static final RegistryKey<Enchantment> HARVEST = of("harvest");
     public static final RegistryKey<Enchantment> HEWING = of("hewing");
     public static final RegistryKey<Enchantment> HIGH_STEP = of("high_step");
     public static final RegistryKey<Enchantment> MINER_REACH = of("miner_reach");
@@ -41,10 +45,15 @@ public class EnchantmentsME {
     public static final RegistryKey<Enchantment> STRIDE = of("stride");
     public static final RegistryKey<Enchantment> TREE_FELLER = of("tree_feller");
     public static final RegistryKey<Enchantment> VANTAGE = of("vantage");
+    public static final RegistryKey<Enchantment> YAVANNA_TOUCH = of("yavanna_touch");
 
     private static RegistryKey<Enchantment> of(String path) {
         Identifier id = MiddleEarth.id(path);
         return RegistryKey.of(RegistryKeys.ENCHANTMENT, id);
+    }
+
+    public static int getLevel(World world, RegistryKey<Enchantment> enchantment, ItemStack stack) {
+        return EnchantmentHelper.getLevel(world.getRegistryManager().getEntryOrThrow(enchantment), stack);
     }
 
     public static void bootstrap(Registerable<Enchantment> registry) {
@@ -106,6 +115,12 @@ public class EnchantmentsME {
                                 EntityAttributes.KNOCKBACK_RESISTANCE, EnchantmentLevelBasedValue.linear(0.025F),
                                 EntityAttributeModifier.Operation.ADD_VALUE)));
 
+        register(registry, HARVEST, Enchantment.builder(
+                Enchantment.definition(registryEntryLookup3.getOrThrow(ItemTags.HOES), 5, 3,
+                        Enchantment.leveledCost(15, 9),
+                        Enchantment.leveledCost(65, 9), 4,
+                        AttributeModifierSlot.HAND)));
+
         register(registry, HEWING, Enchantment.builder(
                         Enchantment.definition(registryEntryLookup3.getOrThrow(ItemTags.MINING_ENCHANTABLE), 5, 4,
                                 Enchantment.leveledCost(18, 8),
@@ -165,6 +180,12 @@ public class EnchantmentsME {
                 .addEffect(EnchantmentEffectComponentTypes.ATTRIBUTES,
                         new AttributeEnchantmentEffect(MiddleEarth.id("enchantment.vantage"),
                                 EntityAttributes.ENTITY_INTERACTION_RANGE, new EnchantmentLevelBasedValue.Linear(0.5f, 0.5f), EntityAttributeModifier.Operation.ADD_VALUE)));
+
+        register(registry, YAVANNA_TOUCH, Enchantment.builder(
+                Enchantment.definition(registryEntryLookup3.getOrThrow(ItemTags.HOES), 2, 1,
+                        Enchantment.constantCost(15),
+                        Enchantment.constantCost(65), 4,
+                        AttributeModifierSlot.HAND)));
     }
 
     private static void register(Registerable<Enchantment> registry, RegistryKey<Enchantment> key, Enchantment.Builder builder) {

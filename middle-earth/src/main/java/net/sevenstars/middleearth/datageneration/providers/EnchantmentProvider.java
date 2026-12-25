@@ -2,11 +2,11 @@ package net.sevenstars.middleearth.datageneration.providers;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
-import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -18,11 +18,11 @@ public class EnchantmentProvider extends FabricDynamicRegistryProvider {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup wrapperLookup, Entries entries) {
+        RegistryWrapper.Impl<Enchantment> enchantments = wrapperLookup.getOrThrow(RegistryKeys.ENCHANTMENT);
 
-    }
-
-    private void register(Entries entries, RegistryKey<Enchantment> key, Enchantment.Builder builder, ResourceCondition... resourceConditions) {
-        entries.add(key, builder.build(key.getValue()), resourceConditions);
+        // The others still load from hand-written files that no longer match their Java values
+        entries.add(enchantments, EnchantmentsME.HARVEST);
+        entries.add(enchantments, EnchantmentsME.YAVANNA_TOUCH);
     }
 
     @Override

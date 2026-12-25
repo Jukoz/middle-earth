@@ -14,6 +14,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.inscription.datagen.InscriptionRecipeJsonBuilder;
@@ -1061,6 +1062,16 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_tree_feller_3")));
                 //endregion
 
+                //region HARVEST
+                offerInscription("inscription_harvest_1", EnchantmentsME.HARVEST, 1, 5, ItemTagsME.EARLY_CHISELS, "broad", "gifted");
+                offerInscription("inscription_harvest_2", EnchantmentsME.HARVEST, 2, 7, ItemTagsME.MID_CHISELS, "broad", "gifted");
+                offerInscription("inscription_harvest_3", EnchantmentsME.HARVEST, 3, 9, ItemTagsME.LATE_CHISELS, "broad", "gifted");
+                //endregion
+
+                //region YAVANNA_TOUCH
+                offerInscription("inscription_yavanna_touch", EnchantmentsME.YAVANNA_TOUCH, 1, 7, ItemTagsME.MID_CHISELS, "gifted", "blessing");
+                //endregion
+
                 //region HIGH STEP
                 InscriptionRecipeJsonBuilder.createInscriptionRecipe(itemLookup, RecipeCategory.MISC,
                                 getEnchantment(EnchantmentsME.HIGH_STEP), 1, 8)
@@ -1163,6 +1174,16 @@ public class InscriptionRecipeProvider extends RecipeProvider {
                                 conditionsFromItem(Items.EMERALD))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "inscription_vantage")));
                 //endregion
+            }
+
+            private void offerInscription(String id, RegistryKey<Enchantment> enchantment, int level, int levelCost, TagKey<Item> chisels, String... words) {
+                InscriptionRecipeJsonBuilder builder = InscriptionRecipeJsonBuilder.createInscriptionRecipe(
+                                registries.getOrThrow(RegistryKeys.ITEM), RecipeCategory.MISC, getEnchantment(enchantment), level, levelCost)
+                        .chisel(chisels);
+                for (String word : words) {
+                    builder.addWord(word);
+                }
+                builder.offerTo(exporter, String.valueOf(MiddleEarth.id(id)));
             }
         };
     }

@@ -164,6 +164,7 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "celerity"), "Celerity");
             put(of(LangCategory.ENCHANTMENT, "first_strike"), "First Strike");
             put(of(LangCategory.ENCHANTMENT, "grounded"), "Grounded");
+            put(of(LangCategory.ENCHANTMENT, "harvest"), "Harvest");
             put(of(LangCategory.ENCHANTMENT, "hewing"), "Hewing");
             put(of(LangCategory.ENCHANTMENT, "high_step"), "High Step");
             put(of(LangCategory.ENCHANTMENT, "miner_reach"), "Miner Reach");
@@ -172,6 +173,7 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "stalwart"), "Stalwart");
             put(of(LangCategory.ENCHANTMENT, "tree_feller"), "Tree Feller");
             put(of(LangCategory.ENCHANTMENT, "vantage"), "Vantage");
+            put(of(LangCategory.ENCHANTMENT, "yavanna_touch"), "Yavanna's Touch");
 
             put(of(LangCategory.BLOCK, "potted_beech_sapling"), "Potted Beech Sapling");
             put(of(LangCategory.BLOCK, "potted_chestnut_sapling"), "Potted Chestnut Sapling");
