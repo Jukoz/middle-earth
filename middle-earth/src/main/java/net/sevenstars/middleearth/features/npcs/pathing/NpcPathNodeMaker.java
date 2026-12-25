@@ -338,12 +338,10 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
         if(type == PathNodeType.BLOCKED)
             type = onLowFloor(context, x, y, z, mob);
         if(type == PathNodeType.WALKABLE_DOOR) {
-            BlockState door = context.getBlockState(probe.set(x, y, z));
-            Openable own = Openable.of(door);
+            Openable own = Openable.of(context.getBlockState(probe.set(x, y, z)));
             // Vanilla's type is for the whole body: with no door of its own the cell has one at head height, a gate hung over a bench
             // The upper cells of a door are headroom for a walker in its bottom cell, not somewhere to stand: a way over a shut cell door
-            if(own == null || isLocked(x, y, z) || own == Openable.DOOR && door.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER
-                    || own == Openable.LARGE_DOOR && Openable.of(context.getBlockState(probe.set(x, y - 1, z))) == Openable.LARGE_DOOR)
+            if(own == null || isLocked(x, y, z) || Openable.of(context.getBlockState(probe.set(x, y - 1, z))) == own)
                 return PathNodeType.BLOCKED;
         }
         if(type != PathNodeType.DANGER_TRAPDOOR && type != PathNodeType.WALKABLE)

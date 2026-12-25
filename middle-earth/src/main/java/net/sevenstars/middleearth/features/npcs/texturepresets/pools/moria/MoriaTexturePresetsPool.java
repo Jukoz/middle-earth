@@ -18,7 +18,7 @@ import java.util.Map;
 public class MoriaTexturePresetsPool {
     public static final TexturePresetPool POOL = new TexturePresetPool(FactionRegistry.MORIA);
 
-    private static final TexturePreset BASE_PRESET = TexturePreset.BLANK
+    private static final TexturePreset GOBLIN_PRESET = TexturePreset.BLANK
             .withMaterials(CharacterMaterialTypes.SKIN,
                 CharacterMaterialsRegistryME.Skin.SWAMPY_GREEN,
                 CharacterMaterialsRegistryME.Skin.PALE_GREEN,
@@ -34,9 +34,7 @@ public class MoriaTexturePresetsPool {
             .withMaterials(CharacterMaterialTypes.HAIR,
                 CharacterMaterialsRegistryME.Hair.GREASY_ALMANDINE,
                 CharacterMaterialsRegistryME.Hair.GRAY_BEADS,
-                CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE);
-
-    private static final TexturePreset GOBLIN_PRESET = BASE_PRESET
+                CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE)
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM)
             .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                 new Weighted<>(TexturePreset.EMPTY, 3),

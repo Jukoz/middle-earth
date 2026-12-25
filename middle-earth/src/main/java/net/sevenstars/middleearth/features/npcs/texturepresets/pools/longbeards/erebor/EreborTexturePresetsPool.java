@@ -88,8 +88,6 @@ public class EreborTexturePresetsPool {
             CharacterPatternsRegistryME.Skins.Body.FAT);
 
     private static final TexturePreset MIGHTY_PRESET = MALE_PRESET
-        .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT)
-        .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
         .withMaterials(CharacterMaterialTypes.HAIR,
             CharacterMaterialsRegistryME.Hair.COLD_BLACK_GOLD,
             CharacterMaterialsRegistryME.Hair.BLACK_GOLD,

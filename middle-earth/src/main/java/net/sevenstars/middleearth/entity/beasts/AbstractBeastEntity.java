@@ -195,6 +195,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     protected boolean isOwnSide(Entity entity) {
         MobEntity rider = this.getMobRider();
+        // super: getOwner here names only players, and an NPC may own it
         return this.getPassengerList().contains(entity) || entity == super.getOwner() ||
                 rider != null && rider.isTeammate(entity);
     }
@@ -214,8 +215,8 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         return this.getControllingPassenger() instanceof MobEntity rider ? rider : null;
     }
 
-    // Back to its own ways once its rider is dead or lets it go. Null when that one is not around
-    public void release(@Nullable MobEntity rider) {
+    // Back to its own ways once its rider is dead or lets it go. The enemy is the rider's
+    public void release(@Nullable LivingEntity enemy) {
     }
 
     // A mob's pace is also its input, so a speed of 0.2 crawls. Under a mob rider the input is its own, as under a player

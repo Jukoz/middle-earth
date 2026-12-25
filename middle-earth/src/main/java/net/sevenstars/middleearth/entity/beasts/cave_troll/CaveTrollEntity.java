@@ -77,7 +77,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     private int enragedTime; // Used in server-side only
     private boolean riderJumpHeld; // Used in server-side only
     private final MobRiderFight mobRiderFight = new MobRiderFight(this);
-    final CaveTrollSlam slam = new CaveTrollSlam(this);
+    final CaveTrollSmash smash = new CaveTrollSmash(this);
     static final byte SKIP_TO_SLAM_STATUS = 100;
     private static final Identifier RIDER_REACH_ID = MiddleEarth.id("cave_troll_rider_reach");
     private static final double RIDER_REACH_BONUS = 3.0;
@@ -194,6 +194,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
             // As far as its rider sees, or it stops short of what that one goes for
             this.getNavigation().setMaxFollowRange((float)rider.getAttributeValue(EntityAttributes.FOLLOW_RANGE));
             // The rider picks the fight and the troll its blows, so the brain's own choices stay out of it
+            this.getBrain().stopAllTasks(world, this);
             this.mobRiderFight.tick(world);
         }
         else {
@@ -391,14 +392,14 @@ public class CaveTrollEntity extends AbstractBeastEntity {
                 this.setSprinting(false);
             }
 
-            // Space during a charge cuts it short with the slam
+            // Space during a charge cuts it short with the smash
             boolean jumpHeld = this.getControllingPassenger() instanceof ServerPlayerEntity rider && rider.getPlayerInput().jump();
             if(jumpHeld && !this.riderJumpHeld) {
-                this.slam.skip();
+                this.smash.skip();
             }
             this.riderJumpHeld = jumpHeld;
 
-            this.slam.tick(world);
+            this.smash.tick(world);
 
             if(this.isEnraged() && this.age - this.enragedTime > 1200) {
                 this.setEnraged(false);
@@ -538,7 +539,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
     @Override
     public int chargeDuration() {
-        return CaveTrollSlam.WINDUP;
+        return CaveTrollSmash.WINDUP;
     }
 
     @Override
@@ -613,8 +614,9 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         return this.getDamageSources().mobAttack(this);
     }
 
+    // A player's strength comes from how long the jump was held
     public void startSmash() {
-        this.slam.windUp();
+        this.smash.windUp(this.random.nextBetween(75, 125));
     }
 
     @Override
@@ -636,16 +638,17 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     public void startJumping(int height) {
         if(this.isSitting()) {
             this.setSitting(false);
+            return;
         }
-        else if(this.hasControllingPassenger() && !this.getControllingPassenger().isSprinting()) {
+        LivingEntity rider = this.getControllingPassenger();
+        if(rider != null && !rider.isSprinting()) {
             this.playJumpSound();
-            this.slam.windUp(height);
         }
         else {
             super.startJumping(height);
-            if(this.hasControllingPassenger()) {
-                this.slam.windUp(height);
-            }
+        }
+        if(rider != null) {
+            this.smash.windUp(height);
         }
     }
 
@@ -658,7 +661,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     @Override
     public void handleStatus(byte status) {
         if(status == SKIP_TO_SLAM_STATUS) {
-            this.smashingAnimationState.start(this.age - CaveTrollSlam.DOWNSWING_TICK);
+            this.smashingAnimationState.start(this.age - CaveTrollSmash.DOWNSWING_TICK);
         }
         else {
             super.handleStatus(status);

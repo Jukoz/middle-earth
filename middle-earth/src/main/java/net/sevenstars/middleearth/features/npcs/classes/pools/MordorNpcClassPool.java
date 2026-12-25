@@ -117,7 +117,6 @@ public class MordorNpcClassPool {
                     .add(WeaponItemsME.MORDOR_BOW, 3)
                     .add(WeaponItemsME.ORCISH_BOW, 3)
                     .add(Items.BOW))
-                .none(EquipmentSlot.OFFHAND)
                 .sidearm(Gear.pool()
                     .add(WeaponItemsME.ORC_KNIFE, 2)
                     .add(WeaponItemsME.MORDOR_DAGGER)))

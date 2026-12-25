@@ -14,7 +14,7 @@ public class MoriaBiomeEventPool {
 
     static {
         // Its goblins and warriors live underground, where wild folk are not placed
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(MoriaNpcClassPool.MILITIA).withWeight(5),
                 new WildSpawnEventData(MoriaNpcClassPool.SCOUT).withWeight(4),
                 new WildSpawnEventData(MoriaNpcClassPool.RIDER).withWeight(4),
@@ -22,7 +22,7 @@ public class MoriaBiomeEventPool {
                 new WildSpawnEventData(MoriaNpcClassPool.CHIEF, new PartyMember(MoriaNpcClassPool.WARRIOR, 2, 3)).requireNight()
         ));
 
-        EREGION = new BiomeEventData(false, List.of(
+        EREGION = new BiomeEventData(List.of(
                 new WildSpawnEventData(BrigandNpcClassPool.THIEF).withWeight(2),
                 new WildSpawnEventData(BrigandNpcClassPool.THUG),
                 new WildSpawnEventData(MoriaNpcClassPool.SCOUT).withWeight(3),

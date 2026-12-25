@@ -33,6 +33,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceStatTooltip;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
 
@@ -294,7 +295,6 @@ public class OnboardingFactionScreenController {
 
     public void updateSubfaction(int indexDifference){
         if(selectedFaction == null || selectedFaction.getSubFactions() == null || selectedFaction.getSubFactions().isEmpty()){
-            setSubfaction(null);
             return;
         }
 
@@ -317,16 +317,13 @@ public class OnboardingFactionScreenController {
         updateScreenInformation();
     }
 
-    public void setSubfaction(Integer index){
-        if(index == null
-            || selectedFaction == null
-            || selectedFaction.getSubFactions() == null
+    private void setSubfaction(int index){
+        if(selectedFaction.getSubFactions() == null
             || selectedFaction.getSubFactions().isEmpty()
             ||  selectedFaction.getSubFactions().size() <= index){
             selectedSubfaction = null;
         } else
             selectedSubfaction = selectedFaction.getSubfaction(world, index);
-        // The spawn point refreshes the screen, so it comes last
         setRace(0);
         setSpawnPoint(0);
     }
@@ -350,7 +347,7 @@ public class OnboardingFactionScreenController {
         preview = null;
     }
 
-    public NpcEntity getPreview() {
+    public @Nullable NpcEntity getPreview() {
         if(preview != null || selectedRace == null)
             return preview;
         List<RegistryEntry.Reference<NpcClass>> classes = classes(getCurrentFaction()).stream()
@@ -535,6 +532,7 @@ public class OnboardingFactionScreenController {
             if(subfactionId != null){
                 setSubfaction(selectedFaction.getSubFactions().indexOf(subfactionId));
             }
+            updateScreenInformation();
         } catch (FactionIdentifierException ignored){
         }
     }

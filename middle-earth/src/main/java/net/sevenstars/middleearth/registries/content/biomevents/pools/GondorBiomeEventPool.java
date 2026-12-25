@@ -14,7 +14,7 @@ public class GondorBiomeEventPool {
     public final static BiomeEventData OSGILIATH;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(GondorianNpcClassPool.MILITIA, new PartyMember(GondorianNpcClassPool.MILITIA, 0, 2)).withWeight(5),
                 new WildSpawnEventData(GondorianNpcClassPool.SOLDIER, new PartyMember(GondorianNpcClassPool.MILITIA, 1, 2)).withWeight(4),
                 new WildSpawnEventData(GondorianNpcClassPool.KNIGHT, new PartyMember(GondorianNpcClassPool.SOLDIER, 2, 3)).withWeight(2),
@@ -22,13 +22,13 @@ public class GondorBiomeEventPool {
                 new WildSpawnEventData(GondorianNpcClassPool.LEADER, new PartyMember(GondorianNpcClassPool.SOLDIER, 2, 3))
         ));
 
-        PEASANT_FIEF = new BiomeEventData(false, List.of(
+        PEASANT_FIEF = new BiomeEventData(List.of(
                 new WildSpawnEventData(GondorianNpcClassPool.MILITIA, new PartyMember(GondorianNpcClassPool.MILITIA, 0, 2)).withWeight(6),
                 new WildSpawnEventData(GondorianNpcClassPool.SOLDIER, new PartyMember(GondorianNpcClassPool.MILITIA, 1, 2)).withWeight(3),
                 new WildSpawnEventData(GondorianNpcClassPool.KNIGHT)
         ));
 
-        OSGILIATH = new BiomeEventData(false, List.of(
+        OSGILIATH = new BiomeEventData(List.of(
                 new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(4),
                 new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(3),
                 new WildSpawnEventData(MordorNpcClassPool.WARRIOR, new PartyMember(MordorNpcClassPool.MILITIA, 1, 2)).withWeight(2),

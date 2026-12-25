@@ -26,7 +26,7 @@ public class LostMount {
     private static final String STEERED_KEY = "SteeredLostMount";
     // Ticks after which it lets the mount go
     private static final int PATIENCE = 600;
-    // Those in an unloaded chunk when their rider went for good, set loose as they load
+    // Those in an unloaded chunk when their rider let them go, set loose as they load
     private static final AttachmentType<Set<UUID>> LEFT_BEHIND = AttachmentRegistry.create(MiddleEarth.id("mounts_left_behind"), builder -> builder.persistent(Uuids.SET_CODEC).initializer(HashSet::new));
 
     private @Nullable LazyEntityReference<MobEntity> mount;
@@ -69,35 +69,32 @@ public class LostMount {
         return mount.isAlive() && mount.hasSaddleEquipped();
     }
 
-    void tick(NpcEntity npc) {
+    void tick(ServerWorld world, NpcEntity npc) {
         if(mount == null)
             return;
         MobEntity found = get(npc);
-        if(npc.hasVehicle() || found != null && !found.isAlive())
+        if(found != null && (!found.isAlive() || npc.getVehicle() == found))
             mount = null;
-        else if(--left <= 0 && found != null)
-            letGo(npc);
+        else if(--left <= 0)
+            letGo(world, npc);
     }
 
-    // Its rider is gone for good
-    void leaveBehind(ServerWorld world, NpcEntity npc) {
-        if(steered && mount != null && get(npc) == null)
-            world.getAttachedOrCreate(LEFT_BEHIND).add(mount.getUuid());
-        letGo(npc);
-    }
-
-    // The one who steered it sets it loose
-    void letGo(NpcEntity npc) {
-        MobEntity lost = get(npc);
+    // The one who steered it sets it loose, at once or as it loads
+    void letGo(ServerWorld world, NpcEntity npc) {
+        if(mount != null && steered) {
+            MobEntity found = get(npc);
+            if(found != null)
+                setLoose(found, npc.enemy());
+            else
+                world.getAttachedOrCreate(LEFT_BEHIND).add(mount.getUuid());
+        }
         mount = null;
-        if(steered && lost != null)
-            setLoose(lost, npc);
     }
 
     // Unless someone else is on it by then
-    private static void setLoose(MobEntity lost, @Nullable NpcEntity rider) {
+    private static void setLoose(MobEntity lost, @Nullable LivingEntity enemy) {
         if(isUsable(lost) && lost.getControllingPassenger() == null)
-            Mount.release(lost, rider);
+            Mount.release(lost, enemy);
     }
 
     void write(WriteView view) {

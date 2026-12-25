@@ -12,7 +12,7 @@ public class GundabadBiomeEventPool {
     public final static BiomeEventData SCOUTS;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(GundabadNpcClassPool.GOBLIN).withWeight(6),
                 new WildSpawnEventData(GundabadNpcClassPool.SCOUT).withWeight(7),
                 new WildSpawnEventData(GundabadNpcClassPool.MILITIA).withWeight(6),
@@ -22,7 +22,7 @@ public class GundabadBiomeEventPool {
                 new WildSpawnEventData(GundabadNpcClassPool.LEADER, new PartyMember(GundabadNpcClassPool.WARRIOR, 2, 3))
         ));
 
-        SCOUTS = new BiomeEventData(false, List.of(
+        SCOUTS = new BiomeEventData(List.of(
                 new WildSpawnEventData(GundabadNpcClassPool.SCOUT).withWeight(4),
                 new WildSpawnEventData(GundabadNpcClassPool.MILITIA).withWeight(3),
                 new WildSpawnEventData(GundabadNpcClassPool.WARRIOR).withWeight(2),

@@ -5,6 +5,7 @@ import net.minecraft.entity.ai.goal.TrackTargetGoal;
 import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
+import net.sevenstars.middleearth.features.npcs.NpcTargets;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -43,7 +44,7 @@ public class SearchGoal extends TrackTargetGoal {
     private @Nullable LivingEntity audible() {
         if(npc.getRandom().nextInt(CHANCE) != 0)
             return null;
-        return NpcAlarm.pick(npc, npc.getEntityWorld().getNonSpectatingEntities(NpcEntity.class, npc.getBoundingBox().expand(HEARING)).stream()).orElse(null);
+        return NpcTargets.pick(npc, npc.getEntityWorld().getNonSpectatingEntities(NpcEntity.class, npc.getBoundingBox().expand(HEARING)).stream()).orElse(null);
     }
 
     @Override

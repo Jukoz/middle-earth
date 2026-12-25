@@ -62,12 +62,12 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
             mount.equipStack(EquipmentSlot.BODY, stack.copy());
             mount.setEquipmentDropChance(EquipmentSlot.BODY, 0f);
         });
-        if(mount instanceof AbstractHorseEntity horse) {
+        if(mount instanceof AbstractBeastEntity beast)
+            beast.tameBeast(rider);
+        else if(mount instanceof AbstractHorseEntity horse) {
             horse.setTame(true);
             horse.setOwner(rider);
         }
-        if(mount instanceof AbstractBeastEntity beast)
-            beast.tameBeast(rider);
         rider.startRiding(mount, true, true);
         world.spawnEntity(mount);
 
@@ -83,8 +83,8 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
         }
     }
 
-    // Undoes what spawn gave the mount, once its rider is dead or lets it go
-    public static void release(LivingEntity mount, @Nullable NpcEntity rider) {
+    // Undoes what spawn gave the mount, once its rider is dead or lets it go. The enemy is the rider's
+    public static void release(LivingEntity mount, @Nullable LivingEntity enemy) {
         mount.equipStack(EquipmentSlot.SADDLE, ItemStack.EMPTY);
         mount.equipStack(EquipmentSlot.BODY, ItemStack.EMPTY);
         if(mount instanceof AbstractHorseEntity horse) {
@@ -92,7 +92,7 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
             horse.setOwner(null);
         }
         if(mount instanceof AbstractBeastEntity beast)
-            beast.release(rider);
+            beast.release(enemy);
     }
 
     // Rides along with the chance, otherwise the seat stays empty

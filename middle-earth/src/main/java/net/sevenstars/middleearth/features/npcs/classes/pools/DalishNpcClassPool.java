@@ -108,7 +108,6 @@ public class DalishNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.DALISH_LONGBOW)
                     .add(Items.BOW))
-                .none(EquipmentSlot.OFFHAND)
                 .sidearm(Gear.pool()
                     .add(WeaponItemsME.DALISH_DAGGER, 2)
                     .add(WeaponItemsME.DALISH_SWORD))));

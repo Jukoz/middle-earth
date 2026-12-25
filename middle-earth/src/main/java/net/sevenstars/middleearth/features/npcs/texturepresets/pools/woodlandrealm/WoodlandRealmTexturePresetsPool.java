@@ -61,7 +61,6 @@ public class WoodlandRealmTexturePresetsPool {
                 )));
 
     private static final TexturePreset ELITE_PRESET = MALE_PRESET
-            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR)
             .withMaterials(CharacterMaterialTypes.HAIR,
                 CharacterMaterialsRegistryME.Hair.RED_SILVER,
@@ -97,14 +96,6 @@ public class WoodlandRealmTexturePresetsPool {
     )));
 
     public static final RegistryKey<TexturePresetDataPool> COMMANDER = POOL.define("commander", new TexturePresetDataPool(Map.of(
-        EntityCategories.MALE, WeightedPool.of(ELITE_PRESET.withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
-                        new Weighted<>(TexturePreset.EMPTY, 30),
-                        new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 1),
-                        new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_RIGHT, 1)
-                )))
-    )));
-
-    public static final RegistryKey<TexturePresetDataPool> WARDEN_OF_THE_GLADE = POOL.define("warden_of_the_glade", new TexturePresetDataPool(Map.of(
         EntityCategories.MALE, WeightedPool.of(ELITE_PRESET.withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
                         new Weighted<>(TexturePreset.EMPTY, 30),
                         new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 1),

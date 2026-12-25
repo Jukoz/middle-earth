@@ -18,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 // The smash from wind-up to landing, whoever began it. Server side only
-class CaveTrollSlam {
-    // Ticks. A charge lasts as long, so the slam lands as it ends
+class CaveTrollSmash {
+    // Ticks. A charge lasts as long, so the smash lands as it ends
     static final int WINDUP = 30;
     // Ticks into the smash animation where the downswing starts
     static final int DOWNSWING_TICK = 27;
@@ -34,13 +34,8 @@ class CaveTrollSlam {
     // Null when a player or the troll itself began it
     private @Nullable MobEntity rider;
 
-    CaveTrollSlam(CaveTrollEntity troll) {
+    CaveTrollSmash(CaveTrollEntity troll) {
         this.troll = troll;
-    }
-
-    // A player's strength comes from how long the jump was held
-    void windUp() {
-        windUp(troll.getRandom().nextBetween(75, 125));
     }
 
     void windUp(float strength) {
@@ -54,7 +49,7 @@ class CaveTrollSlam {
         if(!troll.isSmashing()) {
             return;
         }
-        // With its rider gone, the slam and the charge would hit that one's friends
+        // With its rider gone, the smash and the charge would hit that one's friends
         if(rider != null && troll.getMobRider() != rider) {
             troll.setSmashing(false);
             troll.setCharging(false);
@@ -64,7 +59,7 @@ class CaveTrollSlam {
         }
     }
 
-    // Cuts a charge short with the slam
+    // Cuts a charge short with the smash
     void skip() {
         if(troll.isCharging() && troll.isSmashing() && troll.age - startedAt < DOWNSWING_TICK) {
             troll.setCharging(false);

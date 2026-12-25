@@ -4,9 +4,9 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.util.Hand;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 
 // Raises the off-hand shield against a shooter and lowers it within reach, so that the melee goal can strike
 // Holds no control, as the melee goal keeps walking and striking with the shield up. Vanilla has no goal that raises a shield
@@ -18,7 +18,7 @@ public class ShieldGoal extends Goal {
     }
 
     private static boolean shoots(LivingEntity target) {
-        return target instanceof RangedAttackMob || target.isHolding(stack -> stack.getItem() instanceof RangedWeaponItem);
+        return target instanceof RangedAttackMob || target.isHolding(Gear::isRanged);
     }
 
     private boolean wants() {

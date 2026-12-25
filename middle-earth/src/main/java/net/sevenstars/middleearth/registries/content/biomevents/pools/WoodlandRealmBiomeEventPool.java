@@ -12,7 +12,7 @@ public class WoodlandRealmBiomeEventPool {
     public final static BiomeEventData SCOUTS;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(WoodlandRealmNpcClassPool.HUNTER, new PartyMember(WoodlandRealmNpcClassPool.HUNTER, 0, 2)).withWeight(7),
                 new WildSpawnEventData(WoodlandRealmNpcClassPool.RANGER, new PartyMember(WoodlandRealmNpcClassPool.RANGER, 0, 2)).withWeight(5),
                 new WildSpawnEventData(WoodlandRealmNpcClassPool.LANCER).withWeight(3),
@@ -20,7 +20,7 @@ public class WoodlandRealmBiomeEventPool {
                 new WildSpawnEventData(WoodlandRealmNpcClassPool.WARDEN_OF_THE_GLADE)
         ));
 
-        SCOUTS = new BiomeEventData(false, List.of(
+        SCOUTS = new BiomeEventData(List.of(
                 new WildSpawnEventData(WoodlandRealmNpcClassPool.RANGER, new PartyMember(WoodlandRealmNpcClassPool.RANGER, 1, 2)).withWeight(4),
                 new WildSpawnEventData(WoodlandRealmNpcClassPool.SENTINEL).withWeight(3),
                 new WildSpawnEventData(WoodlandRealmNpcClassPool.NIGHTSHADE).requireNight().lightShouldBeAtMost(7)

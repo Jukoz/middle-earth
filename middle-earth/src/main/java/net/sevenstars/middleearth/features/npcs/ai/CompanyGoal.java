@@ -2,8 +2,8 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
-import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcTargets;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -34,7 +34,7 @@ public class CompanyGoal extends Goal {
     }
 
     private boolean waits() {
-        return npc.fights() && !npc.holdsRanged() && NpcAlarm.isAhead(npc, npc.getTarget());
+        return npc.fights() && !npc.holdsRanged() && NpcTargets.isAhead(npc, npc.getTarget());
     }
 
     @Override

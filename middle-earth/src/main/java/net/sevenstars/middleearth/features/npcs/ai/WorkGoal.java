@@ -23,7 +23,7 @@ import java.util.Optional;
 public class WorkGoal extends BoutGoal {
     private static final int BOUT = 100;
     // Ticks between strokes, and after one in this many, at which it rests
-    private static final int QUICK = 10, REST = 25, REST_SPREAD = 20, RUN = 6;
+    private static final int QUICK = 10, REST = 25, REST_MAX = 45, RUN = 6;
     // A stall with no animal this near its cell is not worked
     private static final int STALL_REACH = 3;
 
@@ -36,12 +36,12 @@ public class WorkGoal extends BoutGoal {
     }
 
     @Override
-    protected boolean finds(BlockPos place) {
+    protected boolean finds() {
         World world = npc.getEntityWorld();
-        Optional<NpcJob.Work> work = NpcSchedule.atTrade(npc) ? npc.identity().job().flatMap(job -> job.value().work()) : npc.duties().work(world.getBlockState(place));
+        Optional<NpcJob.Work> work = NpcSchedule.atTrade(npc) ? npc.identity().job().flatMap(job -> job.value().work()) : npc.duties().work(world.getBlockState(link));
         if(work.isEmpty())
             return false;
-        block = struck(world, place, work.get().stall());
+        block = struck(world, link, work.get().stall());
         tool = work.get().tool();
         return block != null;
     }
@@ -67,7 +67,7 @@ public class WorkGoal extends BoutGoal {
         BlockSoundGroup sound = world.getBlockState(block).getSoundGroup();
         // As vanilla's hit while mining
         world.playSound(null, block, sound.getHitSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1) / 8, sound.getPitch() * 0.5f);
-        return npc.getRandom().nextInt(RUN) == 0 ? REST + npc.getRandom().nextInt(REST_SPREAD + 1) : QUICK;
+        return npc.getRandom().nextInt(RUN) == 0 ? npc.getRandom().nextBetween(REST, REST_MAX) : QUICK;
     }
 
     // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass. Null with no animal about

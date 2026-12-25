@@ -12,7 +12,7 @@ public class LothlorienBiomeEventPool {
     public final static BiomeEventData SCOUTS;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(LorienNpcClassPool.CIVILIAN).withWeight(10).shouldSpawnAbove(64),
                 new WildSpawnEventData(LorienNpcClassPool.RANGER, new PartyMember(LorienNpcClassPool.RANGER, 0, 2)).withWeight(9).shouldSpawnAbove(64),
                 new WildSpawnEventData(LorienNpcClassPool.WARRIOR, new PartyMember(LorienNpcClassPool.WARRIOR, 0, 2)).withWeight(7).shouldSpawnAbove(64),
@@ -21,7 +21,7 @@ public class LothlorienBiomeEventPool {
                 new WildSpawnEventData(LorienNpcClassPool.EGLADIL_COMMANDER).shouldSpawnAbove(64)
         ));
 
-        SCOUTS = new BiomeEventData(false, List.of(
+        SCOUTS = new BiomeEventData(List.of(
                 new WildSpawnEventData(LorienNpcClassPool.RANGER, new PartyMember(LorienNpcClassPool.RANGER, 1, 2)).withWeight(4).shouldSpawnAbove(64),
                 new WildSpawnEventData(LorienNpcClassPool.SENTINEL).shouldSpawnAbove(64)
         ));

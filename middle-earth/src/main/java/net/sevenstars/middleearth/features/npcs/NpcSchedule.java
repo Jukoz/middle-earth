@@ -104,11 +104,12 @@ public class NpcSchedule {
         NpcIdentity identity = npc.identity();
         BlockPos head = bed.get();
         long time = npc.getEntityWorld().getTimeOfDay();
-        if(identity.npcClass().value().shunsSun())
-            return day.get(time + (npc.isGuard() && offset(head) % LOOKOUTS == 0 ? 0 : half) - offset(head));
         return switch(identity.routine()) {
             case OUTLAW -> Activity.IDLE;
-            case DAY, TIMID_DAY -> day.get(time - offset(head));
+            case DAY, TIMID_DAY -> {
+                boolean lookout = npc.isGuard() && offset(head) % LOOKOUTS == 0;
+                yield day.get(time + (identity.npcClass().value().shunsSun() && !lookout ? half : 0) - offset(head));
+            }
             case SHIFTS -> {
                 // The second watch is the first half a period later. A watch comes on duty on the hour and goes off late by its bed's offset, so one is always on
                 long shifted = time + (npc.household().watch().orElse(Watch.FIRST) == Watch.SECOND ? half : 0);
@@ -158,8 +159,8 @@ public class NpcSchedule {
             chaseCentre(npc).ifPresentOrElse(centre -> npc.setPositionTarget(centre, CHASE_RADIUS), npc::clearPositionTarget);
             return;
         }
-        if(activity(npc) == null) {
-            // Not a resident: a wild NPC loiters round where it was born or left. An egg or a summon keeps the home it was given
+        if(!npc.isResident()) {
+            // A wild NPC loiters round where it was born or left. An egg or a summon keeps the home it was given
             if(npc.isWild())
                 npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
             return;

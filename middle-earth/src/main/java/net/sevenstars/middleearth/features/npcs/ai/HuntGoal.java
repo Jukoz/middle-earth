@@ -5,7 +5,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.settlement.Duties;
@@ -27,7 +26,7 @@ public class HuntGoal extends BoutGoal {
     }
 
     @Override
-    protected boolean finds(BlockPos place) {
+    protected boolean finds() {
         prey = npc.duties().doing(Duties.Kind.HUNT) ? npc.closest(getServerWorld(npc), Errands.prey(npc, npc.getBoundingBox().expand(RANGE)), RANGE) : null;
         return prey != null;
     }

@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.npcs.classes.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EquipmentSlot;
@@ -27,16 +28,24 @@ import java.util.Optional;
 public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots, Optional<WeightedPool<List<ItemStack>>> sidearm) {
     // Optional codec: an empty stack is a weighted "nothing"
     private static final Codec<WeightedPool<List<ItemStack>>> POOL_CODEC = WeightedPool.createNonEmptyCodec(Codecs.nonEmptyList(ItemStack.OPTIONAL_CODEC.listOf()));
-    public static final Codec<Gear> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final Codec<Gear> CODEC = RecordCodecBuilder.<Gear>create(instance -> instance.group(
             Codec.unboundedMap(EquipmentSlot.CODEC, POOL_CODEC).fieldOf("slots").forGetter(gear -> gear.slots()),
             POOL_CODEC.optionalFieldOf("sidearm").forGetter(gear -> gear.sidearm())
-    ).apply(instance, (slots, sidearm) -> new Gear(slots, sidearm)));
+    ).apply(instance, (slots, sidearm) -> new Gear(slots, sidearm))).validate(Gear::check);
 
     // No slots
     public static final Gear EMPTY = new Gear(Map.of(), Optional.empty());
 
     public Gear {
         slots = Collections.unmodifiableMap(new LinkedHashMap<>(slots));
+    }
+
+    private static DataResult<Gear> check(Gear gear) {
+        WeightedPool<List<ItemStack>> mainHand = gear.slots.get(EquipmentSlot.MAINHAND);
+        boolean ranged = mainHand != null && mainHand.getEntries().stream().flatMap(row -> row.value().stream()).anyMatch(Gear::isRanged);
+        if(ranged != gear.sidearm.isPresent())
+            return DataResult.error(() -> ranged ? "Gear can roll a bow or a crossbow but has no sidearm" : "Gear has a sidearm but no bow or crossbow to go with it");
+        return DataResult.success(gear);
     }
 
     // A slot the other gear lists replaces this one's, so each slot is equipped once. So does its sidearm
@@ -117,11 +126,7 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots, Opti
         }
 
         public Gear build() {
-            WeightedPool<List<ItemStack>> mainHand = slots.get(EquipmentSlot.MAINHAND);
-            boolean ranged = mainHand != null && mainHand.getEntries().stream().flatMap(row -> row.value().stream()).anyMatch(Gear::isRanged);
-            if(ranged != sidearm.isPresent())
-                throw new IllegalStateException(ranged ? "Gear can roll a bow or a crossbow but has no sidearm" : "Gear has a sidearm but no bow or crossbow to go with it");
-            return new Gear(slots, sidearm);
+            return check(new Gear(slots, sidearm)).getOrThrow();
         }
     }
 }

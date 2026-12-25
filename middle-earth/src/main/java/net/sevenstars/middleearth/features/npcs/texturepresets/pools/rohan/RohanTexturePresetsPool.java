@@ -100,7 +100,6 @@ public class RohanTexturePresetsPool {
 
     private static final TexturePreset LORD_PRESET = MALE_PRESET
         .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT)
-        .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
         .withMaterials(CharacterMaterialTypes.HAIR,
             CharacterMaterialsRegistryME.Hair.STRAW_SILVER,
             CharacterMaterialsRegistryME.Hair.STRAW_GOLD,
@@ -110,10 +109,6 @@ public class RohanTexturePresetsPool {
             CharacterMaterialsRegistryME.Hair.DIRTY_BLONDE_GOLD,
             CharacterMaterialsRegistryME.Hair.GINGER_SILVER,
             CharacterMaterialsRegistryME.Hair.GINGER_GOLD)
-        .withPatterns(NpcRenderedPart.HAIR,
-            CharacterPatternsRegistryME.Hairs.Hair.SHORT,
-            CharacterPatternsRegistryME.Hairs.Hair.LONG,
-            CharacterPatternsRegistryME.Hairs.Hair.UNCUT)
         .withPatterns(NpcRenderedPart.SCAR, WeightedPool.of(
             new Weighted<>(TexturePreset.EMPTY, 2),
             new Weighted<>(CharacterPatternsRegistryME.Skins.Scar.EYE_LEFT, 1),

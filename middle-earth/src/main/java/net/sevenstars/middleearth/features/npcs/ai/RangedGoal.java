@@ -118,21 +118,14 @@ public class RangedGoal extends Goal {
         boolean inRange = squaredDistance <= SQUARED_RANGE && targetSeeingTicker >= SEEN;
         if(inRange) {
             npc.getNavigation().stop();
-            combatTicks++;
-        } else {
-            if(--repath <= 0)
-                closeIn(target);
-            combatTicks = 0;
-        }
-        if(combatTicks >= STRAFE) {
-            // Held for a friend, it keeps circling one way to find a clear line
-            if(held <= 0 && npc.getRandom().nextFloat() < 0.3)
-                movingToLeft = !movingToLeft;
-            if(npc.getRandom().nextFloat() < 0.3)
-                backward = !backward;
-            combatTicks = 0;
-        }
-        if(inRange) {
+            if(++combatTicks >= STRAFE) {
+                // Held for a friend, it keeps circling one way to find a clear line
+                if(held <= 0 && npc.getRandom().nextFloat() < 0.3)
+                    movingToLeft = !movingToLeft;
+                if(npc.getRandom().nextFloat() < 0.3)
+                    backward = !backward;
+                combatTicks = 0;
+            }
             if(squaredDistance > SQUARED_RANGE * 0.75f)
                 backward = false;
             else if(squaredDistance < SQUARED_RANGE * 0.25f)
@@ -142,8 +135,12 @@ public class RangedGoal extends Goal {
             if(npc.getControllingVehicle() instanceof MobEntity mount)
                 mount.lookAtEntity(target, 30, 30);
             npc.lookAtEntity(target, 30, 30);
-        } else
+        } else {
+            if(--repath <= 0)
+                closeIn(target);
+            combatTicks = 0;
             npc.getLookControl().lookAt(target, 30, 30);
+        }
         if(!npc.isUsingItem()) {
             if(--cooldown <= 0 && targetSeeingTicker >= UNSEEN)
                 npc.setCurrentHand(Hand.MAIN_HAND);

@@ -13,14 +13,14 @@ public class LongbeardsBiomeEventPool {
     public final static BiomeEventData GREY_PLAINS;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(EreborNpcClassPool.MILITIA, new PartyMember(EreborNpcClassPool.MILITIA, 0, 2)).withWeight(6),
                 new WildSpawnEventData(EreborNpcClassPool.SOLDIER, new PartyMember(EreborNpcClassPool.MILITIA, 1, 2)).withWeight(5),
                 new WildSpawnEventData(EreborNpcClassPool.VETERAN).withWeight(2),
                 new WildSpawnEventData(EreborNpcClassPool.ELITE)
         ));
 
-        GREY_PLAINS = new BiomeEventData(false, List.of(
+        GREY_PLAINS = new BiomeEventData(List.of(
                 new WildSpawnEventData(EreborNpcClassPool.MILITIA).withWeight(4).lightShouldBeAtLeast(5),
                 new WildSpawnEventData(EreborNpcClassPool.SOLDIER, new PartyMember(EreborNpcClassPool.MILITIA, 1, 2)).withWeight(3).lightShouldBeAtLeast(5),
                 new WildSpawnEventData(EreborNpcClassPool.VETERAN).lightShouldBeAtLeast(5),

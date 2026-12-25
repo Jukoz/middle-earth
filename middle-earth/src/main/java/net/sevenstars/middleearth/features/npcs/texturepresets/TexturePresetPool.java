@@ -9,7 +9,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-// Must not touch TexturePresetsRegistry: it reads every pool while it initialises
 public class TexturePresetPool {
     private final RegistryKey<Faction> faction;
     private final Map<RegistryKey<TexturePresetDataPool>, TexturePresetDataPool> presets = new LinkedHashMap<>();

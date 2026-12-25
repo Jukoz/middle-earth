@@ -11,7 +11,7 @@ public class ShireBiomeEventPool {
     public final static BiomeEventData DEFAULT;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(ShireNpcClassPool.PEASANT).withWeight(12),
                 new WildSpawnEventData(ShireNpcClassPool.MILITIA, new PartyMember(ShireNpcClassPool.MILITIA, 0, 2)).withWeight(3),
                 new WildSpawnEventData(ShireNpcClassPool.SHIRRIFF)

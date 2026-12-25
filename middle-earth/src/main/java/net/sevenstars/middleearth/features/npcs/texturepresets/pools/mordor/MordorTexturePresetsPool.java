@@ -18,7 +18,7 @@ import java.util.Map;
 public class MordorTexturePresetsPool {
     public static final TexturePresetPool POOL = new TexturePresetPool(FactionRegistry.MORDOR);
 
-    private static final TexturePreset BASE_PRESET = TexturePreset.BLANK
+    private static final TexturePreset ORC_PRESET = TexturePreset.BLANK
         .withMaterials(CharacterMaterialTypes.SKIN,
             CharacterMaterialsRegistryME.Skin.BROWN,
             CharacterMaterialsRegistryME.Skin.GREY,
@@ -32,7 +32,14 @@ public class MordorTexturePresetsPool {
         .withMaterials(CharacterMaterialTypes.HAIR,
             CharacterMaterialsRegistryME.Hair.DARK_BROWN_ALMANDINE,
             CharacterMaterialsRegistryME.Hair.GREASY_ALMANDINE,
-            CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE);
+            CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE)
+        .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM)
+        .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
+            new Weighted<>(TexturePreset.EMPTY, 2),
+            new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
+            new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED, 1),
+            new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS, 1)
+        ));
 
     private static final TexturePreset BLACK_NUMENOREAN_PRESET = TexturePreset.BLANK
         .withMaterials(CharacterMaterialTypes.EYE, CharacterMaterialsRegistryME.Eye.BROWN)
@@ -55,18 +62,7 @@ public class MordorTexturePresetsPool {
             new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.SHORT, 1)
         ));
 
-    private static final TexturePreset ORC_PRESET = BASE_PRESET
-        .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM)
-        .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
-            new Weighted<>(TexturePreset.EMPTY, 2),
-            new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
-            new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED, 1),
-            new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS, 1)
-        ));
-
     private static final TexturePreset BLACK_URUK_PRESET = ORC_PRESET
-        .withPatterns(NpcRenderedPart.HEAD, WeightedPool.empty())
-        .withPatterns(NpcRenderedPart.EYE, WeightedPool.empty())
         .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT)
         .withMaterials(CharacterMaterialTypes.HAIR,
             CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD,

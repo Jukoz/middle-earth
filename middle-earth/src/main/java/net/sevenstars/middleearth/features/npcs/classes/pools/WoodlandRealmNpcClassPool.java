@@ -40,10 +40,6 @@ public class WoodlandRealmNpcClassPool {
         .add(EquipmentItemsME.ELVEN_BOOTS)
         .add(EquipmentItemsME.TRAVELLING_BOOTS);
 
-    private static final GearPool NIGHTSHADE_HEAD = Gear.pool()
-        .none()
-        .add(EquipmentItemsME.WARRIOR_OF_THE_NIGHTSHADE_HELMET, 3);
-
     private static final GearPool COMMANDER_HEAD = Gear.pool()
         .none()
         .add(EquipmentItemsME.WOODLAND_REALM_COMMANDER_HELMET, 2);
@@ -157,7 +153,9 @@ public class WoodlandRealmNpcClassPool {
 
     public static final RegistryKey<NpcClass> NIGHTSHADE = POOL.define("nightshade", NpcClass.builder(RaceRegistry.ELF, WoodlandRealmTexturePresetsPool.NIGHTSHADE, NpcClass.KNIGHT_XP, Routine.SHIFTS)
             .gear(Gear.builder()
-                .add(EquipmentSlot.HEAD, NIGHTSHADE_HEAD)
+                .add(EquipmentSlot.HEAD, Gear.pool()
+                    .none()
+                    .add(EquipmentItemsME.WARRIOR_OF_THE_NIGHTSHADE_HELMET, 3))
                 .add(EquipmentSlot.CHEST, EquipmentItemsME.WARRIOR_OF_THE_NIGHTSHADE_CHESTPLATE)
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.WARRIOR_OF_THE_NIGHTSHADE_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.WARRIOR_OF_THE_NIGHTSHADE_BOOTS)
@@ -206,7 +204,7 @@ public class WoodlandRealmNpcClassPool {
                     .add(WeaponItemsME.WOODLAND_REALM_NOBLE_DAGGER))
                 .sidearm(WeaponItemsME.WOODLAND_REALM_NOBLE_SWORD), 2));
 
-    public static final RegistryKey<NpcClass> WARDEN_OF_THE_GLADE = POOL.define("warden_of_the_glade", NpcClass.builder(RaceRegistry.ELF, WoodlandRealmTexturePresetsPool.WARDEN_OF_THE_GLADE, NpcClass.LEADER_XP, Routine.SHIFTS)
+    public static final RegistryKey<NpcClass> WARDEN_OF_THE_GLADE = POOL.define("warden_of_the_glade", NpcClass.builder(RaceRegistry.ELF, WoodlandRealmTexturePresetsPool.COMMANDER, NpcClass.LEADER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none()

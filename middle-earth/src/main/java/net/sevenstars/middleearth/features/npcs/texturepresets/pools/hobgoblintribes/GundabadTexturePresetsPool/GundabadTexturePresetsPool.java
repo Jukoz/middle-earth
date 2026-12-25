@@ -18,7 +18,7 @@ import java.util.Map;
 public class GundabadTexturePresetsPool {
     public static final TexturePresetPool POOL = new TexturePresetPool(FactionRegistry.HOBGOBLIN_TRIBES_GUNDABAD);
 
-    private static final TexturePreset BASE_PRESET = TexturePreset.BLANK
+    private static final TexturePreset GOBLIN_PRESET = TexturePreset.BLANK
             .withMaterials(CharacterMaterialTypes.SKIN,
                 CharacterMaterialsRegistryME.Skin.PALE_WHITE,
                 CharacterMaterialsRegistryME.Skin.LIGHT_GREY)
@@ -31,9 +31,7 @@ public class GundabadTexturePresetsPool {
             .withMaterials(CharacterMaterialTypes.HAIR,
                 CharacterMaterialsRegistryME.Hair.GREASY_COPPER,
                 CharacterMaterialsRegistryME.Hair.GRAY_BEADS,
-                CharacterMaterialsRegistryME.Hair.GRAY_COPPER);
-
-    private static final TexturePreset GOBLIN_PRESET = BASE_PRESET
+                CharacterMaterialsRegistryME.Hair.GRAY_COPPER)
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM)
             .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
                 new Weighted<>(TexturePreset.EMPTY, 3),
@@ -43,8 +41,6 @@ public class GundabadTexturePresetsPool {
             ));
 
     private static final TexturePreset HOBGOBLIN_PRESET = GOBLIN_PRESET
-            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.empty())
-            .withPatterns(NpcRenderedPart.EYE, WeightedPool.empty())
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT);
 
     public static final RegistryKey<TexturePresetDataPool> GOBLIN = POOL.define("goblin", new TexturePresetDataPool(Map.of(

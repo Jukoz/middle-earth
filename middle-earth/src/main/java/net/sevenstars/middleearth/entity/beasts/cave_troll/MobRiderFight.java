@@ -44,8 +44,8 @@ class MobRiderFight {
     }
 
     private void finishBlow(float yaw, double gap) {
-        if(gap <= SWING_REACH && !troll.slam.victims(yaw).isEmpty()) {
-            troll.slam.skip();
+        if(gap <= SWING_REACH && !troll.smash.victims(yaw).isEmpty()) {
+            troll.smash.skip();
         }
         if(!troll.isCharging()) {
             faceTowards(yaw);
@@ -55,7 +55,7 @@ class MobRiderFight {
     private void startBlow(ServerWorld world, LivingEntity target, float yaw, double gap) {
         boolean ready = troll.getChargeTimeout() == 0;
         boolean close = gap <= SWING_REACH;
-        int victims = ready ? troll.slam.victims(yaw).size() : 0;
+        int victims = ready ? troll.smash.victims(yaw).size() : 0;
         // For a crowd, for one the swing can't reach and between swings
         if(victims > 1 || victims == 1 && (!close || swingCooldown > 0)) {
             faceTowards(yaw);
@@ -72,6 +72,7 @@ class MobRiderFight {
         else if(ready && gap >= CHARGE_MIN_RANGE && gap <= CHARGE_MAX_RANGE && troll.canSee(target)) {
             faceTowards(yaw);
             troll.setCharging(true);
+            troll.setChargeTimeout(troll.maxChargeCooldown());
             troll.startSmash();
         }
     }

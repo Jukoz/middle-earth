@@ -143,7 +143,7 @@ public class NpcEntity extends PathAwareEntity {
     private @Nullable BlockPos wildHome;
     // Its leader's id, null when it leads or is alone. Not resolved, so a leader in another chunk or dead still names the party
     private @Nullable UUID party;
-    // A resident saved with a class the data no longer has: its bed is given up and it goes on its first tick
+    // A resident saved with a class the data no longer has: it gives up its bed and goes on its first tick
     private boolean classGone;
     private Race.Intelligence band = Race.Intelligence.CAREFUL;
     private boolean takesStairs;
@@ -233,7 +233,7 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     // Everything is set before it enters the world. With a bed it is a resident, and its home is set. A resident never rides
-    public static @Nullable NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcHousehold household, BlockPos pos) {
+    public static NpcEntity spawn(ServerWorld world, RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, NpcHousehold household, BlockPos pos) {
         return npcClass.value().entityType().spawn(world, npc -> {
             npc.setUp(npcClass, job, NpcNames.near(world, pos));
             npc.setHousehold(household);
@@ -377,7 +377,9 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
-        dataTracker.get(IDENTITY).ifPresent(identity -> view.put(IDENTITY_KEY, NpcIdentity.CODEC, identity));
+        // Not the one it was rolled to stand in, or it would be read as a resident of that class
+        if(!classGone)
+            dataTracker.get(IDENTITY).ifPresent(identity -> view.put(IDENTITY_KEY, NpcIdentity.CODEC, identity));
         view.put(HOUSEHOLD_KEY, NpcHousehold.CODEC, household);
         if(wildHome != null)
             view.put(WILD_HOME_KEY, BlockPos.CODEC, wildHome);
@@ -399,19 +401,24 @@ public class NpcEntity extends PathAwareEntity {
         sidearm = view.read(SIDEARM_KEY, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         stowed = view.read(STOWED_KEY, ItemStack.OPTIONAL_CODEC).orElse(null);
         lostMount.read(view);
-        // One of another race, from a summon or an edit, is dropped. A spawner names a class and a job and the rest is rolled. An egg has set its class already
-        Optional<NpcIdentity> saved = view.read(IDENTITY_KEY, NpcIdentity.CODEC).filter(identity -> isOfRace(identity.npcClass()));
-        if(saved.isPresent() && !NpcTextureData.NONE.equals(saved.get().textures()))
-            dataTracker.set(IDENTITY, saved);
-        else if(saved.isPresent() || !hasIdentity()) {
-            setUp(saved.map(NpcIdentity::npcClass).orElseGet(this::randomClass), saved.flatMap(NpcIdentity::job));
-            if(saved.isEmpty() && isResident() && getEntityWorld() instanceof ServerWorld world) {
-                Residents.vacate(world, this, world.getTime());
-                classGone = true;
-            }
-        }
+        // One of another race, from a summon or an edit, is dropped
+        restoreIdentity(view.read(IDENTITY_KEY, NpcIdentity.CODEC).filter(identity -> isOfRace(identity.npcClass())));
         // Saved at work, it takes its tool up again with the goal
         putAway();
+    }
+
+    private void restoreIdentity(Optional<NpcIdentity> saved) {
+        if(saved.isPresent()) {
+            // A spawner names a class and a job, and the rest is rolled
+            if(NpcTextureData.NONE.equals(saved.get().textures()))
+                setUp(saved.get().npcClass(), saved.get().job());
+            else
+                dataTracker.set(IDENTITY, saved);
+        // An egg has set its class already
+        } else if(!hasIdentity()) {
+            setUp(randomClass(), Optional.empty());
+            classGone = isResident();
+        }
     }
 
     // A summon or a spawner given only the id: its class came with the read, and its mount comes here
@@ -442,7 +449,7 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void mobTick(ServerWorld world) {
         super.mobTick(world);
-        lostMount.tick(this);
+        lostMount.tick(world, this);
         // Out of a fight wounds heal as a horse's do, most of them by the next day
         if(getTarget() == null && random.nextInt(900) == 0)
             heal(1);
@@ -478,22 +485,6 @@ public class NpcEntity extends PathAwareEntity {
         return onceASecond() && random.nextInt(3) == 0 && !hasVehicle();
     }
 
-    // Air empties its hand
-    public void takeUp(Item tool) {
-        if(stowed != null)
-            return;
-        stowed = getMainHandStack();
-        equipStack(EquipmentSlot.MAINHAND, new ItemStack(tool));
-    }
-
-    // Back to what it held before
-    public void putAway() {
-        if(stowed == null)
-            return;
-        equipStack(EquipmentSlot.MAINHAND, stowed);
-        stowed = null;
-    }
-
     // In the air it has no path to judge: knocked back by a blow, or on a hop
     public boolean footed() {
         return isOnGround() || isTouchingWater() || isClimbing();
@@ -508,7 +499,8 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public void tick() {
-        if(classGone) {
+        if(classGone && getEntityWorld() instanceof ServerWorld world) {
+            Residents.vacate(world, this, world.getTime());
             discard();
             return;
         }
@@ -541,7 +533,7 @@ public class NpcEntity extends PathAwareEntity {
     private Text title() {
         NpcIdentity identity = identity();
         // A trade replaces the class name and takes the faction's
-        Optional<RegistryEntry<NpcJob>> trade = identity.job().filter(job -> job.value().category() == NpcJob.Category.TRADE);
+        Optional<RegistryEntry<NpcJob>> trade = identity.job().filter(job -> job.value().isTrade());
         if(trade.isPresent())
             return Text.translatable(NpcJob.nameKey(trade.get().getKey().orElseThrow()),
                     Text.translatable(identity.npcClass().value().faction().getValue().toTranslationKey("faction")));
@@ -651,8 +643,9 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     // A blade to its bow or a bow to its blade. A command can leave it with two of a kind, and those are not swapped
+    // Nor is a tool or a load, which putAway would write the bow over
     public boolean hasSidearm() {
-        return !sidearm.isEmpty() && Gear.isRanged(sidearm) != holdsRanged();
+        return stowed == null && !sidearm.isEmpty() && Gear.isRanged(sidearm) != holdsRanged();
     }
 
     public void setSidearm(ItemStack sidearm) {
@@ -666,6 +659,22 @@ public class NpcEntity extends PathAwareEntity {
         // Vanilla does this on the next tick, after a blow struck in this one
         exchangeModifiers(held, getMainHandStack());
         sidearm = held;
+    }
+
+    // Air empties its hand
+    public void takeUp(Item tool) {
+        if(stowed != null)
+            return;
+        stowed = getMainHandStack();
+        equipStack(EquipmentSlot.MAINHAND, new ItemStack(tool));
+    }
+
+    // Back to what it held before
+    public void putAway() {
+        if(stowed == null)
+            return;
+        equipStack(EquipmentSlot.MAINHAND, stowed);
+        stowed = null;
     }
 
     // A weapon in each hand
@@ -688,6 +697,11 @@ public class NpcEntity extends PathAwareEntity {
     public boolean faces(LivingEntity target) {
         Vec3d way = target.getEntityPos().subtract(getEntityPos());
         return hasVehicle() || way.horizontalLengthSquared() < ON_TOP * ON_TOP || Vec3d.fromPolar(0, getHeadYaw()).dotProduct(way) >= 0;
+    }
+
+    // The one it fights, or else the last to strike it
+    @Nullable LivingEntity enemy() {
+        return getTarget() != null ? getTarget() : getAttacker();
     }
 
     public void strike(ServerWorld world, LivingEntity target) {
@@ -787,7 +801,7 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     public void onDeath(DamageSource source) {
         if(getControllingVehicle() instanceof LivingEntity mount)
-            Mount.release(mount, this);
+            Mount.release(mount, enemy());
         super.onDeath(source);
         if(getEntityWorld() instanceof ServerWorld world) {
             alarm.killedBy(world, this, source.getAttacker());
@@ -805,7 +819,7 @@ public class NpcEntity extends PathAwareEntity {
         // Only the rider takes its mount, which is tame and would otherwise stay for good. A passenger on its back leaves it
         if(reason == RemovalReason.DISCARDED && getControllingVehicle() instanceof MobEntity mount)
             mount.discard();
-        lostMount.leaveBehind(world, this);
+        lostMount.letGo(world, this);
     }
 
     public LostMount lostMount() {

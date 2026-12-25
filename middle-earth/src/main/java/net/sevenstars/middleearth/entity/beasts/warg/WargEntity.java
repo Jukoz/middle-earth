@@ -11,7 +11,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.*;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -293,9 +292,8 @@ public class WargEntity extends AbstractBeastEntity {
 
     // It goes on at its rider's enemy
     @Override
-    public void release(@Nullable MobEntity rider) {
-        if(rider != null)
-            this.setTarget(rider.getTarget() != null ? rider.getTarget() : rider.getAttacker());
+    public void release(@Nullable LivingEntity enemy) {
+        this.setTarget(enemy);
     }
 
     @Override

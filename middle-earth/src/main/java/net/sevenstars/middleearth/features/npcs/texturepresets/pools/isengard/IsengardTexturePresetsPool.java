@@ -20,7 +20,7 @@ import java.util.Map;
 public class IsengardTexturePresetsPool {
     public static final TexturePresetPool POOL = new TexturePresetPool(FactionRegistry.ISENGARD);
 
-    private static final TexturePreset BASE_PRESET = TexturePreset.BLANK
+    private static final TexturePreset ORC_PRESET = TexturePreset.BLANK
             .withMaterials(CharacterMaterialTypes.SKIN,
                 CharacterMaterialsRegistryME.Skin.RUST,
                 CharacterMaterialsRegistryME.Skin.RED,
@@ -35,14 +35,14 @@ public class IsengardTexturePresetsPool {
                 CharacterMaterialsRegistryME.Hair.DARK_BROWN_ALMANDINE,
                 CharacterMaterialsRegistryME.Hair.GREASY_ALMANDINE,
                 CharacterMaterialsRegistryME.Hair.BLACK_ALMANDINE)
-            .withClothes(WeightedPool.of(new ClothingPreset(
-                        TexturePreset.even(
-                            CharacterClothesRegistryME.Base.PANTS_DARK_BROWN,
-                            CharacterClothesRegistryME.Base.PANTS_BROWN,
-                            CharacterClothesRegistryME.Base.PANTS_BEIGE),
-                        TexturePreset.even(CharacterClothesRegistryME.Over.SHIRT_BURGUNDY, CharacterClothesRegistryME.Over.SHIRT_BEIGE),
-                        TexturePreset.even(CharacterClothesRegistryME.Extra.SCARF_DARK_BROWN, CharacterClothesRegistryME.Extra.SCARF_BROWN)
-                )));
+            .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM)
+            .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
+                new Weighted<>(TexturePreset.EMPTY, 2),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED, 1),
+                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS, 1)
+            ))
+            .withClothes(WeightedPool.of(new ClothingPreset(TexturePreset.even(CharacterClothesRegistryME.Base.THONG_BROWN, CharacterClothesRegistryME.Base.THONG_DARK_BROWN), WeightedPool.empty(), WeightedPool.empty())));
 
     private static final TexturePreset BLACK_NUMENOREAN_PRESET = TexturePreset.BLANK
             .withMaterials(CharacterMaterialTypes.EYE, CharacterMaterialsRegistryME.Eye.BROWN)
@@ -67,19 +67,7 @@ public class IsengardTexturePresetsPool {
                     new Weighted<>(CharacterPatternsRegistryME.Hairs.Beard.SHORT, 1)
             ));
 
-    private static final TexturePreset ORC_PRESET = BASE_PRESET
-            .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM)
-            .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
-                new Weighted<>(TexturePreset.EMPTY, 2),
-                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
-                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED, 1),
-                new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS, 1)
-            ))
-            .withClothes(WeightedPool.of(new ClothingPreset(TexturePreset.even(CharacterClothesRegistryME.Base.THONG_BROWN, CharacterClothesRegistryME.Base.THONG_DARK_BROWN), WeightedPool.empty(), WeightedPool.empty())));
-
     private static final TexturePreset BLACK_URUK_PRESET = ORC_PRESET
-            .withPatterns(NpcRenderedPart.HEAD, WeightedPool.empty())
-            .withPatterns(NpcRenderedPart.EYE, WeightedPool.empty())
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT)
             .withMaterials(CharacterMaterialTypes.HAIR,
                 CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD,

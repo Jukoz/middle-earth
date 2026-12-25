@@ -42,9 +42,9 @@ public class NpcJobs {
         context.register(MINER, trade(Items.IRON_PICKAXE));
         context.register(BEEKEEPER, trade(Items.SHEARS));
         context.register(INNKEEPER, trade(FoodItemsME.MEAT_BOWL));
-        context.register(STABLES_MASTER, NpcJob.trade(Routine.TIMID_DAY, new NpcJob.Work(FoodItemsME.SACK_OF_HORSEFEED, true)));
+        context.register(STABLES_MASTER, NpcJob.trade(new NpcJob.Work(FoodItemsME.SACK_OF_HORSEFEED, true)));
         context.register(LORD, NpcJob.duty());
-        context.register(PRISONER, new NpcJob(NpcJob.Category.DUTY, Optional.of(Routine.DAY), NpcJob.UNARMED, Optional.empty()));
+        context.register(PRISONER, new NpcJob(Optional.of(Routine.DAY), NpcJob.UNARMED, Optional.empty()));
     }
 
     private static RegistryKey<NpcJob> key(String name) {
@@ -52,6 +52,6 @@ public class NpcJobs {
     }
 
     private static NpcJob trade(Item tool) {
-        return NpcJob.trade(Routine.TIMID_DAY, new NpcJob.Work(tool, false));
+        return NpcJob.trade(new NpcJob.Work(tool, false));
     }
 }

@@ -12,7 +12,7 @@ public class TrollShawBiomeEventPool {
     public final static BiomeEventData TROLLSHAWS;
 
     static {
-        TROLLSHAWS = new BiomeEventData(false, List.of(
+        TROLLSHAWS = new BiomeEventData(List.of(
                 new WildSpawnEventData(EntitiesME.STONE_TROLL).withSameEntity(3, 256).requireNight().requireSky().withEntitySurfaceOnly(),
                 new WildSpawnEventData(EntitiesME.GREAT_HORN).withSameEntity(3, 256).requireSky(),
                 // A goblin warrior with its scouts and a gatherer

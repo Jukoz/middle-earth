@@ -2,8 +2,8 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.mob.MobEntity;
-import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcTargets;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +32,7 @@ public class RemountGoal extends Goal {
     public boolean canStart() {
         mount = npc.lostMount().boardable(npc);
         return mount != null && npc.isInRange(mount, RANGE)
-                && !npc.hasVehicle() && (npc.getTarget() == null || !NpcAlarm.isAtHand(npc, npc.getTarget()));
+                && !npc.hasVehicle() && (npc.getTarget() == null || !NpcTargets.isAtHand(npc, npc.getTarget()));
     }
 
     @Override

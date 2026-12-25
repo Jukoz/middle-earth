@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
@@ -10,12 +11,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
-import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -28,7 +27,6 @@ import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.pathing.WakeSpot;
-import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -150,15 +148,14 @@ public class Residents {
 
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {
         DynamicRegistryManager registries = world.getRegistryManager();
-        Optional<String> unusable = BedTags.unusable(registries, tag);
-        if(unusable.isPresent()) {
-            LOG.warn("Bed {} names something the data does not have: {}", bed.toShortString(), unusable.get());
+        DataResult<BedTags.Lodging> lodging = BedTags.resolve(registries, tag);
+        if(lodging.isError()) {
+            LOG.warn("Bed {} names something the data does not have: {}", bed.toShortString(), lodging.error().get().message());
             forget(world, bed);
             return;
         }
-        WeightedPool<RegistryKey<NpcClass>> nest = BedTags.nest(registries, tag).orElseThrow();
-        RegistryEntry.Reference<NpcClass> npcClass = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS).getOrThrow(tag.npcClass().orElseGet(() -> nest.get(world.random)));
-        Optional<RegistryEntry<NpcJob>> job = BedTags.job(registries, tag);
+        RegistryEntry.Reference<NpcClass> npcClass = lodging.getOrThrow().classes().get(world.random);
+        Optional<RegistryEntry<NpcJob>> job = lodging.getOrThrow().job();
         Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
         // Asked of vanilla once, never per tick
         Optional<Refuge> refuge = Spots.site(world, bed).map(start -> Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE)));
@@ -166,10 +163,6 @@ public class Residents {
         List<BlockPos> links = NpcIdentity.isGuard(npcClass.value(), job.map(RegistryEntry::value)) ? List.of() : tag.links(bed, facing);
         NpcHousehold household = new NpcHousehold(Optional.of(bed), links, refuge, tag.watch());
         NpcEntity npc = NpcEntity.spawn(world, npcClass, job, household, bed.up());
-        if(npc == null) {
-            set(world, bed, Either.right(world.getTime()));
-            return;
-        }
         // Moved beside the bed once its size is rolled: half the shipped beds have no headroom above them
         WakeSpot.beside(npc, bed).ifPresentOrElse(spot -> npc.refreshPositionAndAngles(spot.x, spot.y, spot.z, npc.getYaw(), npc.getPitch()),
                 () -> LOG.warn("No room beside bed {}", bed.toShortString()));

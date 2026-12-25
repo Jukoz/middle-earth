@@ -332,7 +332,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         }
 
         for(Entity entity : entities) {
-            if(entity != this.getOwner() && entity != this && !this.getPassengerList().contains(entity) && !this.getEntityWorld().isClient()) {
+            if(!this.isOwnSide(entity) && !this.getEntityWorld().isClient()) {
                 entity.damage((ServerWorld) this.getEntityWorld(), entity.getDamageSources().mobAttack(this), getAttackDamage());
 
                 Vec3d velocity = this.getVelocity();

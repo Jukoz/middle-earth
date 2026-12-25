@@ -84,7 +84,6 @@ public class BrigandTexturePresetsPool {
 
     private static final TexturePreset CHIEF_PRESET = MALE_PRESET
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT)
-            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
             .withMaterials(CharacterMaterialTypes.HAIR,
                 CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD,
                 CharacterMaterialsRegistryME.Hair.GREASY_GOLD,
@@ -108,11 +107,6 @@ public class BrigandTexturePresetsPool {
             ));
 
     public static final RegistryKey<TexturePresetDataPool> THUG = POOL.define("thug", new TexturePresetDataPool(Map.of(
-        EntityCategories.MALE, WeightedPool.of(MALE_PRESET),
-        EntityCategories.FEMALE, WeightedPool.of(FEMALE_PRESET)
-    )));
-
-    public static final RegistryKey<TexturePresetDataPool> MERCENARY = POOL.define("mercenary", new TexturePresetDataPool(Map.of(
         EntityCategories.MALE, WeightedPool.of(MALE_PRESET),
         EntityCategories.FEMALE, WeightedPool.of(FEMALE_PRESET)
     )));

@@ -16,7 +16,7 @@ import java.util.Set;
 
 public class NpcNavigation extends MobNavigation {
     // At 64 vanilla refused a 49 block path around a house
-    private static final float FOLLOW_RANGE = 128;
+    public static final int FOLLOW_RANGE = 128;
     // Times vanilla's count of nodes searched: from outside a keep's wall it gave up before it found the gate on the far side
     private static final float SEARCH = 4;
     // Blocks from the walker or its home point within which a block change may open or close its way

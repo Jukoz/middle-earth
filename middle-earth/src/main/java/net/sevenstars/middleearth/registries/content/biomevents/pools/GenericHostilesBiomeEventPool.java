@@ -25,9 +25,9 @@ public class GenericHostilesBiomeEventPool {
                 new WildSpawnEventData(BrigandNpcClassPool.THUG).withWeight(5).requireNight().lightShouldBeAtMost(7)
         );
 
-        BRIGANDS = new BiomeEventData(false, WILD_BRIGANDS_EASY);
+        BRIGANDS = new BiomeEventData(WILD_BRIGANDS_EASY);
 
-        ANDUIN = new BiomeEventData(false, List.of(
+        ANDUIN = new BiomeEventData(List.of(
                 new WildSpawnEventData(BrigandNpcClassPool.CHIEFTAIN, new PartyMember(BrigandNpcClassPool.THUG, 2, 3)).lightShouldBeAtMost(7),
                 new WildSpawnEventData(BrigandNpcClassPool.MERCENARY).withWeight(4).lightShouldBeAtMost(7),
                 new WildSpawnEventData(BrigandNpcClassPool.THIEF, new PartyMember(BrigandNpcClassPool.THUG, 1, 2)).withWeight(7).requireNight().lightShouldBeAtMost(7),
@@ -39,7 +39,7 @@ public class GenericHostilesBiomeEventPool {
                 new WildSpawnEventData(GoblinTownNpcClassPool.VETERAN).withWeight(2).requireNight().lightShouldBeAtMost(7)
         ));
 
-        CAVE = new BiomeEventData(false, List.of(
+        CAVE = new BiomeEventData(List.of(
             // Higher Levels
                 //Creatures
                 new WildSpawnEventData(EntitiesME.SHELOBITE_SCUTTLER)
@@ -88,6 +88,6 @@ public class GenericHostilesBiomeEventPool {
                     .withoutEntitySurfaceOnly()
                 ));
 
-        EMPTY = new BiomeEventData(false, List.of());
+        EMPTY = new BiomeEventData(List.of());
     }
 }

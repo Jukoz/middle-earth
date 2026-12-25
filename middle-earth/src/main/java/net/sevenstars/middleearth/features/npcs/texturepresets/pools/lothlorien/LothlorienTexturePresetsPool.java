@@ -55,7 +55,6 @@ public class LothlorienTexturePresetsPool {
             CharacterPatternsRegistryME.Hairs.Hair.VERY_LONG);
 
     private static final TexturePreset LORD_PRESET = MALE_PRESET
-        .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
         .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR)
         .withMaterials(CharacterMaterialTypes.HAIR,
             CharacterMaterialsRegistryME.Hair.BLONDE_GOLD,

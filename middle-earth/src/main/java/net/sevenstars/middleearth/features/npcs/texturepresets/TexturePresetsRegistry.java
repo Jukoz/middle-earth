@@ -19,24 +19,23 @@ import net.sevenstars.middleearth.features.npcs.texturepresets.pools.woodlandrea
 import java.util.List;
 
 public class TexturePresetsRegistry {
-    private static final List<TexturePresetPool> POOLS = List.of(
-            BrigandTexturePresetsPool.POOL,
-            WildGoblinTexturePresetsPool.POOL,
-            EreborTexturePresetsPool.POOL,
-            DaleTexturePresetsPool.POOL,
-            GondorTexturePresetsPool.POOL,
-            RohanTexturePresetsPool.POOL,
-            ShireTexturePresetsPool.POOL,
-            LothlorienTexturePresetsPool.POOL,
-            WoodlandRealmTexturePresetsPool.POOL,
-            MordorTexturePresetsPool.POOL,
-            GundabadTexturePresetsPool.POOL,
-            GoblinTownTexturePresetsPool.POOL,
-            MoriaTexturePresetsPool.POOL,
-            IsengardTexturePresetsPool.POOL
-    );
-
     public static void bootstrap(Registerable<TexturePresetDataPool> context) {
-        POOLS.forEach(pool -> pool.presets().forEach(context::register));
+        List<TexturePresetPool> pools = List.of(
+                BrigandTexturePresetsPool.POOL,
+                WildGoblinTexturePresetsPool.POOL,
+                EreborTexturePresetsPool.POOL,
+                DaleTexturePresetsPool.POOL,
+                GondorTexturePresetsPool.POOL,
+                RohanTexturePresetsPool.POOL,
+                ShireTexturePresetsPool.POOL,
+                LothlorienTexturePresetsPool.POOL,
+                WoodlandRealmTexturePresetsPool.POOL,
+                MordorTexturePresetsPool.POOL,
+                GundabadTexturePresetsPool.POOL,
+                GoblinTownTexturePresetsPool.POOL,
+                MoriaTexturePresetsPool.POOL,
+                IsengardTexturePresetsPool.POOL
+        );
+        pools.forEach(pool -> pool.presets().forEach(context::register));
     }
 }

@@ -23,7 +23,7 @@ public class StrollGoal extends WanderAroundFarGoal {
 
     // Vanilla checks the range and then lifts a spot inside a wall to the top of it, onto the floor above
     @Override
-    protected Vec3d getWanderTarget() {
+    protected @Nullable Vec3d getWanderTarget() {
         Vec3d target = super.getWanderTarget();
         return target == null || mob.isInPositionTargetRange(BlockPos.ofFloored(target)) ? target : null;
     }

@@ -29,7 +29,7 @@ public class OpenGoal extends Goal {
 
     private final NpcEntity npc;
     // The shut thing's cell, found by canStart
-    private BlockPos next;
+    private @Nullable BlockPos next;
     // What this goal opened, null when nothing
     private @Nullable Opening opening;
 
@@ -50,13 +50,13 @@ public class OpenGoal extends Goal {
         return next != null;
     }
 
-    private BlockPos shutAhead() {
+    private @Nullable BlockPos shutAhead() {
         Path path = npc.getNavigation().getCurrentPath();
         return path == null || path.isFinished() ? null : shutAhead(path);
     }
 
     // The next node's, or the one the npc stands in: from a doorway the walk is past the door's node, the leaf shut behind
-    private BlockPos shutAhead(Path path) {
+    private @Nullable BlockPos shutAhead(Path path) {
         int index = path.getCurrentNodeIndex();
         if(isShut(path, index))
             return path.getNodePos(index);
@@ -163,8 +163,8 @@ public class OpenGoal extends Goal {
             if(occupied)
                 LOG.debug("left {} open at {}, someone is in it", opening.block(), origin);
             else {
-                opening.kind().setOpen(npc, world, world.getBlockState(origin), origin, false);
-                LOG.debug("shut {} at {}", opening.block(), origin);
+                boolean shut = opening.kind().setOpen(npc, world, world.getBlockState(origin), origin, false);
+                LOG.debug(shut ? "shut {} at {}" : "left {} open at {}, no room to swing", opening.block(), origin);
             }
         }
         opening = null;

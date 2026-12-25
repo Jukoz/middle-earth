@@ -12,7 +12,7 @@ public class IsengardBiomeEventPool {
     public final static BiomeEventData SCOUTS;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(IsengardNpcClassPool.SNAGA).withWeight(6),
                 new WildSpawnEventData(IsengardNpcClassPool.WARRIOR, new PartyMember(IsengardNpcClassPool.SNAGA, 0, 2)).withWeight(5),
                 new WildSpawnEventData(IsengardNpcClassPool.URUK_HAI_SCOUT, new PartyMember(IsengardNpcClassPool.URUK_HAI_SCOUT, 0, 2)).withWeight(8),
@@ -22,7 +22,7 @@ public class IsengardBiomeEventPool {
                 new WildSpawnEventData(IsengardNpcClassPool.URUK_HAI_LEADER, new PartyMember(IsengardNpcClassPool.URUK_HAI_SOLDIER, 2, 3))
         ));
 
-        SCOUTS = new BiomeEventData(false, List.of(
+        SCOUTS = new BiomeEventData(List.of(
                 new WildSpawnEventData(IsengardNpcClassPool.URUK_HAI_SCOUT, new PartyMember(IsengardNpcClassPool.URUK_HAI_SCOUT, 1, 2)).withWeight(3),
                 new WildSpawnEventData(IsengardNpcClassPool.WARRIOR).withWeight(2)
         ));

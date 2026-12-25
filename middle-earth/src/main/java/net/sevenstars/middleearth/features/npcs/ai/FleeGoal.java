@@ -161,10 +161,13 @@ public class FleeGoal extends Goal {
 
     private @Nullable Path choose(LivingEntity enemy) {
         Optional<Refuge> refuge = npc.household().refuge();
-        boolean goesBack = refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc);
-        Path path = goesBack ? back(enemy, refuge.get()) : null;
-        // Nor does it stand under fire for want of a way back
-        return path == null && (!goesBack || struck()) ? away(enemy, refuge) : path;
+        if(refuge.isPresent() && !near(enemy) && !refuge.get().holds(npc)) {
+            Path path = back(enemy, refuge.get());
+            // Nor does it stand under fire for want of a way back
+            if(path != null || !struck())
+                return path;
+        }
+        return away(enemy, refuge);
     }
 
     // Towards the nearest fighter of its own, or it would bring the enemy to a neighbour

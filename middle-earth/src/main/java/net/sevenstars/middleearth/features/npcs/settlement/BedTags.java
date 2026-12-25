@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.features.npcs.settlement;
 
+import com.mojang.serialization.DataResult;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.BedPart;
@@ -12,41 +13,35 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
-import java.util.List;
 import java.util.Optional;
 
 // What a bed tag means in the data the game has
 public class BedTags {
-    public static Optional<WeightedPool<RegistryKey<NpcClass>>> nest(RegistryWrapper.WrapperLookup registries, BedTag tag) {
-        return registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).map(place -> place.value().nests().get(tag.nest()));
-    }
+    // The classes the bed can give, its override or whatever the nest rolls
+    public record Lodging(WeightedPool<RegistryEntry.Reference<NpcClass>> classes, Optional<RegistryEntry<NpcJob>> job) {}
 
-    // Empty for no job, and for a job the data does not have
-    public static Optional<RegistryEntry<NpcJob>> job(RegistryWrapper.WrapperLookup registries, BedTag tag) {
-        return tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
-    }
-
-    // The classes the bed can give: its override, or whatever the nest rolls
-    public static List<RegistryKey<NpcClass>> classes(BedTag tag, WeightedPool<RegistryKey<NpcClass>> nest) {
-        return tag.npcClass().map(List::of).orElseGet(() -> nest.getEntries().stream().map(Weighted::value).toList());
-    }
-
-    // Why nobody can live here: the first of the place, nest, job and the classes it can give that the data does not have
-    public static Optional<String> unusable(RegistryWrapper.WrapperLookup registries, BedTag tag) {
-        if(registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place()).isEmpty())
-            return Optional.of(tag.place().getValue() + " is gone");
-        Optional<WeightedPool<RegistryKey<NpcClass>>> nest = nest(registries, tag);
-        if(nest.isEmpty())
-            return Optional.of(tag.place().getValue() + " has no nest " + tag.nest().asString());
-        if(tag.job().isPresent() && job(registries, tag).isEmpty())
-            return Optional.of("job " + tag.job().get().getValue() + " is not defined");
+    // An error says why nobody can live here: the first of the place, nest, job and classes that the data does not have
+    public static DataResult<Lodging> resolve(RegistryWrapper.WrapperLookup registries, BedTag tag) {
+        Optional<RegistryEntry.Reference<Place>> place = registries.getOrThrow(DynamicRegistriesME.PLACE).getOptional(tag.place());
+        if(place.isEmpty())
+            return DataResult.error(() -> tag.place().getValue() + " is gone");
+        WeightedPool<RegistryKey<NpcClass>> nest = place.get().value().nests().get(tag.nest());
+        if(nest == null)
+            return DataResult.error(() -> tag.place().getValue() + " has no nest " + tag.nest().asString());
+        Optional<RegistryEntry<NpcJob>> job = tag.job().flatMap(registries.getOrThrow(DynamicRegistriesME.NPC_JOB)::getOptional);
+        if(tag.job().isPresent() && job.isEmpty())
+            return DataResult.error(() -> "job " + tag.job().get().getValue() + " is not defined");
         RegistryWrapper.Impl<NpcClass> defined = registries.getOrThrow(DynamicRegistriesME.NPC_CLASS);
-        return classes(tag, nest.get()).stream().filter(key -> defined.getOptional(key).isEmpty()).findFirst().map(key -> "class " + key.getValue() + " is not defined");
+        WeightedPool<RegistryKey<NpcClass>> classes = tag.npcClass().map(key -> WeightedPool.of(key)).orElse(nest);
+        for(Weighted<RegistryKey<NpcClass>> entry : classes.getEntries())
+            if(defined.getOptional(entry.value()).isEmpty())
+                return DataResult.error(() -> "class " + entry.value().getValue() + " is not defined");
+        return DataResult.success(new Lodging(classes.transform(key -> defined.getOrThrow(key)), job));
     }
 
     // A job with work, and nothing to work at. The resident still lives there
-    public static boolean needsLinks(RegistryWrapper.WrapperLookup registries, BedTag tag) {
-        return tag.links().isEmpty() && job(registries, tag).flatMap(job -> job.value().work()).isPresent();
+    public static boolean needsLinks(BedTag tag, Lodging lodging) {
+        return tag.links().isEmpty() && lodging.job().filter(job -> job.value().isTrade()).isPresent();
     }
 
     public static boolean isBedHead(BlockState state) {

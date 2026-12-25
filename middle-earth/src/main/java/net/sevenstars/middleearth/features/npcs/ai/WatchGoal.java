@@ -12,7 +12,7 @@ import java.util.EnumSet;
 
 // A guard where its duties took it stands and looks out: the way it sees furthest, rather away from the middle of the site
 public class WatchGoal extends Goal {
-    private static final int LOOK = 80, LOOK_SPREAD = 80;
+    private static final int LOOK = 80, LOOK_MAX = 160;
     private static final int WAYS = 8;
     private static final double VIEW = 16;
     // What facing straight out is worth, as a share of the full view
@@ -45,7 +45,7 @@ public class WatchGoal extends Goal {
     public void start() {
         npc.getNavigation().stop();
         at = lookout();
-        end = npc.getEntityWorld().getTime() + LOOK + npc.getRandom().nextInt(LOOK_SPREAD + 1);
+        end = npc.getEntityWorld().getTime() + npc.getRandom().nextBetween(LOOK, LOOK_MAX);
     }
 
     @Override

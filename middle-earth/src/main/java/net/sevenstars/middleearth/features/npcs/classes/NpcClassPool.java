@@ -9,7 +9,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-// Must not touch NpcRegistry: NpcRegistry reads every pool while it initialises
 public class NpcClassPool {
     private final RegistryKey<Faction> faction;
     private final Map<RegistryKey<NpcClass>, NpcClass> classes = new LinkedHashMap<>();

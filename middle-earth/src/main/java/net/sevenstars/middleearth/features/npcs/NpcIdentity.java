@@ -15,7 +15,7 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 
 import java.util.Optional;
 
-// One from an old save has no name
+// A spawner names a class and a job only, and the rest is rolled as it is read. One from an old save can lack a name
 public record NpcIdentity(RegistryEntry<NpcClass> npcClass, Optional<RegistryEntry<NpcJob>> job, Optional<String> name, NpcTextureData textures) {
     public static final Codec<NpcIdentity> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             RegistryFixedCodec.of(DynamicRegistriesME.NPC_CLASS).fieldOf("class").forGetter(NpcIdentity::npcClass),

@@ -76,7 +76,6 @@ public class LorienNpcClassPool {
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
                     .add(WeaponItemsME.LORIEN_BOW)
                     .add(WeaponItemsME.LORIEN_LONGBOW))
-                .none(EquipmentSlot.OFFHAND)
                 .sidearm(Gear.pool()
                     .add(WeaponItemsME.LORIEN_DAGGER, 2)
                     .add(WeaponItemsME.LORIEN_SWORD))));

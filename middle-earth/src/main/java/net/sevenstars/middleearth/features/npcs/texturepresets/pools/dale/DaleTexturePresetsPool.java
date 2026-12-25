@@ -88,7 +88,6 @@ public class DaleTexturePresetsPool {
 
     private static final TexturePreset LORD_PRESET = MALE_PRESET
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT)
-            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
             .withMaterials(CharacterMaterialTypes.HAIR,
                 CharacterMaterialsRegistryME.Hair.BROWN_GOLD,
                 CharacterMaterialsRegistryME.Hair.DARK_BROWN_GOLD,

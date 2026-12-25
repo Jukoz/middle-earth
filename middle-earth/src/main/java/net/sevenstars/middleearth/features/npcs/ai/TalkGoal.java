@@ -13,7 +13,7 @@ public class TalkGoal extends Goal {
     // In blocks
     private static final double RANGE = 5;
     // In ticks. A gesture opens each speech, and a pause follows it
-    private static final int TALK = 100, TALK_SPREAD = 200, SPEECH = 40, PAUSE = 10, PAUSE_SPREAD = 70;
+    private static final int TALK = 100, TALK_MAX = 300, SPEECH = 40, PAUSE = 10, PAUSE_SPREAD = 70;
 
     private final NpcEntity npc;
     private @Nullable NpcEntity mate;
@@ -46,7 +46,7 @@ public class TalkGoal extends Goal {
     @Override
     public void start() {
         long now = npc.getEntityWorld().getTime();
-        end = now + TALK + npc.getRandom().nextInt(TALK_SPREAD + 1);
+        end = now + npc.getRandom().nextBetween(TALK, TALK_MAX);
         next = now + npc.getRandom().nextInt(PAUSE_SPREAD + 1);
     }
 

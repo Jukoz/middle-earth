@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 public class FishGoal extends BoutGoal {
     private static final int BOUT = 500;
     // Ticks the line is out, and between two casts
-    private static final int WAIT = 100, WAIT_SPREAD = 80, REST = 30;
+    private static final int WAIT = 100, WAIT_MAX = 180, REST = 30;
     // Vanilla's rod with the line out, which it shows only for a player
     private static final Identifier CAST_ROD = MiddleEarth.id("fishing_rod_cast");
 
@@ -35,8 +35,8 @@ public class FishGoal extends BoutGoal {
     }
 
     @Override
-    protected boolean finds(BlockPos place) {
-        water = npc.duties().doing(Duties.Kind.FISH) ? Errands.water(npc.getEntityWorld(), place).orElse(null) : null;
+    protected boolean finds() {
+        water = npc.duties().doing(Duties.Kind.FISH) ? Errands.water(npc.getEntityWorld(), link).orElse(null) : null;
         return water != null;
     }
 
@@ -62,7 +62,7 @@ public class FishGoal extends BoutGoal {
         if(bobber == null) {
             castOut();
             npc.playSound(SoundEvents.ENTITY_FISHING_BOBBER_THROW, 0.5f, 1);
-            return WAIT + npc.getRandom().nextInt(WAIT_SPREAD + 1);
+            return npc.getRandom().nextBetween(WAIT, WAIT_MAX);
         }
         reelIn();
         npc.playSound(SoundEvents.ENTITY_FISHING_BOBBER_RETRIEVE, 0.5f, 1);

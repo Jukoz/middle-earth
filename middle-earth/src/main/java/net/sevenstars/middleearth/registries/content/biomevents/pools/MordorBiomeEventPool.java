@@ -17,7 +17,7 @@ public class MordorBiomeEventPool {
     public final static BiomeEventData DOL_GULDUR;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(MordorNpcClassPool.SNAGA).withWeight(5),
                 new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(5),
                 new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(5),
@@ -27,20 +27,20 @@ public class MordorBiomeEventPool {
                 new WildSpawnEventData(EntitiesME.CAVE_TROLL).withSameEntity(1, 256).withEntitySurfaceOnly()
         ));
 
-        NURN = new BiomeEventData(false, List.of(
+        NURN = new BiomeEventData(List.of(
                 new WildSpawnEventData(MordorNpcClassPool.SNAGA).withWeight(5),
                 new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(5),
                 new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(5),
                 new WildSpawnEventData(MordorNpcClassPool.WARRIOR).withWeight(5)
         ));
 
-        SCOUTS = new BiomeEventData(false, List.of(
+        SCOUTS = new BiomeEventData(List.of(
                 new WildSpawnEventData(MordorNpcClassPool.SCOUT, new PartyMember(MordorNpcClassPool.SCOUT, 1, 2)).withWeight(4),
                 new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(3),
                 new WildSpawnEventData(MordorNpcClassPool.WARRIOR).withWeight(2)
         ));
 
-        ITHILIEN = new BiomeEventData(false, List.of(
+        ITHILIEN = new BiomeEventData(List.of(
                 new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(4),
                 new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(3),
                 new WildSpawnEventData(MordorNpcClassPool.WARRIOR).withWeight(2),
@@ -48,7 +48,7 @@ public class MordorBiomeEventPool {
                 new WildSpawnEventData(GondorianNpcClassPool.KNIGHT)
         ));
 
-        DOL_GULDUR = new BiomeEventData(false, List.of(
+        DOL_GULDUR = new BiomeEventData(List.of(
                 new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(4),
                 new WildSpawnEventData(MordorNpcClassPool.SNAGA).withWeight(4),
                 new WildSpawnEventData(MordorNpcClassPool.DOL_GULDUR_SCOUT).withWeight(5),

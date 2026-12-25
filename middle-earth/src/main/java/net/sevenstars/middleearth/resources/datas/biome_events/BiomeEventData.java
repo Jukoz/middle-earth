@@ -19,22 +19,14 @@ import java.util.function.Predicate;
 
 public class BiomeEventData {
     public static class Fields {
-        public static final String SPAWN_DEFAULT_WHEN_UNMET = "SpawnDefaultWhenUnmet";
         public static final String WILD_SPAWNS = "WildSpawns";
     }
 
     public static final Codec<BiomeEventData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.BOOL.fieldOf(Fields.SPAWN_DEFAULT_WHEN_UNMET).forGetter(BiomeEventData::getSpawnDefaultWhenUnmet),
             Codec.list(WildSpawnEventData.CODEC).fieldOf(Fields.WILD_SPAWNS).forGetter(BiomeEventData::getWildSpawnEventDatas)
     ).apply(instance, BiomeEventData::new));
 
-    private Boolean shouldSpawnDefaultWhenUnmet;
     private List<WildSpawnEventData> wildSpawnEventDatas;
-
-    public BiomeEventData(boolean shouldSpawnDefaultWhenUnmet, List<WildSpawnEventData> wildNpcs){
-        this(wildNpcs);
-        this.shouldSpawnDefaultWhenUnmet = shouldSpawnDefaultWhenUnmet;
-    }
 
     public BiomeEventData withMoreWildSpawns(List<WildSpawnEventData> wildNpcs){
 
@@ -54,11 +46,6 @@ public class BiomeEventData {
 
     public BiomeEventData(List<WildSpawnEventData> wildNpcs){
         this.wildSpawnEventDatas = wildNpcs;
-        this.shouldSpawnDefaultWhenUnmet = false;
-    }
-
-    public Boolean getSpawnDefaultWhenUnmet(){
-        return shouldSpawnDefaultWhenUnmet;
     }
 
     // A row for an NPC whose conditions hold. No scan for its own kind: the spawner counts its own

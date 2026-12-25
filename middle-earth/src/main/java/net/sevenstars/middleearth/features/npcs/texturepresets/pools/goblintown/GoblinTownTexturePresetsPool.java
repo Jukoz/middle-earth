@@ -49,27 +49,18 @@ public class GoblinTownTexturePresetsPool {
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED, 1),
                 new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS, 1)
-        ))
-        .withClothes(WeightedPool.of(new ClothingPreset(TexturePreset.even(CharacterClothesRegistryME.Base.THONG_BROWN, CharacterClothesRegistryME.Base.THONG_DARK_BROWN), WeightedPool.empty(), WeightedPool.empty())));
+        ));
 
     private static final TexturePreset WARRIOR_PRESET = BASE_PRESET
-        .withPatterns(NpcRenderedPart.HEAD,
-            CharacterPatternsRegistryME.Skins.Head.GOBLIN,
-            CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE,
-            CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE,
-            CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
         .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.SLIM)
         .withPatterns(NpcRenderedPart.HAIR, WeightedPool.of(
             new Weighted<>(TexturePreset.EMPTY, 4),
             new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.PONYTAIL_SHORT_ORNAMENTED, 1),
             new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_DREADLOCKS_ORNAMENTED, 1),
             new Weighted<>(CharacterPatternsRegistryME.Hairs.Hair.BALD_SMALL_DREADLOCKS, 1)
-        ))
-        .withClothes(WeightedPool.of(new ClothingPreset(TexturePreset.even(CharacterClothesRegistryME.Base.THONG_BROWN, CharacterClothesRegistryME.Base.THONG_DARK_BROWN), WeightedPool.empty(), WeightedPool.empty())));
+        ));
 
     private static final TexturePreset BRUTE_PRESET = WARRIOR_PRESET
-        .withPatterns(NpcRenderedPart.HEAD, WeightedPool.empty())
-        .withPatterns(NpcRenderedPart.EYE, WeightedPool.empty())
         .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT)
         .withMaterials(CharacterMaterialTypes.HAIR,
             CharacterMaterialsRegistryME.Hair.DIRTY_BROWN_GOLD,

@@ -101,7 +101,7 @@ public class BrigandNpcClassPool {
                     .add(WeaponItemsME.IRON_DAGGER)
                     .add(WeaponItemsME.BRONZE_DAGGER))));
 
-    public static final RegistryKey<NpcClass> MERCENARY = POOL.define("mercenary", NpcClass.builder(RaceRegistry.HUMAN, BrigandTexturePresetsPool.MERCENARY, NpcClass.SOLDIER_XP, Routine.OUTLAW)
+    public static final RegistryKey<NpcClass> MERCENARY = POOL.define("mercenary", NpcClass.builder(RaceRegistry.HUMAN, BrigandTexturePresetsPool.THUG, NpcClass.SOLDIER_XP, Routine.OUTLAW)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COIF)

@@ -31,22 +31,13 @@ public record BedTag(RegistryKey<Place> place, Nest nest, Optional<RegistryKey<N
 
     // The links where they are, for a bed head at this position pointing this way
     public List<BlockPos> links(BlockPos bed, Direction facing) {
-        return links.stream().map(offset -> resolve(bed, facing, offset)).toList();
-    }
-
-    // Where a link offset lands for a bed whose head points this way
-    public static BlockPos resolve(BlockPos bed, Direction facing, BlockPos offset) {
-        return bed.add(offset.rotate(turn(facing)));
-    }
-
-    // From a head pointing north to this way
-    private static BlockRotation turn(Direction facing) {
-        return switch(facing) {
+        BlockRotation turn = switch(facing) {
             case EAST -> BlockRotation.CLOCKWISE_90;
             case SOUTH -> BlockRotation.CLOCKWISE_180;
             case WEST -> BlockRotation.COUNTERCLOCKWISE_90;
             default -> BlockRotation.NONE;
         };
+        return links.stream().map(offset -> bed.add(offset.rotate(turn))).toList();
     }
 
     public enum Watch implements StringIdentifiable {

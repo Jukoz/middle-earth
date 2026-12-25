@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.npcs;
 import net.minecraft.SharedConstants;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
@@ -37,20 +36,6 @@ public class NpcAlarm {
     private static final double NEIGHBOUR = 64;
     // Blocks round an enemy within which its band is called about with it
     private static final double BAND_RANGE = 16;
-    // On one enemy, before the next goes for another
-    private static final int ENOUGH = 2;
-    // Blocks within which an enemy is not left to others or passed by
-    public static final double AT_HAND = 4;
-    // Blocks from an enemy between which one alone waits for company: nearer it is in the fight already
-    private static final double STAND_OFF = 12, STAND_OFF_END = 24;
-    // Blocks round that enemy within which others are of one band with it
-    private static final double PAIR_RANGE = 8;
-    // Blocks within which another is company
-    private static final double COMPANY = 4;
-    // Blocks within which those on their way are worth waiting for
-    private static final double FOLLOWERS = 48;
-    // Blocks by which one after a commoner counts as nearer
-    private static final double RESCUE = 8;
     // Blocks from one who fell within which the others come to the spot
     private static final double MOURN_RANGE = 32;
 
@@ -85,7 +70,7 @@ public class NpcAlarm {
         BlockPos own = npc.household().bed().orElseThrow();
         List<LivingEntity> enemies = npc.alarm().known(npc.getEntityWorld()).toList();
         BiPredicate<BlockPos, Double> clear = (bed, range) -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), range));
-        List<BlockPos> beds = mates(npc, NEIGHBOUR).stream().flatMap(mate -> mate.household().bed().stream())
+        List<BlockPos> beds = NpcRelations.mates(npc, NEIGHBOUR).stream().flatMap(mate -> mate.household().bed().stream())
                 .filter(bed -> Residents.tagged(npc.getEntityWorld(), bed)).toList();
         // The last one it chose: the spot stays when a flight clears the home point
         BlockPos bound = npc.getPositionTarget();
@@ -97,50 +82,12 @@ public class NpcAlarm {
 
     // Whom one in flight runs to
     public static Optional<NpcEntity> helper(NpcEntity npc) {
-        return mates(npc, NpcSchedule.CALL_RADIUS).stream().filter(mate -> mate.isFighter() && !mate.isSleeping()).min(Comparator.comparingDouble(npc::squaredDistanceTo));
+        return NpcRelations.mates(npc, NpcSchedule.CALL_RADIUS).stream().filter(mate -> mate.isFighter() && !mate.isSleeping()).min(Comparator.comparingDouble(npc::squaredDistanceTo));
     }
 
     // One it heard of a short while ago
     public static Optional<LivingEntity> wanted(NpcEntity npc) {
-        return pick(npc, npc.alarm().known(npc.getEntityWorld()));
-    }
-
-    // Of those it may go for, in sight or not, the nearest that is at hand or that not enough others are on, or else the nearest
-    public static <T extends LivingEntity> Optional<T> pick(NpcEntity npc, Stream<T> among) {
-        List<T> enemies = among.filter(enemy -> NpcSchedule.inChase(npc, enemy) && npc.canTarget(enemy))
-                .sorted(Comparator.comparingDouble(enemy -> rank(npc, enemy))).toList();
-        return enemies.stream().filter(enemy -> isAtHand(npc, enemy) || !isTakenOn(npc, enemy)).findFirst().or(() -> enemies.stream().findFirst());
-    }
-
-    public static boolean isAtHand(NpcEntity npc, LivingEntity enemy) {
-        return npc.isInRange(enemy, AT_HAND);
-    }
-
-    // Its distance. A mob after a commoner of its own side counts as nearer, though never before one at hand
-    private static double rank(NpcEntity npc, LivingEntity enemy) {
-        double distance = npc.distanceTo(enemy);
-        return isAtHand(npc, enemy) || !huntsCommoner(npc, enemy) ? distance : Math.max(AT_HAND, distance - RESCUE);
-    }
-
-    private static boolean huntsCommoner(NpcEntity npc, LivingEntity enemy) {
-        return enemy instanceof MobEntity mob && mob.getTarget() instanceof NpcEntity victim && !victim.isFighter() && isMate(victim, npc);
-    }
-
-    // Close to a band with no company, while others fight that band too and none of them is nearer to this enemy. Nobody waits while the band is after a commoner
-    public static boolean isAhead(NpcEntity npc, LivingEntity enemy) {
-        if(npc.isInRange(enemy, STAND_OFF) || !npc.isInRange(enemy, STAND_OFF_END))
-            return false;
-        List<LivingEntity> band = npc.getEntityWorld().getEntitiesByClass(LivingEntity.class, enemy.getBoundingBox().expand(PAIR_RANGE), npc::canTarget);
-        // A rider and its mount are one
-        if(band.stream().map(NpcRelations::judged).distinct().count() < 2 || band.stream().anyMatch(one -> huntsCommoner(npc, one)))
-            return false;
-        List<NpcEntity> others = mates(npc, FOLLOWERS).stream().filter(mate -> mate.fights() && band.contains(mate.getTarget())).toList();
-        return !others.isEmpty() && others.stream().noneMatch(mate -> mate.isInRange(npc, COMPANY) || mate.distanceTo(enemy) < npc.distanceTo(enemy));
-    }
-
-    // Those who run from it are not on it
-    private static boolean isTakenOn(NpcEntity npc, LivingEntity enemy) {
-        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, enemy.getBoundingBox().expand(NpcSchedule.CALL_RADIUS), other -> other != npc && other.getTarget() == enemy && other.fights()).size() >= ENOUGH;
+        return NpcTargets.pick(npc, npc.alarm().known(npc.getEntityWorld()));
     }
 
     // One it heard of is no news to call about, or an enemy nobody finds would be looked for without end
@@ -198,18 +145,18 @@ public class NpcAlarm {
 
     // When it is safe those near go to where it fell
     static void mourn(NpcEntity fallen) {
-        for(NpcEntity mate : mates(fallen, MOURN_RANGE))
+        for(NpcEntity mate : NpcRelations.mates(fallen, MOURN_RANGE))
             mate.household().bed().ifPresent(bed -> mate.duties().mourn(bed, fallen.getBlockPos()));
     }
 
     // The enemy and its band, once a minute. One called about a short while ago brings up no others, or two nobody finds would keep the alarm up without end
     public void call(ServerWorld world, NpcEntity caller, LivingEntity target) {
         long now = world.getTime();
-        if(!isOver(called, NpcRelations.judged(target), now))
+        if(!isOver(called, target, now))
             return;
         raise(world, caller, target);
         for(NpcEntity other : world.getEntitiesByClass(NpcEntity.class, target.getBoundingBox().expand(BAND_RANGE), caller::canTarget))
-            if(isOver(called, NpcRelations.judged(other), now))
+            if(isOver(called, other, now))
                 raise(world, caller, other);
     }
 
@@ -225,7 +172,7 @@ public class NpcAlarm {
         if(offender instanceof PlayerEntity player && isOver(heard, player, now))
             NpcSpeech.tell(caller, player, NpcSpeech.Tone.FOE);
         remember(heard, offender, now);
-        for(NpcEntity mate : mates(caller, NpcSchedule.CALL_RADIUS)) {
+        for(NpcEntity mate : NpcRelations.mates(caller, NpcSchedule.CALL_RADIUS)) {
             // One voice for all, those who stay out of it too. They can still call for help when it is their turn
             remember(mate.alarm().heard, offender, now);
             LivingEntity fought = mate.getTarget();
@@ -242,23 +189,10 @@ public class NpcAlarm {
 
     private static void remember(Map<UUID, Long> ends, Entity enemy, long now) {
         ends.values().removeIf(end -> end <= now);
-        ends.put(enemy.getUuid(), now + MEMORY_TICKS);
+        ends.put(NpcRelations.judged(enemy).getUuid(), now + MEMORY_TICKS);
     }
 
     private static boolean isOver(Map<UUID, Long> ends, Entity enemy, long now) {
-        return ends.getOrDefault(enemy.getUuid(), 0L) <= now;
-    }
-
-    private static List<NpcEntity> mates(NpcEntity npc, double range) {
-        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(range), other -> isMate(other, npc));
-    }
-
-    // A friend of the same site or the same party
-    private static boolean isMate(NpcEntity npc, NpcEntity caller) {
-        return npc != caller && npc.isTeammate(caller) && (sameSite(npc, caller) || npc.party().equals(caller.party()));
-    }
-
-    private static boolean sameSite(NpcEntity a, NpcEntity b) {
-        return a.household().refuge().isPresent() && a.household().refuge().equals(b.household().refuge());
+        return ends.getOrDefault(NpcRelations.judged(enemy).getUuid(), 0L) <= now;
     }
 }

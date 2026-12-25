@@ -11,7 +11,7 @@ public class RohanBiomeEventPool {
     public final static BiomeEventData DEFAULT;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
+        DEFAULT = new BiomeEventData(List.of(
                 new WildSpawnEventData(RohirricNpcClassPool.MILITIA, new PartyMember(RohirricNpcClassPool.MILITIA, 0, 2)).withWeight(7),
                 new WildSpawnEventData(RohirricNpcClassPool.SOLDIER, new PartyMember(RohirricNpcClassPool.MILITIA, 1, 2)).withWeight(3),
                 new WildSpawnEventData(RohirricNpcClassPool.KNIGHT, new PartyMember(RohirricNpcClassPool.SOLDIER, 2, 3)).withWeight(2),

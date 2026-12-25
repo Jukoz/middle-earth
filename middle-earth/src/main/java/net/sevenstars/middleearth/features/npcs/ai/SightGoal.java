@@ -3,9 +3,9 @@ package net.sevenstars.middleearth.features.npcs.ai;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.mob.MobEntity;
-import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
+import net.sevenstars.middleearth.features.npcs.NpcTargets;
 
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -40,7 +40,7 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
     public boolean shouldContinue() {
         LivingEntity enemy = npc.getTarget();
         if(enemy != null && !npc.isInAttackRange(enemy))
-            pick(npc.holdsRanged() ? RangedGoal.RANGE : NpcAlarm.AT_HAND, other -> isBetter(other, enemy)).ifPresent(other -> {
+            pick(npc.holdsRanged() ? RangedGoal.RANGE : NpcTargets.AT_HAND, other -> isBetter(other, enemy)).ifPresent(other -> {
                 targetEntity = other;
                 start();
             });
@@ -49,7 +49,7 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
 
     // One at hand, the nearer, not to pass it by or take its blows. With none there an archer turns on one it can shoot from one it can't, or from one that is not after it on one that is
     private boolean isBetter(LivingEntity other, LivingEntity enemy) {
-        if(NpcAlarm.isAtHand(npc, other) || NpcAlarm.isAtHand(npc, enemy))
+        if(NpcTargets.isAtHand(npc, other) || NpcTargets.isAtHand(npc, enemy))
             return npc.distanceTo(other) + NEARER < npc.distanceTo(enemy);
         return npc.holdsRanged() && canShoot(other) && (!canShoot(enemy) || isAfterIt(other) && !isAfterIt(enemy));
     }
@@ -64,7 +64,7 @@ public class SightGoal extends ActiveTargetGoal<LivingEntity> {
 
     // The range is of the box searched, whose corners reach further
     private Optional<LivingEntity> pick(double range, Predicate<LivingEntity> wanted) {
-        return NpcAlarm.pick(npc, getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate.setBaseMaxDistance(getFollowRange()), npc, getSearchBox(range)).stream().filter(wanted));
+        return NpcTargets.pick(npc, getServerWorld(npc).getTargets(LivingEntity.class, targetPredicate.setBaseMaxDistance(getFollowRange()), npc, getSearchBox(range)).stream().filter(wanted));
     }
 
     // Kept when something else clears it, and a while out of sight: the safe way round can hide the enemy

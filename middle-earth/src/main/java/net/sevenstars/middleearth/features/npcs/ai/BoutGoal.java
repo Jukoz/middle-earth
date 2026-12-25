@@ -32,7 +32,7 @@ public abstract class BoutGoal extends Goal {
     }
 
     // Looks for what is worked at its place. The other hooks are only asked once it has found it
-    protected abstract boolean finds(BlockPos place);
+    protected abstract boolean finds();
 
     // Still there to work
     protected abstract boolean lasts();
@@ -50,7 +50,7 @@ public abstract class BoutGoal extends Goal {
         if(!npc.startsBout() || !NpcSchedule.atPlace(npc))
             return false;
         link = npc.getPositionTarget();
-        return finds(link) && lasts();
+        return finds() && lasts();
     }
 
     @Override

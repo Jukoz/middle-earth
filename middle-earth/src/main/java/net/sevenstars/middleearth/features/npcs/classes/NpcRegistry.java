@@ -27,26 +27,25 @@ import java.util.List;
 import java.util.Map;
 
 public class NpcRegistry {
-    // Registration order, which translations follow
-    private static final List<NpcClassPool> POOLS = List.of(
-            BrigandNpcClassPool.POOL,
-            WildGoblinNpcClassPool.POOL,
-            DalishNpcClassPool.POOL,
-            GondorianNpcClassPool.POOL,
-            RohirricNpcClassPool.POOL,
-            ShireNpcClassPool.POOL,
-            EreborNpcClassPool.POOL,
-            LorienNpcClassPool.POOL,
-            WoodlandRealmNpcClassPool.POOL,
-            MordorNpcClassPool.POOL,
-            GoblinTownNpcClassPool.POOL,
-            MoriaNpcClassPool.POOL,
-            GundabadNpcClassPool.POOL,
-            IsengardNpcClassPool.POOL
-    );
-
     public static void bootstrap(Registerable<NpcClass> context) {
-        POOLS.forEach(pool -> pool.classes().forEach(context::register));
+        // Registration order, which translations follow
+        List<NpcClassPool> pools = List.of(
+                BrigandNpcClassPool.POOL,
+                WildGoblinNpcClassPool.POOL,
+                DalishNpcClassPool.POOL,
+                GondorianNpcClassPool.POOL,
+                RohirricNpcClassPool.POOL,
+                ShireNpcClassPool.POOL,
+                EreborNpcClassPool.POOL,
+                LorienNpcClassPool.POOL,
+                WoodlandRealmNpcClassPool.POOL,
+                MordorNpcClassPool.POOL,
+                GoblinTownNpcClassPool.POOL,
+                MoriaNpcClassPool.POOL,
+                GundabadNpcClassPool.POOL,
+                IsengardNpcClassPool.POOL
+        );
+        pools.forEach(pool -> pool.classes().forEach(context::register));
     }
 
     // A datapack can replace classes, so a key that names nothing is caught here and not at the first spawn

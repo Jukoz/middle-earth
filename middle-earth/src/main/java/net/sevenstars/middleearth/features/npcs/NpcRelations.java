@@ -12,6 +12,7 @@ import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 
+import java.util.List;
 import java.util.Optional;
 
 public final class NpcRelations {
@@ -91,5 +92,18 @@ public final class NpcRelations {
         if(type.isIn(EntityTypeTagsME.NPC_ENEMIES) || other instanceof Monster)
             return AffinityLevel.HOSTILE;
         return AffinityLevel.NEUTRAL;
+    }
+
+    static List<NpcEntity> mates(NpcEntity npc, double range) {
+        return npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(range), other -> isMate(other, npc));
+    }
+
+    // A friend of the same site or the same party
+    static boolean isMate(NpcEntity npc, NpcEntity caller) {
+        return npc != caller && npc.isTeammate(caller) && (sameSite(npc, caller) || npc.party().equals(caller.party()));
+    }
+
+    private static boolean sameSite(NpcEntity a, NpcEntity b) {
+        return a.household().refuge().isPresent() && a.household().refuge().equals(b.household().refuge());
     }
 }

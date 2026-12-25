@@ -47,8 +47,6 @@ public class SeatBlock extends Block {
             return ActionResult.CONSUME;
         if(player.isSneaking() || player.isSpectator() || player.hasVehicle())
             return ActionResult.FAIL;
-        if(player.shouldCancelInteraction())
-            return ActionResult.SUCCESS;
         if(!isFree(world, pos)) {
             String key = world.getBlockState(pos.up()).isOpaque() ? "alert.%s.seat.space_not_empty" : "alert.%s.seat.occupied";
             player.sendMessage(Text.translatable(key.formatted(MiddleEarth.MOD_ID)), true);

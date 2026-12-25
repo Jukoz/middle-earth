@@ -46,7 +46,6 @@ public class ShireTexturePresetsPool {
 
     private static final TexturePreset MALE_PRESET = BASE_PRESET
         .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.MALE)
-        .withPatterns(NpcRenderedPart.FEET, CharacterPatternsRegistryME.Skins.Feet.NORMAL)
         .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.FAT, CharacterPatternsRegistryME.Skins.Body.SLIM)
         .withPatterns(NpcRenderedPart.EYEBROW,
             CharacterPatternsRegistryME.Hairs.Eyebrow.BASIC,
@@ -88,7 +87,6 @@ public class ShireTexturePresetsPool {
 
     private static final TexturePreset FEMALE_PRESET = BASE_PRESET
             .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.FEMALE)
-            .withPatterns(NpcRenderedPart.FEET, CharacterPatternsRegistryME.Skins.Feet.NORMAL)
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.FEMALE)
             .withPatterns(NpcRenderedPart.HAIR,
                 CharacterPatternsRegistryME.Hairs.Hair.SHIRE_SHAG,
