@@ -118,8 +118,11 @@ public class NpcEntity extends PathAwareEntity {
     private static final String PARTY_KEY = "PartyLeader";
     private static final String SIDEARM_KEY = "Sidearm";
     private static final String STOWED_KEY = "Stowed";
+    private static final String WOUNDED_KEY = "BadlyWounded";
     // Blocks it sees off guard
     public static final int BASE_SIGHT = 32;
+    // Shares of its health: under the first it is badly wounded, until it is over the second
+    private static final float WOUNDED = 0.3f, RECOVERED = 0.6f;
     // Speed of one that flees, or runs to hide or out of the rain
     private static final double RUN = 1;
 
@@ -138,6 +141,7 @@ public class NpcEntity extends PathAwareEntity {
     // What it held before it took up its tool, null when it has none in hand
     private @Nullable ItemStack stowed;
     private final Duties duties = new Duties();
+    private boolean badlyWounded;
     // The age from which a shield that an axe's blow knocked down may be raised again
     private int shieldDownUntil;
 
@@ -357,10 +361,13 @@ public class NpcEntity extends PathAwareEntity {
         view.putNullable(PARTY_KEY, Uuids.INT_STREAM_CODEC, party);
         view.put(SIDEARM_KEY, ItemStack.OPTIONAL_CODEC, sidearm);
         view.putNullable(STOWED_KEY, ItemStack.OPTIONAL_CODEC, stowed);
+        view.putBoolean(WOUNDED_KEY, badlyWounded);
     }
 
     @Override
     protected void readCustomData(ReadView view) {
+        // Before the health, which is judged by it
+        badlyWounded = view.getBoolean(WOUNDED_KEY, false);
         super.readCustomData(view);
         household = view.read(HOUSEHOLD_KEY, NpcHousehold.CODEC).orElse(NpcHousehold.EMPTY);
         wildHome = view.read(WILD_HOME_KEY, BlockPos.CODEC).orElse(null);
@@ -423,6 +430,16 @@ public class NpcEntity extends PathAwareEntity {
     // Of those within the range that it can see
     public <T extends LivingEntity> @Nullable T closest(ServerWorld world, List<T> among, double range) {
         return world.getClosestEntity(among, TargetPredicate.createNonAttackable().setBaseMaxDistance(range), this, getX(), getY(), getZ());
+    }
+
+    @Override
+    public void setHealth(float health) {
+        super.setHealth(health);
+        badlyWounded = getHealth() < getMaxHealth() * (badlyWounded ? RECOVERED : WOUNDED);
+    }
+
+    public boolean isBadlyWounded() {
+        return badlyWounded;
     }
 
     // Staggered

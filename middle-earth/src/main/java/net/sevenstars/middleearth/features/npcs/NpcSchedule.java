@@ -94,11 +94,13 @@ public class NpcSchedule {
 
     // What the npc's track says at its bed, null when it has none. An outlaw is idle there
     // A day resident is late by its bed's offset, so each rises, works and sleeps in its own place in the spread
-    // One that shuns the sun keeps night hours, the day track half a period late, but for the lookouts
+    // One that shuns the sun keeps night hours, the day track half a period late, but for the lookouts. The badly wounded rest at any hour
     public static @Nullable Activity activity(NpcEntity npc) {
         Optional<BlockPos> bed = npc.household().bed();
         if(bed.isEmpty())
             return null;
+        if(npc.isBadlyWounded())
+            return Activity.REST;
         NpcIdentity identity = npc.identity();
         BlockPos head = bed.get();
         long time = npc.getEntityWorld().getTimeOfDay();
