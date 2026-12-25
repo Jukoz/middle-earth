@@ -8,6 +8,7 @@ import net.minecraft.block.*;
 import net.minecraft.registry.Registries;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.block.special.*;
+import net.sevenstars.middleearth.features.building.block.verticalSlabs.TransparentVerticalSlab;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
 import net.sevenstars.middleearth.features.building.sets.BlockRecordTypes;
 import net.sevenstars.middleearth.features.building.sets.StoneBlockTypes;
@@ -255,8 +256,7 @@ public class HelpingGenerator {
         String baseName = base.getName().toString();
 
         if (!(Objects.equals(Registries.BLOCK.getId(block).getNamespace(), "minecraft"))){
-            final boolean isPillar = blockName.contains("carved_window")
-                    || blockName.contains("chiseled")
+            final boolean isPillar = blockName.contains("chiseled")
                     || blockName.contains("drystone")
                     || blockName.contains("pillar");
             final boolean woodModel = (blockName.contains("_wood") && !(blockName.contains("gilded") || blockName.contains("beam"))) || blockName.contains("hyphae");
@@ -277,6 +277,7 @@ public class HelpingGenerator {
                         SimpleSlabModel.slabs.add(new SimpleSlabModel.Slab(base, slabBlock));
                     }
                 }
+                case TransparentVerticalSlab windowSlab -> SimplePillarModel.carvedWindows.add(new SimplePillarModel.CarvedWindow(base, windowSlab, origin));
                 case VerticalSlabBlock verticalSlabBlock -> {
                     if (isPillar) {
                         SimpleVerticalSlabModel.columnVerticalSlabs.add(new SimpleVerticalSlabModel.VerticalSlab(base, origin, verticalSlabBlock));
@@ -355,9 +356,8 @@ public class HelpingGenerator {
                 case ThickLadderBlock ladderBlock -> SimpleLadderModel.ladders.add(new SimpleLadderModel.Ladder(base, ladderBlock));
                 case RocksBlock rocksBlock -> SimpleRocksModel.rocks.add(new SimpleRocksModel.Rocks(base, rocksBlock));
                 case Block block1 -> {
-                    if (blockName.contains("carved_window")){
-                        SimplePillarModel.carvedWindows.add(new SimplePillarModel.StonePillar(block1, origin));
-                    } else {
+                    // windows are added together with their vertical slab
+                    if (!blockName.contains("carved_window")){
                         SimpleBlockModel.blocks.add(block1);
                     }
                 }
