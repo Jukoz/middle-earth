@@ -3,7 +3,7 @@ run-name: Automatically building nightly-version...
 
 on:
   push:
-    branches: [ dev ]
+    branches: [ dev, audit-fixes ]
 
 jobs:
   build:
