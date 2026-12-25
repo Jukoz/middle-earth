@@ -11,6 +11,7 @@ public class NpcEntityRenderState extends BipedEntityRenderState {
     public boolean simplified;
     public boolean emissiveEyes;
     public boolean blinking;
+    public boolean speaking;
     // Near enough to draw the features past the body
     public boolean detailed;
     public boolean canShowEars;

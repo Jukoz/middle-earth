@@ -34,6 +34,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
@@ -112,6 +113,7 @@ import java.util.UUID;
 
 public class NpcEntity extends PathAwareEntity {
     private static final TrackedData<Optional<NpcIdentity>> IDENTITY = DataTracker.registerData(NpcEntity.class, NpcTrackedData.NPC_IDENTITY);
+    private static final TrackedData<Boolean> SPEAKING = DataTracker.registerData(NpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final String IDENTITY_KEY = "Identity";
     private static final String HOUSEHOLD_KEY = "Household";
     private static final String WILD_HOME_KEY = "WildHome";
@@ -260,6 +262,15 @@ public class NpcEntity extends PathAwareEntity {
         return household;
     }
 
+    // To another npc, with a bubble over its head
+    public boolean isSpeaking() {
+        return dataTracker.get(SPEAKING);
+    }
+
+    public void setSpeaking(boolean speaking) {
+        dataTracker.set(SPEAKING, speaking);
+    }
+
     public Duties duties() {
         return duties;
     }
@@ -349,6 +360,7 @@ public class NpcEntity extends PathAwareEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(IDENTITY, Optional.empty());
+        builder.add(SPEAKING, false);
     }
 
     @Override

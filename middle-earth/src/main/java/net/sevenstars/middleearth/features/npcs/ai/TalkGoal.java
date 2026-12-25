@@ -8,16 +8,18 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
-// Sitting or standing about, it turns to somebody who does the same and talks with its hands
+// Sitting or standing about, it turns to somebody who does the same and talks, with its hands and a bubble
 public class TalkGoal extends Goal {
     // In blocks
     private static final double RANGE = 5;
-    // In ticks, and between two gestures
-    private static final int TALK = 100, TALK_SPREAD = 200, GESTURE = 30, GESTURE_SPREAD = 70;
+    // In ticks. A gesture opens each speech, and a pause follows it
+    private static final int TALK = 100, TALK_SPREAD = 200, SPEECH = 40, PAUSE = 10, PAUSE_SPREAD = 70;
 
     private final NpcEntity npc;
     private @Nullable NpcEntity mate;
-    private long end, next;
+    private long end;
+    // When the speech or the pause it is in ends
+    private long next;
 
     public TalkGoal(NpcEntity npc) {
         this.npc = npc;
@@ -45,17 +47,28 @@ public class TalkGoal extends Goal {
     public void start() {
         long now = npc.getEntityWorld().getTime();
         end = now + TALK + npc.getRandom().nextInt(TALK_SPREAD + 1);
-        next = now + npc.getRandom().nextInt(GESTURE_SPREAD + 1);
+        next = now + npc.getRandom().nextInt(PAUSE_SPREAD + 1);
     }
 
-    // One at a time
+    @Override
+    public void stop() {
+        npc.setSpeaking(false);
+    }
+
+    // Not while its mate speaks
     @Override
     public void tick() {
         npc.getLookControl().lookAt(mate);
         long now = npc.getEntityWorld().getTime();
-        if(now < next || mate.handSwinging)
+        if(now < next)
             return;
-        npc.swingHand(Hand.MAIN_HAND);
-        next = now + GESTURE + npc.getRandom().nextInt(GESTURE_SPREAD + 1);
+        if(npc.isSpeaking()) {
+            npc.setSpeaking(false);
+            next = now + PAUSE + npc.getRandom().nextInt(PAUSE_SPREAD + 1);
+        } else if(!mate.isSpeaking()) {
+            npc.swingHand(Hand.MAIN_HAND);
+            npc.setSpeaking(true);
+            next = now + SPEECH;
+        }
     }
 }

@@ -4,7 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.BipedEntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
@@ -15,7 +19,9 @@ import net.minecraft.client.render.entity.model.BipedEntityModel.ArmPose;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EquipmentModelData;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemDisplayContext;
@@ -25,6 +31,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
@@ -42,6 +49,12 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     // In ticks
     private static final int BLINK_INTERVAL = 80;
     private static final int BLINK_DURATION = 3;
+
+    private static final RenderLayer BUBBLE = RenderLayers.entityCutoutNoCull(MiddleEarth.id("textures/entity/npc/speech_bubble.png"));
+    // In blocks, 11 by 9 pixels. Its tail, three pixels in, is over the middle of the head
+    private static final float BUBBLE_LEFT = -3 / 16f, BUBBLE_RIGHT = 8 / 16f, BUBBLE_HEIGHT = 9 / 16f;
+    // Over the head, and over the name when that shows
+    private static final float BUBBLE_GAP = 0.35f, BUBBLE_NAME_GAP = 0.55f;
 
     private static final ItemStack TORCH = new ItemStack(Items.TORCH);
     // On the one who carries it. The full light of a torch stands out too much, as the ground stays dark
@@ -82,6 +95,7 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
         state.simplified = ClientConfigME.ENABLE_SIMPLIFIED_CHARACTER_RENDERING && state.parts.containsKey(NpcRenderedPart.SIMPLIFIED_SKIN);
         state.emissiveEyes = textures.emissiveEyes() && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
         state.blinking = npc.isSleeping() || npc.age % BLINK_INTERVAL >= BLINK_INTERVAL - BLINK_DURATION;
+        state.speaking = npc.isSpeaking() && npc.isAlive() && !state.invisible;
         state.detailed = state.within(ClientConfigME.LOD_NPC_FEATURES_DISTANCE);
 
         // A sleeper has laid down what it wears and holds
@@ -110,6 +124,27 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
                 state.rightArmPose = ArmPose.ITEM;
             state.light = LightmapTextureManager.applyEmission(state.light, TORCH_LIGHT);
         }
+    }
+
+    @Override
+    public void render(NpcEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+        super.render(state, matrices, queue, camera);
+        if(!state.speaking)
+            return;
+        matrices.push();
+        matrices.translate(0, state.height + (state.displayName == null ? BUBBLE_GAP : BUBBLE_NAME_GAP), 0);
+        matrices.multiply(camera.orientation);
+        queue.submitCustom(matrices, BUBBLE, (entry, vertices) -> {
+            bubbleCorner(vertices, entry, BUBBLE_LEFT, 0, 0, 1, state.light);
+            bubbleCorner(vertices, entry, BUBBLE_RIGHT, 0, 1, 1, state.light);
+            bubbleCorner(vertices, entry, BUBBLE_RIGHT, BUBBLE_HEIGHT, 1, 0, state.light);
+            bubbleCorner(vertices, entry, BUBBLE_LEFT, BUBBLE_HEIGHT, 0, 0, state.light);
+        });
+        matrices.pop();
+    }
+
+    private static void bubbleCorner(VertexConsumer vertices, MatrixStack.Entry entry, float x, float y, float u, float v, int light) {
+        vertices.vertex(entry, x, y, 0).color(-1).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, 0, 1, 0);
     }
 
     // Out at night it lights its way with its free hand. Only drawn, so it has nothing to drop. Those who shun the sun see in the dark
