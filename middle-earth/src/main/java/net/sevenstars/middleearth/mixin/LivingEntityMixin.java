@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -15,9 +14,10 @@ import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
@@ -25,7 +25,7 @@ import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
-import net.sevenstars.middleearth.network.packets.server2client.PacketLivingEntityData;
+import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,9 +36,14 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Collection;
+import java.util.Map;
+
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity {
     @Shadow @Final protected EntityEquipment equipment;
+
+    @Shadow @Final private Map<RegistryEntry<StatusEffect>, StatusEffectInstance> activeStatusEffects;
 
     @Shadow public abstract ItemStack getEquippedStack(EquipmentSlot slot);
 
@@ -81,6 +86,12 @@ public abstract class LivingEntityMixin extends Entity {
         }
     }
 
+    // A dispenser puts the item in the real slot, so it must not see the hidden off-hand item as empty
+    @WrapOperation(method = "canEquipFromDispenser", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getEquippedStack(Lnet/minecraft/entity/EquipmentSlot;)Lnet/minecraft/item/ItemStack;"))
+    private ItemStack realSlotForDispensers(LivingEntity entity, EquipmentSlot slot, Operation<ItemStack> original) {
+        return this.equipment.get(slot);
+    }
+
     @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",
             at = @At("HEAD"), index = 1, argsOnly = true)
     public final StatusEffectInstance addStatusEffect(StatusEffectInstance effect) {
@@ -100,11 +111,19 @@ public abstract class LivingEntityMixin extends Entity {
         return effect;
     }
 
+    // Vanilla only tells the affected player and riders, but everybody nearby needs this effect for the restrained pose
     @Inject(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z", at = @At("TAIL"))
     public final void addStatusEffect(StatusEffectInstance effect, Entity source, CallbackInfoReturnable<Boolean> cir) {
-        if(!this.getEntityWorld().isClient()) {
-            for (ServerPlayerEntity player : ((ServerWorld) this.getEntityWorld()).getPlayers()) {
-                ServerPlayNetworking.send(player, new PacketLivingEntityData(this.getId(), effect));
+        if(this.getEntityWorld() instanceof ServerWorld world && effect.getEffectType().equals(StatusEffectRegistryME.RESTRAINED)) {
+            world.getChunkManager().sendToOtherNearbyPlayers(this, new EntityStatusEffectS2CPacket(this.getId(), this.activeStatusEffects.get(effect.getEffectType()), false));
+        }
+    }
+
+    @Inject(method = "onStatusEffectsRemoved", at = @At("TAIL"))
+    private void onStatusEffectsRemoved(Collection<StatusEffectInstance> effects, CallbackInfo ci) {
+        for(StatusEffectInstance effect : effects) {
+            if(effect.getEffectType().equals(StatusEffectRegistryME.RESTRAINED)) {
+                ((ServerWorld) this.getEntityWorld()).getChunkManager().sendToOtherNearbyPlayers(this, new RemoveEntityStatusEffectS2CPacket(this.getId(), effect.getEffectType()));
             }
         }
     }
@@ -131,16 +150,12 @@ public abstract class LivingEntityMixin extends Entity {
     private void getMovementSpeed(CallbackInfoReturnable<Float> cir) {
         if(getControllingPassenger() != null && getControllingPassenger() instanceof NpcEntity npcEntity){
             float currentValue = cir.getReturnValue();
-            float modifier = 1f;
             float fightingModifier = 1f;
             if(getControllingPassenger().getVehicle() instanceof HorseEntity){
                 currentValue = 0.5f;
                 fightingModifier = 2f;
             }
-            if(npcEntity.isFighting()){
-                cir.setReturnValue(Math.max(currentValue * fightingModifier, 0.5f));
-            }
-            cir.setReturnValue(Math.max(currentValue * modifier, 0.25f));
+            cir.setReturnValue(npcEntity.isFighting() ? Math.max(currentValue * fightingModifier, 0.5f) : Math.max(currentValue, 0.25f));
         }
     }
     @WrapOperation(method = "applyClimbingSpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/BlockState;isOf(Lnet/minecraft/block/Block;)Z", ordinal = 0))

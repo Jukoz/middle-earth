@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.recipe;
 
-import net.minecraft.component.DataComponentTypes;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.BackAttachmentDataComponent;
 import net.sevenstars.middleearth.item.items.armor.BackAttachmentItem;
@@ -40,6 +39,9 @@ public class BackAttachmentRecipe extends SpecialCraftingRecipe {
                     if (!(itemStack2.getItem() instanceof BackAttachmentItem)) {
                         return false;
                     }
+                    if (!itemStackBackAttachment.isEmpty()) {
+                        return false;
+                    }
                     itemStackBackAttachment = itemStack2;
                 }
             }
@@ -59,7 +61,7 @@ public class BackAttachmentRecipe extends SpecialCraftingRecipe {
                     if (!itemStack.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
-                    itemStack = itemStack2.copy();
+                    itemStack = itemStack2.copyWithCount(1);
                 } else {
                     if (!(itemStack2.getItem() instanceof BackAttachmentItem)) {
                         return ItemStack.EMPTY;
@@ -70,15 +72,8 @@ public class BackAttachmentRecipe extends SpecialCraftingRecipe {
         }
 
         if (!itemStack.isEmpty()) {
-            int color;
-            if (backAttachment.get(DataComponentTypes.DYED_COLOR) != null){
-                color = backAttachment.get(DataComponentTypes.DYED_COLOR).rgb();
-            } else {
-                color = 0;
-            }
-            return BackAttachmentDataComponent.setBackAttachmentWithColor(itemStack,
-                    backAttachment.get(DataComponentTypesME.BACK_ATTACHMENT_DATA).backAttachment(),
-                    color);
+            itemStack.set(DataComponentTypesME.BACK_ATTACHMENT_DATA, BackAttachmentDataComponent.of(backAttachment));
+            return itemStack;
         } else {
             return ItemStack.EMPTY;
         }

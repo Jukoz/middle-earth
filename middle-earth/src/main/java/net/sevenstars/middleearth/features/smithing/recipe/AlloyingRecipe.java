@@ -1,8 +1,10 @@
 package net.sevenstars.middleearth.features.smithing.recipe;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.minecraft.recipe.*;
 import net.minecraft.recipe.book.RecipeBookCategories;
 import net.minecraft.recipe.book.RecipeBookCategory;
@@ -17,6 +19,7 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 
 import java.util.List;
+import java.util.Locale;
 
 public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
     public final String output;
@@ -134,13 +137,19 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
             this.codec = RecordCodecBuilder.mapCodec((instance) -> instance.group(
                     Codec.STRING.optionalFieldOf("group", "").forGetter(recipe -> recipe.group),
                     CraftingRecipeCategory.CODEC.fieldOf("category").orElse(CraftingRecipeCategory.MISC).forGetter(recipe -> recipe.category),
-                    Codec.STRING.fieldOf("output").forGetter(recipe -> recipe.output),
+                    Codec.STRING.flatXmap(Serializer::checkMetal, Serializer::checkMetal).fieldOf("output").forGetter(recipe -> recipe.output),
                     Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.inputs),
                     Codec.INT.fieldOf("amount").forGetter(recipe -> recipe.amount),
                     Codec.INT.fieldOf("xp").forGetter(recipe -> recipe.xp)
                     ).apply(instance, AlloyingRecipe::new));
 
             this.packetCodec = PacketCodec.ofStatic(Serializer::write, Serializer::read);
+        }
+
+        private static DataResult<String> checkMetal(String output) {
+            if(MetalTypes.fromValue(output.toLowerCase(Locale.ROOT)) == MetalTypes.EMPTY)
+                return DataResult.error(() -> "Unknown metal: " + output);
+            return DataResult.success(output.toLowerCase(Locale.ROOT));
         }
 
         @Override

@@ -11,6 +11,8 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 
+import java.util.Locale;
+
 public class CharacterTextureMaterial {
 
     public static final PacketCodec<RegistryByteBuf, CharacterTextureMaterial> PACKET_CODEC;
@@ -28,7 +30,7 @@ public class CharacterTextureMaterial {
 
     public CharacterTextureMaterial(Identifier assetId, String type){
         this.assetId = assetId;
-        this.type = CharacterMaterialTypes.valueOf(type.toUpperCase());
+        this.type = CharacterMaterialTypes.valueOf(type.toUpperCase(Locale.ROOT));
     }
     public CharacterTextureMaterial(Identifier id, CharacterMaterialTypes type){
         this.assetId = id;
@@ -43,7 +45,7 @@ public class CharacterTextureMaterial {
     }
 
     public String getTypeValue() {
-        return this.type.name().toUpperCase();
+        return this.type.name().toUpperCase(Locale.ROOT);
     }
 
     static {

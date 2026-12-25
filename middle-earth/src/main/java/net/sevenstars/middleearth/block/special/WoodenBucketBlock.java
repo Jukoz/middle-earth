@@ -1,14 +1,11 @@
 package net.sevenstars.middleearth.block.special;
 
 import net.minecraft.block.*;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
@@ -26,6 +23,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
+import net.sevenstars.middleearth.block.utils.BlockUtilsME;
 import org.jetbrains.annotations.Nullable;
 
 public class WoodenBucketBlock extends Block implements Waterloggable {
@@ -66,14 +64,8 @@ public class WoodenBucketBlock extends Block implements Waterloggable {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (player.getMainHandStack().isEmpty() && !player.isInCreativeMode()){
-            world.setBlockState(pos, Blocks.AIR.getDefaultState());
-            player.equipStack(EquipmentSlot.MAINHAND,  new ItemStack(DecorativeBlockRegistryME.WOODEN_BUCKET.asItem()));
-            world.playSound(null, pos.getX(), pos.getY(), pos.getZ(), SoundEvents.ENTITY_CHICKEN_EGG, SoundCategory.BLOCKS, 0.5f, world.random.nextFloat() * 0.1f - 1.0f);
-            return ActionResult.PASS;
-        } else{
-            return super.onUse(state, world, pos, player, hit);
-        }
+        return BlockUtilsME.pickUp(world, pos, player, new ItemStack(DecorativeBlockRegistryME.WOODEN_BUCKET))
+                ? ActionResult.SUCCESS : super.onUse(state, world, pos, player, hit);
     }
 
     @Nullable

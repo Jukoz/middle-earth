@@ -4,6 +4,8 @@ import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 
 import net.sevenstars.middleearth.features.artisan.ArtisanBlocks;
 
+import net.sevenstars.middleearth.features.cooking.block.CandleLayeredCakeBlock;
+
 import net.sevenstars.middleearth.features.inscription.InscriptionBlocks;
 
 import net.sevenstars.middleearth.features.storage.StorageBlocks;
@@ -68,6 +70,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         var slabs = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("slabs")));
         var stairs = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("stairs")));
         var beds = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("beds")));
+        var candleCakes = valueLookupBuilder(BlockTags.CANDLE_CAKES);
 
         var cobwebs = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "cobwebs")));
         var notMineableWithPickaxe = valueLookupBuilder(BlockTagsME.NOT_MINEABLE_WITH_PICKAXE);
@@ -85,6 +88,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 case SlabBlock slab -> slabs.add(slab);
                 case StairsBlock stair -> stairs.add(stair);
                 case CustomBedBlock bed -> beds.add(bed);
+                case CandleLayeredCakeBlock cake -> candleCakes.add(cake);
                 default -> {}
             }
         }
@@ -110,7 +114,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "wooden_pressure_plates"))).add(WoodenVariants.pressurePlates.toArray(new Block[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "leaves"))).add(LeavesSets.leaves.toArray(new Block[0])).add(LeavesSets.grayscaleLeaves.toArray(new Block[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "logs"))).add(Logs.logs.toArray(new Block[0]));
-        valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "logs_that_burn"))).add(Logs.logs.toArray(new Block[0]));
+        valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "logs_that_burn"))).add(LogsThatBurn.logsThatBurn.toArray(new Block[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "overworld_natural_logs"))).add(NaturalLogs.logs.toArray(new Block[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "pressure_plates"))).add(PressurePlates.pressurePlates.toArray(new Block[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of( "walls"))).add(Walls.walls.toArray(new Block[0]));

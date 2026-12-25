@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.smithing.gui.forge;
 import net.sevenstars.middleearth.features.smithing.SmithingScreenHandlers;
 
 import net.sevenstars.middleearth.features.smithing.block.forge.ForgeBlockEntity;
+import net.sevenstars.middleearth.features.smithing.block.forge.ForgeOutput;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -12,18 +13,18 @@ import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ForgeAlloyingScreenHandler extends ScreenHandler {
+    // The other button ids are the ForgeOutput ids
+    public static final int SWITCH_MODE_BUTTON = 0;
+
     protected final Inventory inventory;
     protected final PropertyDelegate propertyDelegate;
     protected final World world;
-    protected BlockPos pos;
 
-    public ForgeAlloyingScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos blockPos) {
+    public ForgeAlloyingScreenHandler(int syncId, PlayerInventory playerInventory) {
         this(syncId, playerInventory, new SimpleInventory(6), new ArrayPropertyDelegate(6));
-        this.pos = blockPos;
     }
 
     public ForgeAlloyingScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate delegate) {
@@ -31,7 +32,6 @@ public class ForgeAlloyingScreenHandler extends ScreenHandler {
         this.inventory = inventory;
         this.propertyDelegate = delegate;
         this.world = playerInventory.player.getEntityWorld();
-        this.pos = BlockPos.ORIGIN;
         int maxItemStack = 64;
         checkSize(inventory, 6);
 
@@ -48,8 +48,18 @@ public class ForgeAlloyingScreenHandler extends ScreenHandler {
         addProperties(delegate);
     }
 
-    public BlockPos getPos() {
-        return pos;
+    @Override
+    public boolean onButtonClick(PlayerEntity player, int id) {
+        if (!(this.inventory instanceof ForgeBlockEntity forge)) return false;
+        if (id == SWITCH_MODE_BUTTON) {
+            forge.switchMode();
+            return true;
+        }
+
+        ForgeOutput output = ForgeOutput.byId(id);
+        if (output == null) return false;
+        forge.outputItemStack(output);
+        return true;
     }
 
     @Override
@@ -111,19 +121,11 @@ public class ForgeAlloyingScreenHandler extends ScreenHandler {
 
     public int checkMaxOutput(){
         int liquid = propertyDelegate.get(4);
-        if(liquid >= 432){
-            return 5;
+        int maxOutput = 0;
+        for (ForgeOutput output : ForgeOutput.values()) {
+            if (liquid >= output.getCost()) maxOutput = output.getId();
         }
-        if(liquid >= 288){
-            return 4;
-        }
-        if(liquid >= 144){
-            return 2;
-        }
-        if(liquid >= 16){
-            return 1;
-        }
-        return 0;
+        return maxOutput;
     }
 
     public boolean isCrafting() {

@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.entity.beasts.cave_troll;
 
 import net.minecraft.client.render.entity.animation.*;
+import net.sevenstars.middleearth.entity.beasts.trolls.TrollAnimations;
 
 public class CaveTrollAnimations {
     public static final AnimationDefinition IDLE = AnimationDefinition.Builder.create(3.5f).looping()
@@ -959,79 +960,7 @@ public class CaveTrollAnimations {
                                     Transformation.Interpolations.LINEAR),
                             new Keyframe(0.5f, AnimationHelper.createRotationalVector(32.5f, 0f, 0f),
                                     Transformation.Interpolations.LINEAR))).build();
-    public static final AnimationDefinition OVERHAND_SMASH = AnimationDefinition.Builder.create(2f)
-            .addBoneAnimation("body_no_legs",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(-5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.25f, AnimationHelper.createRotationalVector(25f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(42.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("jaw",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.75f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(1f, AnimationHelper.createRotationalVector(37.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(37.5f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("ArmRight",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createTranslationalVector(0f, -1f, -1f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("ArmRight",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(-67.2f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.625f, AnimationHelper.createRotationalVector(-116.18f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.75f, AnimationHelper.createRotationalVector(-150.35f, 0f, 0f),
-                                    Transformation.Interpolations.LINEAR),
-                            new Keyframe(1.25f, AnimationHelper.createRotationalVector(-162.85f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(-76.78f, -14.78f, -9.48f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("ArmLeft",
-                    new Transformation(Transformation.Targets.MOVE_ORIGIN,
-                            new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createTranslationalVector(0f, -1f, -1f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createTranslationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
-            .addBoneAnimation("ArmLeft",
-                    new Transformation(Transformation.Targets.ROTATE,
-                            new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.5f, AnimationHelper.createRotationalVector(-68.18f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.625f, AnimationHelper.createRotationalVector(-116.05f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(0.75f, AnimationHelper.createRotationalVector(-152.16f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.25f, AnimationHelper.createRotationalVector(-164.66f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(1.5f, AnimationHelper.createRotationalVector(-78.19f, 15f, 9.12f),
-                                    Transformation.Interpolations.CUBIC),
-                            new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
-                                    Transformation.Interpolations.CUBIC)))
+    public static final AnimationDefinition OVERHAND_SMASH = TrollAnimations.overhandSmash("body_no_legs", "ArmRight", "ArmLeft")
             .addBoneAnimation("HandRight_FingerBase_1",
                     new Transformation(Transformation.Targets.ROTATE,
                             new Keyframe(0f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
@@ -1064,6 +993,7 @@ public class CaveTrollAnimations {
                                     Transformation.Interpolations.CUBIC),
                             new Keyframe(2f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
                                     Transformation.Interpolations.CUBIC))).build();
+
     public static final AnimationDefinition SITTING_SLEEP = AnimationDefinition.Builder.create(3.5f).looping()
 .addBoneAnimation("body_no_legs",
                           new Transformation(Transformation.Targets.ROTATE,

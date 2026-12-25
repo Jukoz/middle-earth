@@ -35,7 +35,7 @@ public class GreatHornNoseFeatureRenderer extends FeatureRenderer<GreatHornEntit
 
 	@Override
 	public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, GreatHornEntityRenderState state, float limbAngle, float limbDistance) {
-		if(state.hasRedNose() || isChristmas()) {
+		if(!state.invisible && (state.hasRedNose() || isChristmas())) {
 			RenderUtil.renderTranslucentTexture(this.getContextModel(), state, matrices, queue, TEXTURE, light, OverlayTexture.DEFAULT_UV);
 		}
 	}

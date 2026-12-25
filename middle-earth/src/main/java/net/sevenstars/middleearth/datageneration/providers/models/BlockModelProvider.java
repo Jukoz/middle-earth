@@ -1407,7 +1407,7 @@ public class BlockModelProvider extends FabricModelProvider {
         if (!isVanilla){
             weightedVariant = createWeightedVariant(Models.CUBE_ALL.upload(origin, textureMap, blockStateModelGenerator.modelCollector));
         } else {
-            weightedVariant = createWeightedVariant(Identifier.ofVanilla(Registries.BLOCK.getId(origin).getPath()));
+            weightedVariant = createWeightedVariant(Identifier.ofVanilla("block/" + Registries.BLOCK.getId(origin).getPath()));
         }
         blockStateModelGenerator.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(layers).with(BlockStateVariantMap.models(Properties.LAYERS).generate((integer) -> {
             WeightedVariant var2;

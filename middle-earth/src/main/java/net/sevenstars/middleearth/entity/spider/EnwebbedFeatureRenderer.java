@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.entity.spider;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
@@ -13,11 +14,12 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.sevenstars.middleearth.client.RenderUtil;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.client.renderer.ArmedEntityRenderStateAccess;
 import net.sevenstars.middleearth.entity.EntityModelLayersME;
 
 @Environment(EnvType.CLIENT)
 public class EnwebbedFeatureRenderer <S extends BipedEntityRenderState, M extends EntityModel<S>> extends FeatureRenderer<S, M> {
+    public static final RenderStateDataKey<Boolean> RESTRAINED = RenderStateDataKey.create(() -> "restrained");
+
     private static final Identifier TEXTURE = Identifier.of(MiddleEarth.MOD_ID, "textures/entities/spiders/enwebbed.png");
 
     private final EnwebbedModel model;
@@ -28,8 +30,7 @@ public class EnwebbedFeatureRenderer <S extends BipedEntityRenderState, M extend
     }
 
     public void render(MatrixStack matrixStack, OrderedRenderCommandQueue queue, int i, S bipedEntityRenderState, float f, float g) {
-        ArmedEntityRenderStateAccess renderStateAccess = ((ArmedEntityRenderStateAccess)bipedEntityRenderState);
-        if(renderStateAccess.isRestrained()) {
+        if(bipedEntityRenderState.getDataOrDefault(RESTRAINED, false)) {
             EnwebbedModel entityModel = this.model;
             RenderUtil.renderTranslucentTexture(entityModel, bipedEntityRenderState, matrixStack, queue, TEXTURE, i, OverlayTexture.DEFAULT_UV);
         }

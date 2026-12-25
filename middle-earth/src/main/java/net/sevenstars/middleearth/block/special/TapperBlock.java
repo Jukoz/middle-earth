@@ -27,6 +27,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.sevenstars.middleearth.item.FoodItemsME;
 
@@ -43,7 +44,13 @@ public class TapperBlock extends HorizontalFacingBlock {
                 .with(FACING, Direction.NORTH));
     }
 
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    @Override
+    protected boolean hasComparatorOutput(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         return state.get(TAP_LEVEL);
     }
 
@@ -63,6 +70,12 @@ public class TapperBlock extends HorizontalFacingBlock {
     }
 
     @Override
+    protected BlockState getStateForNeighborUpdate(BlockState state, WorldView world, ScheduledTickView tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, Random random) {
+        return direction == state.get(FACING).getOpposite() && !state.canPlaceAt(world, pos) ? Blocks.AIR.getDefaultState() :
+                super.getStateForNeighborUpdate(state, world, tickView, pos, direction, neighborPos, neighborState, random);
+    }
+
+    @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return switch (state.get(FACING)) {
             case SOUTH -> Block.createCuboidShape(4.0, 0.0, 0.0, 12.0, 10.0, 8.0);
@@ -75,10 +88,7 @@ public class TapperBlock extends HorizontalFacingBlock {
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         int i = state.get(TAP_LEVEL);
-        boolean bl = false;
         if (i >= FULL_TAP_LEVEL) {
-            Item item = stack.getItem();
-
             BlockState behindBlock = world.getBlockState(pos.offset(state.get(FACING).getOpposite()));
 
             Item result = Items.RESIN_CLUMP;
@@ -95,9 +105,10 @@ public class TapperBlock extends HorizontalFacingBlock {
                 }
                 world.emitGameEvent(player, GameEvent.FLUID_PICKUP, pos);
                 emptyBucket(state, world, pos);
+                return ActionResult.SUCCESS;
             }
             else if (stack.isOf(Items.GLASS_BOTTLE)) {
-                if(result != Items.RESIN_CLUMP) stack.decrement(1);
+                stack.decrementUnlessCreative(1, player);
                 world.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 1.0F, 1.1F);
 
                 if (stack.isEmpty()) {
@@ -106,26 +117,21 @@ public class TapperBlock extends HorizontalFacingBlock {
                     player.dropItem(stackResult, false);
                 }
 
-                bl = true;
                 world.emitGameEvent(player, GameEvent.FLUID_PICKUP, pos);
                 emptyBucket(state, world, pos);
-            }
-
-            if (!world.isClient() && bl) {
-                player.incrementStat(Stats.USED.getOrCreateStat(item));
+                if (!world.isClient()) {
+                    player.incrementStat(Stats.USED.getOrCreateStat(Items.GLASS_BOTTLE));
+                }
+                return ActionResult.SUCCESS;
             }
         }
 
-        if (bl) {
-            return ActionResult.SUCCESS;
-        } else {
-            return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
-        }
+        return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
     }
 
     private void emptyBucket(BlockState state, World world, BlockPos pos) {
         if(world instanceof ServerWorld serverWorld) {
-            serverWorld.setBlockState(pos, state.with(TAP_LEVEL, 0), 2);
+            serverWorld.setBlockState(pos, state.with(TAP_LEVEL, 0), 3);
         }
     }
 
@@ -134,7 +140,7 @@ public class TapperBlock extends HorizontalFacingBlock {
         if (rand == 0) {
             int i = state.get(TAP_LEVEL);
             if (i < FULL_TAP_LEVEL) {
-                world.setBlockState(pos, state.with(TAP_LEVEL, i + 1), 2);
+                world.setBlockState(pos, state.with(TAP_LEVEL, i + 1), 3);
             }
         }
     }

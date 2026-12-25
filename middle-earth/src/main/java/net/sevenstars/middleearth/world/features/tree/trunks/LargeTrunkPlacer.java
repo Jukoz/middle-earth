@@ -97,16 +97,16 @@ public class LargeTrunkPlacer extends TrunkPlacer {
 
             List<BlockPos> newTopBranches = new ArrayList<>();
             for (BlockPos currentTopBranch : currentTopBranches) {
-                double angle = Math.random() * (360 / Math.PI);
-                double angle2 = angle + 80 + (Math.random() * (100 / Math.PI));
+                double angle = random.nextDouble() * (360 / Math.PI);
+                double angle2 = angle + 80 + (random.nextDouble() * (100 / Math.PI));
                 int tempHeight = currentHeight;
                 if (i == (iterations - 1)) {
-                    tempHeight += -randomHeight + Math.random() * (randomHeight * 2);
+                    tempHeight += -randomHeight + random.nextDouble() * (randomHeight * 2);
                 }
                 newTopBranches.add(createBranch(world, replacer, random, mutable, config, currentTopBranch, tempHeight, angle, currentRadiusA, currentRadiusB));
                 newTopBranches.add(createBranch(world, replacer, random, mutable, config, currentTopBranch, tempHeight, angle2, currentRadiusA, currentRadiusB));
                 if (i > 0 && i < (iterations - 1)) {
-                    if (Math.random() < 0.45f) {
+                    if (random.nextDouble() < 0.45f) {
                         int index = newTopBranches.size() - 1;
                         treeNodes.add(new FoliagePlacer.TreeNode(newTopBranches.get(index), 0, false));
                         newTopBranches.remove(index);
@@ -124,12 +124,12 @@ public class LargeTrunkPlacer extends TrunkPlacer {
 
     protected void createRoots(TestableWorld world, BiConsumer<BlockPos, BlockState> replacer, Random random, BlockPos.Mutable mutable,
                              TreeFeatureConfig config, BlockPos startPos, int height, float radiusA, float radiusB) {
-        int rootsNb = 4 + (int)(Math.random() * 3);
+        int rootsNb = 4 + random.nextInt(3);
         startPos = startPos.add(0, (int) (height * 0.6f), 0);
-        double angle = Math.random() * (360/Math.PI);
+        double angle = random.nextDouble() * (360/Math.PI);
         for (int i = 0; i < rootsNb; i++) {
             createBranch(world, replacer, random, mutable, config, startPos, -height, angle, radiusA, radiusB);
-            angle = angle + (float)(360 / (rootsNb + 1)) -5 + (Math.random() * 10);
+            angle = angle + (float)(360 / (rootsNb + 1)) -5 + (random.nextDouble() * 10);
         }
     }
 
@@ -155,7 +155,7 @@ public class LargeTrunkPlacer extends TrunkPlacer {
                     double dx = x;
                     double dz = z;
                     double distanceSquared = x * x + z * z;
-                    distanceSquared += (Math.random() * -0.51f);
+                    distanceSquared += (random.nextDouble() * -0.51f);
 
                     if (distanceSquared <= radius * radius) {
                         dx += offsetX;

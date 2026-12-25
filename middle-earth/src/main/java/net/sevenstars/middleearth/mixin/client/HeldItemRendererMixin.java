@@ -13,6 +13,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,18 +22,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(HeldItemRenderer.class)
 public class HeldItemRendererMixin {
 
+    @Shadow
+    private static HeldItemRenderer.HandRenderType getUsingItemHandRenderType(ClientPlayerEntity player) {
+        throw new AssertionError();
+    }
+
     @Inject(at = @At("HEAD"), method = "getHandRenderType", cancellable = true)
     private static void getHandRenderType(ClientPlayerEntity player, CallbackInfoReturnable<HeldItemRenderer.HandRenderType> cir) {
         ItemStack itemStack = player.getMainHandStack();
         ItemStack itemStack2 = player.getOffHandStack();
-        Hand hand = player.getActiveHand();
         boolean bl = itemStack.getItem() instanceof CustomCrossbowWeaponItem || itemStack2.getItem() instanceof CustomCrossbowWeaponItem
                 || itemStack.isOf(Items.CROSSBOW) || itemStack2.isOf(Items.CROSSBOW)
                 || itemStack.isOf(Items.BOW) || itemStack2.isOf(Items.BOW);
         if (!bl) {
             cir.setReturnValue(HeldItemRenderer.HandRenderType.RENDER_BOTH_HANDS);
         } else if (player.isUsingItem()){
-            cir.setReturnValue(HeldItemRenderer.HandRenderType.shouldOnlyRender(hand));
+            cir.setReturnValue(getUsingItemHandRenderType(player));
         } else {
             cir.setReturnValue(isChargedCrossbow(itemStack) ? HeldItemRenderer.HandRenderType.RENDER_MAIN_HAND_ONLY : HeldItemRenderer.HandRenderType.RENDER_BOTH_HANDS);
         }

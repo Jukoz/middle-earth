@@ -58,7 +58,7 @@ public class FactionRegistry {
         // [LANG datagen]
         TranslationEntries.factionEntries.add(registryKey.getValue().getPath());
         SpawnDataHandler spawnDataHandler = element.getSpawnData();
-        if(spawnDataHandler != null && spawnDataHandler.getAllSpawnIdentifiers() != null)
+        if(spawnDataHandler != null)
             for(Identifier spawnId : spawnDataHandler.getAllSpawnIdentifiers())
                 TranslationEntries.spawnEntries.add(spawnId.getPath());
     }

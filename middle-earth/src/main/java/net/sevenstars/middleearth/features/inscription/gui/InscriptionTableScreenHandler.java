@@ -39,7 +39,6 @@ import net.sevenstars.middleearth.utils.ItemTagsME;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class InscriptionTableScreenHandler extends ScreenHandler {
     private final ScreenHandlerContext context;
@@ -171,35 +170,33 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         availableWords = wordsIndexes;
     }
 
-    public void updateWords(boolean add, String word, boolean reset){
+    public void updateWords(boolean add, String word){
+        if (add){
+            if (this.selectedWords.size() >= 3 || !this.getWords().contains(word)) return;
+
+            if (this.selectedWords.isEmpty()){
+                world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_FIRST, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
+            } else if(this.selectedWords.size() == 1) {
+                world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_SECOND, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
+            }else if(this.selectedWords.size() == 2) {
+                world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_THIRD, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
+            }
+            this.selectedWords.add(word);
+        } else {
+            this.selectedWords.remove(word);
+        }
+        refreshEnchantment();
+    }
+
+    private void refreshEnchantment(){
         boolean foundEnchant = false;
         RegistryEntry<Enchantment> resultEnchant = null;
         int resultLevel = 0;
         int resultMaxLevel = 0;
         int resultLevelCost = 0;
 
-        if (!reset){
-            if (add){
-                if (this.selectedWords.isEmpty()){
-                    world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_FIRST, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
-                } else if(this.selectedWords.size() == 1) {
-                    world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_SECOND, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
-                }else if(this.selectedWords.size() == 2) {
-                    world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_THIRD, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
-                }
-                this.selectedWords.add(word);
-            } else {
-                this.selectedWords.remove(word);
-            }
-        }
         if (!this.outputRecipes.isEmpty()){
             for (RecipeEntry<InscriptionRecipe> recipe : this.outputRecipes){
-                if (this.selectedWords.size() == 2 && recipe.value().inputWords.size() == 3 && add){
-                    if (Objects.equals(this.selectedWords.get(1), recipe.value().inputWords.get(1))
-                            && recipe.value().enchant.value().isAcceptableItem(input.getStack(2))
-                            && this.selectedWords.get(0).equals(recipe.value().inputWords.get(0))){
-                    }
-                }
                 if (recipe.value().inputWords.equals(this.selectedWords)){
                     if (canEnchant(input.getStack(2), recipe.value().enchant, recipe.value().level)){
                         foundEnchant = true;
@@ -211,15 +208,9 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
                 }
             }
 
-            List<String> words = new ArrayList<>();
+            List<String> words = this.getWords();
             List<String> allowedWords = new ArrayList<>();
-            if(this.hasAll()){
-                words.addAll(InscriptionWordBank.wordBank.get(this.input.getStack(0).getItem()));
-                words.addAll(InscriptionWordBank.wordBank.get(null));
-            }
-
-            availableWords = new byte[words.size() + 1];
-            words.add(word);
+            availableWords = new byte[words.size()];
             ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
             List<RecipeEntry<InscriptionRecipe>> availableRecipes = serverRecipeManager.getAllOfType(InscriptionRecipes.INSCRIPTION_TABLE)
                     .stream().filter((inscriptionRecipeRecipeEntry -> {
@@ -265,14 +256,16 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         ItemStack inputChisel = inventory.getStack(1);
         if (this.hasAll()) {
              if (!this.world.isClient()){
-                updateWords(false, "", true);
+                // The chisel can be swapped with words selected, so the words are checked against the new recipes
                 ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
                 this.outputRecipes = serverRecipeManager.getAllMatches(InscriptionRecipes.INSCRIPTION_TABLE, new SingleStackRecipeInput(inputChisel), this.world).toList();
+                refreshEnchantment();
              }
         } else {
-            updateWords(false, "", true);
-            this.outputRecipes = new ArrayList<>();
+            // Without words nothing matches, so this clears the enchantment too
             this.selectedWords = new ArrayList<>();
+            refreshEnchantment();
+            this.outputRecipes = new ArrayList<>();
         }
     }
 
@@ -298,9 +291,19 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
     }
 
     public void enchantItem(){
+        int cost = this.levelCost.get();
+        if (this.enchant == null || this.level == 0 || !this.hasAll()) return;
+        if (!player.isInCreativeMode() && player.experienceLevel < cost) return;
+
         ItemStack stackCatalyst = this.input.getStack(0);
         ItemStack stackChisel = this.input.getStack(1);
         ItemStack stack = this.input.getStack(2);
+
+        if (!player.isInCreativeMode()) {
+            player.addExperienceLevels(-cost);
+        }
+        stack.addEnchantment(this.enchant, this.level);
+        world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_ENCHANT, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.1F + 0.9F);
 
         if(stackCatalyst.get(DataComponentTypes.MAX_DAMAGE) == null){
             if (stackCatalyst.isOf(Items.LAPIS_LAZULI)) this.input.setStack(0, ItemStack.EMPTY);
@@ -320,17 +323,7 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
             stackChisel.setDamage(stackChisel.getDamage() + 1);
         }
 
-        if (this.enchant != null && this.level != 0){
-            if (!player.isInCreativeMode()) {
-                player.addExperienceLevels(-this.levelCost.get());
-            }
-            this.levelCost.set(0);
-
-            stack.addEnchantment(this.enchant, this.level);
-            world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_ENCHANT, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.1F + 0.9F);
-        }
-
-        updateWords(false, "", true);
+        refreshEnchantment();
     }
 
     public void calculateCost(int levelCost, RegistryEntry<Enchantment> enchant) {

@@ -48,14 +48,9 @@ public class InscriptionEnchantInfoPacket extends ServerToClientPacket<Inscripti
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        InscriptionTableScreen screen = (InscriptionTableScreen)client.currentScreen;
-        if (screen != null) screen.updateInfo(this.enchant, this.level, this.maxLevel);
+        if (client.currentScreen instanceof InscriptionTableScreen screen) screen.updateInfo(this.enchant, this.level, this.maxLevel);
 
-        try{
-            InscriptionTableScreenHandler screenHandler = (InscriptionTableScreenHandler) context.player().currentScreenHandler;
+        if (context.player().currentScreenHandler instanceof InscriptionTableScreenHandler screenHandler)
             screenHandler.updateAvailableWords(words);
-        }catch (Exception e){
-            MiddleEarth.LOGGER.logError("InscriptionWordUpdate error: ", e);
-        }
     }
 }

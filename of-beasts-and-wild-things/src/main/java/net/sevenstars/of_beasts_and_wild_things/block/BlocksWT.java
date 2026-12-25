@@ -20,6 +20,7 @@ import java.util.function.Function;
 
 public class BlocksWT {
 
+    // TODO: give survival players a way to get this
     public static final Block BIRD_NEST = registerBlock("bird_nest",
             BirdNest::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque().noCollision(), ItemGroupsWT.BLOCKS_CONTENTS);
 

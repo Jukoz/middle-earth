@@ -148,20 +148,23 @@ public class SpawnNestManager {
         if(structureManagerData == null)
             return;
         SpawnNestNodeData data = structureManagerData.getNpcSpawnNest(id);
-
-        if(data != null){
-            StructureSpawnNestPool pool = data.getRandomPool();
-            int entityAmountToSpawn = pool.getEntityAmount();
-            for(int i = 0; i < entityAmountToSpawn; i ++){
-                LivingEntity entityToAdd = StructureManagerService.spawnEntity(world, pool, originPos, spawnRadius);
-                if(entityToAdd instanceof NpcEntity npcEntity){
-                    npcEntity.assignStructureManager((StructureManagerBlockEntity) world.getBlockEntity(structureManagerPos));
-                }
-                if(entityToAdd != null)
-                    addEntity(entityToAdd);
-            }
-            world.markDirty(structureManagerPos);
+        if(data == null) {
+            // the pool lost this nest, wait out the delay rather than look again every tick
+            beginRespawnSequence(world);
+            return;
         }
+
+        StructureSpawnNestPool pool = data.getRandomPool();
+        int entityAmountToSpawn = pool.getEntityAmount();
+        for(int i = 0; i < entityAmountToSpawn; i ++){
+            LivingEntity entityToAdd = StructureManagerService.spawnEntity(world, pool, originPos, spawnRadius);
+            if(entityToAdd instanceof NpcEntity npcEntity){
+                npcEntity.assignStructureManager((StructureManagerBlockEntity) world.getBlockEntity(structureManagerPos));
+            }
+            if(entityToAdd != null)
+                addEntity(entityToAdd);
+        }
+        world.markDirty(structureManagerPos);
         this.respawnEventTriggerTick = -1;
     }
 
@@ -186,7 +189,8 @@ public class SpawnNestManager {
     }
 
     public void refreshBeds(StructureManagerData structureManagerData, World world){
-        // TODO : Connect with the @StructureManagerBlockEntity.fetchBeds() / Redistribute
+        // TODO : Fetch all beds surrounding the nodes, making sure there's no duplicate
+        // TODO : Redistribute beds to the nest nodes, still matching the correct npcs
 
         BlockPos origin = getOriginPos();
         int bedRadius = 10;

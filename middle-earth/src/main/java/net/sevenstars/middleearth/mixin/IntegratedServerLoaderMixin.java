@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.server.SaveLoader;
@@ -9,7 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(IntegratedServerLoader.class)
 public abstract class IntegratedServerLoaderMixin {
@@ -18,18 +19,12 @@ public abstract class IntegratedServerLoaderMixin {
         return true;
     }
 
-    @ModifyVariable( method = "start(Lnet/minecraft/world/level/storage/LevelStorage$Session;Lcom/mojang/serialization/Dynamic;ZLjava/lang/Runnable;)V",
-            at = @At("HEAD"), index = 3, argsOnly = true)
-    private boolean removeAdviceOnLoad(boolean original) {
-        return false;
-    }
-
     @Shadow protected abstract void start(LevelStorage.Session session, SaveLoader saveLoader, ResourcePackManager dataPackManager, Runnable onCancel);
 
-    @Redirect(method = "checkBackupAndStart", at = @At(value = "INVOKE",
+    @WrapOperation(method = "checkBackupAndStart", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/integrated/IntegratedServerLoader;showBackupPromptScreen(Lnet/minecraft/world/level/storage/LevelStorage$Session;ZLjava/lang/Runnable;Ljava/lang/Runnable;)V"))
     private void checkBackupAndStart(IntegratedServerLoader instance, LevelStorage.Session session, boolean customized,
-                                     Runnable callback, Runnable onCancel, @Local SaveLoader saveLoader,
+                                     Runnable callback, Runnable onCancel, Operation<Void> original, @Local SaveLoader saveLoader,
                                      @Local ResourcePackManager dataPackManager) {
         this.start(session, saveLoader, dataPackManager, onCancel);
     }

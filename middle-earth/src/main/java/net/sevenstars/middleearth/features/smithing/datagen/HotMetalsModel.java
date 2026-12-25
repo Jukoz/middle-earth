@@ -37,6 +37,7 @@ public class HotMetalsModel {
 
     public static List<Item> nuggets = new ArrayList<>() {
         {
+            add(Items.COPPER_NUGGET);
             add(Items.IRON_NUGGET);
             add(Items.GOLD_NUGGET);
             add(ResourceItemsME.BRONZE_NUGGET);

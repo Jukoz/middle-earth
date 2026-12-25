@@ -57,21 +57,28 @@ public class BiomeSourceME extends BiomeSource {
     }
 
     private RegistryKey<Biome> getCaveBiome(int x, int z, BiomeData surfaceBiome) {
-        x += MiddleEarthHeightMap.getSeed();
-        z += MiddleEarthHeightMap.getSeed();
+        x += MiddleEarthHeightMap.getNoiseSeed();
+        z += MiddleEarthHeightMap.getNoiseSeed();
         float temperature = (float) SimplexNoise.noise((double) x / CAVE_NOISE,  (double) z / CAVE_NOISE);
         float humidity = (float) SimplexNoise.noise((double) (x + CAVE_OFFSET) / CAVE_NOISE, (double)(z + CAVE_OFFSET) / CAVE_NOISE);
         return CaveBiomesME.getBiome(new Vec2f(temperature, humidity), surfaceBiome);
     }
 
     public static double getSubBiomeNoise(int x, int z, float frequency) {
-        x += MiddleEarthHeightMap.getSeed();
-        z += MiddleEarthHeightMap.getSeed();
+        x += MiddleEarthHeightMap.getNoiseSeed();
+        z += MiddleEarthHeightMap.getNoiseSeed();
         float noiseFrequency = (SUB_BIOME_NOISE * frequency);
         double perlin = 1 * BlendedNoise.noise((double) x / noiseFrequency, (double) z / noiseFrequency);
         perlin += 0.5f * BlendedNoise.noise((double) x * 2 / noiseFrequency, (double) z * 2 / noiseFrequency);
         perlin = perlin / (1 + 0.5f); // 2 octaves
         return perlin;
+    }
+
+    public static float getHillHeight(int x, int z, RegistryKey<Biome> mapBiomeKey, int sink) {
+        SubBiome subBiome = SubBiomes.getSubBiome(mapBiomeKey);
+        if(subBiome == null) return 0;
+        double perlin = getSubBiomeNoise(x, z, subBiome.getFrequency());
+        return Math.max(subBiome.getAdditionalHeight((float) perlin) - sink, 0) * MiddleEarthMapRuntime.getInstance().getEdge(x, z);
     }
 
     private RegistryKey<Biome> getSubBiome(int x, int z, BiomeData surfaceBiome) {
@@ -109,7 +116,7 @@ public class BiomeSourceME extends BiomeSource {
 
     // Everything here only depends on x and z, and the game asks for every 4 blocks of height in a column
     private static final class Column {
-        long seed;
+        int seed;
         int x;
         int z;
         MapBasedCustomBiome mapBiome;
@@ -124,7 +131,7 @@ public class BiomeSourceME extends BiomeSource {
     private static final ThreadLocal<Column[]> columnCache = ThreadLocal.withInitial(() -> new Column[COLUMN_CACHE_SIZE]);
 
     private Column getColumn(int i, int k) {
-        long seed = MiddleEarthHeightMap.getSeed();
+        int seed = MiddleEarthHeightMap.getNoiseSeed();
         int slot = (((i >> 2) & 15) << 4) | ((k >> 2) & 15);
         Column[] cache = columnCache.get();
         Column column = cache[slot];
@@ -151,13 +158,8 @@ public class BiomeSourceME extends BiomeSource {
         column.caveBelow = height - 16;
 
         if(!MapBasedBiomePool.waterBiomes.contains(biome.getBiomeRegistryKey())) {
-            SubBiome subBiome = SubBiomes.getSubBiome(biomeHeightData.getBiomeKey());
-            if(subBiome != null) {
-                double perlin = BiomeSourceME.getSubBiomeNoise(i, k, subBiome.getFrequency());
-                double additionalHeight = subBiome.getAdditionalHeight((float) perlin);
-                additionalHeight *= MiddleEarthMapRuntime.getInstance().getEdge(i, k);
-                height += (float) additionalHeight;
-            }
+            // The terrain sinks its hills by 1, so this can be up to a block higher
+            height += getHillHeight(i, k, biomeHeightData.getBiomeKey(), 0);
             RegistryKey<Biome> biomeRegistryKey = biome.getBiomeRegistryKey();
             if(biomeRegistryKey == MapBasedBiomePool.deadMarshes.getBiomeKey() || biomeRegistryKey == MapBasedBiomePool.deadMarshesWater.getBiomeKey()) {
                 height = MiddleEarthChunkGenerator.DIRT_HEIGHT + MiddleEarthChunkGenerator.getMarshesHeight(i, k, height);
@@ -182,7 +184,7 @@ public class BiomeSourceME extends BiomeSource {
                 } else {
                     column.surfaceBiome = MapBasedBiomePool.pond.getBiomeKey();
                 }
-            } else if(biome.getBiomeRegistryKey().isOf(BiomeKeyRegistryME.NAN_CURUNIR.getRegistryRef()) && ProceduralStructures.isInsideIsengard(i, k)) {
+            } else if(biome.getBiomeRegistryKey() == BiomeKeyRegistryME.NAN_CURUNIR && ProceduralStructures.isInsideIsengard(i, k)) {
                 column.surfaceBiome = BiomeKeyRegistryME.ISENGARD;
             } else {
                 column.surfaceBiome = getSubBiome(i, k, biome);

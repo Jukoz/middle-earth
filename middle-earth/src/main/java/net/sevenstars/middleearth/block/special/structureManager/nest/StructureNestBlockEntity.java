@@ -105,22 +105,10 @@ public class StructureNestBlockEntity extends BlockEntity implements ExtendedScr
         return BlockEntityUpdateS2CPacket.create(this);
     }
 
-    public void setStructureManagerId(Identifier structureManagerId) {
-        this.managerId = structureManagerId;
-        updateListeners();
-    }
-
-    public void setStructureNestId(Identifier structureNestId) {
-        this.nestId = structureNestId;
-        updateListeners();
-    }
-
-    public void setSpawnRadius(int newRadius) {
-        this.spawnRadius = newRadius;
-        updateListeners();
-    }
-
-    public void setIsEnabled(boolean isEnabled) {
+    public void updateData(@Nullable Identifier managerId, @Nullable Identifier nestId, int spawnRadius, boolean isEnabled) {
+        this.managerId = managerId;
+        this.nestId = nestId;
+        this.spawnRadius = spawnRadius;
         this.isEnabled = isEnabled;
         updateListeners();
     }
@@ -146,7 +134,7 @@ public class StructureNestBlockEntity extends BlockEntity implements ExtendedScr
         if(managerId == null || nestId == null || world.getTickOrder() % 20 != 0) // every 1 seconds
             return;
 
-        StructureManagerBlockEntity structureManagerBlockEntity = StructureManagerService.getClosest(world, pos, 20);
+        StructureManagerBlockEntity structureManagerBlockEntity = StructureManagerService.getClosest(world, pos, StructureManagerBlockEntity.NEST_RANGE);
         if(structureManagerBlockEntity == null) {
             fails++;
         }

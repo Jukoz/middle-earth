@@ -241,7 +241,7 @@ public class MapScreen extends Screen {
         int y = zoomInButton.getY() - NORMAL_BUTTON_SIZE.y;
         recenterButton.setPosition(x, y);
         context.drawTexture(RenderPipelines.GUI_TEXTURED, MAP_UI_TEXTURE,
-                x,x, y, 52, recenterButtonUvY,
+                x, y, 52, recenterButtonUvY,
                 NORMAL_BUTTON_SIZE.x, NORMAL_BUTTON_SIZE.y, 256, 256);
     }
 

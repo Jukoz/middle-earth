@@ -141,7 +141,7 @@ public class CycledSelectionWidget extends CustomWidget {
                     PANEL_SIZE_X, PANEL_SIZE_Y, 256, 256);
 
         if(text == null)
-            text = Text.translatable("me.ui.selection.none");
+            text = Text.translatable("ui.middle-earth.selection.none");
         context.drawText(textRenderer, text,
                 x + (int)((PANEL_SIZE_X - textRenderer.getWidth(text)) / 2f),
                 startY + (int) ((PANEL_SIZE_Y / 2f) - (textRenderer.fontHeight / 2f)) + 1,

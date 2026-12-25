@@ -38,8 +38,9 @@ public class InscriptionWordUpdatePacket extends ClientToServerPacket<Inscriptio
     public void process(ServerPacketContext context) {
         try{
             context.player().getEntityWorld().getServer().execute(() -> {
-                InscriptionTableScreenHandler screenHandler = (InscriptionTableScreenHandler) context.player().currentScreenHandler;
-                screenHandler.updateWords(this.add, this.word, false);
+                if (context.player().currentScreenHandler instanceof InscriptionTableScreenHandler screenHandler) {
+                    screenHandler.updateWords(this.add, this.word);
+                }
             });
         }catch (Exception e){
             MiddleEarth.LOGGER.logError("InscriptionWordUpdate error: ", e);

@@ -1,8 +1,7 @@
 package net.sevenstars.middleearth.client.renderer.armor;
 
-import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
-import net.minecraft.client.render.*;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.component.type.DyedColorComponent;
@@ -12,29 +11,16 @@ import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
 import net.sevenstars.middleearth.item.utils.armor.ArmorModelsME;
 import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.ColorHelper;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentModelsME;
 
 public class HelmetAttachmentRenderer implements ArmorRenderer {
 
     public HelmetAttachmentRenderer() {
-    }
-
-    static <S extends BipedEntityRenderState> void renderDyeableHelmetAttachment(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, ItemStack stack,
-                                                                                 Model<? super S> model, S state, @Nullable BipedEntityModel<BipedEntityRenderState> contextModel, Identifier texture, boolean helmet) {
-        int color;
-        if (helmet) {
-            color = ColorHelper.fullAlpha(stack.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA).helmetAttachmentColor());
-        } else {
-            color = DyedColorComponent.getColor(stack, DyedColorComponent.DEFAULT_COLOR);
-        }
-        CustomArmorRenderer.submit(matrices, queue, light, stack, model, state, contextModel, RenderLayers.armorCutoutNoCull(texture), color, 0);
     }
 
     @Override
@@ -45,31 +31,38 @@ public class HelmetAttachmentRenderer implements ArmorRenderer {
         HelmetAttachmentDataComponent data = stack.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA);
         if (data == null) return;
 
-        String name = data.helmetAttachment().getName();
-        HelmetAttachmentModelsME helmetAddonModel = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(name.toUpperCase()).getModel();
-        Identifier texture;
-        HelmetAddonModel helmetAttachmentModel;
-        if (data.down()) {
-            texture = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + name.toLowerCase() + "_down.png");
-            helmetAttachmentModel = helmetAddonModel.getUnarmoredDownModel();
-        } else {
-            texture = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + name.toLowerCase() + ".png");
-            helmetAttachmentModel = helmetAddonModel.getUnarmoredModel();
-        }
+        HelmetAttachmentModelsME models = ArmorModelsME.CustomHelmetAttachmentPairedModels.of(data.helmetAttachment()).getModel();
+        renderHood(matrices, queue, stack, state, light, contextModel, data, data.down() ? models.getUnarmoredDownModel() : models.getUnarmoredModel(),
+                DyedColorComponent.getColor(stack, DyedColorComponent.DEFAULT_COLOR));
+    }
 
-        helmetAttachmentModel.setVisible(false);
-        helmetAttachmentModel.head.visible = true;
-        helmetAttachmentModel.hat.visible = true;
+    static void renderOnHelmet(MatrixStack matrices, OrderedRenderCommandQueue queue, ItemStack stack, BipedEntityRenderState state,
+                               int light, BipedEntityModel<BipedEntityRenderState> contextModel) {
+        HelmetAttachmentDataComponent data = stack.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA);
+        if (data == null) return;
 
-        if (DyeablePiecesME.dyeableHelmetAttachments.containsKey(data.getHelmetAttachment())) {
-            renderDyeableHelmetAttachment(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, texture, false);
+        HelmetAttachmentModelsME models = ArmorModelsME.CustomHelmetAttachmentPairedModels.of(data.helmetAttachment()).getModel();
+        renderHood(matrices, queue, stack, state, light, contextModel, data, data.down() ? models.getArmoredDownModel() : models.getArmoredModel(),
+                HelmetAttachmentDataComponent.getColor(stack, DyedColorComponent.DEFAULT_COLOR));
+    }
+
+    private static void renderHood(MatrixStack matrices, OrderedRenderCommandQueue queue, ItemStack stack, BipedEntityRenderState state, int light,
+                                   BipedEntityModel<BipedEntityRenderState> contextModel, HelmetAttachmentDataComponent data, HelmetAddonModel model, int color) {
+        String texture = "textures/models/helmet_attachment/" + data.helmetAttachment().getName() + (data.down() ? "_down" : "");
+        Identifier textureId = Identifier.of(MiddleEarth.MOD_ID, texture + ".png");
+
+        model.setVisible(false);
+        model.head.visible = true;
+        model.hat.visible = true;
+
+        if (DyeablePiecesME.dyeableHelmetAttachments.containsKey(data.helmetAttachment())) {
+            CustomArmorRenderer.submit(matrices, queue, light, stack, model, state, contextModel, RenderLayers.armorCutoutNoCull(textureId), color, 0);
             if (DyeablePiecesME.dyeableHelmetAttachments.get(data.helmetAttachment())) {
-                CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel,
-                        Identifier.of(MiddleEarth.MOD_ID, texture.getPath().replaceAll(".png", "_overlay.png")));
+                CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, model, state, contextModel,
+                        Identifier.of(MiddleEarth.MOD_ID, texture + "_overlay.png"));
             }
         } else {
-            CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, texture);
+            CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, model, state, contextModel, textureId);
         }
     }
 }
-

@@ -10,6 +10,7 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
@@ -18,9 +19,11 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
+import net.sevenstars.middleearth.utils.ColorsME;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
+import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
 
 public class CommandInformation {
     private static final String INFO_BASE_COMMAND = "info";
@@ -29,8 +32,7 @@ public class CommandInformation {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [INFO]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(INFO_BASE_COMMAND)
+                .then(opLiteral(INFO_BASE_COMMAND)
                 .then(argument(PLAYER, EntityArgumentType.player()) // With Player Target
                     .executes(CommandInformation::getTargetInfo))
                 .executes(CommandInformation::getInfo)));
@@ -57,9 +59,9 @@ public class CommandInformation {
             source.sendMessage(Text.literal("Middle-earth Spawn : ").append(spawnData.getFullName()));
         }
 
-        PlayerDataService.OriginAggregate origin =  PlayerDataService.getOriginAggregate(source, source.getEntityWorld());
+        BlockPos origin = PlayerDataService.getOrigin(source);
         if(origin != null){
-            source.sendMessage(Text.literal("Origin : ").append(Text.translatable(origin.dimensionId().toTranslationKey())).append(" " + origin.origin().toShortString()));
+            source.sendMessage(Text.literal("Origin : ").append(Text.translatable("flat_world_preset.minecraft.overworld")).append(" " + origin.toShortString()));
         }
         return 0;
     }
@@ -72,26 +74,15 @@ public class CommandInformation {
         Race race =  PlayerDataService.getPlayerRace(targettedPlayer, targettedPlayer.getEntityWorld());
         if(race != null)
             context.getSource().sendMessage(Text.literal("Race : ").append(Text.translatable(race.getTranslatableKey())));
-
+        else
+            context.getSource().sendMessage(Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
 
         Faction faction =  PlayerDataService.getPlayerFaction(targettedPlayer, targettedPlayer.getEntityWorld());
         if(faction != null)
-            context.getSource().sendMessage(Text.literal("Faction : ").append(Text.translatable(faction.getId().toTranslationKey())));
+            context.getSource().sendMessage(Text.literal("Faction : ").append(faction.getFullName()));
+        else
+            context.getSource().sendMessage(Text.translatable("command.%s.get.player.faction.no_faction".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
         return 0;
-    }
-
-    private static int run(CommandContext<ServerCommandSource> context) {
-        try{
-            ServerPlayerEntity targettedPlayer = EntityArgumentType.getPlayer(context, PLAYER);
-
-            PlayerData data = StateSaverAndLoader.getPlayerState(targettedPlayer);
-            targettedPlayer.sendMessage(Text.of(data.toString()));
-
-            return 1;
-        } catch (Exception e){
-            MiddleEarth.LOGGER.logError("GetPlayerInformationCommand", e);
-            return 0;
-        }
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> fabricClientCommandSourceCommandDispatcher, CommandRegistryAccess commandRegistryAccess) {

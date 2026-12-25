@@ -88,11 +88,10 @@ public class PlayerBookScreen extends Screen {
             drawScaledText(textRenderer, context, Text.translatable("screen." + MiddleEarth.MOD_ID + ".playerbook.chapters").formatted(Formatting.UNDERLINE).formatted(Formatting.BOLD),
                     startX + (int)(WIDTH * 0.75), startY + (int)(HEIGHT * 0.11f), 1.5f, Colors.BLACK, true);
             int index = 0;
+            int hoveredIndex = chapterAt(mouseX, mouseY);
             for(Chapter chapter : chapters) {
                 MutableText text = Text.translatable("screen." + MiddleEarth.MOD_ID + "." + chapter.name);
-                int startTooltipX = centerX + 30;
-                int startTooltipY = (context.getScaledWindowHeight() / 2) - (int)(HEIGHT * 0.295f) + (index * 18);
-                if (mouseX >= startTooltipX && mouseX <= startTooltipX + (chapter.name.length() * 4.75) + 5 && mouseY >= startTooltipY && mouseY <= startTooltipY + 9) {
+                if (index == hoveredIndex) {
                     context.drawOrderedTooltip(this.client.textRenderer, Lists.transform(
                             List.of(Text.translatable("screen." + MiddleEarth.MOD_ID + ".playerbook.navigate_to")
                             ), Text::asOrderedText), mouseX, mouseY);
@@ -122,7 +121,6 @@ public class PlayerBookScreen extends Screen {
             }
         }
 
-        renderTooltip(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, deltaTicks);
     }
 
@@ -135,22 +133,13 @@ public class PlayerBookScreen extends Screen {
         int button = click.button();
         if(currentPage == 0) { // Table of content
             if (button == 0) {
-                int centerX = this.width / 2;
-                int index = 0;
-                for (Chapter chapter : chapters) {
-                    int startTooltipX = centerX + 30;
-                    int startTooltipY = (this.height / 2) - (int)(HEIGHT * 0.28f) + (index * 18);
-                    int textWidth = this.client.textRenderer.getWidth(chapter.name);
-
-                    if (mouseX >= startTooltipX && mouseX <= startTooltipX + textWidth + 5 &&
-                            mouseY >= startTooltipY && mouseY <= startTooltipY + 9) {
-                        this.currentChapter = chapter.chapter;
-                        this.currentPage = 1;
-                        updatePageButtons();
-                        this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                        return true;
-                    }
-                    index++;
+                int index = chapterAt(mouseX, mouseY);
+                if (index != -1) {
+                    this.currentChapter = chapters.get(index).chapter;
+                    this.currentPage = 1;
+                    updatePageButtons();
+                    this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    return true;
                 }
             }
         }
@@ -159,8 +148,18 @@ public class PlayerBookScreen extends Screen {
         return clicked;
     }
 
-    private void renderTooltip(DrawContext context, int mouseX, int mouseY) {
-        int centerX = context.getScaledWindowWidth() / 2;
+    // Index of the chapter title under the mouse, -1 for none
+    private int chapterAt(double mouseX, double mouseY) {
+        int x = 5 + (this.width / 2) - (WIDTH / 2) + (int)(WIDTH * 0.5f) + 32;
+        int y = (this.height / 2) - (HEIGHT / 2) + (int)(HEIGHT * 0.22f);
+        for (int i = 0; i < chapters.size(); i++) {
+            int titleWidth = textRenderer.getWidth(Text.translatable("screen." + MiddleEarth.MOD_ID + "." + chapters.get(i).name));
+            int titleY = y + (i * 18);
+            if (mouseX >= x && mouseX < x + titleWidth && mouseY >= titleY && mouseY < titleY + textRenderer.fontHeight) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public static void drawScaledText(TextRenderer textRenderer, DrawContext context, Text text, int x, int y, float scale, int color, boolean centered) {

@@ -16,6 +16,7 @@ import java.util.function.Predicate;
 public class SearchForHomeTask {
     private static final int DEFAULT_HORIZONTAL_RADIUS = 12;
     private static final int DEFAULT_VERTICAL_RADIUS = 7;
+    private static final int SEARCH_INTERVAL = 100;
 
     public static SingleTickTask<LivingEntity> create(TagKey<Block> blockTag) {
         return create(null, blockTag, LivingEntity::isOnGround);
@@ -29,7 +30,8 @@ public class SearchForHomeTask {
         return TaskTriggerer.task((context) -> {
             return context.group(context.queryMemoryAbsent(MemoryModuleType.HOME)).apply(context, (home) -> {
                 return (world, entity, time) -> {
-                    if (!shouldRun.test(entity)) {
+                    // the scan reads thousands of blocks and runs every tick until a home turns up; look once every 5 s
+                    if ((time + entity.getId()) % SEARCH_INTERVAL != 0 || !shouldRun.test(entity)) {
                         return false;
                     } else {
                         Optional<BlockPos> optional;

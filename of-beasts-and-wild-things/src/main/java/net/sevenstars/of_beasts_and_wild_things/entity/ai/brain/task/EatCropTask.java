@@ -1,8 +1,6 @@
 package net.sevenstars.of_beasts_and_wild_things.entity.ai.brain.task;
 
 import com.google.common.collect.ImmutableMap;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.task.MultiTickTask;
@@ -40,10 +38,12 @@ public class EatCropTask extends MultiTickTask<SnailEntity> {
 
     @Override
     protected void finishRunning(ServerWorld world, SnailEntity entity, long time) {
+        // The crop may be gone, or the snail pushed off it
+        if (!shouldRun(world, entity)) return;
+
         world.playSound(entity, entity.getBlockPos(), SoundEvents.ENTITY_PLAYER_BURP, SoundCategory.BLOCKS, 1.0f, 5f);
 
         // Break crop
-        world.setBlockState(entity.getBlockPos().up(), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
         world.breakBlock(entity.getBlockPos().up(), true, entity);
 
         // Make baby grow faster on eating
@@ -55,6 +55,7 @@ public class EatCropTask extends MultiTickTask<SnailEntity> {
             world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, entity.getX(), entity.getY() + 0.2, entity.getZ(), 15, 0.3, 0.7, 0.3, 1);
             SnailEntity babySnail = (SnailEntity) entity.createChild(world,entity);
             if(babySnail != null) {
+                babySnail.setBaby(true);
                 babySnail.updatePosition(entity.getX(), entity.getY(), entity.getZ());
                 world.spawnEntity(babySnail);
             }

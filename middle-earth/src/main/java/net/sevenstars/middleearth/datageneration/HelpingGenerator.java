@@ -97,13 +97,16 @@ public class HelpingGenerator {
                 switch (woodBlockTypes){
                     case LOG_BLOCKS -> {
                         woodBlocks(set.logBlocks);
+                        burningLogs(set.logBlocks);
                         if (!set.vanilla) NaturalLogs.logs.add(set.logBlocks.log());
                     }
                     case NETHER_STEM_BLOCKS -> woodBlocks(set.logBlocks);
                     case MUSHROOM_STEM_BLOCKS -> mushroomStemBlocks(set.mushroomStemBlocks);
-                    case STRIPPED_LOG_BLOCKS, STRIPPED_STEM_BLOCKS -> {
+                    case STRIPPED_LOG_BLOCKS -> {
                         woodBlocks(set.strippedLogBlocks);
+                        burningLogs(set.strippedLogBlocks);
                     }
+                    case STRIPPED_STEM_BLOCKS -> woodBlocks(set.strippedLogBlocks);
                     case PLANK_BLOCKS -> plankBlocks(set.planksBlocks, set.vanilla);
                     case SHINGLE_BLOCKS -> {
                         Shingles.shingles.add(set.shinglesBlocks.base());
@@ -395,6 +398,11 @@ public class HelpingGenerator {
         BlockRecordTypes.WoodSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.wood(), set.slab(), MiningTool.AXE));
         Logs.logs.add(set.log());
         Logs.logs.add(set.wood());
+    }
+
+    private static void burningLogs(BlockRecordTypes.WoodSet set) {
+        LogsThatBurn.logsThatBurn.add(set.log());
+        LogsThatBurn.logsThatBurn.add(set.wood());
     }
 
     public static void mushroomStemBlocks(BlockRecordTypes.MushroomStemSet set) {

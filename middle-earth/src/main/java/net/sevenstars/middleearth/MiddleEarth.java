@@ -110,6 +110,7 @@ public class MiddleEarth implements ModInitializer {
 
 		RegistriesME.registerFuels();
 		RegistriesME.registerToolTipAppenders();
+		RegistriesME.registerDefaultItemComponents();
 		RegistriesME.registerFlammableBlocks();
 		RegistriesME.registerTillableBlocks();
 		RegistriesME.registerShovelPaths();

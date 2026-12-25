@@ -91,7 +91,7 @@ public class ReturnConfirmationScreen extends Screen {
             Text delayText = Text.literal(String.valueOf((Math.round(this.currentDelay * 10f) /10f)));
             context.drawText(textRenderer, delayText,
                     startX + (panelSizeX / 2) - (textRenderer.getWidth(delayText) / 2),
-                    startY + 5, 0xc4343e, true);
+                    startY + 5, Colors.LIGHT_RED, true);
         }
     }
 

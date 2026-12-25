@@ -35,6 +35,7 @@ public class BannerPatternsME {
 
     public static final RegistryKey<BannerPattern> DRAGON = key("dragon");
     public static final RegistryKey<BannerPattern> SNAIL = key("snail");
+    public static final RegistryKey<BannerPattern> SPIDER = key("spider");
 
     public static final RegistryKey<BannerPattern> CLOTH = key("cloth");
     public static final RegistryKey<BannerPattern> CLOTH_GRADIENT = key("cloth_gradient");
@@ -98,6 +99,7 @@ public class BannerPatternsME {
 
         register(registry, DRAGON);
         register(registry, SNAIL);
+        register(registry, SPIDER);
 
         register(registry, CLOTH);
         register(registry, CLOTH_GRADIENT);

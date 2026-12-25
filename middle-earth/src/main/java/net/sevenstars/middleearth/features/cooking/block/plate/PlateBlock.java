@@ -28,9 +28,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
-import net.minecraft.world.tick.TickPriority;
 import org.jetbrains.annotations.Nullable;
 
 public class PlateBlock extends BlockWithEntity {
@@ -58,34 +56,6 @@ public class PlateBlock extends BlockWithEntity {
                 plateBlockEntity.setLootTable(containerLootComponent.lootTable(), containerLootComponent.seed());
             }
         }
-    }
-
-    @Override
-    protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        super.onBlockAdded(state, world, pos, oldState, notify);
-        PlateBlockEntity plateBlockEntity = (PlateBlockEntity) world.getBlockEntity(pos);
-        if(plateBlockEntity != null && world instanceof ServerWorld serverWorld) {
-            serverWorld.scheduleBlockTick(pos, this, 1, TickPriority.NORMAL);
-        }
-    }
-
-    @Override
-    protected void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        super.scheduledTick(state, world, pos, random);
-        PlateBlockEntity plateBlockEntity = (PlateBlockEntity) world.getBlockEntity(pos);
-        if(plateBlockEntity != null && plateBlockEntity.isBlockPlaced()) {
-            plateBlockEntity.generateItem(world);
-        }
-        plateBlockEntity.setBlockPlaced();
-    }
-
-    @Override
-    protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        PlateBlockEntity plateBlockEntity = (PlateBlockEntity) world.getBlockEntity(pos);
-        if(plateBlockEntity != null && plateBlockEntity.isBlockPlaced()) {
-            plateBlockEntity.generateItem(world);
-        }
-        super.randomTick(state, world, pos, random);
     }
 
     @Nullable
@@ -153,19 +123,31 @@ public class PlateBlock extends BlockWithEntity {
         FoodComponent foodComponent = food.get(DataComponentTypes.FOOD);
         ConsumableComponent consumableComponent = food.get(DataComponentTypes.CONSUMABLE);
         if(foodComponent != null && consumableComponent != null) {
-            if(!world.isClient()) {
-                player.getHungerManager().add((foodComponent.nutrition() / 2), foodComponent.saturation() / 2);
-            }
-            foodComponent.onConsume(player.getEntityWorld(), player, food, consumableComponent);
-            world.emitGameEvent(player, GameEvent.EAT, pos);
+            // Taken off the plate first, eating can move the player or break the plate
+            ItemStack rest = food.copyWithCount(food.getCount() - 1);
+            plateBlockEntity.setStack(rest);
 
-            ItemStack remainderItem = ItemStack.EMPTY;
-            UseRemainderComponent useRemainderComponent = food.get(DataComponentTypes.USE_REMAINDER);
-            if(useRemainderComponent != null) remainderItem = useRemainderComponent.convertInto();
-            plateBlockEntity.setStack(remainderItem);
+            ItemStack remainderItem = eat(food, foodComponent, world, player);
+            if(rest.isEmpty() && !plateBlockEntity.isRemoved()) {
+                plateBlockEntity.setStack(remainderItem);
+            } else if(!world.isClient()) {
+                player.getInventory().offerOrDrop(remainderItem);
+            }
         }
 
         return ActionResult.SUCCESS;
+    }
+
+    private static ItemStack eat(ItemStack food, FoodComponent foodComponent, World world, PlayerEntity player) {
+        if(!world.isClient()) {
+            // Half on top of what the food itself gives below
+            player.getHungerManager().eat(new FoodComponent(foodComponent.nutrition() / 2, foodComponent.saturation() / 2, false));
+            ItemStack finished = food.copyWithCount(1).finishUsing(world, player);
+            // In creative the uneaten food comes back, which would never clear the plate
+            if(!player.isInCreativeMode()) return finished;
+        }
+        UseRemainderComponent remainder = food.get(DataComponentTypes.USE_REMAINDER);
+        return remainder == null ? ItemStack.EMPTY : remainder.convertInto().copy();
     }
 
     @Override

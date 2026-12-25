@@ -1,12 +1,15 @@
 package net.sevenstars.middleearth.item.utils.armor.helmetAttachments;
 
-import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.item.Item;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
+import net.sevenstars.middleearth.MiddleEarth;
 
+import java.util.Optional;
 import java.util.function.IntFunction;
 
 public enum HelmetAttachmentsME implements StringIdentifiable {
@@ -35,7 +38,7 @@ public enum HelmetAttachmentsME implements StringIdentifiable {
     private final int id;
     private final HelmetAttachmentsStatesME constantState;
 
-    public static final Codec<HelmetAttachmentsME> CODEC = StringIdentifiable.createBasicCodec(HelmetAttachmentsME::values);
+    public static final StringIdentifiable.EnumCodec<HelmetAttachmentsME> CODEC = StringIdentifiable.createCodec(HelmetAttachmentsME::values);
     public static final PacketCodec<ByteBuf, HelmetAttachmentsME> PACKET_CODEC = PacketCodecs.indexed(BY_ID, HelmetAttachmentsME::getId);;
 
     HelmetAttachmentsME(int id, String name){
@@ -55,6 +58,11 @@ public enum HelmetAttachmentsME implements StringIdentifiable {
 
     public int getId() {
         return id;
+    }
+
+    // The item has the same name. Built-in ones like the commander's skull have none
+    public Optional<Item> getItem() {
+        return Registries.ITEM.getOptionalValue(MiddleEarth.id(name));
     }
 
 

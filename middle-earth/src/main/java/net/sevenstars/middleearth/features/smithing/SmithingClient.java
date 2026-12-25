@@ -14,7 +14,6 @@ import net.sevenstars.middleearth.features.smithing.block.shapingAnvil.ShapingAn
 import net.sevenstars.middleearth.features.smithing.client.AnvilBonkParticle;
 import net.sevenstars.middleearth.features.smithing.gui.forge.ForgeAlloyingScreen;
 import net.sevenstars.middleearth.features.smithing.gui.shapinganvil.ShapingAnvilScreen;
-import net.sevenstars.middleearth.features.smithing.gui.shapinganvil.ShapingAnvilScreenHandler;
 import net.sevenstars.middleearth.features.smithing.item.HotComponentProperty;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 
@@ -24,7 +23,6 @@ public class SmithingClient implements ClientFeature {
         BooleanProperties.ID_MAPPER.put(MiddleEarth.id("hot_component"), HotComponentProperty.CODEC);
         HandledScreens.register(SmithingScreenHandlers.FORGE_ALLOYING_SCREEN_HANDLER, ForgeAlloyingScreen::new);
         HandledScreens.register(SmithingScreenHandlers.TREATED_ANVIL_SCREEN_HANDLER, ShapingAnvilScreen::new);
-        ShapingAnvilScreenHandler.clientInputChanged = ShapingAnvilScreen::clearOpenOutputs;
         BlockEntityRendererFactories.register(SmithingBlockEntities.STONE_ANVIL, ShapingAnvilEntityRenderer::new);
         BlockEntityRendererFactories.register(SmithingBlockEntities.TREATED_ANVIL, ShapingAnvilEntityRenderer::new);
         BlockEntityRendererFactories.register(SmithingBlockEntities.FORGE, ForgeEntityRenderer::new);

@@ -2,11 +2,13 @@ package net.sevenstars.middleearth.features.cooking.block.plate;
 
 import net.sevenstars.middleearth.features.cooking.CookingBlockEntities;
 
-import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ContainerLootComponent;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SingleStackInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
@@ -27,9 +29,10 @@ import org.jetbrains.annotations.Nullable;
 
 public class PlateBlockEntity extends BlockEntity implements SingleStackInventory.SingleStackBlockEntityInventory {
     private ItemStack food = ItemStack.EMPTY;
-    private RegistryKey lootTable;
+    @Nullable
+    private RegistryKey<LootTable> lootTable;
     private long lootTableSeed;
-    private boolean blockPlaced = false;
+    private boolean rolledBefore = false;
 
     public PlateBlockEntity(BlockPos pos, BlockState state) {
         super(CookingBlockEntities.PLATE, pos, state);
@@ -38,18 +41,19 @@ public class PlateBlockEntity extends BlockEntity implements SingleStackInventor
     @Override
     protected void writeData(WriteView view) {
         super.writeData(view);
-        view.put("placed", Codec.BOOL, blockPlaced);
 
         if (!this.writeLootTableToData(view) && !this.food.isEmpty()) {
             view.put("item", ItemStack.CODEC, this.food);
         }
+        // The loot component is only dropped on the first tick, a save can come before that
+        if (this.rolledBefore) view.putBoolean("placed", false);
     }
 
     @Override
     protected void readData(ReadView view) {
         super.readData(view);
-        this.food.copyAndEmpty();
-        this.blockPlaced = view.getBoolean("placed", false);
+        // Comes from older versions, which set it to false after rolling but kept the loot component
+        this.rolledBefore = !view.getBoolean("placed", true);
         if (!this.readLootTableFromData(view)) {
             this.food = view.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else {
@@ -63,7 +67,7 @@ public class PlateBlockEntity extends BlockEntity implements SingleStackInventor
     }
 
     private boolean readLootTableFromData(ReadView view) {
-        this.lootTable = (RegistryKey)view.read("LootTable", LootTable.TABLE_KEY).orElse(null);
+        this.lootTable = view.read("LootTable", LootTable.TABLE_KEY).orElse(null);
         this.lootTableSeed = view.getLong("LootTableSeed", 0L);
         return this.lootTable != null;
     }
@@ -81,18 +85,8 @@ public class PlateBlockEntity extends BlockEntity implements SingleStackInventor
         }
     }
 
-    public void setBlockPlaced() {
-        blockPlaced = true;
-    }
-
-    public boolean isBlockPlaced() {
-        return blockPlaced;
-    }
-
     public static void tick(World world, BlockPos pos, BlockState state, PlateBlockEntity blockEntity) {
-        if(blockEntity.blockPlaced) {
-            blockEntity.generateItem((ServerWorld) world);
-        }
+        blockEntity.generateItem((ServerWorld) world);
     }
 
     @Nullable
@@ -119,11 +113,45 @@ public class PlateBlockEntity extends BlockEntity implements SingleStackInventor
     @Override
     public void setStack(ItemStack stack) {
         this.food = stack;
+        this.lootTable = null;
         update();
     }
 
+    @Override
+    public ItemStack decreaseStack(int count) {
+        ItemStack taken = this.food.split(count);
+        update();
+        return taken;
+    }
+
+    @Override
+    public int getMaxCountPerStack() {
+        return 1;
+    }
+
+    @Override
+    public boolean isValid(int slot, ItemStack stack) {
+        return getStack().isEmpty() && stack.contains(DataComponentTypes.FOOD);
+    }
+
+    @Override
+    public boolean canTransferTo(Inventory hopperInventory, int slot, ItemStack stack) {
+        return hopperInventory.containsAny(ItemStack::isEmpty);
+    }
+
     public void generateItem(ServerWorld world) {
-        if (this.lootTable != null && blockPlaced) {
+        // Some structures only store the loot table as a component
+        ContainerLootComponent containerLoot = getComponents().get(DataComponentTypes.CONTAINER_LOOT);
+        if (containerLoot != null) {
+            if (this.lootTable == null && this.food.isEmpty() && !this.rolledBefore) {
+                setLootTable(containerLoot.lootTable(), containerLoot.seed());
+            }
+            // Left in place it would fill the plate again after every meal
+            setComponents(getComponents().filtered(type -> type != DataComponentTypes.CONTAINER_LOOT));
+            markDirty();
+        }
+
+        if (this.lootTable != null) {
             LootTable lootTable = world.getServer().getReloadableRegistries().getLootTable(this.lootTable);
 
             LootWorldContext lootWorldContext = (new LootWorldContext.Builder(world)).build(LootContextTypes.EMPTY);
@@ -133,13 +161,12 @@ public class PlateBlockEntity extends BlockEntity implements SingleStackInventor
 
             this.food = itemLoot;
             this.lootTable = null;
-            blockPlaced = false;
             update();
         }
     }
 
     public void update() {
         markDirty();
-        world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_ALL);
+        if (world != null) world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_ALL);
     }
 }

@@ -1,6 +1,7 @@
 {
   "values": [
-    "#minecraft:enchantable/sharp_weapon",
+    "#minecraft:enchantable/melee_weapon",
+    "#minecraft:axes",
     "minecraft:mace",
     "#middle-earth:smithing_hammers"
   ]
