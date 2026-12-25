@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.mixin;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Entity;
@@ -18,6 +19,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
+import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.utils.PlayerUtil;
 import org.spongepowered.asm.mixin.Mixin;
@@ -50,7 +53,7 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     shift = At.Shift.AFTER), ordinal = 0)
     public float attack(float damage, Entity target) {
         float newDamage = damage;
-        ItemStack mainStack = getStackInHand(getActiveHand());
+        ItemStack mainStack = getMainHandStack();
         RegistryEntry<Enchantment> enchantmentRegistryEntry = getWorld().getRegistryManager()
                 .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.FIRST_STRIKE).orElseThrow();
         boolean hasEnchant = mainStack.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
@@ -85,24 +88,25 @@ public abstract class PlayerEntityMixin extends LivingEntity {
         }
     }
 
-/*
-    @Inject(method = "attack", at = @At("HEAD"))
-    public void attack(Entity target, CallbackInfo ci) {
-        PlayerMovementData.resetAFK((IEntityDataSaver) this);
+    // While steering a cave troll the troll does the hitting
+    @Inject(method = "getAttackCooldownProgressPerTick", at = @At("HEAD"), cancellable = true)
+    private void useTrollSwingCooldown(CallbackInfoReturnable<Float> cir) {
+        CaveTrollEntity troll = RiderSwing.steeredTroll((PlayerEntity)(Object)this);
+        if(troll != null) {
+            cir.setReturnValue(RiderSwing.cooldownTicks(troll));
+        }
     }
-
-    @ModifyVariable(method = "attack", ordinal = 3, at = @At(value = "INVOKE", shift = At.Shift.BEFORE,
-            target = "Lnet/minecraft/entity/Entity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z", ordinal = 0))
-    public float attackBackStab(float value, Entity target) {
-
-        return value;
-    }*/
 
     @Inject(method = "resetLastAttackedTicks", at = @At("HEAD"))
     public void resetLastAttackedTicks(CallbackInfo ci) {
         PlayerMovementData.resetAFK((IEntityDataSaver) this);
     }
 
+    // Switching hotbar slots doesn't restart the troll's swing
+    @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;resetLastAttackedTicks()V"))
+    private boolean keepTrollSwingOnItemSwitch(PlayerEntity player) {
+        return !RiderSwing.isSteeringTroll(player);
+    }
 
     @Inject(method = "createPlayerAttributes", require = 1, allow = 1, at = @At("RETURN"))
     private static void createPlayerAttributesInject(final CallbackInfoReturnable<DefaultAttributeContainer.Builder> info){
