@@ -3,6 +3,20 @@
   "description": {
     "translate": "enchantment.middle-earth.stealthy_trail"
   },
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "amount": {
+          "type": "minecraft:linear",
+          "base": -0.2,
+          "per_level_above_first": -0.2
+        },
+        "attribute": "middle-earth:detection_range",
+        "id": "middle-earth:enchantment.stealthy_trail",
+        "operation": "add_multiplied_total"
+      }
+    ]
+  },
   "exclusive_set": "#middle-earth:exclusive_set/stride",
   "max_cost": {
     "base": 50,

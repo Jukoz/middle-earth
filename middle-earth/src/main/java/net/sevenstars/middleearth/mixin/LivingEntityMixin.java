@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.Block;
@@ -8,6 +9,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
+import net.minecraft.entity.attribute.AttributeContainer;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -23,6 +26,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
+import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
@@ -60,21 +64,18 @@ public abstract class LivingEntityMixin extends Entity {
         super(type, world);
     }
 
-    @Inject(method = "getAttackDistanceScalingFactor", at = @At("RETURN"), cancellable = true)
-    public void getAttackDistanceScalingFactor(Entity entity, CallbackInfoReturnable<Double> cir) {
-        if (entity != null) {
-            ItemStack leggings = this.getEquippedStack(EquipmentSlot.LEGS);
-            if(!leggings.isEmpty()) {
-                RegistryEntry<Enchantment> enchantmentRegistryEntry = entity.getEntityWorld().getRegistryManager()
-                        .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.STEALTHY_TRAIL).orElseThrow();
-                int level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, leggings);
-                if(level > 0) {
-                    double original = cir.getReturnValue();
-                    double viewDistance = original + Math.max(-0.9f, -0.2f * level);
-                    cir.setReturnValue(viewDistance);
-                }
-            }
-        }
+    @Shadow public abstract AttributeContainer getAttributes();
+
+    @Inject(method = "createLivingAttributes", at = @At("RETURN"))
+    private static void addDetectionRange(CallbackInfoReturnable<DefaultAttributeContainer.Builder> cir) {
+        cir.getReturnValue().add(EntityAttributesME.DETECTION_RANGE);
+    }
+
+    // Subtracted, not multiplied, so Stealthy Trail stays as strong while sneaking
+    @ModifyReturnValue(method = "getAttackDistanceScalingFactor", at = @At("RETURN"))
+    private double applyDetectionRange(double original) {
+        if(!this.getAttributes().hasAttribute(EntityAttributesME.DETECTION_RANGE)) return original;
+        return original - (1.0 - this.getAttributes().getValue(EntityAttributesME.DETECTION_RANGE));
     }
 
     @Inject(method = "getEquippedStack", at = @At("HEAD"), cancellable = true)
