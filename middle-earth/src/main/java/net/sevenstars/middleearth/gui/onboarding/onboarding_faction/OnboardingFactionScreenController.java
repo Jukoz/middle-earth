@@ -5,7 +5,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.registry.Registry;
 import net.minecraft.text.MutableText;
@@ -13,7 +12,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
@@ -33,14 +31,14 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler
 import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceStatTooltip;
+import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
 
 import java.util.*;
 
 public class OnboardingFactionScreenController {
-    public static OnboardingFactionScreenController INSTANCE;
-    private static OnboardingFactionScreenController pendingMandatory;
+    private static OnboardingFactionScreenController latest;
     private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".onboarding_faction_screen");
     private static final float DEFAULT_DELAY = 3;
 
@@ -49,9 +47,8 @@ public class OnboardingFactionScreenController {
     OnboardingFactionScreenService service;
     private float currentDelay;
     private boolean shouldBeDetailed;
-    private boolean mandatory;
 
-    private HashMap<DispositionType, List<Faction>> factions;
+    private Map<DispositionType, List<Faction>> factions;
 
     private DispositionType selectedDispositionType;
     private Faction selectedFaction;
@@ -67,12 +64,9 @@ public class OnboardingFactionScreenController {
         this.world = world;
         this.currentDelay = delay;
         this.service = new OnboardingFactionScreenService(world);
-        INSTANCE = this;
+        latest = this;
         this.playerAttributes = playerAttributes;
         setupInitialDatas();
-    }
-    public static OnboardingFactionScreenController getInstance(){
-        return INSTANCE;
     }
 
     public void open(){
@@ -85,46 +79,23 @@ public class OnboardingFactionScreenController {
             screen.elements.mapWidget.isForcingTargetMovement = true;
             setDisposition(factions.keySet().stream().findFirst().orElse(DispositionType.GOOD));
         }
-        screen.elements.spawnConfirmButton.active = currentDelay == 0;
+        updateConfirmButton();
 
         updateScreenInformation();
     }
 
-    // Wait for the loading screen to close, or it replaces ours
-    public void openMandatory(){
-        mandatory = true;
-        reopenWhenNoScreen();
-    }
-
-    public void reopenWhenNoScreen(){
-        pendingMandatory = this;
-    }
-
-    public static void tickPendingMandatory(MinecraftClient client){
-        if(pendingMandatory == null)
-            return;
-        if(client.player == null){
-            pendingMandatory = null;
+    // Limbo has nothing else in it, so the screen returns whenever another one closes
+    public static void keepOpenInLimbo(MinecraftClient client){
+        if(latest == null || latest.world != client.world){
+            latest = null;
             return;
         }
-        if(client.currentScreen != null)
-            return;
-        pendingMandatory.open();
-        pendingMandatory = null;
-    }
-
-    public boolean isMandatory(){
-        return mandatory;
-    }
-
-    public void close(){
-        mandatory = false;
-        this.screen.close();
-        INSTANCE = null;
+        if(client.currentScreen == null && DimensionRegistryME.isInLimbo(client.world))
+            latest.open();
     }
 
     private void setupInitialDatas() {
-        factions = new HashMap<>();
+        factions = new EnumMap<>(DispositionType.class);
         for(DispositionType dispositionType : DispositionType.values()){
             var unfilteredFactions = service.getFactionsByDisposition(dispositionType);
             List<Faction> filteredFactions = new ArrayList<>();
@@ -519,22 +490,14 @@ public class OnboardingFactionScreenController {
         Faction faction = getCurrentFaction();
         if(faction == null) return;
 
-        Vec3d coordinate = selectedSpawn.getCoordinates();
-        if(selectedSpawn.isDynamic()){
-            ClientPlayNetworking.send(new PacketTeleportToDynamicCoordinate(coordinate.getX(), coordinate.getZ(), true));
+        ClientPlayNetworking.send(new PacketConfirmOnboarding(selectedRace.getId(), faction.getId(), selectedSpawn.getIdentifier()));
+        if(DimensionRegistryME.isInLimbo(world)){
+            // Stays up until they are moved, in case the server refuses
+            currentDelay = DEFAULT_DELAY;
+            updateConfirmButton();
         } else {
-            ClientPlayNetworking.send(new PacketTeleportToCustomCoordinate(coordinate.getX(), coordinate.getY(), coordinate.getZ(), true));
+            screen.close();
         }
-
-        ClientPlayNetworking.send(new PacketSetRace(selectedRace.getId().toString()));
-        ClientPlayNetworking.send(new PacketSetAffiliation(selectedDispositionType.name(), faction.getId().toString(), selectedSpawn.getIdentifier().toString()));
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
-        if(player != null){
-            BlockPos overworldBlockPos = player.getBlockPos();
-            ClientPlayNetworking.send(new PacketSetSpawnData(overworldBlockPos.getX(), overworldBlockPos.getY(), overworldBlockPos.getZ()));
-        }
-        mandatory = false;
-        screen.close();
     }
 
     public int getMaxSpawnAmount() {
@@ -613,11 +576,12 @@ public class OnboardingFactionScreenController {
     }
 
     public void tick() {
-        if(this.currentDelay > 0){
-            this.currentDelay = Math.max(0, this.currentDelay - 1f / 20);
-            if(this.currentDelay == 0)
-                screen.elements.spawnConfirmButton.active = true;
-        }
+        this.currentDelay = Math.max(0, this.currentDelay - 1f / 20);
+        updateConfirmButton();
+    }
+
+    private void updateConfirmButton() {
+        screen.elements.spawnConfirmButton.active = currentDelay == 0;
     }
 
     public float getCurrentDelay(){

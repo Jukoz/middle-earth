@@ -1,10 +1,7 @@
 package net.sevenstars.middleearth.resources.datas.factions;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -16,10 +13,17 @@ import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.exceptions.IdenticalFactionException;
 import net.sevenstars.middleearth.exceptions.NoFactionException;
 import net.sevenstars.middleearth.exceptions.SpawnIdentifierException;
+import net.sevenstars.middleearth.features.titles.TitleDivider;
+import net.sevenstars.middleearth.features.titles.TitleMessage;
+import net.sevenstars.middleearth.features.titles.TitleTheme;
+import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
+import net.sevenstars.middleearth.item.items.StarlightPhialItem;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
+import net.sevenstars.middleearth.resources.datas.races.Race;
+import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
+import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,24 +33,18 @@ import java.util.Optional;
 public class FactionUtil {
 
 
-    public static boolean updateFaction(ServerPlayerEntity player, @Nullable Faction faction, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException, FactionIdentifierException, NoFactionException {
+    public static boolean updateFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
         if(!assertUpdateFactionValues(player, faction, spawnId))
             return false;
 
         Faction previousFaction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
-
-        // [CLEAR] If the next faction is null
-        if(faction == null){
-            return clearFaction(player);
+        if(faction.equals(previousFaction)) {
+            changeSpawn(player, spawnId);
+            return true;
         }
 
-        // [REPLACE] If previous faction is not null and next faction is not null
-        if(previousFaction != null){
-            sendOnLeaveCommand(player, previousFaction);
-            // Send leaving message to affected player
-            MutableText targetText = Text.translatable("event.%s.leave.faction.success".formatted(MiddleEarth.MOD_ID), previousFaction.getFullName());
-            player.sendMessage(targetText.withColor(ColorsME.WARNING.color));
-        }
+        // [REPLACE] Skipped if they had no faction
+        sendOnLeaveCommand(player, previousFaction);
 
         // [JOIN] Add new affiliation data
         if(spawnId == null)
@@ -54,15 +52,47 @@ public class FactionUtil {
         PlayerDataService.setNewFactionInformation(player, player.getEntityWorld(), faction.getId(), spawnId);
         sendOnJoinCommand(player, faction);
 
-        // Send join message to affected player
-        MutableText targetText = Text.translatable("event.%s.join.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-        player.sendMessage(targetText.withColor(ColorsME.SUCCESS.color));
-
-        sendOnFactionJoinMessage(player);
+        sendTitle(player, faction, "event.%s.join.faction.title");
         return true;
     }
 
-    private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
+    // Same faction picked again, so only the spawn can change
+    private static void changeSpawn(ServerPlayerEntity player, @Nullable Identifier spawnId) throws IdenticalFactionException {
+        SpawnData current = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        if(spawnId == null || current != null && spawnId.equals(current.getIdentifier()))
+            throw new IdenticalFactionException();
+        PlayerDataService.setSpawn(player, player.getEntityWorld(), spawnId);
+    }
+
+    // Everything is looked up first, so a bad id leaves the player as they were
+    public static void confirmOnboarding(ServerPlayerEntity player, Identifier raceId, Identifier factionId, Identifier spawnId) throws FactionIdentifierException, SpawnIdentifierException {
+        World world = player.getEntityWorld();
+        Faction faction = FactionLookup.getFactionById(world, factionId);
+        Race race = RaceLookup.getRace(world, raceId);
+        if(race == null)
+            throw new IllegalArgumentException("Unknown race " + raceId);
+        if(faction.getSpawnData() == null || faction.getSpawnData().findSpawn(spawnId) == null)
+            throw new SpawnIdentifierException();
+
+        RaceUtil.updateRace(player, race, true);
+        try {
+            updateFaction(player, faction, spawnId);
+        } catch (IdenticalFactionException ignored) {
+            // Kept their faction and spawn, they still go there
+        }
+        if(!player.isCreative() && player.getMainHandStack().getItem() instanceof StarlightPhialItem)
+            player.getMainHandStack().decrement(1);
+        PlayerDataService.saveOrigin(player);
+        teleportToFactionSpawn(player);
+    }
+
+    private static void sendTitle(ServerPlayerEntity player, Faction faction, String subtitleKey) {
+        ServerPlayNetworking.send(player, new TitleMessagePacket(new TitleMessage(faction.getFullName(),
+                Text.translatable(subtitleKey.formatted(MiddleEarth.MOD_ID)),
+                TitleDivider.LOOP, TitleTheme.of(faction.getDisposition()))));
+    }
+
+    private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws SpawnIdentifierException {
         // Verify player
         if(player == null) return false;
 
@@ -72,13 +102,6 @@ public class FactionUtil {
 
         if(previousFaction == null)
             return true;
-
-        // If there is no faction update, return true
-        if(previousFaction.getId() == faction.getId()) {
-            SpawnData spawnData = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
-            if(spawnData != null && spawnId != spawnData.getIdentifier())
-                throw new IdenticalFactionException();
-        };
 
         // Verify spawnId
         if(getSpawnId(faction, spawnId) == null)
@@ -126,35 +149,22 @@ public class FactionUtil {
         CommandUtils.sendAllCommands(player, commands);
     }
 
-    public static void sendOnFactionJoinMessage(PlayerEntity player) {
-        Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
-        if(faction == null){
-            MiddleEarth.LOGGER.logError("Couldn't find faction");
-            return;
-        }
-
-
-        MutableText targetText = Text.translatable("event.%s.join.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-        ((ServerPlayerEntity) player).networkHandler.sendPacket(
-            new TitleS2CPacket(Text.of(""))
-        );
-        ((ServerPlayerEntity) player).networkHandler.sendPacket(
-                new SubtitleS2CPacket(targetText.withColor(ColorsME.SUCCESS.color))
-        );
-
-    }
-
-    public static boolean clearFaction(ServerPlayerEntity player) throws FactionIdentifierException, NoFactionException {
+    public static void clearFaction(ServerPlayerEntity player) throws NoFactionException {
         Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
         if(faction == null)
             throw new NoFactionException();
-        if(PlayerDataService.clearPlayerData(player)){
-            sendOnLeaveCommand(player, faction);
-            MutableText targetText = Text.translatable("event.%s.leave.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-            player.sendMessage(targetText.withColor(ColorsME.WARNING.color));
-            return true;
-        }
-        return false;
+        PlayerDataService.clearPlayerData(player);
+        sendOnLeaveCommand(player, faction);
+        sendTitle(player, faction, "event.%s.leave.faction.title");
+    }
+
+    // Null if they have no faction spawn
+    @Nullable
+    public static SpawnData teleportToFactionSpawn(ServerPlayerEntity player) {
+        SpawnData spawnData = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        if(spawnData != null)
+            DimensionRegistryME.teleportPlayerToMe(player, spawnData.getBlockPos().toCenterPos(), true);
+        return spawnData;
     }
 
     /**
@@ -168,7 +178,7 @@ public class FactionUtil {
         spawnBlockPos = getSpawnBlockPos(target.getEntityWorld(), spawnId);
         if(spawnBlockPos == null)
             return false;
-        DimensionRegistryME.teleportPlayerToMe(target, new Vec3d(spawnBlockPos.getX(), spawnBlockPos.getY(), spawnBlockPos.getZ()), false, false);
+        DimensionRegistryME.teleportPlayerToMe(target, new Vec3d(spawnBlockPos.getX(), spawnBlockPos.getY(), spawnBlockPos.getZ()), false);
         return true;
     }
 

@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.gui.utils.widgets.map;
 
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.middleearth.gui.utils.widgets.map.types.MapMarkerType;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.minecraft.client.gui.DrawContext;
@@ -15,12 +14,16 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 public class FactionSelectionMapWidget extends MapWidget {
     MapMarkerWidget[] spawnMapMarkers;
     List<SpawnData> spawns = new ArrayList<>();
-    public FactionSelectionMapWidget(int mapWidth, int mapHeight, int maxMarkerAmount) {
+    private final IntConsumer onSpawnSelected;
+
+    public FactionSelectionMapWidget(int mapWidth, int mapHeight, int maxMarkerAmount, IntConsumer onSpawnSelected) {
         super(mapWidth, mapHeight);
+        this.onSpawnSelected = onSpawnSelected;
         spawnMapMarkers = new MapMarkerWidget[maxMarkerAmount];
         for(int i = 0; i< maxMarkerAmount; i++){
             int finalIndex = i;
@@ -44,8 +47,7 @@ public class FactionSelectionMapWidget extends MapWidget {
 
     public void selectSpawn(int index){
         addCooldown();
-        if(OnboardingFactionScreenController.getInstance() != null)
-            OnboardingFactionScreenController.getInstance().assignNewSpawnIndex(index);
+        onSpawnSelected.accept(index);
         updateSelectedSpawn(index);
     }
 

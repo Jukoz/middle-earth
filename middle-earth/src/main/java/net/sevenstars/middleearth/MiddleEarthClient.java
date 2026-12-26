@@ -113,7 +113,7 @@ public class MiddleEarthClient implements ClientModInitializer {
         ClientNetworkHandlerME.register(new ConnectionToServer());
 
         KeyInputHandler.register();
-        ClientTickEvents.END_CLIENT_TICK.register(OnboardingFactionScreenController::tickPendingMandatory);
+        ClientTickEvents.END_CLIENT_TICK.register(OnboardingFactionScreenController::keepOpenInLimbo);
 
         // Register configs after client language files are loaded, and refresh comments on language switch
         Identifier configReloaderId = MiddleEarth.id("config_localization_reloader");

@@ -60,7 +60,7 @@ public class EventRegistryME {
             ServerPlayerEntity player = serverPlayNetworkHandler.getPlayer();
             MiddleEarthHeightMap.setSeed(player.getEntityWorld().getSeed());
 
-            StartInMiddleEarth.onJoin(player);
+            StartInMiddleEarth.startOnboarding(player);
 
             PlayerData data = StateSaverAndLoader.getPlayerState(player);
             if(data == null)

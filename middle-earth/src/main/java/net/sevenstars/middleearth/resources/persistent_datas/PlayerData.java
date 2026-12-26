@@ -39,8 +39,8 @@ public class PlayerData {
             spawn = Identifier.of(nbtCompound.getString("spawn").get());
         if(nbtCompound.getString("race").isPresent())
             race = Identifier.of(nbtCompound.getString("race").get());
-        if(nbtCompound.getIntArray("posOrigin").isPresent()){
-            var intArray = nbtCompound.getIntArray("posOrigin").get();
+        if(nbtCompound.getIntArray("origin_pos").isPresent()){
+            var intArray = nbtCompound.getIntArray("origin_pos").get();
             posOrigin = new BlockPos(intArray[0], intArray[1], intArray[2]);
         }
         if(nbtCompound.getString("dimensionOrigin").isPresent())

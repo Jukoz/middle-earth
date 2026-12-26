@@ -41,7 +41,7 @@ public class PacketTeleportToDynamicWorldCoordinate extends ClientToServerPacket
             if(!PermissionsME.checkMapTeleport(context.player()))
                 return;
             Vec3d coordinates = new Vec3d(xCoordinate, DimensionRegistryME.getDimensionHeight((int)xCoordinate, (int)zCoordinate).y, zCoordinate);
-            DimensionRegistryME.teleportPlayerToMe(context.player(), coordinates, false, false);
+            DimensionRegistryME.teleportPlayerToMe(context.player(), coordinates, false);
         });
     }
 }

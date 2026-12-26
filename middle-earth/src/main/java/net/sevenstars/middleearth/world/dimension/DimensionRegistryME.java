@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.world.dimension;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -19,7 +18,6 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
-import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
@@ -44,6 +42,10 @@ public class DimensionRegistryME {
     public static RegistryKey<World> OW_WORLD_KEY =
             RegistryKey.of(RegistryKeys.WORLD, OW_DIMENSION_KEY.getValue());
 
+    // An empty void where new players wait until they have picked a faction
+    public static final RegistryKey<World> LIMBO_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, MiddleEarth.id("limbo"));
+    public static final Vec3d LIMBO_POS = new Vec3d(0.5, 1, 0.5);
+
     public static void register() {
         Registry.register(Registries.CHUNK_GENERATOR, ME_DIMENSION_ID, MiddleEarthChunkGenerator.CODEC);
         ME_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, ME_DIMENSION_ID);
@@ -58,35 +60,27 @@ public class DimensionRegistryME {
         return new Vector3i(x, height, z);
     }
 
-    public static void teleportPlayerToMe(PlayerEntity player, Vec3d coordinates, boolean setSpawnPoint, boolean welcomeNeeded){
-        if(!player.getEntityWorld().isClient()) {
-            RegistryKey<World> registryKey = ME_WORLD_KEY;
-            ServerWorld serverWorld = (ServerWorld) player.getEntityWorld();
-            if (serverWorld != null) {
-
-                player.teleportTo(new TeleportTarget(serverWorld.getServer().getWorld(ME_WORLD_KEY), coordinates, Vec3d.ZERO, 0, 0, new TeleportTarget.PostDimensionTransition() {
-                    @Override
-                    public void onTransition(Entity entity) {
-                        // idk
-                    }
-                }));
-                if(setSpawnPoint){
-                    ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(registryKey, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), player.getYaw(), 0.0F), true);
-                    ((ServerPlayerEntity) player).setSpawnPoint(respawn, true);
-                }
-                if(welcomeNeeded)
-                    FactionUtil.sendOnFactionJoinMessage(player);
-                Race race =  PlayerDataService.getPlayerRace(player, player.getEntityWorld());
-                if(race != null){
-                    RaceUtil.updateRace(player, race, false);
-                }
-
-            }
+    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates, boolean setSpawnPoint){
+        ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
+        player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
+        if(setSpawnPoint){
+            setRespawnPoint(player, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), player.getYaw());
         }
+        Race race = PlayerDataService.getPlayerRace(player, player.getEntityWorld());
+        if(race != null)
+            RaceUtil.updateRace(player, race, false);
+    }
+
+    public static void setRespawnPoint(ServerPlayerEntity player, BlockPos pos, float yaw) {
+        player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, pos, yaw, 0), true), true);
     }
 
     public static boolean isInMiddleEarth(World world){
         return world.getRegistryKey().getValue().equals(ME_DIMENSION_ID);
+    }
+
+    public static boolean isInLimbo(World world){
+        return world.getRegistryKey().equals(LIMBO_WORLD_KEY);
     }
 
     public static boolean isInOverworld(World world){
