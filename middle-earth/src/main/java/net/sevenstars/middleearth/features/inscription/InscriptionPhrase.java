@@ -13,12 +13,12 @@ import net.minecraft.util.dynamic.Codecs;
 import java.util.List;
 
 // One step per enchantment level, starting at 1
-public record InscriptionPhrase(RegistryEntry<Enchantment> enchantment, List<String> words, List<Step> steps) {
+public record InscriptionPhrase(RegistryEntry<Enchantment> enchantment, List<InscriptionWord> words, List<Step> steps) {
     public static final int MAX_WORDS = 3;
 
     public static final Codec<InscriptionPhrase> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Enchantment.ENTRY_CODEC.fieldOf("enchantment").forGetter(InscriptionPhrase::enchantment),
-            Codec.STRING.listOf(1, MAX_WORDS).fieldOf("words").forGetter(InscriptionPhrase::words),
+            InscriptionWord.CODEC.listOf(1, MAX_WORDS).fieldOf("words").forGetter(InscriptionPhrase::words),
             Codecs.nonEmptyList(Step.CODEC.listOf()).fieldOf("steps").forGetter(InscriptionPhrase::steps)
     ).apply(instance, InscriptionPhrase::new));
 

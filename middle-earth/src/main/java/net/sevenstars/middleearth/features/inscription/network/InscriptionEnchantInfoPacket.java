@@ -9,6 +9,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.inscription.gui.InscriptionTableScreen;
 import net.sevenstars.api.network.contexts.ClientPacketContext;
 import net.sevenstars.api.network.packets.ServerToClientPacket;
@@ -21,7 +22,7 @@ public class InscriptionEnchantInfoPacket extends ServerToClientPacket<Inscripti
     public static final PacketCodec<RegistryByteBuf, InscriptionEnchantInfoPacket> CODEC = PacketCodec.tuple(
             PacketCodecs.optional(Enchantment.ENTRY_PACKET_CODEC), p -> p.enchantment,
             PacketCodecs.INTEGER, p -> p.level,
-            PacketCodecs.STRING.collect(PacketCodecs.toList()), p -> p.words,
+            InscriptionWord.PACKET_CODEC.collect(PacketCodecs.toList()), p -> p.words,
             PacketCodecs.INTEGER, p -> p.usableCount,
             InscriptionEnchantInfoPacket::new
     );
@@ -29,10 +30,10 @@ public class InscriptionEnchantInfoPacket extends ServerToClientPacket<Inscripti
     private final Optional<RegistryEntry<Enchantment>> enchantment;
     private final int level;
     // Usable words first
-    private final List<String> words;
+    private final List<InscriptionWord> words;
     private final int usableCount;
 
-    public InscriptionEnchantInfoPacket(Optional<RegistryEntry<Enchantment>> enchantment, int level, List<String> words, int usableCount) {
+    public InscriptionEnchantInfoPacket(Optional<RegistryEntry<Enchantment>> enchantment, int level, List<InscriptionWord> words, int usableCount) {
         this.enchantment = enchantment;
         this.level = level;
         this.words = words;

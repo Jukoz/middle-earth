@@ -27,6 +27,7 @@ import net.minecraft.util.math.MathHelper;
 import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
+import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionConfirmationPacket;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionWordUpdatePacket;
 
@@ -62,7 +63,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
     private WidgetArrowButtonPage confirmationButton;
 
     private final WidgetInscriptionButtonPage[] words = new WidgetInscriptionButtonPage[11];
-    private List<String> sortedWords = List.of();
+    private List<InscriptionWord> sortedWords = List.of();
     private int usableCount;
 
     public InscriptionTableScreen(InscriptionTableScreenHandler handler, PlayerInventory inventory, Text title) {
@@ -82,7 +83,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
                 EMPTY_SLOT_SAPPHIRE_TEXTURE));
     }
 
-    public void updateInfo(RegistryEntry<Enchantment> enchantment, int level, List<String> sortedWords, int usableCount){
+    public void updateInfo(RegistryEntry<Enchantment> enchantment, int level, List<InscriptionWord> sortedWords, int usableCount){
         this.enchantment = enchantment;
         this.level = level;
         this.usableCount = usableCount;
@@ -92,7 +93,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         }
     }
 
-    private void updateWord(boolean add, String word) {
+    private void updateWord(boolean add, InscriptionWord word) {
         this.handler.updateWords(add, word);
         ClientPlayNetworking.send(new InscriptionWordUpdatePacket(add, word));
     }
@@ -115,9 +116,9 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         for(int l = 0; l < 11; ++l) {
             this.words[l] = this.addDrawableChild(new WidgetInscriptionButtonPage(i + 5, k, l, button -> {
                 if (button instanceof WidgetInscriptionButtonPage wordButton) {
-                    String word = wordButton.word;
+                    InscriptionWord word = wordButton.word;
                     if (button.isSelected() && !wordButton.unusable){
-                        List<String> selectedWords = this.handler.selectedWords;
+                        List<InscriptionWord> selectedWords = this.handler.selectedWords;
                         if (selectedWords.contains(word)){
                             updateWord(false, word);
                         } else {
@@ -216,11 +217,11 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         StringBuilder stringBuilder = new StringBuilder();
 
         int m = 0;
-        for(String word : this.handler.selectedWords){
+        for(InscriptionWord word : this.handler.selectedWords){
             if (m != 0){
                 stringBuilder.append(inscriptionText("linking_dash").getString());
             }
-            stringBuilder.append(inscriptionText(word).getString());
+            stringBuilder.append(inscriptionText(word.asString()).getString());
             m++;
         }
         StringVisitable stringVisitable = textRenderer.getTextHandler().trimToWidth(Text.literal(stringBuilder.toString()), 159, Style.EMPTY);
@@ -236,7 +237,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
                 button.word = this.sortedWords.get(wordIndex);
                 button.unusable = wordIndex >= this.usableCount;
                 button.selectedIndex = this.handler.selectedWords.indexOf(button.word);
-                button.setMessage(inscriptionText(button.word).setStyle(Style.EMPTY.withStrikethrough(button.unusable)));
+                button.setMessage(inscriptionText(button.word.asString()).setStyle(Style.EMPTY.withStrikethrough(button.unusable)));
             }
         }
 
@@ -305,7 +306,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
 
     static class WidgetInscriptionButtonPage extends ButtonWidget {
         final int index;
-        String word;
+        InscriptionWord word;
         int selectedIndex = -1;
         boolean unusable;
 

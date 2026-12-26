@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.inscription.gui;
 import net.sevenstars.middleearth.features.inscription.InscriptionBlocks;
 import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
 import net.sevenstars.middleearth.features.inscription.InscriptionScreenHandlers;
+import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.inscription.InscriptionWordBank;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -50,7 +51,7 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
 
     public PlayerEntity player;
 
-    public final List<String> selectedWords = new ArrayList<>();
+    public final List<InscriptionWord> selectedWords = new ArrayList<>();
     private final Property levelCost;
 
     private static final Identifier EMPTY_SLOT_CHISEL_TEXTURE = MiddleEarth.id("container/slot/chisel");
@@ -146,11 +147,11 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         return canUse(this.context, player, InscriptionBlocks.INSCRIPTION_TABLE);
     }
 
-    private List<String> getWords(){
+    private List<InscriptionWord> getWords(){
         return this.hasAll() ? InscriptionWordBank.wordsFor(this.input.getStack(0).getItem()) : new ArrayList<>();
     }
 
-    public void updateWords(boolean add, String word){
+    public void updateWords(boolean add, InscriptionWord word){
         if (add){
             if (this.selectedWords.size() >= InscriptionPhrase.MAX_WORDS || !this.getWords().contains(word)) return;
 
@@ -174,8 +175,8 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         this.match = findMatch();
         this.levelCost.set(this.match == null ? 0 : costOf(this.match));
 
-        List<String> words = this.getWords();
-        Set<String> usableWords = findUsableWords(words);
+        List<InscriptionWord> words = this.getWords();
+        Set<InscriptionWord> usableWords = findUsableWords(words);
         words.sort(Comparator.comparing(word -> !usableWords.contains(word)));
 
         ServerPlayNetworking.send((ServerPlayerEntity) player, new InscriptionEnchantInfoPacket(
@@ -191,8 +192,8 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
                 .findFirst().orElse(null);
     }
 
-    private Set<String> findUsableWords(List<String> words) {
-        Set<String> usableWords = new HashSet<>(this.selectedWords);
+    private Set<InscriptionWord> findUsableWords(List<InscriptionWord> words) {
+        Set<InscriptionWord> usableWords = new HashSet<>(this.selectedWords);
         this.streamPhrases()
                 .filter(phrase -> words.containsAll(phrase.words()))
                 .filter(phrase -> isAcceptableItem(phrase.enchantment(), input.getStack(2)))
