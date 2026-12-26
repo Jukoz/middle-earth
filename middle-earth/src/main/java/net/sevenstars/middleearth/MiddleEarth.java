@@ -14,7 +14,6 @@ import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
-import net.sevenstars.middleearth.enchantments.FarmlandMarks;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
@@ -107,7 +106,6 @@ public class MiddleEarth implements ModInitializer {
 		GenericBlockSetRegistryME.registerModBlockSets();
 
 		EnchantmentsME.registerModEnchantmentEffects();
-		Feature.load(FarmlandMarks.class);
 
 		RegistriesME.registerFuels();
 		RegistriesME.registerToolTipAppenders();

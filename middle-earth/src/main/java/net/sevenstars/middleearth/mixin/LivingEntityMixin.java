@@ -5,6 +5,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
@@ -14,6 +16,7 @@ import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
@@ -62,7 +65,9 @@ public abstract class LivingEntityMixin extends Entity {
         if (entity != null) {
             ItemStack leggings = this.getEquippedStack(EquipmentSlot.LEGS);
             if(!leggings.isEmpty()) {
-                int level = EnchantmentsME.getLevel(entity.getEntityWorld(), EnchantmentsME.STEALTHY_TRAIL, leggings);
+                RegistryEntry<Enchantment> enchantmentRegistryEntry = entity.getEntityWorld().getRegistryManager()
+                        .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.STEALTHY_TRAIL).orElseThrow();
+                int level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, leggings);
                 if(level > 0) {
                     double original = cir.getReturnValue();
                     double viewDistance = original + Math.max(-0.9f, -0.2f * level);
@@ -93,10 +98,10 @@ public abstract class LivingEntityMixin extends Entity {
         if(effect.getEffectType().value().getCategory().equals(StatusEffectCategory.HARMFUL)) {
             float ailmentLevel = 0;
             World world = this.getEntityWorld();
-            ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(EquipmentSlot.HEAD));
-            ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(EquipmentSlot.CHEST));
-            ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(EquipmentSlot.LEGS));
-            ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(EquipmentSlot.FEET));
+            ailmentLevel += getAilmentProtectionLevel(this.getEquippedStack(EquipmentSlot.HEAD), world);
+            ailmentLevel += getAilmentProtectionLevel(this.getEquippedStack(EquipmentSlot.CHEST), world);
+            ailmentLevel += getAilmentProtectionLevel(this.getEquippedStack(EquipmentSlot.LEGS), world);
+            ailmentLevel += getAilmentProtectionLevel(this.getEquippedStack(EquipmentSlot.FEET), world);
             if(ailmentLevel > 0) {
                 float scale = 0.08f * ailmentLevel;
                 scale = 1 - Math.min(0.8f, scale);
@@ -121,6 +126,17 @@ public abstract class LivingEntityMixin extends Entity {
                 ((ServerWorld) this.getEntityWorld()).getChunkManager().sendToOtherNearbyPlayers(this, new RemoveEntityStatusEffectS2CPacket(this.getId(), effect.getEffectType()));
             }
         }
+    }
+
+    private static int getAilmentProtectionLevel(ItemStack itemStack, World world) {
+        int level = 0;
+        RegistryEntry<Enchantment> enchantmentRegistryEntry = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT)
+                .getOptional(EnchantmentsME.AILMENT_PROTECTION).orElseThrow();
+        boolean hasEnchant = itemStack.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
+        if(hasEnchant) {
+            level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, itemStack);
+        }
+        return level;
     }
 
     @Inject(at = @At("HEAD"), method = "drop")

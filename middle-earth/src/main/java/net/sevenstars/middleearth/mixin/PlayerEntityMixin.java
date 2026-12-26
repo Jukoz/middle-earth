@@ -3,8 +3,10 @@ package net.sevenstars.middleearth.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.component.type.AttackRangeComponent;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
 import net.sevenstars.middleearth.utils.IEntityDataSaver;
@@ -52,7 +54,10 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     public float attack(float damage, Entity target) {
         float newDamage = damage;
         ItemStack mainStack = getMainHandStack();
-        if(EnchantmentsME.getLevel(getEntityWorld(), EnchantmentsME.FIRST_STRIKE, mainStack) > 0) {
+        // This also runs on the client, and a server without the mod doesn't have the enchantment
+        boolean hasEnchant = getEntityWorld().getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT)
+                .getOptional(EnchantmentsME.FIRST_STRIKE).map(entry -> EnchantmentHelper.getLevel(entry, mainStack) > 0).orElse(false);
+        if(hasEnchant) {
             if(target instanceof LivingEntity livingEntity) {
                 float healthRatio = livingEntity.getHealth() / livingEntity.getMaxHealth();
                 if(healthRatio > 0.9f) {

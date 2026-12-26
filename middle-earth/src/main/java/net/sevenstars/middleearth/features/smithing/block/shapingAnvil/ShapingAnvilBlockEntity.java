@@ -2,8 +2,11 @@ package net.sevenstars.middleearth.features.smithing.block.shapingAnvil;
 
 import net.sevenstars.middleearth.features.smithing.SmithingBlockEntities;
 
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.recipe.ServerRecipeManager;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -121,9 +124,14 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
             if(temperature <= 0) {
                 minRandProgress = maxRandProgress = 1;
             } else {
-                int level = EnchantmentsME.getLevel(world, EnchantmentsME.AULE_BLESSING, tool);
-                minRandProgress += level;
-                maxRandProgress += 2 * level;
+                RegistryEntry<Enchantment> enchantmentRegistryEntry = world.getRegistryManager()
+                        .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.AULE_BLESSING).orElseThrow();
+                boolean hasEnchant = tool.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
+                if (hasEnchant) {
+                    int level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, tool);
+                    minRandProgress = 7 + level;
+                    maxRandProgress = 14 + (2 * level);
+                }
             }
 
             if (input.getMaxDamage() == 0 && input.getDamage() == 0){
