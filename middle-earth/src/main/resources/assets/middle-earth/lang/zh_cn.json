@@ -13125,6 +13125,7 @@
   "config.middle-earth.server.description.world.line_1": "玩家在中洲维度死亡时，若没有使用床设置重生点，是否在其选择的中洲重生点处重生？",
   "config.middle-earth.server.description.world.line_2":  "玩家能否在中洲维度使用星光水晶瓶返回主世界？",
   "config.middle-earth.server.description.world.line_3": "中洲维度是否生成程序自动生成的建筑结构（如欧尔桑克）？",
+  "config.middle-earth.server.description.world.line_4":  "中洲维度同一类型实体的自然生成数量上限",
   "config.middle-earth.server.comment.player": "与派系相关的配置",
   "config.middle-earth.server.description.player.line_1":  "玩家能否在主世界重复多次使用星光水晶瓶以修改加入的派系？",
   "config.middle-earth.server.description.player.line_2": "玩家是否在返回主世界时保持其选择的种族不变？",
