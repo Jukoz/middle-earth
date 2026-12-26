@@ -1,0 +1,23 @@
+package net.sevenstars.middleearth.features.titles;
+
+import net.minecraft.util.math.ColorHelper;
+import net.sevenstars.middleearth.resources.datas.common.DispositionType;
+
+// Colours the text and border, and picks the gold or steel divider
+public enum TitleTheme {
+    LIGHT(0xFFF2D9A0, 0xFFEFE6D2),
+    DARK(0xFF91ACCA, 0xFFC3D0DF);
+
+    final int titleColor, subtitleColor, border;
+
+    TitleTheme(int titleColor, int subtitleColor) {
+        this.titleColor = titleColor;
+        this.subtitleColor = subtitleColor;
+        this.border = ColorHelper.withAlpha(0xD8, ColorHelper.scaleRgb(titleColor, 0.3f));
+    }
+
+    // Evil is dark, good and neutral are light
+    public static TitleTheme of(DispositionType disposition) {
+        return disposition == DispositionType.EVIL ? DARK : LIGHT;
+    }
+}

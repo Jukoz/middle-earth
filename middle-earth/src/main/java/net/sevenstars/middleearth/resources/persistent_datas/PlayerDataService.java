@@ -7,7 +7,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProperties;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.dimension.DimensionTypes;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
@@ -26,12 +25,11 @@ public class PlayerDataService {
         return StateSaverAndLoader.getPlayerState(player);
     }
 
-    public static boolean clearPlayerData(PlayerEntity player){
+    public static void clearPlayerData(PlayerEntity player){
         PlayerData data = getPlayerData(player);
         data.assignNewRace(null);
         data.assignNewFactionInformation(null, null);
         data.assignNewOrigin(null, null);
-        return true;
     }
     public static boolean playerPassedOnboarding(PlayerEntity player){
         PlayerData playerData = getPlayerData(player);
@@ -105,11 +103,8 @@ public class PlayerDataService {
             data.assignNewFactionInformation(faction.getId(), spawnId);
 
             if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld())){
-                ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, getPlayerSpawnData(player, world).getBlockPos(), 0, 0), true);
-                player.setSpawnPoint(respawn, true);
-                return true;
+                DimensionRegistryME.setRespawnPoint(player, getPlayerSpawnData(player, world).getBlockPos(), 0);
             }
-
             return true;
         }
         return false;

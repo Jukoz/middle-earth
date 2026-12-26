@@ -13,6 +13,8 @@ import net.sevenstars.middleearth.features.smithing.network.ForgeModeSwitchPacke
 import net.sevenstars.middleearth.features.smithing.network.ForgeOutputPacket;
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
 
+import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
+
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -33,6 +35,7 @@ public class ServerNetworkHandlerME extends ServerNetworkHandlerAPI {
         PayloadTypeRegistry.playS2C().register(ArtisanRecipePacket.ID, ArtisanRecipePacket.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketOpenMapScreen.ID, PacketOpenMapScreen.CODEC);
         PayloadTypeRegistry.playS2C().register(PacketConfigAction.ID, PacketConfigAction.CODEC);
+        PayloadTypeRegistry.playS2C().register(TitleMessagePacket.ID, TitleMessagePacket.CODEC);
 
         // REGISTRY : Client to server
         PayloadTypeRegistry.playC2S().register(PacketStructureManagerRespawnEntities.ID, PacketStructureManagerRespawnEntities.CODEC);
