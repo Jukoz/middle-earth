@@ -35,9 +35,6 @@ public class BlockEntityRegistryME {
     public static BlockEntityType<OldSkullBlockEntity> OLD_SKULL = register("old_skull", OldSkullBlockEntity::new, DecorativeBlockRegistryME.OLD_SKULL);
 
 
-    /*public static BlockEntityType<CrockpotBlockEntity> CROCKPOT = register("crockpot", CrockpotBlockEntity::new,
-            ModDecorativeBlocks.CERAMIC_CROCKPOT,
-            ModDecorativeBlocks.CROCKPOT);*/
     public static BlockEntityType<ToggleableFireBlockEntity> TOGGLEABLE_FIRE = register("toggleable_fire", ToggleableFireBlockEntity::new,
             DecorativeBlockRegistryME.BIG_BRAZIER,
             DecorativeBlockRegistryME.SMALL_BRAZIER,
