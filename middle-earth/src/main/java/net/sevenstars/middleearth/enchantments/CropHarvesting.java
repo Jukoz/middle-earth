@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.enchantments;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CropBlock;
-import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -13,10 +12,9 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.world.rule.GameRules;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CropHarvesting {
@@ -35,9 +33,12 @@ public class CropHarvesting {
 
         if (world instanceof ServerWorld serverWorld) {
             Direction facing = player.getHorizontalFacing();
-            int areaLevel = player.isSneaking() ? 0 : harvestLevel;
+            List<BlockPos> crops = new ArrayList<>(List.of(center));
+            if (!player.isSneaking()) {
+                crops.addAll(BlockArea.around(center, facing, facing.rotateYClockwise(), harvestLevel));
+            }
 
-            for (BlockPos pos : BlockArea.around(center, facing, facing.rotateYClockwise(), areaLevel)) {
+            for (BlockPos pos : crops) {
                 // The hoe can break partway through
                 if (stack.isEmpty()) {
                     break;
@@ -58,22 +59,17 @@ public class CropHarvesting {
 
     private static void harvest(ServerWorld world, PlayerEntity player, BlockPos pos, BlockState state, ItemStack stack, boolean replant) {
         List<ItemStack> drops = Block.getDroppedStacks(state, world, pos, null, player, stack);
-        ItemStack seed = state.getPickStack(world, pos, false);
 
         player.incrementStat(Stats.MINED.getOrCreateStat(state.getBlock()));
         world.breakBlock(pos, false, player);
         if (replant) {
-            takeSeed(drops, seed);
+            takeSeed(drops, state.getPickStack(world, pos, false));
             world.setBlockState(pos, ((CropBlock) state.getBlock()).withAge(0));
-            dropExperience(world, pos);
+            if (world.random.nextFloat() < EXPERIENCE_CHANCE) {
+                state.getBlock().dropExperience(world, pos, world.random.nextBetween(1, MAX_EXPERIENCE));
+            }
         }
         drops.forEach(drop -> Block.dropStack(world, pos, drop));
-    }
-
-    private static void dropExperience(ServerWorld world, BlockPos pos) {
-        if (world.getGameRules().getValue(GameRules.DO_TILE_DROPS) && world.random.nextFloat() < EXPERIENCE_CHANCE) {
-            ExperienceOrbEntity.spawn(world, Vec3d.ofCenter(pos), world.random.nextBetween(1, MAX_EXPERIENCE));
-        }
     }
 
     private static void takeSeed(List<ItemStack> drops, ItemStack seed) {

@@ -21,6 +21,8 @@ public class EnchantmentProvider extends FabricDynamicRegistryProvider {
         RegistryWrapper.Impl<Enchantment> enchantments = wrapperLookup.getOrThrow(RegistryKeys.ENCHANTMENT);
 
         // The others still load from hand-written files that no longer match their Java values
+        entries.add(enchantments, EnchantmentsME.GALADRIEL_GIFT);
+        entries.add(enchantments, EnchantmentsME.GOOD_TILLED_EARTH);
         entries.add(enchantments, EnchantmentsME.HARVEST);
         entries.add(enchantments, EnchantmentsME.YAVANNA_TOUCH);
     }

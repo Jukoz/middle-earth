@@ -35,6 +35,8 @@ public class EnchantmentsME {
     public static final RegistryKey<Enchantment> BEHEADING = of("beheading");
     public static final RegistryKey<Enchantment> CELERITY = of("celerity");
     public static final RegistryKey<Enchantment> FIRST_STRIKE = of("first_strike");
+    public static final RegistryKey<Enchantment> GALADRIEL_GIFT = of("galadriel_gift");
+    public static final RegistryKey<Enchantment> GOOD_TILLED_EARTH = of("good_tilled_earth");
     public static final RegistryKey<Enchantment> GROUNDED = of("grounded");
     public static final RegistryKey<Enchantment> HARVEST = of("harvest");
     public static final RegistryKey<Enchantment> HEWING = of("hewing");
@@ -53,7 +55,9 @@ public class EnchantmentsME {
     }
 
     public static int getLevel(World world, RegistryKey<Enchantment> enchantment, ItemStack stack) {
-        return EnchantmentHelper.getLevel(world.getRegistryManager().getEntryOrThrow(enchantment), stack);
+        // On the client the enchantment is missing when the server doesn't have the mod
+        return world.getRegistryManager().getOptionalEntry(enchantment)
+                .map(entry -> EnchantmentHelper.getLevel(entry, stack)).orElse(0);
     }
 
     public static void bootstrap(Registerable<Enchantment> registry) {
@@ -102,6 +106,18 @@ public class EnchantmentsME {
                                 Enchantment.leveledCost(15, 7),
                                 Enchantment.leveledCost(30, 15), 3,
                                 AttributeModifierSlot.MAINHAND)));
+
+        register(registry, GALADRIEL_GIFT, Enchantment.builder(
+                Enchantment.definition(registryEntryLookup3.getOrThrow(ItemTags.HOES), 2, 1,
+                        Enchantment.constantCost(15),
+                        Enchantment.constantCost(65), 4,
+                        AttributeModifierSlot.HAND)));
+
+        register(registry, GOOD_TILLED_EARTH, Enchantment.builder(
+                Enchantment.definition(registryEntryLookup3.getOrThrow(ItemTags.HOES), 2, 1,
+                        Enchantment.constantCost(15),
+                        Enchantment.constantCost(65), 4,
+                        AttributeModifierSlot.HAND)));
 
         register(registry, GROUNDED, Enchantment.builder(
                         Enchantment.definition(registryEntryLookup3.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),

@@ -1,12 +1,13 @@
 package net.sevenstars.middleearth.features.inscription.gui;
 
 import net.sevenstars.middleearth.features.inscription.InscriptionBlocks;
-import net.sevenstars.middleearth.features.inscription.InscriptionRecipes;
+import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
 import net.sevenstars.middleearth.features.inscription.InscriptionScreenHandlers;
+import net.sevenstars.middleearth.features.inscription.InscriptionWord;
+import net.sevenstars.middleearth.features.inscription.InscriptionWordBank;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -17,9 +18,6 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.recipe.ServerRecipeManager;
-import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
@@ -32,26 +30,28 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionEnchantInfoPacket;
-import net.sevenstars.middleearth.features.inscription.recipe.InscriptionRecipe;
-import net.sevenstars.middleearth.features.inscription.recipe.InscriptionWordBank;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.sound.SoundsME;
 import net.sevenstars.middleearth.utils.ItemTagsME;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
 
 public class InscriptionTableScreenHandler extends ScreenHandler {
     private final ScreenHandlerContext context;
     private final World world;
-    public List<RecipeEntry<InscriptionRecipe>> outputRecipes;
-    public RegistryEntry<Enchantment> enchant;
-    public int level;
+    // Server only
+    private InscriptionPhrase match;
     public final Inventory input;
 
     public PlayerEntity player;
 
-    private byte[] availableWords;
-    public List<String> selectedWords;
+    public final List<InscriptionWord> selectedWords = new ArrayList<>();
     private final Property levelCost;
 
     private static final Identifier EMPTY_SLOT_CHISEL_TEXTURE = MiddleEarth.id("container/slot/chisel");
@@ -63,16 +63,13 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
     public InscriptionTableScreenHandler(int syncId, PlayerInventory playerInventory, final ScreenHandlerContext context) {
         super(InscriptionScreenHandlers.INSCRIPTION_SCREEN_HANDLER, syncId);
 
-        this.outputRecipes = new ArrayList<>();
-        this.selectedWords = new ArrayList<>();
-
         this.player = playerInventory.player;
 
         this.input = new SimpleInventory(3) {
             @Override
             public void markDirty() {
                 super.markDirty();
-                InscriptionTableScreenHandler.this.updateInput(input);
+                InscriptionTableScreenHandler.this.updateInput();
             }
         };
 
@@ -150,29 +147,13 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         return canUse(this.context, player, InscriptionBlocks.INSCRIPTION_TABLE);
     }
 
-    public List<String> getWords(){
-        ItemStack catalyst = this.input.getStack(0);
-
-        List<String> words = new ArrayList<>();
-
-        if(this.hasAll()){
-            words.addAll(InscriptionWordBank.wordBank.get(catalyst.getItem()));
-            words.addAll(InscriptionWordBank.wordBank.get(null));
-        }
-        return words;
+    private List<InscriptionWord> getWords(){
+        return this.hasAll() ? InscriptionWordBank.wordsFor(this.input.getStack(0).getItem()) : new ArrayList<>();
     }
 
-    public byte[] getAvailableWords() {
-        return this.availableWords;
-    }
-
-    public void updateAvailableWords(byte[] wordsIndexes) {
-        availableWords = wordsIndexes;
-    }
-
-    public void updateWords(boolean add, String word){
+    public void updateWords(boolean add, InscriptionWord word){
         if (add){
-            if (this.selectedWords.size() >= 3 || !this.getWords().contains(word)) return;
+            if (this.selectedWords.size() >= InscriptionPhrase.MAX_WORDS || !this.getWords().contains(word)) return;
 
             if (this.selectedWords.isEmpty()){
                 world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_FIRST, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
@@ -189,84 +170,47 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
     }
 
     private void refreshEnchantment(){
-        boolean foundEnchant = false;
-        RegistryEntry<Enchantment> resultEnchant = null;
-        int resultLevel = 0;
-        int resultMaxLevel = 0;
-        int resultLevelCost = 0;
+        if (this.world.isClient()) return;
 
-        if (!this.outputRecipes.isEmpty()){
-            for (RecipeEntry<InscriptionRecipe> recipe : this.outputRecipes){
-                if (recipe.value().inputWords.equals(this.selectedWords)){
-                    if (canEnchant(input.getStack(2), recipe.value().enchant, recipe.value().level)){
-                        foundEnchant = true;
-                        resultEnchant = recipe.value().enchant;
-                        resultLevel = recipe.value().level;
-                        resultMaxLevel = recipe.value().enchant.value().getMaxLevel();
-                        resultLevelCost = recipe.value().levelCost;
-                    }
-                }
-            }
+        this.match = findMatch();
+        this.levelCost.set(this.match == null ? 0 : costOf(this.match));
 
-            List<String> words = this.getWords();
-            List<String> allowedWords = new ArrayList<>();
-            availableWords = new byte[words.size()];
-            ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
-            List<RecipeEntry<InscriptionRecipe>> availableRecipes = serverRecipeManager.getAllOfType(InscriptionRecipes.INSCRIPTION_TABLE)
-                    .stream().filter((inscriptionRecipeRecipeEntry -> {
-                            if(!isAcceptableItem(inscriptionRecipeRecipeEntry.value().enchant, input.getStack(2))) return false;
-                            if(selectedWords.isEmpty()) return true;
-                            else return inscriptionRecipeRecipeEntry.value().inputWords.getFirst().equals(selectedWords.getFirst());
-                    })).toList();
+        List<InscriptionWord> words = this.getWords();
+        Set<InscriptionWord> usableWords = findUsableWords(words);
+        words.sort(Comparator.comparing(word -> !usableWords.contains(word)));
 
-            for(RecipeEntry<InscriptionRecipe> recipe : availableRecipes) {
-                List<String> recipeWords = recipe.value().inputWords;
-                for(String availableWord : recipeWords) {
-                    if(!allowedWords.contains(availableWord)) {
-                        allowedWords.add(availableWord);
-                    }
-                }
-            }
-
-            int index = 0;
-            for(String wordElement : words) {
-                if(allowedWords.contains(wordElement) || selectedWords.contains(wordElement)) {
-                    availableWords[index] = 1;
-                }
-                index++;
-            }
-
-            InscriptionEnchantInfoPacket newPacket;
-            if (foundEnchant){
-                newPacket = new InscriptionEnchantInfoPacket(resultEnchant.value().description().copy().getString(), resultLevel, resultMaxLevel, availableWords);
-                this.enchant = resultEnchant;
-                this.level = resultLevel;
-                calculateCost(resultLevelCost, resultEnchant);
-            } else {
-                newPacket = new InscriptionEnchantInfoPacket("", 0, 0, availableWords);
-                this.enchant = null;
-                this.level = 0;
-                this.levelCost.set(0);
-            }
-            ServerPlayNetworking.send((ServerPlayerEntity) player, newPacket);
-        }
+        ServerPlayNetworking.send((ServerPlayerEntity) player, new InscriptionEnchantInfoPacket(
+                Optional.ofNullable(this.match).map(InscriptionPhrase::enchantment),
+                this.match == null ? 0 : currentLevel(this.match) + 1,
+                words, usableWords.size()));
     }
 
-    private void updateInput(Inventory inventory) {
-        ItemStack inputChisel = inventory.getStack(1);
-        if (this.hasAll()) {
-             if (!this.world.isClient()){
-                // The chisel can be swapped with words selected, so the words are checked against the new recipes
-                ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
-                this.outputRecipes = serverRecipeManager.getAllMatches(InscriptionRecipes.INSCRIPTION_TABLE, new SingleStackRecipeInput(inputChisel), this.world).toList();
-                refreshEnchantment();
-             }
-        } else {
-            // Without words nothing matches, so this clears the enchantment too
-            this.selectedWords = new ArrayList<>();
-            refreshEnchantment();
-            this.outputRecipes = new ArrayList<>();
+    private InscriptionPhrase findMatch() {
+        return this.streamPhrases()
+                .filter(phrase -> phrase.words().equals(this.selectedWords))
+                .filter(this::canInscribe)
+                .findFirst().orElse(null);
+    }
+
+    private Set<InscriptionWord> findUsableWords(List<InscriptionWord> words) {
+        Set<InscriptionWord> usableWords = new HashSet<>(this.selectedWords);
+        this.streamPhrases()
+                .filter(phrase -> words.containsAll(phrase.words()))
+                .filter(phrase -> isAcceptableItem(phrase.enchantment(), input.getStack(2)))
+                .filter(phrase -> this.selectedWords.isEmpty() || phrase.words().getFirst().equals(this.selectedWords.getFirst()))
+                .forEach(phrase -> usableWords.addAll(phrase.words()));
+        return usableWords;
+    }
+
+    private void updateInput() {
+        if (!this.hasAll()) {
+            this.selectedWords.clear();
         }
+        refreshEnchantment();
+    }
+
+    private Stream<InscriptionPhrase> streamPhrases() {
+        return this.world.getRegistryManager().getOrThrow(DynamicRegistriesME.INSCRIPTION).stream();
     }
 
     private static boolean isAcceptableItem(RegistryEntry<Enchantment> enchant, ItemStack stack) {
@@ -277,22 +221,28 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         return enchant.value().isAcceptableItem(stack);
     }
 
-    private boolean canEnchant(ItemStack stack, RegistryEntry<Enchantment> enchant, int level) {
-        boolean acceptableItem = isAcceptableItem(enchant, stack);
-        if (acceptableItem && EnchantmentHelper.isCompatible(stack.getEnchantments().getEnchantments(), enchant)){
-            return stack.getEnchantments().getLevel(enchant) == level - 1;
-        } else {
-            if (stack.getEnchantments().getEnchantments().contains(enchant)){
-                return stack.getEnchantments().getLevel(enchant) == level - 1;
-            } else {
-                return false;
-            }
-        }
+    private boolean canInscribe(InscriptionPhrase phrase) {
+        ItemStack stack = this.input.getStack(2);
+        int level = currentLevel(phrase);
+        if (level >= phrase.steps().size() || !this.input.getStack(1).isIn(phrase.steps().get(level).chisel())) return false;
+        return level > 0 || (isAcceptableItem(phrase.enchantment(), stack)
+                && EnchantmentHelper.isCompatible(stack.getEnchantments().getEnchantments(), phrase.enchantment()));
+    }
+
+    private int currentLevel(InscriptionPhrase phrase) {
+        return this.input.getStack(2).getEnchantments().getLevel(phrase.enchantment());
+    }
+
+    // Each other enchantment on the item costs one more level
+    private int costOf(InscriptionPhrase phrase) {
+        int others = (int) this.input.getStack(2).getEnchantments().getEnchantments().stream()
+                .filter(enchantment -> !enchantment.equals(phrase.enchantment())).count();
+        return phrase.steps().get(currentLevel(phrase)).levelCost() + others;
     }
 
     public void enchantItem(){
         int cost = this.levelCost.get();
-        if (this.enchant == null || this.level == 0 || !this.hasAll()) return;
+        if (this.match == null || !this.hasAll()) return;
         if (!player.isInCreativeMode() && player.experienceLevel < cost) return;
 
         ItemStack stackCatalyst = this.input.getStack(0);
@@ -302,7 +252,7 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         if (!player.isInCreativeMode()) {
             player.addExperienceLevels(-cost);
         }
-        stack.addEnchantment(this.enchant, this.level);
+        stack.addEnchantment(this.match.enchantment(), currentLevel(this.match) + 1);
         world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_ENCHANT, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.1F + 0.9F);
 
         if(stackCatalyst.get(DataComponentTypes.MAX_DAMAGE) == null){
@@ -324,22 +274,6 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         }
 
         refreshEnchantment();
-    }
-
-    public void calculateCost(int levelCost, RegistryEntry<Enchantment> enchant) {
-        ItemStack itemStack = this.input.getStack(2);
-        int k = 0;
-
-        if (!itemStack.isEmpty()){
-            ItemEnchantmentsComponent.Builder builder = new ItemEnchantmentsComponent.Builder(EnchantmentHelper.getEnchantments(itemStack));
-
-            for (RegistryEntry<Enchantment> enchantEntry : builder.getEnchantments()) {
-                if (enchantEntry != enchant) {
-                    k++;
-                }
-            }
-            this.levelCost.set(levelCost + k);
-        }
     }
 
     public ScreenHandlerType<?> getType() {

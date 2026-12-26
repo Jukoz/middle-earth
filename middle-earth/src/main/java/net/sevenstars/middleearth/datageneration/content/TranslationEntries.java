@@ -43,10 +43,6 @@ public class TranslationEntries {
     public static List<String> spawnEntries = new ArrayList<>() {
     };
 
-    public static List<String> inscriptionEntries = new ArrayList<>() {
-
-    };
-
     public static Map<String, String> manualEntries = new HashMap<>() {
         {
             put(of(LangCategory.ITEM_GROUP, "stone_blocks"), "Middle-earth Stone Blocks");
@@ -163,6 +159,8 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "beheading"), "Beheading");
             put(of(LangCategory.ENCHANTMENT, "celerity"), "Celerity");
             put(of(LangCategory.ENCHANTMENT, "first_strike"), "First Strike");
+            put(of(LangCategory.ENCHANTMENT, "galadriel_gift"), "Galadriel's Gift");
+            put(of(LangCategory.ENCHANTMENT, "good_tilled_earth"), "Good Tilled Earth");
             put(of(LangCategory.ENCHANTMENT, "grounded"), "Grounded");
             put(of(LangCategory.ENCHANTMENT, "harvest"), "Harvest");
             put(of(LangCategory.ENCHANTMENT, "hewing"), "Hewing");
