@@ -1,6 +1,8 @@
 package net.sevenstars.middleearth.datageneration.providers;
 
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
+import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
+import net.sevenstars.middleearth.features.building.sets.builders.StoneBlockSetBuilder;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
@@ -8,6 +10,7 @@ import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.MultifaceBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.TallPlantBlock;
@@ -49,11 +52,19 @@ import net.sevenstars.middleearth.datageneration.content.tags.Saplings;
 import net.sevenstars.middleearth.item.DecorativeItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public class BlockLootTableProvider extends FabricBlockLootTableProvider {
     private final CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup;
     protected static final float[] SAPLING_COMMON_DROP_CHANCE = new float[]{0.1F, 0.1625F, 0.183333336F, 0.2F};
+
+    // These have a cobbled variant but drop the plain stone
+    private static final Set<StoneBlockSetBuilder> DROPS_ITSELF = Set.of(
+            StoneBlockSetRegistryME.BASALT_SET, StoneBlockSetRegistryME.CALCITE_SET, StoneBlockSetRegistryME.TUFF_SET,
+            StoneBlockSetRegistryME.ZIGILABAN_SET, StoneBlockSetRegistryME.GABBRO_SET, StoneBlockSetRegistryME.PUMICE_SET);
 
     public BlockLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
         super(dataOutput, registryLookup);
@@ -64,46 +75,18 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
     @Override
     public void generate() {
 
+        Map<Block, Block> cobbledDrops = getCobbledDrops();
+
         for (Block block : BlockDrops.blocks) {
-            if (Registries.BLOCK.getId(block).getPath().equals("nurgon")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.NURGON_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("medgon")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.MEDGON_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("khagalaban")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.KHAGALABAN_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("limestone")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.LIMESTONE_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("dolomite")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.DOLOMITE_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("quartzite")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.QUARTZITE_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("jadeite")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.JADEITE_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("ashen_stone")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.ASHENSTONE_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("ironstone")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.IRONSTONE_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("hematite")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.HEMATITE_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("gneiss")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.GNEISS_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("izheraban")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.IZHERABAN_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("schist")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.SCHIST_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("galonn")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.GALONN_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("slate")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.SLATE_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().equals("blue_tuff")) {
-                cobbleDrops(block, StoneBlockSetRegistryME.BLUE_TUFF_SET.cobblestoneBlocks.base());
-            } else if (Registries.BLOCK.getId(block).getPath().contains("_door")) {
+            if (cobbledDrops.containsKey(block)) {
+                cobbleDrops(block, cobbledDrops.get(block));
+            } else if (block instanceof DoorBlock) {
                 addDrop(block, doorDrops(block));
-            } else if (Registries.BLOCK.getId(block).getPath().contains("vertical_slab")) {
+            } else if (block instanceof VerticalSlabBlock) {
                 addDrop(block, verticalSlabDrops(block));
-            } else if (Registries.BLOCK.getId(block).getPath().contains("slab")) {
+            } else if (block instanceof SlabBlock) {
                 addDrop(block, slabDrops(block));
-            } else if (Registries.BLOCK.getId(block).getPath().equals("reinforced_scaffolding")) {
+            } else if (block == DecorativeBlockRegistryME.REINFORCED_SCAFFOLDING) {
                 addDrop(block, drops(DecorativeItemsME.REINFORCED_SCAFFOLDING));
             } else if (block instanceof CurtainsBlock) {
                 addDrop(block, curtainDrops(block));
@@ -119,7 +102,7 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
 
         for (LeavesDrops.LeavesDrop drop : LeavesDrops.blocks) {
             RegistryWrapper.Impl<Enchantment> impl = this.registries.getOrThrow(RegistryKeys.ENCHANTMENT);
-            if (drop.toString().contains("pine")) {
+            if (drop.pinecones()) {
                 addDrop(drop.block(), this.leavesDrops(drop.block(), drop.drop(), SAPLING_COMMON_DROP_CHANCE).pool(
                         LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).conditionally(this.createWithoutShearsOrSilkTouchCondition())
                                 .with(((LeafEntry.Builder<?>)this.addSurvivesExplosionCondition(drop.block(), ItemEntry.builder(ResourceItemsME.PINECONE)))
@@ -281,6 +264,16 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         for (SimpleRocksModel.Rocks rock : SimpleRocksModel.vanillaRocks) {
             rocksDrop(rock.rocks());
         }
+    }
+
+    private static Map<Block, Block> getCobbledDrops() {
+        Map<Block, Block> drops = new HashMap<>();
+        for (StoneBlockSetBuilder set : StoneBlockSetRegistryME.stoneSetsList) {
+            if (set.isVanilla || set.baseBlocks == null || set.cobblestoneBlocks == null) continue;
+            if (DROPS_ITSELF.contains(set)) continue;
+            drops.put(set.baseBlocks.base(), set.cobblestoneBlocks.base());
+        }
+        return drops;
     }
 
     public void rocksDrop(Block rocksDrop) {
