@@ -5,11 +5,7 @@ import net.sevenstars.middleearth.features.storage.block.coffers.CofferModels;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
-import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
-import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -31,11 +27,6 @@ import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollModel;
 import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollModel;
 import net.sevenstars.middleearth.entity.beasts.warg.WargModel;
 import net.sevenstars.middleearth.entity.beasts.warg.features.*;
-import net.sevenstars.middleearth.entity.npcs.renderer.NpcEntityModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.ear.EarModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.feet.FeetModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.hair.HairModel;
-import net.sevenstars.middleearth.entity.npcs.renderer.features.nose.NoseModel;
 import net.sevenstars.middleearth.entity.spider.EnwebbedModel;
 import net.sevenstars.middleearth.entity.spider.larva.ShelobiteLarvaModel;
 import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerModel;
@@ -44,14 +35,6 @@ import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobModel;
 @Environment(value= EnvType.CLIENT)
 public final class EntityModelLayersME {
     private static final String MAIN = "main";
-    // region NPC
-    public static final EntityModelLayer NPC = registerEntityModelLayer("npc", NpcEntityModel.getTexturedModelData(Dilation.NONE));
-    public static final EntityModelLayer NPC_ENTITY_HAIR = registerEntityModelLayer("npc_entity_hair",  HairModel.getTexturedModelData());
-    public static final EntityModelLayer NPC_ENTITY_EAR = registerEntityModelLayer("npc_entity_ear",  EarModel.getTexturedModelData());
-    public static final EntityModelLayer NPC_ENTITY_NOSE = registerEntityModelLayer("npc_entity_nose",  NoseModel.getTexturedModelData());
-    public static final EntityModelLayer NPC_ENTITY_FEET = registerEntityModelLayer("npc_entity_feet",  FeetModel.getTexturedModelData());
-
-    // endregion
     public static final EntityModelLayer BROADHOOF_GOAT = EntityModelLayersME.registerEntityModelLayer("broadhoof_goat", BroadhoofGoatModel.getTexturedModelData());
     public static final EntityModelLayer BROADHOOF_GOAT_ARMOR = EntityModelLayersME.registerEntityModelLayer("broadhoof_goat_armor", BroadhoofGoatArmorModel.getTexturedModelData());
     public static final EntityModelLayer BROADHOOF_GOAT_SADDLE = EntityModelLayersME.registerEntityModelLayer("broadhoof_goat_saddle", BroadhoofGoatSaddleModel.getTexturedModelData());
@@ -98,7 +81,7 @@ public final class EntityModelLayersME {
     /**
      * The modelData is used to know the UV map to use for the 3D model
      * **/
-    private static EntityModelLayer registerEntityModelLayer(String registryName, TexturedModelData modelData) {
+    public static EntityModelLayer registerEntityModelLayer(String registryName, TexturedModelData modelData) {
         EntityModelLayer entityModelLayer = new EntityModelLayer(Identifier.of(MiddleEarth.MOD_ID, registryName), MAIN);
         EntityModelLayerRegistry.registerModelLayer(entityModelLayer, () -> modelData);
         return entityModelLayer;

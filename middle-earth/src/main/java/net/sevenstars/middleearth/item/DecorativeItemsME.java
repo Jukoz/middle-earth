@@ -57,14 +57,6 @@ public class DecorativeItemsME {
     public static final Item REINFORCED_SCAFFOLDING = registerItem("reinforced_scaffolding",
             (settings) -> new ReinforcedScaffoldingItem(DecorativeBlockRegistryME.REINFORCED_SCAFFOLDING, settings), new Item.Settings());
 
-
-    public static final Item STRUCTURE_MANAGER = registerItem("structure_manager",
-            (settings) -> new BlockItem(DecorativeBlockRegistryME.STRUCTURE_MANAGER, settings), new Item.Settings());
-    public static final Item ORC_STRUCTURE_MANAGER = registerItem("orc_structure_manager",
-            (settings) -> new BlockItem(DecorativeBlockRegistryME.ORC_STRUCTURE_MANAGER, settings), new Item.Settings());
-    public static final Item STRUCTURE_NEST = registerItem("structure_nest",
-            (settings) -> new BlockItem(DecorativeBlockRegistryME.STRUCTURE_NEST, settings), new Item.Settings());
-
     public static final Item BANDIT_TRIAL_SPAWNER = registerItem("brigand_trial_spawner",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.BRIGAND_TRIAL_SPAWNER, settings), new Item.Settings());
     public static final Item BANDIT_VAULT = registerItem("brigand_vault",

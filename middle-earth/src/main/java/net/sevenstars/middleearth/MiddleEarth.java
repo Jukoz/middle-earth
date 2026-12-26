@@ -189,11 +189,6 @@ public class MiddleEarth implements ModInitializer {
 		String id = base.toString();
 		return Identifier.of(id + suffix);
 	}
-	public static Identifier appendPrefix(Identifier base, Identifier prefixId) {
-		if(base == null)
-			return null;
-		return base.withPrefixedPath(String.format("%s/", prefixId.getPath()));
-	}
 
 	// Translation Keys
 	public static String rawTranslationKey(LangCategory category, String value){

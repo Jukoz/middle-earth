@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.gui.onboarding.OnboardingSelectionScreen;
 import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.api.network.contexts.ClientPacketContext;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
+import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 import java.util.List;
@@ -16,7 +16,7 @@ import java.util.List;
  * Client side only
  */
 public class OnboardingScreenHandler {
-    public static void handle(ClientPacketContext context, boolean havePlayerData, float delay, List<AttributePoolElement> playerAttributes){
+    public static void handle(ClientPacketContext context, boolean havePlayerData, float delay, List<AttributeRoll> playerAttributes){
         try{
             World world = context.player().getEntityWorld();
             if(DimensionRegistryME.isInOverworld(world)){

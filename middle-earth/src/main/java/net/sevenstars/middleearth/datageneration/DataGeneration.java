@@ -14,6 +14,7 @@ import net.sevenstars.middleearth.datageneration.providers.BlockLootTableProvide
 import net.sevenstars.middleearth.datageneration.providers.DataWorldGenerator;
 import net.sevenstars.middleearth.datageneration.providers.EnchantmentProvider;
 import net.sevenstars.middleearth.datageneration.providers.LanguageProvider;
+import net.sevenstars.middleearth.features.npcs.datagen.NestCheck;
 import net.sevenstars.middleearth.datageneration.providers.models.BlockModelProvider;
 import net.sevenstars.middleearth.datageneration.providers.models.ItemModelProvider;
 import net.sevenstars.middleearth.datageneration.providers.recipes.*;
@@ -23,9 +24,6 @@ import net.sevenstars.middleearth.datageneration.providers.tags.ItemTagProvider;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
 import net.sevenstars.middleearth.item.utils.SmithingTrimPatternsME;
-import net.sevenstars.middleearth.registries.AtlasesME;
-import net.sevenstars.middleearth.registries.CharacterMaterialsRegistryME;
-import net.sevenstars.middleearth.registries.CharacterPatternsRegistryME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.world.biomes.caves.CaveBiomesME;
 import net.sevenstars.middleearth.world.biomes.surface.BiomesME;
@@ -54,8 +52,6 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         HelpingGenerator.generateFiles();
 
         var pack = fabricDataGenerator.createPack();
-        // Atlases
-        AtlasesME.addProviders(pack);
         // Custom Dynamic Registries
         DynamicRegistriesME.addProviders(pack);
         // Others
@@ -72,6 +68,7 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         pack.addProvider(ArtisanTableGenericArmorRecipeProvider::new);
         pack.addProvider(DataWorldGenerator::new);
         pack.addProvider(LanguageProvider::new);
+        pack.addProvider(NestCheck::new);
         pack.addProvider(EnchantmentProvider::new);
     }
 
@@ -94,15 +91,6 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, OrePlacedFeatureRegistryME::bootstrap);
         registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, CavesPlacedFeatureRegistryME::bootstrap);
         registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, MiscPlacedFeatureRegistryME::bootstrap);
-
-        registryBuilder.addRegistry(DynamicRegistriesME.SKIN_MATERIAL, CharacterMaterialsRegistryME::bootstrapSkins);
-        registryBuilder.addRegistry(DynamicRegistriesME.SKIN_PATTERN, CharacterPatternsRegistryME::bootstrapSkins);
-
-        registryBuilder.addRegistry(DynamicRegistriesME.HAIR_MATERIAL, CharacterMaterialsRegistryME::bootstrapHairs);
-        registryBuilder.addRegistry(DynamicRegistriesME.HAIR_PATTERN, CharacterPatternsRegistryME::bootstrapHairs);
-
-        registryBuilder.addRegistry(DynamicRegistriesME.EYE_MATERIAL, CharacterMaterialsRegistryME::bootstrapEyes);
-        registryBuilder.addRegistry(DynamicRegistriesME.EYE_PATTERN, CharacterPatternsRegistryME::bootstrapEyes);
 
         // Mod Dynamic
         DynamicRegistriesME.prepareBoostrap(registryBuilder);

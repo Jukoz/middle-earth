@@ -1,8 +1,9 @@
 package net.sevenstars.middleearth.registries.content.biomevents.pools;
 
-import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.classes.pools.RohirricNpcClassPool;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
+import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData.PartyMember;
 
 import java.util.List;
 
@@ -10,11 +11,11 @@ public class RohanBiomeEventPool {
     public final static BiomeEventData DEFAULT;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
-            new WildSpawnEventData(NpcRegistry.ROHAN_MILITIA).withWeight(7).withSameNpcType(2, 256),
-            new WildSpawnEventData(NpcRegistry.ROHAN_SOLDIER).withWeight(3).withSameNpcType(2, 256),
-            new WildSpawnEventData(NpcRegistry.ROHAN_KNIGHT).withWeight(2).withSameNpcType(1, 256),
-            new WildSpawnEventData(NpcRegistry.ROHAN_EORLING_MARSHAL).withWeight(1).withSameNpcType(0, 512)
+        DEFAULT = new BiomeEventData(List.of(
+                new WildSpawnEventData(RohirricNpcClassPool.MILITIA, new PartyMember(RohirricNpcClassPool.MILITIA, 0, 2)).withWeight(7),
+                new WildSpawnEventData(RohirricNpcClassPool.SOLDIER, new PartyMember(RohirricNpcClassPool.MILITIA, 1, 2)).withWeight(3),
+                new WildSpawnEventData(RohirricNpcClassPool.KNIGHT, new PartyMember(RohirricNpcClassPool.SOLDIER, 2, 3)).withWeight(2),
+                new WildSpawnEventData(RohirricNpcClassPool.EORLING_MARSHAL, new PartyMember(RohirricNpcClassPool.SOLDIER, 2, 3))
         ));
     }
 }

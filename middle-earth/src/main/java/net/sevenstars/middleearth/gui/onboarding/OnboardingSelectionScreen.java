@@ -16,7 +16,7 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.middleearth.network.packets.client2server.PacketTeleportToCurrentSpawn;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
+import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 
 import java.awt.event.KeyEvent;
 import java.util.List;
@@ -35,9 +35,9 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
     private ClientPlayerEntity player;
     float currentDelay;
 
-    List<AttributePoolElement> playerAttributes;
+    List<AttributeRoll> playerAttributes;
 
-    public OnboardingSelectionScreen(float delay, boolean canResetCharacter, List<AttributePoolElement> playerAttributes) {
+    public OnboardingSelectionScreen(float delay, boolean canResetCharacter, List<AttributeRoll> playerAttributes) {
         super(ONBOARDING_SELECTION_TITLE);
         this.canResetCharacter = canResetCharacter;
         this.playerAttributes = playerAttributes;

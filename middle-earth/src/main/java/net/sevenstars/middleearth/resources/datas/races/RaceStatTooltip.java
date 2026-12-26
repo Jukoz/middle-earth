@@ -4,6 +4,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -12,9 +13,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributeModifierElement;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
+import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,15 +30,15 @@ public class RaceStatTooltip {
 
     private static List<Text> tooltipText;
 
-    public static void draw(Race race, LivingEntity entity, DrawContext context, TextRenderer renderer, int x, int y, List<AttributePoolElement> playerAttributes, boolean detailed){
+    public static void draw(Race race, LivingEntity entity, DrawContext context, TextRenderer renderer, int x, int y, List<AttributeRoll> playerAttributes, boolean detailed){
         tooltipText = new ArrayList<>();
         addRaceName(race);
         addAttributeListHeader();
 
         boolean hasAttribute = false;
         var registry = entity.getEntityWorld().getRegistryManager().getOptional(RegistryKeys.ATTRIBUTE).get();
-        List<AttributePoolElement> nextBoundAttributes = race.getBaseAttributePool().getPool();
-        for (AttributePoolElement currentEntityAttribute : playerAttributes){
+        List<AttributeRoll> nextBoundAttributes = race.getBaseAttributes();
+        for (AttributeRoll currentEntityAttribute : playerAttributes){
             hasAttribute = addAttributeLine(entity, registry, currentEntityAttribute, nextBoundAttributes, detailed) || hasAttribute;
         }
         if(!hasAttribute){
@@ -61,38 +60,38 @@ public class RaceStatTooltip {
         tooltipText.add(Text.translatable(MiddleEarth.id("race_stats.no_attribute_change").toTranslationKey("tooltip")).formatted(Formatting.DARK_GRAY));
     }
 
-    private static boolean addAttributeLine(LivingEntity entity, Registry<EntityAttribute> registry, AttributePoolElement currentEntityAttribute, List<AttributePoolElement> nextBoundAttributes, boolean detailed) {
-        Identifier attributeId = currentEntityAttribute.getIdentifier();
+    private static boolean addAttributeLine(LivingEntity entity, Registry<EntityAttribute> registry, AttributeRoll currentEntityAttribute, List<AttributeRoll> nextBoundAttributes, boolean detailed) {
+        Identifier attributeId = currentEntityAttribute.id();
         boolean buffIsReversed = registry.getEntry(attributeId).get().isIn(TagKey.of(RegistryKeys.ATTRIBUTE, MiddleEarth.id("is_buff_reversed")));
 
-        AttributePoolElement nextAttribute = nextBoundAttributes.stream().filter(attribute -> attributeId.equals(attribute.getIdentifier())).findFirst().orElse(null);
+        AttributeRoll nextAttribute = nextBoundAttributes.stream().filter(attribute -> attributeId.equals(attribute.id())).findFirst().orElse(null);
 
-        double currentValue = round(currentEntityAttribute.getValue());
-        double defaultValue = round(AttributePool.getDefaultAttributeValue(attributeId, entity));
+        double currentValue = round(baseOf(currentEntityAttribute));
+        double defaultValue = round(AttributeRoll.defaultBase(currentEntityAttribute.attribute(), entity));
 
-        double expectedNextValue = nextAttribute == null ? defaultValue : nextAttribute.getValue();
+        double expectedNextValue = nextAttribute == null ? defaultValue : baseOf(nextAttribute);
 
         // Compare modifiers
         List<Text> modifierTexts = new ArrayList<>();
 
-        List<AttributeModifierElement> currentModifiers = filterAttributeModifiers(currentEntityAttribute);
-        List<AttributeModifierElement> nextBoundModifiers = filterAttributeModifiers(nextAttribute);
+        List<EntityAttributeModifier> currentModifiers = filterAttributeModifiers(currentEntityAttribute);
+        List<EntityAttributeModifier> nextBoundModifiers = filterAttributeModifiers(nextAttribute);
 
         if(!currentModifiers.isEmpty() || !nextBoundModifiers.isEmpty()){
-            List<AttributeModifierElement> removedModifiersList = new ArrayList<>();
-            List<AttributeModifierElement> willFollowInNextModifiersList = new ArrayList<>();
+            List<EntityAttributeModifier> removedModifiersList = new ArrayList<>();
+            List<EntityAttributeModifier> willFollowInNextModifiersList = new ArrayList<>();
 
 
-            List<AttributeModifierElement> unchangedModifierList = new ArrayList<>();
-            List<AttributeModifierElement> modifiedModifierList = new ArrayList<>();
-            List<AttributeModifierElement> addedModifiersList = new ArrayList<>();
+            List<EntityAttributeModifier> unchangedModifierList = new ArrayList<>();
+            List<EntityAttributeModifier> modifiedModifierList = new ArrayList<>();
+            List<EntityAttributeModifier> addedModifiersList = new ArrayList<>();
 
             /// Compute the current value following the modifiers
             double currentTotal = currentValue;
-            for(AttributeModifierElement currentModifier : currentModifiers){
+            for(EntityAttributeModifier currentModifier : currentModifiers){
                 boolean willFollow = verifyIfModifierExistInList(currentModifier, nextBoundModifiers);
-                double modifierValue = currentModifier.getValue();
-                currentTotal += switch (currentModifier.getOperation()){
+                double modifierValue = currentModifier.value();
+                currentTotal += switch (currentModifier.operation()){
                     case ADD_VALUE -> modifierValue;
                     case ADD_MULTIPLIED_BASE -> round(currentValue * modifierValue);
                     case ADD_MULTIPLIED_TOTAL -> round(currentTotal * modifierValue);
@@ -108,22 +107,22 @@ public class RaceStatTooltip {
 
             /// Compute the future value based on the bound modifiers
             if(nextAttribute != null){
-                double nextTotal = nextAttribute.getValue();
-                for(AttributeModifierElement nextModifier : nextBoundModifiers){
-                    AttributeModifierElement linkedCurrentModifier = willFollowInNextModifiersList.stream().filter(x -> x.getIdentifier().equals(nextModifier.getIdentifier())).findAny().orElse(null);
+                double nextTotal = baseOf(nextAttribute);
+                for(EntityAttributeModifier nextModifier : nextBoundModifiers){
+                    EntityAttributeModifier linkedCurrentModifier = willFollowInNextModifiersList.stream().filter(x -> x.id().equals(nextModifier.id())).findAny().orElse(null);
                     if(linkedCurrentModifier != null){
-                        if(linkedCurrentModifier.getValue() == nextModifier.getValue()){
+                        if(linkedCurrentModifier.value() == nextModifier.value()){
                             unchangedModifierList.add(linkedCurrentModifier);
-                        } else if(linkedCurrentModifier.getValue() != nextModifier.getValue()){
+                        } else if(linkedCurrentModifier.value() != nextModifier.value()){
                             modifiedModifierList.add(linkedCurrentModifier);
                         }
                     } else {
                         addedModifiersList.add(nextModifier);
                     }
-                    double modifierValue = nextModifier.getValue();
-                    nextTotal += switch (nextModifier.getOperation()){
+                    double modifierValue = nextModifier.value();
+                    nextTotal += switch (nextModifier.operation()){
                         case ADD_VALUE -> modifierValue;
-                        case ADD_MULTIPLIED_BASE -> round( nextAttribute.getValue() * modifierValue);
+                        case ADD_MULTIPLIED_BASE -> round( baseOf(nextAttribute) * modifierValue);
                         case ADD_MULTIPLIED_TOTAL -> round(nextTotal * modifierValue);
                     };
                 }
@@ -134,17 +133,17 @@ public class RaceStatTooltip {
                 String sign = betterSign;
                 Formatting formatting = Formatting.GREEN;
 
-                AttributeModifierElement nextModifier = nextBoundModifiers.stream().filter(x -> x.getIdentifier().equals(modifiedModifier.getIdentifier())).findAny().orElse(null);
-                if(modifiedModifier.getValue() > nextModifier.getValue()){
+                EntityAttributeModifier nextModifier = nextBoundModifiers.stream().filter(x -> x.id().equals(modifiedModifier.id())).findAny().orElse(null);
+                if(modifiedModifier.value() > nextModifier.value()){
                     sign = worstSign;
                     formatting = Formatting.RED;
                 }
 
                 MutableText modifierLine = Text.literal(modifierSpacing + listStart).formatted(Formatting.GOLD);
                 modifierLine.append(Text.literal(" " + sign + " ").formatted(formatting));
-                modifierLine.append(Text.translatable("attribute.modifiers." + modifiedModifier.getIdentifier().getPath()).formatted(Formatting.GRAY));
-                modifierLine.append(Text.literal(" ["+ modifiedModifier.getValue() + " " + continuationSign + " " + nextModifier.getValue() + "] ").formatted(Formatting.WHITE));
-                double difference = nextModifier.getValue() - modifiedModifier.getValue();
+                modifierLine.append(Text.translatable("attribute.modifiers." + modifiedModifier.id().getPath()).formatted(Formatting.GRAY));
+                modifierLine.append(Text.literal(" ["+ modifiedModifier.value() + " " + continuationSign + " " + nextModifier.value() + "] ").formatted(Formatting.WHITE));
+                double difference = nextModifier.value() - modifiedModifier.value();
                 String differencePrefix = (difference > 0) ? "+" : "";
                 modifierLine.append(Text.literal("(" + differencePrefix + round(difference) + ")").formatted(Formatting.GRAY));
                 modifierTexts.add(modifierLine);
@@ -153,24 +152,24 @@ public class RaceStatTooltip {
             for (var addedModifier : addedModifiersList){
                 MutableText modifierLine = Text.literal(modifierSpacing + listStart).formatted(Formatting.GOLD);
                 modifierLine.append(Text.literal(" " + additionSign + " ").formatted(Formatting.GREEN));
-                modifierLine.append(Text.translatable("attribute.modifiers." + addedModifier.getIdentifier().getPath()).formatted(Formatting.GRAY));
-                modifierLine.append(Text.literal(" ["+ addedModifier.getValue() + "] ").formatted(Formatting.WHITE));
+                modifierLine.append(Text.translatable("attribute.modifiers." + addedModifier.id().getPath()).formatted(Formatting.GRAY));
+                modifierLine.append(Text.literal(" ["+ addedModifier.value() + "] ").formatted(Formatting.WHITE));
                 modifierTexts.add(modifierLine);
             }
 
             for (var unchangedModifier : unchangedModifierList){
                 MutableText modifierLine = Text.literal(modifierSpacing + listStart).formatted(Formatting.GOLD);
                 modifierLine.append(Text.literal(" " + equalSign + " ").formatted(Formatting.GRAY));
-                modifierLine.append(Text.translatable("attribute.modifiers." + unchangedModifier.getIdentifier().getPath()).formatted(Formatting.GRAY));
-                modifierLine.append(Text.literal(" ["+ unchangedModifier.getValue() + " " + continuationSign + " " + unchangedModifier.getValue() + "] ").formatted(Formatting.WHITE));
+                modifierLine.append(Text.translatable("attribute.modifiers." + unchangedModifier.id().getPath()).formatted(Formatting.GRAY));
+                modifierLine.append(Text.literal(" ["+ unchangedModifier.value() + " " + continuationSign + " " + unchangedModifier.value() + "] ").formatted(Formatting.WHITE));
                 modifierTexts.add(modifierLine);
             }
 
             for (var removedModifier : removedModifiersList){
                 MutableText modifierLine = Text.literal(modifierSpacing + listStart).formatted(Formatting.GOLD);
                 modifierLine.append(Text.literal(" " + removedSign + " ").formatted(Formatting.DARK_GRAY));
-                modifierLine.append(Text.translatable("attribute.modifiers." + removedModifier.getIdentifier().getPath()).formatted(Formatting.DARK_GRAY));
-                modifierLine.append(Text.literal(" ["+ removedModifier.getValue() + "] ").formatted(Formatting.WHITE));
+                modifierLine.append(Text.translatable("attribute.modifiers." + removedModifier.id().getPath()).formatted(Formatting.DARK_GRAY));
+                modifierLine.append(Text.literal(" ["+ removedModifier.value() + "] ").formatted(Formatting.WHITE));
                 modifierTexts.add(modifierLine);
             }
         }
@@ -269,19 +268,24 @@ public class RaceStatTooltip {
         return true;
     }
 
-    private static boolean verifyIfModifierExistInList(AttributeModifierElement currentModifier, List<AttributeModifierElement> nextBoundModifiers) {
+    private static boolean verifyIfModifierExistInList(EntityAttributeModifier currentModifier, List<EntityAttributeModifier> nextBoundModifiers) {
         if(nextBoundModifiers == null || nextBoundModifiers.isEmpty()){
             return false;
         }
-        return nextBoundModifiers.stream().anyMatch(x -> x.getIdentifier().equals(currentModifier.getIdentifier()));
+        return nextBoundModifiers.stream().anyMatch(x -> x.id().equals(currentModifier.id()));
     }
 
-    private static List<AttributeModifierElement> filterAttributeModifiers(AttributePoolElement attributePoolElement) {
-        if(attributePoolElement == null)
+    private static List<EntityAttributeModifier> filterAttributeModifiers(AttributeRoll roll) {
+        if(roll == null)
             return new ArrayList<>();
-        return attributePoolElement.getModifiers().stream().filter(modifier -> !modifier.getIdentifier().getPath().contains("creative")).toList();
+        return roll.modifiers().stream().filter(modifier -> !modifier.id().getPath().contains("creative")).toList();
     }
 
+
+    // Race base attributes and player snapshots are fixed values, so the low end is the value
+    private static double baseOf(AttributeRoll roll) {
+        return round(roll.base().getMin());
+    }
 
     private static double round(double value){
         return Math.round(value * 1000) / 1000.0;

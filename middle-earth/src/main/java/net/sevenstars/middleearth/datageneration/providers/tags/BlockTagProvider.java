@@ -15,6 +15,9 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FluidFillable;
+import net.minecraft.block.LilyPadBlock;
+import net.minecraft.block.PlantBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.registry.Registries;
@@ -56,8 +59,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         var climbable = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("climbable")));
         var impermeable = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("impermeable")));
 
-        var seat = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "seat")));
-        var table = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "table")));
+        var table = valueLookupBuilder(BlockTagsME.TABLE);
 
         var leaves = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of("leaves")));
 
@@ -71,6 +73,12 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         var cobwebs = valueLookupBuilder(TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "cobwebs")));
         var notMineableWithPickaxe = valueLookupBuilder(BlockTagsME.NOT_MINEABLE_WITH_PICKAXE);
+
+        // Plants on land
+        valueLookupBuilder(BlockTagsME.NPC_FORAGE)
+                .add(Registries.BLOCK.stream().filter(block -> block instanceof PlantBlock && !(block instanceof FluidFillable || block instanceof LilyPadBlock)).toArray(Block[]::new));
+        valueLookupBuilder(BlockTagsME.NPC_CHORES)
+                .add(Blocks.BARREL, StorageBlocks.THIN_BARREL, Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.COMPOSTER, Blocks.CRAFTING_TABLE);
 
         mineableAxe.add(MineableAxe.blocks.toArray(new Block[0]));
         mineablePickaxe.add(MineablePickaxe.blocks.toArray(new Block[0]));
@@ -226,40 +234,13 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         cobwebs.add(NatureBlockRegistryME.WEBBING);
         cobwebs.add(NatureBlockRegistryME.CORNER_COBWEB);
 
-        SimpleStoneStoolModel.stools.forEach(block -> {
-            seat.add(block.stool());
-        });
-        SimpleStoneChairModel.chairs.forEach(block -> {
-            seat.add(block.chair());
-        });
         SimpleStoneTableModel.tables.forEach(block -> {
             table.add(block.table());
-        });
-        SimpleWoodStoolModel.stools.forEach(seat::add);
-        SimpleWoodStoolModel.vanillaStools.forEach(block -> {
-            seat.add(block.base());
-        });
-        SimpleWoodBenchModel.benchs.forEach(seat::add);
-        SimpleWoodBenchModel.vanillaBenchs.forEach(block -> {
-            seat.add(block.base());
-        });
-        SimpleWoodChairModel.chairs.forEach(seat::add);
-        SimpleWoodChairModel.vanillaChairs.forEach(block -> {
-            seat.add(block.base());
         });
         SimpleWoodTableModel.tables.forEach(table::add);
         SimpleWoodTableModel.vanillaTables.forEach(block -> {
             table.add(block.base());
         });
-
-        seat.add(DecorativeBlockRegistryME.BLUE_CUSHION);
-        seat.add(DecorativeBlockRegistryME.BROWN_CUSHION);
-        seat.add(DecorativeBlockRegistryME.DARK_BLUE_CUSHION);
-        seat.add(DecorativeBlockRegistryME.DARK_BROWN_CUSHION);
-        seat.add(DecorativeBlockRegistryME.DARK_GREEN_CUSHION);
-        seat.add(DecorativeBlockRegistryME.DARK_RED_CUSHION);
-        seat.add(DecorativeBlockRegistryME.GREEN_CUSHION);
-        seat.add(DecorativeBlockRegistryME.RED_CUSHION);
 
         SimpleLadderModel.ladders.forEach(block -> {
             climbable.add(block.ladder());

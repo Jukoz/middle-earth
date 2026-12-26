@@ -5,6 +5,8 @@ import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 
 import net.sevenstars.middleearth.features.farming.FarmingBlocks;
 
+import net.sevenstars.middleearth.features.npcs.NpcBlocks;
+
 import net.sevenstars.middleearth.features.farming.block.crop.BellpepperCropBlock;
 import net.sevenstars.middleearth.features.farming.block.crop.CucumberCropBlock;
 import net.sevenstars.middleearth.features.farming.block.crop.FlaxCropBlock;
@@ -856,6 +858,17 @@ public class BlockModelProvider extends FabricModelProvider {
         registerDirtPath(blockStateModelGenerator, BlockRegistryME.LOAM, BlockRegistryME.LOAM_PATH);
         registerDirtPath(blockStateModelGenerator, BlockRegistryME.PEAT, BlockRegistryME.PEAT_PATH);
         registerDirtPath(blockStateModelGenerator, BlockRegistryME.SILT, BlockRegistryME.SILT_PATH);
+
+        // Borrowed textures until these have their own
+        registerMarker(blockStateModelGenerator, NpcBlocks.GUARD_POST, Identifier.ofVanilla("item/iron_sword"));
+        registerMarker(blockStateModelGenerator, NpcBlocks.PATROL_SPOT, Identifier.ofVanilla("item/iron_boots"));
+    }
+
+    private static void registerMarker(BlockStateModelGenerator blockStateModelGenerator, Block block, Identifier texture) {
+        blockStateModelGenerator.registerBuiltinWithParticle(block, texture);
+        // Two models: one cannot mix item and block textures
+        Identifier icon = Models.CUBE_ALL.upload(ModelIds.getItemModelId(block.asItem()), TextureMap.all(texture), blockStateModelGenerator.modelCollector);
+        blockStateModelGenerator.itemModelOutput.accept(block.asItem(), ItemModels.composite(ItemModels.basic(ModelIds.getBlockModelId(Blocks.GLASS)), ItemModels.basic(icon)));
     }
 
     @Override

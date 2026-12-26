@@ -68,10 +68,8 @@ public class CaveTrollBrain {
                                         Pair.of(new CaveTrollSleepTask(), 1)
                                 )), 1)
                 )))
-        ),
-                ImmutableSet.of(
-                        Pair.of(MemoryModulesME.TAME, MemoryModuleState.VALUE_ABSENT)
-                ));
+        )
+        );
     }
 
     private static void addTamedActivities(Brain<CaveTrollEntity> brain) {
@@ -83,10 +81,7 @@ public class CaveTrollBrain {
                         ImmutableList.of(
                                 Pair.of(StrollTask.create(1.0f), 1)
                         )))
-        ),
-                ImmutableSet.of(
-                        Pair.of(MemoryModulesME.TAME, MemoryModuleState.VALUE_PRESENT)
-                )
+        )
         );
     }
 
@@ -116,8 +111,7 @@ public class CaveTrollBrain {
     }
 
     public static void updateActivities(CaveTrollEntity troll) {
-        troll.getBrain().resetPossibleActivities(ImmutableList.of(Activity.FIGHT, ActivitiesME.TAMED, Activity.IDLE));
-        troll.getBrain().refreshActivities(troll.getEntityWorld().getEnvironmentAttributes(), troll.getEntityWorld().getTime(), troll.getEntityPos());
+        troll.getBrain().resetPossibleActivities(ImmutableList.of(Activity.FIGHT, troll.isTame() ? ActivitiesME.TAMED : Activity.IDLE));
     }
 
     static {
@@ -144,7 +138,6 @@ public class CaveTrollBrain {
                 MemoryModuleType.NEAREST_PLAYERS,
                 MemoryModulesME.DIG_FOR_FOOD_COOLDOWN,
                 MemoryModulesME.FOOD_EATEN_COUNT,
-                MemoryModulesME.TAME,
                 MemoryModulesME.SITTING,
                 MemoryModulesME.ROAR_COOLDOWN,
                 MemoryModulesME.SMASH_COOLDOWN,

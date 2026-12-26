@@ -2,8 +2,6 @@ package net.sevenstars.middleearth.resources.datas.factions.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -30,11 +28,6 @@ public class InitialDiplomacy {
         this.affinity = affinity;
     }
 
-    public InitialDiplomacy(NbtElement nbtElement) {
-        NbtCompound compound = nbtElement.asCompound().get();
-        compound.get("faction");
-    }
-
     public String getFactionIdentifierForNbt() {
         return factionId.toString();
     }
@@ -43,17 +36,11 @@ public class InitialDiplomacy {
         return this.affinity.toString();
     }
 
-    public NbtElement getNbt() {
-        NbtCompound compound = new NbtCompound();
-        compound.putString("faction", getFactionIdentifierForNbt());
-        compound.putString("affinity", getAffinityForNbt());
-        return compound;
+    public boolean isAbout(Identifier faction) {
+        return faction.equals(factionId);
     }
 
-    public boolean isHostileToward(Identifier faction) {
-        if(faction.equals(factionId)){
-            return affinity == AffinityLevel.HOSTILE;
-        }
-        return false;
+    public AffinityLevel getAffinity() {
+        return affinity;
     }
 }

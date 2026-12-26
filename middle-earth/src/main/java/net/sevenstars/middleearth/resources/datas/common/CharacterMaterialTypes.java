@@ -1,7 +1,17 @@
 package net.sevenstars.middleearth.resources.datas.common;
 
-public enum CharacterMaterialTypes {
+import com.mojang.serialization.Codec;
+import net.minecraft.util.StringIdentifiable;
+
+public enum CharacterMaterialTypes implements StringIdentifiable {
     SKIN,
     EYE,
-    HAIR
+    HAIR;
+
+    public static final Codec<CharacterMaterialTypes> CODEC = StringIdentifiable.createCodec(CharacterMaterialTypes::values);
+
+    @Override
+    public String asString() {
+        return name().toLowerCase();
+    }
 }

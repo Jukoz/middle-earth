@@ -47,10 +47,6 @@ public class EggItemsME {
     public static final Item SHELOBITE_SPAWN_SPAWN_EGG = registerItem("spawn_of_shelob_spawn_egg",
             (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.SPAWN_OF_SHELOB)), new Item.Settings());
 
-    // Npcs
-    public static final Item NPC_SPAWN_EGG = registerSpecialEgg("npc_spawn_egg",
-            (settings) -> new SpawnEggItem(settings.spawnEgg(EntitiesME.NPC)), new Item.Settings());
-
     private static Item registerItem(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
         Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name)));
         ItemGroupsME.SPAWN_EGGS_CONTENTS.add(item.getDefaultStack());
@@ -59,17 +55,8 @@ public class EggItemsME {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.ITEM, name));
         return Registry.register(Registries.ITEM, Identifier.of(MiddleEarth.MOD_ID, name), item);
     }
-    private static Item registerSpecialEgg(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
-        Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name)));
-        ItemGroupsME.SPAWN_EGGS_CONTENTS.add(item.getDefaultStack());
-        TranslationEntries.itemEntries.add(item);
-        RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.ITEM, name));
-        return Registry.register(Registries.ITEM, Identifier.of(MiddleEarth.MOD_ID, name), item);
-    }
 
     public static void registerModItems() {
         MiddleEarth.LOGGER.logDebugMsg("Registering Mod Egg Items for " + MiddleEarth.MOD_ID);
-
-        TranslationEntries.spawnEggEntries.add(MiddleEarth.id("npc_random_spawn_egg"));
     }
 }

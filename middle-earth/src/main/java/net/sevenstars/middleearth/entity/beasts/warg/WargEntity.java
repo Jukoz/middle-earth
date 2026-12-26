@@ -23,7 +23,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -41,7 +40,6 @@ import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.entity.beasts.broadhoof.BroadhoofGoatEntity;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornEntity;
 import net.sevenstars.middleearth.entity.goals.*;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
@@ -261,15 +259,6 @@ public class WargEntity extends AbstractBeastEntity {
     }
 
     @Override
-    protected float getNpcSaddledSpeed(NpcEntity controllingNpc) {
-        if(!this.isSitting()) {
-            return controllingNpc.isSprinting() ? ((float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)) : ((float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) * 0.25f);
-        }
-
-        return super.getNpcSaddledSpeed(controllingNpc);
-    }
-
-    @Override
     public boolean canSprintAsVehicle() {
         return true;
     }
@@ -299,6 +288,12 @@ public class WargEntity extends AbstractBeastEntity {
         double z = MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * side + MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * front;
 
         return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(x, y + PASSENGER_SADDLE_Y_OFFSET, z);
+    }
+
+    // It goes on at its rider's enemy
+    @Override
+    public void release(@Nullable LivingEntity enemy) {
+        this.setTarget(enemy);
     }
 
     @Override
@@ -390,9 +385,8 @@ public class WargEntity extends AbstractBeastEntity {
 
         List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f));
 
-        Entity owner = this.getOwner();
         for(Entity entity : entities) {
-            if((owner == null || entity.getUuid() != owner.getUuid()) && entity != this && !this.getPassengerList().contains(entity) && !((entity instanceof WargEntity) && !this.isTame())) {
+            if(!this.isOwnSide(entity) && !((entity instanceof WargEntity) && !this.isTame())) {
                 if(getEntityWorld() instanceof ServerWorld serverWorld)
                     entity.damage(serverWorld, entity.getDamageSources().mobAttack(this), this.getAttackDamage());
 

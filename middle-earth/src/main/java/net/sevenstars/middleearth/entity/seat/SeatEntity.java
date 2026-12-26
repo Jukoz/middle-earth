@@ -2,18 +2,13 @@ package net.sevenstars.middleearth.entity.seat;
 
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.SeatBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Dismounting;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.vehicle.VehicleEntity;
 import net.minecraft.item.Item;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -24,10 +19,12 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class SeatEntity extends VehicleEntity {
-    private static final TagKey<Block> SEATS = TagKey.of(RegistryKeys.BLOCK, Identifier.of(MiddleEarth.MOD_ID, "seat"));
-
     public SeatEntity(EntityType<?> type, World world) {
         super(type, world);
+        setNoGravity(true);
+        setSilent(true);
+        setInvisible(true);
+        setInvulnerable(true);
     }
 
     @Override
@@ -38,29 +35,8 @@ public class SeatEntity extends VehicleEntity {
     @Override
     public void tick() {
         World world = this.getEntityWorld();
-        if(world.isClient()) return;
-
-        BlockState state = world.getBlockState(this.getBlockPos());
-        if(!this.hasPassengers() || !state.isIn(SEATS)) {
+        if(!world.isClient() && (!this.hasPassengers() || !(world.getBlockState(this.getBlockPos()).getBlock() instanceof SeatBlock)))
             this.discard();
-        } else if(!state.get(SeatBlock.OCCUPIED)) {
-            // A rider who logged out on the seat comes back with it
-            world.setBlockState(this.getBlockPos(), state.with(SeatBlock.OCCUPIED, true));
-        }
-    }
-
-    // Also runs when the rider logs out, which removes the seat without another tick
-    @Override
-    public void onRemove(RemovalReason reason) {
-        super.onRemove(reason);
-        World world = this.getEntityWorld();
-        if(world.isClient() || reason == RemovalReason.UNLOADED_TO_CHUNK) return;
-
-        BlockPos pos = this.getBlockPos();
-        BlockState state = world.getBlockState(pos);
-        if(state.isIn(SEATS) && state.get(SeatBlock.OCCUPIED)) {
-            world.setBlockState(pos, state.with(SeatBlock.OCCUPIED, false));
-        }
     }
 
     @Override

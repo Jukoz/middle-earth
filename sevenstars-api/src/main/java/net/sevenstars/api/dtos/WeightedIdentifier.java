@@ -2,7 +2,6 @@ package net.sevenstars.api.dtos;
 
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtString;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 
 public class WeightedIdentifier extends WeightedItem<Identifier> {
@@ -24,9 +23,6 @@ public class WeightedIdentifier extends WeightedItem<Identifier> {
     }
     public static WeightedIdentifier fromIdentifier(Identifier id){
         return new WeightedIdentifier(id, 1);
-    }
-    public static WeightedIdentifier fromKey(RegistryKey key){
-        return new WeightedIdentifier(key.getValue(), 1);
     }
 
     @Override

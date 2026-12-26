@@ -4,14 +4,10 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -21,6 +17,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -28,8 +25,6 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
-import net.minecraft.particle.BlockStateParticleEffect;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -44,7 +39,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -66,7 +60,6 @@ import net.minecraft.world.WorldAccess;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.entity.spider.Pouncer;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
@@ -81,30 +74,28 @@ import java.util.List;
 public class CaveTrollEntity extends AbstractBeastEntity {
     public LootTable scavengeLootTable;
     public LootWorldContext lootWorldContext;
-    private float smashingStrength; // Used in server-side only
-    private float smashingTime; // Used in server-side only
-    private float enragedTime; // Used in server-side only
+    private int enragedTime; // Used in server-side only
     private boolean riderJumpHeld; // Used in server-side only
-    private static final byte SKIP_TO_SLAM_STATUS = 100;
-    // Ticks into the smash animation where the downswing starts
-    private static final int DOWNSWING_TICK = 27;
+    private final MobRiderFight mobRiderFight = new MobRiderFight(this);
+    final CaveTrollSmash smash = new CaveTrollSmash(this);
+    static final byte SKIP_TO_SLAM_STATUS = 100;
     private static final Identifier RIDER_REACH_ID = MiddleEarth.id("cave_troll_rider_reach");
     private static final double RIDER_REACH_BONUS = 3.0;
     // Flat bonus for a player rider, what Hard adds
     private static final float PLAYER_RIDER_DAMAGE_BONUS = 6.0f;
     private static final int RIDDEN_ABILITY_COOLDOWN = 120;
+    // Vanilla's default, in blocks
+    private static final float OWN_PATH_RANGE = 16.0f;
+    private static final double RIDDEN_GAP = 2.0; // Blocks
 
     private static final double MAX_CHARGE_SPEED = 0.6; // Blocks per tick at the end of a charge
-    private static final double SMASH_REACH = 2.5;
-    private static final double SMASH_RADIUS = 5.0;
-    private static final double SMASH_HEIGHT = 1.5;
 
     // Ground covered per footfall, in blocks.
     public static final float WALK_STRIDE = 1.95f;
     public static final float RUN_STRIDE = 2.6f;
 
-    private static final float WALK_LOOP_SECONDS = 1.75f;
-    private static final float RUN_LOOP_SECONDS = 1.25f;
+    static final float WALK_LOOP_SECONDS = 1.75f;
+    static final float RUN_LOOP_SECONDS = 1.25f;
     public static final float WALK_ANIMATION_SPEED = WALK_LOOP_SECONDS * 1000f / (6f * 50f * 2f * WALK_STRIDE);
     public static final float RUN_ANIMATION_SPEED = RUN_LOOP_SECONDS * 1000f / (6f * 50f * 2f * RUN_STRIDE);
     public static final TrackedData<Boolean> SCAVENGING = DataTracker.registerData(CaveTrollEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -147,7 +138,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
                 .add(EntityAttributes.MAX_HEALTH, 160.0)
                 .add(EntityAttributes.ARMOR, 10.0)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.8)
-                .add(EntityAttributes.FOLLOW_RANGE, 28.0)
                 .add(EntityAttributes.ATTACK_DAMAGE, 10.0)
                 .add(EntityAttributes.STEP_HEIGHT, 1.25)
                 .add(EntityAttributes.FOLLOW_RANGE, 15.0);
@@ -199,12 +189,23 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
     @Override
     protected void mobTick(ServerWorld world) {
-        Profiler profiler = Profilers.get();
-        profiler.push("caveTrollBrain");
-        this.getBrain().tick(world, this);
-        profiler.swap("caveTrollActivityUpdate");
-        CaveTrollBrain.updateActivities(this);
-        profiler.pop();
+        MobEntity rider = this.getMobRider();
+        if(rider != null) {
+            // As far as its rider sees, or it stops short of what that one goes for
+            this.getNavigation().setMaxFollowRange((float)rider.getAttributeValue(EntityAttributes.FOLLOW_RANGE));
+            // The rider picks the fight and the troll its blows, so the brain's own choices stay out of it
+            this.getBrain().stopAllTasks(world, this);
+            this.mobRiderFight.tick(world);
+        }
+        else {
+            this.getNavigation().setMaxFollowRange(OWN_PATH_RANGE);
+            Profiler profiler = Profilers.get();
+            profiler.push("caveTrollBrain");
+            this.getBrain().tick(world, this);
+            profiler.swap("caveTrollActivityUpdate");
+            CaveTrollBrain.updateActivities(this);
+            profiler.pop();
+        }
 
         if(!this.isClientWorld() && this.isAffectedByDaylight()) {
             this.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100));
@@ -366,9 +367,8 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     public void tameBeast(LivingEntity livingEntity) {
         if(!this.getEntityWorld().isClient()) {
             this.setTame(true);
-            this.setTameness(75);
+            this.setTameness(STARTING_TAMENESS);
             this.stopSleeping();
-            this.getBrain().remember(MemoryModulesME.TAME, true);
             this.getBrain().forget(MemoryModulesME.DIG_FOR_FOOD_COOLDOWN);
             this.getBrain().forget(MemoryModulesME.FOOD_EATEN_COUNT);
             this.getBrain().forget(MemoryModuleType.NEAREST_ATTACKABLE);
@@ -384,28 +384,22 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         if(this.getEntityWorld().isClient()) {
             setupAnimationStates();
         }
-        else {
-            if(this.getTargetInBrain() != null && !this.isSprinting()) {
+        else if(this.getEntityWorld() instanceof ServerWorld world) {
+            if(this.getTarget() != null && !this.isSprinting()) {
                 this.setSprinting(true);
             }
-            else if(this.getTargetInBrain() == null && this.isSprinting()) {
+            else if(this.getTarget() == null && this.isSprinting()) {
                 this.setSprinting(false);
             }
 
-            // Space during a charge cuts it short with the slam
+            // Space during a charge cuts it short with the smash
             boolean jumpHeld = this.getControllingPassenger() instanceof ServerPlayerEntity rider && rider.getPlayerInput().jump();
-            if(jumpHeld && !this.riderJumpHeld && this.isCharging() && this.isSmashing() && this.age - this.smashingTime < DOWNSWING_TICK) {
-                this.setCharging(false);
-                this.smashingTime = this.age - DOWNSWING_TICK;
-                this.getEntityWorld().sendEntityStatus(this, SKIP_TO_SLAM_STATUS);
+            if(jumpHeld && !this.riderJumpHeld) {
+                this.smash.skip();
             }
             this.riderJumpHeld = jumpHeld;
 
-            if(this.isSmashing() && this.hasControllingPassenger()) {
-                if(this.age - this.smashingTime > 30) {
-                    smashAttack(smashingStrength);
-                }
-            }
+            this.smash.tick(world);
 
             if(this.isEnraged() && this.age - this.enragedTime > 1200) {
                 this.setEnraged(false);
@@ -446,29 +440,22 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         }
     }
 
-    private double getWeaponModifier(RegistryEntry<EntityAttribute> attribute, String id) {
-        AttributeModifiersComponent component = this.getWeaponStack().get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
-        if(component != null) {
-            for(AttributeModifiersComponent.Entry modifier : component.modifiers()) {
-                if(modifier.matches(attribute, Identifier.ofVanilla(id))) {
-                    return modifier.modifier().value();
-                }
-            }
-        }
-        return 0;
+    // Its own pace is a third of a warg's or an elk's
+    @Override
+    protected float getMobRiderInput() {
+        return 1.0f;
+    }
+
+    // Whether its rider needs to go no nearer. That one reaches nobody on foot, and the troll strikes from further off
+    public boolean hasClosedOn(LivingEntity target) {
+        return this.getBoundingBox().squaredMagnitude(target.getBoundingBox()) <= RIDDEN_GAP * RIDDEN_GAP;
     }
 
     void knockAway(LivingEntity target, double strength) {
         knockAway(target, this.getEntityPos(), strength);
     }
 
-    private static boolean isWithinSmashRadius(Box box, Vec3d impact) {
-        double dx = Math.max(Math.max(box.minX - impact.x, impact.x - box.maxX), 0.0);
-        double dz = Math.max(Math.max(box.minZ - impact.z, impact.z - box.maxZ), 0.0);
-        return dx * dx + dz * dz <= SMASH_RADIUS * SMASH_RADIUS;
-    }
-
-    private void knockAway(LivingEntity target, Vec3d origin, double strength) {
+    void knockAway(LivingEntity target, Vec3d origin, double strength) {
         Vec3d away = target.getEntityPos().subtract(origin).getHorizontal().normalize();
         target.takeKnockback(strength, -away.x, -away.z);
         // Player velocity is client authoritative unless flagged
@@ -484,101 +471,12 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         return super.getSaddledSpeed(controllingPlayer);
     }
 
-    @Override
-    protected float getNpcSaddledSpeed(NpcEntity controllingNpc) {
-        if(!this.isSitting()) {
-            return controllingNpc.isSprinting() ? ((float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) * 1.25f) : ((float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) * 0.2f);
-        }
-
-        return super.getNpcSaddledSpeed(controllingNpc);
-    }
-
+    // Vanilla places seats by the yaw, which the drawn body lags behind when it turns on the spot
     @Override
     protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor)  {
-        List<Entity> passengerList = this.getPassengerList();
-        boolean saddled = this.hasSaddleEquipped();
-        boolean sprinting = this.isCharging();
-
-        if(this.getControllingPassenger() != null) {
-            sprinting = this.getControllingPassenger().isSprinting() || this.isCharging();
-        }
-
-        float animationSpeed = Math.min(this.limbAnimator.getSpeed(), 1.0f);
-        float animationProgress = this.limbAnimator.getAnimationProgress() * (MathHelper.PI / 180) * 18;
-        // frequency is calculated by dividing the speed of the animation by the duration of the animation.
-        float frequency = sprinting ? (RUN_ANIMATION_SPEED / RUN_LOOP_SECONDS) : (WALK_ANIMATION_SPEED / WALK_LOOP_SECONDS);
-
-        if(passenger.equals(this.getControllingPassenger()) || !saddled) { // Passenger 1 - Controlling ============================================================================
-            double y = sprinting ?
-                    -MathHelper.cos(2 * frequency * animationProgress) * 0.06 * animationSpeed + 0.1 : // height when sprinting
-                    MathHelper.sin(2 * frequency * animationProgress) * 0.02; // height when walking
-
-            double side = sprinting ?
-                    MathHelper.sin(frequency * animationProgress - (4f/15f)*MathHelper.PI) * 0.225 : // side-to-side movement when sprinting
-                    MathHelper.sin(frequency * animationProgress) * 0.04; // side-to-side movement when walking
-
-            double front = sprinting ?
-                    0.35 : // front-back movement when sprinting
-                    0; // front-back movement when walking
-
-            if(!saddled) {
-                y -= 0.32;
-                front += 0.5;
-            }
-
-            if(this.getEntityWorld().isClient() && this.smashingAnimationState.isRunning()) {
-                float time = (this.smashingAnimationState.getTimeInMilliseconds(this.age) / 2000.0F) * 2 * MathHelper.PI; // Goes from 0 to 2Pi over the duration of the animation
-                if(this.smashingAnimationState.getTimeInMilliseconds(this.age) < 1000) {
-                    front -= MathHelper.sin(time) * 0.3;
-                }
-                else {
-                    front -= MathHelper.sin(time) * 2f;
-                    y += MathHelper.sin(time) * 0.3f;
-                }
-
-            }
-
-            double x = MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * side - MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * front;
-            double z = MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * side + MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * front;
-
-            return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(x, y, z);
-        }
-        else { // Passenger 2 or 3 - Side ==============================================================================
-            double y = sprinting ?
-                    -MathHelper.cos(frequency * animationProgress) * 0.06 * animationSpeed : // height when sprinting
-                    MathHelper.sin(frequency * animationProgress) * 0.02; // height when walking
-
-            double side = sprinting ?
-                    MathHelper.sin(frequency * animationProgress - (4f/15f)*MathHelper.PI) * 0.15 : // side-to-side movement when sprinting
-                    MathHelper.sin(frequency * animationProgress) * 0.04; // side-to-side movement when walking
-
-            double front = sprinting ?
-                    0.35 : // front-back movement when sprinting
-                    0; // front-back movement when walking
-
-            if(passengerList.size() >= 3 && passenger.equals(passengerList.get(2))) {   // The left passenger (2) moves inverted to the right one (1)
-                y = -y;
-            }
-
-            y = sprinting ? y + 0.15 : y; // Add offset if sprinting
-
-            if(this.getEntityWorld().isClient()) {
-                float time = (this.smashingAnimationState.getTimeInMilliseconds(this.age) / 2000.0F) * 2 * MathHelper.PI; // Goes from 0 to 2Pi over the duration of the animation
-                if(this.smashingAnimationState.getTimeInMilliseconds(this.age) < 1000) {
-                    front -= MathHelper.sin(time) * 0.3;
-                }
-                else {
-                    front -= MathHelper.sin(time) * 1.8f;
-                    y += MathHelper.sin(time) * 0.3f;
-                }
-
-            }
-
-            double x = MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * side - MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * front;
-            double z = MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * side + MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * front;
-
-            return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(x, y, z);
-        }
+        return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor)
+                .rotateY((this.getYaw() - this.getBodyYaw()) * MathHelper.RADIANS_PER_DEGREE)
+                .add(CaveTrollSeats.offset(this, passenger));
     }
 
     @Override
@@ -641,7 +539,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
     @Override
     public int chargeDuration() {
-        return 30;
+        return CaveTrollSmash.WINDUP;
     }
 
     @Override
@@ -652,31 +550,34 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     @Nullable
     @Override
     public LivingEntity getTarget() {
-        return getTargetInBrain();
+        MobEntity rider = this.getMobRider();
+        if(rider == null) {
+            return getTargetInBrain();
+        }
+        LivingEntity target = rider.getTarget();
+        return target != null && target.isAlive() && this.isValidTarget(target) ? target : null;
     }
 
     @Override
     public void chargeAttack() {
         List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f));
-        Vec3d direction = Vec3d.ZERO;
         LivingEntity target = this.getTarget();
-        int difficulty = this.hasControllingPassenger() ? this.getEntityWorld().getDifficulty().getId() : 0;
         float riderBonus = riderDamageBonus();
 
-        if(!this.isTame() && !this.getEntityWorld().isClient()) { // Charge Attack for wild Troll
-            if(target != null) { // Has attack target memory
-                direction = this.getEntityPos().relativize(target.getEntityPos()); // Vector from Troll to target entity
+        // A player rider steers from its client, a mob rider's troll runs at its target as a wild one does
+        if(this.isClientWorld()) {
+            if(this.getControllingPassenger() instanceof PlayerEntity) {
+                this.setChargeVelocity(this.getRotationVector());
             }
-
+        }
+        else if(target != null && (!this.isTame() || this.getMobRider() != null)) {
+            Vec3d direction = this.getEntityPos().relativize(target.getEntityPos()); // Vector from Troll to target entity
             this.setYaw((float) Math.toDegrees(Math.atan2(-direction.x, direction.z))); // Turning the troll into the right direction
             this.setChargeVelocity(direction);
         }
-        else if (this.getEntityWorld().isClient() && this.hasControllingPassenger()) { // Charge Attack for tamed Troll
-            this.setChargeVelocity(this.getRotationVector());
-        }
 
         for(Entity entity : entities) { // Check through all nearby entities
-            if(entity != this.getOwner() && !this.getPassengerList().contains(entity)) { // Exclude passengers and owner
+            if(!this.isOwnSide(entity)) {
                 if(getEntityWorld() instanceof ServerWorld serverWorld) {
                     if(entity.damage(serverWorld, attackSource(), 10.0f + riderBonus) && entity instanceof LivingEntity living) {
                         knockAway(living, 1.5);
@@ -697,8 +598,8 @@ public class CaveTrollEntity extends AbstractBeastEntity {
                 .add(0, this.getVelocity().y, 0));
     }
 
-    // Fixed for a player rider, scales with difficulty for an NPC rider
-    private float riderDamageBonus() {
+    // Fixed for a player rider, scales with difficulty for a mob rider
+    float riderDamageBonus() {
         if(this.getControllingPassenger() instanceof PlayerEntity) {
             return PLAYER_RIDER_DAMAGE_BONUS;
         }
@@ -706,53 +607,16 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     }
 
     // Player-sourced, so world difficulty does not scale it
-    private DamageSource attackSource() {
+    DamageSource attackSource() {
         if(this.getControllingPassenger() instanceof PlayerEntity rider) {
             return this.getDamageSources().playerAttack(rider);
         }
         return this.getDamageSources().mobAttack(this);
     }
 
-    public void smashAttack(float strength) { // Strength goes from 0 to 100
-        setSmashing(false);
-        // The fists land in front of the troll; everything within the radius and up to SMASH_HEIGHT off the ground is hit
-        Vec3d impact = this.getEntityPos().add(Vec3d.fromPolar(0.0f, this.getBodyYaw()).multiply(SMASH_REACH));
-        Box box = new Box(impact.subtract(SMASH_RADIUS, 0, SMASH_RADIUS), impact.add(SMASH_RADIUS, SMASH_HEIGHT, SMASH_RADIUS));
-
-        double weaponDamage = getWeaponModifier(EntityAttributes.ATTACK_DAMAGE, "base_attack_damage");
-
-        List<Entity> entities = this.getEntityWorld().getOtherEntities(this, box);
-        World world = this.getEntityWorld();
-        float riderBonus = riderDamageBonus();
-
-        if(world instanceof ServerWorld serverWorld) {
-            double baseDamage = this.getAttributeBaseValue(EntityAttributes.ATTACK_DAMAGE);
-            float charge = strength / 100f;
-            float damage = (float)((baseDamage + weaponDamage) * (0.4f + 0.6f * charge)) + riderBonus;
-
-            for(Entity entity : entities) {
-                if(this.isValidTarget(entity) && isWithinSmashRadius(entity.getBoundingBox(), impact)) {
-                    if(entity.damage(serverWorld, attackSource(), damage) && entity instanceof LivingEntity living) {
-                        knockAway(living, impact, 0.6 + 0.8 * charge);
-                    }
-                }
-            }
-
-            BlockPos impactBlock = BlockPos.ofFloored(impact);
-            int radius = MathHelper.floor(SMASH_RADIUS);
-            for(int x = -radius; x <= radius; x++) { // Spawn particles on affected blocks
-                for(int z = -radius; z <= radius; z++) {
-                    if(x * x + z * z > SMASH_RADIUS * SMASH_RADIUS) {
-                        continue;
-                    }
-                    BlockPos ground = impactBlock.add(x, -1, z);
-                    BlockStateParticleEffect particles = new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(ground));
-                    serverWorld.spawnParticles(particles, ground.getX() + 0.5, impactBlock.getY(), ground.getZ() + 0.5, 7, 0.5, 0.3, 0.5, 0.2);
-                }
-            }
-
-            this.playSound(SoundsME.TROLL_SLAM, 1.5f, 1.0f);
-        }
+    // A player's strength comes from how long the jump was held
+    public void startSmash() {
+        this.smash.windUp(this.random.nextBetween(75, 125));
     }
 
     @Override
@@ -772,33 +636,32 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
     @Override
     public void startJumping(int height) {
-        if(this.hasControllingPassenger() && !this.getControllingPassenger().isSprinting()) {
-            if(!this.isSitting()) {
-                this.playJumpSound();
-                this.setSmashing(true);
-                this.smashingTime = this.age;
-                this.smashingStrength = height;
-            }
-            else {
-                this.setSitting(false);
-            }
+        if(this.isSitting()) {
+            this.setSitting(false);
+            return;
+        }
+        LivingEntity rider = this.getControllingPassenger();
+        if(rider != null && !rider.isSprinting()) {
+            this.playJumpSound();
         }
         else {
-            boolean wasSitting = this.isSitting();
             super.startJumping(height);
-            if(this.hasControllingPassenger() && !wasSitting) {
-                // The smash wind-up lasts as long as the charge, so the slam lands as the charge ends
-                this.setSmashing(true);
-                this.smashingTime = this.age;
-                this.smashingStrength = height;
-            }
         }
+        if(rider != null) {
+            this.smash.windUp(height);
+        }
+    }
+
+    void mobRiderSmash() {
+        this.playJumpSound();
+        this.startSmash();
+        this.setChargeTimeout(this.maxChargeCooldown());
     }
 
     @Override
     public void handleStatus(byte status) {
         if(status == SKIP_TO_SLAM_STATUS) {
-            this.smashingAnimationState.start(this.age - DOWNSWING_TICK);
+            this.smashingAnimationState.start(this.age - CaveTrollSmash.DOWNSWING_TICK);
         }
         else {
             super.handleStatus(status);
@@ -842,7 +705,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         return this.dataTracker.get(SMASHING);
     }
 
-    public void setSmashing(boolean isSmashing) {
+    void setSmashing(boolean isSmashing) {
         this.dataTracker.set(SMASHING, isSmashing);
     }
 
@@ -916,7 +779,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     }
 
     public static boolean shouldTarget(LivingEntity target) {
-        return target instanceof NpcEntity || target instanceof PlayerEntity || target instanceof Pouncer;
+        return target instanceof PlayerEntity || target instanceof Pouncer;
     }
 
     @Override

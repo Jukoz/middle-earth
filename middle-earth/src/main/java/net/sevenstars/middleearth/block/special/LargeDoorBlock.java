@@ -23,6 +23,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
@@ -79,7 +80,7 @@ public class LargeDoorBlock extends Block {
     }
 
     //Get the origin of the door based on the state and pos
-    private BlockPos getOrigin(BlockPos pos, BlockState state){
+    public BlockPos getOrigin(BlockPos pos, BlockState state){
         int part = state.get(getPart());
         return columnPos(pos, state, isOpen(state), -(part / doorHeight)).down(part % doorHeight);
     }
@@ -185,25 +186,35 @@ public class LargeDoorBlock extends Block {
 
     //Door opening
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        BlockPos origin = getOrigin(pos, state);
-
-        if(canToggle(origin, state, world)){
-            boolean opening = !isOpen(state);
-            //Remove blocks
-            for (int j = 0; j < doorWidth; j++){
-                BlockPos column = columnPos(origin, state, !opening, j);
-                for (int k = 0; k < doorHeight; k++) {
-                    world.setBlockState(column.up(k), Blocks.AIR.getDefaultState(), 3);
-                }
-            }
-            placeDoor(world, origin, state.with(OPEN, opening));
-            this.playOpenCloseSound(player, world, pos, opening);
-            world.emitGameEvent(player, opening ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-        } else {
+        if(!setOpen(player, world, state, pos, !isOpen(state))) {
             player.sendMessage(Text.translatable("alert.%s.large_door.blocked".formatted(MiddleEarth.MOD_ID)), true);
         }
 
         return ActionResult.SUCCESS;
+    }
+
+    // False when it is already so, or when there is no room for the leaves to swing
+    public boolean setOpen(@Nullable Entity entity, World world, BlockState state, BlockPos pos, boolean open) {
+        BlockPos origin = getOrigin(pos, state);
+        if(isOpen(state) == open || !canToggle(origin, state, world))
+            return false;
+
+        //Remove blocks
+        for (int j = 0; j < doorWidth; j++){
+            BlockPos column = columnPos(origin, state, !open, j);
+            for (int k = 0; k < doorHeight; k++) {
+                world.setBlockState(column.up(k), Blocks.AIR.getDefaultState(), 3);
+            }
+        }
+        placeDoor(world, origin, state.with(OPEN, open));
+        this.playOpenCloseSound(entity, world, pos, open);
+        world.emitGameEvent(entity, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+        return true;
+    }
+
+    // The cells the leaves fill when shut
+    public Box getShutBox(BlockPos origin, BlockState state) {
+        return new Box(origin).union(new Box(columnPos(origin, state, false, doorWidth - 1).up(doorHeight - 1)));
     }
 
     private void playOpenCloseSound(@Nullable Entity entity, World world, BlockPos pos, boolean open) {

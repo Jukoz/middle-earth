@@ -21,7 +21,6 @@ import net.sevenstars.middleearth.entity.beasts.trolls.petrified.PetrifiedTrollE
 import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.warg.WargEntity;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.entity.projectile.WebbedEntity;
 import net.sevenstars.middleearth.entity.projectile.boulder.BoulderEntity;
 import net.sevenstars.middleearth.entity.projectile.pebble.PebbleEntity;
@@ -38,9 +37,6 @@ import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.Supplier;
 public class EntitiesME {
-    // Npc
-    public static final EntityType<NpcEntity> NPC = register("npc", EntityType.Builder.create(NpcEntity::new, SpawnGroup.MONSTER).dimensions(0.8f, 1.8f));
-
     // Mounts
     public static final EntityType<WargEntity> WARG = register("warg", EntityType.Builder.create(WargEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 1.4f));
     public static final EntityType<BroadhoofGoatEntity> BROADHOOF_GOAT = register("broadhoof_goat", EntityType.Builder.create(BroadhoofGoatEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 1.4f));
@@ -86,7 +82,7 @@ public class EntitiesME {
 
     public static <T extends Entity> EntityType<T> registerEntity(String name, EntityType.EntityFactory<T> entity, SpawnGroup spawnGroup,
                                                                   float width, float height) {
-        return Registry.register(Registries.ENTITY_TYPE, MiddleEarth.id(name), EntityType.Builder.create(entity, spawnGroup).dimensions(width, height).build(keyOf("name")));
+        return register(name, EntityType.Builder.create(entity, spawnGroup).dimensions(width, height));
     }
 
     private static <T extends Entity> EntityType<T> register(RegistryKey<EntityType<?>> key, EntityType.Builder<T> type) {
@@ -104,7 +100,7 @@ public class EntitiesME {
         return RegistryKey.of(RegistryKeys.ENTITY_TYPE, Identifier.of(MiddleEarth.MOD_ID, id));
     }
 
-    private static <T extends Entity> EntityType<T> register(String id, EntityType.Builder<T> type) {
+    public static <T extends Entity> EntityType<T> register(String id, EntityType.Builder<T> type) {
         return register(keyOf(id), type);
     }
 
@@ -130,7 +126,6 @@ public class EntitiesME {
 
         FabricDefaultAttributeRegistry.register(SNOW_TROLL, SnowTrollEntity.setAttributes());
 
-        FabricDefaultAttributeRegistry.register(NPC, NpcEntity.setAttributes());
         registerSpawnRestrictions();
     }
 
@@ -143,7 +138,6 @@ public class EntitiesME {
         SpawnRestriction.register(SPAWN_OF_SHELOB, onGroundLocation, heightmapType, SpawnOfShelobEntity::canSpawn);
 
         SpawnRestriction.register(CAVE_TROLL, onGroundLocation, heightmapType, CaveTrollEntity::canSpawn);
-        SpawnRestriction.register(NPC, onGroundLocation, heightmapType, NpcEntity::canSpawn);
     }
 
     static {

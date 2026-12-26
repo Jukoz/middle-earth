@@ -12,6 +12,7 @@
     "CarvedPumpkinBlockMixin",
     "ChunkGenerationStepMixin",
     "ChunkGeneratorMixin",
+    "ChunkRegionMixin",
     "ComponentsIngredientMixin",
     "CraftingMixin",
     "CropBlockMixin",
@@ -33,8 +34,10 @@
     "ShearItemMixin",
     "ShovelItemAccessor",
     "SpawnHelperMixin",
+    "StructureMixin",
     "StructurePoolBasedGeneratorMixin",
     "StructurePoolGeneratorMixin",
+    "StructureTemplateMixin",
     "ToolComponentMixin",
     "ToolItemMixin",
     "TrunkPlacerTypeInvoker"

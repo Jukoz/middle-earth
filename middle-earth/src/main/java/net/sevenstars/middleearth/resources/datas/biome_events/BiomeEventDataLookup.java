@@ -7,74 +7,35 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
-import net.sevenstars.middleearth.registries.content.biomevents.BiomeEventRegistry;
+import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 
 public class BiomeEventDataLookup {
     private static final Map<EntityType<?>, Set<MobEntity>> monsters = new HashMap<>();
 
-    public static BiomeEventData.ContextualizedBiomeData findNpcDataForBiome(World world, RegistryEntry<Biome> biome, NpcEntity entity) {
-        Identifier biomeEventId = Identifier.of(biome.getIdAsString());
-        BiomeEventData eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).get(biomeEventId);
-        if(eventData != null){
-            var foundNpcData = eventData.findNpcData(world, entity);
-            if(foundNpcData == null && eventData.getSpawnDefaultWhenUnmet()){
-                eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).get(BiomeEventRegistry.DEFAULT);
-                foundNpcData = eventData.findNpcData(world, entity);
-            }
-            return foundNpcData;
-        }
-        else {
-            eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).get(BiomeEventRegistry.DEFAULT);
-            if(eventData != null)
-                return eventData.findNpcData(world, entity);
-        }
-        return null;
-    }
-
-    public static BiomeEventData.ContextualizedBiomeData findNpcDataForStructure(World world, Identifier structure, NpcEntity entity) {
-        BiomeEventData eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.STRUCTURE_EVENT).get(structure);
-        if(eventData != null){
-            var foundNpcData = eventData.findNpcData(world, entity);
-            if(foundNpcData == null && eventData.getSpawnDefaultWhenUnmet()){
-                eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.STRUCTURE_EVENT).get(BiomeEventRegistry.DEFAULT);
-                foundNpcData = eventData.findNpcData(world, entity);
-            }
-            return foundNpcData;
-        }
-        else {
-            eventData = world.getRegistryManager().getOrThrow(DynamicRegistriesME.STRUCTURE_EVENT).get(BiomeEventRegistry.DEFAULT);
-            if(eventData != null)
-                return eventData.findNpcData(world, entity);
-        }
-        return null;
+    private static Optional<BiomeEventData> data(ServerWorld world, RegistryEntry<Biome> biome) {
+        return world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).getEntry(MiddleEarth.ofId(biome.getIdAsString())).map(RegistryEntry::value);
     }
 
     public static boolean canEntitySpawn(ServerWorld world, RegistryEntry<Biome> biome, BlockPos pos, EntityType<?> type, Random random) {
-        RegistryEntry.Reference<BiomeEventData> dataRef = world.getRegistryManager().getOrThrow(DynamicRegistriesME.BIOME_EVENT).getEntry(MiddleEarth.ofId(biome.getIdAsString())).orElse(null);
-        if(dataRef == null)
-            return true;
-        BiomeEventData data = dataRef.value();
-        boolean canSpawn = data.canSpawn(type, world, pos, random);
+        return data(world, biome).map(data -> data.canSpawn(type, world, pos, random) && (type.getSpawnGroup() != SpawnGroup.MONSTER || canSpawn(type))).orElse(true);
+    }
 
-        if(!canSpawn)
-            return false;
-        if(type.getSpawnGroup() != SpawnGroup.MONSTER)
-            return true;
-
-        return canSpawn(type);
+    public static Optional<WildSpawnEventData> pickWildFolk(ServerWorld world, RegistryEntry<Biome> biome, BlockPos pos, Random random) {
+        return data(world, biome).flatMap(data -> data.pickWildFolk(world, pos, random));
     }
 
     // load/unload, so the cap counts loaded monsters

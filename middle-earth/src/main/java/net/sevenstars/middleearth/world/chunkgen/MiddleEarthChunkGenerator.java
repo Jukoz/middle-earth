@@ -426,7 +426,8 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                                 StructurePoolElement element = poolPiece.getPoolElement();
                                 StructurePool.Projection projection = element.getProjection();
                                 if (projection == StructurePool.Projection.RIGID) {
-                                    float minStructureHeight = poolPiece.getBoundingBox().getMinY();
+                                    // Ground levelled below the water would fill up
+                                    float minStructureHeight = Math.max(poolPiece.getBoundingBox().getMinY(), waterHeight);
                                     BlockBox expandedBox = poolPiece.getBoundingBox().expand(STRUCTURE_MARGIN_ADAPT + 1, STRUCTURE_MARGIN_ADAPT + 1, STRUCTURE_MARGIN_ADAPT + 1);
                                     if(expandedBox.contains(posX,(int)(DIRT_HEIGHT + height), posZ)) {
                                         int minX = poolPiece.getBoundingBox().getMinX();
@@ -683,7 +684,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
     
     @Override
     public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
-        super.generateFeatures(world, chunk, structureAccessor);
+        StructureShield.around(world, chunk.getPos(), () -> super.generateFeatures(world, chunk, structureAccessor));
     }
 
     @Override
@@ -715,10 +716,14 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         return -4;
     }
 
+    // The floor heightmaps see through water, like vanilla's
     @Override
     public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world, NoiseConfig noiseConfig) {
-        float worldHeight = 1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z);
-        return Math.max(64, (int)worldHeight);
+        int ground = (int) (1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z));
+        if(heightmap == Heightmap.Type.OCEAN_FLOOR_WG || heightmap == Heightmap.Type.OCEAN_FLOOR)
+            return ground;
+        // The first free block above the top of the water, like vanilla's heightmaps
+        return Math.max(WATER_HEIGHT + 1, ground);
     }
 
     @Override

@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.block.special;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HorizontalFacingBlock;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -17,6 +18,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
@@ -25,62 +27,62 @@ import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.seat.SeatEntity;
+import net.sevenstars.middleearth.utils.BlockTagsME;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+
+import java.util.stream.Stream;
 
 public class SeatBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    public static final BooleanProperty OCCUPIED = Properties.OCCUPIED;
 
     public SeatBlock(Settings settings) {
         super(settings);
-        setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(WATERLOGGED, false).with(OCCUPIED, false));
+        setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(WATERLOGGED, false));
     }
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        Quaternionf quaternion = state.get(FACING).getOpposite().getRotationQuaternion().normalize();
-        Vector3f eulerAngles = new Vector3f(0, 0, 0);
-        eulerAngles = quaternion.getEulerAnglesXYZ(eulerAngles);
-        float yaw = (float) Math.atan2(eulerAngles.x, eulerAngles.z);
-
-        SeatEntity seat = new SeatEntity(EntitiesME.SEAT_ENTITY, world);
-        seat.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-        seat.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, yaw, 0);
-        seat.setNoGravity(true);
-        seat.setSilent(true);
-        seat.setInvisible(true);
-        seat.setInvulnerable(true);
-
-        if(world.isClient()) {
+        if(world.isClient())
             return ActionResult.CONSUME;
-        } else if(player.isSneaking() || player.isSpectator() || player.hasVehicle()) {
+        if(player.isSneaking() || player.isSpectator() || player.hasVehicle())
             return ActionResult.FAIL;
-        } else if (player.shouldCancelInteraction()) {
+        if(!isFree(world, pos)) {
+            String key = world.getBlockState(pos.up()).isOpaque() ? "alert.%s.seat.space_not_empty" : "alert.%s.seat.occupied";
+            player.sendMessage(Text.translatable(key.formatted(MiddleEarth.MOD_ID)), true);
             return ActionResult.SUCCESS;
-        } else if (world.getBlockState(pos.up()).isOpaque()){
-            player.sendMessage(Text.translatable("alert.%s.seat.space_not_empty".formatted(MiddleEarth.MOD_ID)), true);
-            return ActionResult.SUCCESS;
-        }else if (state.get(OCCUPIED)){
-        player.sendMessage(Text.translatable("alert.%s.seat.occupied".formatted(MiddleEarth.MOD_ID)), true);
-            return ActionResult.SUCCESS;
-        } else {
-            if(world.spawnEntity(seat)) {
-                player.startRiding(seat, true, true);
-                player.setYaw(yaw);
-                player.setHeadYaw(yaw);
-                world.setBlockState(pos, state.with(OCCUPIED, true));
-                return ActionResult.SUCCESS;
-            } else {
-                return ActionResult.CONSUME;
-            }
         }
+        return seat(world, pos, player) ? ActionResult.SUCCESS : ActionResult.CONSUME;
+    }
+
+    // A seat nobody is on, with room for a head over it
+    public static boolean isFree(World world, BlockPos pos) {
+        return world.getBlockState(pos).getBlock() instanceof SeatBlock && !world.getBlockState(pos.up()).isOpaque()
+                && world.getNonSpectatingEntities(SeatEntity.class, new Box(pos)).isEmpty();
+    }
+
+    // The way one sits on it: to a table beside it, else the way it faces
+    protected Direction front(World world, BlockPos pos, BlockState state) {
+        Direction facing = state.get(FACING);
+        return Stream.of(facing, facing.getOpposite(), facing.rotateYClockwise(), facing.rotateYCounterclockwise())
+                .filter(side -> world.getBlockState(pos.offset(side)).isIn(BlockTagsME.TABLE)).findFirst().orElse(facing);
+    }
+
+    public static boolean seat(World world, BlockPos pos, LivingEntity rider) {
+        BlockState state = world.getBlockState(pos);
+        float yaw = ((SeatBlock) state.getBlock()).front(world, pos, state).getPositiveHorizontalDegrees();
+        SeatEntity seat = new SeatEntity(EntitiesME.SEAT_ENTITY, world);
+        seat.refreshPositionAndAngles(pos.toCenterPos(), yaw, 0);
+        if(!world.spawnEntity(seat))
+            return false;
+        rider.startRiding(seat, true, true);
+        rider.setYaw(yaw);
+        rider.setHeadYaw(yaw);
+        return true;
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(Properties.HORIZONTAL_FACING, WATERLOGGED, OCCUPIED);
+        builder.add(Properties.HORIZONTAL_FACING, WATERLOGGED);
     }
 
     @Nullable

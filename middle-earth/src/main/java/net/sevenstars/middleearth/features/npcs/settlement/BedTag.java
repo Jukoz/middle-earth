@@ -1,0 +1,54 @@
+package net.sevenstars.middleearth.features.npcs.settlement;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.util.BlockRotation;
+import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+// Links are offsets from the bed head as if it pointed north
+// No job means the class's own routine. A class replaces the nest's pool
+// The watch is the shift it keeps, read only by a shift worker
+public record BedTag(RegistryKey<Place> place, Nest nest, Optional<RegistryKey<NpcJob>> job, Optional<RegistryKey<NpcClass>> npcClass,
+                     List<BlockPos> links, Optional<Watch> watch) {
+    public static final Codec<BedTag> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            RegistryKey.createCodec(DynamicRegistriesME.PLACE).fieldOf("place").forGetter(BedTag::place),
+            Nest.CODEC.fieldOf("nest").forGetter(BedTag::nest),
+            RegistryKey.createCodec(DynamicRegistriesME.NPC_JOB).optionalFieldOf("job").forGetter(BedTag::job),
+            RegistryKey.createCodec(DynamicRegistriesME.NPC_CLASS).optionalFieldOf("class").forGetter(BedTag::npcClass),
+            BlockPos.CODEC.listOf().optionalFieldOf("links", List.of()).forGetter(BedTag::links),
+            Watch.CODEC.optionalFieldOf("watch").forGetter(BedTag::watch)
+    ).apply(instance, BedTag::new));
+
+    // The links where they are, for a bed head at this position pointing this way
+    public List<BlockPos> links(BlockPos bed, Direction facing) {
+        BlockRotation turn = switch(facing) {
+            case EAST -> BlockRotation.CLOCKWISE_90;
+            case SOUTH -> BlockRotation.CLOCKWISE_180;
+            case WEST -> BlockRotation.COUNTERCLOCKWISE_90;
+            default -> BlockRotation.NONE;
+        };
+        return links.stream().map(offset -> bed.add(offset.rotate(turn))).toList();
+    }
+
+    public enum Watch implements StringIdentifiable {
+        FIRST,
+        SECOND;
+
+        public static final Codec<Watch> CODEC = StringIdentifiable.<Watch>createCodec(Watch::values);
+
+        @Override
+        public String asString() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+}

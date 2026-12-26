@@ -370,7 +370,7 @@ public class TrollEntity extends AbstractBeastEntity {
         }
 
         for(Entity entity : entities) {
-            if(entity != this.getOwner() && entity != this && !this.getPassengerList().contains(entity)) {
+            if(!this.isOwnSide(entity)) {
                 if(getEntityWorld() instanceof ServerWorld serverWorld)
                     entity.damage(serverWorld, entity.getDamageSources().mobAttack(this), 16.0f);
             }

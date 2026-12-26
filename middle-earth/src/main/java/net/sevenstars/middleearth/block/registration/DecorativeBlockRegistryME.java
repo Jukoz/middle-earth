@@ -28,8 +28,6 @@ import net.sevenstars.middleearth.features.storage.block.sack.SackBlock;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlock;
 import net.sevenstars.middleearth.block.special.statues.FlipStatueBlock;
 import net.sevenstars.middleearth.block.special.statues.StatueBlock;
-import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlock;
-import net.sevenstars.middleearth.block.special.structureManager.nest.StructureNestBlock;
 import net.sevenstars.middleearth.block.special.toggeable_lights.*;
 import net.sevenstars.middleearth.block.special.torches.METorchBlock;
 import net.sevenstars.middleearth.block.special.torches.MEWallTorchBlock;
@@ -88,13 +86,6 @@ public class DecorativeBlockRegistryME {
     public static final Block WALL_TREATED_STEEL_LANTERN = registerBlock("treated_steel_lantern_wall",
             WallShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
-
-    public static final Block STRUCTURE_MANAGER = registerBlock("structure_manager",
-            StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque());
-    public static final Block ORC_STRUCTURE_MANAGER = registerBlock("orc_structure_manager",
-            StructureManagerBlock::new, AbstractBlock.Settings.copy(Blocks.DARK_OAK_PLANKS).nonOpaque());
-    public static final Block STRUCTURE_NEST = registerBlock("structure_nest",
-            StructureNestBlock::new, AbstractBlock.Settings.create().strength(-1.0F, 3600000.8F).noCollision().dropsNothing().nonOpaque().allowsSpawning(Blocks::never).noBlockBreakParticles().pistonBehavior(PistonBehavior.BLOCK));
 
     public static final Block BRIGAND_TRIAL_SPAWNER = registerBlock("brigand_trial_spawner",
             TrialSpawnerBlock::new, AbstractBlock.Settings.copy(Blocks.TRIAL_SPAWNER));

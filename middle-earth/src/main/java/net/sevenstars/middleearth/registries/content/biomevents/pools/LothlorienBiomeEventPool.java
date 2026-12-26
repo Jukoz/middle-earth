@@ -1,8 +1,9 @@
 package net.sevenstars.middleearth.registries.content.biomevents.pools;
 
-import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.classes.pools.LorienNpcClassPool;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
+import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData.PartyMember;
 
 import java.util.List;
 
@@ -11,18 +12,18 @@ public class LothlorienBiomeEventPool {
     public final static BiomeEventData SCOUTS;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
-            new WildSpawnEventData(NpcRegistry.LOTHLORIEN_CIVILIAN).withWeight(10).withSameNpcType(3, 256).shouldSpawnAbove(64),
-            new WildSpawnEventData(NpcRegistry.LOTHLORIEN_RANGER).withWeight(9).withSameNpcType(2, 256).shouldSpawnAbove(64),
-            new WildSpawnEventData(NpcRegistry.LOTHLORIEN_WARRIOR).withWeight(7).withSameNpcType(2, 256).shouldSpawnAbove(64),
-            new WildSpawnEventData(NpcRegistry.LOTHLORIEN_KNIGHT).withWeight(4).withSameNpcType(1, 256).shouldSpawnAbove(64),
-            new WildSpawnEventData(NpcRegistry.LOTHLORIEN_EGLADIL_SENTINEL).withSameNpcType(1, 256).shouldSpawnAbove(64),
-            new WildSpawnEventData(NpcRegistry.LOTHLORIEN_EGLADIL_COMMANDER).withSameNpcType(0, 256).shouldSpawnAbove(64)
+        DEFAULT = new BiomeEventData(List.of(
+                new WildSpawnEventData(LorienNpcClassPool.CIVILIAN).withWeight(10).shouldSpawnAbove(64),
+                new WildSpawnEventData(LorienNpcClassPool.RANGER, new PartyMember(LorienNpcClassPool.RANGER, 0, 2)).withWeight(9).shouldSpawnAbove(64),
+                new WildSpawnEventData(LorienNpcClassPool.WARRIOR, new PartyMember(LorienNpcClassPool.WARRIOR, 0, 2)).withWeight(7).shouldSpawnAbove(64),
+                new WildSpawnEventData(LorienNpcClassPool.KNIGHT, new PartyMember(LorienNpcClassPool.WARRIOR, 1, 2)).withWeight(4).shouldSpawnAbove(64),
+                new WildSpawnEventData(LorienNpcClassPool.EGLADIL_SENTINEL).shouldSpawnAbove(64),
+                new WildSpawnEventData(LorienNpcClassPool.EGLADIL_COMMANDER).shouldSpawnAbove(64)
         ));
 
-        SCOUTS = new BiomeEventData(false, List.of(
-                new WildSpawnEventData(NpcRegistry.LOTHLORIEN_RANGER).withWeight(4).withSameNpcType(2, 256).shouldSpawnAbove(64),
-                new WildSpawnEventData(NpcRegistry.LOTHLORIEN_SENTINEL).withWeight(1).withSameNpcType(1, 256).shouldSpawnAbove(64)
+        SCOUTS = new BiomeEventData(List.of(
+                new WildSpawnEventData(LorienNpcClassPool.RANGER, new PartyMember(LorienNpcClassPool.RANGER, 1, 2)).withWeight(4).shouldSpawnAbove(64),
+                new WildSpawnEventData(LorienNpcClassPool.SENTINEL).shouldSpawnAbove(64)
         ));
     }
 }

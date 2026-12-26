@@ -1,0 +1,96 @@
+package net.sevenstars.middleearth.features.npcs.settlement;
+
+import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructureStart;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.World;
+import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.poi.PointOfInterestType;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+// What there is to go to round a resident's bed, and whether it can walk there
+public class Spots {
+    // Spots a way is looked for to, each a search
+    static final int TRIES = 4;
+    // Longest way to one, in blocks, and how far from the bed a marker can be. One further off is gone to from a spot between
+    static final int LONGEST = 96;
+    // A marker can be the longest way from the bed, and one bound for it that far beyond
+    static final int BOUND = 2 * LONGEST;
+
+    static Optional<StructureStart> site(ServerWorld world, BlockPos bed) {
+        return Optional.of(world.getStructureAccessor().getStructureContaining(bed, entry -> true)).filter(StructureStart::hasChildren);
+    }
+
+    // Each block of the kind in its site, or with no structure each within the longest way of the bed
+    static List<BlockPos> markers(ServerWorld world, NpcEntity npc, PointOfInterestType kind) {
+        BlockPos bed = npc.household().bed().orElseThrow();
+        Optional<StructureStart> site = site(world, bed);
+        return world.getPointOfInterestStorage().getPositions(type -> type.value() == kind,
+                // By column: a road follows the ground out of its box
+                pos -> world.isPosLoaded(pos) && site.filter(start -> !start.getBoundingBox().intersectsXZ(pos.getX(), pos.getZ(), pos.getX(), pos.getZ())).isEmpty(),
+                bed, LONGEST, PointOfInterestStorage.OccupationStatus.ANY).collect(Collectors.toList());
+    }
+
+    // Within the distance of its bed
+    static List<NpcEntity> others(ServerWorld world, NpcEntity npc, int distance) {
+        return world.getEntitiesByClass(NpcEntity.class, new Box(npc.household().bed().orElseThrow()).expand(distance), other -> other != npc);
+    }
+
+    // Where they are bound. One that flees keeps its place
+    static Set<BlockPos> taken(List<NpcEntity> others) {
+        return others.stream().map(NpcEntity::getPositionTarget).collect(Collectors.toCollection(HashSet::new));
+    }
+
+    // Over its house
+    static boolean rains(ServerWorld world, NpcEntity npc) {
+        return world.hasRain(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, npc.household().bed().orElseThrow()));
+    }
+
+    // The open cell on top of the ground in random columns round the centre
+    static List<BlockPos> columns(ServerWorld world, Random random, BlockPos centre, int radius, int samples) {
+        List<BlockPos> tops = new ArrayList<>();
+        for(int i = 0; i < samples; i++) {
+            BlockPos column = centre.add(random.nextBetween(-radius, radius), 0, random.nextBetween(-radius, radius));
+            if(world.isPosLoaded(column))
+                tops.add(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, column));
+        }
+        return tops;
+    }
+
+    // The position is the cell stood in
+    public static boolean onWholeFloor(World world, BlockPos pos) {
+        return world.getBlockState(pos.down()).isSideSolidFullSquare(world, pos.down(), Direction.UP);
+    }
+
+    // Open to a side: a log not sunk in the ground, or the floor of a fountain's rim or a low wall, where a step is a drop or into the water
+    static boolean bare(World world, BlockPos block) {
+        return Direction.Type.HORIZONTAL.stream().map(block::offset).anyMatch(side -> world.getBlockState(side).getCollisionShape(world, side).isEmpty());
+    }
+
+    static Optional<Duties.Stop> reachable(NpcEntity npc, List<BlockPos> places, Duties.Kind kind) {
+        return firstPath(npc, places, 1).map(path -> new Duties.Stop(path.getTarget(), kind));
+    }
+
+    // To within the distance of the first of a few places it can walk to
+    static Optional<Path> firstPath(NpcEntity npc, List<BlockPos> places, int distance) {
+        for(BlockPos place : places.subList(0, Math.min(TRIES, places.size()))) {
+            // Unlike the search without a length, this one does not move a solid target up
+            Path path = npc.getNavigation().findPathTo(place, distance, LONGEST);
+            if(path != null && path.reachesTarget())
+                return Optional.of(path);
+        }
+        return Optional.empty();
+    }
+}

@@ -1,9 +1,11 @@
 package net.sevenstars.middleearth.registries.content.biomevents.pools;
 
 import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.classes.pools.GondorianNpcClassPool;
+import net.sevenstars.middleearth.features.npcs.classes.pools.MordorNpcClassPool;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
+import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData.PartyMember;
 
 import java.util.List;
 
@@ -15,43 +17,42 @@ public class MordorBiomeEventPool {
     public final static BiomeEventData DOL_GULDUR;
 
     static {
-        DEFAULT = new BiomeEventData(false, List.of(
-            new WildSpawnEventData(NpcRegistry.MORDOR_SNAGA).withWeight(5).withSameNpcType(3, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_SCOUT).withWeight(5).withSameNpcType(3, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_MILITIA).withWeight(5).withSameNpcType(2, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_WARRIOR).withWeight(5).withSameNpcType(3, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_VETERAN).withWeight(2).withSameNpcType(0, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_CAPTAIN).withSameNpcType(0, 512),
-            new WildSpawnEventData(EntitiesME.CAVE_TROLL).withSameEntity(1, 256).withEntitySurfaceOnly()
+        DEFAULT = new BiomeEventData(List.of(
+                new WildSpawnEventData(MordorNpcClassPool.SNAGA).withWeight(5),
+                new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(5),
+                new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(5),
+                new WildSpawnEventData(MordorNpcClassPool.WARRIOR, new PartyMember(MordorNpcClassPool.SNAGA, 2, 3)).withWeight(5),
+                new WildSpawnEventData(MordorNpcClassPool.VETERAN).withWeight(2),
+                new WildSpawnEventData(MordorNpcClassPool.CAPTAIN, new PartyMember(MordorNpcClassPool.WARRIOR, 2, 3)),
+                new WildSpawnEventData(EntitiesME.CAVE_TROLL).withSameEntity(1, 256).withEntitySurfaceOnly()
         ));
 
-        NURN = new BiomeEventData(false, List.of(
-            new WildSpawnEventData(NpcRegistry.MORDOR_SNAGA).withWeight(5).withSameNpcType(3, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_SCOUT).withWeight(5).withSameNpcType(3, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_MILITIA).withWeight(5).withSameNpcType(3, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_WARRIOR).withWeight(5).withSameNpcType(1, 256)
+        NURN = new BiomeEventData(List.of(
+                new WildSpawnEventData(MordorNpcClassPool.SNAGA).withWeight(5),
+                new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(5),
+                new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(5),
+                new WildSpawnEventData(MordorNpcClassPool.WARRIOR).withWeight(5)
         ));
 
-        SCOUTS = new BiomeEventData(false, List.of(
-            new WildSpawnEventData(NpcRegistry.MORDOR_SCOUT).withWeight(4).withSameNpcType(3, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_MILITIA).withWeight(3).withSameNpcType(2, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_WARRIOR).withWeight(2).withSameNpcType(0, 256)
+        SCOUTS = new BiomeEventData(List.of(
+                new WildSpawnEventData(MordorNpcClassPool.SCOUT, new PartyMember(MordorNpcClassPool.SCOUT, 1, 2)).withWeight(4),
+                new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(3),
+                new WildSpawnEventData(MordorNpcClassPool.WARRIOR).withWeight(2)
         ));
 
-        ITHILIEN = new BiomeEventData(false, List.of(
-            new WildSpawnEventData(NpcRegistry.MORDOR_SCOUT).withWeight(4).withSameNpcType(4, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_MILITIA).withWeight(3).withSameNpcType(1, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_WARRIOR).withWeight(2).withSameNpcType(2, 256),
-
-            new WildSpawnEventData(NpcRegistry.GONDOR_SOLDIER).withWeight(4).withSameNpcType(2, 256),
-            new WildSpawnEventData(NpcRegistry.GONDOR_KNIGHT).withWeight(1).withSameNpcType(0, 256)
+        ITHILIEN = new BiomeEventData(List.of(
+                new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(4),
+                new WildSpawnEventData(MordorNpcClassPool.MILITIA).withWeight(3),
+                new WildSpawnEventData(MordorNpcClassPool.WARRIOR).withWeight(2),
+                new WildSpawnEventData(GondorianNpcClassPool.SOLDIER).withWeight(4),
+                new WildSpawnEventData(GondorianNpcClassPool.KNIGHT)
         ));
 
-        DOL_GULDUR = new BiomeEventData(false, List.of(
-            new WildSpawnEventData(NpcRegistry.MORDOR_SCOUT).withWeight(4).withSameNpcType(3, 256),
-            new WildSpawnEventData(NpcRegistry.MORDOR_SNAGA).withWeight(4).withSameNpcType(2, 256),
-            new WildSpawnEventData(NpcRegistry.DOL_GULDUR_SCOUT).withWeight(5).withSameNpcType(4, 256),
-            new WildSpawnEventData(NpcRegistry.DOL_GULDUR_WARRIOR).withWeight(2).withSameNpcType(1, 256)
+        DOL_GULDUR = new BiomeEventData(List.of(
+                new WildSpawnEventData(MordorNpcClassPool.SCOUT).withWeight(4),
+                new WildSpawnEventData(MordorNpcClassPool.SNAGA).withWeight(4),
+                new WildSpawnEventData(MordorNpcClassPool.DOL_GULDUR_SCOUT).withWeight(5),
+                new WildSpawnEventData(MordorNpcClassPool.DOL_GULDUR_WARRIOR, new PartyMember(MordorNpcClassPool.DOL_GULDUR_SCOUT, 1, 2)).withWeight(2)
         ));
     }
 }

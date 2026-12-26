@@ -1,10 +1,11 @@
 package net.sevenstars.middleearth.registries.content.biomevents.pools;
 
-import net.minecraft.util.math.Vec3i;
 import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.registries.content.npctypes.NpcRegistry;
+import net.sevenstars.middleearth.features.npcs.classes.pools.BrigandNpcClassPool;
+import net.sevenstars.middleearth.features.npcs.classes.pools.GoblinTownNpcClassPool;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventData;
 import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData;
+import net.sevenstars.middleearth.resources.datas.biome_events.data.WildSpawnEventData.PartyMember;
 
 import java.util.List;
 
@@ -18,29 +19,27 @@ public class GenericHostilesBiomeEventPool {
 
     static {
         WILD_BRIGANDS_EASY = List.of(
-                new WildSpawnEventData(NpcRegistry.BRIGAND_CHIEFTAIN).lightShouldBeBetween(0, 7).requireNight().withSameNpcType(0, 512),
-                new WildSpawnEventData(NpcRegistry.BRIGAND_MERCENARY).withWeight(3).lightShouldBeBetween(0, 7).requireNight().withSameNpcType(0, 256),
-                new WildSpawnEventData(NpcRegistry.BRIGAND_THIEF).withWeight(5).lightShouldBeBetween(0, 7).requireNight().withSameNpcType(3, 256),
-                new WildSpawnEventData(NpcRegistry.BRIGAND_THUG).withWeight(5).lightShouldBeBetween(0, 7).requireNight().withSameNpcType(5, 256)
+                new WildSpawnEventData(BrigandNpcClassPool.CHIEFTAIN, new PartyMember(BrigandNpcClassPool.THUG, 2, 3)).requireNight().lightShouldBeAtMost(7),
+                new WildSpawnEventData(BrigandNpcClassPool.MERCENARY).withWeight(3).requireNight().lightShouldBeAtMost(7),
+                new WildSpawnEventData(BrigandNpcClassPool.THIEF, new PartyMember(BrigandNpcClassPool.THUG, 1, 2)).withWeight(5).requireNight().lightShouldBeAtMost(7),
+                new WildSpawnEventData(BrigandNpcClassPool.THUG).withWeight(5).requireNight().lightShouldBeAtMost(7)
         );
 
-        BRIGANDS = new BiomeEventData(false, WILD_BRIGANDS_EASY);
+        BRIGANDS = new BiomeEventData(WILD_BRIGANDS_EASY);
 
-        ANDUIN = new BiomeEventData( false, List.of(
-                //Npcs
-                new WildSpawnEventData(NpcRegistry.BRIGAND_CHIEFTAIN).withSameNpcType(0, 512).lightShouldBeAtMost(7),
-                new WildSpawnEventData(NpcRegistry.BRIGAND_MERCENARY).withWeight(4).withSameNpcType(1, 512).lightShouldBeAtMost(7),
-                new WildSpawnEventData(NpcRegistry.BRIGAND_THIEF).withWeight(7).requireNight().lightShouldBeAtMost(5).withSameNpcType(3, 512).lightShouldBeAtMost(7),
-                new WildSpawnEventData(NpcRegistry.BRIGAND_THUG).withWeight(8).requireNight().withSameNpcType(5, 512).lightShouldBeAtMost(7),
-
-                new WildSpawnEventData(NpcRegistry.GOBLIN_TOWN_GOBLIN).withWeight(5).lightShouldBeBetween(0, 7).withSameNpcType(5, 256).requireNight(),
-                new WildSpawnEventData(NpcRegistry.GOBLIN_TOWN_SCOUT).withWeight(4).lightShouldBeBetween(0, 7).withSameNpcType(2, 256),
-                new WildSpawnEventData(NpcRegistry.GOBLIN_TOWN_WARRIOR).withWeight(3).lightShouldBeBetween(0, 7).withSameNpcType(1, 256).requireNight(),
-                new WildSpawnEventData(NpcRegistry.GOBLIN_TOWN_RIDER).withWeight(2).lightShouldBeBetween(0, 7).withSameNpcType(0, 256),
-                new WildSpawnEventData(NpcRegistry.GOBLIN_TOWN_VETERAN).withWeight(2).lightShouldBeBetween(0, 7).withSameNpcType(0, 256).requireNight()
+        ANDUIN = new BiomeEventData(List.of(
+                new WildSpawnEventData(BrigandNpcClassPool.CHIEFTAIN, new PartyMember(BrigandNpcClassPool.THUG, 2, 3)).lightShouldBeAtMost(7),
+                new WildSpawnEventData(BrigandNpcClassPool.MERCENARY).withWeight(4).lightShouldBeAtMost(7),
+                new WildSpawnEventData(BrigandNpcClassPool.THIEF, new PartyMember(BrigandNpcClassPool.THUG, 1, 2)).withWeight(7).requireNight().lightShouldBeAtMost(7),
+                new WildSpawnEventData(BrigandNpcClassPool.THUG).withWeight(8).requireNight().lightShouldBeAtMost(7),
+                new WildSpawnEventData(GoblinTownNpcClassPool.GOBLIN).withWeight(5).requireNight().lightShouldBeAtMost(7),
+                new WildSpawnEventData(GoblinTownNpcClassPool.SCOUT).withWeight(4).lightShouldBeAtMost(7),
+                new WildSpawnEventData(GoblinTownNpcClassPool.WARRIOR, new PartyMember(GoblinTownNpcClassPool.GOBLIN, 1, 2)).withWeight(3).requireNight().lightShouldBeAtMost(7),
+                new WildSpawnEventData(GoblinTownNpcClassPool.RIDER).withWeight(2).lightShouldBeAtMost(7),
+                new WildSpawnEventData(GoblinTownNpcClassPool.VETERAN).withWeight(2).requireNight().lightShouldBeAtMost(7)
         ));
 
-        CAVE = new BiomeEventData(false, List.of(
+        CAVE = new BiomeEventData(List.of(
             // Higher Levels
                 //Creatures
                 new WildSpawnEventData(EntitiesME.SHELOBITE_SCUTTLER)
@@ -48,65 +47,8 @@ public class GenericHostilesBiomeEventPool {
                     .withDiscardChance(0.35)
                     .shouldSpawnAbove(0)
                     .withSameEntity(15, 128)
-                    .withoutEntitySurfaceOnly()
-                    .structureManagerRadiusAvoidance(64),
-                // Npcs
-                new WildSpawnEventData(NpcRegistry.WILD_GOBLIN_GATHERER)
-                    .lightShouldBeBetween(0, 7)
-                    .withoutSkyRequirement()
-                    .withSameNpcType(4, 64)
-                    .withSameEntity(35, 128)
-                    .withoutEntitySurfaceOnly()
-                    .structureManagerRadiusAvoidance(64),
-                new WildSpawnEventData(NpcRegistry.WILD_GOBLIN_SCOUT)
-                    .lightShouldBeBetween(0, 7)
-                    .withoutSkyRequirement()
-                    .withSameNpcType(7, 64)
-                    .withSameEntity(35, 128)
-                    .withoutEntitySurfaceOnly()
-                    .structureManagerRadiusAvoidance(64),
-                new WildSpawnEventData(NpcRegistry.WILD_GOBLIN_WARRIOR)
-                    .lightShouldBeBetween(0, 7)
-                    .withoutSkyRequirement()
-                    .shouldSpawnAbove(0)
-                    .withSameNpcType(4, 64)
-                    .withDiscardChance(0.45)
-                    .withSameEntity(35, 128)
-                    .withoutEntitySurfaceOnly(),
-                new WildSpawnEventData(NpcRegistry.WILD_GOBLIN_BRUTE)
-                    .lightShouldBeBetween(0, 7)
-                    .withoutSkyRequirement()
-                    .shouldSpawnAbove(0)
-                    .withSameNpcType(3, 128)
-                    .withDiscardChance(0.65)
-                    .withSameEntity(35, 128)
                     .withoutEntitySurfaceOnly(),
                 // Lower Levels (Medium Difficulty)
-                //Npcs
-                new WildSpawnEventData(NpcRegistry.WILD_GOBLIN_WARRIOR)
-                    .lightShouldBeBetween(0, 7)
-                    .withoutSkyRequirement()
-                    .shouldSpawnBelow(0)
-                    .withSameNpcTypeLimitAmount(10)
-                    .withDiscardChance(0.05)
-                    .withSameEntity(50, 128)
-                    .withoutEntitySurfaceOnly(),
-                new WildSpawnEventData(NpcRegistry.WILD_GOBLIN_BRUTE)
-                    .lightShouldBeBetween(0, 7)
-                    .withoutSkyRequirement()
-                    .shouldSpawnBelow(0)
-                    .withSameNpcType(3, 64)
-                    .withDiscardChance(0.15)
-                    .withoutEntitySurfaceOnly(),
-                new WildSpawnEventData(NpcRegistry.WILD_GOBLIN_RIDER)
-                    .lightShouldBeBetween(0, 7)
-                    .shouldSpawnBelow(0)
-                    .withoutSkyRequirement()
-                    .withSameNpcType(1, 128)
-                    .withDiscardChance(0.3)
-                    .withSameEntity(50, 128)
-                    .withoutEntitySurfaceOnly()
-                    .withMinimumSpaceCubeSize(new Vec3i(3, 5, 3)),
                 //Creatures
                 new WildSpawnEventData(EntitiesME.CAVE_TROLL)
                     .shouldSpawnBetween(16, -32)
@@ -146,6 +88,6 @@ public class GenericHostilesBiomeEventPool {
                     .withoutEntitySurfaceOnly()
                 ));
 
-        EMPTY = new BiomeEventData(false, List.of());
+        EMPTY = new BiomeEventData(List.of());
     }
 }

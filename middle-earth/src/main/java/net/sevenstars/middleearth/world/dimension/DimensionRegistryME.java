@@ -18,7 +18,7 @@ import net.minecraft.world.dimension.DimensionOptions;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
+import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
@@ -112,7 +112,7 @@ public class DimensionRegistryME {
                 }));
                 
                 if(!ServerConfigME.ENABLE_KEEP_RACE_ON_DIMENSION_SWAP){
-                    AttributePool.reverse(player);
+                    AttributeRoll.reverse(player);
                 }
                 return true;
             }

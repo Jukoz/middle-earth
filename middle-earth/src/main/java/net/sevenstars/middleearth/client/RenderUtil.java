@@ -34,7 +34,8 @@ public final class RenderUtil {
     public static <S extends EntityRenderState> void renderAtlasTexture(SpriteAtlasTexture atlas, EntityModel<S> model, S state, MatrixStack matrices,
                                           OrderedRenderCommandQueue queue, RenderLayer layer, Identifier textureId, int light, int overlay) {
         Sprite sprite = atlas.getSprite(textureId);
-        if(sprite != null) {
+        // An id the atlas lacks gives the missing sprite, nothing is drawn for it
+        if(sprite != atlas.getMissingSprite()) {
             renderModel(model, state, matrices, queue, layer, light, overlay, sprite);
         }
     }

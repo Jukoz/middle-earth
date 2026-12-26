@@ -3,14 +3,13 @@ package net.sevenstars.middleearth.block.special;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.block.Waterloggable;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 
-public class WoodChairBlock extends SeatBlock implements Waterloggable {
+public class WoodChairBlock extends ChairBlock {
 
     public WoodChairBlock(Settings settings) {
         super(settings);
