@@ -79,7 +79,8 @@ public class PatternedModelRenderer implements SpecialModelRenderer<ComponentMap
 
     private void renderLayer(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, SpriteIdentifier textureId, DyeColor color) {
         int i = color.getEntityColor();
-        queue.submitModelPart(this.canvas, matrices, textureId.getRenderLayer(RenderLayers::entityNoOutline), light, overlay, this.spriteHolder.getSprite(textureId), i, null);
+        // Render layers in one batch draw in no fixed order, so the colours go in a later batch than the base
+        queue.getBatchingQueue(1).submitModelPart(this.canvas, matrices, textureId.getRenderLayer(RenderLayers::entityNoOutline), light, overlay, this.spriteHolder.getSprite(textureId), i, null);
     }
 
     @Nullable
