@@ -2,43 +2,26 @@ package net.sevenstars.middleearth.entity.goals;
 
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.Difficulty;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
-import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 
 public class BeastTargetPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
-    AbstractBeastEntity mob;
-    DispositionType beastDispositionType;
-
-    public BeastTargetPlayerGoal(AbstractBeastEntity mob, DispositionType beastDispositionType) {
-        super(mob, PlayerEntity.class, true);
-        this.mob = mob;
-        this.beastDispositionType = beastDispositionType;
+    public BeastTargetPlayerGoal(AbstractBeastEntity mob) {
+        super(mob, PlayerEntity.class, true, (target, world) -> target instanceof PlayerEntity player && isEnemy(mob, player));
     }
 
-    @Override
-    public boolean canStart() {
-        return super.canStart() && canTargetMob();
-    }
-
+    // The predicate also covers sight and range
     @Override
     public boolean shouldContinue() {
-        return super.shouldContinue() && canTargetMob();
+        return super.shouldContinue() && this.mob.getTarget() instanceof PlayerEntity player
+                && this.targetPredicate.test(getServerWorld(this.mob), this.mob, player);
     }
 
-    private boolean canTargetMob(){
-        if(this.mob.getEntityWorld() instanceof ServerWorld serverWorld) {
-            PlayerEntity player = serverWorld.getClosestPlayer(this.targetPredicate, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());;
-            if(player == null || mob.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL || mob.isTame() || player == mob.getOwner()){
-                return false;
-            }
-            if(beastDispositionType != null){
-                return PlayerDataService.getPlayerDisposition(player, player.getEntityWorld()) != beastDispositionType;
-            }
-            return true;
+    private static boolean isEnemy(AbstractBeastEntity mob, PlayerEntity player) {
+        if(mob.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL || mob.isTame() || player == mob.getOwner()) {
+            return false;
         }
-        return false;
+        return PlayerDataService.getPlayerDisposition(player, player.getEntityWorld()) != mob.getDisposition();
     }
 }

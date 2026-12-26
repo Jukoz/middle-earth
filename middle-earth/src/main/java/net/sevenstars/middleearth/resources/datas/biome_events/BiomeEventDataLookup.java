@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
@@ -74,7 +75,7 @@ public class BiomeEventDataLookup {
         if(type.getSpawnGroup() != SpawnGroup.MONSTER)
             return true;
 
-        return canSpawn(type);
+        return isBelowMobCap(world, pos, type);
     }
 
     // load/unload, so the cap counts loaded monsters
@@ -93,7 +94,12 @@ public class BiomeEventDataLookup {
     }
 
     // Persistence checked when counting, like vanilla's mob cap
-    public static boolean canSpawn(EntityType<?> type) {
-        return monsters.getOrDefault(type, Set.of()).stream().filter(mob -> !mob.isPersistent() && !mob.cannotDespawn()).count() < ServerConfigME.GLOBAL_MOB_CAP;
+    private static boolean isBelowMobCap(ServerWorld world, BlockPos pos, EntityType<?> type) {
+        // The player vanilla spawns this mob for
+        PlayerEntity player = world.getClosestPlayer(pos.getX(), pos.getY(), pos.getZ(), -1, false);
+        double range = type.getSpawnGroup().getImmediateDespawnRange();
+        return player != null && monsters.getOrDefault(type, Set.of()).stream()
+                .filter(mob -> mob.isInRange(player, range) && !mob.isPersistent() && !mob.cannotDespawn())
+                .count() < ServerConfigME.GLOBAL_MOB_CAP;
     }
 }

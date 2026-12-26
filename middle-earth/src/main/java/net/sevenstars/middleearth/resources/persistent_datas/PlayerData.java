@@ -5,49 +5,50 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
 public class PlayerData {
+    private static final String FACTION_KEY = "faction";
+    private static final String SPAWN_KEY = "spawn";
+    private static final String RACE_KEY = "race";
+    private static final String ORIGIN_POS_KEY = "origin_pos";
+    private static final String DELVERS_FEAR_COUNT_KEY = "delversFearCountInSeconds";
+
     private Identifier faction;
     private Identifier spawn;
     private Identifier race;
     private BlockPos posOrigin;
-    private Identifier dimensionOrigin;
 
     private int delversFearCountInSeconds = 0;
 
     public NbtCompound createNbt() {
         NbtCompound nbtCompound = new NbtCompound();
         if(faction != null)
-            nbtCompound.putString("faction", faction.toString());
+            nbtCompound.putString(FACTION_KEY, faction.toString());
         if(spawn != null)
-            nbtCompound.putString("spawn", spawn.toString());
+            nbtCompound.putString(SPAWN_KEY, spawn.toString());
         if(race != null)
-            nbtCompound.putString("race", race.toString());
+            nbtCompound.putString(RACE_KEY, race.toString());
         if(posOrigin != null)
-            nbtCompound.putIntArray("origin_pos", new int[]{posOrigin.getX(), posOrigin.getY(), posOrigin.getZ()});
-        if(dimensionOrigin != null)
-            nbtCompound.putString("dimensionOrigin", dimensionOrigin.toString());
+            nbtCompound.putIntArray(ORIGIN_POS_KEY, new int[]{posOrigin.getX(), posOrigin.getY(), posOrigin.getZ()});
 
-        nbtCompound.putInt("delversFearCountInSeconds", delversFearCountInSeconds);
+        nbtCompound.putInt(DELVERS_FEAR_COUNT_KEY, delversFearCountInSeconds);
 
         return nbtCompound;
     }
     public PlayerData() {}
 
     public PlayerData(NbtCompound nbtCompound) {
-        if(nbtCompound.getString("faction").isPresent())
-            faction = Identifier.of(nbtCompound.getString("faction").get());
-        if(nbtCompound.getString("spawn").isPresent())
-            spawn = Identifier.of(nbtCompound.getString("spawn").get());
-        if(nbtCompound.getString("race").isPresent())
-            race = Identifier.of(nbtCompound.getString("race").get());
-        if(nbtCompound.getIntArray("posOrigin").isPresent()){
-            var intArray = nbtCompound.getIntArray("posOrigin").get();
+        if(nbtCompound.getString(FACTION_KEY).isPresent())
+            faction = Identifier.of(nbtCompound.getString(FACTION_KEY).get());
+        if(nbtCompound.getString(SPAWN_KEY).isPresent())
+            spawn = Identifier.of(nbtCompound.getString(SPAWN_KEY).get());
+        if(nbtCompound.getString(RACE_KEY).isPresent())
+            race = Identifier.of(nbtCompound.getString(RACE_KEY).get());
+        if(nbtCompound.getIntArray(ORIGIN_POS_KEY).isPresent()){
+            var intArray = nbtCompound.getIntArray(ORIGIN_POS_KEY).get();
             posOrigin = new BlockPos(intArray[0], intArray[1], intArray[2]);
         }
-        if(nbtCompound.getString("dimensionOrigin").isPresent())
-            dimensionOrigin = Identifier.of(nbtCompound.getString("dimensionOrigin").get());
 
-        if(nbtCompound.getInt("delversFearCountInSeconds").isPresent())
-            nbtCompound.putInt("delversFearCountInSeconds", delversFearCountInSeconds);
+        if(nbtCompound.getInt(DELVERS_FEAR_COUNT_KEY).isPresent())
+            delversFearCountInSeconds = nbtCompound.getInt(DELVERS_FEAR_COUNT_KEY).get();
         else
             delversFearCountInSeconds = 0;
     }
@@ -62,8 +63,7 @@ public class PlayerData {
         return true;
     }
 
-    public boolean assignNewOrigin(Identifier dimensionOrigin, BlockPos newBlockPos){
-        this.dimensionOrigin = dimensionOrigin;
+    public boolean assignNewOrigin(BlockPos newBlockPos){
         this.posOrigin = newBlockPos;
         return true;
     }
@@ -77,9 +77,6 @@ public class PlayerData {
         return this.spawn;
     }
 
-    public Identifier getDimensionOrigin(){
-        return this.dimensionOrigin;
-    }
     public BlockPos getOriginPos(){
         return this.posOrigin;
     }

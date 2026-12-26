@@ -49,7 +49,6 @@ public class ShelobiteLarvaEntity extends HostileEntity {
     public static final int CLIMBING_TIME_TRANSITION = 12;
     public static final float MOVEMENT_SPEED = 1f;
     private static final TrackedData<Byte> SPIDER_FLAGS;
-    private static final TrackedData<Boolean> ATTACK_FLAG;
     private static final TrackedData<RegistryEntry<SpiderVariant>> VARIANT;
 
     public final AnimationState idleAnimation = new AnimationState();
@@ -111,7 +110,6 @@ public class ShelobiteLarvaEntity extends HostileEntity {
         super.initDataTracker(builder);
         RegistryEntry<SpiderVariant> spiderVariantRegistryEntry = Variants.getOrDefaultOrThrow(this.getRegistryManager(), SpiderVariantRegistry.DEFAULT);
         builder.add(VARIANT, spiderVariantRegistryEntry);
-        builder.add(ATTACK_FLAG, false);
         builder.add(SPIDER_FLAGS, (byte)0);
     }
 
@@ -119,19 +117,24 @@ public class ShelobiteLarvaEntity extends HostileEntity {
         if (!this.idleAnimation.isRunning()) {
             this.idleAnimation.start(this.age);
         }
-        boolean attackState = this.dataTracker.get(ATTACK_FLAG);
-        if(attackState) {
-            this.biteAnimation.stop();
-            this.biteAnimation.start(this.age);
-            this.dataTracker.set(ATTACK_FLAG, false);
-        }
     }
 
     @Override
     public boolean tryAttack(ServerWorld world, Entity target) {
         boolean result = super.tryAttack(world, target);
-        this.dataTracker.set(ATTACK_FLAG, result);
+        if(result) {
+            world.sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
+        }
         return result;
+    }
+
+    @Override
+    public void handleStatus(byte status) {
+        if(status == EntityStatuses.PLAY_ATTACK_SOUND) {
+            this.biteAnimation.start(this.age);
+        } else {
+            super.handleStatus(status);
+        }
     }
 
     public void tick() {
@@ -239,7 +242,6 @@ public class ShelobiteLarvaEntity extends HostileEntity {
 
     static {
         SPIDER_FLAGS = DataTracker.registerData(ShelobiteLarvaEntity.class, TrackedDataHandlerRegistry.BYTE);
-        ATTACK_FLAG = DataTracker.registerData(ShelobiteLarvaEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
         VARIANT = DataTracker.registerData(ShelobiteLarvaEntity.class, TrackedDataHandlerRegistryME.SPIDER_VARIANT);
     }
 

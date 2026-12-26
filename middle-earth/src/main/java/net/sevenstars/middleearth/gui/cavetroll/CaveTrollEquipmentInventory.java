@@ -50,7 +50,7 @@ public class CaveTrollEquipmentInventory implements Inventory {
 
     @Override
     public void setStack(int slot, ItemStack stack) {
-        troll.equipStack(SLOTS[slot], stack);
+        troll.giveGear(SLOTS[slot], stack);
     }
 
     @Override

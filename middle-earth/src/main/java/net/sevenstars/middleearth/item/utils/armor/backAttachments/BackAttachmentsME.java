@@ -1,12 +1,15 @@
 package net.sevenstars.middleearth.item.utils.armor.backAttachments;
 
-import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.item.Item;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
+import net.sevenstars.middleearth.MiddleEarth;
 
+import java.util.Optional;
 import java.util.function.IntFunction;
 
 public enum BackAttachmentsME implements StringIdentifiable {
@@ -92,7 +95,7 @@ public enum BackAttachmentsME implements StringIdentifiable {
     private final String name;
     private final int id;
 
-    public static final Codec<BackAttachmentsME> CODEC = StringIdentifiable.createBasicCodec(BackAttachmentsME::values);
+    public static final StringIdentifiable.EnumCodec<BackAttachmentsME> CODEC = StringIdentifiable.createCodec(BackAttachmentsME::values);
     public static final PacketCodec<ByteBuf, BackAttachmentsME> PACKET_CODEC = PacketCodecs.indexed(BY_ID, BackAttachmentsME::getId);
 
     BackAttachmentsME(int id, String name){
@@ -106,6 +109,11 @@ public enum BackAttachmentsME implements StringIdentifiable {
 
     public int getId() {
         return id;
+    }
+
+    // The item has the same name. Built-in ones like the skull spikes have none
+    public Optional<Item> getItem() {
+        return Registries.ITEM.getOptionalValue(MiddleEarth.id(name));
     }
 
 

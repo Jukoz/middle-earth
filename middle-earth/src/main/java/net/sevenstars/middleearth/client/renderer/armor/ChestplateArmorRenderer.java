@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.client.renderer.armor;
 
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.registry.tag.ItemTags;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.client.model.equipment.CustomChestplateModel;
@@ -10,6 +11,7 @@ import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.BackAttachmentDataComponent;
 import net.sevenstars.middleearth.item.utils.armor.ArmorModelsME;
 import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
@@ -64,7 +66,7 @@ public class ChestplateArmorRenderer implements ArmorRenderer {
 
             BackAttachmentDataComponent capeDataComponent = stack.get(DataComponentTypesME.BACK_ATTACHMENT_DATA);
             if (capeDataComponent != null) {
-                ChestplateAddonModel capeModel = ArmorModelsME.CustomBackAttachmentPairedModels.valueOf(capeDataComponent.backAttachment().getName().toUpperCase()).getModel().getArmoredModel();
+                ChestplateAddonModel capeModel = ArmorModelsME.CustomBackAttachmentPairedModels.of(capeDataComponent.backAttachment()).getModel().getArmoredModel();
                 capeModel.setVisible(false);
                 capeModel.body.visible = true;
                 capeModel.rightArm.visible = true;
@@ -73,12 +75,13 @@ public class ChestplateArmorRenderer implements ArmorRenderer {
                 capeModel.leftLeg.visible = true;
 
                 if (DyeablePiecesME.dyeableBackAttachments.containsKey(capeDataComponent.getBackAttachment())) {
-                    BackAttachmentRenderer.renderDyeableBackAttachment(matrices, queue, light, stack, capeModel, state, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + ".png"), true);
+                    CustomArmorRenderer.submit(matrices, queue, light, stack, capeModel, state, contextModel, RenderLayers.armorCutoutNoCull(Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + ".png")),
+                            BackAttachmentDataComponent.getColor(stack, DyedColorComponent.DEFAULT_COLOR), 0);
                     if (DyeablePiecesME.dyeableBackAttachments.get(capeDataComponent.backAttachment()).booleanValue()){
-                        CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, capeModel, state, null, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + "_overlay.png"));
+                        CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, capeModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + "_overlay.png"));
                     }
                 } else {
-                    CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, capeModel, state, null, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + ".png"));
+                    CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, capeModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + capeDataComponent.backAttachment().getName() + ".png"));
                 }}
         }
     }

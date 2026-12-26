@@ -11,7 +11,6 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.sevenstars.middleearth.features.inscription.recipe.InscriptionRecipe;
 
 import java.util.function.Supplier;
 

@@ -134,8 +134,9 @@ public class CustomLeavesBlock extends TintedParticleLeavesBlock {
 
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (stack.isOf(Items.BONE_MEAL) && state.isOf(WoodBlockSetRegistryME.MALLORN_SET.leaves)) {
-            world.setBlockState(pos, NatureBlockRegistryME.FLOWERING_MALLORN_LEAVES.getDefaultState());
+        if (stack.isOf(Items.BONE_MEAL) && state.isOf(WoodBlockSetRegistryME.MALLORN_SET.leaves) && player.canModifyBlocks()) {
+            world.setBlockState(pos, NatureBlockRegistryME.FLOWERING_MALLORN_LEAVES.getStateWithProperties(state));
+            stack.decrementUnlessCreative(1, player);
             return ActionResult.SUCCESS;
         }
         return super.onUseWithItem(stack, state, world, pos, player, hand, hit);

@@ -141,7 +141,7 @@ public class CaveTrollEntityModel extends EntityModel<CaveTrollEntityRenderState
             this.chaseAnimation.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, CaveTrollEntity.RUN_ANIMATION_SPEED, 2.0f);
         }
 
-        // Keep the arms raised for the slam while the legs walk
+        // Keep the arms raised for the smash while the legs walk
         if(state.smashingAnimationState.isRunning()) {
             this.rightArm.resetTransform();
             this.leftArm.resetTransform();

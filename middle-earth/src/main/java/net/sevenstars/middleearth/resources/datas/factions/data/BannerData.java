@@ -1,12 +1,12 @@
 package net.sevenstars.middleearth.resources.datas.factions.data;
 
 import com.google.gson.JsonParser;
+import net.minecraft.block.BannerBlock;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.block.entity.BannerPatterns;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -22,6 +22,7 @@ import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class BannerData {
@@ -112,16 +113,16 @@ public class BannerData {
     }
 
     public Optional<NbtCompound> getNbt() {
-        if(baseBannerColor == null || bannerPatternWithColors == null || bannerPatternWithColors.isEmpty())
+        if(baseBannerColor == null)
             return Optional.empty();
 
         NbtCompound nbt = new NbtCompound();
-        nbt.putString("base_color",  getBaseDye().name().toLowerCase());
+        nbt.putString("base_color",  getBaseDye().name().toLowerCase(Locale.ROOT));
         NbtList list = new NbtList();
         for(BannerPatternWithColor pattern : bannerPatternWithColors){
             NbtCompound compound = new NbtCompound();
             compound.putString("id", pattern.id.toString());
-            compound.putString("dye_color",  pattern.color.name().toLowerCase());
+            compound.putString("dye_color",  pattern.color.name().toLowerCase(Locale.ROOT));
             list.add(compound);
         }
         nbt.put("patterns", list);
@@ -162,7 +163,7 @@ public class BannerData {
             ));
         }
 
-        return formatBanner(new ItemStack(Items.WHITE_BANNER), builder.build(), text);
+        return formatBanner(new ItemStack(BannerBlock.getForColor(baseBannerColor)), builder.build(), text);
     }
 
     public static ItemStack formatBanner(ItemStack itemStack, BannerPatternsComponent bannerPatternsComponent, Text translationKey) {

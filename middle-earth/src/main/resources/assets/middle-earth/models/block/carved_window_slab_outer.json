@@ -1,0 +1,62 @@
+{
+	"parent": "middle-earth:block/vertical_column_slab_outer",
+	"textures": {
+		"particle": "#side"
+	},
+	"elements": [
+		{
+			"from": [8, 0, 8],
+			"to": [16, 16, 16],
+			"faces": {
+				"north": {"uv": [0, 0, 8, 16], "texture": "#side"},
+				"east": {"uv": [0, 0, 8, 16], "texture": "#side", "cullface": "east"},
+				"south": {"uv": [8, 0, 16, 16], "texture": "#side", "cullface": "south"},
+				"west": {"uv": [8, 0, 16, 16], "texture": "#side"},
+				"up": {"uv": [8, 8, 16, 16], "texture": "#end", "cullface": "up"},
+				"down": {"uv": [8, 0, 16, 8], "texture": "#end", "cullface": "down"}
+			}
+		},
+		{
+			"from": [8, 0, 8.05],
+			"to": [16, 16, 8.05],
+			"faces": {
+				"south": {"uv": [8, 0, 0, 16], "texture": "#side"}
+			}
+		},
+		{
+			"from": [15.95, 0, 8],
+			"to": [15.95, 16, 16],
+			"faces": {
+				"west": {"uv": [8, 0, 0, 16], "texture": "#side", "cullface": "east"}
+			}
+		},
+		{
+			"from": [8, 0, 15.95],
+			"to": [16, 16, 15.95],
+			"faces": {
+				"north": {"uv": [16, 0, 8, 16], "texture": "#side", "cullface": "south"}
+			}
+		},
+		{
+			"from": [8.05, 0, 8],
+			"to": [8.05, 16, 16],
+			"faces": {
+				"east": {"uv": [16, 0, 8, 16], "texture": "#side"}
+			}
+		},
+		{
+			"from": [8, 15.95, 8],
+			"to": [16, 15.95, 16],
+			"faces": {
+				"down": {"uv": [8, 16, 16, 8], "texture": "#end", "cullface": "up"}
+			}
+		},
+		{
+			"from": [8, 0.05, 8],
+			"to": [16, 0.05, 16],
+			"faces": {
+				"up": {"uv": [8, 8, 16, 0], "texture": "#end", "cullface": "down"}
+			}
+		}
+	]
+}

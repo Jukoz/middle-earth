@@ -14,6 +14,7 @@ import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
+import net.sevenstars.middleearth.enchantments.FarmlandMarks;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
@@ -30,7 +31,6 @@ import net.sevenstars.api.network.connections.ConnectionToClient;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.recipe.RecipeSerializerRegistryME;
 import net.sevenstars.middleearth.recipe.RecipesME;
-import net.sevenstars.middleearth.features.inscription.recipe.InscriptionWordBank;
 import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.RegistriesME;
@@ -107,9 +107,11 @@ public class MiddleEarth implements ModInitializer {
 		GenericBlockSetRegistryME.registerModBlockSets();
 
 		EnchantmentsME.registerModEnchantmentEffects();
+		Feature.load(FarmlandMarks.class);
 
 		RegistriesME.registerFuels();
 		RegistriesME.registerToolTipAppenders();
+		RegistriesME.registerDefaultItemComponents();
 		RegistriesME.registerFlammableBlocks();
 		RegistriesME.registerTillableBlocks();
 		RegistriesME.registerShovelPaths();
@@ -146,7 +148,6 @@ public class MiddleEarth implements ModInitializer {
 
 		CustomWorldGeneration.generateModWorldGen();
 		LootModifiers.modifyLootTables();
-		InscriptionWordBank.addWordsToBank();
 
 		// Dynamic Data
         DynamicRegistriesME.register();

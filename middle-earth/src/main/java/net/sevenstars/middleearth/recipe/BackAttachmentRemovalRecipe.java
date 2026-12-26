@@ -1,8 +1,5 @@
 package net.sevenstars.middleearth.recipe;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.DyedColorComponent;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.items.armor.CustomChestplateItem;
 import net.minecraft.item.ItemStack;
@@ -12,9 +9,7 @@ import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.SpecialCraftingRecipe;
 import net.minecraft.recipe.book.CraftingRecipeCategory;
 import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 
@@ -36,10 +31,7 @@ public class BackAttachmentRemovalRecipe extends SpecialCraftingRecipe {
             } else if (itemStack.getItem() instanceof ShearsItem) {
                 defaultedList.set(i, itemStack.copyWithCount(1));
             } else if (itemStack.get(DataComponentTypesME.BACK_ATTACHMENT_DATA) != null){
-                ItemStack backAttachment = new ItemStack(Registries.ITEM.get(Identifier.of(MiddleEarth.MOD_ID, itemStack.get(DataComponentTypesME.BACK_ATTACHMENT_DATA).backAttachment().getName())));
-                backAttachment.set(DataComponentTypesME.BACK_ATTACHMENT_DATA, itemStack.get(DataComponentTypesME.BACK_ATTACHMENT_DATA));
-                backAttachment.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(itemStack.get(DataComponentTypesME.BACK_ATTACHMENT_DATA).backAttachmentColor()));
-                defaultedList.set(i, backAttachment);
+                defaultedList.set(i, itemStack.get(DataComponentTypesME.BACK_ATTACHMENT_DATA).toStack());
             }
         }
 
@@ -57,6 +49,10 @@ public class BackAttachmentRemovalRecipe extends SpecialCraftingRecipe {
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() instanceof CustomChestplateItem && itemStack2.get(DataComponentTypesME.BACK_ATTACHMENT_DATA) != null) {
                     if (!itemStackChest.isEmpty()) {
+                        return false;
+                    }
+                    // Not every attachment has an item to give back
+                    if (itemStack2.get(DataComponentTypesME.BACK_ATTACHMENT_DATA).backAttachment().getItem().isEmpty()) {
                         return false;
                     }
                     itemStackChest = itemStack2;

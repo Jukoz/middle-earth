@@ -6,6 +6,7 @@ import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.item.FoodItemsME;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
@@ -44,6 +45,12 @@ public class ToughBerryBushBlock extends CustomPlantBlock
     public ToughBerryBushBlock(Settings settings) {
         super(settings);
         this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
+    }
+
+    // Forodwaith has no soil, only snow
+    @Override
+    protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
+        return super.canPlantOnTop(floor, world, pos) || floor.isOf(Blocks.SNOW_BLOCK);
     }
 
     @Override
@@ -85,7 +92,7 @@ public class ToughBerryBushBlock extends CustomPlantBlock
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         super.onEntityCollision(state, world, pos, entity, handler, bl);
-        if (entity instanceof LivingEntity && entity.getType() != EntitiesME.WARG || entity.getType() == EntityType.FOX || entity.getType() == EntityType.BAT) {
+        if (entity instanceof LivingEntity && entity.getType() != EntitiesME.WARG && entity.getType() != EntityType.FOX && entity.getType() != EntityType.BEE && entity.getType() != EntityType.BAT) {
             entity.slowMovement(state, new Vec3d(0.800000011920929, 0.75, 0.800000011920929));
             if (world instanceof ServerWorld) {
                 ServerWorld serverWorld = (ServerWorld)world;

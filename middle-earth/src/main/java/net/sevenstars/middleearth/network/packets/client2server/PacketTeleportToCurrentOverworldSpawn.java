@@ -5,7 +5,6 @@ import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.item.items.StarlightPhialItem;
 import net.sevenstars.api.network.contexts.ServerPacketContext;
 import net.sevenstars.api.network.packets.ClientToServerPacket;
-import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -34,16 +33,8 @@ public class PacketTeleportToCurrentOverworldSpawn extends ClientToServerPacket<
     public void process(ServerPacketContext context) {
         try{
             context.player().getEntityWorld().getServer().execute(() -> {
-                RaceUtil.reset(context.player());
-
-                if(DimensionRegistryME.isInMiddleEarth(context.player().getEntityWorld())){
+                if(ServerConfigME.ENABLE_RETURN_TO_OVERWORLD && DimensionRegistryME.isInMiddleEarth(context.player().getEntityWorld())){
                     DimensionRegistryME.teleportPlayerToOverworld(context.player());
-                    RaceUtil.reset(context.player());
-                    if(ServerConfigME.ENABLE_KEEP_RACE_ON_DIMENSION_SWAP){
-                        RaceUtil.initializeRace(context.player());
-                    } else {
-                        RaceUtil.reset(context.player());
-                    }
 
                     if(!context.player().isCreative() && context.player().getMainHandStack().getItem() instanceof StarlightPhialItem)
                         context.player().getStackInHand(Hand.MAIN_HAND).decrement(1);

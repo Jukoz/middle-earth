@@ -11,7 +11,6 @@ import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.item.ItemStack;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.client.renderer.ArmedEntityRenderStateAccess;
 import net.sevenstars.middleearth.entity.spider.EnwebbedFeatureRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,8 +26,7 @@ public abstract class PlayerEntityModelMixin extends BipedEntityModel<PlayerEnti
 
     @Inject(at = @At("TAIL"), method = "setAngles(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;)V")
     private <T extends PlayerEntityRenderState> void positionRightArm(PlayerEntityRenderState playerEntityRenderState, CallbackInfo ci) {
-        ArmedEntityRenderStateAccess renderStateAccess = ((ArmedEntityRenderStateAccess)playerEntityRenderState);
-        if(renderStateAccess.isRestrained()) {
+        if(playerEntityRenderState.getDataOrDefault(EnwebbedFeatureRenderer.RESTRAINED, false)) {
             restrainedAnimation();
         }
     }

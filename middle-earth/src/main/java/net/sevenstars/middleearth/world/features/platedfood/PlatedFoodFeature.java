@@ -41,7 +41,6 @@ public class PlatedFoodFeature extends Feature<PlatedFoodFeatureConfig> {
         if(blockEntity != null) {
             PlateBlockEntity plateBlockEntity = (PlateBlockEntity) blockEntity;
             plateBlockEntity.setLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, lootTableIdentifier), random.nextLong());
-            plateBlockEntity.setBlockPlaced();
             plateBlockEntity.generateItem((ServerWorld) structureWorldAccess);
         }
         return true;

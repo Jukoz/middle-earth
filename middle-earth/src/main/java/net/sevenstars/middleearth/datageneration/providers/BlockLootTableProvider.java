@@ -4,9 +4,14 @@ import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
+import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
+import net.minecraft.block.MultifaceBlock;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.Enchantments;
@@ -24,10 +29,15 @@ import net.minecraft.predicate.StatePredicate;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.util.math.Direction;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.block.special.LargeDoorBlock;
 import net.sevenstars.middleearth.block.special.RocksBlock;
+import net.sevenstars.middleearth.block.special.curtains.CurtainsBlock;
+import net.sevenstars.middleearth.block.special.statues.StatueBlock;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
+import net.sevenstars.middleearth.features.cooking.block.CandleLayeredCakeBlock;
+import net.sevenstars.middleearth.features.storage.block.wood_pile.WoodPileBlock;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.BlockDrops;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.CropDrops;
 import net.sevenstars.middleearth.datageneration.content.loot_tables.LeavesDrops;
@@ -95,6 +105,10 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                 addDrop(block, slabDrops(block));
             } else if (Registries.BLOCK.getId(block).getPath().equals("reinforced_scaffolding")) {
                 addDrop(block, drops(DecorativeItemsME.REINFORCED_SCAFFOLDING));
+            } else if (block instanceof CurtainsBlock) {
+                addDrop(block, curtainDrops(block));
+            } else if (block instanceof ChestBlock || block instanceof BarrelBlock || block instanceof WoodPileBlock) {
+                addDrop(block, nameableContainerDrops(block));
             } else {
                 // TODO : crashes during Datagen
                 if (block == null) continue;
@@ -138,6 +152,10 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             addPottedPlantDrops(pot);
         }
 
+        for (Block block : Registries.BLOCK) {
+            if (block instanceof CandleLayeredCakeBlock cake) addDrop(cake, candleCakeDrops(cake.getCandle()));
+        }
+
         addDrop(NatureBlockRegistryME.CAMPION, shortPlantDrops(NatureBlockRegistryME.CAMPION));
         addDrop(NatureBlockRegistryME.BLUE_BIGLEAF_HYDRANGEA, shortPlantDrops(NatureBlockRegistryME.BLUE_BIGLEAF_HYDRANGEA));
         addDrop(NatureBlockRegistryME.PINK_BIGLEAF_HYDRANGEA, shortPlantDrops(NatureBlockRegistryME.PINK_BIGLEAF_HYDRANGEA));
@@ -155,6 +173,10 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
 
         addDrop(NatureBlockRegistryME.BRACKEN, shortPlantDrops(NatureBlockRegistryME.BRACKEN));
         addDrop(NatureBlockRegistryME.GIANT_BUTTERBUR, shortPlantDrops(NatureBlockRegistryME.GIANT_BUTTERBUR));
+
+        addDrop(NatureBlockRegistryME.HOGWEED, shortPlantDrops(NatureBlockRegistryME.HOGWEED));
+        addDrop(NatureBlockRegistryME.HOBBIT_SUNFLOWERS, dropsWithProperty(NatureBlockRegistryME.HOBBIT_SUNFLOWERS, TallPlantBlock.HALF, DoubleBlockHalf.LOWER));
+        addDrop(NatureBlockRegistryME.CLOVERS, segmentedDrops(NatureBlockRegistryME.CLOVERS));
 
         for (Block block : TintableCrossModel.grassLikeBlocks) {
             addDrop(block, shortPlantDrops(block));
@@ -207,6 +229,18 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             addDropWithSilkTouch(pane.pane());
             addDropWithSilkTouch(pane.glass());
         }
+
+        addDrop(NatureBlockRegistryME.STICKY_ICE, multifaceGrowthDrops(NatureBlockRegistryME.STICKY_ICE));
+        addDrop(NatureBlockRegistryME.STICKY_SNOW, multifaceGrowthDrops(NatureBlockRegistryME.STICKY_SNOW));
+
+        addDrop(DecorativeBlockRegistryME.DIORITE_STATUE, dropsWithProperty(DecorativeBlockRegistryME.DIORITE_STATUE, StatueBlock.HALF, DoubleBlockHalf.LOWER));
+        addDrop(DecorativeBlockRegistryME.GABBRO_STATUE, dropsWithProperty(DecorativeBlockRegistryME.GABBRO_STATUE, StatueBlock.HALF, DoubleBlockHalf.LOWER));
+        addDrop(DecorativeBlockRegistryME.ZIGILABAN_STATUE, dropsWithProperty(DecorativeBlockRegistryME.ZIGILABAN_STATUE, StatueBlock.HALF, DoubleBlockHalf.LOWER));
+
+        addDropWithSilkTouch(NatureBlockRegistryME.SHELOBITE_LARVA_EGG);
+        addDropWithSilkTouch(NatureBlockRegistryME.HANGING_SHELOBITE_LARVA_EGG);
+
+        addVinePlantDrop(NatureBlockRegistryME.WILLOW_VINES, NatureBlockRegistryME.WILLOW_VINES);
 
         cobbleDrops(BlockRegistryME.STONE_MYCELIUM, Blocks.COBBLESTONE);
 
@@ -282,6 +316,16 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         return LootTable.builder().pool(
                 LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(this.applyExplosionDecay(drop, ItemEntry.builder(drop).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)).conditionally(BlockStatePropertyLootCondition.builder(drop).properties(StatePredicate.Builder.create().exactMatch(VerticalSlabBlock.DOUBLE, true)))))));
+    }
+
+    // multifaceGrowthDrops without up and down, which curtains don't have
+    public LootTable.Builder curtainDrops(Block drop) {
+        return LootTable.builder().pool(
+                LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(this.applyExplosionDecay(drop, ItemEntry.builder(drop)
+                                .apply(Direction.Type.HORIZONTAL, direction -> SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F), true)
+                                        .conditionally(BlockStatePropertyLootCondition.builder(drop).properties(StatePredicate.Builder.create().exactMatch(MultifaceBlock.getProperty(direction), true))))
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(-1.0F), true)))));
     }
 
     public void cobbleDrops(Block stoneBlock, Block cobbledBlock) {

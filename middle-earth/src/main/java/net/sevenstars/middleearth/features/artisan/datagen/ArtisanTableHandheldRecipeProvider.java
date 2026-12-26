@@ -1,37 +1,28 @@
 package net.sevenstars.middleearth.features.artisan.datagen;
 
-import net.sevenstars.middleearth.datageneration.providers.recipes.RecipeProvider;
-
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.impl.recipe.ingredient.builtin.ComponentsIngredient;
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.criterion.InventoryChangedCriterion;
 import net.minecraft.block.Blocks;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.data.recipe.RecipeExporter;
 import net.minecraft.data.recipe.RecipeGenerator;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.equipment.trim.ArmorTrim;
-import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
-import net.minecraft.item.equipment.trim.ArmorTrimPattern;
 import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.book.RecipeCategory;
 import net.minecraft.registry.*;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.features.artisan.datagen.ArtisanTableRecipeJsonBuilder;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
-import net.sevenstars.middleearth.item.utils.SmithingTrimPatternsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 
 import java.util.Optional;
@@ -40,54 +31,17 @@ import java.util.concurrent.CompletableFuture;
 import static net.minecraft.data.recipe.RecipeGenerator.conditionsFromPredicates;
 import static net.minecraft.data.recipe.RecipeGenerator.hasItem;
 
-public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
+public class ArtisanTableHandheldRecipeProvider extends ArtisanTableRecipeProvider {
     private final int XP_MEDIUM_SHIELD = 2;
     private final int XP_HEAVY_SHIELD = 4;
-    private final CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup;
 
     public ArtisanTableHandheldRecipeProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
         super(output, registriesFuture);
-
-        this.registryLookup = registriesFuture;
     }
 
     @Override
     public String getName() {
         return "ArtisanTableHandheldRecipes";
-    }
-
-    public RegistryWrapper.Impl<ArmorTrimMaterial> getArmorTrimMaterialsRegistry(){
-        RegistryWrapper.Impl<ArmorTrimMaterial> armorTrimMaterialsRegistry;
-
-        try {
-            armorTrimMaterialsRegistry = registryLookup.get().getOrThrow(RegistryKeys.TRIM_MATERIAL);
-        } catch (Exception ignored) {
-            throw new IllegalStateException("Data generation without registries failed!");
-        }
-        return armorTrimMaterialsRegistry;
-    }
-
-    public RegistryWrapper.Impl<ArmorTrimPattern> getArmorTrimPatternsRegistry(){
-        RegistryWrapper.Impl<ArmorTrimPattern> armorTrimPatternsRegistry;
-
-        try {
-            armorTrimPatternsRegistry = registryLookup.get().getOrThrow(RegistryKeys.TRIM_PATTERN);
-        } catch (Exception ignored) {
-            throw new IllegalStateException("Data generation without registries failed!");
-        }
-        return armorTrimPatternsRegistry;
-    }
-
-    public RegistryEntry<ArmorTrimPattern> getPattern(){
-        return getArmorTrimPatternsRegistry().getOrThrow(SmithingTrimPatternsME.SMITHING_PART);
-    }
-    
-    public Identifier getMetalIdentifier(MetalTypes metal){
-        if (metal.isVanilla()){
-            return Identifier.of(metal.getName());
-        } else {
-            return Identifier.of(MiddleEarth.MOD_ID, metal.getName());
-        }
     }
 
     @Override
@@ -402,33 +356,19 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                 //endregion
 
                 //region SHIELDS
-                ItemStack ironShieldBorder = new ItemStack(ResourceItemsME.SHIELD_BORDER);
-                ironShieldBorder.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                        Identifier.of(MetalTypes.IRON.getName()))), getPattern()));
+                ItemStack ironShieldBorder = part(ResourceItemsME.SHIELD_BORDER, MetalTypes.IRON);
 
-                ItemStack bronzeShieldBorder = new ItemStack(ResourceItemsME.SHIELD_BORDER);
-                bronzeShieldBorder.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                        Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BRONZE.getName()))), getPattern()));
+                ItemStack bronzeShieldBorder = part(ResourceItemsME.SHIELD_BORDER, MetalTypes.BRONZE);
 
-                ItemStack crudeShieldBorder = new ItemStack(ResourceItemsME.SHIELD_BORDER);
-                crudeShieldBorder.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                        Identifier.of(MiddleEarth.MOD_ID, MetalTypes.CRUDE.getName()))), getPattern()));
+                ItemStack crudeShieldBorder = part(ResourceItemsME.SHIELD_BORDER, MetalTypes.CRUDE);
 
-                ItemStack steelShieldPlate = new ItemStack(ResourceItemsME.SHIELD_PLATE);
-                steelShieldPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                        Identifier.of(MiddleEarth.MOD_ID, MetalTypes.STEEL.getName()))), getPattern()));
+                ItemStack steelShieldPlate = part(ResourceItemsME.SHIELD_PLATE, MetalTypes.STEEL);
 
-                ItemStack edhelSteelShieldPlate = new ItemStack(ResourceItemsME.SHIELD_PLATE);
-                edhelSteelShieldPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                        Identifier.of(MiddleEarth.MOD_ID, MetalTypes.EDHEL_STEEL.getName()))), getPattern()));
+                ItemStack edhelSteelShieldPlate = part(ResourceItemsME.SHIELD_PLATE, MetalTypes.EDHEL_STEEL);
 
-                ItemStack khazadSteelShieldPlate = new ItemStack(ResourceItemsME.SHIELD_PLATE);
-                khazadSteelShieldPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                        Identifier.of(MiddleEarth.MOD_ID, MetalTypes.KHAZAD_STEEL.getName()))), getPattern()));
+                ItemStack khazadSteelShieldPlate = part(ResourceItemsME.SHIELD_PLATE, MetalTypes.KHAZAD_STEEL);
 
-                ItemStack burzumSteelShieldPlate = new ItemStack(ResourceItemsME.SHIELD_PLATE);
-                burzumSteelShieldPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                        Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BURZUM_STEEL.getName()))), getPattern()));
+                ItemStack burzumSteelShieldPlate = part(ResourceItemsME.SHIELD_PLATE, MetalTypes.BURZUM_STEEL);
 
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, Items.SHIELD.getDefaultStack(), "medium_shield", DispositionType.NEUTRAL, XP_MEDIUM_SHIELD)
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of("planks")))
@@ -897,7 +837,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                                 conditionsFromItem(ResourceItemsME.SHIELD_BORDER))
                         .offerTo(exporter, Registries.ITEM.getId(WeaponItemsME.WOODLAND_REALM_SCOUT_BRONZE_SHIELD).getPath() + "_artisan");
 
-                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.GALADHRIM_SHIELD.getDefaultStack(), "heavy_shield", DispositionType.GOOD, XP_HEAVY_SHIELD)
+                ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, WeaponItemsME.WOODLAND_REALM_HEAVY_SHIELD.getDefaultStack(), "heavy_shield", DispositionType.GOOD, XP_HEAVY_SHIELD)
                         .input(ResourceItemsME.EDHEL_STEEL_NUGGET)
                         .input(Items.BROWN_DYE)
                         .input(ResourceItemsME.EDHEL_STEEL_NUGGET)
@@ -1737,21 +1677,11 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableSwordRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, Item stick, ItemStack output, boolean noble, DispositionType dispositionType) {
-        ItemStack blade = new ItemStack(ResourceItemsME.BLADE);
-        blade.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                getMetalIdentifier(metal))), getPattern()));
+        ItemStack blade = part(ResourceItemsME.BLADE, metal);
 
-        ItemStack swordHilt = new ItemStack(ResourceItemsME.SWORD_HILT);
+        ItemStack swordHilt = part(ResourceItemsME.SWORD_HILT, noble ? MetalTypes.GOLD : metal);
         int xp = getXpFor(metal);
-
-        if (!noble) {
-            swordHilt.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    getMetalIdentifier(metal))), getPattern()));
-        } else {
-            swordHilt.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
-            xp++;
-        }
+        if (noble) xp++;
 
         ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "sword", dispositionType, xp)
                 .componentInput(new ComponentsIngredient(Ingredient.ofItems(blade.getItem()), blade.getComponentChanges()))
@@ -1767,21 +1697,11 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableLongswordRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, Item stick, ItemStack output, boolean noble, DispositionType dispositionType) {
-        ItemStack longBlade = new ItemStack(ResourceItemsME.LONG_BLADE);
-        longBlade.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                getMetalIdentifier(metal))), getPattern()));
+        ItemStack longBlade = part(ResourceItemsME.LONG_BLADE, metal);
 
-        ItemStack swordHilt = new ItemStack(ResourceItemsME.SWORD_HILT);
+        ItemStack swordHilt = part(ResourceItemsME.SWORD_HILT, noble ? MetalTypes.GOLD : metal);
         int xp = (int) (getXpFor(metal) * 1.5f);
-
-        if (!noble) {
-            swordHilt.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    getMetalIdentifier(metal))), getPattern()));
-        } else {
-            swordHilt.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
-            xp++;
-        }
+        if (noble) xp++;
 
         ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "sword", dispositionType, xp)
                 .componentInput(new ComponentsIngredient(Ingredient.ofItems(longBlade.getItem()), longBlade.getComponentChanges()))
@@ -1797,21 +1717,11 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableDaggerRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, Item stick, ItemStack output, boolean noble, DispositionType dispositionType) {
-        ItemStack shortBlade = new ItemStack(ResourceItemsME.SHORT_BLADE);
-        shortBlade.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                getMetalIdentifier(metal))), getPattern()));
+        ItemStack shortBlade = part(ResourceItemsME.SHORT_BLADE, metal);
 
-        ItemStack swordHilt = new ItemStack(ResourceItemsME.SWORD_HILT);
+        ItemStack swordHilt = part(ResourceItemsME.SWORD_HILT, noble ? MetalTypes.GOLD : metal);
         int xp = (int) (getXpFor(metal) * 0.5f);
-
-        if (!noble) {
-            swordHilt.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    getMetalIdentifier(metal))), getPattern()));
-        } else {
-            swordHilt.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
-            xp++;
-        }
+        if (noble) xp++;
 
         ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "sword", dispositionType, xp)
                 .componentInput(new ComponentsIngredient(Ingredient.ofItems(shortBlade.getItem()), shortBlade.getComponentChanges()))
@@ -1827,9 +1737,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableSpearRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, Item stick, ItemStack output, boolean noble, DispositionType dispositionType) {
-        ItemStack blade = new ItemStack(ResourceItemsME.SHORT_BLADE);
-        blade.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                getMetalIdentifier(metal))), getPattern()));
+        ItemStack blade = part(ResourceItemsME.SHORT_BLADE, metal);
         int xp = (int) (getXpFor(metal) * 0.5f);
 
         if (!noble) {
@@ -1841,10 +1749,8 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                             conditionsFromItem(blade.getItem(), itemLookup))
                     .offerTo(exporter);
         } else {
-            ItemStack rod = new ItemStack(ResourceItemsME.ROD);
             xp++;
-            rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
+            ItemStack rod = part(ResourceItemsME.ROD, MetalTypes.GOLD);
             ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "spear", dispositionType, xp)
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(blade.getItem()), blade.getComponentChanges()))
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
@@ -1869,9 +1775,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableNobleBowRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, ItemStack output, DispositionType dispositionType) {
-        ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-        rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
+        ItemStack rod = part(ResourceItemsME.ROD, MetalTypes.GOLD);
         ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "bow", dispositionType, XP_MEDIUM_SHIELD)
                 .input(Items.STICK)
                 .input(Items.STRING)
@@ -1898,9 +1802,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableNobleLongbowRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, ItemStack output, DispositionType dispositionType) {
-        ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-        rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
+        ItemStack rod = part(ResourceItemsME.ROD, MetalTypes.GOLD);
         ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "bow", dispositionType, 2)
                 .input(TagKey.of(RegistryKeys.ITEM, Identifier.of("wooden_fences")))
                 .input(Items.STRING)
@@ -1914,9 +1816,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableCrossbowRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, ItemStack output, DispositionType dispositionType) {
-        ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-        rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MetalTypes.IRON.getName()))), getPattern()));
+        ItemStack rod = part(ResourceItemsME.ROD, MetalTypes.IRON);
 
         ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "crossbow", dispositionType, 2)
                 .input(Items.STICK)
@@ -1932,9 +1832,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableNobleCrossbowRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, ItemStack output, DispositionType dispositionType) {
-        ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-        rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
+        ItemStack rod = part(ResourceItemsME.ROD, MetalTypes.GOLD);
 
         ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "crossbow", dispositionType, 2)
                 .input(Items.STICK)
@@ -1950,15 +1848,11 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTablePickaxeRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, ItemStack output, Optional<MetalTypes> rodMetal, DispositionType dispositionType) {
-        ItemStack pickaxeHead = new ItemStack(ResourceItemsME.PICKAXE_HEAD);
-        pickaxeHead.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                getMetalIdentifier(metal))), getPattern()));
+        ItemStack pickaxeHead = part(ResourceItemsME.PICKAXE_HEAD, metal);
         int xp = (int) (getXpFor(metal) * 1.5f);
 
         if (rodMetal.isPresent()){
-            ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-            rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    getMetalIdentifier(rodMetal.get()))), getPattern()));
+            ItemStack rod = part(ResourceItemsME.ROD, rodMetal.get());
             ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "pickaxe", dispositionType, xp)
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(pickaxeHead.getItem()), pickaxeHead.getComponentChanges()))
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
@@ -1982,16 +1876,12 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableAxeRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, Item stick, ItemStack output, boolean noble, Optional<MetalTypes> rodMetal, DispositionType dispositionType) {
-        ItemStack axeHead = new ItemStack(ResourceItemsME.AXE_HEAD);
-        axeHead.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                getMetalIdentifier(metal))), getPattern()));
+        ItemStack axeHead = part(ResourceItemsME.AXE_HEAD, metal);
         int xp = (int) (getXpFor(metal) * 1.5f);
 
         if (!noble){
             if (rodMetal.isPresent()){
-                ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-                rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                        getMetalIdentifier(rodMetal.get()))), getPattern()));
+                ItemStack rod = part(ResourceItemsME.ROD, rodMetal.get());
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "axe", dispositionType, xp)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(axeHead.getItem()), axeHead.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
@@ -2009,9 +1899,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
                         .offerTo(exporter);
             }
         } else {
-            ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-            rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
+            ItemStack rod = part(ResourceItemsME.ROD, MetalTypes.GOLD);
             ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "axe", dispositionType, xp + 1)
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(axeHead.getItem()), axeHead.getComponentChanges()))
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
@@ -2023,15 +1911,11 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableShovelRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, ItemStack output, Optional<MetalTypes> rodMetal, DispositionType dispositionType) {
-        ItemStack shovelHead = new ItemStack(ResourceItemsME.SHOVEL_HEAD);
-        shovelHead.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                getMetalIdentifier(metal))), getPattern()));
+        ItemStack shovelHead = part(ResourceItemsME.SHOVEL_HEAD, metal);
         int xp = (int) (getXpFor(metal) * 0.5f);
 
         if (rodMetal.isPresent()){
-            ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-            rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    getMetalIdentifier(rodMetal.get()))), getPattern()));
+            ItemStack rod = part(ResourceItemsME.ROD, rodMetal.get());
             ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "shovel", dispositionType, xp)
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(shovelHead.getItem()), shovelHead.getComponentChanges()))
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
@@ -2051,15 +1935,11 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableHoeRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, ItemStack output, Optional<MetalTypes> rodMetal, DispositionType dispositionType) {
-        ItemStack hoeHead = new ItemStack(ResourceItemsME.HOE_HEAD);
-        hoeHead.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                getMetalIdentifier(metal))), getPattern()));
+        ItemStack hoeHead = part(ResourceItemsME.HOE_HEAD, metal);
         int xp = getXpFor(metal);
 
         if (rodMetal.isPresent()){
-            ItemStack rod = new ItemStack(ResourceItemsME.ROD);
-            rod.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                    getMetalIdentifier(rodMetal.get()))), getPattern()));
+            ItemStack rod = part(ResourceItemsME.ROD, rodMetal.get());
             
             ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "hoe", dispositionType, xp)
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(hoeHead.getItem()), hoeHead.getComponentChanges()))
@@ -2080,9 +1960,7 @@ public class ArtisanTableHandheldRecipeProvider extends RecipeProvider {
     }
 
     private void createArtisanTableChiselRecipe(RegistryEntryLookup<Item> itemLookup, RecipeExporter exporter, MetalTypes metal, Item nugget, ItemStack output) {
-        ItemStack shortBlade = new ItemStack(ResourceItemsME.SHORT_BLADE);
-        shortBlade.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-            getMetalIdentifier(metal))), getPattern()));
+        ItemStack shortBlade = part(ResourceItemsME.SHORT_BLADE, metal);
         int xp = (int) (getXpFor(metal) * 0.5f);
 
         ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "chisel", DispositionType.NEUTRAL, xp)

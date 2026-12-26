@@ -18,6 +18,13 @@ public class StoneTrollRenderer extends MobEntityRenderer<StoneTrollEntity, Trol
     public TrollEntityRenderState createRenderState() {
         return new TrollEntityRenderState();
     }
+
+    @Override
+    public void updateRenderState(StoneTrollEntity troll, TrollEntityRenderState state, float tickProgress) {
+        super.updateRenderState(troll, state, tickProgress);
+        state.copyAnimationStates(troll);
+    }
+
     @Override
     public Identifier getTexture(TrollEntityRenderState state) {
         return Identifier.of(MiddleEarth.MOD_ID, PATH);

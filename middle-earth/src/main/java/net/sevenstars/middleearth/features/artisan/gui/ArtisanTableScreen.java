@@ -122,15 +122,17 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
         titleY -= 1;
 
         (this.handler).addListener(this);
-        changeTab();
-
-        this.armorStand = new ArmorStandEntity(this.client.world, 0.0, 0.0, 0.0);
-        this.armorStand.setHideBasePlate(true);
-        this.armorStand.setShowArms(true);
-        this.armorStand.bodyYaw = 210.0f;
-        this.armorStand.setPitch(25.0f);
-        this.armorStand.headYaw = this.armorStand.getYaw();
-        this.armorStand.lastHeadYaw = this.armorStand.getYaw();
+        // Resizing the window runs this again
+        if (this.armorStand == null) {
+            changeTab();
+            this.armorStand = new ArmorStandEntity(this.client.world, 0.0, 0.0, 0.0);
+            this.armorStand.setHideBasePlate(true);
+            this.armorStand.setShowArms(true);
+            this.armorStand.bodyYaw = 210.0f;
+            this.armorStand.setPitch(25.0f);
+            this.armorStand.headYaw = this.armorStand.getYaw();
+            this.armorStand.lastHeadYaw = this.armorStand.getYaw();
+        }
         this.equipArmorStand((this.handler).getSlot(9).getStack());
     }
 
@@ -222,8 +224,6 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-
         super.render(context, mouseX, mouseY, delta);
 
         for (ArtisanTableTab category : this.categories) {
@@ -342,9 +342,9 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
                 }
             }
 
-            i = this.x + 119;
-            j = this.y + 9;
-            if (mouseX >= (double)i && mouseX < (double)(i + 12) && mouseY >= (double)j && mouseY < (double)(j + 54)) {
+            i = this.x + 143;
+            j = this.y + 15;
+            if (mouseX >= (double)i && mouseX < (double)(i + 12) && mouseY >= (double)j && mouseY < (double)(j + 56)) {
                 this.mouseClicked = true;
             }
         }
@@ -387,7 +387,7 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     }
 
     private void onInventoryChange() {
-        if (!canCraft()) {
+        if (!shouldScroll()) {
             this.scrollAmount = 0.0F;
             this.scrollOffset = 0;
         }

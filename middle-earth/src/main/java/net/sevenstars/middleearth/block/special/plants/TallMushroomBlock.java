@@ -18,12 +18,7 @@ public class TallMushroomBlock extends TallPlantBlock {
             BlockState blockState = world.getBlockState(pos.down());
             return blockState.isOf(this) && blockState.get(HALF) == DoubleBlockHalf.LOWER;
         }
-        if (state.isIn(BlockTags.MUSHROOM_GROW_BLOCK)) {
-            return true;
-        }
-        BlockPos floor = pos.down();
-        boolean dark = world.getBaseLightLevel(floor, 0) < 13;
-        boolean opaque = world.getBlockState(floor).isOpaqueFullCube();
-        return dark & opaque;
+        BlockState floor = world.getBlockState(pos.down());
+        return floor.isIn(BlockTags.MUSHROOM_GROW_BLOCK) || world.getBaseLightLevel(pos, 0) < 13 && floor.isOpaqueFullCube();
     }
 }

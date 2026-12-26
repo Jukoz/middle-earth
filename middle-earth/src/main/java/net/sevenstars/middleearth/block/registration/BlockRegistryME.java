@@ -1,53 +1,42 @@
 package net.sevenstars.middleearth.block.registration;
 
-import net.sevenstars.middleearth.features.cooking.block.CandleLayeredCakeBlock;
-import net.sevenstars.middleearth.features.cooking.block.LayeredCakeBlock;
-
 import net.sevenstars.middleearth.common.registration.BlockRegistrar;
 import net.sevenstars.middleearth.common.registration.RegistrationLists;
 import net.minecraft.block.OxidizablePaneBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.*;
 import net.sevenstars.middleearth.block.special.dirts.CustomFarmlandBlock;
 import net.sevenstars.middleearth.block.special.dirts.CustomGrassBlock;
 import net.sevenstars.middleearth.block.special.dirts.CustomPathBlock;
 import net.sevenstars.middleearth.block.special.gemstones.CustomBuddingGemBlock;
-import net.sevenstars.middleearth.block.special.pointedBlocks.PointedDolomiteBlock;
-import net.sevenstars.middleearth.block.special.pointedBlocks.PointedGalonnBlock;
-import net.sevenstars.middleearth.block.special.pointedBlocks.PointedIzherabanBlock;
-import net.sevenstars.middleearth.block.special.pointedBlocks.PointedLimestoneBlock;
+import net.sevenstars.middleearth.block.special.pointedBlocks.PointedStoneBlock;
+import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.minecraft.block.*;
 import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.ColorCode;
-import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class BlockRegistryME {
     public static final float DIRT_STRENGTH = 0.6f;
     public static final float SLAB_RESISTANCE = 6.0f; // From explosions
 
-    public static final Block POINTED_DOLOMITE = registerStoneBlock("pointed_dolomite",
-            PointedDolomiteBlock::new,AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
-    public static final Block POINTED_LIMESTONE = registerStoneBlock("pointed_limestone",
-            PointedLimestoneBlock::new,AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
-    public static final Block POINTED_IZHERABAN = registerStoneBlock("pointed_izheraban",
-            PointedIzherabanBlock::new,AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
-    public static final Block POINTED_GALONN = registerStoneBlock("pointed_galonn",
-            PointedGalonnBlock::new,AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
+    public static final Block POINTED_DOLOMITE = registerPointedStone("pointed_dolomite", () -> StoneBlockSetRegistryME.DOLOMITE_SET.baseBlocks.base());
+    public static final Block POINTED_LIMESTONE = registerPointedStone("pointed_limestone", () -> StoneBlockSetRegistryME.LIMESTONE_SET.baseBlocks.base());
+    public static final Block POINTED_IZHERABAN = registerPointedStone("pointed_izheraban", () -> StoneBlockSetRegistryME.IZHERABAN_SET.baseBlocks.base());
+    public static final Block POINTED_GALONN = registerPointedStone("pointed_galonn", () -> StoneBlockSetRegistryME.GALONN_SET.baseBlocks.base());
 
     public static final Block BLACK_WATTLE_TRAPDOOR = registerWoodBlock("black_wattle_trapdoor",
             (settings) -> new TrapdoorBlock(BlockSetType.OAK, settings), AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR), true);
@@ -771,6 +760,10 @@ public class BlockRegistryME {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.BLOCK, name));
 
         return Registry.register(Registries.BLOCK, BlockRegistryME.keyOfBlock(name), block);
+    }
+
+    private static Block registerPointedStone(String name, Supplier<Block> base) {
+        return registerStoneBlock(name, settings -> new PointedStoneBlock(base, settings), AbstractBlock.Settings.copy(Blocks.POINTED_DRIPSTONE).ticksRandomly().strength(1.5F, 3.0F).dynamicBounds().offset(AbstractBlock.OffsetType.XZ).pistonBehavior(PistonBehavior.DESTROY).solidBlock(Blocks::never), false);
     }
 
     public static Block registerStoneBlock(String name, Function<AbstractBlock.Settings, Block> factory, AbstractBlock.Settings settings, boolean drop) {

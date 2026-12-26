@@ -4,7 +4,6 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.api.network.contexts.ServerPacketContext;
 import net.sevenstars.api.network.packets.ClientToServerPacket;
@@ -44,10 +43,7 @@ public class PacketTeleportToCurrentSpawn extends ClientToServerPacket<PacketTel
                     SpawnData spawnData = PlayerDataService.getPlayerSpawnData(context.player(), context.player().getEntityWorld());
                     if(spawnData == null)
                         return;
-                    BlockPos spawnCoordinates = spawnData.getBlockPos();
-                    if(spawnCoordinates != null)
-                        DimensionRegistryME.teleportPlayerToMe(context.player(), spawnCoordinates.toCenterPos(), true, welcomeNeeded);
-
+                    DimensionRegistryME.teleportToSpawn(context.player(), spawnData.getBlockPos(), welcomeNeeded);
                 }
             });
         } catch (Exception e){

@@ -116,7 +116,7 @@ public class ReinforcedChestBlockEntity extends ChestBlockEntity {
 
     @Override
     protected Text getContainerName() {
-        return super.getContainerName();
+        return Text.translatable("screen." + MiddleEarth.MOD_ID + ".reinforced_chest" );
     }
 
     @Override
@@ -127,10 +127,5 @@ public class ReinforcedChestBlockEntity extends ChestBlockEntity {
     @Override
     public void markDirty() {
         super.markDirty();
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return Text.translatable("screen." + MiddleEarth.MOD_ID + ".reinforced_chest" );
     }
 }

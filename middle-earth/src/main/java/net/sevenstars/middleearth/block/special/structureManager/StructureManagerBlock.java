@@ -83,16 +83,21 @@ public class StructureManagerBlock extends BlockWithEntity implements BlockEntit
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        return openScreen(state, world, pos, player);
+    }
+
+    public static ActionResult openScreen(BlockState state, World world, BlockPos pos, PlayerEntity player) {
+        if(!player.isCreativeLevelTwoOp()) {
+            return ActionResult.PASS;
+        }
         if (world.isClient()) {
             return ActionResult.SUCCESS;
-        } else if(player.isCreative() && player.isCreativeLevelTwoOp()) {
-            NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
-            if(screenHandlerFactory != null) {
-                player.openHandledScreen(screenHandlerFactory);
-            }
-            return ActionResult.CONSUME;
         }
-        return ActionResult.FAIL;
+        NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
+        if(screenHandlerFactory != null) {
+            player.openHandledScreen(screenHandlerFactory);
+        }
+        return ActionResult.CONSUME;
     }
 
     @Nullable

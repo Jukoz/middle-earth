@@ -71,11 +71,7 @@ public class CustomWaterloggableTallPlantBlock extends TallPlantBlock implements
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos());
         World world = ctx.getWorld();
         if(blockPos.getY() < world.getTopYInclusive() - 1 && world.getBlockState(blockPos.up()).canReplace(ctx)){
-            if(blockState.isOf(Blocks.WATER)){
-                return this.getDefaultState().with(WATERLOGGED, true);
-            } else{
-                return this.getDefaultState();
-            }
+            return this.getDefaultState().with(WATERLOGGED, blockState.getFluidState().getFluid() == Fluids.WATER);
         } else {
             return null;
         }

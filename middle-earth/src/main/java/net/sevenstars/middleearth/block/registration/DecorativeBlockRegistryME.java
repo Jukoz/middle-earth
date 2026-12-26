@@ -1,15 +1,11 @@
 package net.sevenstars.middleearth.block.registration;
 
-import net.sevenstars.middleearth.features.storage.block.CrateBlock;
-import net.sevenstars.middleearth.features.storage.block.ThinBarrelBlock;
-
 import net.sevenstars.middleearth.common.registration.BlockRegistrar;
 import net.minecraft.block.piston.PistonBehavior;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.*;
 import net.sevenstars.middleearth.block.special.artefact.arkenstone.ArkenstoneBlock;
 import net.sevenstars.middleearth.block.special.artefact.arkenstone.ArkenstoneWallBlock;
-import net.sevenstars.middleearth.features.artisan.block.ArtisanTable;
 import net.sevenstars.middleearth.block.special.beds.CustomBedBlock;
 import net.sevenstars.middleearth.block.special.candles.*;
 import net.sevenstars.middleearth.block.special.curtains.CurtainsBlock;
@@ -17,14 +13,10 @@ import net.sevenstars.middleearth.block.special.curtains.SmallCurtainsBlock;
 import net.sevenstars.middleearth.block.special.doors.*;
 import net.sevenstars.middleearth.block.special.fireBlocks.*;
 import net.sevenstars.middleearth.block.special.fire_of_orthanc.FireOfOrthancBlock;
-import net.sevenstars.middleearth.features.inscription.block.InscriptionTableblock;
-import net.sevenstars.middleearth.features.cooking.block.plate.PlateBlock;
 import net.sevenstars.middleearth.block.special.pots.AmphoraBlock;
 import net.sevenstars.middleearth.block.special.pots.FatPotBlock;
 import net.sevenstars.middleearth.block.special.pots.JarBlock;
 import net.sevenstars.middleearth.block.special.pots.JugBlock;
-import net.sevenstars.middleearth.features.storage.block.reinforcedChest.ReinforcedChestBlock;
-import net.sevenstars.middleearth.features.storage.block.sack.SackBlock;
 import net.sevenstars.middleearth.block.special.skull.OldSkullBlock;
 import net.sevenstars.middleearth.block.special.statues.FlipStatueBlock;
 import net.sevenstars.middleearth.block.special.statues.StatueBlock;
@@ -34,59 +26,62 @@ import net.sevenstars.middleearth.block.special.toggeable_lights.*;
 import net.sevenstars.middleearth.block.special.torches.METorchBlock;
 import net.sevenstars.middleearth.block.special.torches.MEWallTorchBlock;
 import net.sevenstars.middleearth.block.special.torches.OrcSconceBlock;
-import net.sevenstars.middleearth.features.storage.block.wood_pile.WoodPileBlock;
-import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.minecraft.block.*;
 import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.DyeColor;
-import net.sevenstars.middleearth.registries.RegistryAliasesME;
+import net.minecraft.util.shape.VoxelShape;
 
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 public class DecorativeBlockRegistryME {
 
+    private static final VoxelShape SILVER_LANTERN_SHAPE = Block.createCuboidShape(6, 0, 6, 10, 13, 10);
     public static final Block SILVER_LANTERN = registerBlock("silver_lantern",
-            SilverLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new ToggeableLanternBlock(SILVER_LANTERN_SHAPE, settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
     public static final Block WALL_SILVER_LANTERN = registerBlock("silver_lantern_wall",
-            WallSilverLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new WallToggeableLanternBlock(SILVER_LANTERN_SHAPE, Block.createCuboidShape(6, -2, 2, 10, 11, 6), settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
+    private static final VoxelShape LEAD_LANTERN_SHAPE = Block.createCuboidShape(3, 0, 3, 13, 14, 13);
     public static final Block LEAD_LANTERN = registerBlock("lead_lantern",
-            LeadLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new ToggeableLanternBlock(LEAD_LANTERN_SHAPE, settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
     public static final Block WALL_LEAD_LANTERN = registerBlock("lead_lantern_wall",
-            WallLeadLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new WallToggeableLanternBlock(LEAD_LANTERN_SHAPE, LEAD_LANTERN_SHAPE, settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
+    private static final VoxelShape CRUDE_LANTERN_SHAPE = Block.createCuboidShape(4, 0, 4, 12, 10, 12);
     public static final Block CRUDE_LANTERN = registerBlock("crude_lantern",
-            CrudeLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
+            settings -> new ToggeableLanternBlock(CRUDE_LANTERN_SHAPE, settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
     public static final Block WALL_CRUDE_LANTERN = registerBlock("crude_lantern_wall",
-            WallCrudeLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new WallToggeableLanternBlock(CRUDE_LANTERN_SHAPE, Block.createCuboidShape(4, 0, 0, 12, 14, 8), settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
+    private static final VoxelShape ELVEN_LANTERN_SHAPE = Block.createCuboidShape(5, 0, 5, 11, 11, 11);
     public static final Block ELVEN_LANTERN = registerBlock("elven_lantern",
-            ElvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new ToggeableLanternBlock(ELVEN_LANTERN_SHAPE, settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
     public static final Block WALL_ELVEN_LANTERN = registerBlock("elven_lantern_wall",
-            WallElvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new WallToggeableLanternBlock(ELVEN_LANTERN_SHAPE, Block.createCuboidShape(5, 0, 2, 11, 11, 8), settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
+    private static final VoxelShape DWARVEN_LANTERN_SHAPE = Block.createCuboidShape(4, 0, 4, 12, 11, 12);
     public static final Block DWARVEN_LANTERN = registerBlock("dwarven_lantern",
-            DwarvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
+            settings -> new ToggeableLanternBlock(DWARVEN_LANTERN_SHAPE, settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
     public static final Block WALL_DWARVEN_LANTERN = registerBlock("dwarven_lantern_wall",
-            WallDwarvenLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new WallToggeableLanternBlock(DWARVEN_LANTERN_SHAPE, Block.createCuboidShape(4, 0, 2, 12, 11, 10), settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
     
+    private static final VoxelShape CRYSTAL_LAMP_SHAPE = Block.createCuboidShape(4, 0, 4, 12, 11, 12);
     public static final Block CRYSTAL_LAMP = registerBlock("crystal_lamp",
-            CrystalLampBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
+            settings -> new ToggeableLanternBlock(CRYSTAL_LAMP_SHAPE, settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
     public static final Block WALL_CRYSTAL_LAMP = registerBlock("crystal_lamp_wall",
-            WallCrystalLampBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new WallToggeableLanternBlock(CRYSTAL_LAMP_SHAPE, Block.createCuboidShape(4, 1, 6, 12, 12, 14), settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
+    private static final VoxelShape TREATED_STEEL_LANTERN_SHAPE = Block.createCuboidShape(4, 0, 4, 12, 8, 12);
     public static final Block TREATED_STEEL_LANTERN = registerBlock("treated_steel_lantern",
-            ShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
+            settings -> new ToggeableLanternBlock(TREATED_STEEL_LANTERN_SHAPE, Block.createCuboidShape(4, 3, 4, 12, 11, 12), settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN).nonOpaque());
     public static final Block WALL_TREATED_STEEL_LANTERN = registerBlock("treated_steel_lantern_wall",
-            WallShireLanternBlock::new, AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
+            settings -> new WallToggeableLanternBlock(TREATED_STEEL_LANTERN_SHAPE, Block.createCuboidShape(4, 0, 0, 12, 8, 8), settings), AbstractBlock.Settings.create().luminance(createLightLevelFromLitBlockState(15)).strength(1.0f).sounds(BlockSoundGroup.LANTERN));
 
 
     public static final Block STRUCTURE_MANAGER = registerBlock("structure_manager",
@@ -122,13 +117,13 @@ public class DecorativeBlockRegistryME {
     public static final Block CANDLE_HEAP = registerBlockWithItem("candle_heap",
             CandleHeapBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).nonOpaque().luminance(createLightLevelFromLitBlockState(10)));
     public static final Block SMALL_BRONZE_CHANDELIER = registerBlockWithItem("small_bronze_chandelier",
-            SmallChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
+            settings -> new ChandelierBlock(ChandelierBlock.SMALL_CANDLES, settings), AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
     public static final Block BRONZE_CHANDELIER = registerBlockWithItem("bronze_chandelier",
-            ChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
+            settings -> new ChandelierBlock(ChandelierBlock.LARGE_CANDLES, settings), AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
     public static final Block SMALL_CHANDELIER = registerBlockWithItem("small_chandelier",
-            SmallChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
+            settings -> new ChandelierBlock(ChandelierBlock.SMALL_CANDLES, settings), AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
     public static final Block CHANDELIER = registerBlockWithItem("chandelier",
-            ChandelierBlock::new, AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
+            settings -> new ChandelierBlock(ChandelierBlock.LARGE_CANDLES, settings), AbstractBlock.Settings.copy(Blocks.CANDLE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
 
     public static final Block STONE_LECTERN = registerBlockWithItem("stone_lectern",
             StoneLecternBlock::new, AbstractBlock.Settings.copy(Blocks.STONE).nonOpaque().requiresTool());
@@ -167,7 +162,7 @@ public class DecorativeBlockRegistryME {
             FireOfOrthancBlock::new, AbstractBlock.Settings.create().requiresTool().mapColor(MapColor.BLACK)
                     .sounds(BlockSoundGroup.METAL).strength(6f).burnable().solidBlock(Blocks::never).nonOpaque());
     public static final Block TORCH_OF_ORTHANC = registerBlock("torch_of_orthanc",
-            (settings) -> new TorchOfOrthancBlock(settings, ParticleTypes.FLAME), AbstractBlock.Settings.copy(Blocks.TORCH).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
+            (settings) -> new TorchOfOrthancBlock(settings, ParticleTypes.FLAME), AbstractBlock.Settings.copy(Blocks.TORCH).luminance(createLightLevelFromLitBlockState(15)).nonOpaque());
 
     public static final Block TAPPER = registerBlock("tapper",
             TapperBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_WOOD).breakInstantly().nonOpaque());

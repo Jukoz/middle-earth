@@ -5,7 +5,6 @@ import net.minecraft.state.property.Properties;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -68,10 +67,6 @@ public class MirkwoodVinesFeature  extends Feature<DefaultFeatureConfig> {
 
                 if(blockStateAbove.isAir())
                     break;
-
-                if(blockStateAbove.isOf(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves)){
-                    world.setBlockState(pos.up(), WoodBlockSetRegistryME.MIRKWOOD_SET.leaves.getDefaultState().with(LeavesBlock.PERSISTENT, false), 2);
-                }
 
                 if (i == length || !world.getBlockState(pos.down()).isAir()) {
                     world.setBlockState(pos, NatureBlockRegistryME.MIRKWOOD_VINES.getDefaultState().with(Properties.TIP, true), 2);

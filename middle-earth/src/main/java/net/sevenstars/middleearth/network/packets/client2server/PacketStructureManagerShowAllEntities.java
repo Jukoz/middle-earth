@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.network.packets.client2server;
 
-import net.minecraft.command.DefaultPermissions;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
@@ -38,17 +37,13 @@ public class PacketStructureManagerShowAllEntities extends ClientToServerPacket<
 
     @Override
     public void process(ServerPacketContext context) {
-        try{
-            MinecraftServer server = context.player().getEntityWorld().getServer();
-            server.execute(() -> {
-                if(!context.player().getPermissions().hasPermission(DefaultPermissions.GAMEMASTERS))
-                    return;
-                if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
-                    blockEntity.showAllEntities();
-                }
-            });
-        } catch (Exception e){
-            MiddleEarth.LOGGER.logError("PacketStructureManagerShowAllEntities::Tried to show all entities.", e);
-        }
+        MinecraftServer server = context.player().getEntityWorld().getServer();
+        server.execute(() -> {
+            if(!context.player().isCreativeLevelTwoOp())
+                return;
+            if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
+                blockEntity.showAllEntities();
+            }
+        });
     }
 }

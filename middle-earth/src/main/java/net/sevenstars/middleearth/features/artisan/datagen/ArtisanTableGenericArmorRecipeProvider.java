@@ -1,24 +1,16 @@
 package net.sevenstars.middleearth.features.artisan.datagen;
 
-import net.sevenstars.middleearth.datageneration.providers.recipes.RecipeProvider;
-
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.impl.recipe.ingredient.builtin.ComponentsIngredient;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.data.recipe.RecipeExporter;
 import net.minecraft.data.recipe.RecipeGenerator;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.equipment.trim.ArmorTrim;
-import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
-import net.minecraft.item.equipment.trim.ArmorTrimPattern;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.book.RecipeCategory;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -27,21 +19,17 @@ import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.features.artisan.datagen.ArtisanTableRecipeJsonBuilder;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
-import net.sevenstars.middleearth.item.utils.SmithingTrimPatternsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 
 import java.util.concurrent.CompletableFuture;
 
-public class ArtisanTableGenericArmorRecipeProvider extends RecipeProvider {
+public class ArtisanTableGenericArmorRecipeProvider extends ArtisanTableRecipeProvider {
     private static final int XP_T2 = 1;
     private static final int XP_T3 = 4;
     private static final int XP_T4 = 9;
-    private final CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup;
 
     public ArtisanTableGenericArmorRecipeProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
         super(output, registriesFuture);
-
-        this.registryLookup = registriesFuture;
     }
 
     @Override
@@ -49,126 +37,42 @@ public class ArtisanTableGenericArmorRecipeProvider extends RecipeProvider {
         return "ArtisanTableGenericArmorRecipes";
     }
 
-    public RegistryWrapper.Impl<ArmorTrimMaterial> getArmorTrimMaterialsRegistry(){
-        RegistryWrapper.Impl<ArmorTrimMaterial> armorTrimMaterialsRegistry;
-
-        try {
-            armorTrimMaterialsRegistry = this.registryLookup.get().getOrThrow(RegistryKeys.TRIM_MATERIAL);
-        } catch (Exception ignored) {
-            throw new IllegalStateException("Data generation without registries failed!");
-        }
-        return armorTrimMaterialsRegistry;
-    }
-
-    public RegistryWrapper.Impl<ArmorTrimPattern> getArmorTrimPatternsRegistry(){
-        RegistryWrapper.Impl<ArmorTrimPattern> armorTrimPatternsRegistry;
-
-        try {
-            armorTrimPatternsRegistry = this.registryLookup.get().getOrThrow(RegistryKeys.TRIM_PATTERN);
-        } catch (Exception ignored) {
-            throw new IllegalStateException("Data generation without registries failed!");
-        }
-        return armorTrimPatternsRegistry;
-    }
-
-    public RegistryEntry<ArmorTrimPattern> getPattern(){
-        return getArmorTrimPatternsRegistry().getOrThrow(SmithingTrimPatternsME.SMITHING_PART);
-    }
-
-    public Identifier getMetalIdentifier(MetalTypes metal){
-        if (metal.isVanilla()){
-            return Identifier.of(metal.getName());
-        } else {
-            return Identifier.of(MiddleEarth.MOD_ID, metal.getName());
-        }
-    }
-
     @Override
     protected RecipeGenerator getRecipeGenerator(RegistryWrapper.WrapperLookup wrapperLookup, RecipeExporter recipeExporter) {
-        ItemStack goldArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        goldArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MetalTypes.GOLD.getName()))), getPattern()));
+        ItemStack goldArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.GOLD);
 
-        ItemStack silverArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        silverArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.SILVER.getName()))), getPattern()));
+        ItemStack silverArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.SILVER);
 
-        ItemStack bronzeChainmail = new ItemStack(ResourceItemsME.MAIL);
-        bronzeChainmail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BRONZE.getName()))), getPattern()));
-        ItemStack crudeChainmail = new ItemStack(ResourceItemsME.MAIL);
-        crudeChainmail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.CRUDE.getName()))), getPattern()));
+        ItemStack bronzeChainmail = part(ResourceItemsME.MAIL, MetalTypes.BRONZE);
+        ItemStack crudeChainmail = part(ResourceItemsME.MAIL, MetalTypes.CRUDE);
 
 
-        ItemStack steelArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        steelArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.STEEL.getName()))), getPattern()));
-        ItemStack steelHelmetPlate = new ItemStack(ResourceItemsME.HELMET_PLATE);
-        steelHelmetPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.STEEL.getName()))), getPattern()));
-        ItemStack steelChainmail = new ItemStack(ResourceItemsME.MAIL);
-        steelChainmail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.STEEL.getName()))), getPattern()));
-        ItemStack steelScaleMail = new ItemStack(ResourceItemsME.SCALE_MAIL);
-        steelScaleMail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.STEEL.getName()))), getPattern()));
+        ItemStack steelArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.STEEL);
+        ItemStack steelHelmetPlate = part(ResourceItemsME.HELMET_PLATE, MetalTypes.STEEL);
+        ItemStack steelChainmail = part(ResourceItemsME.MAIL, MetalTypes.STEEL);
+        ItemStack steelScaleMail = part(ResourceItemsME.SCALE_MAIL, MetalTypes.STEEL);
 
-        ItemStack edhelSteelArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        edhelSteelArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.EDHEL_STEEL.getName()))), getPattern()));
-        ItemStack edhelSteelHelmetPlate = new ItemStack(ResourceItemsME.HELMET_PLATE);
-        edhelSteelHelmetPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.EDHEL_STEEL.getName()))), getPattern()));
-        ItemStack edhelSteelChainmail = new ItemStack(ResourceItemsME.MAIL);
-        edhelSteelChainmail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.EDHEL_STEEL.getName()))), getPattern()));
-        ItemStack edhelSteelScaleMail = new ItemStack(ResourceItemsME.SCALE_MAIL);
-        edhelSteelScaleMail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.EDHEL_STEEL.getName()))), getPattern()));
+        ItemStack edhelSteelArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.EDHEL_STEEL);
+        ItemStack edhelSteelHelmetPlate = part(ResourceItemsME.HELMET_PLATE, MetalTypes.EDHEL_STEEL);
+        ItemStack edhelSteelChainmail = part(ResourceItemsME.MAIL, MetalTypes.EDHEL_STEEL);
+        ItemStack edhelSteelScaleMail = part(ResourceItemsME.SCALE_MAIL, MetalTypes.EDHEL_STEEL);
 
-        ItemStack khazadSteelArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        khazadSteelArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.KHAZAD_STEEL.getName()))), getPattern()));
-        ItemStack khazadSteelHelmetPlate = new ItemStack(ResourceItemsME.HELMET_PLATE);
-        khazadSteelHelmetPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.KHAZAD_STEEL.getName()))), getPattern()));
-        ItemStack khazadSteelChainmail = new ItemStack(ResourceItemsME.MAIL);
-        khazadSteelChainmail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.KHAZAD_STEEL.getName()))), getPattern()));
-        ItemStack khazadSteelScaleMail = new ItemStack(ResourceItemsME.SCALE_MAIL);
-        khazadSteelScaleMail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.KHAZAD_STEEL.getName()))), getPattern()));
+        ItemStack khazadSteelArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.KHAZAD_STEEL);
+        ItemStack khazadSteelHelmetPlate = part(ResourceItemsME.HELMET_PLATE, MetalTypes.KHAZAD_STEEL);
+        ItemStack khazadSteelChainmail = part(ResourceItemsME.MAIL, MetalTypes.KHAZAD_STEEL);
+        ItemStack khazadSteelScaleMail = part(ResourceItemsME.SCALE_MAIL, MetalTypes.KHAZAD_STEEL);
 
-        ItemStack burzumSteelArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        burzumSteelArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BURZUM_STEEL.getName()))), getPattern()));
-        ItemStack burzumSteelHelmetPlate = new ItemStack(ResourceItemsME.HELMET_PLATE);
-        burzumSteelHelmetPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BURZUM_STEEL.getName()))), getPattern()));
-        ItemStack burzumSteelChainmail = new ItemStack(ResourceItemsME.MAIL);
-        burzumSteelChainmail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BURZUM_STEEL.getName()))), getPattern()));
-        ItemStack burzumSteelScaleMail = new ItemStack(ResourceItemsME.SCALE_MAIL);
-        burzumSteelScaleMail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BURZUM_STEEL.getName()))), getPattern()));
+        ItemStack burzumSteelArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.BURZUM_STEEL);
+        ItemStack burzumSteelHelmetPlate = part(ResourceItemsME.HELMET_PLATE, MetalTypes.BURZUM_STEEL);
+        ItemStack burzumSteelChainmail = part(ResourceItemsME.MAIL, MetalTypes.BURZUM_STEEL);
+        ItemStack burzumSteelScaleMail = part(ResourceItemsME.SCALE_MAIL, MetalTypes.BURZUM_STEEL);
 
-        ItemStack ironArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        ironArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MetalTypes.IRON.getName()))), getPattern()));
-        ItemStack ironHelmetPlate = new ItemStack(ResourceItemsME.HELMET_PLATE);
-        ironHelmetPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MetalTypes.IRON.getName()))), getPattern()));
-        ItemStack ironChainmail = new ItemStack(ResourceItemsME.MAIL);
-        ironChainmail.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MetalTypes.IRON.getName()))), getPattern()));
+        ItemStack ironArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.IRON);
+        ItemStack ironHelmetPlate = part(ResourceItemsME.HELMET_PLATE, MetalTypes.IRON);
+        ItemStack ironChainmail = part(ResourceItemsME.MAIL, MetalTypes.IRON);
 
-        ItemStack bronzeArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        bronzeArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.BRONZE.getName()))), getPattern()));
-        ItemStack crudeArmorPlate = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-        crudeArmorPlate.set(DataComponentTypes.TRIM, new ArmorTrim(getArmorTrimMaterialsRegistry().getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL,
-                Identifier.of(MiddleEarth.MOD_ID, MetalTypes.CRUDE.getName()))), getPattern()));
+        ItemStack bronzeArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.BRONZE);
+        ItemStack crudeArmorPlate = part(ResourceItemsME.ARMOR_PLATE, MetalTypes.CRUDE);
 
         return new RecipeGenerator(wrapperLookup, recipeExporter) {
             @Override
@@ -1510,7 +1414,6 @@ public class ArtisanTableGenericArmorRecipeProvider extends RecipeProvider {
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, EquipmentItemsME.ORCISH_BRACED_SANDALS.getDefaultStack(), "boots", DispositionType.EVIL, XP_T4)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(burzumSteelArmorPlate.getItem()), burzumSteelArmorPlate.getComponentChanges()))
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(burzumSteelArmorPlate.getItem()), burzumSteelArmorPlate.getComponentChanges())).input(Items.LEATHER)
-                        .input(Items.LEATHER)
                         .input(Items.LEATHER)
 
                         .criterion(hasItem(burzumSteelArmorPlate.getItem()),

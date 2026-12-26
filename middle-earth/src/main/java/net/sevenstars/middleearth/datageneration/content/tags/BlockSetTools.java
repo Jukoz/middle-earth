@@ -42,13 +42,15 @@ public class BlockSetTools {
         shovel(
                 PLASTER);
 
+        hoe(
+                REED, STRAW);
+
         none(
                 THATCH, WEATHERED_THATCH, AGED_THATCH, OLD_THATCH,
                 ROTTEN_THATCH, WAXED_THATCH, WAXED_WEATHERED_THATCH, WAXED_AGED_THATCH,
                 WAXED_OLD_THATCH, WAXED_ROTTEN_THATCH, REED_THATCH, WEATHERED_REED_THATCH,
                 AGED_REED_THATCH, OLD_REED_THATCH, ROTTEN_REED_THATCH, WAXED_REED_THATCH,
-                WAXED_WEATHERED_REED_THATCH, WAXED_AGED_REED_THATCH, WAXED_OLD_REED_THATCH, WAXED_ROTTEN_REED_THATCH,
-                REED, STRAW);
+                WAXED_WEATHERED_REED_THATCH, WAXED_AGED_REED_THATCH, WAXED_OLD_REED_THATCH, WAXED_ROTTEN_REED_THATCH);
 
         noneSimple(
                 CANVAS, BLACK_CANVAS, BLUE_CANVAS, BROWN_CANVAS,
@@ -81,6 +83,10 @@ public class BlockSetTools {
 
     private static void shovel(GenericBlockSetBuilder... sets) {
         put(MiningTool.SHOVEL, sets);
+    }
+
+    private static void hoe(GenericBlockSetBuilder... sets) {
+        put(MiningTool.HOE, sets);
     }
 
     private static void none(GenericBlockSetBuilder... sets) {

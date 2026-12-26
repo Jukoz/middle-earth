@@ -6,13 +6,20 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.impl.recipe.ingredient.CustomIngredientImpl;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.recipe.*;
 import net.minecraft.recipe.book.RecipeBookCategory;
 import net.sevenstars.middleearth.common.recipe.MultipleStackRecipeInput;
+import net.sevenstars.middleearth.item.DataComponentTypesME;
+import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
+import net.sevenstars.middleearth.item.items.armor.CustomChestplateItem;
+import net.sevenstars.middleearth.item.items.armor.CustomHelmetItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 
@@ -69,12 +76,57 @@ public class ArtisanRecipe implements Recipe<MultipleStackRecipeInput> {
             }*/
         }
 
-        return true;
+        return !losesAttachment(input);
+    }
+
+    private boolean losesAttachment(MultipleStackRecipeInput input) {
+        long capes = input.items().stream().filter(stack -> stack.getItem() instanceof CustomChestplateItem
+                && stack.contains(DataComponentTypesME.BACK_ATTACHMENT_DATA)).count();
+        long hoods = input.items().stream().filter(stack -> stack.getItem() instanceof CustomHelmetItem
+                && stack.contains(DataComponentTypesME.HELMET_ATTACHMENT_DATA)).count();
+        if (hoods > 1 || capes > 1) return true;
+
+        // The commander helmet's skull takes the place of a hood and has no item of its own
+        HelmetAttachmentDataComponent builtIn = this.output.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA);
+        if (builtIn == null || builtIn.helmetAttachment().getItem().isPresent()) return false;
+        return hoods > 0;
     }
 
     @Override
     public ItemStack craft(MultipleStackRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
-        return this.output.copy();
+        ItemStack result = this.output.copy();
+        int damage = 0;
+        // Backwards, so the first piece wins where two have the same component
+        for (ItemStack stack : input.items().reversed()) {
+            if (isGear(stack)) {
+                result.applyChanges(stack.getComponentChanges().withRemovedIf(type -> !isKept(type, stack, result)));
+                damage = Math.max(damage, stack.getDamage());
+            }
+        }
+        if (result.contains(DataComponentTypes.MAX_DAMAGE)) {
+            int maxDamage = (int) (result.getMaxDamage() + result.getMaxDamage() * 0.25);
+            result.set(DataComponentTypes.MAX_DAMAGE, maxDamage);
+            // A worn piece can have more damage than the new one takes
+            if (damage > 0) result.setDamage(Math.min(damage, maxDamage - 1));
+        }
+        return result;
+    }
+
+    private static boolean isGear(ItemStack stack) {
+        // Skulls can be worn too, but they stack
+        return stack.getMaxCount() == 1 && (stack.contains(DataComponentTypes.MAX_DAMAGE) || stack.contains(DataComponentTypes.EQUIPPABLE));
+    }
+
+    private static boolean isKept(ComponentType<?> type, ItemStack stack, ItemStack result) {
+        // Both are set anew, a kept maximum would grow with every upgrade
+        if (type == DataComponentTypes.MAX_DAMAGE || type == DataComponentTypesME.ARTISAN_DATA) return false;
+        // Two pieces give the worse wear of both
+        if (type == DataComponentTypes.DAMAGE) return false;
+        if (type == DataComponentTypes.DYED_COLOR) return result.isIn(ItemTags.DYEABLE);
+        // On loose capes and hoods these say which one it is
+        if (type == DataComponentTypesME.BACK_ATTACHMENT_DATA) return stack.getItem() instanceof CustomChestplateItem && stack.contains(type);
+        if (type == DataComponentTypesME.HELMET_ATTACHMENT_DATA) return stack.getItem() instanceof CustomHelmetItem && stack.contains(type);
+        return true;
     }
 
     public ItemStack getOutput() {

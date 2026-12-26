@@ -10,10 +10,8 @@ import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
-import net.sevenstars.middleearth.client.renderer.ArmedEntityRenderStateAccess;
 import net.sevenstars.middleearth.client.renderer.BipedEntityRenderStateAccess;
 import net.sevenstars.middleearth.entity.spider.EnwebbedFeatureRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,15 +36,6 @@ public abstract class BipedEntityRendererMixin<T extends MobEntity, S extends Bi
         this.addFeature(new EnwebbedFeatureRenderer<>(this, context.getEntityModels(), context.getEquipmentRenderer()));
     }
 
-
-    @Inject(at = @At("TAIL"), method = "updateRenderState(Lnet/minecraft/entity/mob/MobEntity;Lnet/minecraft/client/render/entity/state/BipedEntityRenderState;F)V")
-    private <T extends MobEntity, S extends BipedEntityRenderState>
-    void positionRightArm(T mobEntity, S bipedEntityRenderState, float f, CallbackInfo ci) {
-        ItemStack mainHandStack = mobEntity.getMainHandStack();
-        ItemStack offHandStack = mobEntity.getOffHandStack();
-        ((ArmedEntityRenderStateAccess)bipedEntityRenderState).setMainHandStack(mainHandStack);
-        ((ArmedEntityRenderStateAccess)bipedEntityRenderState).setOffHandStack(offHandStack);
-    }
 
     @Inject(at = @At("TAIL"), method = "updateBipedRenderState")
     private static <T extends LivingEntity, S extends LivingEntityRenderState>

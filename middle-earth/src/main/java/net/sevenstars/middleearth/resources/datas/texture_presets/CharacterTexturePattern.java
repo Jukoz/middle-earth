@@ -11,6 +11,7 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 
+import java.util.Locale;
 import java.util.Optional;
 
 public class CharacterTexturePattern {
@@ -37,7 +38,7 @@ public class CharacterTexturePattern {
 
     public CharacterTexturePattern(Identifier assetId, String type, Boolean hasAddon){
         this.assetId = assetId;
-        this.patternType = CharacterPatternTypes.valueOf(type.toUpperCase());
+        this.patternType = CharacterPatternTypes.valueOf(type.toUpperCase(Locale.ROOT));
         this.hasAddon = hasAddon;
     }
 
@@ -58,7 +59,7 @@ public class CharacterTexturePattern {
     }
 
     public String getCategoryString() {
-        return this.patternType.name().toUpperCase();
+        return this.patternType.name().toUpperCase(Locale.ROOT);
     }
 
     private Optional<Boolean> hasAddonOptional() {
