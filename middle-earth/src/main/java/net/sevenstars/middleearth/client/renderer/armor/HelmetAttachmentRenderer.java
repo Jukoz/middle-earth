@@ -10,7 +10,6 @@ import net.sevenstars.middleearth.client.model.equipment.head.helmets.HelmetAddo
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
 import net.sevenstars.middleearth.item.utils.armor.ArmorModelsME;
-import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
@@ -55,9 +54,9 @@ public class HelmetAttachmentRenderer implements ArmorRenderer {
         model.head.visible = true;
         model.hat.visible = true;
 
-        if (DyeablePiecesME.dyeableHelmetAttachments.containsKey(data.helmetAttachment())) {
+        if (data.helmetAttachment().getDye().isDyeable()) {
             CustomArmorRenderer.submit(matrices, queue, light, stack, model, state, contextModel, RenderLayers.armorCutoutNoCull(textureId), color, 0);
-            if (DyeablePiecesME.dyeableHelmetAttachments.get(data.helmetAttachment())) {
+            if (data.helmetAttachment().getDye().hasOverlay()) {
                 CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, model, state, contextModel,
                         Identifier.of(MiddleEarth.MOD_ID, texture + "_overlay.png"));
             }

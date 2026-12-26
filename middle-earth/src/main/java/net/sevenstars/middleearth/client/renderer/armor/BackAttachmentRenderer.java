@@ -7,7 +7,6 @@ import net.sevenstars.middleearth.client.model.equipment.chest.ChestplateAddonMo
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.BackAttachmentDataComponent;
 import net.sevenstars.middleearth.item.utils.armor.ArmorModelsME;
-import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
@@ -34,9 +33,9 @@ public class BackAttachmentRenderer implements ArmorRenderer {
                 backAttachmentModel.rightLeg.visible = true;
                 backAttachmentModel.leftLeg.visible = true;
 
-                if (DyeablePiecesME.dyeableBackAttachments.containsKey(backAttachmentDataComponent.getBackAttachment())) {
+                if (backAttachmentDataComponent.backAttachment().getDye().isDyeable()) {
                     CustomArmorRenderer.renderDyeable(matrices, queue, light, stack, backAttachmentModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + backAttachmentDataComponent.backAttachment().getName() + ".png"));
-                    if (DyeablePiecesME.dyeableBackAttachments.get(backAttachmentDataComponent.backAttachment())){
+                    if (backAttachmentDataComponent.backAttachment().getDye().hasOverlay()){
                         CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, backAttachmentModel, state, contextModel, Identifier.of(MiddleEarth.MOD_ID, "textures/models/back_attachment/" + backAttachmentDataComponent.backAttachment().getName() + "_overlay.png"));
                     }
                 } else {

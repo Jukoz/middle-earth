@@ -8,23 +8,24 @@ import net.minecraft.registry.Registries;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.item.utils.armor.AttachmentDye;
 
 import java.util.Optional;
 import java.util.function.IntFunction;
 
 public enum BackAttachmentsME implements StringIdentifiable {
-    CAPE(0,"cape"),
-    SHOULDER_CAPE_LEFT(1,"shoulder_cape_left"),
-    SHOULDER_CAPE_RIGHT(2,"shoulder_cape_right"),
-    SURCOAT(3,"surcoat"),
-    CLOAK(4,"cloak"),
-    WANDERER_ROBES(5,"wanderer_robes"),
+    CAPE(0,"cape", AttachmentDye.WITH_OVERLAY),
+    SHOULDER_CAPE_LEFT(1,"shoulder_cape_left", AttachmentDye.WHOLE),
+    SHOULDER_CAPE_RIGHT(2,"shoulder_cape_right", AttachmentDye.WHOLE),
+    SURCOAT(3,"surcoat", AttachmentDye.WITH_OVERLAY),
+    CLOAK(4,"cloak", AttachmentDye.WHOLE),
+    WANDERER_ROBES(5,"wanderer_robes", AttachmentDye.WITH_OVERLAY),
 
-    BLACK_FUR_CLOAK(6,"black_fur_cloak"),
-    BROWN_FUR_CLOAK(7,"brown_fur_cloak"),
-    GRAY_FUR_CLOAK(8,"gray_fur_cloak"),
-    TAN_FUR_CLOAK(9,"tan_fur_cloak"),
-    WHITE_FUR_CLOAK(10,"white_fur_cloak"),
+    BLACK_FUR_CLOAK(6,"black_fur_cloak", AttachmentDye.WITH_OVERLAY),
+    BROWN_FUR_CLOAK(7,"brown_fur_cloak", AttachmentDye.WITH_OVERLAY),
+    GRAY_FUR_CLOAK(8,"gray_fur_cloak", AttachmentDye.WITH_OVERLAY),
+    TAN_FUR_CLOAK(9,"tan_fur_cloak", AttachmentDye.WITH_OVERLAY),
+    WHITE_FUR_CLOAK(10,"white_fur_cloak", AttachmentDye.WITH_OVERLAY),
 
     BLACK_FUR(11,"black_fur"),
     BROWN_FUR(12,"brown_fur"),
@@ -58,7 +59,7 @@ public enum BackAttachmentsME implements StringIdentifiable {
 
     ORCISH_CAPE(35,"orcish_cape"),
     ORCISH_LONG_CAPE(36,"orcish_long_cape"),
-    ORCISH_SHOULDERS(37,"orcish_shoulders"),
+    ORCISH_SHOULDERS(37,"orcish_shoulders", AttachmentDye.WHOLE),
 
     ORCISH_BLACK_FUR_SURCOAT_WITH_BONE(38,"orcish_black_fur_surcoat_with_bone"),
     ORCISH_BROWN_FUR_SURCOAT_WITH_BONE(39,"orcish_brown_fur_surcoat_with_bone"),
@@ -88,19 +89,24 @@ public enum BackAttachmentsME implements StringIdentifiable {
     MIRK_LEAF_CAPE(58,"mirk_leaf_cape"),
     MIRK_BARK_CAPE(59,"mirk_bark_cape"),
     AUTUMN_LEAF_CAPE(60,"autumn_leaf_cape"),
-    MANTLE_OF_YAVANNA(61,"mantle_of_yavanna")
+    MANTLE_OF_YAVANNA(61,"mantle_of_yavanna", AttachmentDye.WITH_OVERLAY)
     ;
 
     private static final IntFunction<BackAttachmentsME> BY_ID = ValueLists.createIndexToValueFunction(BackAttachmentsME::getId, BackAttachmentsME.values(), ValueLists.OutOfBoundsHandling.ZERO);;
     private final String name;
     private final int id;
+    private final AttachmentDye dye;
 
     public static final StringIdentifiable.EnumCodec<BackAttachmentsME> CODEC = StringIdentifiable.createCodec(BackAttachmentsME::values);
     public static final PacketCodec<ByteBuf, BackAttachmentsME> PACKET_CODEC = PacketCodecs.indexed(BY_ID, BackAttachmentsME::getId);
 
     BackAttachmentsME(int id, String name){
+        this(id, name, AttachmentDye.NONE);
+    }
+    BackAttachmentsME(int id, String name, AttachmentDye dye){
         this.name = name;
         this.id = id;
+        this.dye = dye;
     }
 
     public String getName() {
@@ -109,6 +115,10 @@ public enum BackAttachmentsME implements StringIdentifiable {
 
     public int getId() {
         return id;
+    }
+
+    public AttachmentDye getDye() {
+        return dye;
     }
 
     // The item has the same name. Built-in ones like the skull spikes have none
