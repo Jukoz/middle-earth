@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.registries;
 
+import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
 import net.sevenstars.middleearth.features.farming.FarmingItems;
 
 import net.sevenstars.middleearth.features.storage.StorageBlocks;
@@ -98,8 +99,13 @@ public class RegistriesME {
 
         // Merged into the wild-things feather
         Identifier swanFeather = Registries.ITEM.getId(ItemsWT.SWAN_FEATHER);
-        Registries.ITEM.addAlias(MiddleEarth.id("swan_feather"), swanFeather);
-        Registries.ITEM.addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, "swan_feather"), swanFeather);
+        addMergedAlias(Registries.ITEM, "swan_feather", swanFeather);
+
+        // Each fire block used to have its own block entity type
+        Identifier toggleableFire = Registries.BLOCK_ENTITY_TYPE.getId(BlockEntityRegistryME.TOGGLEABLE_FIRE);
+        for (String name : List.of("big_brazier", "small_brazier", "gilded_big_brazier", "gilded_small_brazier", "fire_bowl", "bonfire", "chimney")) {
+            addMergedAlias(Registries.BLOCK_ENTITY_TYPE, name, toggleableFire);
+        }
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment()){
             try (FileWriter writer = new FileWriter("aliases.txt")) {
@@ -111,6 +117,11 @@ public class RegistriesME {
                 MiddleEarth.LOGGER.logError("RegistriesME :: An error occurred.", e);
             }
         }
+    }
+
+    private static void addMergedAlias(Registry<?> registry, String oldName, Identifier newId) {
+        registry.addAlias(MiddleEarth.id(oldName), newId);
+        registry.addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, oldName), newId);
     }
 
     private static void addAlias(Registry<?> registry, String oldName, String newName, List<String> log) {

@@ -5,8 +5,10 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
+import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.CampfireBlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.LivingEntity;
@@ -29,21 +31,50 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.event.GameEvent;
+import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class AbstractToggleableFireBlock extends BlockWithEntity {
+public class ToggleableFireBlock extends BlockWithEntity {
 
     public static final BooleanProperty LIT = Properties.LIT;
 
-    public AbstractToggleableFireBlock(Settings settings) {
+    private final VoxelShape shape;
+
+    public ToggleableFireBlock(VoxelShape shape, Settings settings) {
         super(settings);
+        this.shape = shape;
         this.setDefaultState(this.stateManager.getDefaultState().with(LIT, true));
     }
 
-    protected abstract MapCodec<? extends AbstractToggleableFireBlock> getCodec();
+    @Override
+    protected MapCodec<? extends ToggleableFireBlock> getCodec() {
+        return createCodec(settings -> new ToggleableFireBlock(this.shape, settings));
+    }
+
+    @Override
+    protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        return this.shape;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new ToggleableFireBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+        if (!world.isClient() || !state.get(LIT)) {
+            return null;
+        }
+        return validateTicker(type, BlockEntityRegistryME.TOGGLEABLE_FIRE, ToggleableFireBlockEntity::clientTick);
+    }
 
     @Override
     protected boolean canPathfindThrough(BlockState state, NavigationType type) {
@@ -127,7 +158,7 @@ public abstract class AbstractToggleableFireBlock extends BlockWithEntity {
     }
 
     public static boolean isLitFireBlock(BlockState state) {
-        return state.contains(LIT) && (Boolean)state.get(LIT) && state.getBlock() instanceof AbstractToggleableFireBlock;
+        return state.contains(LIT) && (Boolean)state.get(LIT) && state.getBlock() instanceof ToggleableFireBlock;
     }
 
     private static boolean isEntityAbove(BlockPos pos, Entity entity) {

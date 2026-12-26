@@ -1,13 +1,15 @@
 package net.sevenstars.middleearth.block.special.plants;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.entity.EntityCollisionHandler;
-import net.sevenstars.middleearth.item.FoodItemsME;
-import net.minecraft.block.*;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Fertilizable;
+import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
@@ -28,22 +30,27 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 
-public class StrawBerryBushBlock extends CustomPlantBlock
+import java.util.function.Supplier;
+
+public class BerryBushBlock extends CustomPlantBlock
         implements Fertilizable {
-    public static final MapCodec<StrawBerryBushBlock> CODEC = StrawBerryBushBlock.createCodec(StrawBerryBushBlock::new);
     public static final int MAX_AGE = 3;
     public static final IntProperty AGE = Properties.AGE_3;
     private static final VoxelShape SMALL_SHAPE = Block.createCuboidShape(3.0, 0.0, 3.0, 13.0, 8.0, 13.0);
     private static final VoxelShape LARGE_SHAPE = Block.createCuboidShape(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
 
-    public StrawBerryBushBlock(Settings settings) {
+    private final Supplier<ItemConvertible> berries;
+
+    // A supplier because the item may not be registered yet
+    public BerryBushBlock(Supplier<ItemConvertible> berries, Settings settings) {
         super(settings);
+        this.berries = berries;
         this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
     }
 
     @Override
     public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
-        return new ItemStack(FoodItemsME.STRAWBERRIES);
+        return new ItemStack(this.berries.get());
     }
 
     @Override
@@ -75,10 +82,13 @@ public class StrawBerryBushBlock extends CustomPlantBlock
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         super.onEntityCollision(state, world, pos, entity, handler, bl);
-        if (!(entity instanceof LivingEntity) || entity.getType() == EntityType.BEE || entity.getType() == EntityType.FOX || entity.getType() == EntityType.BAT) {
-            return;
+        if (this.catches(entity)) {
+            entity.slowMovement(state, new Vec3d(0.8f, 0.75, 0.8f));
         }
-        entity.slowMovement(state, new Vec3d(0.8f, 0.75, 0.8f));
+    }
+
+    protected boolean catches(Entity entity) {
+        return entity instanceof LivingEntity && entity.getType() != EntityType.FOX && entity.getType() != EntityType.BEE && entity.getType() != EntityType.BAT;
     }
 
     @Override
@@ -92,7 +102,7 @@ public class StrawBerryBushBlock extends CustomPlantBlock
         }
         if (i > 1) {
             int j = 1 + world.random.nextInt(2);
-            SweetBerryBushBlock.dropStack(world, pos, new ItemStack(FoodItemsME.STRAWBERRIES, j + (bl ? 1 : 0)));
+            dropStack(world, pos, new ItemStack(this.berries.get(), j + (bl ? 1 : 0)));
             world.playSound(null, pos, SoundEvents.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, SoundCategory.BLOCKS, 1.0f, 0.8f + world.random.nextFloat() * 0.4f);
             BlockState blockState = (BlockState) state.with(AGE, 1);
             world.setBlockState(pos, blockState, Block.NOTIFY_LISTENERS);

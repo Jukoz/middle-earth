@@ -1,7 +1,5 @@
 package net.sevenstars.middleearth.features.farming.block.crop;
 
-import net.sevenstars.middleearth.features.farming.FarmingItems;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CropBlock;
@@ -10,29 +8,35 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 
-public class LettuceCropBlock extends CropBlock {
-    public static final int MAX_AGE = 3;
-    public static final IntProperty AGE = Properties.AGE_3;
-    public LettuceCropBlock(Settings settings) {
+import java.util.function.Supplier;
+
+public class SeededCropBlock extends CropBlock {
+    private final Supplier<ItemConvertible> seeds;
+
+    // A supplier because the item may not be registered yet
+    public SeededCropBlock(Supplier<ItemConvertible> seeds, Settings settings) {
         super(settings);
-    }
-    @Override
-    protected ItemConvertible getSeedsItem() {
-        return FarmingItems.LETTUCE_SEEDS;
+        this.seeds = seeds;
     }
 
     @Override
+    protected ItemConvertible getSeedsItem() {
+        return this.seeds.get();
+    }
+
+    // Runs before the constructor is done, so an override can't read its own fields
+    @Override
     public IntProperty getAgeProperty() {
-        return AGE;
+        return Properties.AGE_3;
     }
 
     @Override
     public int getMaxAge() {
-        return MAX_AGE;
+        return 3;
     }
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(AGE);
+        builder.add(this.getAgeProperty());
     }
 }

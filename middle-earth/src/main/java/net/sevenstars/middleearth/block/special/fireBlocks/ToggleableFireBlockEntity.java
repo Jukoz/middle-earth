@@ -2,18 +2,18 @@ package net.sevenstars.middleearth.block.special.fireBlocks;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
 
 public class ToggleableFireBlockEntity extends BlockEntity {
 
-    public ToggleableFireBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type, pos, state);
+    public ToggleableFireBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityRegistryME.TOGGLEABLE_FIRE, pos, state);
     }
 
     public static void clientTick(World world, BlockPos pos, BlockState state, ToggleableFireBlockEntity campfire) {

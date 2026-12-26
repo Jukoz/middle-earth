@@ -1,10 +1,9 @@
 package net.sevenstars.middleearth.world.features.columns;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.state.property.Properties;
-import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
-import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -14,10 +13,18 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+import net.sevenstars.middleearth.features.building.sets.builders.WoodBlockSetBuilder;
 
-public class MirkwoodVinesFeature  extends Feature<DefaultFeatureConfig> {
-    public MirkwoodVinesFeature(Codec<DefaultFeatureConfig> configCodec) {
+public class HangingVinesFeature extends Feature<DefaultFeatureConfig> {
+    private final Block vines;
+    private final Block leaves;
+    private final Block log;
+
+    public HangingVinesFeature(Codec<DefaultFeatureConfig> configCodec, Block vines, WoodBlockSetBuilder tree) {
         super(configCodec);
+        this.vines = vines;
+        this.leaves = tree.leaves;
+        this.log = tree.logBlocks.log();
     }
 
     @Override
@@ -29,7 +36,7 @@ public class MirkwoodVinesFeature  extends Feature<DefaultFeatureConfig> {
             return false;
         } else {
             BlockState blockState = structureWorldAccess.getBlockState(blockPos.up());
-            if (!blockState.isOf(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves) && !blockState.isSolidBlock(context.getWorld(), blockPos.up())) {
+            if (!blockState.isOf(this.leaves) && !blockState.isSolidBlock(context.getWorld(), blockPos.up())) {
                 return false;
             } else {
                 this.generateVinesInArea(structureWorldAccess, random, blockPos);
@@ -60,7 +67,7 @@ public class MirkwoodVinesFeature  extends Feature<DefaultFeatureConfig> {
         }
     }
 
-    public static void generateVineColumn(WorldAccess world, BlockPos.Mutable pos, int length) {
+    private void generateVineColumn(WorldAccess world, BlockPos.Mutable pos, int length) {
         for(int i = 0; i <= length; ++i) {
             if (world.isAir(pos)) {
                 BlockState blockStateAbove = world.getBlockState(pos.up());
@@ -69,19 +76,19 @@ public class MirkwoodVinesFeature  extends Feature<DefaultFeatureConfig> {
                     break;
 
                 if (i == length || !world.getBlockState(pos.down()).isAir()) {
-                    world.setBlockState(pos, NatureBlockRegistryME.MIRKWOOD_VINES.getDefaultState().with(Properties.TIP, true), 2);
+                    world.setBlockState(pos, this.vines.getDefaultState().with(Properties.TIP, true), 2);
                     break;
                 }
 
-                world.setBlockState(pos, NatureBlockRegistryME.MIRKWOOD_VINES.getDefaultState().with(Properties.TIP, false), 2);
+                world.setBlockState(pos, this.vines.getDefaultState().with(Properties.TIP, false), 2);
             }
 
             pos.move(Direction.DOWN);
         }
     }
 
-    private static boolean validateRoot(WorldAccess world, BlockPos.Mutable mutable) {
+    private boolean validateRoot(WorldAccess world, BlockPos.Mutable mutable) {
         BlockState blockState = world.getBlockState(mutable.up());
-        return (blockState.isOf(WoodBlockSetRegistryME.MIRKWOOD_SET.logBlocks.log()) || blockState.isOf(WoodBlockSetRegistryME.MIRKWOOD_SET.leaves));
+        return (blockState.isOf(this.log) || blockState.isOf(this.leaves));
     }
 }

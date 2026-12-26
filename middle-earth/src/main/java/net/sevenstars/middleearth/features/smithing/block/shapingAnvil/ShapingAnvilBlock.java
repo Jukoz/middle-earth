@@ -1,10 +1,13 @@
 package net.sevenstars.middleearth.features.smithing.block.shapingAnvil;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.EnumProperty;
 import net.sevenstars.middleearth.features.smithing.item.SmithingHammerItem;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
@@ -22,15 +25,53 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
-public abstract class AbstractShapingAnvilBlock extends BlockWithEntity {
+import java.util.Map;
+import java.util.function.Supplier;
+
+public class ShapingAnvilBlock extends BlockWithEntity {
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
 
-    public AbstractShapingAnvilBlock(Settings settings) {
+    private final Map<Direction, VoxelShape> shapes;
+    private final Supplier<BlockEntityType<? extends ShapingAnvilBlockEntity>> blockEntityType;
+
+    // The shape is for an anvil facing north. The type is a supplier because it is registered after the blocks
+    public ShapingAnvilBlock(VoxelShape shape, Supplier<BlockEntityType<? extends ShapingAnvilBlockEntity>> blockEntityType, Settings settings) {
+        this(VoxelShapes.createHorizontalFacingShapeMap(shape), blockEntityType, settings);
+    }
+
+    private ShapingAnvilBlock(Map<Direction, VoxelShape> shapes, Supplier<BlockEntityType<? extends ShapingAnvilBlockEntity>> blockEntityType, Settings settings) {
         super(settings);
+        this.shapes = shapes;
+        this.blockEntityType = blockEntityType;
         this.setDefaultState(((this.stateManager.getDefaultState()).with(FACING, Direction.NORTH)));
+    }
+
+    @Override
+    protected MapCodec<? extends ShapingAnvilBlock> getCodec() {
+        return createCodec(settings -> new ShapingAnvilBlock(this.shapes, this.blockEntityType, settings));
+    }
+
+    @Override
+    protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        return this.shapes.get(state.get(FACING));
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return this.blockEntityType.get().instantiate(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+        return world.isClient() ? null : validateTicker(type, this.blockEntityType.get(), ShapingAnvilBlockEntity::tick);
     }
 
     @Override
@@ -61,12 +102,6 @@ public abstract class AbstractShapingAnvilBlock extends BlockWithEntity {
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-    }
-
-    @Override
-    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-
-        return super.onBreak(world, pos, state, player);
     }
 
     @Override

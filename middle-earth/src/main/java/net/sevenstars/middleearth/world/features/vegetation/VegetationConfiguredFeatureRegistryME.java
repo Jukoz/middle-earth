@@ -7,7 +7,7 @@ import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
-import net.sevenstars.middleearth.world.features.columns.CaveColumnFeatureConfig;
+import net.sevenstars.middleearth.world.features.columns.ColumnsFeatureConfig;
 import net.sevenstars.middleearth.world.features.growth.MultifaceStateFeatureConfig;
 import net.sevenstars.middleearth.world.features.underground.CavesConfiguredFeatureRegistryME;
 import net.sevenstars.middleearth.world.gen.FeatureRegistryME;
@@ -410,9 +410,9 @@ public class VegetationConfiguredFeatureRegistryME {
                         new SimpleBlockFeatureConfig(BlockStateProvider.of(NatureBlockRegistryME.SHELOBITE_LARVA_EGG))));
 
         ConfiguredFeatures.register(featureRegisterable, PUMICE_COLUMN, FeatureRegistryME.CAVE_COLUMN,
-                new CaveColumnFeatureConfig(ConstantIntProvider.create(1), UniformIntProvider.create(1, 4), StoneBlockSetRegistryME.PUMICE_SET.baseBlocks.base().getDefaultState()));
+                new ColumnsFeatureConfig(ConstantIntProvider.create(1), UniformIntProvider.create(1, 4), StoneBlockSetRegistryME.PUMICE_SET.baseBlocks.base().getDefaultState()));
         ConfiguredFeatures.register(featureRegisterable, PUMICE_COLUMN_LARGE, FeatureRegistryME.CAVE_COLUMN,
-                new CaveColumnFeatureConfig(UniformIntProvider.create(2, 3), UniformIntProvider.create(5, 10), StoneBlockSetRegistryME.PUMICE_SET.baseBlocks.base().getDefaultState()));
+                new ColumnsFeatureConfig(UniformIntProvider.create(2, 3), UniformIntProvider.create(5, 10), StoneBlockSetRegistryME.PUMICE_SET.baseBlocks.base().getDefaultState()));
 
         ConfiguredFeatures.register(featureRegisterable, PATCH_BRACKEN, Feature.FLOWER,
                 ConfiguredFeatures.createRandomPatchFeatureConfig(Feature.SIMPLE_BLOCK,

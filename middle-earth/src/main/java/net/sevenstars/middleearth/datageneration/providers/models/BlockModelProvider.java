@@ -5,13 +5,6 @@ import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 
 import net.sevenstars.middleearth.features.farming.FarmingBlocks;
 
-import net.sevenstars.middleearth.features.farming.block.crop.BellpepperCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.CucumberCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.FlaxCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.GarlicCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.LeekCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.LettuceCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.OnionCropBlock;
 
 import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
@@ -735,13 +728,13 @@ public class BlockModelProvider extends FabricModelProvider {
         });
 
         // Crops
-        blockStateModelGenerator.registerCrop(FarmingBlocks.BELL_PEPPER_CROP, BellpepperCropBlock.AGE, 0, 1, 2, 3, 4);
-        blockStateModelGenerator.registerCrop(FarmingBlocks.CUCUMBER_CROP, CucumberCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(FarmingBlocks.FLAX_CROP, FlaxCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(FarmingBlocks.GARLIC_CROP, GarlicCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(FarmingBlocks.LEEK_CROP, LeekCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(FarmingBlocks.LETTUCE_CROP, LettuceCropBlock.AGE, 0, 1, 2, 3);
-        blockStateModelGenerator.registerCrop(FarmingBlocks.ONION_CROP, OnionCropBlock.AGE, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.BELL_PEPPER_CROP, Properties.AGE_4, 0, 1, 2, 3, 4);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.CUCUMBER_CROP, Properties.AGE_3, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.FLAX_CROP, Properties.AGE_3, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.GARLIC_CROP, Properties.AGE_3, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.LEEK_CROP, Properties.AGE_3, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.LETTUCE_CROP, Properties.AGE_3, 0, 1, 2, 3);
+        blockStateModelGenerator.registerCrop(FarmingBlocks.ONION_CROP, Properties.AGE_3, 0, 1, 2, 3);
 
         //CLUSTERS
         blockStateModelGenerator.registerAmethyst(BlockRegistryME.GLOWSTONE_CLUSTER);
