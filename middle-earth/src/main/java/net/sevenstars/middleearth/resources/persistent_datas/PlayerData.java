@@ -9,14 +9,11 @@ public class PlayerData {
     private static final String SPAWN_KEY = "spawn";
     private static final String RACE_KEY = "race";
     private static final String ORIGIN_POS_KEY = "origin_pos";
-    private static final String DELVERS_FEAR_COUNT_KEY = "delversFearCountInSeconds";
 
     private Identifier faction;
     private Identifier spawn;
     private Identifier race;
     private BlockPos posOrigin;
-
-    private int delversFearCountInSeconds = 0;
 
     public NbtCompound createNbt() {
         NbtCompound nbtCompound = new NbtCompound();
@@ -28,8 +25,6 @@ public class PlayerData {
             nbtCompound.putString(RACE_KEY, race.toString());
         if(posOrigin != null)
             nbtCompound.putIntArray(ORIGIN_POS_KEY, new int[]{posOrigin.getX(), posOrigin.getY(), posOrigin.getZ()});
-
-        nbtCompound.putInt(DELVERS_FEAR_COUNT_KEY, delversFearCountInSeconds);
 
         return nbtCompound;
     }
@@ -46,11 +41,6 @@ public class PlayerData {
             var intArray = nbtCompound.getIntArray(ORIGIN_POS_KEY).get();
             posOrigin = new BlockPos(intArray[0], intArray[1], intArray[2]);
         }
-
-        if(nbtCompound.getInt(DELVERS_FEAR_COUNT_KEY).isPresent())
-            delversFearCountInSeconds = nbtCompound.getInt(DELVERS_FEAR_COUNT_KEY).get();
-        else
-            delversFearCountInSeconds = 0;
     }
     public boolean assignNewFactionInformation(Identifier factionId, Identifier spawnId){
         this.faction = factionId;
@@ -79,16 +69,5 @@ public class PlayerData {
 
     public BlockPos getOriginPos(){
         return this.posOrigin;
-    }
-
-
-    public int getDelversFearCountInSeconds(){
-        return this.delversFearCountInSeconds;
-    }
-    public void addToDelversFearCountInSeconds(){
-         this.delversFearCountInSeconds += 1;
-    }
-    public void resetDelversFearCount() {
-        this.delversFearCountInSeconds = 0;
     }
 }

@@ -150,7 +150,6 @@ public class TranslationEntries {
             put(of(LangCategory.ADVANCEMENTS, "smithing.hot_ones.description"), "Eat a spicy chicken nugget");
 
             put(of(LangCategory.EFFECT, "hallucination"), "Hallucination");
-            put(of(LangCategory.EFFECT, "enshrouded"), "Enshrouded");
             put(of(LangCategory.EFFECT, "restrained"), "Restrained");
 
             put(of(LangCategory.ENCHANTMENT, "ailment_protection"), "Ailment Protection");
@@ -904,7 +903,6 @@ public class TranslationEntries {
             put("attribute.name.climbing_strength", "Climbing Strength");
             put("attribute.name.detection_range", "Detection Range");
             put("attribute.name.width_scale", "Width Scale");
-            put("attribute.name.delvers_fear_strength", "Delvers Fear Strength");
 
             put("attribute.modifiers." + RacePools.RaceAttributes.TOTAL_DAMAGE_MODIFIER.getPath(), "Add Total Damage Multiplied");
             put("attribute.modifiers.creative_mode_block_range", "Creative Mode Block Range");

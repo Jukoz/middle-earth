@@ -11,7 +11,6 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
 public class StatusEffectRegistryME {
-    public static final RegistryEntry<StatusEffect> ENSHROUDED = register("enshrouded", new EnshroudedStatusEffect(StatusEffectCategory.HARMFUL, 0x35F253));
     public static final RegistryEntry<StatusEffect> RESTRAINED = register("restrained", new RestrainedStatusEffect(StatusEffectCategory.HARMFUL, 0xC3D3D9)
             .addAttributeModifier(EntityAttributes.ATTACK_DAMAGE, MiddleEarth.id("effect.restrained"), -5.0, EntityAttributeModifier.Operation.ADD_VALUE));
 

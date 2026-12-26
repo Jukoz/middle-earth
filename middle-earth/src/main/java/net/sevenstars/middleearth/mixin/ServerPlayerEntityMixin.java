@@ -1,8 +1,6 @@
 package net.sevenstars.middleearth.mixin;
 
 import com.mojang.authlib.GameProfile;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -16,14 +14,10 @@ import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.config.ServerConfigME;
-import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
-import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.middleearth.utils.IEntityDataSaver;
 import net.sevenstars.middleearth.utils.PlayerMovementData;
 import net.sevenstars.middleearth.world.StartInMiddleEarth;
@@ -110,44 +104,6 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
     @Inject(method = "tick", at = @At("HEAD"))
     public void tick(CallbackInfo ci) {
         PlayerMovementData.addAFKTime((IEntityDataSaver) this,1);
-        if(isCreative() || isSpectator()) {
-            if(hasStatusEffect(StatusEffectRegistryME.ENSHROUDED) && getStatusEffect(StatusEffectRegistryME.ENSHROUDED).isInfinite()){
-                setStatusEffect(new StatusEffectInstance(StatusEffectRegistryME.ENSHROUDED, 40), this);
-                setStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 40), this);
-                setStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40), this);
-                setStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 40), this);
-            }
-            return;
-        }
-
-        long currentTick = getEntityWorld().getTime();
-        if(currentTick % 5 == 0){
-            if(getEntityWorld() == null) return;
-            PlayerData data = StateSaverAndLoader.getPlayerState(getEntityWorld().getPlayerByUuid(getUuid()));
-            if(data == null) return;
-
-            int currentLightLevel = getEntityWorld().getLightLevel(getBlockPos());
-
-            double delversFearStrenght = getAttributeValue(EntityAttributesME.DELVERS_FEAR_STRENGTH);
-
-            if(delversFearStrenght > 0.0 && currentLightLevel < 3 && !getEntityWorld().isSkyVisible(getBlockPos())) {
-                data.addToDelversFearCountInSeconds();
-
-                if(data.getDelversFearCountInSeconds() > delversFearStrenght){
-                    addStatusEffect(new StatusEffectInstance(StatusEffectRegistryME.ENSHROUDED, -1));
-                    addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, -1));
-                    addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, -1));
-                }
-            } else {
-                if(hasStatusEffect(StatusEffectRegistryME.ENSHROUDED) && getStatusEffect(StatusEffectRegistryME.ENSHROUDED).isInfinite()){
-                    setStatusEffect(new StatusEffectInstance(StatusEffectRegistryME.ENSHROUDED, 40), this);
-                    setStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 40), this);
-                    setStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40), this);
-
-                }
-                data.resetDelversFearCount();
-            }
-        }
     }
 
     // While steering a cave troll the troll does the hitting
