@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.entity.beasts.trolls.snow;
 
 import net.minecraft.client.render.entity.animation.*;
+import net.sevenstars.middleearth.entity.beasts.trolls.TrollAnimations;
 
 public class SnowTrollAnimations {
     public static final AnimationDefinition ROAR = AnimationDefinition.Builder.create(2.5f)
@@ -400,4 +401,5 @@ public class SnowTrollAnimations {
                                     Transformation.Interpolations.LINEAR),
                             new Keyframe(1.25f, AnimationHelper.createRotationalVector(0f, 0f, 0f),
                                     Transformation.Interpolations.LINEAR))).build();
+    public static final AnimationDefinition SMASH = TrollAnimations.overhandSmash("torso", "right_arm", "left_arm").build();
 }

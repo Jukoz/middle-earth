@@ -21,7 +21,9 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.sevenstars.of_beasts_and_wild_things.entity.EntitiesWT;
+import net.sevenstars.of_beasts_and_wild_things.world.gen.EntitySpawnsWT;
 import org.jetbrains.annotations.Nullable;
 
 public class SnailEntity extends AnimalEntity {
@@ -59,6 +61,12 @@ public class SnailEntity extends AnimalEntity {
 
     public Brain<SnailEntity> getBrain() {
         return (Brain<SnailEntity>)super.getBrain();
+    }
+
+    // The normal check fails in the dark
+    @Override
+    public boolean canSpawn(WorldAccess world, SpawnReason spawnReason) {
+        return super.canSpawn(world, spawnReason) || EntitySpawnsWT.isDarkCaveFloor(world, this.getBlockPos());
     }
 
     @Override
@@ -106,7 +114,13 @@ public class SnailEntity extends AnimalEntity {
     @Nullable
     @Override
     public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
-        return EntitiesWT.SNAIL.create(world, SpawnReason.BREEDING);
+        SnailEntity child = EntitiesWT.SNAIL.create(world, SpawnReason.BREEDING);
+
+        if(child != null) {
+            child.setVariant(this.getVariant());
+        }
+
+        return child;
     }
 
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,

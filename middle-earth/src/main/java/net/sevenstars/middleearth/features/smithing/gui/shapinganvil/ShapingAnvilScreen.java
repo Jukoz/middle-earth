@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.features.smithing.gui.shapinganvil;
 
 import net.minecraft.client.gui.Click;
 import com.google.common.collect.Lists;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -13,9 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.smithing.network.AnvilIndexPacket;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,34 +35,10 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
     protected void init() {
         super.init();
         titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
-
-        int x = (width - backgroundWidth) / 2;
-        int y = (height - backgroundHeight) / 2;
-
-        BlockPos pos = this.handler.getPos();
-        AnvilIndexPacket newPacket = new AnvilIndexPacket(-1, pos.getX(), pos.getY(), pos.getZ());
-        ClientPlayNetworking.send(newPacket);
     }
 
-    public void addRecipe(int index, ItemStack output) {
-        boolean exists = outputs.stream().anyMatch(item -> output.getItem().equals(item.getItem()));
-        if(exists) return;
-
-        while (outputs.size() < index) {
-            outputs.add(ItemStack.EMPTY);
-        }
-        outputs.add(output);
-    }
-
-    public void clearOutputs() {
-        outputs.clear();
-    }
-
-    /** Clears the outputs of the anvil screen if one is open (see ShapingAnvilScreenHandler#clientInputChanged). */
-    public static void clearOpenOutputs() {
-        if (MinecraftClient.getInstance().currentScreen instanceof ShapingAnvilScreen screen) {
-            screen.clearOutputs();
-        }
+    public void setOutputs(List<ItemStack> outputs) {
+        this.outputs = outputs;
     }
 
     private boolean shouldScroll() {
@@ -86,7 +59,7 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
             double e = mouseY - (double)(j + m / 4 * 18);
             if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && (this.handler).onButtonClick(this.client.player, l)) {
                 MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                this.handler.setSelectedRecipe(l);
+                this.client.interactionManager.clickButton(this.handler.syncId, l);
                 return true;
             }
         }
@@ -116,7 +89,6 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX,mouseY,delta);
         super.render(context, mouseX, mouseY, delta);
         drawMouseoverTooltip(context, mouseX, mouseY);
         int x = (width - backgroundWidth) / 2;

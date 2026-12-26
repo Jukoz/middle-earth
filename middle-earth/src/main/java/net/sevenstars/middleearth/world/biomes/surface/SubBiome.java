@@ -60,6 +60,15 @@ public class SubBiome {
         return frequency;
     }
 
+    // Lowest noise value with a hill, MAX_VALUE without hills
+    public float getHillStart() {
+        float start = Float.MAX_VALUE;
+        for(SubBiomeData subBiomeData : subBiomesData) {
+            if(subBiomeData.additionalHeight) start = Math.min(start, subBiomeData.noiseMin);
+        }
+        return start;
+    }
+
     public float getAdditionalHeight(float value) {
         SubBiomeData biomeData = getBiomeAtNoise(value);
         if(biomeData == null) {

@@ -33,33 +33,32 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class SimpleConfig {
 
     private HashMap<String, String> config = new HashMap<>();
     private final ConfigRequest request;
     private boolean broken = false;
+    private final Set<String> warnings = new HashSet<>();
     private static final String FILE_TYPE = ".toml";
-
-    public interface DefaultConfig {
-        String get( String namespace );
-
-        static String empty( String namespace ) {
-            return "";
-        }
-    }
 
     public static class ConfigRequest {
 
         private final File file;
         private final String filename;
-        private DefaultConfig provider;
+        private ConfigProvider provider;
 
         private ConfigRequest(File file, String filename ) {
             this.file = file;
             this.filename = filename;
-            this.provider = DefaultConfig::empty;
+            this.provider = new ConfigProvider();
         }
 
         /**
@@ -68,9 +67,9 @@ public class SimpleConfig {
          *
          * @param provider default config provider
          * @return current config request object
-         * @see DefaultConfig
+         * @see ConfigProvider
          */
-        public ConfigRequest provider( DefaultConfig provider ) {
+        public ConfigRequest provider( ConfigProvider provider ) {
             this.provider = provider;
             return this;
         }
@@ -86,7 +85,7 @@ public class SimpleConfig {
         }
 
         private String getConfig() {
-            return provider.get( filename ) + "\n";
+            return provider.getContents() + "\n";
         }
 
     }
@@ -124,20 +123,40 @@ public class SimpleConfig {
             for( int line = 1; reader.hasNextLine(); line ++ ) {
                 parseConfigEntry( reader.nextLine(), line );
             }
+            // A read error, like text that isn't UTF-8, only ends the scan
+            if( reader.ioException() != null ) {
+                throw reader.ioException();
+            }
         }
     }
 
     private void parseConfigEntry( String entry, int line ) {
-        if( !entry.isEmpty() && !entry.contains(ConfigProvider.COMMENT_PREFIX)) {
-            String[] parts = entry.split("=", 2);
-            if( parts.length == 2 ) {
-                // Recognizes comments after a value
-                String temp = (parts[1].split(ConfigProvider.COMMENT_PREFIX))[0];
-                config.put( parts[0].replace(" ", ""), temp );
-            }else{
-                throw new RuntimeException("Syntax error in config file on line " + line + "!");
-            }
+        if( line == 1 && entry.startsWith("\uFEFF") ) { // Byte order mark, some Windows editors add it
+            entry = entry.substring(1);
         }
+        int comment = entry.indexOf('#');
+        String setting = (comment < 0 ? entry : entry.substring(0, comment)).trim();
+        if( setting.isEmpty() ) {
+            return;
+        }
+        String[] parts = setting.split("=", 2);
+        if( parts.length == 2 ) {
+            config.put( parts[0].replaceAll("\\s", ""), parts[1].trim() );
+        }else {
+            broken = true;
+            warn( "line " + line + " has no '=' and is ignored: " + setting );
+        }
+    }
+
+    // Getters are asked again on every refresh, so each problem is logged once per reload
+    private void warn( String problem ) {
+        if( warnings.add(problem) ) {
+            SevenStarsApi.LOGGER.logWarn( "Config '" + request.filename + "': " + problem );
+        }
+    }
+
+    private void warnUnreadable( String key, String val, String expected ) {
+        warn( key + "=" + val + " is not " + expected + ", using the default" );
     }
 
     private SimpleConfig(ConfigRequest request ) {
@@ -196,26 +215,34 @@ public class SimpleConfig {
      * @return  value corresponding to the given key, or the default value
      */
     public int getOrDefault( String key, int def ) {
+        String val = get(key);
+        if( val == null ) {
+            return def;
+        }
         try {
-            return Integer.parseInt( get(key) );
-        } catch (Exception e) {
+            return Integer.parseInt( val );
+        } catch (NumberFormatException e) {
+            warnUnreadable( key, val, "a whole number" );
             return def;
         }
     }
 
     /**
      * Returns boolean value from config corresponding to the given
-     * key, or the default boolean if the key is missing.
+     * key, or the default boolean if the key is missing or invalid.
      *
      * @return  value corresponding to the given key, or the default value
      */
     public boolean getOrDefault( String key, boolean def ) {
         String val = get(key);
-        if( val != null ) {
-            return val.equalsIgnoreCase("true");
+        if( val == null ) {
+            return def;
         }
-
-        return def;
+        if( !val.equalsIgnoreCase("true") && !val.equalsIgnoreCase("false") ) {
+            warnUnreadable( key, val, "true or false" );
+            return def;
+        }
+        return val.equalsIgnoreCase("true");
     }
 
     /**
@@ -225,22 +252,26 @@ public class SimpleConfig {
      * @return  value corresponding to the given key, or the default value
      */
     public double getOrDefault( String key, double def ) {
+        String val = get(key);
+        if( val == null ) {
+            return def;
+        }
         try {
-            return Double.parseDouble( get(key) );
-        } catch (Exception e) {
+            return Double.parseDouble( val );
+        } catch (NumberFormatException e) {
+            warnUnreadable( key, val, "a number" );
             return def;
         }
     }
 
     /**
-     * If any error occurred during loading or reading from the config
-     * a 'broken' flag is set, indicating that the config's state
-     * is undefined and should be discarded using `delete()`
+     * Tells if the file could not be fully read, or if a value asked for
+     * since the last reload was unreadable and its default is used instead
      *
-     * @return the 'broken' flag of the configuration
+     * @return true if there was any problem
      */
     public boolean isBroken() {
-        return broken;
+        return broken || !warnings.isEmpty();
     }
 
     /**
@@ -254,6 +285,11 @@ public class SimpleConfig {
     }
 
     public void reload() {
+        this.warnings.clear();
+        readFile();
+    }
+
+    private void readFile() {
         HashMap<String, String> oldConfig = new HashMap<>(this.config);
         this.config.clear();
         this.broken = false;
@@ -268,62 +304,52 @@ public class SimpleConfig {
     }
 
     /**
-     * Rewrites the config file using the given provider (e.g. after a language change)
-     * while preserving all existing user-configured values.
+     * Adds the keys missing from the config file and switches the comments of the previous
+     * provider to the new one (e.g. after a language change). Everything else in the file stays.
      */
-    public void refreshComments(DefaultConfig newProvider) {
-        this.request.provider(newProvider);
-
-        if (this.request.file.exists()) {
-            reload();
+    public void refreshComments(ConfigProvider newProvider) {
+        try {
+            if (!this.request.file.exists()) {
+                this.request.provider(newProvider);
+                createConfig();
+            }
+            readFile();
             if (this.broken) {
                 return;
             }
-        }
 
-        String merged = mergeTemplateWithValues(this.request.getConfig(), this.config);
-
-        try {
-            if (this.request.file.exists()) {
-                String existing = Files.readString(this.request.file.toPath(), StandardCharsets.UTF_8);
-                if (existing.equals(merged)) {
-                    return;
-                }
-            } else {
-                File parent = this.request.file.getParentFile();
-                if (parent != null) {
-                    parent.mkdirs();
-                }
+            String contents = Files.readString(this.request.file.toPath(), StandardCharsets.UTF_8);
+            String existing = contents.replace("\r\n", "\n");
+            String refreshed = translateComments(existing, this.request.provider.getComments(), newProvider.getComments());
+            refreshed = addMissingKeys(refreshed, newProvider.getEntries());
+            if (!refreshed.equals(existing)) {
+                Files.writeString(this.request.file.toPath(), contents.contains("\r\n") ? refreshed.replace("\n", "\r\n") : refreshed, StandardCharsets.UTF_8);
             }
-
-            Files.writeString(this.request.file.toPath(), merged, StandardCharsets.UTF_8);
-            reload();
+            // Only now, the old comments are needed to find the ones in the file
+            this.request.provider(newProvider);
         } catch (IOException e) {
             SevenStarsApi.LOGGER.logError("Config '" + this.request.filename + "' failed to refresh comments!", e);
         }
     }
 
-    private static String mergeTemplateWithValues(String template, HashMap<String, String> values) {
-        String[] lines = template.split("\n", -1);
-        StringBuilder sb = new StringBuilder(template.length());
-        for (int i = 0; i < lines.length; i++) {
-            String line = lines[i];
-            if (!line.isEmpty() && !line.trim().startsWith("#") && !line.contains(ConfigProvider.COMMENT_PREFIX)) {
-                String[] parts = line.split("=", 2);
-                if (parts.length == 2) {
-                    String key = parts[0].replace(" ", "");
-                    String currentVal = values.get(key);
-                    if (currentVal != null) {
-                        line = parts[0] + "=" + currentVal;
-                    }
-                }
-            }
-            sb.append(line);
-            if (i < lines.length - 1) {
-                sb.append('\n');
+    private static String translateComments(String text, List<String> oldComments, List<String> newComments) {
+        for (int i = 0; i < oldComments.size(); i++) {
+            if (!oldComments.get(i).equals(newComments.get(i))) {
+                // Whole lines only, and some editors strip the spaces at the end
+                Pattern oldComment = Pattern.compile("(?m)^" + Pattern.quote(oldComments.get(i).stripTrailing()) + "[ \\t]*$");
+                text = oldComment.matcher(text).replaceAll(Matcher.quoteReplacement(newComments.get(i)));
             }
         }
-        return sb.toString();
+        return text;
+    }
+
+    private String addMissingKeys(String text, Map<String, String> entries) {
+        for (Map.Entry<String, String> entry : entries.entrySet()) {
+            if (!this.config.containsKey(entry.getKey())) {
+                text += (text.endsWith("\n") ? "\n" : "\n\n") + entry.getValue();
+            }
+        }
+        return text;
     }
 
 }

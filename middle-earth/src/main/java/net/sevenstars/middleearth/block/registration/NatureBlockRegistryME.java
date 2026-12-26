@@ -496,7 +496,7 @@ public class NatureBlockRegistryME {
                     .strength(LEAVES_STRENGTH).mapColor(MapColor.PALE_YELLOW).sounds(BlockSoundGroup.GRASS).burnable(), true);
 
     public static final Block FLOWERING_MALLORN_LEAVES = registerBlock("flowering_mallorn_leaves",
-            (settings) -> new TintedParticleLeavesBlock(0.01F, settings), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES)
+            (settings) -> new CustomLeavesBlock(0.01F, settings, true), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES)
                     .strength(LEAVES_STRENGTH).mapColor(MapColor.PALE_YELLOW).sounds(BlockSoundGroup.GRASS), true);
 
     public static final Block ORANGE_MAPLE_LEAVES = registerBlock("orange_maple_leaves",

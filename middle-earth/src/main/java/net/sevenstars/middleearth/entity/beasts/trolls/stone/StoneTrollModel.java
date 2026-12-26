@@ -1,32 +1,16 @@
 package net.sevenstars.middleearth.entity.beasts.trolls.stone;
 
 import net.minecraft.client.model.*;
-import net.minecraft.client.render.entity.animation.Animation;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.util.math.MathHelper;
-import net.sevenstars.middleearth.entity.beasts.trolls.TrollEntityRenderState;
-import net.sevenstars.middleearth.entity.beasts.trolls.snow.SnowTrollAnimations;
-import net.sevenstars.middleearth.entity.beasts.warg.WargAnimations;
+import net.sevenstars.middleearth.entity.beasts.trolls.TrollModel;
 
-public class StoneTrollModel extends EntityModel<TrollEntityRenderState> {
-    private final ModelPart r;
-    private final ModelPart head;
-
-    private final Animation walkingAnimation;
-    private final Animation attackinggAnimation;
-    private final Animation chargingAnimation;
-    private final Animation throwingAnimation;
-
+public class StoneTrollModel extends TrollModel {
     public StoneTrollModel(ModelPart root) {
-        super(root);
+        this(root, root.getChild("r").getChild("upperbody"));
+    }
 
-        this.r = root.getChild("r");
-        this.head = r.getChild("upperbody").getChild("upperbodynoarms").getChild("head");
-
-        this.walkingAnimation = StoneTrollAnimations.WALK.createAnimation(root);
-        this.attackinggAnimation = StoneTrollAnimations.ATTACK.createAnimation(root);
-        this.chargingAnimation = StoneTrollAnimations.CHARGE.createAnimation(root);
-        this.throwingAnimation = StoneTrollAnimations.THROW.createAnimation(root);
+    private StoneTrollModel(ModelPart root, ModelPart upperBody) {
+        super(root, upperBody.getChild("upperbodynoarms").getChild("head"), upperBody.getChild("arms"), 0.0F,
+                StoneTrollAnimations.WALK, StoneTrollAnimations.ATTACK, StoneTrollAnimations.CHARGE, StoneTrollAnimations.THROW, StoneTrollAnimations.SMASH);
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -81,23 +65,5 @@ public class StoneTrollModel extends EntityModel<TrollEntityRenderState> {
         ModelPartData cube_r1 = club.addChild("cube_r1", ModelPartBuilder.create().uv(16, 158).mirrored().cuboid(-4.5F, -4.5F, -22.0F, 9.0F, 9.0F, 22.0F, new Dilation(0.0F)).mirrored(false)
                 .uv(17, 194).cuboid(-3.5F, -3.5F, 0.0F, 7.0F, 7.0F, 22.0F, new Dilation(0.0F)), ModelTransform.of(0.0F, 0.0F, 0.0F, 0.1993F, 0.0145F, -0.0979F));
         return TexturedModelData.of(modelData, 256, 256);
-    }
-    @Override
-    public void setAngles(TrollEntityRenderState state) {
-        super.setAngles(state);
-        this.setHeadAngles(state.relativeHeadYaw, state.pitch);
-
-        this.walkingAnimation.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 1.0F, 2.5F);
-        this.attackinggAnimation.apply(state.attackAnimationState, state.age);
-        this.chargingAnimation.apply(state.chargeAnimationState, state.age);
-        this.throwingAnimation.apply(state.throwingAnimationState, state.age);
-    }
-
-    private void setHeadAngles(float headYaw, float headPitch) {
-        headYaw = MathHelper.clamp(headYaw, -30.0F, 30.0F);
-        headPitch = MathHelper.clamp(headPitch, -25.0F, 40.0F);
-
-        this.head.yaw = headYaw * 0.017453292F;
-        this.head.pitch = headPitch * 0.017453292F;
     }
 }

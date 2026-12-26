@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.recipe;
 
 import net.sevenstars.middleearth.item.DataComponentTypesME;
+import net.sevenstars.middleearth.item.dataComponents.MountArmorAddonComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.ShearsItem;
@@ -30,7 +31,10 @@ public class MountArmorAddonRemovalRecipe extends SpecialCraftingRecipe {
                 defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder().getItem()));
             } else if (itemStack.getItem() instanceof ShearsItem) {
                 defaultedList.set(i, itemStack.copyWithCount(1));
-                break;
+            } else if (itemStack.get(DataComponentTypesME.MOUNT_ARMOR_DATA) != null) {
+                MountArmorAddonComponent addons = itemStack.get(DataComponentTypesME.MOUNT_ARMOR_DATA);
+                int skulls = (addons.topArmorAddon() ? 1 : 0) + (addons.sideArmorAddon() ? 1 : 0);
+                defaultedList.set(i, new ItemStack(Items.SKELETON_SKULL, skulls));
             }
         }
         return defaultedList;

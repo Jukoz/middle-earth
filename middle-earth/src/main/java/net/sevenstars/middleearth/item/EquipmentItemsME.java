@@ -819,13 +819,13 @@ public class EquipmentItemsME {
 
     //region WOODLAND_REALM
     public static final Item WOODLAND_REALM_ARMING_COAT = registerDyeableArmorPiece("woodland_realm_arming_coat",
-            CustomChestplateItem::new, ArmorMaterialsME.FABRIC_T1, dyed(WOODLAND_GREEN));
+            CustomChestplateItem::new, ArmorMaterialsME.FABRIC_T1, dyed(WOODLAND_GREEN, FactionRegistry.WOODLAND_REALM));
     public static final Item WOODLAND_REALM_LEATHER_ARMING_COAT = registerDyeableArmorPiece("woodland_realm_leather_arming_coat",
-            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN));
+            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN, FactionRegistry.WOODLAND_REALM));
     public static final Item WOODLAND_REALM_LEATHER_BRONZED_ARMING_COAT = registerDyeableArmorPiece("woodland_realm_leather_bronzed_arming_coat",
-            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN));
+            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN, FactionRegistry.WOODLAND_REALM));
     public static final Item WOODLAND_REALM_LEATHER_SILVER_ARMING_COAT = registerDyeableArmorPiece("woodland_realm_leather_silver_arming_coat",
-            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN));
+            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN, FactionRegistry.WOODLAND_REALM));
 
     public static final Item WOODLAND_REALM_BRONZE_TRIMMED_RANGER_HELMET = registerCustomModelArmorPiece("woodland_realm_bronze_trimmed_ranger_helmet",
             CustomHelmetItem::new, ArmorMaterialsME.LEATHER_T2, faction(FactionRegistry.WOODLAND_REALM));

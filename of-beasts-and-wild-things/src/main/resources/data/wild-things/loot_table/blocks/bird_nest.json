@@ -64,7 +64,45 @@
         }
       ],
       "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "wild-things:bird_nest",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "nest_level": "1"
+              }
+            }
+          ],
+          "name": "wild-things:swan_egg"
+        },
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "wild-things:bird_nest",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "nest_level": "2"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "count": 2.0,
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "wild-things:swan_egg"
+        }
+      ],
+      "rolls": 1.0
     }
   ],
-  "random_sequence": "minecraft:blocks/melon"
+  "random_sequence": "wild-things:blocks/bird_nest"
 }

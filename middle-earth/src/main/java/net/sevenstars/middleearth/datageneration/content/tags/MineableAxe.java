@@ -25,6 +25,7 @@ public class MineableAxe {
             add(DecorativeBlockRegistryME.RED_CUSHION);
 
             add(NatureBlockRegistryME.PINE_BRANCHES);
+            add(NatureBlockRegistryME.MIRKWOOD_ROOTS);
 
             add(BlockRegistryME.AGED_WOOD_DOOR);
             add(DecorativeBlockRegistryME.BLUE_HOBBIT_DOOR);
@@ -71,6 +72,8 @@ public class MineableAxe {
             add(BlockRegistryME.TREATED_WOOD_ROPE_FENCE);
 
             add(SmithingBlocks.BELLOWS);
+
+            add(DecorativeBlockRegistryME.ORCISH_DRUM);
 
             add(DecorativeBlockRegistryME.TREATED_WOOD_LADDER);
             add(DecorativeBlockRegistryME.TREATED_WOOD_STOOL);

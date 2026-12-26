@@ -50,12 +50,7 @@ public class WaterloggablePlant extends CustomPlantBlock implements Fertilizable
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos());
-
-        if(blockState.isOf(Blocks.WATER)){
-            return this.getDefaultState().with(WATERLOGGED, true);
-        } else{
-            return this.getDefaultState();
-        }
+        return this.getDefaultState().with(WATERLOGGED, blockState.getFluidState().getFluid() == Fluids.WATER);
     }
 
     @Override

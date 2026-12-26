@@ -35,6 +35,7 @@ import net.sevenstars.middleearth.entity.spider.scuttler.ShelobiteScuttlerEntity
 import net.sevenstars.middleearth.entity.spider.spawn.SpawnOfShelobEntity;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
+import net.sevenstars.middleearth.utils.SpawnUtil;
 
 import java.util.function.Supplier;
 public class EntitiesME {
@@ -50,11 +51,11 @@ public class EntitiesME {
 
     // Spiders
     public static final EntityType<ShelobiteLarvaEntity> SHELOBITE_LARVA = register("shelobite_larva",
-            EntityType.Builder.create(ShelobiteLarvaEntity::new, SpawnGroup.MONSTER).dimensions(0.4f, 0.3f));
+            EntityType.Builder.create(ShelobiteLarvaEntity::new, SpawnGroup.MONSTER).dimensions(0.4f, 0.3f).notAllowedInPeaceful());
     public static final EntityType<ShelobiteScuttlerEntity> SHELOBITE_SCUTTLER = register("shelobite_scuttler",
-            EntityType.Builder.create(ShelobiteScuttlerEntity::new, SpawnGroup.MONSTER).dimensions(1.15f, 0.9f));
+            EntityType.Builder.create(ShelobiteScuttlerEntity::new, SpawnGroup.MONSTER).dimensions(1.15f, 0.9f).notAllowedInPeaceful());
     public static final EntityType<SpawnOfShelobEntity> SPAWN_OF_SHELOB = register("spawn_of_shelob",
-            EntityType.Builder.create(SpawnOfShelobEntity::new, SpawnGroup.MONSTER).dimensions(1.75f, 1.4f));
+            EntityType.Builder.create(SpawnOfShelobEntity::new, SpawnGroup.MONSTER).dimensions(1.75f, 1.4f).notAllowedInPeaceful());
 
     // Trolls
     public static final EntityType<SnowTrollEntity> SNOW_TROLL = register("snow_troll",
@@ -68,26 +69,21 @@ public class EntitiesME {
             EntityType.Builder.create(PetrifiedTrollEntity::new, SpawnGroup.CREATURE).dimensions(1.4f, 3.4f));
 
     ///* Weapons *///
-    public static final EntityType<FireOfOrthancEntity> FIRE_OF_ORTHANC = registerEntity("fire_of_orthanc", FireOfOrthancEntity::new, SpawnGroup.MISC, 0.65F, 0.65F);
-    public static final EntityType<PebbleEntity> PEBBLE = registerEntity("pebble", PebbleEntity::new, SpawnGroup.MISC, 0.25F, 0.25F);
-    public static final EntityType<PineconeEntity> PINECONE = registerEntity("pinecone", PineconeEntity::new, SpawnGroup.MISC, 0.25F, 0.25F);
-    public static final EntityType<LitPineconeEntity> LIT_PINECONE = registerEntity("lit_pinecone", LitPineconeEntity::new, SpawnGroup.MISC, 0.25F, 0.25F);
-    public static final EntityType<BoulderEntity> BOULDER = registerEntity("boulder", BoulderEntity::new, SpawnGroup.MISC, 1f, 1f);
-    public static final EntityType<WebbedEntity> WEB = registerEntity("web", WebbedEntity::new, SpawnGroup.MISC, 0.5F, 0.5F);
+    public static final EntityType<FireOfOrthancEntity> FIRE_OF_ORTHANC = register("fire_of_orthanc", FireOfOrthancEntity::new, SpawnGroup.MISC, 0.65F, 0.65F);
+    public static final EntityType<PebbleEntity> PEBBLE = register("pebble", PebbleEntity::new, SpawnGroup.MISC, 0.25F, 0.25F);
+    public static final EntityType<PineconeEntity> PINECONE = register("pinecone", PineconeEntity::new, SpawnGroup.MISC, 0.25F, 0.25F);
+    public static final EntityType<LitPineconeEntity> LIT_PINECONE = register("lit_pinecone", LitPineconeEntity::new, SpawnGroup.MISC, 0.25F, 0.25F);
+    public static final EntityType<BoulderEntity> BOULDER = register("boulder", BoulderEntity::new, SpawnGroup.MISC, 1f, 1f);
+    public static final EntityType<WebbedEntity> WEB = register("web", WebbedEntity::new, SpawnGroup.MISC, 0.5F, 0.5F);
 
     /// * Projectiles *///
-    public static final EntityType<SmokeRingProjectileEntity> SMOKE_RING_PROJECTILE = registerEntity("smoke_ring_projectile", SmokeRingProjectileEntity::new, SpawnGroup.MISC, 0.5F, 0.5F);
+    public static final EntityType<SmokeRingProjectileEntity> SMOKE_RING_PROJECTILE = register("smoke_ring_projectile", SmokeRingProjectileEntity::new, SpawnGroup.MISC, 0.5F, 0.5F);
 
-    public static final EntityType<SpearEntity> SPEAR = registerEntity("spear", SpearEntity::new, SpawnGroup.MISC, 1f, 1f);
+    public static final EntityType<SpearEntity> SPEAR = register("spear", SpearEntity::new, SpawnGroup.MISC, 1f, 1f);
 
     // Seat
     public static final EntityType<SeatEntity> SEAT_ENTITY = register("seat_entity", EntityType.Builder.create(SeatEntity::new, SpawnGroup.MISC).dimensions(0.1F, 0.1F));
 
-
-    public static <T extends Entity> EntityType<T> registerEntity(String name, EntityType.EntityFactory<T> entity, SpawnGroup spawnGroup,
-                                                                  float width, float height) {
-        return Registry.register(Registries.ENTITY_TYPE, MiddleEarth.id(name), EntityType.Builder.create(entity, spawnGroup).dimensions(width, height).build(keyOf("name")));
-    }
 
     private static <T extends Entity> EntityType<T> register(RegistryKey<EntityType<?>> key, EntityType.Builder<T> type) {
         EntityType<T> entityType = Registry.register(Registries.ENTITY_TYPE, key, type.build(key));
@@ -106,6 +102,10 @@ public class EntitiesME {
 
     private static <T extends Entity> EntityType<T> register(String id, EntityType.Builder<T> type) {
         return register(keyOf(id), type);
+    }
+
+    private static <T extends Entity> EntityType<T> register(String id, EntityType.EntityFactory<T> factory, SpawnGroup group, float width, float height) {
+        return register(id, EntityType.Builder.create(factory, group).dimensions(width, height));
     }
 
 
@@ -143,6 +143,11 @@ public class EntitiesME {
         SpawnRestriction.register(SPAWN_OF_SHELOB, onGroundLocation, heightmapType, SpawnOfShelobEntity::canSpawn);
 
         SpawnRestriction.register(CAVE_TROLL, onGroundLocation, heightmapType, CaveTrollEntity::canSpawn);
+        SpawnRestriction.register(STONE_TROLL, onGroundLocation, heightmapType, StoneTrollEntity::canSpawn);
+        SpawnRestriction.register(GREAT_HORN, onGroundLocation, heightmapType, GreatHornEntity::canSpawn);
+        // Not vanilla's animal rule, many of their biomes have no grass
+        SpawnRestriction.register(WARG, onGroundLocation, heightmapType, (type, world, reason, pos, random) -> SpawnUtil.canSpawn(pos, world, reason));
+        SpawnRestriction.register(BROADHOOF_GOAT, onGroundLocation, heightmapType, (type, world, reason, pos, random) -> SpawnUtil.canSpawn(pos, world, reason));
         SpawnRestriction.register(NPC, onGroundLocation, heightmapType, NpcEntity::canSpawn);
     }
 

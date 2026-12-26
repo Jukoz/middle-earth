@@ -1,10 +1,12 @@
 package net.sevenstars.middleearth.config;
 
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.text.Text;
 import net.minecraft.util.Language;
 import net.sevenstars.api.config.ConfigProvider;
 import net.sevenstars.api.config.SimpleConfig;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.utils.ColorsME;
 
 public class ServerConfigME {
     public static SimpleConfig CONFIG;
@@ -33,7 +35,7 @@ public class ServerConfigME {
     public static int SHARPNESS_MAX_LEVEL;
     /** Amount of levels that a power enchant can have in Middle-earth**/
     public static int POWER_MAX_LEVEL;
-    /** Global Mob Cap**/
+    /** Amount of monsters of one type that can spawn around each player in Middle-earth**/
     public static int GLOBAL_MOB_CAP;
 
     public static void registerConfigs() {
@@ -127,17 +129,26 @@ public class ServerConfigME {
         SHARPNESS_MAX_LEVEL = CONFIG.getOrDefault("sharpnessMaxLevel", 3);
         POWER_MAX_LEVEL = CONFIG.getOrDefault("powerMaxLevel", 3);
 
-        MiddleEarth.LOGGER.logDebugMsg("All server configs (" + configs.getConfigsList().size() + ") have been set properly");
+        MiddleEarth.LOGGER.logDebugMsg("All server configs (" + configs.getEntries().size() + ") have been set properly");
     }
 
     /**
      * /middle_earth config reload
      */
-    public static void reload() {
-        if (CONFIG != null) {
-            CONFIG.reload();
-            assignServerConfigs();
+    public static boolean reload() {
+        if (CONFIG == null) {
+            return false;
         }
+        CONFIG.reload();
+        assignServerConfigs();
+        return !CONFIG.isBroken();
+    }
+
+    public static Text getReloadResult(String side, boolean reloaded) {
+        if (reloaded) {
+            return Text.translatable("command.%s.config.reload.success".formatted(MiddleEarth.MOD_ID), side);
+        }
+        return Text.translatable("command.%s.config.reload.fail".formatted(MiddleEarth.MOD_ID), side).withColor(ColorsME.ALERT.color);
     }
 
     /**

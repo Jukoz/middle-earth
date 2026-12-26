@@ -2,12 +2,9 @@ package net.sevenstars.middleearth.features.smithing.block.forge;
 
 import net.sevenstars.middleearth.features.smithing.SmithingBlockEntities;
 
-import net.sevenstars.middleearth.common.metal.MetalTypes;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.server.world.ServerWorld;
-import net.sevenstars.middleearth.item.DataComponentTypesME;
-import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -60,24 +57,6 @@ public class ForgeBlock extends BlockWithEntity implements BlockEntityProvider {
 
     @Override
     protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        if(blockEntity instanceof ForgeBlockEntity forgeBlockEntity) {
-            if (state.get(PART) == ForgePart.BOTTOM){
-                MetalTypes metal = forgeBlockEntity.getCurrentMetal();
-                int storage = forgeBlockEntity.getStorage();
-
-                if (metal != MetalTypes.EMPTY){
-                    ItemStack ingotStack = new ItemStack(metal.getIngot(), storage / 144);
-                    ingotStack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(1000));
-                    ItemStack nuggetStack = new ItemStack(metal.getNugget(), storage % 144 / 16);
-                    nuggetStack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(1000));
-
-                    ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), ingotStack);
-                    ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), nuggetStack);
-                }
-                ItemScatterer.spawn(world, pos, forgeBlockEntity);
-            }
-        }
         ItemScatterer.onStateReplaced(state, world, pos);
     }
 

@@ -15,13 +15,6 @@
                   "predicate": {
                     "items": "minecraft:shears"
                   }
-                },
-                {
-                  "block": "middle-earth:tall_wild_wheat",
-                  "condition": "minecraft:block_state_property",
-                  "properties": {
-                    "half": "lower"
-                  }
                 }
               ],
               "name": "middle-earth:tall_wild_wheat"

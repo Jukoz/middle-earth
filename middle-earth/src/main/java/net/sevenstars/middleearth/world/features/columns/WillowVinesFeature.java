@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.world.features.columns;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -68,10 +67,6 @@ public class WillowVinesFeature extends Feature<DefaultFeatureConfig> {
 
                 if(blockStateAbove.isAir())
                     break;
-
-                if(blockStateAbove.isOf(WoodBlockSetRegistryME.WILLOW_SET.leaves)){
-                    world.setBlockState(pos.up(), WoodBlockSetRegistryME.WILLOW_SET.leaves.getDefaultState().with(LeavesBlock.PERSISTENT, false), 2);
-                }
 
                 if (i == length || !world.getBlockState(pos.down()).isAir()) {
                     world.setBlockState(pos, NatureBlockRegistryME.WILLOW_VINES.getDefaultState().with(Properties.TIP, true), 2);

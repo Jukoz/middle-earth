@@ -68,18 +68,13 @@ public class PacketStructureNestUpdateBlockEntityRequest extends ClientToServerP
 
     @Override
     public void process(ServerPacketContext context) {
-        try{
-            MinecraftServer server = context.player().getEntityWorld().getServer();
-            server.execute(() -> {
-                if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureNestBlockEntity blockEntity){
-                    blockEntity.setStructureManagerId(structureManagerId);
-                    blockEntity.setStructureNestId(structureNestId);
-                    blockEntity.setSpawnRadius(spawnRadius);
-                    blockEntity.setIsEnabled(isEnabled);
-                }
-            });
-        } catch (Exception e){
-            MiddleEarth.LOGGER.logError("PacketStructureNestUpdateBlockEntityRequest::Tried to update the block entity.", e);
-        }
+        MinecraftServer server = context.player().getEntityWorld().getServer();
+        server.execute(() -> {
+            if(!context.player().isCreativeLevelTwoOp())
+                return;
+            if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureNestBlockEntity blockEntity){
+                blockEntity.updateData(structureManagerId, structureNestId, spawnRadius, isEnabled);
+            }
+        });
     }
 }

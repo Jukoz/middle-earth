@@ -15,6 +15,7 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.races.Race;
+import net.sevenstars.middleearth.utils.ColorsME;
 
 import java.util.function.Consumer;
 
@@ -30,9 +31,14 @@ public record RaceDataComponent(Identifier raceId) implements TooltipAppender {
 
     @Override
     public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
-        Race race = context.getRegistryLookup().getOrThrow(DynamicRegistriesME.RACE).getOrThrow(RegistryKey.of(DynamicRegistriesME.RACE, this.raceId)).value();
-        textConsumer.accept(Text.translatable("tooltip.%s.race".formatted(MiddleEarth.MOD_ID)).formatted(Formatting.DARK_RED)
-            .append(Text.translatable(race.getId().toTranslationKey("race")).formatted(Formatting.WHITE)));
+        try{
+            Race race = context.getRegistryLookup().getOrThrow(DynamicRegistriesME.RACE).getOrThrow(RegistryKey.of(DynamicRegistriesME.RACE, this.raceId)).value();
+            textConsumer.accept(Text.translatable("tooltip.%s.race".formatted(MiddleEarth.MOD_ID)).formatted(Formatting.DARK_RED)
+                .append(Text.translatable(race.getId().toTranslationKey("race")).formatted(Formatting.WHITE)));
+        } catch (Exception e){
+            textConsumer.accept(Text.translatable("exception.%s.race_identifier".formatted(MiddleEarth.MOD_ID), this.raceId)
+                    .withColor(ColorsME.ALERT.color));
+        }
     }
 
     @Override

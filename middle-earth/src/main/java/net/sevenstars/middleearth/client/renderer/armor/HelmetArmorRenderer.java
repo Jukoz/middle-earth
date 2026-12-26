@@ -7,10 +7,6 @@ import net.minecraft.registry.tag.ItemTags;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.client.model.equipment.CustomHelmetModel;
 import net.sevenstars.middleearth.client.model.equipment.head.helmets.HelmetAddonModel;
-import net.sevenstars.middleearth.item.DataComponentTypesME;
-import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
-import net.sevenstars.middleearth.item.utils.armor.ArmorModelsME;
-import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
@@ -65,34 +61,6 @@ public class HelmetArmorRenderer implements ArmorRenderer {
             }
         }
         
-        HelmetAttachmentDataComponent hoodDataComponent = stack.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA);
-        if (hoodDataComponent == null) return;
-
-        String name = hoodDataComponent.helmetAttachment().getName();
-        var paired = ArmorModelsME.CustomHelmetAttachmentPairedModels.valueOf(name.toUpperCase()).getModel();
-
-        Identifier textureHelmetAttachment;
-        HelmetAddonModel helmetAttachmentModel;
-        if (hoodDataComponent.down()) {
-            textureHelmetAttachment = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + name.toLowerCase() + "_down.png");
-            helmetAttachmentModel = paired.getArmoredDownModel();
-        } else {
-            textureHelmetAttachment = Identifier.of(MiddleEarth.MOD_ID, "textures/models/helmet_attachment/" + name.toLowerCase() + ".png");
-            helmetAttachmentModel = paired.getArmoredModel();
-        }
-
-        helmetAttachmentModel.setVisible(false);
-        helmetAttachmentModel.head.visible = true;
-        helmetAttachmentModel.hat.visible = true;
-
-        if (DyeablePiecesME.dyeableHelmetAttachments.containsKey(hoodDataComponent.getHelmetAttachment())) {
-            HelmetAttachmentRenderer.renderDyeableHelmetAttachment(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, textureHelmetAttachment, true);
-            if (DyeablePiecesME.dyeableHelmetAttachments.get(hoodDataComponent.helmetAttachment())) {
-                CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel,
-                        Identifier.of(MiddleEarth.MOD_ID, textureHelmetAttachment.getPath().replaceAll(".png", "_overlay.png")));
-            }
-        } else {
-            CustomArmorRenderer.renderTranslucentPiece(matrices, queue, light, stack, helmetAttachmentModel, state, contextModel, textureHelmetAttachment);
-        }
+        HelmetAttachmentRenderer.renderOnHelmet(matrices, queue, stack, state, light, contextModel);
     }
 }

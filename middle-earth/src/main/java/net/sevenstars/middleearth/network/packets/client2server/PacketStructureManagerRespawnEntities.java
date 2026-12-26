@@ -36,15 +36,13 @@ public class PacketStructureManagerRespawnEntities extends ClientToServerPacket<
 
     @Override
     public void process(ServerPacketContext context) {
-        try{
-            MinecraftServer server = context.player().getEntityWorld().getServer();
-            server.execute(() -> {
-                if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
-                    blockEntity.respawnAllEntities();
-                }
-            });
-        } catch (Exception e){
-            MiddleEarth.LOGGER.logError("PacketStructureManagerRespawnEntities::Tried to reset all entities.", e);
-        }
+        MinecraftServer server = context.player().getEntityWorld().getServer();
+        server.execute(() -> {
+            if(!context.player().isCreativeLevelTwoOp())
+                return;
+            if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
+                blockEntity.respawnAllEntities();
+            }
+        });
     }
 }

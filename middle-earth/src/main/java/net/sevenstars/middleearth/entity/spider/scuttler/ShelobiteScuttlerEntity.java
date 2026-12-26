@@ -63,7 +63,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
     public static final int LEAPING_TIME_TRANSITION = 8;
     public static final float MOVEMENT_SPEED = 1.15f;
     private static final TrackedData<Byte> SPIDER_FLAGS;
-    private static final TrackedData<Integer> BITE_FLAG;
     private static final TrackedData<Integer> POUNCE_FLAG;
     private static final TrackedData<RegistryEntry<SpiderVariant>> VARIANT;
 
@@ -100,7 +99,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
 
     private int climbingTicks = 0;
     private int leapingTicks = 0;
-    private int biteAnimationCooldown = 0;
 
     public ShelobiteScuttlerEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
@@ -127,11 +125,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
             }
         }
         return super.initialize(world, difficulty, spawnReason, entityData);
-    }
-
-    @Override
-    public boolean isPersistent() {
-        return false;
     }
 
     public static boolean canSpawn(EntityType<NpcEntity> type, WorldAccess worldAccess, SpawnReason spawnReason, BlockPos pos, Random random) {
@@ -185,7 +178,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
         RegistryEntry<SpiderVariant> spiderVariantRegistryEntry = Variants.getOrDefaultOrThrow(this.getRegistryManager(), SpiderVariantRegistry.DEFAULT);
         builder.add(VARIANT, spiderVariantRegistryEntry);
         builder.add(SPIDER_FLAGS, (byte)0);
-        builder.add(BITE_FLAG, 0);
         builder.add(POUNCE_FLAG, 0);
     }
 
@@ -202,7 +194,10 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
             this.walkingAnimation.start(this.age);
         }
 
-        setTrackerState(BITE_FLAG, biteAnimation);
+        // The bite doesn't end in the rest pose
+        if(this.biteAnimation.getTimeInMilliseconds(this.age) >= 2000) {
+            this.biteAnimation.stop();
+        }
         setTrackerState(POUNCE_FLAG, pounceAnimation);
     }
 
@@ -218,9 +213,17 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
 
     @Override
     public boolean tryAttack(ServerWorld world, Entity target) {
-        this.dataTracker.set(BITE_FLAG, 1);
-        if(biteAnimationCooldown == 0) biteAnimationCooldown = 40;
+        world.sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
         return super.tryAttack(world, target);
+    }
+
+    @Override
+    public void handleStatus(byte status) {
+        if(status == EntityStatuses.PLAY_ATTACK_SOUND) {
+            this.biteAnimation.start(this.age);
+        } else {
+            super.handleStatus(status);
+        }
     }
 
     @Override
@@ -247,10 +250,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
     public void tick() {
         super.tick();
         if (!this.getEntityWorld().isClient()) {
-            if(biteAnimationCooldown <= 1) {
-                this.dataTracker.set(BITE_FLAG, -1);
-            }
-            biteAnimationCooldown = Math.max(biteAnimationCooldown - 1, 0);
             this.setClimbingWall(this.horizontalCollision);
         } else {
             setupAnimationStates();
@@ -374,7 +373,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
 
     static {
         SPIDER_FLAGS = DataTracker.registerData(ShelobiteScuttlerEntity.class, TrackedDataHandlerRegistry.BYTE);
-        BITE_FLAG = DataTracker.registerData(ShelobiteScuttlerEntity.class, TrackedDataHandlerRegistry.INTEGER);
         POUNCE_FLAG = DataTracker.registerData(ShelobiteScuttlerEntity.class, TrackedDataHandlerRegistry.INTEGER);
         VARIANT = DataTracker.registerData(ShelobiteScuttlerEntity.class, TrackedDataHandlerRegistryME.SPIDER_VARIANT);
     }

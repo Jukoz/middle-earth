@@ -11,6 +11,7 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
+import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 
@@ -53,10 +54,9 @@ public class AllAvailableSpawnSuggestionProvider implements SuggestionProvider<S
         List<Identifier> candidates = new ArrayList<>();
 
         if(currentSelectedFaction != null) {
-            SpawnDataHandler spawnDataHandler = currentSelectedFaction.getSpawnData();
-            if(spawnDataHandler != null && spawnDataHandler.getSpawnList() != null){
-                List<Identifier> factionSpawns = spawnDataHandler.getAllSpawnIdentifiers().stream().toList();
-                candidates.addAll(factionSpawns);
+            List<SpawnData> spawns = FactionLookup.getSpawns(context.getSource().getWorld(), currentSelectedFaction);
+            if(!spawns.isEmpty()){
+                spawns.forEach(spawn -> candidates.add(spawn.getIdentifier()));
                 return candidates;
             }
         }
@@ -65,9 +65,8 @@ public class AllAvailableSpawnSuggestionProvider implements SuggestionProvider<S
         List<Faction> allFactions = FactionLookup.getAllJoinableFaction(context.getSource().getWorld());
         for(Faction faction : allFactions){
             SpawnDataHandler spawnDataHandler = faction.getSpawnData();
-            if(spawnDataHandler != null && spawnDataHandler.getSpawnList() != null){
-                List<Identifier> factionSpawns = spawnDataHandler.getAllSpawnIdentifiers().stream().toList();
-                candidates.addAll(factionSpawns);
+            if(spawnDataHandler != null){
+                candidates.addAll(spawnDataHandler.getAllSpawnIdentifiers());
             }
         }
         return candidates;

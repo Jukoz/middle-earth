@@ -11,10 +11,8 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 
 public class TomatoCropBlock extends CropBlock {
     public static final int MAX_AGE = 3;
@@ -51,13 +49,5 @@ public class TomatoCropBlock extends CropBlock {
             return SHAPE;
         }
         return super.getOutlineShape(state, world, pos, context);
-    }
-    @Override
-    public boolean canGrow(World world, Random random, BlockPos pos, BlockState state) {
-        if(super.getAge(state) > 1) {
-            return world.getBlockState(pos).canPlaceAt(world, pos.add(0,1,0));
-            // todo : make it so whenever the tomato wants to grow, it checks the origin above to see if you can place anything
-        }
-        return super.canGrow(world, random, pos, state);
     }
 }

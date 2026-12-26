@@ -99,6 +99,8 @@ public interface ItemSettingsME {
                                 .model(material.assetId())
                                 .allowedEntities(registryEntryLookup.getOrThrow(EntityTypeTagsME.CAN_WEAR_GREAT_HORN_ARMOR))
                                 .damageOnHurt(false)
+                                .canBeSheared(true)
+                                .shearingSound(SoundEvents.ITEM_HORSE_ARMOR_UNEQUIP)
                                 .build()
                 )
                 .maxCount(1);

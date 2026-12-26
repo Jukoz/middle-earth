@@ -17,7 +17,7 @@ public class CofferBlockEntity extends ChestBlockEntity {
     }
 
     @Override
-    public Text getDisplayName() {
+    protected Text getContainerName() {
         return Text.translatable(Registries.BLOCK.getId(this.getCachedState().getBlock()).toTranslationKey("screen"));
     }
 }

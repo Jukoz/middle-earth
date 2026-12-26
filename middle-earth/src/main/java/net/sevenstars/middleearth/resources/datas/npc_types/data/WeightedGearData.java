@@ -9,6 +9,7 @@ import net.sevenstars.api.dtos.WeightedItem;
 import net.sevenstars.middleearth.MiddleEarth;
 
 import java.util.HashMap;
+import java.util.Locale;
 
 public class WeightedGearData extends WeightedItem<HashMap<EquipmentSlot, GearSlotPool>> {
     public WeightedGearData(){
@@ -31,12 +32,8 @@ public class WeightedGearData extends WeightedItem<HashMap<EquipmentSlot, GearSl
     }
 
     private void addSlot(NbtCompound gearNbt, EquipmentSlot equipmentSlot) {
-        if(gearNbt.get(equipmentSlot.asString().toLowerCase()) != null){
-            if(gearNbt.get(equipmentSlot.asString().toLowerCase()) != null){
-                NbtElement element = gearNbt.get(equipmentSlot.asString());
-                this.item.put(equipmentSlot, GearSlotPool.readNbt(element));
-            }
-        }
+        NbtElement element = gearNbt.get(equipmentSlot.asString());
+        if(element != null) this.item.put(equipmentSlot, GearSlotPool.readNbt(element));
     }
 
     public WeightedGearData add(EquipmentSlot slot, GearSlotPool slotData){
@@ -67,7 +64,7 @@ public class WeightedGearData extends WeightedItem<HashMap<EquipmentSlot, GearSl
             nbt = new NbtCompound();
 
         for(EquipmentSlot slot : item.keySet()){
-            nbt.asCompound().get().put(slot.getName().toLowerCase(), GearSlotPool.createNbt(item.get(slot)));
+            nbt.asCompound().get().put(slot.getName().toLowerCase(Locale.ROOT), GearSlotPool.createNbt(item.get(slot)));
         }
         return nbt;
     }

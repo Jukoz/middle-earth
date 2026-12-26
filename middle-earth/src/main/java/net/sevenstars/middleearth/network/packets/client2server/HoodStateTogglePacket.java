@@ -40,9 +40,7 @@ public class HoodStateTogglePacket extends ClientToServerPacket<HoodStateToggleP
 
                 ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
                 if(helmet != null){
-                    if(helmet.getItem() instanceof HelmetAttachmentItem)
-                        HelmetAttachmentItem.toggleHelmetAttachmentState(context.player(), helmet);
-                    else if(helmet.getItem() instanceof CustomHelmetItem)
+                    if(helmet.getItem() instanceof HelmetAttachmentItem || helmet.getItem() instanceof CustomHelmetItem)
                         CustomHelmetItem.toggleHoodState(context.player(), helmet);
                 }
             });

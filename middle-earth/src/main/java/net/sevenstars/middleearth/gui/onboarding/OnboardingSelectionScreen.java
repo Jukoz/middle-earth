@@ -146,7 +146,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
             resetCharacterButton.setDimensionsAndPosition(panelSizeX, panelSizeY, startX, startY);
             if(focusEnabled && resetCharacterButton.isFocused()){
                 context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_WIDGET,
-                        startX, startY,0, 103, 0,
+                        startX, startY, 103, 0,
                         panelSizeX, panelSizeY, 256, 256);
             }
         }

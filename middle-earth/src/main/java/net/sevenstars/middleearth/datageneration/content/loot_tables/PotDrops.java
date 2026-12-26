@@ -37,6 +37,7 @@ public class PotDrops {
             add(DecorativeBlockRegistryME.POTTED_YELLOW_TROLLIUS);
             add(DecorativeBlockRegistryME.POTTED_TAN_SHRUB);
             add(DecorativeBlockRegistryME.POTTED_GREEN_JEWEL_CORNFLOWER);
+            add(DecorativeBlockRegistryME.POTTED_BLUE_GENTIAN);
             add(DecorativeBlockRegistryME.POTTED_NOBLEWHITE);
             add(DecorativeBlockRegistryME.POTTED_SCORCHED_SHRUB);
             add(DecorativeBlockRegistryME.POTTED_FROZEN_SHRUB);

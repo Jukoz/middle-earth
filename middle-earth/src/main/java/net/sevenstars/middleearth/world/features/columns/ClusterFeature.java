@@ -3,8 +3,7 @@ package net.sevenstars.middleearth.world.features.columns;
 import com.mojang.serialization.Codec;
 import net.minecraft.block.Block;
 import net.minecraft.block.PointedDripstoneBlock;
-import net.minecraft.world.gen.feature.DripstoneClusterFeatureConfig;
-import net.sevenstars.middleearth.block.special.pointedBlocks.PointedDolomiteBlock;
+import net.sevenstars.middleearth.block.special.pointedBlocks.PointedStoneBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.Thickness;
@@ -192,7 +191,7 @@ public class ClusterFeature extends Feature<ClusterFeatureConfig> {
     }
 
     private static BlockState getState(Direction direction, Thickness thickness, BlockState blockState) {
-        return (blockState.with(PointedDolomiteBlock.VERTICAL_DIRECTION, direction)).with(PointedDolomiteBlock.THICKNESS, thickness);
+        return (blockState.with(PointedStoneBlock.VERTICAL_DIRECTION, direction)).with(PointedStoneBlock.THICKNESS, thickness);
     }
 
     private boolean isLava(WorldView world, BlockPos pos) {

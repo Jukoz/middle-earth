@@ -118,15 +118,18 @@ public class BlockModelProvider extends FabricModelProvider {
             blockStateModelGenerator.registerAxisRotated(block.base(), TexturedModel.END_FOR_TOP_CUBE_COLUMN, TexturedModel.END_FOR_TOP_CUBE_COLUMN_HORIZONTAL);
         }
 
-        for (SimplePillarModel.StonePillar block : SimplePillarModel.carvedWindows) {
-            TextureMap textureMap;
-            if (block.origin() == Blocks.BASALT || block.origin() == Blocks.DEEPSLATE){
-                textureMap = TextureMap.sideEnd(TextureMap.getId(block.base()), TextureMap.getSubId(block.origin(), "_top"));
-            } else {
-                textureMap = TextureMap.sideEnd(TextureMap.getId(block.base()), TextureMap.getId(block.origin()));
-            }
-            WeightedVariant weightedVariant = createWeightedVariant(Models.CUBE_COLUMN.upload(block.base(), textureMap, blockStateModelGenerator.modelCollector));
-            blockStateModelGenerator.blockStateCollector.accept(createSingletonBlockState(block.base(), weightedVariant));
+        for (SimplePillarModel.CarvedWindow window : SimplePillarModel.carvedWindows) {
+            boolean hasTopTexture = window.origin() == Blocks.BASALT || window.origin() == Blocks.DEEPSLATE;
+            Identifier end = hasTopTexture ? TextureMap.getSubId(window.origin(), "_top") : TextureMap.getId(window.origin());
+            TextureMap textures = TextureMap.sideEnd(TextureMap.getId(window.block()), end);
+
+            Identifier fullModel = ModelsME.CARVED_WINDOW.upload(window.block(), textures, blockStateModelGenerator.modelCollector);
+            blockStateModelGenerator.blockStateCollector.accept(createSingletonBlockState(window.block(), createWeightedVariant(fullModel)));
+
+            registerVerticalSlab(blockStateModelGenerator, window.verticalSlab(), fullModel,
+                    createWeightedVariant(ModelsME.CARVED_WINDOW_SLAB.upload(window.verticalSlab(), textures, blockStateModelGenerator.modelCollector)),
+                    createWeightedVariant(ModelsME.CARVED_WINDOW_SLAB_INNER.upload(window.verticalSlab(), textures, blockStateModelGenerator.modelCollector)),
+                    createWeightedVariant(ModelsME.CARVED_WINDOW_SLAB_OUTER.upload(window.verticalSlab(), textures, blockStateModelGenerator.modelCollector)));
         }
 
         for (SimpleSlabModel.Slab block : SimpleSlabModel.slabs) {
@@ -699,7 +702,6 @@ public class BlockModelProvider extends FabricModelProvider {
 
             Identifier identifier2 = Registries.BLOCK.getId(verticalSlab.verticalSlab()).withSuffixedPath("_top");
             String topBottomPath = identifier2.getPath().replaceAll("_vertical_slab", "");
-            topBottomPath = topBottomPath.replaceAll("_carved_window_top", "");
 
             registerColumnVerticalSlabModelBlockStates(blockStateModelGenerator, verticalSlab.verticalSlab(), verticalSlab.block(),
                     identifier.getNamespace(), topBottomPath, topBottomPath, sidePath);
@@ -919,14 +921,6 @@ public class BlockModelProvider extends FabricModelProvider {
     public void registerColumnWallModelBlockStates(BlockStateModelGenerator blockStateModelGenerator, Block block, Block origin,
                                                            String modId, String topTexturePath, String bottomTexturePath, String sideTexturePath) {
         String modIdTopBottom = modId;
-        if (sideTexturePath.contains("deepslate_carved_window")){
-            modIdTopBottom = "minecraft";
-        }
-
-        if (sideTexturePath.contains("basalt_carved_window")){
-            topTexturePath = topTexturePath.concat("_top");
-            modIdTopBottom = "minecraft";
-        }
 
         //TODO redo later cause this shit bad
         if (Objects.equals(topTexturePath, "stone") ||
@@ -990,21 +984,6 @@ public class BlockModelProvider extends FabricModelProvider {
                                                            String modId, String topTexturePath, String bottomTexturePath, String sideTexturePath) {
         Identifier fullBlockId = ModelIds.getBlockModelId(origin);
         String modIdTopBottom = modId;
-        if (sideTexturePath.contains("deepslate_carved_window") || sideTexturePath.contains("calcite_carved_window")){
-            modIdTopBottom = "minecraft";
-        }
-
-        if (sideTexturePath.contains("basalt_carved_window")){
-            topTexturePath = topTexturePath.concat("_top");
-            bottomTexturePath = bottomTexturePath.concat("_top");
-            modIdTopBottom = "minecraft";
-        }
-
-        if (Objects.equals(topTexturePath, "stone") ||
-                Objects.equals(topTexturePath, "blackstone") ||
-                Objects.equals(topTexturePath, "tuff")){
-            modIdTopBottom = "minecraft";
-        }
 
         if (Objects.equals(sideTexturePath, "chiseled_tuff") ||
                 Objects.equals(sideTexturePath, "chiseled_tuff_bricks")){
@@ -1024,26 +1003,15 @@ public class BlockModelProvider extends FabricModelProvider {
 
         Identifier sideTexture = Identifier.of(modId, "block/" + sideTexturePath);
 
-        WeightedVariant variantId = createWeightedVariant(ModelsME.VERTICAL_COLUMN_SLAB.upload(block, (new TextureMap())
-                        .put(TextureKey.TOP, Identifier.of(modIdTopBottom, "block/" + topTexturePath))
-                        .put(TextureKey.BOTTOM, Identifier.of(modIdTopBottom, "block/" + bottomTexturePath))
-                        .put(TextureKey.SIDE, sideTexture)
-                        .put(TextureKey.PARTICLE, sideTexture),
-                blockStateModelGenerator.modelCollector));
+        TextureMap textures = new TextureMap()
+                .put(TextureKey.TOP, Identifier.of(modIdTopBottom, "block/" + topTexturePath))
+                .put(TextureKey.BOTTOM, Identifier.of(modIdTopBottom, "block/" + bottomTexturePath))
+                .put(TextureKey.SIDE, sideTexture)
+                .put(TextureKey.PARTICLE, sideTexture);
 
-        WeightedVariant inner = createWeightedVariant(ModelsME.VERTICAL_COLUMN_SLAB_INNER.upload(block, (new TextureMap())
-                        .put(TextureKey.TOP, Identifier.of(modIdTopBottom, "block/" + topTexturePath))
-                        .put(TextureKey.BOTTOM, Identifier.of(modIdTopBottom, "block/" + bottomTexturePath))
-                        .put(TextureKey.SIDE, sideTexture)
-                        .put(TextureKey.PARTICLE, sideTexture),
-                blockStateModelGenerator.modelCollector));
-
-        WeightedVariant outer = createWeightedVariant(ModelsME.VERTICAL_COLUMN_SLAB_OUTER.upload(block, (new TextureMap())
-                        .put(TextureKey.TOP, Identifier.of(modIdTopBottom, "block/" + topTexturePath))
-                        .put(TextureKey.BOTTOM, Identifier.of(modIdTopBottom, "block/" + bottomTexturePath))
-                        .put(TextureKey.SIDE, sideTexture)
-                        .put(TextureKey.PARTICLE, sideTexture),
-                blockStateModelGenerator.modelCollector));
+        WeightedVariant variantId = createWeightedVariant(ModelsME.VERTICAL_COLUMN_SLAB.upload(block, textures, blockStateModelGenerator.modelCollector));
+        WeightedVariant inner = createWeightedVariant(ModelsME.VERTICAL_COLUMN_SLAB_INNER.upload(block, textures, blockStateModelGenerator.modelCollector));
+        WeightedVariant outer = createWeightedVariant(ModelsME.VERTICAL_COLUMN_SLAB_OUTER.upload(block, textures, blockStateModelGenerator.modelCollector));
         registerVerticalSlab(blockStateModelGenerator, block, fullBlockId, variantId, inner, outer);
     }
 
@@ -1407,7 +1375,7 @@ public class BlockModelProvider extends FabricModelProvider {
         if (!isVanilla){
             weightedVariant = createWeightedVariant(Models.CUBE_ALL.upload(origin, textureMap, blockStateModelGenerator.modelCollector));
         } else {
-            weightedVariant = createWeightedVariant(Identifier.ofVanilla(Registries.BLOCK.getId(origin).getPath()));
+            weightedVariant = createWeightedVariant(Identifier.ofVanilla("block/" + Registries.BLOCK.getId(origin).getPath()));
         }
         blockStateModelGenerator.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(layers).with(BlockStateVariantMap.models(Properties.LAYERS).generate((integer) -> {
             WeightedVariant var2;

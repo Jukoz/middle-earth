@@ -28,8 +28,9 @@ public class InscriptionConfirmationPacket extends ClientToServerPacket<Inscript
     public void process(ServerPacketContext context) {
         try{
             context.player().getEntityWorld().getServer().execute(() -> {
-                InscriptionTableScreenHandler screenHandler = (InscriptionTableScreenHandler) context.player().currentScreenHandler;
-                screenHandler.enchantItem();
+                if (context.player().currentScreenHandler instanceof InscriptionTableScreenHandler screenHandler) {
+                    screenHandler.enchantItem();
+                }
             });
         }catch (Exception e){
             MiddleEarth.LOGGER.logError("InscriptionConfirmation error: ", e);

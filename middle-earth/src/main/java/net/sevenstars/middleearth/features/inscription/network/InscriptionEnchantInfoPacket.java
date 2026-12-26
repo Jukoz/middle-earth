@@ -3,35 +3,41 @@ package net.sevenstars.middleearth.features.inscription.network;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.inscription.gui.InscriptionTableScreen;
-import net.sevenstars.middleearth.features.inscription.gui.InscriptionTableScreenHandler;
 import net.sevenstars.api.network.contexts.ClientPacketContext;
 import net.sevenstars.api.network.packets.ServerToClientPacket;
+
+import java.util.List;
+import java.util.Optional;
 
 public class InscriptionEnchantInfoPacket extends ServerToClientPacket<InscriptionEnchantInfoPacket> {
     public static final Id<InscriptionEnchantInfoPacket> ID = new Id<>(MiddleEarth.id("inscription_enchant_info_packet"));
     public static final PacketCodec<RegistryByteBuf, InscriptionEnchantInfoPacket> CODEC = PacketCodec.tuple(
-            PacketCodecs.STRING, p -> p.enchant,
+            PacketCodecs.optional(Enchantment.ENTRY_PACKET_CODEC), p -> p.enchantment,
             PacketCodecs.INTEGER, p -> p.level,
-            PacketCodecs.INTEGER, p -> p.maxLevel,
-            PacketCodecs.BYTE_ARRAY, p -> p.words,
+            InscriptionWord.PACKET_CODEC.collect(PacketCodecs.toList()), p -> p.words,
+            PacketCodecs.INTEGER, p -> p.usableCount,
             InscriptionEnchantInfoPacket::new
     );
 
-    private final String enchant;
+    private final Optional<RegistryEntry<Enchantment>> enchantment;
     private final int level;
-    private final int maxLevel;
-    private final byte[] words;
+    // Usable words first
+    private final List<InscriptionWord> words;
+    private final int usableCount;
 
-    public InscriptionEnchantInfoPacket(String enchant, int level, int maxLevel, byte[] words) {
-        this.enchant = enchant;
+    public InscriptionEnchantInfoPacket(Optional<RegistryEntry<Enchantment>> enchantment, int level, List<InscriptionWord> words, int usableCount) {
+        this.enchantment = enchantment;
         this.level = level;
-        this.maxLevel = maxLevel;
         this.words = words;
+        this.usableCount = usableCount;
     }
 
     @Override
@@ -48,14 +54,6 @@ public class InscriptionEnchantInfoPacket extends ServerToClientPacket<Inscripti
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        InscriptionTableScreen screen = (InscriptionTableScreen)client.currentScreen;
-        if (screen != null) screen.updateInfo(this.enchant, this.level, this.maxLevel);
-
-        try{
-            InscriptionTableScreenHandler screenHandler = (InscriptionTableScreenHandler) context.player().currentScreenHandler;
-            screenHandler.updateAvailableWords(words);
-        }catch (Exception e){
-            MiddleEarth.LOGGER.logError("InscriptionWordUpdate error: ", e);
-        }
+        if (client.currentScreen instanceof InscriptionTableScreen screen) screen.updateInfo(this.enchantment.orElse(null), this.level, this.words, this.usableCount);
     }
 }

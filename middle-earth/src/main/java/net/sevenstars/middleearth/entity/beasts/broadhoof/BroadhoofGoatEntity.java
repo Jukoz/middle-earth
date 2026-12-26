@@ -3,8 +3,6 @@ package net.sevenstars.middleearth.entity.beasts.broadhoof;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -50,7 +48,6 @@ import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
-import net.sevenstars.middleearth.utils.PlayerUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -105,7 +102,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         this.goalSelector.add(1, new SwimGoal(this));
         this.goalSelector.add(2, new WanderAroundFarGoal(this, 1.0));
         this.goalSelector.add(3, new MeleeAttackGoal(this, 2.5, false));
-        this.goalSelector.add(4, new ChargeAttackGoal(this, null, maxChargeCooldown()));
+        this.goalSelector.add(4, new ChargeAttackGoal(this));
         this.goalSelector.add(5, new AnimalMateGoal(this, 1.5));
         this.goalSelector.add(6, new TemptGoal(this, 1.0, (stack) -> {return stack.isIn(ItemTags.COW_FOOD);}, false));
         this.goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0f));
@@ -172,65 +169,51 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
 
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if(this.refusesRace(player)) {
+            return ActionResult.CONSUME;
+        }
 
         ItemStack itemStack = player.getStackInHand(hand);
-
-        if(this.isClientWorld()) { // Client
-            if(itemStack.isEmpty()) {
-                return super.interactMob(player, hand);
+        if(this.isTame()) {
+            ActionResult fed = this.tryFeed(player, hand, itemStack);
+            if(fed != ActionResult.PASS) {
+                return fed;
             }
-        }
-        else { // Server
-            for(RaceType race : this.getCompatibleRaces()) { // Check for race
-                if(PlayerUtil.isOfRace(player, race) || player.isCreative()) {
-                    if(this.isTame()) {
-                        if (this.isBreedingItem(itemStack)) { // Feed
-                            if(this.getHealth() < this.getMaxHealth()) { // Food provides health
-                                itemStack.decrementUnlessCreative(1, player);
-                                FoodComponent foodComponent = itemStack.get(DataComponentTypes.FOOD);
-                                float f = foodComponent != null ? (float)foodComponent.nutrition() : 1.0f;
-                                this.heal(2.0f * f);
-                                return ActionResult.SUCCESS_SERVER;
-                            }
-                            else if (this.getBreedingAge() == 0 && this.canEat()) { // Food provides baby
-                                this.eat(player, hand, itemStack);
-                                this.lovePlayer(player);
-                                return ActionResult.SUCCESS_SERVER;
-                            }
-                        }
-                        else if(itemStack.isOf(Items.BRUSH)) { // Brush beard
-                            this.setBrushedBeard(true);
-                            return ActionResult.SUCCESS_SERVER;
-                        }
-                        else if(hasBrushedBeard()) {
-                            if(BroadhoofGoatBeads.isValidMaterial(itemStack)) {
-                                this.setGoatBeads(BroadhoofGoatBeads.getBeads(itemStack));
-                                itemStack.decrementUnlessCreative(1, player);
-
-                                return ActionResult.SUCCESS_SERVER;
-                            }
-                            else if(itemStack.isOf(Items.SHEARS)) { // Un-Brush beard
-                                if(getGoatBeads().equals(BroadhoofGoatBeads.NONE)) {
-                                    this.setBrushedBeard(false);
-                                }
-                                else {
-                                    this.setGoatBeads(BroadhoofGoatBeads.NONE);
-                                }
-
-                                if(!player.isCreative()) {
-                                    itemStack.damage(1, player);
-                                }
-
-                                return ActionResult.SUCCESS_SERVER;
-                            }
-                        }
-                    }
-
-                    return super.interactMob(player, hand);
+            if(this.groomsWith(itemStack)) {
+                if(!this.isClientWorld()) {
+                    this.groom(player, itemStack);
                 }
+                return ActionResult.SUCCESS_SERVER;
             }
         }
-        return ActionResult.PASS;
+
+        return super.interactMob(player, hand);
+    }
+
+    private boolean groomsWith(ItemStack itemStack) {
+        return itemStack.isOf(Items.BRUSH) || this.hasBrushedBeard() && (itemStack.isOf(Items.SHEARS) || BroadhoofGoatBeads.getBeads(itemStack) != null);
+    }
+
+    private void groom(PlayerEntity player, ItemStack itemStack) {
+        if(itemStack.isOf(Items.BRUSH)) {
+            this.setBrushedBeard(true);
+        }
+        else if(itemStack.isOf(Items.SHEARS)) { // Beads come off first, then the brushing
+            if(getGoatBeads().equals(BroadhoofGoatBeads.NONE)) {
+                this.setBrushedBeard(false);
+            }
+            else {
+                this.replaceGoatBeads(BroadhoofGoatBeads.NONE);
+            }
+
+            if(!player.isCreative()) {
+                itemStack.damage(1, player);
+            }
+        }
+        else {
+            this.replaceGoatBeads(BroadhoofGoatBeads.getBeads(itemStack));
+            itemStack.decrementUnlessCreative(1, player);
+        }
     }
 
     @Override
@@ -298,7 +281,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
 
     @Override
     public boolean canBreedWith(AnimalEntity other) {
-        return other instanceof BroadhoofGoatEntity;
+        return other != this && other instanceof BroadhoofGoatEntity goat && this.canBreed() && goat.canBreed();
     }
 
     @Override
@@ -308,11 +291,12 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
 
     @Override
     public boolean tryAttack(ServerWorld world, Entity target) {
-        if(!world.isClient() && super.tryAttack(world, target)) {
+        boolean hit = super.tryAttack(world, target);
+        if(hit) {
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
         }
 
-        return super.tryAttack(world, target);
+        return hit;
     }
 
     @Override
@@ -535,7 +519,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
     }
 
     private void setGoatColor(BroadhoofGoatColor color) {
-        this.setGoatVariant(color.getIndex() & 0xFF00);
+        this.setGoatVariant(color, this.getPattern(), this.getHorns());
     }
 
     public BroadhoofGoatPattern getPattern() {
@@ -543,7 +527,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
     }
 
     public BroadhoofGoatHorns getHorns() {
-        return BroadhoofGoatHorns.byId(this.getGoatVariant() & 0xFF0000);
+        return BroadhoofGoatHorns.byId((this.getGoatVariant() & 0xFF0000) >> 16);
     }
 
     @Nullable
@@ -570,6 +554,11 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
 
     public void setGoatBeads(BroadhoofGoatBeads beads) {
         this.dataTracker.set(BEADS, beads.getIndex() & 0xFF);
+    }
+
+    private void replaceGoatBeads(BroadhoofGoatBeads beads) {
+        this.dropStack((ServerWorld) this.getEntityWorld(), new ItemStack(this.getGoatBeads().getMaterial()));
+        this.setGoatBeads(beads);
     }
 
     public int getGoatBeadsIndex() {

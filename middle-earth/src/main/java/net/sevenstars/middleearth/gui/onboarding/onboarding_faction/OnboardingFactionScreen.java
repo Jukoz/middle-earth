@@ -133,16 +133,20 @@ public class OnboardingFactionScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        elements = new OnboardingFactionScreenElements();
+        // Runs again on every resize, these three hold what the player did so far
+        if(elements == null){
+            elements = new OnboardingFactionScreenElements();
+            elements.searchBarWidget = new SearchBarWidget(9, controller.getAllSearchBarResults(), x -> controller.updateScreenInformation(), CycledSelectionWidget.TOTAL_WIDTH);
+            elements.npcPreviewWidget = new PlayableNpcPreviewWidget();
+            elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount(), this.controller::setSpawnPoint);
+        }
 
         elements.bannerField = this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.STANDING_BANNER_FLAG).getChild("flag");
 
-        elements.searchBarWidget = new SearchBarWidget(9, controller.getAllSearchBarResults(), x -> controller.updateScreenInformation(), CycledSelectionWidget.TOTAL_WIDTH);
         addDrawableChild(elements.searchBarWidget.getSearchBarToggleButton());
         elements.searchBarWidget.getAllButtons().forEach(this::addDrawableChild);
         addDrawableChild(elements.searchBarWidget.getScreenClickButton());
 
-        elements.npcPreviewWidget = new PlayableNpcPreviewWidget();
         elements.npcPreviewWidget.getButtons().forEach(this::addDrawableChild);
 
         // Disposition
@@ -220,7 +224,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.descriptionTextBlock = new TextBlockWidget(0,0, elements.informationPanel.width - 9,textRenderer.fontHeight * 10);
         elements.descriptionTextBlock.setText(List.of(Text.of("N/A")));
 
-        this.elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount());
         Arrays.stream(this.elements.mapWidget.getButtons()).forEach(this::addDrawableChild);
     }
 
@@ -442,8 +445,11 @@ public class OnboardingFactionScreen extends Screen {
 
     @Override
     public void resize(int width, int height) {
+        boolean searchBarFocused = elements.searchBarWidget.getSearchBarToggleButton().isFocused();
         super.resize(width, height);
-        controller.screenResize();
+        if(searchBarFocused)
+            setFocused(elements.searchBarWidget.getSearchBarToggleButton());
+        controller.updateWidgets();
     }
 
     @Override

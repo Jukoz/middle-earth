@@ -65,7 +65,6 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
     public static final float WEB_PROJECTILE_DAMAGE = 2f;
 
     private static final TrackedData<Byte> SPIDER_FLAGS;
-    private static final TrackedData<Integer> BITE_FLAG;
     private static final TrackedData<Integer> POUNCE_FLAG;
     private static final TrackedData<Integer> BLOCK_FLAG;
     private static final TrackedData<RegistryEntry<SpiderVariant>> VARIANT;
@@ -81,7 +80,6 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
     private int timelineTicks = 0;
     private int leapingTicks = 0;
     private int shootCooldown = 0;
-    private int biteAnimationCooldown = 0;
 
     public SpawnOfShelobEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
@@ -98,7 +96,7 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
 
     protected void initGoals() {
         this.goalSelector.add(1, new SwimGoal(this));
-        this.goalSelector.add(2, new PounceRetreatGoal(this, 0.8f, 1.15f, 0.3f));
+        this.goalSelector.add(2, new PounceRetreatGoal(this, 0.8f, 1.626f, 0.3f));
         this.goalSelector.add(3, new ShieldAgainstProjectileGoal(this, this, 13, 32));
         this.goalSelector.add(4, new SmartProjectileAttackGoal(this, 0.75f, 40, 90, 17, 40));
         this.goalSelector.add(5, new SpiderPonceAtTargetGoal(this, this,
@@ -140,7 +138,6 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(SPIDER_FLAGS, (byte)0);
-        builder.add(BITE_FLAG, 0);
         builder.add(POUNCE_FLAG, 0);
         builder.add(BLOCK_FLAG, 0);
         RegistryEntry<SpiderVariant> spiderVariantRegistryEntry = Variants.getOrDefaultOrThrow(this.getRegistryManager(), SpiderVariantRegistry.DEFAULT);
@@ -153,7 +150,10 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
         }
         setTrackerState(POUNCE_FLAG, pounceAnimation);
         setTrackerState(BLOCK_FLAG, blockAnimation);
-        setTrackerState(BITE_FLAG, biteAnimation);
+        // The bite doesn't end in the rest pose
+        if(this.biteAnimation.getTimeInMilliseconds(this.age) >= 2000) {
+            this.biteAnimation.stop();
+        }
     }
 
     protected void setTrackerState(TrackedData<Integer> trackedData, AnimationState animationState) {
@@ -186,9 +186,8 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
     @Override
     public boolean tryAttack(ServerWorld world, Entity target) {
         boolean result = super.tryAttack(world, target);
-        this.dataTracker.set(BITE_FLAG, 1);
-        if(biteAnimationCooldown == 0) biteAnimationCooldown = 40;
-        if (target instanceof LivingEntity) {
+        world.sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
+        if (result && target instanceof LivingEntity) {
             int i = 0;
             if (this.getEntityWorld().getDifficulty() == Difficulty.NORMAL) {
                 i = 7;
@@ -201,6 +200,15 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
             }
         }
         return result;
+    }
+
+    @Override
+    public void handleStatus(byte status) {
+        if(status == EntityStatuses.PLAY_ATTACK_SOUND) {
+            this.biteAnimation.start(this.age);
+        } else {
+            super.handleStatus(status);
+        }
     }
 
     @Override
@@ -221,11 +229,6 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
         super.tick();
         if (!this.getEntityWorld().isClient()) {
             this.setClimbingWall(this.horizontalCollision);
-
-            if(biteAnimationCooldown <= 1) {
-                this.dataTracker.set(BITE_FLAG, -1);
-            }
-            biteAnimationCooldown = Math.max(biteAnimationCooldown - 1, 0);
 
             this.shootCooldown = Math.max(0, this.shootCooldown - 1);
             if(!this.hasStatusEffect(StatusEffects.REGENERATION)) {
@@ -380,7 +383,6 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
 
     static {
         SPIDER_FLAGS = DataTracker.registerData(SpawnOfShelobEntity.class, TrackedDataHandlerRegistry.BYTE);
-        BITE_FLAG = DataTracker.registerData(SpawnOfShelobEntity.class, TrackedDataHandlerRegistry.INTEGER);
         POUNCE_FLAG = DataTracker.registerData(SpawnOfShelobEntity.class, TrackedDataHandlerRegistry.INTEGER);
         BLOCK_FLAG = DataTracker.registerData(SpawnOfShelobEntity.class, TrackedDataHandlerRegistry.INTEGER);
         VARIANT = DataTracker.registerData(SpawnOfShelobEntity.class, TrackedDataHandlerRegistryME.SPIDER_VARIANT);

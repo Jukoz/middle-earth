@@ -15,7 +15,6 @@ import org.joml.Vector2i;
 
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 
 public class MapWidget extends CustomWidget {
     protected final static double MAP_TO_WORLD_RATIO = (double) MiddleEarthMapConfigs.REGION_SIZE / MiddleEarthMapConfigs.FULL_MAP_SIZE;
@@ -38,7 +37,7 @@ public class MapWidget extends CustomWidget {
 
     protected static boolean isOverlayEnabled = false;
 
-    BufferedImage mapImage;
+    private static BufferedImage mapImage;
 
     public MapWidget(int mapWidth, int mapHeight) {
         this.uiWidth = mapWidth;
@@ -50,11 +49,6 @@ public class MapWidget extends CustomWidget {
         zoomTarget = zoomLevel;
         if(currentPointRatio == null)
             currentPointRatio = new Vector2d(.5, .5);
-        try{
-            mapImage = ImageUtils.fetchResourceImage(MiddleEarthMapConfigs.INITIAL_IMAGE);
-        } catch (IOException e) {
-            MiddleEarth.LOGGER.logDebugMsg("MapWidget::Couldn't find %s".formatted(MiddleEarthMapConfigs.INITIAL_IMAGE));
-        }
 
         if(uvX == null || uvY == null){
             uvX = 0.0;
@@ -226,8 +220,8 @@ public class MapWidget extends CustomWidget {
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if(button == 0 && cooldown == 0 && (isDragging || mouseIsInside(mouseX, mouseY))) {
             clearFocus();
-            int newUvX = (int) (uvX - deltaX);
-            int newUvY = (int) (uvY - deltaY);
+            double newUvX = uvX - deltaX;
+            double newUvY = uvY - deltaY;
             setCurrentPointRatioToCursor(mouseX, mouseY);
             updateCurrentMapTargetRatio();
             zoomTarget = zoomLevel; // Cancels the zoom
@@ -473,6 +467,8 @@ public class MapWidget extends CustomWidget {
 
     public MapBasedCustomBiome getBiomeAt(int x, int y) {
         try{
+            // Loaded on first use and kept, decoding it takes about 90 ms
+            if(mapImage == null) mapImage = ImageUtils.fetchResourceImage(MiddleEarthMapConfigs.INITIAL_IMAGE);
             MapBasedCustomBiome biome = MapBasedBiomePool.getBiomeByColor(mapImage.getRGB(x, y));
             if(biome == null)
                 return MapBasedBiomePool.defaultBiome;

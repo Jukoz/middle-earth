@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.features.building;
 
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 
-import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -418,6 +417,7 @@ public class WoodBlockSetRegistryME {
 
     private static WoodBlockSetBuilder registerWoodSet(WoodBlockSetBuilder set) {
         List<ItemStack> item_group = ItemGroupsME.WOOD_BLOCKS_CONTENTS;
+        boolean burns = !set.existingList.contains(WoodBlockTypes.NETHER_STEM_BLOCKS);
 
         set.existingList.forEach((woodStoneTypes) -> {
             switch (woodStoneTypes) {
@@ -446,21 +446,25 @@ public class WoodBlockSetRegistryME {
                     if (!set.vanilla) ModdedStrippedLogs.strippedLogs.add(set.strippedLogBlocks.log());
                 }
                 case PLANK_BLOCKS ->
-                        set.planksBlocks = BlockSetRegistration.createPlanksSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.instrument, set.soundGroup, item_group);
+                        set.planksBlocks = BlockSetRegistration.createPlanksSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.instrument, set.soundGroup, item_group, burns);
                 case REDSTONE_BLOCKS ->
                         set.redstoneBlocks = BlockSetRegistration.createWoodRedstoneSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.soundGroup, set.planksBlocks.base(), item_group);
                 case FURNITURE_BLOCKS -> {
-                    set.furnitureBlocks = BlockSetRegistration.createWoodFurnitureSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.soundGroup, set.planksBlocks.base(), item_group);
+                    set.furnitureBlocks = BlockSetRegistration.createWoodFurnitureSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.soundGroup, set.planksBlocks.base(), item_group, burns);
                     ItemGroupsME.DECORATIVES_BLOCKS_CONTENT.add(set.furnitureBlocks.stool().asItem().getDefaultStack());
                     ItemGroupsME.DECORATIVES_BLOCKS_CONTENT.add(set.furnitureBlocks.bench().asItem().getDefaultStack());
                     ItemGroupsME.DECORATIVES_BLOCKS_CONTENT.add(set.furnitureBlocks.table().asItem().getDefaultStack());
                     ItemGroupsME.DECORATIVES_BLOCKS_CONTENT.add(set.furnitureBlocks.chair().asItem().getDefaultStack());
                     ItemGroupsME.DECORATIVES_BLOCKS_CONTENT.add(set.furnitureBlocks.ladder().asItem().getDefaultStack());
                 }
-                case ROOFING_BLOCKS ->
-                        set.roofingBlocks = BlockSetRegistration.createRegularSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.instrument, set.soundGroup, false, item_group, false);
-                case SHINGLE_BLOCKS ->
-                        set.shinglesBlocks = BlockSetRegistration.createRegularSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.instrument, set.soundGroup, false, item_group, false);
+                case ROOFING_BLOCKS -> {
+                    set.roofingBlocks = BlockSetRegistration.createRegularSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.instrument, set.soundGroup, false, item_group, false);
+                    if (burns) BlockSetRegistration.registerBurnableWood(set.roofingBlocks);
+                }
+                case SHINGLE_BLOCKS -> {
+                    set.shinglesBlocks = BlockSetRegistration.createRegularSet(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.hardness, set.blastResistance, set.mapColor, set.instrument, set.soundGroup, false, item_group, false);
+                    if (burns) BlockSetRegistration.registerBurnableWood(set.shinglesBlocks);
+                }
                 case LEAVES -> {
                     Function<AbstractBlock.Settings, Block> factory = switch (set.setName) {
                         case "mallorn" -> settings -> new CustomLeavesBlock(0.01F, settings, false);
@@ -472,7 +476,6 @@ public class WoodBlockSetRegistryME {
                     MapColor leavesColor = set.setName.equals("mallorn") || set.setName.equals("holly") ? MapColor.YELLOW : set.leavesMapColor;
                     set.leaves = getVanillaOrCreateNew(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), factory,
                             AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).mapColor(leavesColor).sounds(BlockSoundGroup.GRASS).burnable(), item_group);
-                    FlammableBlockRegistry.getDefaultInstance().add(set.leaves, 5, 60);
                 }
             }
         });

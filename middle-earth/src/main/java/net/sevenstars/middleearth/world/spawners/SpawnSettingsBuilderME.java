@@ -129,6 +129,18 @@ public class SpawnSettingsBuilderME {
         builder.spawn(SpawnGroup.CREATURE, 7, new SpawnSettings.SpawnEntry(EntitiesWT.SWAN, 1, 3));
     }
 
+    // For biomes that are mostly water. Many tries fail there, so new chunks get twice the usual tries
+    public static void addWaterSwans(SpawnSettings.Builder builder) {
+        builder.creatureSpawnProbability(0.2F);
+        builder.spawn(SpawnGroup.CREATURE, 38, new SpawnSettings.SpawnEntry(EntitiesWT.SWAN, 2, 4));
+    }
+
+    // Half as many as at other water. Smaller groups, as less weight would give other animals more
+    public static void addPondSwans(SpawnSettings.Builder builder) {
+        builder.creatureSpawnProbability(0.2F);
+        builder.spawn(SpawnGroup.CREATURE, 38, new SpawnSettings.SpawnEntry(EntitiesWT.SWAN, 1, 2));
+    }
+
     public static void addDeer(SpawnSettings.Builder builder) {
         builder.spawn(SpawnGroup.CREATURE, 10, new SpawnSettings.SpawnEntry(EntitiesWT.DEER, 1, 4));
     }

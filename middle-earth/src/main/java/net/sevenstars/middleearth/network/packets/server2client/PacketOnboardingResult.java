@@ -73,7 +73,7 @@ public class PacketOnboardingResult extends ServerToClientPacket<PacketOnboardin
             MinecraftClient client = MinecraftClient.getInstance();
             client.setScreen(new ReturnConfirmationScreen(delay));
         } else if(DimensionRegistryME.isInOverworld(context.player().getEntityWorld())){
-            OnboardingScreenHandler.handle(context, havePlayerData, delay, AttributePoolElement.obtainAttributeList(attributeList));
+            OnboardingScreenHandler.handle(context, havePlayerData, canChangeFaction, delay, AttributePoolElement.obtainAttributeList(attributeList));
         }
     }
 }

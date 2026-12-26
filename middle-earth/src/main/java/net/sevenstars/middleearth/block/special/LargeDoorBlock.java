@@ -165,8 +165,11 @@ public class LargeDoorBlock extends Block {
 
     @Override
     protected void onExploded(BlockState state, ServerWorld world, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> stackMerger) {
+        //Wind charges only trigger blocks
+        if (explosion.getDestructionType() == Explosion.DestructionType.TRIGGER_BLOCK) return;
+        //breakDoor drops the item, super would drop it again
         breakDoor(world, pos, state, true);
-        super.onExploded(state, world, pos, explosion, stackMerger);
+        onDestroyedByExplosion(world, pos, explosion);
     }
 
     //Check space for door opening/closing
@@ -219,7 +222,7 @@ public class LargeDoorBlock extends Block {
     }
 
     protected BlockState mirror(BlockState state, BlockMirror mirror) {
-        return mirror == BlockMirror.NONE ? state : (BlockState)state.rotate(mirror.getRotation((Direction)state.get(HORIZONTAL_FACING)));
+        return mirror == BlockMirror.NONE ? state : (BlockState)state.rotate(mirror.getRotation((Direction)state.get(HORIZONTAL_FACING))).cycle(HINGE);
     }
 
     public int getDoorHeight() {
