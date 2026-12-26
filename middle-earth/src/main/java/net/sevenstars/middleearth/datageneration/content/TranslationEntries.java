@@ -43,10 +43,6 @@ public class TranslationEntries {
     public static List<String> spawnEntries = new ArrayList<>() {
     };
 
-    public static List<String> inscriptionEntries = new ArrayList<>() {
-
-    };
-
     public static Map<String, String> manualEntries = new HashMap<>() {
         {
             put(of(LangCategory.ITEM_GROUP, "stone_blocks"), "Middle-earth Stone Blocks");
