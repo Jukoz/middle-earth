@@ -405,6 +405,8 @@ public class NpcEntity extends PathAwareEntity {
         restoreIdentity(view.read(IDENTITY_KEY, NpcIdentity.CODEC).filter(identity -> isOfRace(identity.npcClass())));
         // Saved at work, it takes its tool up again with the goal
         putAway();
+        // Vanilla scales it only after its first step, and at full size a dwarf walks into the stair before it
+        calculateDimensions();
     }
 
     private void restoreIdentity(Optional<NpcIdentity> saved) {
