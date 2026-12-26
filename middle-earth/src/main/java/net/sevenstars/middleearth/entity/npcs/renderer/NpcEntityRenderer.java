@@ -104,7 +104,7 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
 
         npcEntityRenderState.pose = npcEntity.getPose();
 
-        npcEntityRenderState.leftArmPose = getArmPose(npcEntity, npcEntity.getStackInHand(Hand.OFF_HAND), Hand.OFF_HAND);
+        npcEntityRenderState.leftArmPose = getArmPose(npcEntity, npcEntity.getStackInArm(npcEntity.getMainArm().getOpposite()), Hand.OFF_HAND);
         npcEntityRenderState.rightArmPose = getArmPose(npcEntity, npcEntity.getStackInHand(Hand.MAIN_HAND), Hand.MAIN_HAND);
 
         npcEntityRenderState.widthScale = npcEntity.getWidthScale();

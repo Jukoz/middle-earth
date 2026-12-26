@@ -22,6 +22,7 @@ import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
@@ -78,19 +79,16 @@ public abstract class LivingEntityMixin extends Entity {
         return original - (1.0 - this.getAttributes().getValue(EntityAttributesME.DETECTION_RANGE));
     }
 
-    @Inject(method = "getEquippedStack", at = @At("HEAD"), cancellable = true)
-    public void getEquippedStack(EquipmentSlot slot, CallbackInfoReturnable<ItemStack> cir) {
-        if (slot != EquipmentSlot.OFFHAND) return;
-        if (TwoHandedItems.isTwoHanded(this.equipment.get(EquipmentSlot.MAINHAND))
-                || TwoHandedItems.isTwoHanded(this.equipment.get(EquipmentSlot.OFFHAND))) {
-            cir.setReturnValue(ItemStack.EMPTY);
-        }
+    @WrapOperation(method = {"setCurrentHand", "tickActiveItemStack", "tryUseDeathProtector"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getStackInHand(Lnet/minecraft/util/Hand;)Lnet/minecraft/item/ItemStack;"))
+    private ItemStack blockOffHandUse(LivingEntity entity, Hand hand, Operation<ItemStack> original) {
+        return hand == Hand.OFF_HAND && TwoHandedItems.isOffHandBlocked(entity) ? ItemStack.EMPTY : original.call(entity, hand);
     }
 
-    // A dispenser puts the item in the real slot, so it must not see the hidden off-hand item as empty
-    @WrapOperation(method = "canEquipFromDispenser", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getEquippedStack(Lnet/minecraft/entity/EquipmentSlot;)Lnet/minecraft/item/ItemStack;"))
-    private ItemStack realSlotForDispensers(LivingEntity entity, EquipmentSlot slot, Operation<ItemStack> original) {
-        return this.equipment.get(slot);
+    // Only drawing code asks by arm
+    @ModifyReturnValue(method = "getStackInArm", at = @At("RETURN"))
+    private ItemStack hideBlockedOffHand(ItemStack original, Arm arm) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        return arm != entity.getMainArm() && TwoHandedItems.isOffHandBlocked(entity) ? ItemStack.EMPTY : original;
     }
 
     @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",

@@ -5,6 +5,9 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -29,6 +32,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -38,6 +42,7 @@ import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.item.ResourceItemsME;
+import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
@@ -67,6 +72,10 @@ public class EventRegistryME {
             }
             return ActionResult.PASS;
         });
+
+        UseItemCallback.EVENT.register((player, world, hand) -> refuseBlockedOffHand(player, hand));
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> refuseBlockedOffHand(player, hand));
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> refuseBlockedOffHand(player, hand));
 
         // Before any world exists, so the first chunks already use the right seed
         ServerLifecycleEvents.SERVER_STARTING.register(server ->
@@ -184,6 +193,10 @@ public class EventRegistryME {
                 }
             }
         });
+    }
+
+    private static ActionResult refuseBlockedOffHand(PlayerEntity player, Hand hand) {
+        return hand == Hand.OFF_HAND && TwoHandedItems.isOffHandBlocked(player) ? ActionResult.FAIL : ActionResult.PASS;
     }
 
     private static void breakTopLogs(World world, PlayerEntity player, BlockPos blockPos, ItemStack stack, float hardness, int limit) {
