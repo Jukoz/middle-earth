@@ -4,6 +4,7 @@ import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.sound.BlockSoundGroup;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.minecraft.block.*;
+import net.sevenstars.middleearth.features.building.sets.BlockSetModel;
 import net.sevenstars.middleearth.features.building.sets.BlockSetRegistration;
 import net.sevenstars.middleearth.features.building.sets.builders.GenericBlockSetBuilder;
 import net.sevenstars.middleearth.features.building.sets.builders.OxidizableBlockSetBuilder;
@@ -45,7 +46,7 @@ public class GenericBlockSetRegistryME {
 
     public static GenericBlockSetBuilder FRAMED_DRYSTONE = registerPillarBlockSet(new GenericBlockSetBuilder(
             "framed_drystone", StoneBlockSetRegistryME.STONE_HARDNESS + 0.5f, StoneBlockSetRegistryME.STONE_BLAST_RESISTANCE, MapColor.DEEPSLATE_GRAY, NoteBlockInstrument.BASEDRUM, BlockSoundGroup.STONE, true,
-            ItemGroupsME.STONE_BLOCKS_CONTENTS));
+            ItemGroupsME.STONE_BLOCKS_CONTENTS).model(BlockSetModel.COLUMN));
 
     public static GenericBlockSetBuilder OLD_BRICKS = registerBlockSet(new GenericBlockSetBuilder(
             "old_bricks", StoneBlockSetRegistryME.STONE_HARDNESS + 0.5f, StoneBlockSetRegistryME.STONE_BLAST_RESISTANCE, MapColor.DULL_RED, NoteBlockInstrument.BASEDRUM, BlockSoundGroup.STONE, true,
@@ -227,10 +228,10 @@ public class GenericBlockSetRegistryME {
 
     public static GenericBlockSetBuilder TREATED_WOOD = registerPillarBlockSet(new GenericBlockSetBuilder(
             "treated_wood", 2.0f, 3.0f, MapColor.SPRUCE_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder TREATED_WOOD_PLANKS = registerBlockSet(new GenericBlockSetBuilder(
             "treated_wood_planks", 2.0f, 3.0f, MapColor.SPRUCE_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder TREATED_WOOD_BEAM = registerPillarBlockSet(new GenericBlockSetBuilder(
             "treated_wood_beam", 2.0f, 3.0f, MapColor.SPRUCE_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
             ItemGroupsME.WOOD_BLOCKS_CONTENTS));
@@ -239,35 +240,35 @@ public class GenericBlockSetRegistryME {
             ItemGroupsME.WOOD_BLOCKS_CONTENTS));
     public static GenericBlockSetBuilder TREATED_WOOD_PANELS = registerBlockSet(new GenericBlockSetBuilder(
             "treated_wood_panels", 2.0f, 3.0f, MapColor.SPRUCE_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder TREATED_WOOD_TILING = registerBlockSet(new GenericBlockSetBuilder(
             "treated_wood_tiling", 2.0f, 3.0f, MapColor.SPRUCE_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
 
     public static GenericBlockSetBuilder AGED_WOOD = registerPillarBlockSet(new GenericBlockSetBuilder(
             "aged_wood", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder AGED_WOOD_BOARDS = registerPillarBlockSet(new GenericBlockSetBuilder(
             "aged_wood_boards", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder AGED_WOOD_CARVING = registerPillarBlockSet(new GenericBlockSetBuilder(
             "aged_wood_carving", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder AGED_WOOD_PLANKS = registerBlockSet(new GenericBlockSetBuilder(
             "aged_wood_planks", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder AGED_WOOD_BEAM = registerPillarBlockSet(new GenericBlockSetBuilder(
             "aged_wood_beam", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
             ItemGroupsME.WOOD_BLOCKS_CONTENTS));
     public static GenericBlockSetBuilder AGED_WOOD_FISH_CARVING = registerPillarBlockSet(new GenericBlockSetBuilder(
             "aged_wood_fish_carving", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder AGED_WOOD_PANELS = registerBlockSet(new GenericBlockSetBuilder(
             "aged_wood_panels", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
     public static GenericBlockSetBuilder AGED_WOOD_SHINGLES = registerBlockSet(new GenericBlockSetBuilder(
             "aged_wood_shingles", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.WOOD));
 
     public static GenericBlockSetBuilder AGED_WOOD_CARVED_BEAM = registerPillarBlockSet(new GenericBlockSetBuilder(
             "aged_wood_carved_beam", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
@@ -281,7 +282,7 @@ public class GenericBlockSetRegistryME {
 
     public static GenericBlockSetBuilder AGED_WOOD_GILDED_CARVED_PILLAR = registerPillarBlockSet(new GenericBlockSetBuilder(
             "aged_wood_gilded_carved_pillar", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
-            ItemGroupsME.WOOD_BLOCKS_CONTENTS));
+            ItemGroupsME.WOOD_BLOCKS_CONTENTS).model(BlockSetModel.COLUMN));
     public static GenericBlockSetBuilder AGED_WOOD_GILDED_CARVING = registerPillarBlockSet(new GenericBlockSetBuilder(
             "aged_wood_gilded_carving", 2.0f, 3.0f, MapColor.TERRACOTTA_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, false,
             ItemGroupsME.WOOD_BLOCKS_CONTENTS));

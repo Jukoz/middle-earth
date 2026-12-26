@@ -1099,15 +1099,15 @@ public class WeaponItemsME {
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
             new Item.Settings().component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("aeglos")));
 
-    public static final Item GUARDIAN_OF_THE_GREENWOOD_STAFF = registerItemWithModel("guardian_of_the_greenwood_staff",
+    public static final Item GUARDIAN_OF_THE_GREENWOOD_STAFF = registerStaff("guardian_of_the_greenwood_staff",
             (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
-            new Item.Settings().rarity(Rarity.EPIC), true);
-    public static final Item KEEPER_OF_ORTHANC_STAFF = registerItemWithModel("keeper_of_orthanc_staff",
+            new Item.Settings().rarity(Rarity.EPIC));
+    public static final Item KEEPER_OF_ORTHANC_STAFF = registerStaff("keeper_of_orthanc_staff",
             (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
-            new Item.Settings().rarity(Rarity.EPIC), true);
-    public static final Item WANDERER_STAFF = registerItemWithModel("wanderer_staff",
+            new Item.Settings().rarity(Rarity.EPIC));
+    public static final Item WANDERER_STAFF = registerStaff("wanderer_staff",
             (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
-            new Item.Settings().rarity(Rarity.EPIC), true);
+            new Item.Settings().rarity(Rarity.EPIC));
 
     public static final Item ANORTHANN = registerShield("anorthann",
             (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
@@ -1137,6 +1137,12 @@ public class WeaponItemsME {
             SimpleHandheldItemModel.items.add(item);
         }
         return registerItem(item, name);
+    }
+
+    private static Item registerStaff(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
+        Item item = registerItemWithModel(name, factory, settings, true);
+        SimpleBigItemModel.staffs.add(item);
+        return item;
     }
 
     private static Item registerItemNoModel(String name, Function<Item.Settings, Item> factory) {

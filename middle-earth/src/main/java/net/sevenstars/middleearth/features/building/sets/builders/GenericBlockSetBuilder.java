@@ -5,6 +5,7 @@ import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.BlockSoundGroup;
 import net.sevenstars.middleearth.features.building.sets.BlockRecordTypes;
+import net.sevenstars.middleearth.features.building.sets.BlockSetModel;
 import net.sevenstars.middleearth.features.building.sets.StoneBlockTypes;
 
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ public class GenericBlockSetBuilder {
     public BlockSoundGroup soundGroup;
     public boolean requiresTool;
     public List<ItemStack> group;
+    public BlockSetModel model = BlockSetModel.PLAIN;
 
     public GenericBlockSetBuilder(String name, float hardness, float blastResistance,
                                   MapColor mapColor, NoteBlockInstrument instrument, BlockSoundGroup soundGroup, boolean requiresTool,
@@ -34,5 +36,10 @@ public class GenericBlockSetBuilder {
         this.soundGroup = soundGroup;
         this.requiresTool = requiresTool;
         this.group = group;
+    }
+
+    public GenericBlockSetBuilder model(BlockSetModel model) {
+        this.model = model;
+        return this;
     }
 }

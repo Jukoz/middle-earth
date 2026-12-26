@@ -29,6 +29,7 @@ public class WoodBlockSetBuilder {
     public BlockRecordTypes.RegularSet shinglesBlocks;
 
     public Block leaves;
+    public boolean grayscaleLeaves = false;
     public Block sapling;
 
     public String setName;
@@ -59,6 +60,11 @@ public class WoodBlockSetBuilder {
 
     public WoodBlockSetBuilder vanilla(boolean vanilla) {
         this.vanilla = vanilla;
+        return this;
+    }
+
+    public WoodBlockSetBuilder grayscaleLeaves() {
+        this.grayscaleLeaves = true;
         return this;
     }
 
