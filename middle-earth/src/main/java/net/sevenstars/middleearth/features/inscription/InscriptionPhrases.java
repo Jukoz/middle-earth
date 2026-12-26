@@ -52,6 +52,10 @@ public class InscriptionPhrases {
         register(context, EnchantmentsME.GROUNDED, List.of(STURDY, EDGE, WARDED), early(5), mid(7), mid(9), late(11));
         register(context, EnchantmentsME.HEWING, List.of(BROAD, COLLECTOR), early(5), mid(7), late(9));
         register(context, EnchantmentsME.TREE_FELLER, List.of(BROAD, CUTTER), early(5), mid(7), late(9));
+        register(context, EnchantmentsME.GALADRIEL_GIFT, List.of(GIFTED, SPIRIT), mid(7));
+        register(context, EnchantmentsME.GOOD_TILLED_EARTH, List.of(CAREFUL, RESILIENT), mid(5));
+        register(context, EnchantmentsME.HARVEST, List.of(BROAD, GIFTED), early(5), mid(7), late(9));
+        register(context, EnchantmentsME.YAVANNA_TOUCH, List.of(GIFTED, BLESSING), mid(7));
         register(context, EnchantmentsME.HIGH_STEP, List.of(LONG, TRAVELLER), mid(8));
         register(context, EnchantmentsME.MINER_REACH, List.of(LONG, COLLECTOR), mid(7));
         register(context, EnchantmentsME.STEALTHY_TRAIL, List.of(NOISELESS, TRAVELLER), early(3), mid(5), mid(7));
