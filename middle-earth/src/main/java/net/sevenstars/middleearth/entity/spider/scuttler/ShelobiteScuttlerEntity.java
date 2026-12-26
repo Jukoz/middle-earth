@@ -1,13 +1,7 @@
 package net.sevenstars.middleearth.entity.spider.scuttler;
 
-import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.*;
-import net.minecraft.entity.ai.brain.Brain;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.ai.brain.sensor.Sensor;
-import net.minecraft.entity.ai.brain.sensor.SensorType;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.SpiderNavigation;
@@ -66,32 +60,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
     private static final TrackedData<Integer> POUNCE_FLAG;
     private static final TrackedData<RegistryEntry<SpiderVariant>> VARIANT;
 
-    // region Brain
-    protected static final ImmutableList<SensorType<? extends Sensor<? super ShelobiteScuttlerEntity>>> SENSOR_TYPES = ImmutableList.of(
-            SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY
-    );
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_MODULE_TYPES = ImmutableList.of(
-            MemoryModuleType.LOOK_TARGET,
-            MemoryModuleType.MOBS,
-            MemoryModuleType.VISIBLE_MOBS,
-            MemoryModuleType.NEAREST_VISIBLE_PLAYER,
-            MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER,
-            MemoryModuleType.HURT_BY,
-            MemoryModuleType.HURT_BY_ENTITY,
-            MemoryModuleType.WALK_TARGET,
-            MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-            MemoryModuleType.ATTACK_TARGET,
-            MemoryModuleType.ATTACK_COOLING_DOWN,
-            MemoryModuleType.INTERACTION_TARGET,
-            MemoryModuleType.PATH,
-            MemoryModuleType.ANGRY_AT,
-            MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
-            MemoryModuleType.HOME,
-            MemoryModuleType.LONG_JUMP_COOLING_DOWN,
-            MemoryModuleType.LONG_JUMP_MID_JUMP
-    );
-    // endregion
-
     public final AnimationState idleAnimation = new AnimationState();
     public final AnimationState walkingAnimation = new AnimationState();
     public final AnimationState biteAnimation = new AnimationState();
@@ -140,16 +108,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
         return isOnSolidGround && isNotOnTopOfLogs;
     }
 
-    @Override
-    protected Brain.Profile<ShelobiteScuttlerEntity> createBrainProfile() {
-        return Brain.createProfile(MEMORY_MODULE_TYPES, SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> deserializeBrain(Dynamic<?> dynamic) {
-        return ShelobiteScuttlerBrain.create(this, this.createBrainProfile().deserialize(dynamic));
-    }
-
     protected void initGoals() {
         this.goalSelector.add(1, new SwimGoal(this));
         this.goalSelector.add(3, new SpiderPonceAtTargetGoal(this, this,
@@ -180,11 +138,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
         builder.add(SPIDER_FLAGS, (byte)0);
         builder.add(POUNCE_FLAG, 0);
     }
-
-    //@Override
-    //public Brain<MirkwoodSpiderEntity> getBrain() {
-    //    return (Brain<MirkwoodSpiderEntity>) super.getBrain();
-    //}
 
     protected void setupAnimationStates() {
         if (!this.idleAnimation.isRunning()) {
@@ -255,17 +208,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
             setupAnimationStates();
         }
 
-    }
-
-    @Override
-    protected void mobTick(ServerWorld world) {
-        super.mobTick(world);
-        //Profiler profiler = Profilers.get();
-        //profiler.push("shelobiteScuttlerBrain");
-        //this.getBrain().tick(world, this);
-        //profiler.pop();
-        //ShelobiteScuttlerBrain.updateActivities(this);
-        //ShelobiteScuttlerBrain.playSoundRandomly(this);
     }
 
     @Override
