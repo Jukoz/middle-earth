@@ -12,8 +12,12 @@ public class Hewing {
 
     public static void afterBreak(World world, PlayerEntity player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
         int level = EnchantmentsME.getLevel(world, EnchantmentsME.HEWING, player.getMainHandStack());
+        if (level == 0 || !BlockBreaking.canBreakExtra(player, state)) {
+            return;
+        }
+
         Direction facing = player.getHorizontalFacing();
         Direction along = player.getFacing().getAxis().isVertical() ? facing : Direction.UP;
-        BlockBreaking.breakExtra(world, player, state, BlockArea.around(pos, along, facing.rotateYClockwise(), level));
+        BlockBreaking.breakExtra(player, state, BlockArea.of(pos, along, facing.rotateYClockwise(), level));
     }
 }

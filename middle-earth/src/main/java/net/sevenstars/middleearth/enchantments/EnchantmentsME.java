@@ -40,9 +40,7 @@ public class EnchantmentsME {
     }
 
     public static int getLevel(World world, RegistryKey<Enchantment> enchantment, ItemStack stack) {
-        // On the client the enchantment is missing when the server doesn't have the mod
-        return world.getRegistryManager().getOptionalEntry(enchantment)
-                .map(entry -> EnchantmentHelper.getLevel(entry, stack)).orElse(0);
+        return EnchantmentHelper.getLevel(world.getRegistryManager().getEntryOrThrow(enchantment), stack);
     }
 
     public static void registerModEnchantmentEffects() {

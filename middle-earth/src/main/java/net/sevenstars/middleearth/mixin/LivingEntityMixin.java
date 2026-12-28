@@ -11,7 +11,6 @@ import net.minecraft.entity.attribute.AttributeContainer;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.item.ItemStack;
@@ -23,7 +22,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
-import net.sevenstars.middleearth.enchantments.EnchantmentsME;
+import net.sevenstars.middleearth.enchantments.AilmentProtection;
 import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
@@ -39,7 +38,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 
 @Mixin(LivingEntity.class)
@@ -47,8 +45,6 @@ public abstract class LivingEntityMixin extends Entity {
     @Shadow @Final protected EntityEquipment equipment;
 
     @Shadow @Final private Map<RegistryEntry<StatusEffect>, StatusEffectInstance> activeStatusEffects;
-
-    @Shadow public abstract ItemStack getEquippedStack(EquipmentSlot slot);
 
     @Shadow public abstract ItemStack getStackInHand(Hand hand);
 
@@ -92,19 +88,7 @@ public abstract class LivingEntityMixin extends Entity {
     @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",
             at = @At("HEAD"), index = 1, argsOnly = true)
     public final StatusEffectInstance addStatusEffect(StatusEffectInstance effect) {
-        if(effect.getEffectType().value().getCategory().equals(StatusEffectCategory.HARMFUL)) {
-            float ailmentLevel = 0;
-            World world = this.getEntityWorld();
-            for(EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
-                ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(slot));
-            }
-            if(ailmentLevel > 0) {
-                float scale = 0.08f * ailmentLevel;
-                scale = 1 - Math.min(0.8f, scale);
-                effect = effect.withScaledDuration(scale);
-            }
-        }
-        return effect;
+        return AilmentProtection.shorten((LivingEntity) (Object) this, effect);
     }
 
     // Vanilla only tells the affected player and riders, but everybody nearby needs this effect for the restrained pose
