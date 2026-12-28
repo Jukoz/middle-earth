@@ -25,7 +25,6 @@ import net.sevenstars.middleearth.event.EventRegistryME;
 import net.sevenstars.middleearth.gui.ScreenHandlerRegistryME;
 import net.sevenstars.middleearth.item.*;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
-import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
 import net.sevenstars.middleearth.network.ServerNetworkHandlerME;
 import net.sevenstars.api.network.connections.ConnectionToClient;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
@@ -88,7 +87,6 @@ public class MiddleEarth implements ModInitializer {
 		OreStoneSetRegistryME.registerModBlockSets();
 		WeaponItemsME.registerModItems();
 		EquipmentItemsME.registerModItems();
-		DyeablePiecesME.addDyeablePieces();
 		ToolItemsME.registerModItems();
 		FoodItemsME.registerModItems();
 		ResourceItemsME.registerModItems();

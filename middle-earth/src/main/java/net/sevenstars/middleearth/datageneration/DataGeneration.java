@@ -8,9 +8,9 @@ import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.registry.RegistryBuilder;
 import net.minecraft.registry.RegistryKeys;
+import net.sevenstars.middleearth.datageneration.content.EnchantmentFiles;
 import net.sevenstars.middleearth.datageneration.providers.BlockLootTableProvider;
 import net.sevenstars.middleearth.datageneration.providers.DataWorldGenerator;
-import net.sevenstars.middleearth.datageneration.providers.EnchantmentProvider;
 import net.sevenstars.middleearth.datageneration.providers.LanguageProvider;
 import net.sevenstars.middleearth.datageneration.providers.models.BlockModelProvider;
 import net.sevenstars.middleearth.datageneration.providers.models.ItemModelProvider;
@@ -18,7 +18,6 @@ import net.sevenstars.middleearth.datageneration.providers.recipes.*;
 import net.sevenstars.middleearth.datageneration.providers.tags.BiomeTagProvider;
 import net.sevenstars.middleearth.datageneration.providers.tags.BlockTagProvider;
 import net.sevenstars.middleearth.datageneration.providers.tags.ItemTagProvider;
-import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
 import net.sevenstars.middleearth.item.utils.SmithingTrimPatternsME;
 import net.sevenstars.middleearth.registries.AtlasesME;
@@ -69,7 +68,6 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         pack.addProvider(ArtisanTableGenericArmorRecipeProvider::new);
         pack.addProvider(DataWorldGenerator::new);
         pack.addProvider(LanguageProvider::new);
-        pack.addProvider(EnchantmentProvider::new);
     }
 
     @Override
@@ -107,6 +105,6 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         // Vanilla registries
         registryBuilder.addRegistry(RegistryKeys.TRIM_MATERIAL, SmithingTrimMaterialsME::bootstrap);
         registryBuilder.addRegistry(RegistryKeys.TRIM_PATTERN, SmithingTrimPatternsME::bootstrap);
-        registryBuilder.addRegistry(RegistryKeys.ENCHANTMENT, EnchantmentsME::bootstrap);
+        registryBuilder.addRegistry(RegistryKeys.ENCHANTMENT, EnchantmentFiles::bootstrap);
     }
 }

@@ -1,11 +1,14 @@
 package net.sevenstars.middleearth.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.*;
+import net.minecraft.entity.attribute.AttributeContainer;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
@@ -16,10 +19,12 @@ import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
+import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
@@ -57,34 +62,30 @@ public abstract class LivingEntityMixin extends Entity {
         super(type, world);
     }
 
-    @Inject(method = "getAttackDistanceScalingFactor", at = @At("RETURN"), cancellable = true)
-    public void getAttackDistanceScalingFactor(Entity entity, CallbackInfoReturnable<Double> cir) {
-        if (entity != null) {
-            ItemStack leggings = this.getEquippedStack(EquipmentSlot.LEGS);
-            if(!leggings.isEmpty()) {
-                int level = EnchantmentsME.getLevel(entity.getEntityWorld(), EnchantmentsME.STEALTHY_TRAIL, leggings);
-                if(level > 0) {
-                    double original = cir.getReturnValue();
-                    double viewDistance = original + Math.max(-0.9f, -0.2f * level);
-                    cir.setReturnValue(viewDistance);
-                }
-            }
-        }
+    @Shadow public abstract AttributeContainer getAttributes();
+
+    @Inject(method = "createLivingAttributes", at = @At("RETURN"))
+    private static void addDetectionRange(CallbackInfoReturnable<DefaultAttributeContainer.Builder> cir) {
+        cir.getReturnValue().add(EntityAttributesME.DETECTION_RANGE);
     }
 
-    @Inject(method = "getEquippedStack", at = @At("HEAD"), cancellable = true)
-    public void getEquippedStack(EquipmentSlot slot, CallbackInfoReturnable<ItemStack> cir) {
-        if (slot != EquipmentSlot.OFFHAND) return;
-        if (TwoHandedItems.isTwoHanded(this.equipment.get(EquipmentSlot.MAINHAND))
-                || TwoHandedItems.isTwoHanded(this.equipment.get(EquipmentSlot.OFFHAND))) {
-            cir.setReturnValue(ItemStack.EMPTY);
-        }
+    // Subtracted, not multiplied, so Stealthy Trail stays as strong while sneaking
+    @ModifyReturnValue(method = "getAttackDistanceScalingFactor", at = @At("RETURN"))
+    private double applyDetectionRange(double original) {
+        if(!this.getAttributes().hasAttribute(EntityAttributesME.DETECTION_RANGE)) return original;
+        return original - (1.0 - this.getAttributes().getValue(EntityAttributesME.DETECTION_RANGE));
     }
 
-    // A dispenser puts the item in the real slot, so it must not see the hidden off-hand item as empty
-    @WrapOperation(method = "canEquipFromDispenser", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getEquippedStack(Lnet/minecraft/entity/EquipmentSlot;)Lnet/minecraft/item/ItemStack;"))
-    private ItemStack realSlotForDispensers(LivingEntity entity, EquipmentSlot slot, Operation<ItemStack> original) {
-        return this.equipment.get(slot);
+    @WrapOperation(method = {"setCurrentHand", "tickActiveItemStack", "tryUseDeathProtector"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getStackInHand(Lnet/minecraft/util/Hand;)Lnet/minecraft/item/ItemStack;"))
+    private ItemStack blockOffHandUse(LivingEntity entity, Hand hand, Operation<ItemStack> original) {
+        return hand == Hand.OFF_HAND && TwoHandedItems.isOffHandBlocked(entity) ? ItemStack.EMPTY : original.call(entity, hand);
+    }
+
+    // Only drawing code asks by arm
+    @ModifyReturnValue(method = "getStackInArm", at = @At("RETURN"))
+    private ItemStack hideBlockedOffHand(ItemStack original, Arm arm) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        return arm != entity.getMainArm() && TwoHandedItems.isOffHandBlocked(entity) ? ItemStack.EMPTY : original;
     }
 
     @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",

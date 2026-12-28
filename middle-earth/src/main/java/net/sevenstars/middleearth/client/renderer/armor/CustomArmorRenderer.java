@@ -7,7 +7,7 @@ import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.component.type.DyedColorComponent;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.client.model.equipment.chest.backAttachments.CloakCapeModel;
-import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
+import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
@@ -29,7 +29,7 @@ public class CustomArmorRenderer implements ArmorRenderer {
                             S state, BipedEntityModel<BipedEntityRenderState> contextModel, Identifier texture, boolean dyeable) {
         if(dyeable){
             renderDyeable(matrices, queue, light, stack, model, state, contextModel, texture);
-            if (DyeablePiecesME.dyeablePieces.getOrDefault(stack.getItem(), false)) {
+            if (EquipmentItemsME.dyedWithOverlay.contains(stack.getItem())) {
                 submit(matrices, queue, light, stack, model, state, contextModel, RenderLayers.armorCutoutNoCull(
                         Identifier.of(MiddleEarth.MOD_ID, texture.getPath().replaceAll(".png", "_overlay.png"))), -1, 1);
             }

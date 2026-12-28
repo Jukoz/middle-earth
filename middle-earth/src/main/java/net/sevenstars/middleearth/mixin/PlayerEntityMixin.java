@@ -120,10 +120,7 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     @Inject(method = "createPlayerAttributes", require = 1, allow = 1, at = @At("RETURN"))
     private static void createPlayerAttributesInject(final CallbackInfoReturnable<DefaultAttributeContainer.Builder> info){
         info.getReturnValue().add(EntityAttributesME.POWDERED_SNOW_IMMUNITY);
-        info.getReturnValue().add(EntityAttributesME.DELVERS_FEAR_STRENGTH);
         info.getReturnValue().add(EntityAttributesME.CLIMBING_STRENGTH);
-        info.getReturnValue().add(EntityAttributesME.DETECTION_RANGE);
-
     }
 
     @Inject(method = "isClimbing", at = @At("HEAD"), cancellable = true)

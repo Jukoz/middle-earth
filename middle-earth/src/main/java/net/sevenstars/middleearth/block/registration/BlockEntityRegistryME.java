@@ -8,7 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.beds.CustomBedBlockEntity;
-import net.sevenstars.middleearth.block.special.fireBlocks.*;
+import net.sevenstars.middleearth.block.special.fireBlocks.ToggleableFireBlockEntity;
 import net.sevenstars.middleearth.features.cooking.block.plate.PlateBlockEntity;
 import net.sevenstars.middleearth.features.storage.block.reinforcedChest.ReinforcedChestBlockEntity;
 import net.sevenstars.middleearth.features.storage.block.sack.SackBlockEntity;
@@ -35,22 +35,13 @@ public class BlockEntityRegistryME {
     public static BlockEntityType<OldSkullBlockEntity> OLD_SKULL = register("old_skull", OldSkullBlockEntity::new, DecorativeBlockRegistryME.OLD_SKULL);
 
 
-    /*public static BlockEntityType<CrockpotBlockEntity> CROCKPOT = register("crockpot", CrockpotBlockEntity::new,
-            ModDecorativeBlocks.CERAMIC_CROCKPOT,
-            ModDecorativeBlocks.CROCKPOT);*/
-    public static BlockEntityType<BrazierBlockEntity> BIG_BRAZIER = register("big_brazier", BrazierBlockEntity::new,
-            DecorativeBlockRegistryME.BIG_BRAZIER);
-    public static BlockEntityType<SmallBrazierBlockEntity> SMALL_BRAZIER = register("small_brazier", SmallBrazierBlockEntity::new,
-            DecorativeBlockRegistryME.SMALL_BRAZIER);
-    public static BlockEntityType<GildedBrazierBlockEntity> GILDED_BIG_BRAZIER = register("gilded_big_brazier", GildedBrazierBlockEntity::new,
-            DecorativeBlockRegistryME.GILDED_BIG_BRAZIER);
-    public static BlockEntityType<GildedSmallBrazierBlockEntity> GILDED_SMALL_BRAZIER = register("gilded_small_brazier", GildedSmallBrazierBlockEntity::new,
-            DecorativeBlockRegistryME.GILDED_SMALL_BRAZIER);
-    public static BlockEntityType<FireBowlBlockEntity> FIRE_BOWL = register("fire_bowl", FireBowlBlockEntity::new,
-            DecorativeBlockRegistryME.FIRE_BOWL);
-    public static BlockEntityType<BonfireBlockEntity> BONFIRE = register("bonfire", BonfireBlockEntity::new,
-            DecorativeBlockRegistryME.BONFIRE);
-    public static BlockEntityType<ChimneyBlockEntity> CHIMNEY = register("chimney", ChimneyBlockEntity::new,
+    public static BlockEntityType<ToggleableFireBlockEntity> TOGGLEABLE_FIRE = register("toggleable_fire", ToggleableFireBlockEntity::new,
+            DecorativeBlockRegistryME.BIG_BRAZIER,
+            DecorativeBlockRegistryME.SMALL_BRAZIER,
+            DecorativeBlockRegistryME.GILDED_BIG_BRAZIER,
+            DecorativeBlockRegistryME.GILDED_SMALL_BRAZIER,
+            DecorativeBlockRegistryME.FIRE_BOWL,
+            DecorativeBlockRegistryME.BONFIRE,
             DecorativeBlockRegistryME.CHIMNEY);
     public static BlockEntityType<CustomBedBlockEntity> BED = register("bed", CustomBedBlockEntity::new,
             DecorativeBlockRegistryME.FANCY_BED,

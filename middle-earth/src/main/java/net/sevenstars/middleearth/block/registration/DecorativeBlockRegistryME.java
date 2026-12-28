@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.block.registration;
 import net.sevenstars.middleearth.common.registration.BlockRegistrar;
 import net.minecraft.block.piston.PistonBehavior;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.minecraft.util.shape.VoxelShapes;
 import net.sevenstars.middleearth.block.special.*;
 import net.sevenstars.middleearth.block.special.artefact.arkenstone.ArkenstoneBlock;
 import net.sevenstars.middleearth.block.special.artefact.arkenstone.ArkenstoneWallBlock;
@@ -11,7 +12,7 @@ import net.sevenstars.middleearth.block.special.candles.*;
 import net.sevenstars.middleearth.block.special.curtains.CurtainsBlock;
 import net.sevenstars.middleearth.block.special.curtains.SmallCurtainsBlock;
 import net.sevenstars.middleearth.block.special.doors.*;
-import net.sevenstars.middleearth.block.special.fireBlocks.*;
+import net.sevenstars.middleearth.block.special.fireBlocks.ToggleableFireBlock;
 import net.sevenstars.middleearth.block.special.fire_of_orthanc.FireOfOrthancBlock;
 import net.sevenstars.middleearth.block.special.pots.AmphoraBlock;
 import net.sevenstars.middleearth.block.special.pots.FatPotBlock;
@@ -580,23 +581,24 @@ public class DecorativeBlockRegistryME {
             ChainBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_CHAIN));
 
     public static final Block CHIMNEY = registerBlockWithItem("chimney",
-            ChimneyBlock::new, AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).requiresTool());
+            settings -> new ToggleableFireBlock(VoxelShapes.union(Block.createCuboidShape(0, 0, 0, 16, 4, 16), Block.createCuboidShape(3, 4, 3, 13, 16, 13)), settings),
+            AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).requiresTool());
 
     public static final Block BIG_BRAZIER = registerBlockWithItem("big_brazier",
-            BrazierBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
+            settings -> new ToggleableFireBlock(Block.createCuboidShape(0, 0, 0, 16, 14, 16), settings), AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
     public static final Block SMALL_BRAZIER = registerBlockWithItem("small_brazier",
-            SmallBrazierBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
+            settings -> new ToggleableFireBlock(Block.createCuboidShape(3, 0, 3, 13, 15, 13), settings), AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
 
     public static final Block GILDED_BIG_BRAZIER = registerBlockWithItem("gilded_big_brazier",
-            GildedBrazierBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
+            settings -> new ToggleableFireBlock(Block.createCuboidShape(0, 0, 0, 16, 14, 16), settings), AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
     public static final Block GILDED_SMALL_BRAZIER = registerBlockWithItem("gilded_small_brazier",
-            GildedSmallBrazierBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
+            settings -> new ToggleableFireBlock(Block.createCuboidShape(3, 0, 3, 13, 15, 13), settings), AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
 
     public static final Block FIRE_BOWL = registerBlockWithItem("fire_bowl",
-            FireBowlBlock::new, AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
+            settings -> new ToggleableFireBlock(Block.createCuboidShape(1, 0, 1, 15, 10, 15), settings), AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
 
     public static final Block BONFIRE = registerBlockWithItem("bonfire",
-            BonfireBlock::new, AbstractBlock.Settings.copy(Blocks.CAMPFIRE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
+            settings -> new ToggleableFireBlock(Block.createCuboidShape(2, 0, 2, 14, 12, 14), settings), AbstractBlock.Settings.copy(Blocks.CAMPFIRE).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
 
     public static final Block SCONCE = registerBlock("sconce",
             METorchBlock::new, AbstractBlock.Settings.copy(Blocks.LANTERN).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
@@ -614,9 +616,9 @@ public class DecorativeBlockRegistryME {
             MEWallTorchBlock::new, AbstractBlock.Settings.copy(Blocks.LANTERN).luminance(createLightLevelFromLitBlockState(15)).nonOpaque().requiresTool());
 
     public static final Block GROUND_BOOK = registerBlockWithItem("ground_book",
-            GroundBookBlock::new, AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
+            settings -> new GroundBookBlock(Block.createCuboidShape(4, 0, 3, 12, 3, 13), settings), AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
     public static final Block DWARVEN_GROUND_BOOK = registerBlockWithItem("dwarven_ground_book",
-            DwarvenGroundBookBlock::new, AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
+            settings -> new GroundBookBlock(Block.createCuboidShape(3, 0, 2, 13, 5, 14), settings), AbstractBlock.Settings.create().breakInstantly().nonOpaque().noCollision());
 
     public static final Block TREATED_WOOD_LADDER = registerBlockWithItem("treated_wood_ladder",
             ThickLadderBlock::new, AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).sounds(BlockSoundGroup.LADDER).burnable());

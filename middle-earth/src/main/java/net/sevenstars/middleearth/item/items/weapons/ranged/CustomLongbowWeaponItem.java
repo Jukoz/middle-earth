@@ -5,13 +5,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.WeaponTypeDataComponent;
@@ -62,18 +59,6 @@ public class CustomLongbowWeaponItem extends BowItem {
         }
 
         return f;
-    }
-
-    @Override
-    public Text getName(ItemStack stack) {
-        if(Registries.ITEM.getId(this).getPath().contains("_noble")
-                || Registries.ITEM.getId(this).getPath().contains("_elite")
-                || Registries.ITEM.getId(this).getPath().contains("uruk_hai")
-                || Registries.ITEM.getId(this).getPath().contains("heyday")
-                || Registries.ITEM.getId(this).getPath().contains("numenorean")){
-            return Text.translatable(this.getTranslationKey()).formatted(Formatting.GOLD);
-        }
-        return super.getName(stack);
     }
 
     @Override
