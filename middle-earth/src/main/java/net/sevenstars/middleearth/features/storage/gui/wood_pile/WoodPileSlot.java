@@ -2,9 +2,8 @@ package net.sevenstars.middleearth.features.storage.gui.wood_pile;
 
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.screen.slot.Slot;
+import net.sevenstars.middleearth.features.storage.block.wood_pile.WoodPileBlockEntity;
 
 public class WoodPileSlot extends Slot {
     public WoodPileSlot(Inventory inventory, int index, int x, int y) {
@@ -13,7 +12,7 @@ public class WoodPileSlot extends Slot {
 
     @Override
     public boolean canInsert(ItemStack stack) {
-        return stack.isIn(ItemTags.LOGS) || stack.isIn(ItemTags.PLANKS) || stack.isOf(Items.STICK) ;
+        return WoodPileBlockEntity.isWood(stack);
     }
 
     @Override

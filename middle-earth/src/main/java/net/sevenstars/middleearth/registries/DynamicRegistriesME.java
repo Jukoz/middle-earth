@@ -14,6 +14,9 @@ import net.sevenstars.middleearth.datageneration.providers.dynamic.GreatHornVari
 import net.sevenstars.middleearth.datageneration.providers.dynamic.*;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornVariant;
 import net.sevenstars.middleearth.entity.spider.SpiderVariant;
+import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
+import net.sevenstars.middleearth.features.inscription.InscriptionPhrases;
+import net.sevenstars.middleearth.features.inscription.datagen.InscriptionPhraseProvider;
 import net.sevenstars.middleearth.registries.content.biomevents.BiomeEventRegistry;
 import net.sevenstars.middleearth.registries.content.greathornvariants.GreatHornVariantRegistry;
 import net.sevenstars.middleearth.registries.content.texturepresets.TexturePresetsRegistry;
@@ -53,6 +56,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<SpiderVariant>> SPIDER_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("spider_variants"));
     public static final RegistryKey<Registry<GreatHornVariant>> GREAT_HORN_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("great_horn_variants"));
 
+    public static final RegistryKey<Registry<InscriptionPhrase>> INSCRIPTION = RegistryKey.ofRegistry(MiddleEarth.id("inscription"));
+
     public static void register() {
         MiddleEarth.LOGGER.logDebugMsg("Registering Dynamic Entries for " + MiddleEarth.MOD_ID);
         DynamicRegistries.registerSynced(RACE, Race.CODEC);
@@ -73,6 +78,9 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
 
         DynamicRegistries.registerSynced(SPIDER_VARIANTS, SpiderVariant.CODEC);
         DynamicRegistries.registerSynced(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC);
+
+        // Only the server reads these
+        DynamicRegistries.register(INSCRIPTION, InscriptionPhrase.CODEC);
     }
 
     public static void prepareBoostrap(RegistryBuilder registryBuilder) {
@@ -86,6 +94,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
 
         registryBuilder.addRegistry(SPIDER_VARIANTS, SpiderVariantRegistry::bootstrap);
         registryBuilder.addRegistry(GREAT_HORN_VARIANTS, GreatHornVariantRegistry::bootstrap);
+
+        registryBuilder.addRegistry(INSCRIPTION, InscriptionPhrases::bootstrap);
     }
 
     public static void addProviders(FabricDataGenerator.Pack pack) {
@@ -98,5 +108,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         pack.addProvider(BiomeEventProvider::new);
         pack.addProvider(StructureEventProvider::new);
         pack.addProvider(GreatHornVariantsProvider::new);
+        pack.addProvider(InscriptionPhraseProvider::new);
     }
 }

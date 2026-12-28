@@ -18,8 +18,11 @@ import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.CooldownDataComponent;
 import net.sevenstars.middleearth.item.dataComponents.SeasonDataComponent;
 import net.sevenstars.middleearth.item.utils.armor.ExtendedArmorMaterial;
+import net.sevenstars.middleearth.world.biomes.BiomeFoliageME;
 import net.sevenstars.middleearth.world.biomes.BiomeTagsME;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
 
 public class WoodlandRealmCrownItem extends CustomHelmetItem {
     private static final float OFFSET_XZ = 0.5f;
@@ -68,7 +71,7 @@ public class WoodlandRealmCrownItem extends CustomHelmetItem {
         if(newSeason != SeasonDataComponent.Season.DEAD) {
             itemModelName += "_" + newSeason;
         }
-        stack.set(DataComponentTypes.ITEM_MODEL, Identifier.of(MiddleEarth.MOD_ID, itemModelName.toLowerCase()));
+        stack.set(DataComponentTypes.ITEM_MODEL, Identifier.of(MiddleEarth.MOD_ID, itemModelName.toLowerCase(Locale.ROOT)));
         stack.set(DataComponentTypesME.SEASON_DATA, new SeasonDataComponent(newSeason));
     }
 
@@ -81,7 +84,7 @@ public class WoodlandRealmCrownItem extends CustomHelmetItem {
         } else if(season.equals(SeasonDataComponent.Season.SPRING)) {
             world.spawnParticles(ParticleTypes.CHERRY_LEAVES, pos.getX(), pos.getY(), pos.getZ(), 9, OFFSET_XZ, OFFSET_Y, OFFSET_XZ, 1);
         } else if(season.equals(SeasonDataComponent.Season.SUMMER)) {
-            int leavesColor = world.getBiome(entity.getBlockPos()).value().getFoliageColor();
+            int leavesColor = BiomeFoliageME.getColor(world.getBiome(entity.getBlockPos()).value());
             TintedParticleEffect tintedParticleEffect = TintedParticleEffect.create(ParticleTypes.TINTED_LEAVES, leavesColor);
             world.spawnParticles((ParticleEffect)tintedParticleEffect, pos.getX(), pos.getY(), pos.getZ(), 9, OFFSET_XZ, OFFSET_Y, OFFSET_XZ, 1);
         } else if(season.equals(SeasonDataComponent.Season.AUTUMN)) {

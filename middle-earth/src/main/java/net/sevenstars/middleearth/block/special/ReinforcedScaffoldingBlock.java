@@ -8,6 +8,7 @@ import net.minecraft.block.ScaffoldingBlock;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.world.ServerWorld;
@@ -33,12 +34,24 @@ public class ReinforcedScaffoldingBlock extends ScaffoldingBlock {
 
     public ReinforcedScaffoldingBlock(AbstractBlock.Settings settings) {
         super(settings);
-        this.setDefaultState(this.stateManager.getDefaultState().with(SUPPORT_DISTANCE, 0));
+        this.setDefaultState(this.getDefaultState().with(SUPPORT_DISTANCE, 0));
     }
 
     @Override
     public MapCodec<ScaffoldingBlock> getCodec() {
         return CODEC;
+    }
+
+    // Block.asItem remembers its first answer, which is air if anything asks before the item is registered
+    @Override
+    public Item asItem() {
+        return Item.fromBlock(this);
+    }
+
+    // The default reads the outline while the block registers, and the outline depends on the item
+    @Override
+    protected boolean isTransparent(BlockState state) {
+        return state.getFluidState().isEmpty();
     }
 
     @Override

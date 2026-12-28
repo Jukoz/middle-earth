@@ -3,10 +3,10 @@ package net.sevenstars.middleearth.commands.custom;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.server.command.CommandManager;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.IdentifierArgumentType;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.MutableText;
@@ -32,6 +32,7 @@ import net.sevenstars.middleearth.utils.ColorsME;
 import org.jetbrains.annotations.Nullable;
 
 import static net.minecraft.server.command.CommandManager.*;
+import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
 
 public class CommandFaction {
     public static String FACTION_BASE_COMMAND = "faction";
@@ -51,19 +52,17 @@ public class CommandFaction {
 
         // [CLEAR]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(FACTION_BASE_COMMAND)
+                .then(opLiteral(FACTION_BASE_COMMAND)
                 .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(CLEAR) // With Player Target
                     .executes(CommandFaction::clearTargetFaction))))
-                .then(literal(FACTION_BASE_COMMAND)
+                .then(opLiteral(FACTION_BASE_COMMAND)
                 .then(literal(CLEAR) // Without Target
                 .executes(CommandFaction::clearFaction))));
 
         // [JOIN]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(FACTION_BASE_COMMAND)
+                .then(opLiteral(FACTION_BASE_COMMAND)
                 .then(argument(PLAYER, EntityArgumentType.player())
                     .then(literal(JOIN) // With Player Target
                     .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
@@ -75,9 +74,8 @@ public class CommandFaction {
                 .executes(CommandFaction::joinFaction)))));
 
         // [JOIN + SET SPAWN]
-        dispatcher.register((literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))) // Require OP
-                .then((literal(FACTION_BASE_COMMAND))
+        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
+                .then(opLiteral(FACTION_BASE_COMMAND)
                     .then(argument(PLAYER, EntityArgumentType.player())
                         .then((literal(JOIN) // With Player Target
                         .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
@@ -95,8 +93,7 @@ public class CommandFaction {
 
         // [GET BANNER]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(FACTION_BASE_COMMAND)
+                .then(opLiteral(FACTION_BASE_COMMAND)
                     .then(literal(BANNER)
                     .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
                     .suggests(new FactionSuggestionProvider())
@@ -110,20 +107,26 @@ public class CommandFaction {
 
             try{
                 Faction faction = FactionLookup.getFactionById(source.getEntityWorld(), factionIdentifier);
-                source.giveItemStack(faction.getBannerItem(source.getEntityWorld().getRegistryManager()));
+                ItemStack banner = faction.getBannerItem(source.getEntityWorld().getRegistryManager());
+                if(banner.isEmpty()){
+                    return bannerError(source, "fail_error", factionIdentifier);
+                }
+                source.giveOrDropStack(banner);
                 MutableText sourceText = Text.translatable("command.%s.faction.banner.success".formatted(MiddleEarth.MOD_ID), faction.getFullName().formatted(Formatting.GOLD));
                 source.sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
             } catch (FactionIdentifierException e){
-                MutableText sourceText = Text.translatable("command.%s.faction.banner.fail_id".formatted(MiddleEarth.MOD_ID), Text.of(factionIdentifier.toString()));
-                source.sendMessage(sourceText.withColor(ColorsME.ALERT.color));
-                return 0;
+                return bannerError(source, "fail_id", factionIdentifier);
             } catch (Exception e){
-                MutableText sourceText = Text.translatable("command.%s.faction.banner.fail_error".formatted(MiddleEarth.MOD_ID), Text.of(factionIdentifier.toString()));
-                source.sendMessage(sourceText.withColor(ColorsME.ALERT.color));
-                return 0;
+                return bannerError(source, "fail_error", factionIdentifier);
             }
         }
         return 1;
+    }
+
+    private static int bannerError(ServerPlayerEntity source, String key, Identifier factionId) {
+        MutableText sourceText = Text.translatable("command.%s.faction.banner.%s".formatted(MiddleEarth.MOD_ID, key), Text.of(factionId.toString()));
+        source.sendMessage(sourceText.withColor(ColorsME.ALERT.color));
+        return 0;
     }
 
     private static int getFaction(CommandContext<ServerCommandSource> context) {
@@ -185,16 +188,19 @@ public class CommandFaction {
         MutableText error;
         try {
             Faction faction = FactionLookup.getFactionById(source.getWorld(), factionId);
-            Faction previousFaction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+            boolean sameFaction = FactionUtil.isInFaction(player, faction);
             try {
                 FactionUtil.updateFaction(player, faction, spawnId);
-                if(faction.equals(previousFaction)) {
+                if(sameFaction) {
                     // Joining shows a title, a new spawn doesn't
                     SpawnData spawn = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
                     BlockPos pos = spawn.getBlockPos();
                     source.sendMessage(CommandUtils.message(ColorsME.SUCCESS, "set", other, "spawn.middle_earth.success", spawn.getFullName(), pos.getX(), pos.getY(), pos.getZ()));
-                } else if(named != null && source.isExecutedByPlayer()) {
-                    source.sendMessage(Text.translatable("command.%s.join.faction.join.success".formatted(MiddleEarth.MOD_ID), named.getName(), faction.getFullName()).withColor(ColorsME.SUCCESS.color));
+                } else {
+                    // Also uses up a reset an operator allowed
+                    FactionUtil.revokeReset(player);
+                    if(named != null)
+                        source.sendMessage(Text.translatable("command.%s.join.faction.join.success".formatted(MiddleEarth.MOD_ID), named.getName(), faction.getFullName()).withColor(ColorsME.SUCCESS.color));
                 }
                 return 1;
             } catch (IdenticalFactionException e) {
@@ -205,9 +211,7 @@ public class CommandFaction {
         } catch (FactionIdentifierException e) {
             error = Text.translatable(FactionIdentifierException.KEY, factionId.toString());
         } catch (SpawnIdentifierException e) {
-            error = spawnId != null
-                    ? Text.translatable(SpawnIdentifierException.KEY, spawnId.toString())
-                    : Text.translatable("command.%s.fail".formatted(MiddleEarth.MOD_ID));
+            error = Text.translatable(SpawnIdentifierException.KEY, spawnId.toString());
         }
         source.sendMessage(error.withColor(ColorsME.ALERT.color));
         return 0;

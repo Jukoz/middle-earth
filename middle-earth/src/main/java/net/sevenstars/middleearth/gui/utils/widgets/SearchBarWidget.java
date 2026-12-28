@@ -14,10 +14,12 @@ import net.minecraft.util.StringHelper;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
+import org.apache.commons.lang3.StringUtils;
 import org.joml.Vector2d;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class SearchBarWidget extends CustomWidget {
     private static final Identifier SEARCH_WIDGET = Identifier.of(MiddleEarth.MOD_ID, "textures/gui/widget/search_widget.png");
@@ -162,8 +164,9 @@ public class SearchBarWidget extends CustomWidget {
         if (searchResultToggle) {
             // Fill the search results
             allCurrentResults.clear();
+            String search = searchable(searchBarInput);
             for(SearchBarResult possibleResult : allPossibleResults){
-                if(possibleResult.getText().getContent().toString().contains(searchBarInput.toLowerCase())){
+                if(searchable(possibleResult.getText().getString()).contains(search)){
                     allCurrentResults.add(possibleResult);
                 }
             }
@@ -173,6 +176,7 @@ public class SearchBarWidget extends CustomWidget {
 
             // Center
             currentAmount = Math.min(Math.min((endY - startY - panelBorderSizeY) / panelSizeY, allCurrentResults.size()), resultButtons.size());
+            setOffset(currentOffsetIndex);
 
             int backgroundStartY = startY;
             backgroundStartY = drawCenter(context, SEARCH_WIDGET, startX, backgroundStartY, currentAmount);
@@ -231,6 +235,12 @@ public class SearchBarWidget extends CustomWidget {
         }
         return 1;
     }
+
+    // Without accents, so "lothlorien" finds "Lothlórien"
+    private static String searchable(String text) {
+        return StringUtils.stripAccents(text).toLowerCase(Locale.ROOT);
+    }
+
     private int drawSearchBarBackground(DrawContext context, Identifier searchWidget, int startX, int startY) {
         int uvY = (getFocusEnabled() && searchBarToggleButton.isFocused()) ? 19 : 0;
 
@@ -414,6 +424,10 @@ public class SearchBarWidget extends CustomWidget {
         currentOffsetIndex = 0;
     }
 
+    private void setOffset(int offset) {
+        currentOffsetIndex = Math.max(0, Math.min(allCurrentResults.size() - currentAmount, offset));
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         return super.mouseClicked(mouseX, mouseY, button);
@@ -422,7 +436,7 @@ public class SearchBarWidget extends CustomWidget {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if(searchBarToggle && isMouseOver(desiredWidth, currentSearchResultHeight, (int) searchResultPanelStarts.x, (int) searchResultPanelStarts.y))
-            currentOffsetIndex = Math.max(0, Math.min(allPossibleResults.size() - currentAmount, currentOffsetIndex - (int) Math.round(verticalAmount)));
+            setOffset(currentOffsetIndex - (int) Math.round(verticalAmount));
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 

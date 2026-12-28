@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.world.features.columns;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -15,12 +14,14 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
+import java.util.Set;
 
 public class ColumnsFeature extends Feature<ColumnsFeatureConfig> {
-    private static final ImmutableList<Block> CANNOT_REPLACE_BLOCKS;
+    private final Set<Block> cannotReplace;
 
-    public ColumnsFeature(Codec<ColumnsFeatureConfig> codec) {
+    public ColumnsFeature(Codec<ColumnsFeatureConfig> codec, Set<Block> cannotReplace) {
         super(codec);
+        this.cannotReplace = cannotReplace;
     }
 
     public boolean generate(FeatureContext<ColumnsFeatureConfig> context) {
@@ -28,11 +29,11 @@ public class ColumnsFeature extends Feature<ColumnsFeatureConfig> {
         BlockPos blockPos = context.getOrigin();
         StructureWorldAccess structureWorldAccess = context.getWorld();
         Random random = context.getRandom();
-        ColumnsFeatureConfig ColumnsFeatureConfig = (ColumnsFeatureConfig)context.getConfig();
+        ColumnsFeatureConfig config = context.getConfig();
         if (!canPlaceAt(structureWorldAccess, i, blockPos.mutableCopy())) {
             return false;
         } else {
-            int j = ColumnsFeatureConfig.getHeight().get(random);
+            int j = config.getHeight().get(random);
             boolean bl = random.nextFloat() < 0.9F;
             int k = Math.min(j, bl ? 5 : 8);
             int l = bl ? 50 : 15;
@@ -43,7 +44,7 @@ public class ColumnsFeature extends Feature<ColumnsFeatureConfig> {
                 BlockPos blockPos2 = (BlockPos)var12.next();
                 int m = j - blockPos2.getManhattanDistance(blockPos);
                 if (m >= 0) {
-                    bl2 |= this.placeColumn(structureWorldAccess, i, blockPos2, m, ColumnsFeatureConfig.getReach().get(random), context.getConfig().getBlockState());
+                    bl2 |= this.placeColumn(structureWorldAccess, i, blockPos2, m, config.getReach().get(random), config.getBlockState());
                 }
             }
 
@@ -87,7 +88,7 @@ public class ColumnsFeature extends Feature<ColumnsFeatureConfig> {
     }
 
     @Nullable
-    private static BlockPos moveDownToGround(WorldAccess world, int seaLevel, BlockPos.Mutable mutablePos, int distance) {
+    private BlockPos moveDownToGround(WorldAccess world, int seaLevel, BlockPos.Mutable mutablePos, int distance) {
         while(mutablePos.getY() > world.getBottomY() + 1 && distance > 0) {
             --distance;
             if (canPlaceAt(world, seaLevel, mutablePos)) {
@@ -100,22 +101,22 @@ public class ColumnsFeature extends Feature<ColumnsFeatureConfig> {
         return null;
     }
 
-    private static boolean canPlaceAt(WorldAccess world, int seaLevel, BlockPos.Mutable mutablePos) {
+    private boolean canPlaceAt(WorldAccess world, int seaLevel, BlockPos.Mutable mutablePos) {
         if (!isAirOrLavaOcean(world, seaLevel, mutablePos)) {
             return false;
         } else {
             BlockState blockState = world.getBlockState(mutablePos.move(Direction.DOWN));
             mutablePos.move(Direction.UP);
-            return !blockState.isAir() && !CANNOT_REPLACE_BLOCKS.contains(blockState.getBlock());
+            return !blockState.isAir() && !this.cannotReplace.contains(blockState.getBlock());
         }
     }
 
     @Nullable
-    private static BlockPos moveUpToAir(WorldAccess world, BlockPos.Mutable mutablePos, int distance) {
+    private BlockPos moveUpToAir(WorldAccess world, BlockPos.Mutable mutablePos, int distance) {
         while(mutablePos.getY() < world.getTopYInclusive() && distance > 0) {
             --distance;
             BlockState blockState = world.getBlockState(mutablePos);
-            if (CANNOT_REPLACE_BLOCKS.contains(blockState.getBlock())) {
+            if (this.cannotReplace.contains(blockState.getBlock())) {
                 return null;
             }
 
@@ -132,10 +133,5 @@ public class ColumnsFeature extends Feature<ColumnsFeatureConfig> {
     private static boolean isAirOrLavaOcean(WorldAccess world, int seaLevel, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos);
         return blockState.isAir() || blockState.isOf(Blocks.LAVA) && pos.getY() <= seaLevel;
-    }
-
-    static {
-        CANNOT_REPLACE_BLOCKS = ImmutableList.of(Blocks.LAVA, Blocks.BEDROCK, Blocks.MAGMA_BLOCK, Blocks.SOUL_SAND,
-                Blocks.CHEST, Blocks.SPAWNER);
     }
 }

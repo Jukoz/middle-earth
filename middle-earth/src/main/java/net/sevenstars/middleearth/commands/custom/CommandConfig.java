@@ -45,24 +45,18 @@ public class CommandConfig {
         ServerPlayerEntity player = source.getPlayer();
         boolean isOp = CommandManager.GAMEMASTERS_CHECK.allows(source.getPermissions());
 
+        // The client tells the player itself how its own reload went
         if (player != null) {
             ServerPlayNetworking.send(player, new PacketConfigAction(false));
         }
 
         if (isOp) {
-            ServerConfigME.reload();
-            if (player != null) {
-                source.sendMessage(Text.literal("Reloaded Middle-earth CLIENT and SERVER configs."));
-            } else {
-                source.sendMessage(Text.literal("Reloaded Middle-earth SERVER config."));
-            }
-        } else if (player != null) {
-            source.sendMessage(Text.literal("Reloaded Middle-earth CLIENT config (server config requires OP)."));
-        } else {
-            source.sendMessage(Text.literal("Reloading Middle-earth SERVER config requires OP."));
-            return 0;
+            boolean reloaded = ServerConfigME.reload();
+            source.sendMessage(ServerConfigME.getReloadResult("SERVER", reloaded));
+            return reloaded ? 1 : 0;
         }
-        return 1;
+        source.sendMessage(Text.literal("Reloading Middle-earth SERVER config requires OP."));
+        return player != null ? 1 : 0;
     }
 
     private static int resetConfig(CommandContext<ServerCommandSource> context) {

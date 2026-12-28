@@ -17,7 +17,7 @@ import net.sevenstars.middleearth.features.artisan.network.ArtisanRecipePacket;
 import net.sevenstars.middleearth.features.artisan.recipe.ArtisanRecipe;
 import net.sevenstars.middleearth.recipe.RecipesME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
-import net.minecraft.component.DataComponentTypes;
+import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingResultInventory;
@@ -35,12 +35,12 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 public class ArtisanTableScreenHandler extends ScreenHandler {
     private final ScreenHandlerContext context;
     private final Property selectedRecipe;
-    private final Property recipesSize;
     private final World world;
     private List<RecipeEntry<ArtisanRecipe>> availableRecipes;
     private List<ItemStack> outputs;
@@ -50,44 +50,33 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     Runnable contentsChangedListener;
     public final Inventory input;
     final CraftingResultInventory output;
-    private PlayerEntity playerEntity;
+    private final PlayerEntity playerEntity;
     private ArtisanTableInputsShape inputsShape = null;
     private int xp = 0;
 
-    private String disposition;
-    private boolean isCreative;
-
-    public ArtisanTableScreenHandler(int syncId, PlayerInventory playerInventory, String disposition) {
+    public ArtisanTableScreenHandler(int syncId, PlayerInventory playerInventory) {
         this(syncId, playerInventory, ScreenHandlerContext.EMPTY);
-
-        String[] splited = disposition.split("/");
-        this.disposition = splited[0];
-        this.isCreative = Boolean.parseBoolean(splited[1]);
     }
 
     public ArtisanTableScreenHandler(int syncId, PlayerInventory playerInventory, final ScreenHandlerContext context) {
         super(ArtisanScreenHandlers.ARTISAN_SCREEN_HANDLER, syncId);
         this.selectedRecipe = Property.create();
-        this.recipesSize = Property.create();
         this.availableRecipes = Lists.newArrayList();
         this.outputs = new ArrayList<>();
         this.contentsChangedListener = () -> {
         };
 
-        this.disposition = "neutral";
-        this.isCreative = false;
-
         this.input = new SimpleInventory(9) {
             public void markDirty() {
                 super.markDirty();
-                outputs.clear();
                 ArtisanTableScreenHandler.this.onContentChanged(this);
                 ArtisanTableScreenHandler.this.contentsChangedListener.run();
             }
         };
         this.output = new CraftingResultInventory();
         this.context = context;
-        this.world = playerInventory.player.getEntityWorld();
+        this.playerEntity = playerInventory.player;
+        this.world = this.playerEntity.getEntityWorld();
 
         inputSlots = new ArtisanTableSlot[3][3];
         int index = 0;
@@ -148,26 +137,14 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         return this.selectedRecipe.get();
     }
 
-    public List<RecipeEntry<ArtisanRecipe>> getAvailableRecipes() {
-        return this.availableRecipes;
-    }
-
     public List<ItemStack> getAvailableOutputs() {
         return this.outputs;
     }
 
-    public int getAvailableOutputsSize() {
-        return this.recipesSize.get();
-    }
-
-    public void addRecipeOutput(int index, ItemStack itemStack) {
-        boolean exists = outputs.stream().anyMatch(item -> itemStack.getItem().equals(item.getItem()));
-        if(exists) return;
-
-        while (outputs.size() < index) {
-            outputs.add(ItemStack.EMPTY);
-        }
-        outputs.add(itemStack);
+    // Only the server knows the recipes, it sends the whole list after every change of the input
+    public void setAvailableOutputs(List<ItemStack> outputs) {
+        this.outputs = outputs;
+        this.contentsChangedListener.run();
     }
 
     public void setSelectedRecipe(int index) {
@@ -180,22 +157,13 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         return ArtisanTableScreenHandler.this.xp;
     }
 
-    public int getAvailableRecipeCount() {
-        return this.availableRecipes.size();
-    }
-
-    public boolean canCraft() {
-        return !this.availableRecipes.isEmpty();
-    }
-
     public boolean canUse(PlayerEntity player) {
-        this.playerEntity = player;
-        return canUse(this.context, player, ArtisanBlocks.ARTISAN_TABLE);
+        return canUse(this.context, player, ArtisanBlocks.ARTISAN_TABLE) || canUse(this.context, player, ArtisanBlocks.ORCISH_ARTISAN_TABLE);
     }
 
     public boolean onButtonClick(PlayerEntity player, int id) {
-        this.playerEntity = player;
-        if (this.isInBounds(id)) {
+        // The server doesn't send an unchanged result again, so a second click must not clear it here
+        if (this.isInBounds(id) && id != this.selectedRecipe.get()) {
             this.selectedRecipe.set(id);
             this.populateResult(player);
         }
@@ -225,10 +193,10 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     }
 
     public void changeTab(String shapeId) {
-        if(playerEntity != null) {
-            this.dropInventory(this.playerEntity, this.input);
-            this.outputSlot.setStack(ItemStack.EMPTY);
-        }
+        this.dropInventory(this.playerEntity, this.input);
+        this.outputSlot.setStack(ItemStack.EMPTY);
+        // Dropping the input doesn't mark it dirty, its recipes would stay craftable
+        this.input.markDirty();
 
         ArtisanTableInputsShape inputsShape = ArtisanTableInputsShape.getShape(shapeId);
         if(inputsShape == null) return;
@@ -257,37 +225,22 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
                 inputs.add(this.input.getStack(i));
             }
         }
-        this.availableRecipes.clear();
         this.selectedRecipe.set(-1);
         this.outputSlot.setStackNoCallbacks(ItemStack.EMPTY);
-        if (!inputs.isEmpty()) {
-            if (!this.world.isClient()){
-                ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
-                this.availableRecipes = serverRecipeManager.getAllMatches(RecipesME.ARTISAN_TABLE_SUPPLIER.get(), new MultipleStackRecipeInput(inputs), this.world).toList();
-            }
+        if (this.playerEntity instanceof ServerPlayerEntity serverPlayer) {
+            DispositionType playerDisposition = PlayerDataService.getPlayerDisposition(serverPlayer, this.world);
+            ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
+            this.availableRecipes = serverRecipeManager.getAllMatches(RecipesME.ARTISAN_TABLE_SUPPLIER.get(), new MultipleStackRecipeInput(inputs), this.world)
+                    .filter(recipe -> {
+                        if (!recipe.value().category.equals(currentCategory)) return false;
+                        DispositionType disposition = DispositionType.valueOf(recipe.value().disposition.toUpperCase(Locale.ROOT));
+                        return disposition == DispositionType.NEUTRAL || disposition == playerDisposition || serverPlayer.isCreative();
+                    }).toList();
+            ServerPlayNetworking.send(serverPlayer, new ArtisanRecipePacket(this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList()));
         }
-
-        ArrayList<RecipeEntry<ArtisanRecipe>> filteredRecipes = new ArrayList<>();
-        for(RecipeEntry<ArtisanRecipe> recipeEntry : this.availableRecipes) {
-            if (recipeEntry.value().category.equals(currentCategory)){
-                if (DispositionType.valueOf(recipeEntry.value().disposition.toUpperCase()) == DispositionType.NEUTRAL){
-                    filteredRecipes.add(recipeEntry);
-                } else if(DispositionType.valueOf(recipeEntry.value().disposition.toUpperCase()) == DispositionType.valueOf(this.disposition.toUpperCase()) || this.isCreative) {
-                    filteredRecipes.add(recipeEntry);
-                }
-            }
-        }
-        this.availableRecipes = filteredRecipes;
-        int index = 0;
-        for(RecipeEntry<ArtisanRecipe> recipe : availableRecipes) {
-            ArtisanRecipePacket artisanRecipePacket = new ArtisanRecipePacket(index++, recipe.value().getOutput());
-            ServerPlayNetworking.send((ServerPlayerEntity) this.playerEntity, artisanRecipePacket);
-        }
-        this.recipesSize.set(availableRecipes.size());
     }
 
     void populateResult(PlayerEntity player) {
-        this.playerEntity = player;
         if (!this.availableRecipes.isEmpty() && this.isInBounds(this.selectedRecipe.get())) {
             List<ItemStack> inputs = new ArrayList<>();
             for (int i = 0; i < this.input.size(); i++) {
@@ -298,11 +251,6 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
             ItemStack itemStack = recipeEntry.value().craft(new MultipleStackRecipeInput(inputs), this.world.getRegistryManager());
             itemStack.set(DataComponentTypesME.ARTISAN_DATA, new ArtisanDataComponent(player.getUuid()));
             this.xp = recipeEntry.value().xp;
-
-            if (itemStack.get(DataComponentTypes.MAX_DAMAGE) != null){
-                int maxDamage = (int) (itemStack.getMaxDamage() + itemStack.getMaxDamage() * 0.25);
-                itemStack.set(DataComponentTypes.MAX_DAMAGE, maxDamage);
-            }
 
             if (itemStack.isItemEnabled(this.world.getEnabledFeatures())) {
                 this.output.setLastRecipe(recipeEntry);
@@ -330,7 +278,6 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     }
 
     public ItemStack quickMove(PlayerEntity player, int slot) {
-        this.playerEntity = player;
         ItemStack stack = ItemStack.EMPTY;
         Slot invSlot = this.slots.get(slot);
 

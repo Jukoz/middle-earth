@@ -6,10 +6,13 @@ import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
+import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 public class FactionLookup {
@@ -23,6 +26,25 @@ public class FactionLookup {
         if(faction == null)
             throw new FactionIdentifierException();
         return faction;
+    }
+
+    // A faction without spawns of its own shares those of its subfactions
+    public static List<SpawnData> getSpawns(World world, Faction faction) {
+        List<SpawnData> spawns = faction.getSpawnData().getSpawnList();
+        if(!spawns.isEmpty() || faction.getSubFactions() == null)
+            return spawns;
+        return getAllFactions(world).stream()
+                .filter(subFaction -> faction.getSubFactions().contains(subFaction.getId()))
+                .flatMap(subFaction -> subFaction.getSpawnData().getSpawnList().stream())
+                .toList();
+    }
+
+    @Nullable
+    public static SpawnData findSpawn(World world, Identifier spawnId) {
+        return getAllFactions(world).stream()
+                .map(faction -> faction.getSpawnData().findSpawn(spawnId))
+                .filter(Objects::nonNull)
+                .findFirst().orElse(null);
     }
 
     public static HashMap<Identifier, Faction> getFactionsByDisposition(World world, DispositionType dispositionType){

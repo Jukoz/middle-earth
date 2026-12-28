@@ -102,6 +102,7 @@ public class OreConfiguredFeatureRegistryME {
         BlockMatchRuleTest ashenGravelTest = new BlockMatchRuleTest(BlockRegistryME.ASHEN_GRAVEL);
         BlockMatchRuleTest foulDirtTest = new BlockMatchRuleTest(BlockRegistryME.FOUL_DIRT);
         BlockMatchRuleTest gravelTest = new BlockMatchRuleTest(Blocks.GRAVEL);
+        BlockMatchRuleTest siltTest = new BlockMatchRuleTest(BlockRegistryME.SILT);
         TagMatchRuleTest sandTest = new TagMatchRuleTest(BlockTags.SAND);
         TagMatchRuleTest stoneTest = new TagMatchRuleTest(BlockTags.BASE_STONE_OVERWORLD);
 
@@ -208,9 +209,9 @@ public class OreConfiguredFeatureRegistryME {
         ConfiguredFeatures.register(featureRegisterable, GRAVEL_TO_SILT_ORE, Feature.ORE,
                 new OreFeatureConfig(gravelTest, BlockRegistryME.SILT.getDefaultState(), 64, 0.2f));
         ConfiguredFeatures.register(featureRegisterable, SILT_TO_GRASSY_ORE, Feature.ORE,
-                new OreFeatureConfig(gravelTest, BlockRegistryME.GRASSY_SILT.getDefaultState(), 48, 0.8f));
+                new OreFeatureConfig(siltTest, BlockRegistryME.GRASSY_SILT.getDefaultState(), 48, 0.8f));
         ConfiguredFeatures.register(featureRegisterable, SILT_TO_COARSE_ORE, Feature.ORE,
-                new OreFeatureConfig(gravelTest, BlockRegistryME.COARSE_SILT.getDefaultState(), 48, 0.8f));
+                new OreFeatureConfig(siltTest, BlockRegistryME.COARSE_SILT.getDefaultState(), 48, 0.8f));
 
         ConfiguredFeatures.register(featureRegisterable, DOLOMITE_ORE, Feature.ORE,
                 new OreFeatureConfig(stoneTest, StoneBlockSetRegistryME.DOLOMITE_SET.baseBlocks.base().getDefaultState(), 64, 0.25f));

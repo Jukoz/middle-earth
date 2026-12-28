@@ -4,7 +4,7 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.item.ItemStack;
-import net.sevenstars.middleearth.client.renderer.ArmedEntityRenderStateAccess;
+import net.sevenstars.middleearth.entity.spider.EnwebbedFeatureRenderer;
 import net.sevenstars.middleearth.item.DecorativeItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.items.weapons.ReachWeaponItem;
@@ -27,10 +27,9 @@ public class BipedEntityModelMixin {
 
     @Inject(at = @At("TAIL"), method = "positionRightArm")
     private <T extends BipedEntityRenderState> void positionRightArm(T state, CallbackInfo ci) {
-        ArmedEntityRenderStateAccess renderStateAccess = ((ArmedEntityRenderStateAccess)state);
-        ItemStack handItem = renderStateAccess.getMainHandStack();
+        ItemStack handItem = state.rightHandItem;
 
-        if(renderStateAccess.isRestrained()) {
+        if(state.getDataOrDefault(EnwebbedFeatureRenderer.RESTRAINED, false)) {
             restrainedAnimation();
         } else if(handItem != null) {
             tryItemAnimation(handItem, true);
@@ -40,9 +39,8 @@ public class BipedEntityModelMixin {
 
     @Inject(at = @At("TAIL"), method = "positionLeftArm")
     private <T extends BipedEntityRenderState> void positionLeftArm(T state, CallbackInfo ci) {
-        ArmedEntityRenderStateAccess renderStateAccess = ((ArmedEntityRenderStateAccess)state);
-        ItemStack handItem = renderStateAccess.getOffHandStack();
-        if(renderStateAccess.isRestrained()) {
+        ItemStack handItem = state.leftHandItem;
+        if(state.getDataOrDefault(EnwebbedFeatureRenderer.RESTRAINED, false)) {
             restrainedAnimation();
         } else if(handItem != null) {
             tryItemAnimation(handItem, false);

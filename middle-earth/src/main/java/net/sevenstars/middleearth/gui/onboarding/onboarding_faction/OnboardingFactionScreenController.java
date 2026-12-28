@@ -11,7 +11,6 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
@@ -19,7 +18,7 @@ import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
-import net.sevenstars.middleearth.network.packets.client2server.*;
+import net.sevenstars.middleearth.network.packets.client2server.PacketConfirmOnboarding;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -34,6 +33,7 @@ import net.sevenstars.middleearth.resources.datas.races.RaceStatTooltip;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
+import org.joml.Vector3i;
 
 import java.util.*;
 
@@ -111,6 +111,12 @@ public class OnboardingFactionScreenController {
     }
 
     public void updateScreenInformation() {
+        updateWidgets();
+        updateNpcPreview();
+    }
+
+    // The person in the preview stays, updating it picks another one
+    public void updateWidgets() {
         if(screen.elements.searchBarWidget.searchIsToggled()){
             screen.elements.dispositionSelectionWidget.enableVisuals(false);
             screen.elements.factionSelectionWidget.enableVisuals(false);
@@ -183,8 +189,6 @@ public class OnboardingFactionScreenController {
         } else {
             this.screen.elements.raceSelectionWidget.enableVisuals(false);
         }
-
-        updateNpcPreview();
     }
 
     //region [Helpers]
@@ -209,10 +213,6 @@ public class OnboardingFactionScreenController {
         if(selectedSubfaction != null)
             faction = selectedSubfaction;
         return faction;
-    }
-
-    public void screenResize() {
-        this.updateScreenInformation();
     }
 
     public void updateDisposition(int indexDifference){
@@ -405,7 +405,7 @@ public class OnboardingFactionScreenController {
     public void updateSpawnPoint(int indexDifference){
         Faction factionToUse = getCurrentFaction();
 
-        if(factionToUse == null || factionToUse.getSpawnData().getSpawnList() == null || factionToUse.getSpawnData().getSpawnList().isEmpty()){
+        if(factionToUse == null || factionToUse.getSpawnData().getSpawnList().isEmpty()){
             setSpawnPoint(null);
             return;
         }
@@ -424,20 +424,7 @@ public class OnboardingFactionScreenController {
         setSpawnPoint(currentSpawnPointIndex);
     }
 
-    public void assignNewSpawnIndex(Integer index){
-        Faction currentFaction = getCurrentFaction();
-        if(index == null
-                || currentFaction == null
-                || currentFaction.getSpawnAmount() <= index) {
-            selectedSpawn = null;
-            return;
-        }
-        selectedSpawn = currentFaction.getSpawnData().getSpawnList().get(index);
-        moveToCurrentSpawn();
-        updateScreenInformation();
-    }
-
-    private void setSpawnPoint(Integer index){
+    public void setSpawnPoint(Integer index){
         Faction currentFaction = getCurrentFaction();
         if(index == null
             || currentFaction == null
@@ -447,16 +434,17 @@ public class OnboardingFactionScreenController {
         }
 
         selectedSpawn = currentFaction.getSpawnData().getSpawnList().get(index);
-        screen.elements.mapWidget.selectSpawn(index);
+        screen.elements.mapWidget.updateSelectedSpawn(index);
 
         moveToCurrentSpawn();
         updateScreenInformation();
     }
 
     public void moveToCurrentSpawn(){
-        if(screen.elements.mapWidget.isForcingTargetMovement){
-            BlockPos blockPos = selectedSpawn.getBlockPos();
-            Vector2i point = new Vector2i(blockPos.getX(), blockPos.getZ());
+        if(selectedSpawn != null && screen.elements.mapWidget.isForcingTargetMovement){
+            // Not getBlockPos, its height lookup loads map images on the client
+            Vector3i position = selectedSpawn.getWorldCoordinates();
+            Vector2i point = new Vector2i(position.x, position.z);
             screen.elements.mapWidget.moveTo(point, new Vector2d(3.5, 45.0));
         }
     }
@@ -488,9 +476,10 @@ public class OnboardingFactionScreenController {
 
     public void confirmSelection(){
         Faction faction = getCurrentFaction();
-        if(faction == null) return;
+        if(faction == null || selectedSpawn == null) return;
 
-        ClientPlayNetworking.send(new PacketConfirmOnboarding(selectedRace.getId(), faction.getId(), selectedSpawn.getIdentifier()));
+        ClientPlayNetworking.send(new PacketConfirmOnboarding(faction.getId(), selectedSpawn.getIdentifier(),
+                Optional.ofNullable(selectedRace).map(Race::getId)));
         if(DimensionRegistryME.isInLimbo(world)){
             // Stays up until they are moved, in case the server refuses
             currentDelay = DEFAULT_DELAY;
@@ -504,7 +493,7 @@ public class OnboardingFactionScreenController {
         final int[] maxMarkerCount = {0};
         this.factions.values().forEach(factionList -> factionList.forEach(faction -> {
             SpawnDataHandler spawnDataHandler = faction.getSpawnData();
-            if(spawnDataHandler != null && spawnDataHandler.getSpawnList() != null){
+            if(spawnDataHandler != null){
                 int count = spawnDataHandler.getSpawnList().size();
                 if(count > maxMarkerCount[0]){
                     maxMarkerCount[0] = count;

@@ -21,12 +21,12 @@ public class CaveTrollScreenHandler extends ScreenHandler {
     private final CaveTrollEntity troll;
     private final int chestSlots;
 
-    // Client side
+    // Client side. Its own troll doesn't know the chest, the server sends the contents
     public CaveTrollScreenHandler(int syncId, PlayerInventory playerInventory, int entityId) {
-        this(syncId, playerInventory, (CaveTrollEntity)playerInventory.player.getEntityWorld().getEntityById(entityId));
+        this(syncId, playerInventory, (CaveTrollEntity)playerInventory.player.getEntityWorld().getEntityById(entityId), new SimpleInventory(15));
     }
 
-    public CaveTrollScreenHandler(int syncId, PlayerInventory playerInventory, CaveTrollEntity troll) {
+    public CaveTrollScreenHandler(int syncId, PlayerInventory playerInventory, CaveTrollEntity troll, Inventory chest) {
         super(ScreenHandlerRegistryME.CAVE_TROLL_SCREEN_HANDLER, syncId);
         this.troll = troll;
         Inventory equipment = new CaveTrollEquipmentInventory(troll);
@@ -85,7 +85,6 @@ public class CaveTrollScreenHandler extends ScreenHandler {
         });
 
         if(columns > 0) {
-            SimpleInventory chest = troll.getChestInventory();
             for(int row = 0; row < 3; row++) {
                 for(int column = 0; column < columns; column++) {
                     this.addSlot(new Slot(chest, column + row * columns, 80 + column * 18, 18 + row * 18));

@@ -26,8 +26,7 @@ public class BeastChargeTask extends MultiTickTask<AbstractBeastEntity> {
         return entity.getTarget() != null &&
                 entity.getChargeTimeout() == 0  &&
                 entity.canSee(entity.getTarget()) &&
-                entity.canCharge() &&
-                entity.squaredDistanceTo(entity.getTarget()) > 20;
+                entity.canCharge();
     }
 
     @Override
@@ -37,7 +36,7 @@ public class BeastChargeTask extends MultiTickTask<AbstractBeastEntity> {
 
     @Override
     protected void run(ServerWorld world, AbstractBeastEntity entity, long time) {
-        entity.setCharging(true);
+        entity.startCharge();
         entity.setChargeTimeout(MAX_COOLDOWN);
     }
 

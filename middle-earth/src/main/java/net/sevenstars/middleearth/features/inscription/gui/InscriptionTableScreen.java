@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.inscription.gui;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -10,8 +11,11 @@ import net.minecraft.client.gui.screen.ingame.CyclingSlotIcon;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.sound.SoundManager;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
 import net.minecraft.text.StyleSpriteSource;
@@ -20,12 +24,13 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
+import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionConfirmationPacket;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionWordUpdatePacket;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 @Environment(value= EnvType.CLIENT)
@@ -44,21 +49,22 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
     private static final Identifier FONT_ID = Identifier.ofVanilla("alt");
     private static final Style STYLE = Style.EMPTY.withFont(new StyleSpriteSource.Font(FONT_ID));
 
+    private static final Text AWAITING_RUNES = Text.literal("awaiting runes").fillStyle(STYLE.withObfuscated(true));
+
     int indexStartOffset;
     private boolean scrolling;
 
-    private String enchant;
+    private RegistryEntry<Enchantment> enchantment;
     private int level;
-    private int maxLevel;
-    private Text enchantText;
+    private Text enchantText = AWAITING_RUNES;
 
     private final CyclingSlotIcon catalystSlotIcon = new CyclingSlotIcon(0);
 
     private WidgetArrowButtonPage confirmationButton;
 
     private final WidgetInscriptionButtonPage[] words = new WidgetInscriptionButtonPage[11];
-    private final List<String> selectedWords = new ArrayList<>();
-    private final List<Integer> selectedButtons = new ArrayList<>();
+    private List<InscriptionWord> sortedWords = List.of();
+    private int usableCount;
 
     public InscriptionTableScreen(InscriptionTableScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);
@@ -75,28 +81,25 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
                 EMPTY_SLOT_EMERALD_TEXTURE,
                 EMPTY_SLOT_RUBY_TEXTURE,
                 EMPTY_SLOT_SAPPHIRE_TEXTURE));
+    }
 
-        // The word list shrinks when the catalyst changes
-        this.indexStartOffset = MathHelper.clamp(this.indexStartOffset, 0, Math.max(0, this.handler.getWords().size() - this.words.length));
-
-        for (WidgetInscriptionButtonPage button : this.words){
-            button.setSelected(this.selectedButtons.contains(button.index + this.indexStartOffset));
-            button.setSelectedIndex(this.selectedButtons.contains(button.index  + this.indexStartOffset) ? this.selectedButtons.indexOf(button.index + this.indexStartOffset) : -1);
-        }
-
-        if (!this.handler.hasAll()){
-            this.selectedWords.clear();
-            this.selectedButtons.clear();
-            this.enchant = null;
-            this.level = 0;
-            this.maxLevel = 0;
+    public void updateInfo(RegistryEntry<Enchantment> enchantment, int level, List<InscriptionWord> sortedWords, int usableCount){
+        this.enchantment = enchantment;
+        this.level = level;
+        this.usableCount = usableCount;
+        if (!sortedWords.equals(this.sortedWords)){
+            this.sortedWords = sortedWords;
+            this.indexStartOffset = 0;
         }
     }
 
-    public void updateInfo(String enchant, int level, int maxLevel){
-        this.enchant = enchant;
-        this.level = level;
-        this.maxLevel = maxLevel;
+    private void updateWord(boolean add, InscriptionWord word) {
+        this.handler.updateWords(add, word);
+        ClientPlayNetworking.send(new InscriptionWordUpdatePacket(add, word));
+    }
+
+    private static MutableText inscriptionText(String key, Object... args) {
+        return Text.translatable(MiddleEarth.rawTranslationKey(LangCategory.INSCRIPTION, MiddleEarth.id(key)), args);
     }
 
     @Override
@@ -113,34 +116,28 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         for(int l = 0; l < 11; ++l) {
             this.words[l] = this.addDrawableChild(new WidgetInscriptionButtonPage(i + 5, k, l, button -> {
                 if (button instanceof WidgetInscriptionButtonPage wordButton) {
-                    Integer wordIndex = wordButton.index + this.indexStartOffset;
-                    List<String> available = handler.getWords();
-                    if (button.isSelected() && !wordButton.hidden && wordIndex < available.size()){
-                        String word = available.get(wordIndex);
-                        if (!wordButton.selected){
-                            if (this.selectedWords.size() == 3){
-                                ClientPlayNetworking.send(new InscriptionWordUpdatePacket(false, this.selectedWords.removeLast()));
-                                this.selectedButtons.removeLast();
-                            }
-                            this.selectedWords.add(word);
-                            ClientPlayNetworking.send(new InscriptionWordUpdatePacket(true, word));
-                            this.selectedButtons.add(wordIndex);
+                    InscriptionWord word = wordButton.word;
+                    if (button.isSelected() && !wordButton.unusable){
+                        List<InscriptionWord> selectedWords = this.handler.selectedWords;
+                        if (selectedWords.contains(word)){
+                            updateWord(false, word);
                         } else {
-                            this.selectedWords.remove(word);
-                            ClientPlayNetworking.send(new InscriptionWordUpdatePacket(false, word));
-                            this.selectedButtons.remove(wordIndex);
+                            if (selectedWords.size() == InscriptionPhrase.MAX_WORDS){
+                                updateWord(false, selectedWords.getLast());
+                            }
+                            updateWord(true, word);
                         }
                     }
-                    this.enchantText = Text.literal("awaiting runes").fillStyle(STYLE.withObfuscated(true));
+                    this.enchantText = AWAITING_RUNES;
                 }
             }));
             k += 14;
         }
 
         this.confirmationButton = new WidgetArrowButtonPage(i + 204, j + 50, button -> {
-            if (button instanceof WidgetArrowButtonPage){
+            if (button instanceof WidgetArrowButtonPage && this.enchantment != null){
                 ClientPlayNetworking.send(new InscriptionConfirmationPacket());
-                this.enchantText = Text.of(this.enchant);
+                this.enchantText = Text.of(this.enchantment.value().description().getString());
             }
         });
         this.confirmationButton.active = false;
@@ -155,28 +152,30 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
 
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight, 512, 256);
 
-        if (this.selectedWords.isEmpty()){
+        if (this.handler.selectedWords.isEmpty()){
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 104, j + 7, 347, 1, 164, 16, 512, 256);
         } else {
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 104, j + 7, 347, 19, 164, 16, 512, 256);
         }
 
-        if (!(enchant == null || enchant.isEmpty())){
+        if (this.enchantment != null){
+            String enchant = this.enchantment.value().description().getString();
+            int maxLevel = this.enchantment.value().getMaxLevel();
             int m = 19;
-            if (this.maxLevel == 1) m = 21;
+            if (maxLevel == 1) m = 21;
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE,
-                    i + 188 - m * this.maxLevel /2, j + 81,
-                    282, 33 * (this.maxLevel - 1) + 1,
-                    m * this.maxLevel, 12,
+                    i + 188 - m * maxLevel /2, j + 81,
+                    282, 33 * (maxLevel - 1) + 1,
+                    m * maxLevel, 12,
                     512, 256);
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE,
-                    i + 188 - m * this.maxLevel /2, j + 81,
-                    282, 33 * (this.maxLevel - 1) + 21,
+                    i + 188 - m * maxLevel /2, j + 81,
+                    282, 33 * (maxLevel - 1) + 21,
                     m * this.level, 12,
                     512, 256);
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE,
-                    i + 188 + (m * (this.level - 1)) - m * this.maxLevel /2, j + 81,
-                    282 + (m * (this.level  - 1)), 33 * (this.maxLevel - 1) + 14,
+                    i + 188 + (m * (this.level - 1)) - m * maxLevel /2, j + 81,
+                    282 + (m * (this.level  - 1)), 33 * (maxLevel - 1) + 14,
                     m, 6,
                     512, 256);
 
@@ -187,8 +186,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
             int l = this.handler.getPlayerLevels();
 
             int color;
-            String levelKey = (k == 1) ? ".level" : ".levels";
-            Text text = Text.translatable("inscription." + MiddleEarth.MOD_ID + levelKey, k);
+            Text text = inscriptionText(k == 1 ? "level" : "levels", k);
 
             if (this.client.player.isInCreativeMode() || (l >= k && k != 0)){
                 color = -8323296;
@@ -203,7 +201,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
             context.drawText(this.textRenderer, text, i + 188 - textRenderer.getWidth(text) / 2, j + 71, color, true);
         } else {
             this.confirmationButton.active = false;
-            if(!this.selectedWords.isEmpty()){
+            if(!this.handler.selectedWords.isEmpty()){
                 context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 123, j + 25, 347, 39, 130, 16, 512, 256);
                 StringVisitable stringVisitable = textRenderer.getTextHandler().trimToWidth(this.enchantText, 159, Style.EMPTY);
                 context.drawWrappedText(this.textRenderer, stringVisitable, i + 188 - textRenderer.getWidth(stringVisitable.getString()) / 2, j + 29, 159, ColorHelper.fullAlpha(0xad6b3f),false);
@@ -219,11 +217,11 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         StringBuilder stringBuilder = new StringBuilder();
 
         int m = 0;
-        for(String word : this.selectedWords){
+        for(InscriptionWord word : this.handler.selectedWords){
             if (m != 0){
-                stringBuilder.append(Text.translatable("inscription." + MiddleEarth.MOD_ID + ".linking_dash").getString());
+                stringBuilder.append(inscriptionText("linking_dash").getString());
             }
-            stringBuilder.append(Text.translatable("inscription." + MiddleEarth.MOD_ID + "." + word).getString());
+            stringBuilder.append(inscriptionText(word.asString()).getString());
             m++;
         }
         StringVisitable stringVisitable = textRenderer.getTextHandler().trimToWidth(Text.literal(stringBuilder.toString()), 159, Style.EMPTY);
@@ -232,57 +230,32 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
+        for (WidgetInscriptionButtonPage button : this.words) {
+            int wordIndex = button.index + this.indexStartOffset;
+            button.visible = wordIndex < this.sortedWords.size();
+            if (button.visible) {
+                button.word = this.sortedWords.get(wordIndex);
+                button.unusable = wordIndex >= this.usableCount;
+                button.selectedIndex = this.handler.selectedWords.indexOf(button.word);
+                button.setMessage(inscriptionText(button.word.asString()).setStyle(Style.EMPTY.withStrikethrough(button.unusable)));
+            }
+        }
+
         super.render(context, mouseX, mouseY, delta);
 
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         this.renderScrollbar(context, i, j);
 
-        Iterator<String> words = this.handler.getWords().iterator();
-
-        byte[] enabledWords = this.handler.getAvailableWords();
-        for (WidgetInscriptionButtonPage widgetButtonPage : this.words) {
-            widgetButtonPage.visible = widgetButtonPage.index < this.handler.getWords().size();
-            if(enabledWords != null && widgetButtonPage.index + indexStartOffset < enabledWords.length) {
-                widgetButtonPage.setHidden(enabledWords[widgetButtonPage.index + indexStartOffset] != 1);
-            }
-        }
-
-        String word;
-        int index = 0;
-        int m = 0;
-        int n = j + 25;
-        while(words.hasNext()) {
-            word = words.next();
-            if (!this.canScroll(this.handler.getWords().size()) || (m >= this.indexStartOffset && m < 11 + this.indexStartOffset)) {
-                if(index - indexStartOffset >= 0 && index - indexStartOffset < this.words.length) {
-                    WidgetInscriptionButtonPage widgetButtonPage = this.words[index - indexStartOffset];
-                    if(widgetButtonPage.hidden) {
-//                        Text text = Text.literal(StringUtils.capitalize(word)).setStyle(Style.EMPTY.withStrikethrough(widgetButtonPage.hidden));
-                        Text text = Text.translatable("inscription." + MiddleEarth.MOD_ID + "." + word).setStyle(Style.EMPTY.withStrikethrough(widgetButtonPage.hidden));
-                        context.drawText(this.textRenderer, text, i + 11, n, Colors.LIGHT_GRAY, false);
-                    } else {
-                        context.drawText(this.textRenderer, Text.translatable("inscription." + MiddleEarth.MOD_ID + "." + word), i + 11, n, Colors.WHITE, false);
-                    }
-                } else {
-                    context.drawText(this.textRenderer, Text.translatable("inscription." + MiddleEarth.MOD_ID + "." + word), i + 11, n, Colors.WHITE, false);
-                }
-                n += 14;
-            }
-            index++;
-            ++m;
-        }
-
         drawMouseoverTooltip(context, mouseX, mouseY);
     }
 
-    private boolean canScroll(int listSize) {
-        return listSize > 11;
+    private int maxScroll() {
+        return Math.max(0, this.sortedWords.size() - this.words.length);
     }
 
     private void renderScrollbar(DrawContext context, int x, int y) {
-        int i = this.handler.getWords().size() + 1 - 11;
+        int i = maxScroll() + 1;
         if (i > 1) {
             int j = 153 - (27 + (i - 1) * 153 / i);
             int k = 1 + j / i + 153 / i;
@@ -298,23 +271,17 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
 
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (!super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) {
-            int i = this.handler.getWords().size();
-            if (this.canScroll(i)) {
-                int j = i - 11;
-                this.indexStartOffset = MathHelper.clamp((int) ((double) this.indexStartOffset - verticalAmount), 0, j);
-            }
-
+            this.indexStartOffset = MathHelper.clamp((int) ((double) this.indexStartOffset - verticalAmount), 0, maxScroll());
         }
         return true;
     }
 
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         double mouseY = click.y();
-        int i = this.handler.getWords().size();
         if (this.scrolling) {
             int j = this.y + 18;
             int k = j + 153;
-            int l = i - 11;
+            int l = maxScroll();
             float f = ((float)mouseY - (float)j - 13.5F) / ((float)(k - j) - 27.0F);
             f = f * (float)l + 0.5F;
             this.indexStartOffset = MathHelper.clamp((int)f, 0, l);
@@ -330,7 +297,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         this.scrolling = false;
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        if (this.canScroll((this.handler).getWords().size()) && mouseX > (double)(i + 94) && mouseX < (double)(i + 94 + 6) && mouseY > (double)(j + 22) && mouseY <= (double)(j + 22 + 153 + 1)) {
+        if (maxScroll() > 0 && mouseX > (double)(i + 94) && mouseX < (double)(i + 94 + 6) && mouseY > (double)(j + 22) && mouseY <= (double)(j + 22 + 153 + 1)) {
             this.scrolling = true;
         }
 
@@ -339,9 +306,9 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
 
     static class WidgetInscriptionButtonPage extends ButtonWidget {
         final int index;
-        boolean selected;
+        InscriptionWord word;
         int selectedIndex = -1;
-        boolean hidden;
+        boolean unusable;
 
         private static final Identifier BUTTON_TEXTURE = MiddleEarth.id("word_button");
         private static final Identifier DISABLED_BUTTON_TEXTURE = MiddleEarth.id("word_button_disabled");
@@ -355,31 +322,15 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
             this.visible = false;
         }
 
-        public void setSelected(boolean selected){
-            this.selected = selected;
-        }
-
-        public void setSelectedIndex(int selectedIndex){
-            this.selectedIndex = selectedIndex;
-        }
-
-        public void setHidden(boolean hidden){
-            this.hidden = hidden;
-        }
-
-        public int getIndex() {
-            return this.index;
-        }
-
         @Override
         protected void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             final int x = getX();
             final int y = getY();
             final int width = getWidth();
             final int height = getHeight();
-            if (this.hidden){
+            if (this.unusable){
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DISABLED_BUTTON_TEXTURE, x, y, width, height, ColorHelper.getWhite(this.alpha));
-            } else if (this.selected){
+            } else if (this.selectedIndex >= 0){
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SELECTED_BUTTON_TEXTURE, x, y, width, height, ColorHelper.getWhite(this.alpha));
             } else if (this.isHovered()) {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HIGHLIGHTED_BUTTON_TEXTURE, x, y, width, height, ColorHelper.getWhite(this.alpha));
@@ -387,12 +338,12 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUTTON_TEXTURE, x, y, width, height, ColorHelper.getWhite(this.alpha));
             }
 
+            context.drawText(MinecraftClient.getInstance().textRenderer, this.getMessage(), x + 6, y + 3, this.unusable ? Colors.LIGHT_GRAY : Colors.WHITE, false);
+
             if(selectedIndex >= 0 && selectedIndex < 3) {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUTTON_MARKERS, 16, 4,
                         4 * selectedIndex, 0, x + width - 8, y + 5, 4, 4, ColorHelper.getWhite(this.alpha));
             }
-
-            this.drawLabel(context.getHoverListener(this, DrawContext.HoverType.NONE));
         }
 
         @Override

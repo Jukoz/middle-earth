@@ -3,6 +3,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.pheasant;
 import com.google.common.collect.Maps;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
@@ -41,5 +42,11 @@ public class PheasantEntityRenderer extends MobEntityRenderer<PheasantEntity, Ph
         pheasantEntityRenderState.idleAnimationState.copyFrom(pheasantEntity.idleAnimationState);
         pheasantEntityRenderState.diggingAnimationState.copyFrom(pheasantEntity.diggingAnimationState);
         pheasantEntityRenderState.flapAnimationState.copyFrom(pheasantEntity.flapAnimationState);
+    }
+
+    // The model has no baby version, so shrink it like the hitbox and the shadow
+    @Override
+    protected void scale(PheasantEntityRenderState state, MatrixStack matrices) {
+        matrices.scale(state.ageScale, state.ageScale, state.ageScale);
     }
 }

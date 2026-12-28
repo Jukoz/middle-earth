@@ -9,6 +9,7 @@ import net.sevenstars.api.network.contexts.ClientPacketContext;
 import net.sevenstars.api.network.packets.ServerToClientPacket;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ClientConfigME;
+import net.sevenstars.middleearth.config.ServerConfigME;
 
 public class PacketConfigAction extends ServerToClientPacket<PacketConfigAction> {
     public static final Id<PacketConfigAction> ID = new Id<>(MiddleEarth.id("packet_config_action"));
@@ -39,7 +40,7 @@ public class PacketConfigAction extends ServerToClientPacket<PacketConfigAction>
         if (reset) {
             ClientConfigME.reset();
         } else {
-            ClientConfigME.reload();
+            context.player().sendMessage(ServerConfigME.getReloadResult("CLIENT", ClientConfigME.reload()), false);
         }
     }
 }

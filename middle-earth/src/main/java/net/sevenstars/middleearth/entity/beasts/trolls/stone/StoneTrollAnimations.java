@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.entity.beasts.trolls.stone;
 
 import net.minecraft.client.render.entity.animation.*;
+import net.sevenstars.middleearth.entity.beasts.trolls.TrollAnimations;
 
 public class StoneTrollAnimations {
     public static final AnimationDefinition WALK = AnimationDefinition.Builder.create(1f).looping()
@@ -469,4 +470,5 @@ public class StoneTrollAnimations {
                     new Transformation(Transformation.Targets.MOVE_ORIGIN,
                             new Keyframe(0f, AnimationHelper.createTranslationalVector(0f, -13f, 0f),
                                     Transformation.Interpolations.LINEAR))).build();
+    public static final AnimationDefinition SMASH = TrollAnimations.overhandSmash("upperbody", "right_arm", "left_arm").build();
 }

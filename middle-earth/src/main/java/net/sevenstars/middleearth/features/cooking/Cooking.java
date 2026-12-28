@@ -5,9 +5,6 @@ import net.sevenstars.middleearth.common.feature.Feature;
 public class Cooking implements Feature {
     @Override
     public void register() {
-        CookingRecipes.register();
-        Feature.load(CookingBlocks.class, CookingBlockEntities.class);
-        CookingScreenHandlers.register();
-        Feature.load(CookingItems.class);
+        Feature.load(CookingBlocks.class, CookingBlockEntities.class, CookingItems.class);
     }
 }

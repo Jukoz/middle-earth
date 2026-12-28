@@ -46,15 +46,13 @@ public class PacketStructureManagerUpdateBlockEntityRequest extends ClientToServ
 
     @Override
     public void process(ServerPacketContext context) {
-        try{
-            MinecraftServer server = context.player().getEntityWorld().getServer();
-            server.execute(() -> {
-                if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
-                    blockEntity.updateData(structureManagerId, isActive, toInitialize);
-                }
-            });
-        } catch (Exception e){
-            MiddleEarth.LOGGER.logError("PacketStructureManagerUpdateBlockEntityRequest::Tried to update the block entity.", e);
-        }
+        MinecraftServer server = context.player().getEntityWorld().getServer();
+        server.execute(() -> {
+            if(!context.player().isCreativeLevelTwoOp())
+                return;
+            if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
+                blockEntity.updateData(structureManagerId, isActive, toInitialize);
+            }
+        });
     }
 }

@@ -46,7 +46,7 @@ public class Race {
         this.id = MiddleEarth.ofId(id);
         this.translatableKey = "race.".concat(this.id.toTranslationKey());
         // Create model
-        this.raceType = RaceType.valueOf(raceTypeValue.toUpperCase());
+        this.raceType = RaceType.valueOf(raceTypeValue.toUpperCase(Locale.ROOT));
         // Attribute Datas
         this.baseAttributePool = new AttributePool(baseAttributes);
         this.categoryBasedAttributePool = new HashMap<>();
@@ -84,7 +84,7 @@ public class Race {
     }
 
     private String getRaceTypeValue() {
-        return raceType.toString().toUpperCase();
+        return raceType.toString().toUpperCase(Locale.ROOT);
     }
 
     private NbtCompound getBaseAttributePoolNbt() {
@@ -123,11 +123,11 @@ public class Race {
     }
 
     public void applyPlayerAttributes(PlayerEntity playerEntity){
-        baseAttributePool.apply(playerEntity);
+        baseAttributePool.applyToPlayer(playerEntity);
     }
 
-    public void reverseAttributes(PlayerEntity playerEntity){
-        AttributePool.reverse(playerEntity);
+    public void removePlayerModifiers(PlayerEntity playerEntity){
+        baseAttributePool.removeModifiersFromPlayer(playerEntity);
     }
 
     public String getTranslatableKey() {

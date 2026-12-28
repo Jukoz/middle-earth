@@ -271,6 +271,7 @@ public class CaveBiomesME {
     public static Biome createFungusCave(Registerable<Biome> context, BiomeColorsDTO biomeColors) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         CaveBiomeFeaturesME.addSnails(spawnSettings);
+        CaveBiomeFeaturesME.addFrogs(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
         addBasicFeatures(generationSettings, true);

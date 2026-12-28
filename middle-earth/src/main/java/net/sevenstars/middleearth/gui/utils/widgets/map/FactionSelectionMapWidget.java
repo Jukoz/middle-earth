@@ -48,7 +48,6 @@ public class FactionSelectionMapWidget extends MapWidget {
     public void selectSpawn(int index){
         addCooldown();
         onSpawnSelected.accept(index);
-        updateSelectedSpawn(index);
     }
 
     public void updateSelectedSpawn(int index){
@@ -64,7 +63,11 @@ public class FactionSelectionMapWidget extends MapWidget {
     @Override
     protected void draw(DrawContext context, int startX, int startY) {
         super.draw(context, startX, startY);
-        if(spawns == null || spawns.isEmpty()) return;
+        // Markers left over from a faction with more spawns would still take clicks
+        for(int i = spawns.size(); i < spawnMapMarkers.length; i++){
+            spawnMapMarkers[i].activateButton(false);
+        }
+        if(spawns.isEmpty()) return;
 
         HashMap<Integer, List<Vector2i>> uniqueIndexes = new HashMap<>();
         for(int i = 0; i < spawns.size() && i < this.spawnMapMarkers.length; i++){

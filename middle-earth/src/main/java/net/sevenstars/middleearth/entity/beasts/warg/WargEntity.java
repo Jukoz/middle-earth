@@ -1,8 +1,6 @@
 package net.sevenstars.middleearth.entity.beasts.warg;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -23,7 +21,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -44,7 +41,7 @@ import net.sevenstars.middleearth.entity.goals.*;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
-import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
+import net.sevenstars.middleearth.utils.ItemTagsME;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -98,14 +95,14 @@ public class WargEntity extends AbstractBeastEntity {
     protected void initGoals() {
         this.goalSelector.add(1, new SwimGoal(this));
         this.goalSelector.add(3, new MeleeAttackGoal(this, 2, false));
-        this.goalSelector.add(4, new ChargeAttackGoal(this, this.getDisposition(), maxChargeCooldown()));
+        this.goalSelector.add(4, new ChargeAttackGoal(this));
         this.goalSelector.add(5, new AnimalMateGoal(this, 1.5));
         this.goalSelector.add(6, new TemptGoal(this, 0.9, (stack) ->  stack.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "warg_food"))), false));
         this.goalSelector.add(7, new WanderAroundFarGoal(this, 0.5));
         this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 6.0f));
         this.goalSelector.add(9, new LookAroundGoal(this));
         this.targetSelector.add(3, new BeastRevengeGoal(this, new Class[0]).setGroupRevenge());
-        this.targetSelector.add(4, new BeastTargetPlayerGoal(this, this.getDisposition()));
+        this.targetSelector.add(4, new BeastTargetPlayerGoal(this));
         this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, BroadhoofGoatEntity.class, true));
         this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, GreatHornEntity.class, true));
         this.targetSelector.add(11, new BeastActiveTargetGoal<>(this, SheepEntity.class, true));
@@ -169,28 +166,14 @@ public class WargEntity extends AbstractBeastEntity {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
 
-        if(!this.getEntityWorld().isClient() && !player.isCreative()) {
-            RaceType playerRace = RaceUtil.getRaceType(player);
-
-            if(playerRace == RaceType.NONE || (this.getCompatibleRaces() != null && !this.getCompatibleRaces().contains(playerRace))) {
-                return ActionResult.FAIL;
-            }
+        if(this.refusesRace(player)) {
+            return ActionResult.CONSUME;
         }
 
         if(this.isTame()) {
-            if (this.isBreedingItem(itemStack)) {
-                if(this.getHealth() < this.getMaxHealth()) {
-                    itemStack.decrementUnlessCreative(1, player);
-                    FoodComponent foodComponent = itemStack.get(DataComponentTypes.FOOD);
-                    float f = foodComponent != null ? (float)foodComponent.nutrition() : 1.0f;
-                    this.heal(2.0f * f);
-                    return ActionResult.SUCCESS;
-                }
-                else if (!this.getEntityWorld().isClient() && this.getBreedingAge() == 0 && this.canEat()) {
-                    this.eat(player, hand, itemStack);
-                    this.lovePlayer(player);
-                    return ActionResult.SUCCESS;
-                }
+            ActionResult fed = this.tryFeed(player, hand, itemStack);
+            if(fed != ActionResult.PASS) {
+                return fed;
             }
         }
 
@@ -243,7 +226,7 @@ public class WargEntity extends AbstractBeastEntity {
 
     @Override
     public boolean canBreedWith(AnimalEntity other) {
-        return other instanceof WargEntity;
+        return other != this && other instanceof WargEntity warg && this.canBreed() && warg.canBreed();
     }
 
     @Override
@@ -349,7 +332,7 @@ public class WargEntity extends AbstractBeastEntity {
     }
     @Override
     public boolean isCommandItem(ItemStack stack) {
-        return stack.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "bones")));
+        return stack.isIn(ItemTagsME.BONES);
     }
 
     @Override
@@ -424,12 +407,10 @@ public class WargEntity extends AbstractBeastEntity {
         if ((i = this.computeFallDamage(fallDistance, damagePerDistance)) <= 0) {
             return false;
         }
-        this.damage(damageSource, i);
-        if (this.hasPassengers()) {
-            if(getEntityWorld() instanceof ServerWorld serverWorld){
-                for (Entity entity : this.getPassengersDeep()) {
-                    entity.damage(serverWorld, damageSource, i);
-                }
+        if(this.getEntityWorld() instanceof ServerWorld serverWorld) {
+            this.damage(serverWorld, damageSource, i);
+            for (Entity entity : this.getPassengersDeep()) {
+                entity.damage(serverWorld, damageSource, i);
             }
         }
         this.playBlockFallSound();

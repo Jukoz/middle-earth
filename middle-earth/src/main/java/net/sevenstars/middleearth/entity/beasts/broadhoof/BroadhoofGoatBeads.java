@@ -5,45 +5,45 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.function.ValueLists;
 import net.sevenstars.middleearth.item.ResourceItemsME;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
 import java.util.function.IntFunction;
 
 public enum BroadhoofGoatBeads {
-    NONE(0),
-    LEATHER(1),
-    COAL(2),
-    COPPER(3),
-    GOLD(4),
-    ALMANDINE(5);
+    NONE(0, Items.AIR),
+    LEATHER(1, Items.LEATHER),
+    COAL(2, Items.COAL),
+    COPPER(3, Items.COPPER_INGOT),
+    GOLD(4, Items.GOLD_NUGGET),
+    ALMANDINE(5, ResourceItemsME.RED_AGATE_SHARD);
 
-    private static final Map<Item, BroadhoofGoatBeads> BEARD_MATERIALS = Map.of(
-            Items.LEATHER, LEATHER,
-            Items.COAL, COAL,
-            Items.COPPER_INGOT, COPPER,
-            Items.GOLD_NUGGET, GOLD,
-            ResourceItemsME.RED_AGATE_SHARD, ALMANDINE
-            );
-
-    public static boolean isValidMaterial(ItemStack stack) {
-        return BEARD_MATERIALS.containsKey(stack.getItem());
-    }
-
+    @Nullable
     public static BroadhoofGoatBeads getBeads(ItemStack stack) {
-        return BEARD_MATERIALS.get(stack.getItem());
+        for(BroadhoofGoatBeads beads : values()) {
+            if(beads != NONE && stack.isOf(beads.material)) {
+                return beads;
+            }
+        }
+        return null;
     }
 
     private static final IntFunction<BroadhoofGoatBeads> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
             BroadhoofGoatBeads::getIndex, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
     private final int index;
+    private final Item material;
 
-    private BroadhoofGoatBeads(final int index) {
+    private BroadhoofGoatBeads(final int index, Item material) {
         this.index = index;
+        this.material = material;
     }
 
     public int getIndex() {
         return this.index;
+    }
+
+    public Item getMaterial() {
+        return this.material;
     }
 
     public static BroadhoofGoatBeads byIndex(int index) {
