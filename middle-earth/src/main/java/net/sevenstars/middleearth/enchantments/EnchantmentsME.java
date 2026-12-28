@@ -8,6 +8,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.common.feature.Feature;
 
 /**
  * Middle-earth mod enchantment effects registry
@@ -47,5 +48,6 @@ public class EnchantmentsME {
 
     public static void registerModEnchantmentEffects() {
         MiddleEarth.LOGGER.logDebugMsg("Registering EnchantmentEffects for " + MiddleEarth.MOD_ID);
+        Feature.load(FarmlandMarks.class);
     }
 }

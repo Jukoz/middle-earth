@@ -39,6 +39,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 @Mixin(LivingEntity.class)
@@ -94,10 +95,9 @@ public abstract class LivingEntityMixin extends Entity {
         if(effect.getEffectType().value().getCategory().equals(StatusEffectCategory.HARMFUL)) {
             float ailmentLevel = 0;
             World world = this.getEntityWorld();
-            ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(EquipmentSlot.HEAD));
-            ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(EquipmentSlot.CHEST));
-            ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(EquipmentSlot.LEGS));
-            ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(EquipmentSlot.FEET));
+            for(EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+                ailmentLevel += EnchantmentsME.getLevel(world, EnchantmentsME.AILMENT_PROTECTION, this.getEquippedStack(slot));
+            }
             if(ailmentLevel > 0) {
                 float scale = 0.08f * ailmentLevel;
                 scale = 1 - Math.min(0.8f, scale);

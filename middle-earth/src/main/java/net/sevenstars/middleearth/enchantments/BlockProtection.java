@@ -11,8 +11,13 @@ import org.jetbrains.annotations.Nullable;
 public class BlockProtection {
     // Spawn protection, world border, adventure mode and claim mods don't check blocks broken by an enchantment
     public static boolean canBreak(World world, PlayerEntity player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
-        return world.canEntityModifyAt(player, pos)
-                && !player.isBlockBreakingRestricted(world, pos, player.getGameMode())
-                && PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, player, pos, state, blockEntity);
+        if (!world.canEntityModifyAt(player, pos) || player.isBlockBreakingRestricted(world, pos, player.getGameMode())) {
+            return false;
+        }
+        if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, player, pos, state, blockEntity)) {
+            PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(world, player, pos, state, blockEntity);
+            return false;
+        }
+        return true;
     }
 }

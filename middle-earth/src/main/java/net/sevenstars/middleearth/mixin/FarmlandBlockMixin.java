@@ -26,7 +26,8 @@ public abstract class FarmlandBlockMixin extends Block {
     // Drying out, trampling and a block on top all end here
     @Inject(method = "setToDirt", at = @At("HEAD"), cancellable = true)
     private static void keepLastingFarmland(Entity entity, BlockState state, World world, BlockPos pos, CallbackInfo ci) {
-        if (FarmlandMarks.isLasting(world, pos, state)) {
+        // Dirt paths turn to dirt through the same code
+        if (state.getBlock() instanceof FarmlandBlock && FarmlandMarks.isLasting(world, pos)) {
             ci.cancel();
         }
     }
@@ -41,6 +42,15 @@ public abstract class FarmlandBlockMixin extends Block {
     @Inject(method = "randomTick", at = @At("TAIL"))
     private void growPlantOnFertileFarmland(BlockState state, ServerWorld world, BlockPos pos, Random random, CallbackInfo ci) {
         FarmlandMarks.growPlantAbove(world, pos, random);
+    }
+
+    // Strict commands and structures can replace farmland without clearing its marks
+    @Override
+    protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
+        if (!oldState.isOf(state.getBlock())) {
+            FarmlandMarks.clear(world, pos);
+        }
+        super.onBlockAdded(state, world, pos, oldState, notify);
     }
 
     @Override

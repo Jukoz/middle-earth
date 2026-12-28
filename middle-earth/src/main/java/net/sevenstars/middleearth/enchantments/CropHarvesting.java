@@ -63,6 +63,7 @@ public class CropHarvesting {
         player.incrementStat(Stats.MINED.getOrCreateStat(state.getBlock()));
         world.breakBlock(pos, false, player);
         if (replant) {
+            // Replants even when no seed dropped
             takeSeed(drops, state.getPickStack(world, pos, false));
             world.setBlockState(pos, ((CropBlock) state.getBlock()).withAge(0));
             if (world.random.nextFloat() < EXPERIENCE_CHANCE) {

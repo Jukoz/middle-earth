@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.enchantments;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.PlantBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -11,7 +12,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.utils.BlockTagsME;
 
 import java.util.HashSet;
 import java.util.List;
@@ -29,9 +29,8 @@ public class FarmlandMarks {
         return AttachmentRegistry.createPersistent(MiddleEarth.id(id), BlockPos.CODEC.listOf().xmap(Set::copyOf, List::copyOf));
     }
 
-    public static boolean isLasting(World world, BlockPos pos, BlockState state) {
-        // Dirt paths turn to dirt through the same code
-        return state.isIn(BlockTagsME.FARMLANDS) && isMarked(world, pos, LASTING);
+    public static boolean isLasting(World world, BlockPos pos) {
+        return isMarked(world, pos, LASTING);
     }
 
     // Farmland is ticked as often as the plant on it, so this is that much more growth for any plant
@@ -46,8 +45,7 @@ public class FarmlandMarks {
     }
 
     public static void onTilled(World world, BlockPos pos, ItemStack hoe) {
-        if (world.getBlockState(pos).isIn(BlockTagsME.FARMLANDS)) {
-            // Also unmarks, as /fill can remove farmland without clearing it
+        if (world.getBlockState(pos).getBlock() instanceof FarmlandBlock) {
             setMarked(world, pos, LASTING, EnchantmentsME.getLevel(world, EnchantmentsME.GOOD_TILLED_EARTH, hoe) > 0);
             setMarked(world, pos, FERTILE, EnchantmentsME.getLevel(world, EnchantmentsME.GALADRIEL_GIFT, hoe) > 0);
         }

@@ -711,8 +711,8 @@ public class TranslationEntries {
             put(of(LangCategory.SCREEN, "button.faction_randomizer"), "Randomize Faction");
             put(of(LangCategory.SCREEN, "button.full_randomizer"), "Fully Randomize");
             put(of(LangCategory.SCREEN, "button.focus_current"), "Focus Toggle");
-            put(of(LangCategory.SCREEN, "button.zoom_out"), "Zoom In");
-            put(of(LangCategory.SCREEN, "button.zoom_in"), "Zoom Out");
+            put(of(LangCategory.SCREEN, "button.zoom_out"), "Zoom Out");
+            put(of(LangCategory.SCREEN, "button.zoom_in"), "Zoom In");
             put(of(LangCategory.SCREEN, "button.confirm"), "Confirm");
             put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction , ");
             put(of(LangCategory.SCREEN, "information.races"), "Race");

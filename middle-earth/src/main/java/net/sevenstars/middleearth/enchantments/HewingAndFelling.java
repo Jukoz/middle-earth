@@ -20,8 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-// Hewing and Tree Feller
-public class BlockBreaking {
+public class HewingAndFelling {
 
     public static void afterBreak(World world, PlayerEntity player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity) {
         ItemStack stack = player.getMainHandStack();
@@ -31,9 +30,11 @@ public class BlockBreaking {
         }
 
         float hardness = state.getBlock().getHardness();
+        // Found before hewing, which can break the log that leads to the rest of the tree
+        Set<BlockPos> logs = state.isIn(BlockTags.LOGS) ? findLogs(world, pos, stack) : Set.of();
         hew(world, player, pos, stack, hardness);
-        if (state.isIn(BlockTags.LOGS)) {
-            fellTree(world, player, pos, stack, hardness);
+        for (BlockPos log : logs) {
+            breakAndDamage(world, player, log, stack, hardness);
         }
     }
 
@@ -46,15 +47,17 @@ public class BlockBreaking {
         }
     }
 
-    private static void fellTree(World world, PlayerEntity player, BlockPos mined, ItemStack stack, float hardness) {
+    private static Set<BlockPos> findLogs(World world, BlockPos mined, ItemStack stack) {
         int level = EnchantmentsME.getLevel(world, EnchantmentsME.TREE_FELLER, stack);
         if (level == 0) {
-            return;
+            return Set.of();
         }
 
-        int limit = 16;
-        if (level == 2) limit = 64;
-        else if (level == 3) limit = 256;
+        int limit = switch (level) {
+            case 1 -> 16;
+            case 2 -> 64;
+            default -> 256;
+        };
         // The mined log counts towards the limit
         int maxLogs = limit - 1;
         Set<BlockPos> logs = new LinkedHashSet<>();
@@ -68,9 +71,7 @@ public class BlockBreaking {
                 }
             }
         }
-        for (BlockPos log : logs) {
-            breakAndDamage(world, player, log, stack, hardness);
-        }
+        return logs;
     }
 
     private static void breakAndDamage(World world, PlayerEntity player, BlockPos pos, ItemStack stack, float hardness) {

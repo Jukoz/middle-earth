@@ -1,26 +1,6 @@
 {
   "values": [
-    "minecraft:fire_protection",
-    "minecraft:feather_falling",
-    "minecraft:blast_protection",
-    "minecraft:projectile_protection",
-    "minecraft:thorns",
-    "minecraft:depth_strider",
-    "minecraft:bane_of_arthropods",
-    "minecraft:knockback",
-    "minecraft:looting",
-    "minecraft:sweeping_edge",
-    "minecraft:efficiency",
-    "minecraft:silk_touch",
-    "minecraft:unbreaking",
-    "minecraft:fortune",
-    "minecraft:punch",
-    "minecraft:luck_of_the_sea",
-    "minecraft:lure",
-    "minecraft:quick_charge",
-    "minecraft:piercing",
-    "#middle-earth:common",
-    "minecraft:binding_curse",
-    "minecraft:vanishing_curse"
+    "#middle-earth:on_random_loot",
+    "minecraft:bane_of_arthropods"
   ]
 }

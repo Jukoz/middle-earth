@@ -52,13 +52,10 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     public float attack(float damage, Entity target) {
         float newDamage = damage;
         ItemStack mainStack = getMainHandStack();
-        if(EnchantmentsME.getLevel(getEntityWorld(), EnchantmentsME.FIRST_STRIKE, mainStack) > 0) {
-            if(target instanceof LivingEntity livingEntity) {
-                float healthRatio = livingEntity.getHealth() / livingEntity.getMaxHealth();
-                if(healthRatio > 0.9f) {
-                    newDamage *= 1.5f;
-                }
-            }
+        if(EnchantmentsME.getLevel(getEntityWorld(), EnchantmentsME.FIRST_STRIKE, mainStack) > 0
+                && target instanceof LivingEntity livingEntity
+                && livingEntity.getHealth() / livingEntity.getMaxHealth() > 0.9f) {
+            newDamage *= 1.5f;
         }
         if(mainStack.getItem() instanceof CustomDaggerWeaponItem) { // TODO config
             if(CustomDaggerWeaponItem.canBackStab(target, this)) {
