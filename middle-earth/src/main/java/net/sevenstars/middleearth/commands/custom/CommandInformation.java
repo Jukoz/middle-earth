@@ -81,7 +81,7 @@ public class CommandInformation {
         if(faction != null)
             context.getSource().sendMessage(Text.literal("Faction : ").append(faction.getFullName()));
         else
-            context.getSource().sendMessage(Text.translatable("command.%s.get.player.faction.no_faction".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
+            context.getSource().sendMessage(Text.translatable("command.%s.get.faction.no_faction.player".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
         return 0;
     }
 

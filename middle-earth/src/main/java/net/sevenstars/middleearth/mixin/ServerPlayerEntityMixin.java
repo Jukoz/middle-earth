@@ -81,8 +81,7 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
             if(MEWorld != null){
                 BlockPos pos = DimensionRegistryME.findFreeSpawnPos(MEWorld, data.getBlockPos());
 
-                ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, pos, 0, 0), true);
-                player.setSpawnPoint(respawn, true);
+                DimensionRegistryME.setRespawnPoint(player, pos);
 
                 cir.setReturnValue(new TeleportTarget(MEWorld, pos.toBottomCenterPos(), Vec3d.ZERO, 0, 0, postDimensionTransition));
                 return true;
@@ -99,6 +98,12 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
     @Override
     public boolean isCreative() {
         return this.interactionManager.getGameMode() == GameMode.CREATIVE;
+    }
+
+    @Inject(method = "playerTick", at = @At("HEAD"), cancellable = true)
+    private void freezeInLimbo(CallbackInfo ci) {
+        if(DimensionRegistryME.isInLimbo(this.getEntityWorld()))
+            ci.cancel();
     }
 
     @Inject(method = "tick", at = @At("HEAD"))

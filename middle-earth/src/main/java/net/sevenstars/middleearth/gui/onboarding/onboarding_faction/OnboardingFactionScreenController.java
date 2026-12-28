@@ -12,7 +12,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
@@ -30,6 +29,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler
 import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceStatTooltip;
+import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
 import org.joml.Vector3i;
@@ -37,18 +37,17 @@ import org.joml.Vector3i;
 import java.util.*;
 
 public class OnboardingFactionScreenController {
-    private static OnboardingFactionScreenController pendingMandatory;
-    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".onboarding_faction_screen");
-    private static final float DEFAULT_DELAY = 3;
+    private static OnboardingFactionScreenController limboController;
 
     World world;
     OnboardingFactionScreen screen;
     OnboardingFactionScreenService service;
     private float currentDelay;
+    // Only in limbo, elsewhere the screen closes on confirm
+    private boolean confirmSent;
     private boolean shouldBeDetailed;
-    private boolean mandatory;
 
-    private HashMap<DispositionType, List<Faction>> factions;
+    private Map<DispositionType, List<Faction>> factions;
 
     private DispositionType selectedDispositionType;
     private Faction selectedFaction;
@@ -83,35 +82,30 @@ public class OnboardingFactionScreenController {
         updateScreenInformation();
     }
 
-    // Wait for the loading screen to close, or it replaces ours
-    public void openMandatory(){
-        mandatory = true;
-        reopenWhenNoScreen();
+    // Limbo has nothing else in it, so they can't leave without picking
+    public boolean isMandatory(){
+        return DimensionRegistryME.isInLimbo(world);
     }
 
-    public void reopenWhenNoScreen(){
-        pendingMandatory = this;
+    // Opens once no other screen is up, and again whenever another one closes
+    public void keepOpen(){
+        if(limboController == null || limboController.world != world)
+            limboController = this;
+        else // The server refused or asked again, what they had selected stays
+            limboController.confirmSent = false;
     }
 
-    public static void tickPendingMandatory(MinecraftClient client){
-        if(pendingMandatory == null)
-            return;
-        if(client.player == null){
-            pendingMandatory = null;
+    public static void keepOpenInLimbo(MinecraftClient client){
+        if(limboController == null || limboController.world != client.world){
+            limboController = null;
             return;
         }
-        if(client.currentScreen != null)
-            return;
-        pendingMandatory.open();
-        pendingMandatory = null;
-    }
-
-    public boolean isMandatory(){
-        return mandatory;
+        if(client.currentScreen == null)
+            limboController.open();
     }
 
     private void setupInitialDatas() {
-        factions = new HashMap<>();
+        factions = new EnumMap<>(DispositionType.class);
         for(DispositionType dispositionType : DispositionType.values()){
             var unfilteredFactions = service.getFactionsByDisposition(dispositionType);
             List<Faction> filteredFactions = new ArrayList<>();
@@ -496,8 +490,13 @@ public class OnboardingFactionScreenController {
 
         ClientPlayNetworking.send(new PacketConfirmOnboarding(faction.getId(), selectedSpawn.getIdentifier(),
                 Optional.ofNullable(selectedRace).map(Race::getId)));
-        mandatory = false;
-        screen.close();
+        if(isMandatory()){
+            // Stays up until they are moved, or the server refuses and sends the screen again
+            confirmSent = true;
+            updateConfirmButton();
+        } else {
+            screen.close();
+        }
     }
 
     public int getMaxSpawnAmount() {
@@ -581,7 +580,7 @@ public class OnboardingFactionScreenController {
     }
 
     private void updateConfirmButton() {
-        screen.elements.spawnConfirmButton.active = currentDelay == 0;
+        screen.elements.spawnConfirmButton.active = currentDelay == 0 && !confirmSent;
     }
 
     public float getCurrentDelay(){
