@@ -7,6 +7,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.FarmlandBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.StateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
@@ -23,11 +24,22 @@ public abstract class FarmlandBlockMixin extends Block {
         super(settings);
     }
 
+    @Inject(method = "appendProperties", at = @At("TAIL"))
+    private void addMarks(StateManager.Builder<Block, BlockState> builder, CallbackInfo ci) {
+        builder.add(FarmlandMarks.LASTING, FarmlandMarks.FERTILE);
+    }
+
+    // Booleans are true by default
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void startUnmarked(Settings settings, CallbackInfo ci) {
+        setDefaultState(getDefaultState().with(FarmlandMarks.LASTING, false).with(FarmlandMarks.FERTILE, false));
+    }
+
     // Drying out, trampling and a block on top all end here
     @Inject(method = "setToDirt", at = @At("HEAD"), cancellable = true)
     private static void keepLastingFarmland(Entity entity, BlockState state, World world, BlockPos pos, CallbackInfo ci) {
-        // Dirt paths turn to dirt through the same code
-        if (state.getBlock() instanceof FarmlandBlock && FarmlandMarks.isLasting(world, pos)) {
+        // Dirt paths turn to dirt through the same code, without the property
+        if (state.get(FarmlandMarks.LASTING, false)) {
             ci.cancel();
         }
     }
@@ -41,21 +53,8 @@ public abstract class FarmlandBlockMixin extends Block {
     // Last, as a plant that grows can replace the farmland
     @Inject(method = "randomTick", at = @At("TAIL"))
     private void growPlantOnFertileFarmland(BlockState state, ServerWorld world, BlockPos pos, Random random, CallbackInfo ci) {
-        FarmlandMarks.growPlantAbove(world, pos, random);
-    }
-
-    // Strict commands and structures can replace farmland without clearing its marks
-    @Override
-    protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (!oldState.isOf(state.getBlock())) {
-            FarmlandMarks.clear(world, pos);
+        if (state.get(FarmlandMarks.FERTILE)) {
+            FarmlandMarks.growPlantAbove(world, pos, random);
         }
-        super.onBlockAdded(state, world, pos, oldState, notify);
-    }
-
-    @Override
-    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
-        FarmlandMarks.clear(world, pos);
-        super.onStateReplaced(state, world, pos, moved);
     }
 }
