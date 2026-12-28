@@ -5,7 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.FarmlandBlock;
 import net.minecraft.item.ItemPlacementContext;
 
-public class CustomFarmlandBlock extends FarmlandBlock implements SoilBlock {
+public class CustomFarmlandBlock extends FarmlandBlock implements TurnsToSoil {
 
     private final Block target;
 

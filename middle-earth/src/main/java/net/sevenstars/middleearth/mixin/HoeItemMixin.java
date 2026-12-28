@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(HoeItem.class)
 public class HoeItemMixin {
 
+    // Before the damage, a hoe that breaks loses its enchantments
     @Inject(method = "useOnBlock", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"))
     private void markFarmland(ItemUsageContext context, CallbackInfoReturnable<ActionResult> cir) {

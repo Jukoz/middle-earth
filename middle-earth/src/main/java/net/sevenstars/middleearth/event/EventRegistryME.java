@@ -24,8 +24,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.enchantments.Beheading;
 import net.sevenstars.middleearth.enchantments.CropHarvesting;
-import net.sevenstars.middleearth.enchantments.Hewing;
-import net.sevenstars.middleearth.enchantments.TreeFeller;
+import net.sevenstars.middleearth.enchantments.BlockBreaking;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.item.ResourceItemsME;
@@ -100,9 +99,7 @@ public class EventRegistryME {
         });
 
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register(Beheading::afterKill);
-        // Tree Feller first, Hewing can break the log that leads to the rest of the tree
-        PlayerBlockBreakEvents.AFTER.register(TreeFeller::afterBreak);
-        PlayerBlockBreakEvents.AFTER.register(Hewing::afterBreak);
+        PlayerBlockBreakEvents.AFTER.register(BlockBreaking::afterBreak);
     }
 
     private static ActionResult refuseBlockedOffHand(PlayerEntity player, Hand hand) {
