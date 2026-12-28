@@ -4,7 +4,7 @@
     "sounds": [
       {
         "name": "middle-earth:music/menu/swept_away",
-        "stream": true
+        "stream": false
       }
     ]
   }

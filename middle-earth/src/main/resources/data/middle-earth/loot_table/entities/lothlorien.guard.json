@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "middle-earth:entities/dale.knight"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "middle-earth:entities/lothlorien.guard"
+}

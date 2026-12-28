@@ -7,11 +7,9 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.AvoidSunlightGoal;
 import net.minecraft.entity.ai.goal.EscapeSunlightGoal;
 import net.minecraft.entity.conversion.EntityConversionContext;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
@@ -24,13 +22,12 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
-import net.sevenstars.middleearth.entity.beasts.trolls.TrollEntity;
+import net.sevenstars.middleearth.entity.beasts.trolls.BoulderTrollEntity;
 import net.sevenstars.middleearth.entity.goals.BeastTargetPlayerGoal;
 import net.sevenstars.middleearth.utils.SpawnUtil;
 import net.sevenstars.middleearth.world.biomes.BiomeTagsME;
 
-public class StoneTrollEntity extends TrollEntity {
+public class StoneTrollEntity extends BoulderTrollEntity {
     public static final TrackedData<Integer> PETRIFYING = DataTracker.registerData(StoneTrollEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private final int PETRIFYING_DURATION = 600;
 
@@ -43,7 +40,7 @@ public class StoneTrollEntity extends TrollEntity {
         super.initGoals();
         this.goalSelector.add(0, new AvoidSunlightGoal(this));
         this.goalSelector.add(1, new EscapeSunlightGoal(this, 1.2d));
-        this.targetSelector.add(4, new BeastTargetPlayerGoal(this, this.getDisposition()));
+        this.targetSelector.add(4, new BeastTargetPlayerGoal(this));
     }
 
     @Override
@@ -79,27 +76,6 @@ public class StoneTrollEntity extends TrollEntity {
     public int getPetrifying() {
         return this.dataTracker.get(PETRIFYING);
     }
-    public boolean isPetrified() {
-        return this.dataTracker.get(PETRIFYING) == -1;
-    }
-
-    @Override
-    public boolean canThrow() {
-        return !this.isPetrified() && !this.isSitting();
-    }
-
-    @Override
-    public boolean canCharge() {
-        return !this.isPetrified() && !this.isSitting();
-    }
-
-    @Override
-    public boolean isBondingItem(ItemStack itemStack) {
-        if(!this.isPetrified()) {
-            return super.isBondingItem(itemStack);
-        }
-        return false;
-    }
 
     protected boolean isAffectedByDaylight() {
         if (this.getEntityWorld().isDay() && !this.getEntityWorld().isClient()) {
@@ -115,7 +91,7 @@ public class StoneTrollEntity extends TrollEntity {
 
     @Override
     public void tickMovement() {
-        if (this.isAlive() && !this.getEntityWorld().isClient() && this.getPetrifying() != -1) {
+        if (this.isAlive() && !this.getEntityWorld().isClient()) {
             boolean inDaylight = this.isAffectedByDaylight() && this.getEquippedStack(EquipmentSlot.CHEST).isEmpty();
 
             if (inDaylight) {
@@ -131,7 +107,7 @@ public class StoneTrollEntity extends TrollEntity {
                 this.setPetrifying(PETRIFYING_DURATION);
             }
         }
-        if(getPetrifying() != -1 && getPetrifying() < PETRIFYING_DURATION && this.getEntityWorld().isClient() && this.age % 3 == 0) {
+        if(getPetrifying() < PETRIFYING_DURATION && this.getEntityWorld().isClient() && this.age % 3 == 0) {
             this.getEntityWorld().addParticleClient(ParticleTypes.LARGE_SMOKE, this.getX() + ((random.nextFloat() * 2f) - 1f), this.getY() + 1d + random.nextFloat(), this.getZ() + ((random.nextFloat() * 2f) - 1f), random.nextFloat() / 8.0f, 0.2f, random.nextFloat() / 8.0f);
         }
 
@@ -156,14 +132,7 @@ public class StoneTrollEntity extends TrollEntity {
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        this.dataTracker.set(PETRIFYING, view.getInt("Petrifying", 0));
-    }
-
-    @Override
-    public void onDamaged(DamageSource damageSource) {
-        if(!this.isPetrified()) {
-            super.onDamaged(damageSource);
-        }
+        this.dataTracker.set(PETRIFYING, view.getInt("Petrifying", PETRIFYING_DURATION));
     }
 
     public static boolean canSpawn(EntityType<StoneTrollEntity> type, ServerWorldAccess serverWorldAccess, SpawnReason spawnReason, BlockPos blockPos, Random random) {

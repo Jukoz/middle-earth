@@ -46,7 +46,7 @@ public class ShapingAnvilEntityRenderer implements BlockEntityRenderer<ShapingAn
                                   ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay) {
         BlockEntityRenderer.super.updateRenderState(entity, state, tickProgress, cameraPos, crumblingOverlay);
         ItemStack stack = entity.getRenderStack(entity);
-        state.facing = entity.getCachedState().get(AbstractShapingAnvilBlock.FACING);
+        state.facing = entity.getCachedState().get(ShapingAnvilBlock.FACING);
         state.blockItem = stack.getItem() instanceof BlockItem;
         this.itemModelManager.clearAndUpdate(state.item, stack, ItemDisplayContext.FIXED, entity.getWorld(), null, 1);
         state.itemLight = entity.getWorld() == null ? LightmapTextureManager.MAX_LIGHT_COORDINATE

@@ -69,17 +69,19 @@ public class ClientConfigME {
         LOD_NPC_ARMOR_DISTANCE = CONFIG.getOrDefault("npcsArmorDistanceLOD", 48);
         LOD_NPC_FEATURES_DISTANCE = CONFIG.getOrDefault("npcsFeaturesDistanceLOD", 24);
         DISABLE_GLINT = CONFIG.getOrDefault("disableGlint", true);
-        MiddleEarth.LOGGER.logDebugMsg("All client configs (" + configs.getConfigsList().size() + ") have been set properly");
+        MiddleEarth.LOGGER.logDebugMsg("All client configs (" + configs.getEntries().size() + ") have been set properly");
     }
 
     /**
      * /middle_earth config reload
      */
-    public static void reload() {
-        if (CONFIG != null) {
-            CONFIG.reload();
-            assignClientConfigs();
+    public static boolean reload() {
+        if (CONFIG == null) {
+            return false;
         }
+        CONFIG.reload();
+        assignClientConfigs();
+        return !CONFIG.isBroken();
     }
 
     /**

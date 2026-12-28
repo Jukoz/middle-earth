@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.item.items.weapons;
 
+import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.UseCooldownComponent;
 import net.minecraft.entity.Entity;
@@ -42,6 +43,12 @@ public class CustomDaggerWeaponItem extends ReachWeaponItem {
                 stack.set(DataComponentTypesME.SNEAK_ATTACK_DATA, new SneakAttackDataComponent(0));
             }
         }
+    }
+
+    // The sneak timer changes every tick, which would restart block breaking every tick
+    @Override
+    public boolean allowContinuingBlockBreaking(PlayerEntity player, ItemStack oldStack, ItemStack newStack) {
+        return ItemStack.shouldSkipHandAnimationOnSwap(oldStack, newStack, ComponentType::skipsHandAnimation);
     }
 
     @Override

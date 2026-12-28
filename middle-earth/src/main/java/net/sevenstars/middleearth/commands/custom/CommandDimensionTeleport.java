@@ -10,8 +10,12 @@ import net.minecraft.command.argument.Vec3ArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
+import net.sevenstars.middleearth.commands.CommandUtils;
+import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 public class CommandDimensionTeleport {
@@ -19,25 +23,22 @@ public class CommandDimensionTeleport {
     private static final String PLAYER = "player";
     private static final String LOCATION = "location";
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
-        dispatcher.register((CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)))
-                .then((CommandManager.literal(TP))
+        dispatcher.register(CommandManager.literal(CommandRegistryME.BASE_COMMAND)
+                .then(CommandUtils.opLiteral(TP)
                 .then(CommandManager.argument(PLAYER, EntityArgumentType.player())
                 .then(CommandManager.argument(LOCATION, Vec3ArgumentType.vec3())
                 .executes(CommandDimensionTeleport::run)))));
     }
 
     public static int run(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-        try{
-            PosArgument posArgument = Vec3ArgumentType.getPosArgument(context, LOCATION);
-            BlockPos coordinates = posArgument.toAbsoluteBlockPos(context.getSource());
+        PosArgument posArgument = Vec3ArgumentType.getPosArgument(context, LOCATION);
+        BlockPos coordinates = posArgument.toAbsoluteBlockPos(context.getSource());
 
-            ServerPlayerEntity targettedPlayer = EntityArgumentType.getPlayer(context, PLAYER);
+        ServerPlayerEntity targettedPlayer = EntityArgumentType.getPlayer(context, PLAYER);
 
-            DimensionRegistryME.teleportPlayerToMe(targettedPlayer, coordinates.toCenterPos(), true, false);
-            return 1;
-        } catch (Exception e){
-            return 0;
-        }
+        DimensionRegistryME.teleportPlayerToMe(targettedPlayer, coordinates.toCenterPos(), true, false);
+        MutableText sourceText = Text.translatable("commands.teleport.success.location.single", targettedPlayer.getName(), coordinates.getX(), coordinates.getY(), coordinates.getZ());
+        context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
+        return 1;
     }
 }

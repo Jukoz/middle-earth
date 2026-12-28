@@ -1,8 +1,6 @@
 package net.sevenstars.middleearth.entity.beasts.great_horn;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -37,7 +35,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
@@ -72,7 +69,6 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     private static final TrackedData<Integer> BOW = DataTracker.registerData(GreatHornEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> ATTACK = DataTracker.registerData(GreatHornEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> BLUE_SADDLE = DataTracker.registerData(GreatHornEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> MOUNTABLE = DataTracker.registerData(GreatHornEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> EVADING = DataTracker.registerData(GreatHornEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public final AnimationState earWigglingAnimationState = new AnimationState();
     public final AnimationState gallopAnimationState = new AnimationState();
@@ -121,7 +117,7 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
         }));
         this.goalSelector.add(4, new SmartFleeEntityGoal<>(this, (Evader) this,
                 WargEntity.class, 20.0F, 1.7, 2.0, (entity) -> true));
-        this.goalSelector.add(4, new ChargeAttackGoal(this, null, maxChargeCooldown()));
+        this.goalSelector.add(4, new ChargeAttackGoal(this));
         this.goalSelector.add(5, new AnimalMateGoal(this, 1.5));
         this.goalSelector.add(6, new TemptGoal(this, 1.0, (stack) -> stack.isIn(ItemTagsME.ELK_FOOD), false));
         this.goalSelector.add(7, new WanderAroundFarGoal(this, 1.0));
@@ -135,7 +131,6 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
         RegistryEntry<GreatHornVariant> greatHornVariantRegistryEntry = Variants.getOrDefaultOrThrow(this.getRegistryManager(), GreatHornVariantRegistry.DEFAULT);
         builder.add(BOW, 0);
         builder.add(BLUE_SADDLE, false);
-        builder.add(MOUNTABLE, true);
         builder.add(EVADING, false);
         builder.add(ATTACK, 0);
         builder.add(VARIANT, greatHornVariantRegistryEntry);
@@ -145,13 +140,14 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
         Variants.writeData(view, this.getRegistryVariant());
+        view.putBoolean("BlueSaddle", this.hasBlueSaddle());
     }
 
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
         Variants.fromData(view, DynamicRegistriesME.GREAT_HORN_VARIANTS).ifPresent(this::setVariant);
-        this.dataTracker.set(MOUNTABLE, ServerConfigME.ENABLE_MOUNT_BROADHOOF_GOAT);
+        this.dataTracker.set(BLUE_SADDLE, view.getBoolean("BlueSaddle", false));
     }
 
     protected static float getChildHealthBonus(IntUnaryOperator randomIntGetter) {
@@ -189,35 +185,22 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
 
-        if(!this.getEntityWorld().isClient() && !player.isCreative()) {
-            RaceType playerRace = RaceUtil.getRaceType(player);
-
-            if(playerRace == null || playerRace == RaceType.NONE || (this.getCompatibleRaces() != null && !this.getCompatibleRaces().contains(playerRace))) {
-                return ActionResult.FAIL;
-            }
+        if(this.refusesRace(player)) {
+            return ActionResult.CONSUME;
         }
 
         if(this.isTame() && this.isTamable(player)) {
-            if (this.isBreedingItem(itemStack)) {
-                if(this.getHealth() < this.getMaxHealth()) {
-                    itemStack.decrementUnlessCreative(1, player);
-                    FoodComponent foodComponent = itemStack.get(DataComponentTypes.FOOD);
-                    float f = foodComponent != null ? (float)foodComponent.nutrition() : 1.0f;
-                    this.heal(2.0f * f);
-                    return ActionResult.SUCCESS;
-                }
-                else if (!this.getEntityWorld().isClient() && this.getBreedingAge() == 0 && this.canEat()) {
-                    this.eat(player, hand, itemStack);
-                    this.lovePlayer(player);
-                    return ActionResult.SUCCESS;
-                }
+            ActionResult fed = this.tryFeed(player, hand, itemStack);
+            if(fed != ActionResult.PASS) {
+                return fed;
             }
         }
 
-        if(itemStack.getItem().equals(Items.BLUE_DYE) && !this.dataTracker.get(BLUE_SADDLE)) {
-            this.dataTracker.set(BLUE_SADDLE, true);
-        } else if(itemStack.getItem().equals(Items.RED_DYE) && this.dataTracker.get(BLUE_SADDLE)) {
-            this.dataTracker.set(BLUE_SADDLE, false);
+        if(itemStack.isOf(this.hasBlueSaddle() ? Items.RED_DYE : Items.BLUE_DYE)) {
+            if(!this.getEntityWorld().isClient()) {
+                this.dataTracker.set(BLUE_SADDLE, !this.hasBlueSaddle());
+            }
+            return ActionResult.SUCCESS_SERVER;
         }
 
         return super.interactMob(player, hand);
@@ -276,7 +259,7 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
 
     @Override
     public boolean canBreedWith(AnimalEntity other) {
-        return other instanceof GreatHornEntity;
+        return other != this && other instanceof GreatHornEntity greatHorn && this.canBreed() && greatHorn.canBreed();
     }
 
     @Override
@@ -322,8 +305,7 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
                         double dx = entity.getX() - this.getX();
                         double dz = entity.getZ() - this.getZ();
 
-                        Vec3d velocity = new Vec3d(dx, 1.25f + getRandom().nextFloat() * 0.5f, dz).normalize();
-                        velocity.multiply(jumpPercentage);
+                        Vec3d velocity = new Vec3d(dx, 1.25f + getRandom().nextFloat() * 0.5f, dz).normalize().multiply(jumpPercentage);
                         entity.addVelocity(velocity);
 
                         this.setCharging(false);

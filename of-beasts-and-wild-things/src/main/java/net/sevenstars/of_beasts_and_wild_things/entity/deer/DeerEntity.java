@@ -78,7 +78,13 @@ public class DeerEntity extends AnimalEntity {
     @Nullable
     @Override
     public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
-        return EntitiesWT.DEER.create(world, SpawnReason.BREEDING);
+        DeerEntity child = EntitiesWT.DEER.create(world, SpawnReason.BREEDING);
+
+        if(child != null) {
+            child.setVariant(this.getVariant());
+        }
+
+        return child;
     }
 
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,

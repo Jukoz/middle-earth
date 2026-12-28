@@ -11,10 +11,8 @@ import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
-import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.features.smithing.block.shapingAnvil.ShapingAnvilBlockEntity;
-
-import java.util.Optional;
 
 public class StoneAnvilBlockEntity extends ShapingAnvilBlockEntity {
 
@@ -32,14 +30,12 @@ public class StoneAnvilBlockEntity extends ShapingAnvilBlockEntity {
 
         ArmorTrim trim = input.get(DataComponentTypes.TRIM);
         if (trim != null){
-            Optional<RegistryKey<ArmorTrimMaterial>> armorTrimMaterialRegistryKey = trim.material().getKey();
-            if(armorTrimMaterialRegistryKey.isPresent()) {
-                RegistryKey<ArmorTrimMaterial> armorTrimMaterial = armorTrimMaterialRegistryKey.get();
-                if (!armorTrimMaterial.getValue().equals(MiddleEarth.id("bronze")) &&
-                        !armorTrimMaterial.getValue().equals(MiddleEarth.id("crude")) &&
-                        !armorTrimMaterial.getValue().equals(MiddleEarth.id("iron"))) {
-                    return;
-                }
+            RegistryKey<ArmorTrimMaterial> material = trim.material().getKey().orElse(null);
+            if (material != null &&
+                    !material.equals(MetalTypes.BRONZE.getTrimMaterial()) &&
+                    !material.equals(MetalTypes.CRUDE.getTrimMaterial()) &&
+                    !material.equals(MetalTypes.IRON.getTrimMaterial())) {
+                return;
             }
         }
 

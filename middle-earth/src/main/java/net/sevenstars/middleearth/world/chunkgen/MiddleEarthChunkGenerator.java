@@ -370,7 +370,8 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
     @Override
     public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) {
         int bottomY = chunk.getBottomY();
-        long seed = region.getSeed();
+        // long, so adding it to a position doesn't wrap
+        long seed = MiddleEarthHeightMap.getNoiseSeed();
         List<StructureStart> structureStarts = structures.getStructureStarts(chunk.getPos(), s -> true);
         CaveSampler caves = new CaveSampler(chunk.getPos().getStartX(), chunk.getPos().getStartZ(), bottomY, chunk.getTopYInclusive());
 
@@ -394,15 +395,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                 int waterHeight = customHeightBiomeHeightData.getWaterHeight();
 
                 RegistryKey<Biome> biomeRegistryKey = customHeightBiomeHeightData.getBiomeKey();
-                if(SubBiomes.isSubBiome(biomeRegistryKey)) {
-                    SubBiome subBiome = SubBiomes.getSubBiomeFromChild(biomeRegistryKey);
-                    if(subBiome != null) {
-                        double perlin = BiomeSourceME.getSubBiomeNoise(posX, posZ, subBiome.getFrequency());
-                        double additionalHeight = Math.max(subBiome.getAdditionalHeight((float) perlin) - 1, 0);
-                        additionalHeight *= MiddleEarthMapRuntime.getInstance().getEdge(posX, posZ);
-                        height += (float) additionalHeight;
-                    }
-                } else if(biomeRegistryKey == BiomeKeyRegistryME.MOUNT_DOOM || biomeRegistryKey == BiomeKeyRegistryME.MOUNT_DOOM_PIT) {
+                if(biomeRegistryKey == BiomeKeyRegistryME.MOUNT_DOOM || biomeRegistryKey == BiomeKeyRegistryME.MOUNT_DOOM_PIT) {
                     float percentage = (float) Math.sqrt(mountDoom.distanceSquared(new Vec2f(posX, posZ))) / 42;
                     percentage = Math.min(1, Math.max(0.0f, percentage));
                     percentage = (float) Math.pow(percentage, 2.47f);
@@ -413,6 +406,8 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                     height = getMarshesHeight(posX, posZ, height);
                     float percentage = Math.min(MiddleEarthHeightMap.getImageNoiseModifier(posX, posZ), 0.3f) / 0.3f;
                     height = MiddleEarthHeightMap.lerp(height, oldHeight, percentage);
+                } else {
+                    height += BiomeSourceME.getHillHeight(posX, posZ, MiddleEarthHeightMap.getBiomeFromMap(posX, posZ).getBiomeKey(), 1);
                 }
 
                 float newHeight = height;
@@ -465,7 +460,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                 for(int y = bottomY + 1; y < MEDGON_LEVEL + caveBlendNoise; y++) {
                     trySetBlock(caves, chunk, chunk.getPos().getBlockPos(x, y, z), StoneBlockSetRegistryME.MEDGON_SET.baseBlocks.base().getDefaultState());
                 }
-                if(Math.random() < 0.5f) chunk.setBlockState(chunk.getPos().getBlockPos(x, chunk.getBottomY() + 1, z),
+                if(region.getRandom().nextFloat() < 0.5f) chunk.setBlockState(chunk.getPos().getBlockPos(x, chunk.getBottomY() + 1, z),
                         Blocks.BEDROCK.getDefaultState(), 0);
 
                 for(int y = MEDGON_LEVEL + (int) caveBlendNoise; y < NURGON_LEVEL + caveBlendNoise; y++) {

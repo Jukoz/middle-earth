@@ -11,6 +11,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
+import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 
 public class PacketOnboardingRequest extends ClientToServerPacket<PacketOnboardingRequest>
@@ -37,7 +38,7 @@ public class PacketOnboardingRequest extends ClientToServerPacket<PacketOnboardi
 
                 PacketOnboardingResult newPacket = new PacketOnboardingResult(
                         PlayerDataService.playerPassedOnboarding(context.player()),
-                        ServerConfigME.ENABLE_FACTION_RESET,
+                        FactionUtil.canReset(player),
                         ServerConfigME.ENABLE_RETURN_TO_OVERWORLD,
                         ServerConfigME.DELAY_ON_TELEPORT_CONFIRMATION,
                         AttributePoolElement.createAttributeNbtListFromPlayer(player)

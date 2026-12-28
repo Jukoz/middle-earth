@@ -30,21 +30,20 @@ public class MiddleEarthHeightMap {
     private static MiddleEarthMapRuntime middleEarthMapRuntime;
     private static Float defaultWeightHeight = null;
 
-    private static Long SEED;
+    // Stays 0 on a client connected to a server
+    private static int noiseSeed;
+
     public MiddleEarthHeightMap(){
         middleEarthMapRuntime = MiddleEarthMapRuntime.getInstance();
     }
 
-    public static void setSeed(long newSeed){
-        if(SEED == null || newSeed != SEED){
-            SEED = newSeed;
-        }
+    // A full 64-bit seed swallows the fraction in the noise
+    public static void setSeed(long seed){
+        noiseSeed = (int) seed;
     }
 
-    public static Long getSeed(){
-        if(SEED == null)
-            return 0L;
-        return SEED;
+    public static int getNoiseSeed(){
+        return noiseSeed;
     }
 
     private static float getImageHeight(int xWorld, int zWorld) {
@@ -83,8 +82,8 @@ public class MiddleEarthHeightMap {
     }
 
     public static double getPerlinHeight(int x, int z) {
-        x += getSeed();
-        z += getSeed();
+        x += getNoiseSeed();
+        z += getNoiseSeed();
         double perlin = 1 * BlendedNoise.noise((double) x / PERLIN_STRETCH_X,(double) z / PERLIN_STRETCH_Y);
         perlin += 0.5f * BlendedNoise.noise((double) x * 2 / PERLIN_STRETCH_X,(double) z * 2 / PERLIN_STRETCH_Y);
         perlin += 0.25f * BlendedNoise.noise((double) x * 4 / PERLIN_STRETCH_X,(double) z * 4 / PERLIN_STRETCH_Y);

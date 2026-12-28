@@ -78,7 +78,7 @@ public class PaperSheetBlock extends Block {
     protected boolean canReplace(BlockState state, ItemPlacementContext context) {
         boolean bl1 = !context.shouldCancelInteraction();
         boolean bl2 = context.getStack().getItem() == this.asItem();
-        boolean bl3 = state.get(PAPERS) <= MAX_PAPERS;
+        boolean bl3 = state.get(PAPERS) < MAX_PAPERS;
         return bl1 && bl2 && bl3 || super.canReplace(state, context);
     }
 
@@ -89,6 +89,11 @@ public class PaperSheetBlock extends Block {
         } else {
             return Objects.requireNonNull(super.getPlacementState(ctx)).with(HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite());
         }
+    }
+
+    @Override
+    protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
+        return !world.isAir(pos.down());
     }
 
     protected BlockState getStateForNeighborUpdate(BlockState state, WorldView world, ScheduledTickView tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, Random random) {

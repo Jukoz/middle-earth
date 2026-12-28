@@ -25,15 +25,18 @@ public class CommandUtils {
         }
     }
 
+    // The root stays open for the config command, so every other command under it needs this
+    public static LiteralArgumentBuilder<ServerCommandSource> opLiteral(String name) {
+        return literal(name).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK));
+    }
+
     public static void simpleCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> executes, String player, LiteralArgumentBuilder<ServerCommandSource> executes2) {
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(baseCommand)
+                .then(opLiteral(baseCommand)
                         .then(executes)));
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(baseCommand)
+                .then(opLiteral(baseCommand)
                     .then(argument(player, EntityArgumentType.player())
                             .then(executes2))));
     }

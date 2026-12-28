@@ -16,11 +16,13 @@ import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.network.packets.server2client.PacketForceOnboardingScreen;
+import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.utils.ColorsME;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
+import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
 
 public class CommandOnboarding {
     public static String ONBOARDING_BASE_COMMAND = "onboarding";
@@ -30,13 +32,12 @@ public class CommandOnboarding {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [TRY OPEN]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(ONBOARDING_BASE_COMMAND)
+                .then(opLiteral(ONBOARDING_BASE_COMMAND)
                         .then(literal(TRY)
                         .then(literal(OPEN)
                         .then(argument(PLAYER, EntityArgumentType.player())
                         .executes(CommandOnboarding::tryOpenForTarget)))))
-                .then(literal(ONBOARDING_BASE_COMMAND)
+                .then(opLiteral(ONBOARDING_BASE_COMMAND)
                         .then(literal(TRY)
                         .then(literal(OPEN)
                         .executes(CommandOnboarding::tryOpen)))));
@@ -51,6 +52,7 @@ public class CommandOnboarding {
         if(context.getSource().isExecutedByPlayer()) {
             ServerPlayerEntity source = context.getSource().getPlayer();
             if(source != null){
+                FactionUtil.allowReset(source);
                 ServerPlayNetworking.send(source, new PacketForceOnboardingScreen(ServerConfigME.DELAY_ON_TELEPORT_CONFIRMATION, source));
             }
         }
@@ -60,7 +62,10 @@ public class CommandOnboarding {
     private static int openForTarget(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity targetPlayer = EntityArgumentType.getPlayer(context, PLAYER);
         if(targetPlayer != null){
+            FactionUtil.allowReset(targetPlayer);
             ServerPlayNetworking.send(targetPlayer, new PacketForceOnboardingScreen(ServerConfigME.DELAY_ON_TELEPORT_CONFIRMATION, targetPlayer));
+            MutableText sourceText = Text.translatable("command.%s.open_target.onboarding.success".formatted(MiddleEarth.MOD_ID), targetPlayer.getName());
+            context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
         }
 
         return 0;
@@ -71,7 +76,7 @@ public class CommandOnboarding {
             ServerPlayerEntity playerSource = context.getSource().getPlayer();
             if(playerSource != null){
                 boolean playerPassedOnboarding = PlayerDataService.playerPassedOnboarding(playerSource);
-                if(playerPassedOnboarding){
+                if(!playerPassedOnboarding){
                     ServerPlayNetworking.send(playerSource, new PacketForceOnboardingScreen(ServerConfigME.DELAY_ON_TELEPORT_CONFIRMATION, playerSource));
                 } else {
                     MutableText sourceText = Text.translatable("command.%s.open.onboarding.error".formatted(MiddleEarth.MOD_ID));
@@ -86,7 +91,7 @@ public class CommandOnboarding {
         ServerPlayerEntity playerTarget = EntityArgumentType.getPlayer(context, PLAYER);
         if(playerTarget != null){
             boolean playerPassedOnboarding = PlayerDataService.playerPassedOnboarding(playerTarget);
-            if(playerPassedOnboarding){
+            if(!playerPassedOnboarding){
                 ServerPlayNetworking.send(playerTarget, new PacketForceOnboardingScreen(ServerConfigME.DELAY_ON_TELEPORT_CONFIRMATION, playerTarget));
                 MutableText sourceText = Text.translatable("command.%s.open_target.onboarding.success".formatted(MiddleEarth.MOD_ID), playerTarget.getName());
                 context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));

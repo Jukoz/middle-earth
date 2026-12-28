@@ -26,16 +26,18 @@ import net.sevenstars.middleearth.block.special.structureManager.features.Struct
 import net.sevenstars.middleearth.block.special.structureManager.features.StructureNestList;
 import net.sevenstars.middleearth.gui.structuremanager.StructureManagerScreenData;
 import net.sevenstars.middleearth.gui.structuremanager.StructureManagerScreenHandler;
-import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.SpawnNestNodeData;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.StructureManagerData;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 public class StructureManagerBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory {
     private static final String ID = "structure_manager";
+    public static final int NEST_RANGE = 20;
 
     private enum SyncedData {
         ENABLED("%s.Enabled".formatted(ID)),
@@ -54,7 +56,7 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
     private boolean toInitialize;
     @Nullable
     protected Identifier structureManagerIdentifier;
-    private StructureNestList structureNestList;
+    private StructureNestList structureNestList = new StructureNestList();
     private boolean wellnessChecked;
 
     boolean firstTick = true;
@@ -75,13 +77,14 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
         this.enabled = false;
         this.toInitialize = false;
         this.structureManagerIdentifier = null;
-        this.structureNestList = null;
         this.firstTick = true;
         this.wellnessChecked = false;
     }
 
     // region [Basic Overrides]
     public void updateData(Identifier structureManagerId, boolean isActive, boolean toInitialize) {
+        if(!Objects.equals(structureManagerId, this.structureManagerIdentifier))
+            managerData = null;
         this.structureManagerIdentifier = structureManagerId;
         this.enabled = isActive;
         this.toInitialize = toInitialize;
@@ -121,8 +124,7 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
         view.putBoolean(SyncedData.TO_INITIALIZE.name, this.toInitialize);
         if(structureManagerIdentifier != null)
             view.put(SyncedData.IDENTIFIER.name, Identifier.CODEC, this.structureManagerIdentifier);
-        if(structureNestList != null)
-            view.put(SyncedData.SPAWN_NEST_LIST.name, StructureNestList.CODEC, this.structureNestList);
+        view.put(SyncedData.SPAWN_NEST_LIST.name, StructureNestList.CODEC, this.structureNestList);
     }
 
     @Override
@@ -145,8 +147,6 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
     }
 
     public void showAllEntities() {
-        if(structureNestList == null)
-            return;
         for(SpawnNestManager nest : structureNestList.getManagers()){
             for(UUID uuid : nest.getEntityUuids()){
                 if(world.getEntity(uuid) instanceof LivingEntity livingEntity){
@@ -157,9 +157,11 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
     }
 
     public void respawnAllEntities() {
-        if(structureNestList == null)
-            return;
         if(world == null || world.isClient())
+            return;
+        // without its pool, a respawn would only remove everyone
+        refreshManagerData();
+        if(managerData == null)
             return;
         for(var nest : structureNestList.getManagers()){
             nest.forceRespawn(managerData, (ServerWorld) world, pos);
@@ -172,6 +174,8 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
             return false;
 
         SpawnNestNodeData data = managerData.getNpcSpawnNest(nestId);
+        if(data == null)
+            return false;
         SpawnNestManager manager = new SpawnNestManager(data, nestPos, spawnRadius);
         this.structureNestList.addNest(manager);
         return true;
@@ -189,6 +193,7 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
 
     private void tickEvent(World world, BlockPos blockPos, BlockState blockState) {
         if(!world.isClient() && worldWasSet){
+            removeForeignNests();
             tryToInitializeManager(world);
             this.worldWasSet = false;
         }
@@ -203,30 +208,35 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
 
         ServerWorld serverWorld = (ServerWorld) world;
         refreshManagerData();
-        if(structureNestList == null)
-            return;
 
         long timeOfDay = serverWorld.getTime() % 24000;
         long gameTick = serverWorld.getTime();
-        if((timeOfDay > 0 && timeOfDay < 11000) || (timeOfDay > 12000 && timeOfDay < 23000) && wellnessChecked)
-            wellnessChecked = false;
-
-        boolean haveToDoWellnessCheck = (timeOfDay > 11000 && timeOfDay < 12000) || (timeOfDay >= 23000) && !wellnessChecked;
+        boolean isWellnessCheckTime = (timeOfDay > 11000 && timeOfDay < 12000) || timeOfDay >= 23000;
+        boolean haveToDoWellnessCheck = isWellnessCheckTime && !wellnessChecked;
         for(SpawnNestManager data : structureNestList.getManagers()){
-            if(managerData == null)
-                managerData = StructureManagerService.getStructureManagerData(serverWorld, structureManagerIdentifier);
             if(haveToDoWellnessCheck){
                 data.doWellnessCheck(managerData, serverWorld, blockPos);
             }
             data.tick(managerData, gameTick, serverWorld, blockPos);
         }
-        if(haveToDoWellnessCheck && !wellnessChecked)
-            wellnessChecked = true;
+        wellnessChecked = isWellnessCheckTime;
+    }
+
+    // Some house templates were saved with nests of the world they were built in, which would keep spawning there
+    private void removeForeignNests() {
+        List<SpawnNestManager> nests = structureNestList.getManagers();
+        List<SpawnNestManager> ownNests = nests.stream()
+                .filter(nest -> nest.getOriginPos().getSquaredDistance(pos) <= NEST_RANGE * NEST_RANGE)
+                .toList();
+        if(ownNests.size() == nests.size())
+            return;
+        structureNestList = new StructureNestList(ownNests);
+        markDirty();
     }
 
     // The pool data is looked up, not saved, so a manager loaded from disk has to fetch it again
     private void refreshManagerData() {
-        if(managerData == null && enabled && structureManagerIdentifier != null && world != null && !world.isClient())
+        if(managerData == null && structureManagerIdentifier != null && world != null && !world.isClient())
             managerData = StructureManagerService.getStructureManagerData(world, structureManagerIdentifier);
     }
 
@@ -239,8 +249,6 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
             return;
 
         this.managerData = StructureManagerService.getStructureManagerData(world, structureManagerIdentifier);
-        if(structureNestList == null)
-            this.structureNestList = new StructureNestList();
         if(managerData == null) {
             return;
         };
@@ -249,41 +257,8 @@ public class StructureManagerBlockEntity extends BlockEntity implements Extended
         this.enabled = true;
     }
 
-    public void setInitializationState(boolean toInitialize) {
-        this.toInitialize = toInitialize;
-        updateListeners();
-    }
-
-    public void setActiveState(boolean activate) {
-        this.enabled = activate;
-        updateListeners();
-    }
-
-    public void setStructureManagerId(Identifier identifier) {
-        this.structureManagerIdentifier = identifier;
-        updateListeners();
-    }
-
     private void updateListeners() {
         this.markDirty();
         this.world.updateListeners(this.getPos(), this.getCachedState(), this.getCachedState(), Block.NOTIFY_ALL);
-    }
-
-    public void fetchBeds(){
-        // TODO : Fetch all beds surrounding the nodes, making sure there's no duplicate
-        StructureManagerData managerData = getWorld().getRegistryManager().getOptional(DynamicRegistriesME.STRUCTURE_MANAGER_DATA).get().get(structureManagerIdentifier);
-        for(SpawnNestManager data : structureNestList.getManagers()) {
-            SpawnNestNodeData nodeData = managerData.getNpcSpawnNest(data.getId());
-            if(nodeData == null)
-                continue;
-
-            int bedRadius = nodeData.getBedRadius();
-            BlockPos origin = data.getOriginPos();
-        }
-    }
-
-    public void redistributeBeds(){
-        // TODO : Redistribute beds to the nest nodes
-        // TODO : Makes sure the beds are still distributed to the correct npcs
     }
 }

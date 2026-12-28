@@ -24,7 +24,7 @@ public class CustomPlantBlock extends PlantBlock {
 
     @Override
     protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
-        return (floor.isIn(BlockTags.DIRT) || floor.isIn(BlockTagsME.FARMLANDS)) && floor.isSideSolidFullSquare(world, pos, Direction.UP);
+        return floor.isIn(BlockTagsME.FARMLANDS) || floor.isIn(BlockTags.DIRT) && floor.isSideSolidFullSquare(world, pos, Direction.UP);
     }
 
     @Override

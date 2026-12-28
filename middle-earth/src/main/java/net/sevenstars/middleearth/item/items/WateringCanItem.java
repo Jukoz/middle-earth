@@ -31,7 +31,7 @@ import net.sevenstars.middleearth.utils.BlockTagsME;
 import net.sevenstars.middleearth.utils.item.DamageableItemUtils;
 
 public class WateringCanItem extends BlockItem {
-    private static final int MAX_WATER_LEVEL = 48;
+    public static final int MAX_WATER_LEVEL = 48;
     private static final int MAX_USE_TIME_TICKS = 72000;
     private static final int WATER_DRAIN_INTERVAL_TICKS = 5;
     private static final int WATERING_INTERVAL_TICKS = 10;
@@ -42,6 +42,15 @@ public class WateringCanItem extends BlockItem {
 
     public WateringCanItem(net.minecraft.block.Block block, Settings settings) {
         super(block, settings.maxCount(1).maxDamage(MAX_WATER_LEVEL).component(DataComponentTypes.DAMAGE, MAX_WATER_LEVEL));
+    }
+
+    // Full damage is an empty can
+    public static int getWater(ItemStack stack) {
+        return Math.max(0, MAX_WATER_LEVEL - stack.getDamage());
+    }
+
+    public static void setWater(ItemStack stack, int water) {
+        stack.setDamage(MAX_WATER_LEVEL - water);
     }
 
     @Override

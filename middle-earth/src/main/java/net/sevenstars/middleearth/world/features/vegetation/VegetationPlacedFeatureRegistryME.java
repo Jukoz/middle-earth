@@ -351,7 +351,7 @@ public class VegetationPlacedFeatureRegistryME {
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> forestMossCarpet = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_FOREST_MOSS_CARPET);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> frozenGrass = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_FROZEN_GRASS);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> frozenShrub = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_FROZEN_SHRUB);
-        RegistryEntry.Reference<ConfiguredFeature<?, ?>> frozenTuft = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_FROZEN_SHRUB);
+        RegistryEntry.Reference<ConfiguredFeature<?, ?>> frozenTuft = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_FROZEN_TUFT);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> greenShrub = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_GREEN_SHRUB);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> grass = registryEntryLookup.getOrThrow(VegetationConfiguredFeatures.PATCH_GRASS);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> grimGrass = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_GRIM_GRASS);
@@ -405,6 +405,7 @@ public class VegetationPlacedFeatureRegistryME {
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> temperateGrass = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_TEMPERATE_GRASS);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> sweetBerries = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_SWEET_BERRY_BUSH);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> toughBerries = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_TOUGH_BERRY_BUSH);
+        RegistryEntry.Reference<ConfiguredFeature<?, ?>> rareToughBerries = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_TOUGH_BERRY_BUSH_RARE);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> tuftGrass = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_TUFT_GRASS);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> sparseGrass = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_SPARSE_GRASS);
         RegistryEntry.Reference<ConfiguredFeature<?, ?>> wheatGrass = registryEntryLookup.getOrThrow(VegetationConfiguredFeatureRegistryME.PATCH_WHEAT_GRASS);
@@ -612,7 +613,7 @@ public class VegetationPlacedFeatureRegistryME {
         PlacedFeatures.register(featureRegisterable, PATCH_SWEET_BERRY_BUSH_RARE, sweetBerries, rare, SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, PATCH_TOUGH_BERRY_BUSH, toughBerries, RarityFilterPlacementModifier.of(48), SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, PATCH_COMMON_TOUGH_BERRY_BUSH, toughBerries, sparse, SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
-        PlacedFeatures.register(featureRegisterable, PATCH_TOUGH_BERRY_BUSH_RARE, tuftGrass, RarityFilterPlacementModifier.of(320), SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
+        PlacedFeatures.register(featureRegisterable, PATCH_TOUGH_BERRY_BUSH_RARE, rareToughBerries, RarityFilterPlacementModifier.of(320), SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, PATCH_TUFT_GRASS, tuftGrass, sparse, SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, PATCH_SPARSE_GRASS, sparseGrass, sparse, SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());
         PlacedFeatures.register(featureRegisterable, PATCH_HOGWEED, hogweed, rare, SquarePlacementModifier.of(), PlacedFeatures.WORLD_SURFACE_WG_HEIGHTMAP, BiomePlacementModifier.of());

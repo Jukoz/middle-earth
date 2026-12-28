@@ -5,7 +5,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.sevenstars.middleearth.client.model.equipment.chest.ChestplateAddonModel;
 import net.minecraft.client.model.ModelPart;
-import net.sevenstars.middleearth.client.renderer.ArmedEntityRenderStateAccess;
 import net.sevenstars.middleearth.client.renderer.BipedEntityRenderStateAccess;
 import net.sevenstars.middleearth.utils.ToRad;
 

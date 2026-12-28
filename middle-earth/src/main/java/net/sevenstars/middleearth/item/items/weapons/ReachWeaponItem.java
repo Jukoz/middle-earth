@@ -5,9 +5,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ToolMaterial;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -32,17 +29,5 @@ public class ReachWeaponItem extends Item {
     @Override
     public boolean canMine(ItemStack stack, BlockState state, World world, BlockPos pos, LivingEntity user) {
         return !user.isInCreativeMode();
-    }
-
-    @Override
-    public Text getName(ItemStack stack) {
-        if(Registries.ITEM.getId(this).getPath().contains("_noble")
-                || Registries.ITEM.getId(this).getPath().contains("_elite")
-                || Registries.ITEM.getId(this).getPath().contains("uruk_hai")
-                || Registries.ITEM.getId(this).getPath().contains("heyday")
-                || Registries.ITEM.getId(this).getPath().contains("numenorean")){
-            return Text.translatable(this.getTranslationKey()).formatted(Formatting.GOLD);
-        }
-        return super.getName(stack);
     }
 }
