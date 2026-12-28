@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 // The drawing's origin is the top middle, PADDING down
 record TitleElementState(Drawing drawing, Style style,
                          int x1, int y1, int x2, int y2, float scale, Matrix3x2f pose,
-                         @Nullable ScreenRect bounds) implements SpecialGuiElementRenderState {
+                         ScreenRect bounds) implements SpecialGuiElementRenderState {
     static final int PADDING = 2;
 
     interface Drawing {

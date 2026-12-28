@@ -30,10 +30,6 @@ public class PacketTeleportToCurrentSpawn extends ClientToServerPacket<PacketTel
 
     @Override
     public void process(ServerPacketContext context) {
-        try{
-            context.player().getEntityWorld().getServer().execute(() -> FactionUtil.teleportToFactionSpawn(context.player()));
-        } catch (Exception e){
-            MiddleEarth.LOGGER.logError("TeleportToMeSpawnRequestPacket::Apply - Tried applying the teleport to me request packet",e);
-        }
+        context.player().getEntityWorld().getServer().execute(() -> FactionUtil.teleportToFactionSpawn(context.player()));
     }
 }

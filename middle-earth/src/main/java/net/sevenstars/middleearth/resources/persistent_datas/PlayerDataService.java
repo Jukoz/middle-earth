@@ -29,6 +29,11 @@ public class PlayerDataService {
         data.assignNewFactionInformation(null, null);
         data.assignNewOrigin(null);
     }
+    // Not every faction has a spawn, playerPassedOnboarding wants both
+    public static boolean hasFaction(PlayerEntity player){
+        PlayerData playerData = getPlayerData(player);
+        return playerData != null && playerData.getFaction() != null;
+    }
     public static boolean playerPassedOnboarding(PlayerEntity player){
         PlayerData playerData = getPlayerData(player);
         if(playerData == null) return false;
@@ -45,7 +50,7 @@ public class PlayerDataService {
             return null;
         }
     }
-    public static boolean setNewFactionInformation(PlayerEntity player, World world, Identifier factionId, Identifier spawnId){
+    public static boolean setNewFactionInformation(PlayerEntity player, World world, Identifier factionId, @Nullable Identifier spawnId){
         PlayerData playerData = getPlayerData(player);
         playerData.assignNewFactionInformation(factionId, spawnId);
         return true;
@@ -69,6 +74,7 @@ public class PlayerDataService {
     public static void setRace(PlayerEntity player, @Nullable Identifier raceId){
         getPlayerData(player).assignNewRace(raceId);
     }
+    @Nullable
     public static SpawnData getPlayerSpawnData(PlayerEntity player, World world){
         if(getPlayerFaction(player, world) == null) return null;
         // Looked up in all factions, one without spawns keeps the spawn of an earlier faction
@@ -82,7 +88,7 @@ public class PlayerDataService {
             data.assignNewFactionInformation(faction.getId(), spawnId);
 
             if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld())){
-                DimensionRegistryME.setRespawnPoint(player, getPlayerSpawnData(player, world).getBlockPos(), 0);
+                DimensionRegistryME.setRespawnPoint(player, getPlayerSpawnData(player, world).getBlockPos());
             }
             return true;
         }

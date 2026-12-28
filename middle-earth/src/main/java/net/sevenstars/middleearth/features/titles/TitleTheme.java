@@ -1,5 +1,9 @@
 package net.sevenstars.middleearth.features.titles;
 
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.ColorHelper;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 
@@ -7,6 +11,9 @@ import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 public enum TitleTheme {
     LIGHT(0xFFF2D9A0, 0xFFEFE6D2),
     DARK(0xFF91ACCA, 0xFFC3D0DF);
+
+    public static final PacketCodec<ByteBuf, TitleTheme> PACKET_CODEC = PacketCodecs.indexed(
+            ValueLists.createIndexToValueFunction(TitleTheme::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO), TitleTheme::ordinal);
 
     final int titleColor, subtitleColor, border;
 

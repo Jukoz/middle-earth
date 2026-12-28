@@ -81,7 +81,7 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
             if(MEWorld != null){
                 BlockPos pos = DimensionRegistryME.findFreeSpawnPos(MEWorld, data.getBlockPos());
 
-                DimensionRegistryME.setRespawnPoint(player, pos, 0);
+                DimensionRegistryME.setRespawnPoint(player, pos);
 
                 cir.setReturnValue(new TeleportTarget(MEWorld, pos.toBottomCenterPos(), Vec3d.ZERO, 0, 0, postDimensionTransition));
                 return true;

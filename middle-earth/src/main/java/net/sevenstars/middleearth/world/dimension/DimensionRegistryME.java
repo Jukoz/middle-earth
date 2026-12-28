@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.world.dimension;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -93,20 +92,18 @@ public class DimensionRegistryME {
     public static BlockPos teleportToSpawn(ServerPlayerEntity player, BlockPos spawnPos) {
         PlayerDataService.saveOrigin(player);
         BlockPos landing = findFreeSpawnPos(player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY), spawnPos);
-        teleportPlayerToMe(player, landing.toBottomCenterPos(), true);
+        teleportPlayerToMe(player, landing.toBottomCenterPos());
+        setRespawnPoint(player, landing);
         return landing;
     }
 
-    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates, boolean setSpawnPoint){
+    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates){
         ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
         player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
-        if(setSpawnPoint){
-            setRespawnPoint(player, BlockPos.ofFloored(coordinates), player.getYaw());
-        }
     }
 
-    public static void setRespawnPoint(ServerPlayerEntity player, BlockPos pos, float yaw) {
-        player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, pos, yaw, 0), true), true);
+    public static void setRespawnPoint(ServerPlayerEntity player, BlockPos pos) {
+        player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, pos, 0, 0), true), true);
     }
 
     public static boolean isInMiddleEarth(World world){
@@ -121,21 +118,9 @@ public class DimensionRegistryME {
         return world.getRegistryKey().getValue().equals(OW_DIMENSION_ID);
     }
 
-    public static boolean teleportPlayerToOverworld(PlayerEntity player) {
-        if(!player.getEntityWorld().isClient()) {
-            RegistryKey<World> registryKey = OW_WORLD_KEY;
-            ServerWorld serverWorld = (ServerWorld) player.getEntityWorld();
-            BlockPos coordinate = PlayerDataService.getOriginOrDefault(player);
-
-            if (serverWorld != null) {
-                Vec3d coordinates = coordinate.toBottomCenterPos();
-                player.teleportTo(new TeleportTarget(serverWorld.getServer().getOverworld(), coordinates, Vec3d.ZERO, 0, 0, entity -> {
-                    // idk
-                }));
-                return true;
-            }
-        }
-        return false;
+    public static void teleportPlayerToOverworld(ServerPlayerEntity player) {
+        Vec3d coordinates = PlayerDataService.getOriginOrDefault(player).toBottomCenterPos();
+        player.teleportTo(new TeleportTarget(player.getEntityWorld().getServer().getOverworld(), coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
     }
 
     /**

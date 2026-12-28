@@ -12,7 +12,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
@@ -38,14 +37,14 @@ import org.joml.Vector3i;
 import java.util.*;
 
 public class OnboardingFactionScreenController {
-    private static OnboardingFactionScreenController latest;
-    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".onboarding_faction_screen");
-    private static final float DEFAULT_DELAY = 3;
+    private static OnboardingFactionScreenController limboController;
 
     World world;
     OnboardingFactionScreen screen;
     OnboardingFactionScreenService service;
     private float currentDelay;
+    // Only in limbo, elsewhere the screen closes on confirm
+    private boolean confirmSent;
     private boolean shouldBeDetailed;
 
     private Map<DispositionType, List<Faction>> factions;
@@ -64,7 +63,6 @@ public class OnboardingFactionScreenController {
         this.world = world;
         this.currentDelay = delay;
         this.service = new OnboardingFactionScreenService(world);
-        latest = this;
         this.playerAttributes = playerAttributes;
         setupInitialDatas();
     }
@@ -84,14 +82,26 @@ public class OnboardingFactionScreenController {
         updateScreenInformation();
     }
 
-    // Limbo has nothing else in it, so the screen returns whenever another one closes
+    // Limbo has nothing else in it, so they can't leave without picking
+    public boolean isMandatory(){
+        return DimensionRegistryME.isInLimbo(world);
+    }
+
+    // Opens once no other screen is up, and again whenever another one closes
+    public void keepOpen(){
+        if(limboController == null || limboController.world != world)
+            limboController = this;
+        else // The server refused or asked again, what they had selected stays
+            limboController.confirmSent = false;
+    }
+
     public static void keepOpenInLimbo(MinecraftClient client){
-        if(latest == null || latest.world != client.world){
-            latest = null;
+        if(limboController == null || limboController.world != client.world){
+            limboController = null;
             return;
         }
-        if(client.currentScreen == null && DimensionRegistryME.isInLimbo(client.world))
-            latest.open();
+        if(client.currentScreen == null)
+            limboController.open();
     }
 
     private void setupInitialDatas() {
@@ -480,9 +490,9 @@ public class OnboardingFactionScreenController {
 
         ClientPlayNetworking.send(new PacketConfirmOnboarding(faction.getId(), selectedSpawn.getIdentifier(),
                 Optional.ofNullable(selectedRace).map(Race::getId)));
-        if(DimensionRegistryME.isInLimbo(world)){
-            // Stays up until they are moved, in case the server refuses
-            currentDelay = DEFAULT_DELAY;
+        if(isMandatory()){
+            // Stays up until they are moved, or the server refuses and sends the screen again
+            confirmSent = true;
             updateConfirmButton();
         } else {
             screen.close();
@@ -570,7 +580,7 @@ public class OnboardingFactionScreenController {
     }
 
     private void updateConfirmButton() {
-        screen.elements.spawnConfirmButton.active = currentDelay == 0;
+        screen.elements.spawnConfirmButton.active = currentDelay == 0 && !confirmSent;
     }
 
     public float getCurrentDelay(){

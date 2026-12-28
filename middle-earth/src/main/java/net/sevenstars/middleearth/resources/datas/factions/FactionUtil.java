@@ -44,12 +44,10 @@ public class FactionUtil {
         return ServerConfigME.ENABLE_FACTION_RESET || allowedResets.contains(player.getUuid());
     }
 
-    public static void updateFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
-        assertUpdateFactionValues(player, faction, spawnId);
-        if(isInFaction(player, faction)) {
-            changeSpawn(player, spawnId);
-            return;
-        }
+    public static void joinFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) throws SpawnIdentifierException {
+        // Without a spawn id, a faction that has no spawns can still be joined
+        if(spawnId != null && FactionLookup.getSpawns(player.getEntityWorld(), faction).stream().noneMatch(spawn -> spawn.getIdentifier().equals(spawnId)))
+            throw new SpawnIdentifierException();
 
         Faction previousFaction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
 
@@ -57,20 +55,24 @@ public class FactionUtil {
         sendOnLeaveCommand(player, previousFaction);
 
         // [JOIN] Add new affiliation data
-        if(spawnId == null)
-            spawnId = getDefaultSpawnId(player, faction);
-        PlayerDataService.setNewFactionInformation(player, player.getEntityWorld(), faction.getId(), spawnId);
+        PlayerDataService.setNewFactionInformation(player, player.getEntityWorld(), faction.getId(),
+                spawnId != null ? spawnId : getDefaultSpawnId(player, faction));
+        revokeReset(player);
+        // So the join commands don't run in limbo
+        if(DimensionRegistryME.isInLimbo(player.getEntityWorld()))
+            teleportToFactionSpawn(player);
         sendOnJoinCommand(player, faction);
 
         sendTitle(player, faction, "event.%s.join.faction.title");
     }
 
-    // Same faction picked again, so only the spawn can change
-    private static void changeSpawn(ServerPlayerEntity player, @Nullable Identifier spawnId) throws IdenticalFactionException {
+    // For the faction they are already in
+    public static void changeSpawn(ServerPlayerEntity player, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
         SpawnData current = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
         if(spawnId == null || current != null && spawnId.equals(current.getIdentifier()))
             throw new IdenticalFactionException();
-        PlayerDataService.setSpawn(player, player.getEntityWorld(), spawnId);
+        if(!PlayerDataService.setSpawn(player, player.getEntityWorld(), spawnId))
+            throw new SpawnIdentifierException();
     }
 
     private static void sendTitle(ServerPlayerEntity player, Faction faction, String subtitleKey) {
@@ -86,12 +88,7 @@ public class FactionUtil {
                 && (FactionLookup.getSpawns(player.getEntityWorld(), faction).isEmpty() || PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld()) != null);
     }
 
-    private static void assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws SpawnIdentifierException {
-        // Without a spawn id, a faction that has no spawns can still be joined
-        if(spawnId != null && FactionLookup.getSpawns(player.getEntityWorld(), faction).stream().noneMatch(spawn -> spawn.getIdentifier().equals(spawnId)))
-            throw new SpawnIdentifierException();
-    }
-
+    @Nullable
     private static Identifier getDefaultSpawnId(ServerPlayerEntity player, Faction faction) {
         List<SpawnData> spawns = FactionLookup.getSpawns(player.getEntityWorld(), faction);
         // Brigands and wild goblins have no spawn at all, the player keeps the one they had
@@ -148,7 +145,7 @@ public class FactionUtil {
             return null;
         ServerWorld middleEarth = target.getEntityWorld().getServer().getWorld(DimensionRegistryME.ME_WORLD_KEY);
         BlockPos landing = DimensionRegistryME.findFreeSpawnPos(middleEarth, spawn.getBlockPos());
-        DimensionRegistryME.teleportPlayerToMe(target, landing.toBottomCenterPos(), false);
+        DimensionRegistryME.teleportPlayerToMe(target, landing.toBottomCenterPos());
         return landing;
     }
 }

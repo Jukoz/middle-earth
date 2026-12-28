@@ -1,9 +1,9 @@
 package net.sevenstars.middleearth.world;
 
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
@@ -23,7 +23,6 @@ import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
-import java.util.List;
 import java.util.Optional;
 
 public class StartInMiddleEarth {
@@ -37,9 +36,7 @@ public class StartInMiddleEarth {
                 .category(GameRuleCategory.SPAWNING)
                 .buildAndRegister(Identifier.of(MiddleEarth.MOD_ID, "start_in_middle_earth"));
 
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-                !(entity instanceof ServerPlayerEntity && DimensionRegistryME.isInLimbo(entity.getEntityWorld())));
-
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> startOnboarding(handler.getPlayer()));
         // Someone who joined dead still has to pick
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if(!alive) startOnboarding(newPlayer);
@@ -64,12 +61,15 @@ public class StartInMiddleEarth {
         return new ServerPlayerEntity.SavePos(Optional.of(DimensionRegistryME.LIMBO_WORLD_KEY), Optional.of(DimensionRegistryME.LIMBO_POS), Optional.of(Vec2f.ZERO));
     }
 
-    public static void startOnboarding(ServerPlayerEntity player) {
+    private static boolean mustPick(ServerPlayerEntity player) {
+        return isEnabled(player.getEntityWorld().getServer()) && !PlayerDataService.hasFaction(player);
+    }
+
+    private static void startOnboarding(ServerPlayerEntity player) {
         MinecraftServer server = player.getEntityWorld().getServer();
-        if(!isEnabled(server) || PlayerDataService.playerPassedOnboarding(player)) return;
         // Next task, since a saved mount is only loaded after the join event and would follow them into limbo
         server.send(new ServerTask(server.getTicks(), () -> {
-            if(player.isDisconnected() || player.isDead()) return;
+            if(player.isDisconnected() || player.isDead() || !mustPick(player)) return;
             if(!DimensionRegistryME.isInLimbo(player.getEntityWorld())) {
                 PlayerDataService.saveOrigin(player);
                 player.teleportTo(new TeleportTarget(server.getWorld(DimensionRegistryME.LIMBO_WORLD_KEY), DimensionRegistryME.LIMBO_POS, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
@@ -80,8 +80,8 @@ public class StartInMiddleEarth {
 
     // Given a faction by command, or the rule was turned off
     private static void releaseFromLimbo(MinecraftServer server) {
-        for(ServerPlayerEntity player : List.copyOf(server.getWorld(DimensionRegistryME.LIMBO_WORLD_KEY).getPlayers())) {
-            if(isEnabled(server) && !PlayerDataService.playerPassedOnboarding(player)) continue;
+        for(ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if(!DimensionRegistryME.isInLimbo(player.getEntityWorld()) || mustPick(player)) continue;
             if(FactionUtil.teleportToFactionSpawn(player) == null)
                 DimensionRegistryME.teleportPlayerToOverworld(player);
         }

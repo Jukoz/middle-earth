@@ -47,7 +47,6 @@ import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
-import net.sevenstars.middleearth.world.StartInMiddleEarth;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 import java.util.ArrayDeque;
@@ -83,8 +82,6 @@ public class EventRegistryME {
 
         ServerPlayConnectionEvents.JOIN.register((serverPlayNetworkHandler, packetSender, minecraftServer) -> {
             ServerPlayerEntity player = serverPlayNetworkHandler.getPlayer();
-            StartInMiddleEarth.startOnboarding(player);
-
             RaceUtil.applyRace(player);
 
             if(!player.getCommandTags().contains(GOT_STARTER_ITEM)) {
