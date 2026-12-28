@@ -11,7 +11,6 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
@@ -41,7 +40,7 @@ public class OnboardingFactionScreenController {
     private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".onboarding_faction_screen");
     private static final float DEFAULT_DELAY = 3;
 
-    World world;
+    private final ClientWorld world = MinecraftClient.getInstance().world;
     OnboardingFactionScreen screen;
     OnboardingFactionScreenService service;
     private float currentDelay;
@@ -59,9 +58,8 @@ public class OnboardingFactionScreenController {
     private List<SearchBarResult> searchBarResults;
     private List<AttributePoolElement> playerAttributes;
 
-    public OnboardingFactionScreenController(World world, float delay, List<AttributePoolElement> playerAttributes) {
+    public OnboardingFactionScreenController(float delay, List<AttributePoolElement> playerAttributes) {
         screen = new OnboardingFactionScreen(this);
-        this.world = world;
         this.currentDelay = delay;
         this.service = new OnboardingFactionScreenService(world);
         this.playerAttributes = playerAttributes;
@@ -388,11 +386,7 @@ public class OnboardingFactionScreenController {
         var idList = currentFaction.getAllNpcDatas().values().stream().flatMap(List::stream).toList();
 
         // filter list by race
-        var optionalNpcRegistry = world.getRegistryManager().getOptional(DynamicRegistriesME.NPC_TYPE);
-        if(optionalNpcRegistry.isEmpty())
-            return;
-
-        var npcRegistry = optionalNpcRegistry.get();
+        var npcRegistry = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_TYPE);
 
         var filteredList = new ArrayList<Identifier>();
         for(Identifier idToFilter : idList){
@@ -404,8 +398,7 @@ public class OnboardingFactionScreenController {
             return;
 
         Identifier id = filteredList.get((new Random()).nextInt(filteredList.size()));
-        if(world instanceof ClientWorld clientWorld)
-            this.screen.elements.npcPreviewWidget.updateEntity(id, selectedRace, clientWorld, false);
+        this.screen.elements.npcPreviewWidget.updateEntity(id, selectedRace, world, false);
     }
 
     private boolean filterNpc(Registry<NpcType> registry, Identifier elementToFilter){
@@ -512,14 +505,6 @@ public class OnboardingFactionScreenController {
             }
         }));
         return maxMarkerCount[0];
-    }
-
-    public int getAllJoinableFactionAmount() {
-        int count = 0;
-        for(List<Faction> factions : this.factions.values()){
-            count += factions.size();
-        }
-        return count;
     }
 
     private List<SearchBarResult> fetchAllPossibleSearchBarResults() {

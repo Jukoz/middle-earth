@@ -43,6 +43,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 public class InscriptionTableScreenHandler extends ScreenHandler {
+    public static final int CONFIRM_BUTTON_ID = 0;
+
     private final ScreenHandlerContext context;
     private final World world;
     // Server only
@@ -240,7 +242,14 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         return phrase.steps().get(currentLevel(phrase)).levelCost() + others;
     }
 
-    public void enchantItem(){
+    @Override
+    public boolean onButtonClick(PlayerEntity player, int id) {
+        if (id != CONFIRM_BUTTON_ID) return false;
+        this.enchantItem();
+        return true;
+    }
+
+    private void enchantItem(){
         int cost = this.levelCost.get();
         if (this.match == null || !this.hasAll()) return;
         if (!player.isInCreativeMode() && player.experienceLevel < cost) return;

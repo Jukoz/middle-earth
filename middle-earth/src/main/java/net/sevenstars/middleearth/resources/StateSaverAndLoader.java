@@ -73,11 +73,7 @@ public class StateSaverAndLoader extends PersistentState {
         return state;
     }
     public static PlayerData getPlayerState(PlayerEntity player) {
-        if(player == null) return null;
-        StateSaverAndLoader serverState = getServerState((MinecraftServer) player.getEntityWorld().getServer());
-        UUID playerUUID = player.getUuid();
-        serverState.players.computeIfAbsent(playerUUID, k -> new PlayerData());
-        return serverState.players.get(playerUUID);
+        return getServerState(player.getEntityWorld().getServer()).players.computeIfAbsent(player.getUuid(), k -> new PlayerData());
     }
 
 

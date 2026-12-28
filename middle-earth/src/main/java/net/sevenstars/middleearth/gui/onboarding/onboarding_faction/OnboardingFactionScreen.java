@@ -305,11 +305,11 @@ public class OnboardingFactionScreen extends Screen {
 
         // Banner
         if(elements.bannerComponents != null && !elements.bannerComponents.isEmpty()) {
-            var bannerPatternRegistry = this.client.world.getRegistryManager().getOptional(RegistryKeys.BANNER_PATTERN);
+            var bannerPatternRegistry = this.client.world.getRegistryManager().getOrThrow(RegistryKeys.BANNER_PATTERN);
             BannerPatternsComponent.Builder bannerBuilder = new BannerPatternsComponent.Builder();
             for(BannerData.BannerPatternWithColor entry : elements.bannerComponents){
                 if(entry == null) continue;
-                RegistryEntry<BannerPattern> pattern = bannerPatternRegistry.get().getEntry(entry.pattern);
+                RegistryEntry<BannerPattern> pattern = bannerPatternRegistry.getEntry(entry.pattern);
                 bannerBuilder.add(pattern, entry.color);
             }
             int bannerX = elements.informationPanel.startX + elements.informationPanel.width - 48;

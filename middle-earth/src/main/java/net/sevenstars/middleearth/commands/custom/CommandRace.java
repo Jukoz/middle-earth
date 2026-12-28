@@ -11,7 +11,6 @@ import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.utils.ColorsME;
 import net.minecraft.command.CommandRegistryAccess;
@@ -85,17 +84,14 @@ public class CommandRace {
 
     private static int getTargetRace(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity targetPlayer = EntityArgumentType.getPlayer(context, PLAYER);
-        PlayerData playerData = StateSaverAndLoader.getPlayerState(targetPlayer);
-        if(playerData != null){
-            Identifier id = playerData.getRace();
-            if(id != null){
-                Race race = RaceLookup.getRace(context.getSource().getWorld(), id);
-                if(race != null){
-                    MutableText sourceText = Text.translatable("command.%s.race.get.target.success".formatted(MiddleEarth.MOD_ID), targetPlayer.getName(),
-                            race.getFullName().copyContentOnly().withColor(RACE_COLOR));
-                    context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
-                    return 0;
-                }
+        Identifier id = StateSaverAndLoader.getPlayerState(targetPlayer).getRace();
+        if(id != null){
+            Race race = RaceLookup.getRace(context.getSource().getWorld(), id);
+            if(race != null){
+                MutableText sourceText = Text.translatable("command.%s.race.get.target.success".formatted(MiddleEarth.MOD_ID), targetPlayer.getName(),
+                        race.getFullName().copyContentOnly().withColor(RACE_COLOR));
+                context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
+                return 0;
             }
         }
         MutableText sourceText = Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), targetPlayer.getName());

@@ -81,7 +81,6 @@ import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.items.weapons.SneakAttackProperty;
 import net.sevenstars.middleearth.item.utils.armor.ArmorModelsME;
 import net.sevenstars.middleearth.network.ClientNetworkHandlerME;
-import net.sevenstars.api.network.connections.ConnectionToServer;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.particles.custom.BiomeFogParticle;
 import net.sevenstars.middleearth.registries.AtlasesME;
@@ -101,7 +100,7 @@ public class MiddleEarthClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         AtlasesME.registerAtlas();
-        ClientNetworkHandlerME.register(new ConnectionToServer());
+        ClientNetworkHandlerME.register();
 
         KeyInputHandler.register();
         ClientTickEvents.END_CLIENT_TICK.register(OnboardingFactionScreenController::tickPendingMandatory);

@@ -13,11 +13,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
-import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.utils.ColorsME;
 
@@ -44,8 +42,6 @@ public class CommandInformation {
 
         ServerPlayerEntity source = context.getSource().getPlayer();
 
-        PlayerData data = StateSaverAndLoader.getPlayerState(source);
-
         Race race =  PlayerDataService.getPlayerRace(source, source.getEntityWorld());
         if(race != null)
             source.sendMessage(Text.literal("Race : ").append(Text.translatable(race.getTranslatableKey())));
@@ -68,8 +64,6 @@ public class CommandInformation {
 
     private static int getTargetInfo(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity targettedPlayer = EntityArgumentType.getPlayer(context, PLAYER);
-
-        PlayerData data = StateSaverAndLoader.getPlayerState(targettedPlayer);
 
         Race race =  PlayerDataService.getPlayerRace(targettedPlayer, targettedPlayer.getEntityWorld());
         if(race != null)

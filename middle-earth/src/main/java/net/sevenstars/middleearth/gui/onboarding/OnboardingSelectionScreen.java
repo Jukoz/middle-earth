@@ -57,7 +57,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
 
         if(canResetCharacter){
             ButtonWidget.PressAction resetCharacterAction = button -> {
-                var controller = new OnboardingFactionScreenController(this.player.getEntityWorld(), currentDelay, playerAttributes);
+                var controller = new OnboardingFactionScreenController(currentDelay, playerAttributes);
                 controller.open();
             };
             resetCharacterButton = ButtonWidget.builder(Text.of("reset_character"), resetCharacterAction).build();
@@ -66,7 +66,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
     }
 
     private void teleportPlayerToMiddleEarth() {
-        ClientPlayNetworking.send(new PacketTeleportToCurrentSpawn(false));
+        ClientPlayNetworking.send(PacketTeleportToCurrentSpawn.INSTANCE);
     }
 
     @Override

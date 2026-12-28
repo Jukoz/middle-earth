@@ -1,8 +1,6 @@
 package net.sevenstars.middleearth.world.dimension;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -96,26 +94,16 @@ public class DimensionRegistryME {
         return landing;
     }
 
-    public static void teleportPlayerToMe(PlayerEntity player, Vec3d coordinates, boolean setSpawnPoint, boolean welcomeNeeded){
-        if(!player.getEntityWorld().isClient()) {
-            RegistryKey<World> registryKey = ME_WORLD_KEY;
-            ServerWorld serverWorld = (ServerWorld) player.getEntityWorld();
-            if (serverWorld != null) {
+    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates, boolean setSpawnPoint, boolean welcomeNeeded){
+        ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
+        player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
 
-                player.teleportTo(new TeleportTarget(serverWorld.getServer().getWorld(ME_WORLD_KEY), coordinates, Vec3d.ZERO, 0, 0, new TeleportTarget.PostDimensionTransition() {
-                    @Override
-                    public void onTransition(Entity entity) {
-                        // idk
-                    }
-                }));
-                if(setSpawnPoint){
-                    ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(registryKey, BlockPos.ofFloored(coordinates), player.getYaw(), 0.0F), true);
-                    ((ServerPlayerEntity) player).setSpawnPoint(respawn, true);
-                }
-                if(welcomeNeeded)
-                    FactionUtil.sendOnFactionJoinMessage(player);
-            }
+        if(setSpawnPoint){
+            ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, BlockPos.ofFloored(coordinates), player.getYaw(), 0.0F), true);
+            player.setSpawnPoint(respawn, true);
         }
+        if(welcomeNeeded)
+            FactionUtil.sendOnFactionJoinMessage(player);
     }
 
     public static boolean isInMiddleEarth(World world){
@@ -126,21 +114,10 @@ public class DimensionRegistryME {
         return world.getRegistryKey().getValue().equals(OW_DIMENSION_ID);
     }
 
-    public static boolean teleportPlayerToOverworld(PlayerEntity player) {
-        if(!player.getEntityWorld().isClient()) {
-            RegistryKey<World> registryKey = OW_WORLD_KEY;
-            ServerWorld serverWorld = (ServerWorld) player.getEntityWorld();
-            BlockPos coordinate = PlayerDataService.getOriginOrDefault(player);
-
-            if (serverWorld != null) {
-                Vec3d coordinates = coordinate.toBottomCenterPos();
-                player.teleportTo(new TeleportTarget(serverWorld.getServer().getOverworld(), coordinates, Vec3d.ZERO, 0, 0, entity -> {
-                    // idk
-                }));
-                return true;
-            }
-        }
-        return false;
+    public static void teleportPlayerToOverworld(ServerPlayerEntity player) {
+        ServerWorld overworld = player.getEntityWorld().getServer().getOverworld();
+        Vec3d coordinates = PlayerDataService.getOriginOrDefault(player).toBottomCenterPos();
+        player.teleportTo(new TeleportTarget(overworld, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
     }
 
     /**

@@ -5,7 +5,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.world.World;
 import net.sevenstars.middleearth.event.KeyInputHandler;
 import net.sevenstars.middleearth.gui.utils.widgets.CustomWidget;
 import net.sevenstars.middleearth.network.packets.client2server.PacketTeleportToDynamicWorldCoordinate;
@@ -16,38 +15,30 @@ import org.joml.Vector2d;
 import java.awt.event.KeyEvent;
 
 public class MapScreenController {
-    private World world;
     private PlayerEntity player;
     private MapScreen screen;
     private boolean isInDimension;
     private boolean isFullscreen;
     private boolean hasTeleportPermission;
 
-    public MapScreenController(World world, PlayerEntity player) {
-        this.world = world;
+    public MapScreenController(PlayerEntity player) {
         this.player = player;
     }
 
-    public boolean open(boolean canTeleport) {
+    public void open(boolean canTeleport) {
         MinecraftClient mc = MinecraftClient.getInstance();
+        if(mc.currentScreen != null)
+            return;
 
-        if(world.isClient()) {
-            if (mc.currentScreen == null) {
-                screen = new MapScreen();
-                isInDimension = DimensionRegistryME.isInMiddleEarth(world);
-
-                hasTeleportPermission = canTeleport;
-                screen.playerIsInDimension = isInDimension;
-                screen.hasTeleportPermission = hasTeleportPermission;
-                screen.isFullscreen = false;
-
-                screen.playerBlockPos = player.getBlockPos();
-                screen.controller  = this;
-                mc.setScreen(screen);
-                return true;
-            }
-        }
-        return false;
+        screen = new MapScreen();
+        isInDimension = DimensionRegistryME.isInMiddleEarth(mc.world);
+        hasTeleportPermission = canTeleport;
+        screen.playerIsInDimension = isInDimension;
+        screen.hasTeleportPermission = hasTeleportPermission;
+        screen.isFullscreen = false;
+        screen.playerBlockPos = player.getBlockPos();
+        screen.controller = this;
+        mc.setScreen(screen);
     }
 
     private void teleportToCursor(double mouseX, double mouseY) {

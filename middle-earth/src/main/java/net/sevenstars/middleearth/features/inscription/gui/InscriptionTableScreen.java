@@ -28,7 +28,6 @@ import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
 import net.sevenstars.middleearth.features.inscription.InscriptionWord;
-import net.sevenstars.middleearth.features.inscription.network.InscriptionConfirmationPacket;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionWordUpdatePacket;
 
 import java.util.List;
@@ -136,7 +135,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
 
         this.confirmationButton = new WidgetArrowButtonPage(i + 204, j + 50, button -> {
             if (button instanceof WidgetArrowButtonPage && this.enchantment != null){
-                ClientPlayNetworking.send(new InscriptionConfirmationPacket());
+                this.client.interactionManager.clickButton(this.handler.syncId, InscriptionTableScreenHandler.CONFIRM_BUTTON_ID);
                 this.enchantText = Text.of(this.enchantment.value().description().getString());
             }
         });

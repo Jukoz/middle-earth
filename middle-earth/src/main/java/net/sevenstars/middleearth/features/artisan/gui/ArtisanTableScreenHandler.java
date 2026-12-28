@@ -4,7 +4,6 @@ import net.sevenstars.middleearth.features.artisan.ArtisanBlocks;
 import net.sevenstars.middleearth.features.artisan.ArtisanScreenHandlers;
 
 import com.google.common.collect.Lists;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.screen.*;
@@ -12,7 +11,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.sevenstars.middleearth.common.recipe.MultipleStackRecipeInput;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.ArtisanDataComponent;
-import net.sevenstars.middleearth.features.artisan.network.ArtisanIndexPacket;
 import net.sevenstars.middleearth.features.artisan.network.ArtisanRecipePacket;
 import net.sevenstars.middleearth.features.artisan.recipe.ArtisanRecipe;
 import net.sevenstars.middleearth.recipe.RecipesME;
@@ -147,12 +145,6 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         this.contentsChangedListener.run();
     }
 
-    public void setSelectedRecipe(int index) {
-        selectedRecipe.set(index);
-        ArtisanIndexPacket anvilIndexPacket = new ArtisanIndexPacket(index, this.syncId);
-        ClientPlayNetworking.send(anvilIndexPacket);
-    }
-
     private int getExperience(World world) {
         return ArtisanTableScreenHandler.this.xp;
     }
@@ -162,8 +154,9 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     }
 
     public boolean onButtonClick(PlayerEntity player, int id) {
+        if (!this.isInBounds(id)) return false;
         // The server doesn't send an unchanged result again, so a second click must not clear it here
-        if (this.isInBounds(id) && id != this.selectedRecipe.get()) {
+        if (id != this.selectedRecipe.get()) {
             this.selectedRecipe.set(id);
             this.populateResult(player);
         }
@@ -185,11 +178,6 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
             return;
         }
         this.updateInput();
-    }
-
-    public void updateIndex(int index){
-        this.selectedRecipe.set(index);
-        this.populateResult(this.playerEntity);
     }
 
     public void changeTab(String shapeId) {

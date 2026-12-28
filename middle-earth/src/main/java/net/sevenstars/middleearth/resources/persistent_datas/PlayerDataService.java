@@ -32,12 +32,10 @@ public class PlayerDataService {
     }
     public static boolean playerPassedOnboarding(PlayerEntity player){
         PlayerData playerData = getPlayerData(player);
-        if(playerData == null) return false;
         return !(playerData.getFaction() == null || playerData.getSpawn() == null);
     }
     public static Faction getPlayerFaction(PlayerEntity player, World world){
         PlayerData playerData = getPlayerData(player);
-        if(playerData == null) return null;
         Identifier factionId = playerData.getFaction();
         if(factionId == null) return null;
         try{
@@ -58,7 +56,6 @@ public class PlayerDataService {
     }
     public static Race getPlayerRace(PlayerEntity player, World world){
         PlayerData playerData = getPlayerData(player);
-        if(playerData == null) return null;
         Identifier raceId = playerData.getRace();
         if(raceId == null) return null;
         try{

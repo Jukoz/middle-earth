@@ -67,20 +67,6 @@ public class BipedEntityModelMixin {
             this.leftArm.pitch = pitch - 0.2f;
             this.rightArm.yaw = -0.35f;
             this.leftArm.yaw = 0.8f;
-            // TODO: Fix me later
-        //} else if((itemStack.getItem() instanceof ReachWeaponItem && (((ReachWeaponItem) itemStack.getItem()).type == ModWeaponTypes.SPEAR))) {
-        //    if(!entity.isUsingItem() && entity instanceof PlayerEntity playerEntity) {
-        //        int afkTime = PlayerMovementData.readAFK((IEntityDataSaver) playerEntity);
-        //        if(afkTime > 60) {
-        //            if (rightHand) this.rightArm.pitch = VERTICAL_ANGLE;
-        //            else this.leftArm.pitch = VERTICAL_ANGLE;
-        //        }
-        //    } else if(entity instanceof MobEntity mob) {
-        //        if (mob.isAiDisabled()) {
-        //            if (rightHand) this.rightArm.pitch = VERTICAL_ANGLE;
-        //            else this.leftArm.pitch = VERTICAL_ANGLE;
-        //        }
-        //    }
         } else if (itemStack.getItem() == WeaponItemsME.HELD_BANNER) {
             if (rightHand) this.rightArm.pitch = VERTICAL_ANGLE;
             else this.leftArm.pitch = VERTICAL_ANGLE;

@@ -1,17 +1,17 @@
 package net.sevenstars.middleearth.network.packets.client2server;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.api.network.contexts.ServerPacketContext;
-import net.sevenstars.api.network.packets.ClientToServerPacket;
 import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
-public class PacketTeleportToDynamicWorldCoordinate extends ClientToServerPacket<PacketTeleportToDynamicWorldCoordinate> {
+public class PacketTeleportToDynamicWorldCoordinate implements CustomPayload {
     public static final Id<PacketTeleportToDynamicWorldCoordinate> ID = new Id<>(Identifier.of(MiddleEarth.MOD_ID, "packet_teleport_dynamic_world_coordinate"));
     public static final PacketCodec<RegistryByteBuf, PacketTeleportToDynamicWorldCoordinate> CODEC = PacketCodec.tuple(
             PacketCodecs.DOUBLE, p -> p.xCoordinate,
@@ -30,18 +30,10 @@ public class PacketTeleportToDynamicWorldCoordinate extends ClientToServerPacket
         return ID;
     }
 
-    @Override
-    public PacketCodec<RegistryByteBuf, PacketTeleportToDynamicWorldCoordinate> streamCodec() {
-        return CODEC;
-    }
-
-    @Override
-    public void process(ServerPacketContext context) {
-        context.player().getEntityWorld().getServer().execute(() -> {
-            if(!PermissionsME.checkMapTeleport(context.player()))
-                return;
-            Vec3d coordinates = new Vec3d(xCoordinate, DimensionRegistryME.getDimensionHeight((int)xCoordinate, (int)zCoordinate).y, zCoordinate);
-            DimensionRegistryME.teleportPlayerToMe(context.player(), coordinates, false, false);
-        });
+    public void process(ServerPlayNetworking.Context context) {
+        if(!PermissionsME.checkMapTeleport(context.player()))
+            return;
+        Vec3d coordinates = new Vec3d(xCoordinate, DimensionRegistryME.getDimensionHeight((int)xCoordinate, (int)zCoordinate).y, zCoordinate);
+        DimensionRegistryME.teleportPlayerToMe(context.player(), coordinates, false, false);
     }
 }

@@ -433,26 +433,18 @@ public class CommandSpawn {
             return 0;
 
         ServerPlayerEntity player = context.getSource().getPlayer();
-        if(DimensionRegistryME.teleportPlayerToOverworld(player)){
-            MutableText sourceText = Text.translatable("command.%s.teleport.spawn.overworld.success".formatted(MiddleEarth.MOD_ID));
-            context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
-            return 0;
-        }
-        MutableText sourceText = Text.translatable("command.%s.teleport.spawn.overworld.error".formatted(MiddleEarth.MOD_ID));
-        context.getSource().sendMessage(sourceText.withColor(ColorsME.WARNING.color));
+        DimensionRegistryME.teleportPlayerToOverworld(player);
+        MutableText sourceText = Text.translatable("command.%s.teleport.spawn.overworld.success".formatted(MiddleEarth.MOD_ID));
+        context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
         return 0;
     }
 
     private static int teleportPlayerToSpawnOverworld(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity player = EntityArgumentType.getPlayer(context, PLAYER);
 
-        if(DimensionRegistryME.teleportPlayerToOverworld(player)){
-            MutableText sourceText = Text.translatable("command.%s.teleport.player.spawn.overworld.success".formatted(MiddleEarth.MOD_ID), player.getName(), player.getX(), player.getY(), player.getZ());
-            context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
-            return 0;
-        }
-        MutableText sourceText = Text.translatable("command.%s.teleport.player.spawn.overworld.no_spawn".formatted(MiddleEarth.MOD_ID), player.getName());
-        context.getSource().sendMessage(sourceText.withColor(ColorsME.WARNING.color));
+        DimensionRegistryME.teleportPlayerToOverworld(player);
+        MutableText sourceText = Text.translatable("command.%s.teleport.player.spawn.overworld.success".formatted(MiddleEarth.MOD_ID), player.getName(), player.getX(), player.getY(), player.getZ());
+        context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
         return 0;
     }
 

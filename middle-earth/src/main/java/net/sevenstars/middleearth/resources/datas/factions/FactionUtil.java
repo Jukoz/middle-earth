@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.resources.datas.factions;
 
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -118,7 +117,7 @@ public class FactionUtil {
         CommandUtils.sendAllCommands(player, commands);
     }
 
-    public static void sendOnFactionJoinMessage(PlayerEntity player) {
+    public static void sendOnFactionJoinMessage(ServerPlayerEntity player) {
         Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
         if(faction == null){
             MiddleEarth.LOGGER.logError("Couldn't find faction");
@@ -127,10 +126,10 @@ public class FactionUtil {
 
 
         MutableText targetText = Text.translatable("event.%s.join.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-        ((ServerPlayerEntity) player).networkHandler.sendPacket(
+        player.networkHandler.sendPacket(
             new TitleS2CPacket(Text.of(""))
         );
-        ((ServerPlayerEntity) player).networkHandler.sendPacket(
+        player.networkHandler.sendPacket(
                 new SubtitleS2CPacket(targetText.withColor(ColorsME.SUCCESS.color))
         );
 

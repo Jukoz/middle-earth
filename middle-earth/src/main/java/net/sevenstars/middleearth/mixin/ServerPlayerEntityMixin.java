@@ -18,8 +18,6 @@ import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.utils.IEntityDataSaver;
-import net.sevenstars.middleearth.utils.PlayerMovementData;
 import net.sevenstars.middleearth.world.StartInMiddleEarth;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
@@ -99,11 +97,6 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
     @Override
     public boolean isCreative() {
         return this.interactionManager.getGameMode() == GameMode.CREATIVE;
-    }
-
-    @Inject(method = "tick", at = @At("HEAD"))
-    public void tick(CallbackInfo ci) {
-        PlayerMovementData.addAFKTime((IEntityDataSaver) this,1);
     }
 
     // While steering a cave troll the troll does the hitting

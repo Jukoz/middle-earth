@@ -1,21 +1,17 @@
 package net.sevenstars.middleearth.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
-import net.sevenstars.middleearth.utils.IEntityDataSaver;
-import net.sevenstars.middleearth.utils.PlayerMovementData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.player.ItemCooldownManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
@@ -26,7 +22,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntity.class)
@@ -66,23 +61,6 @@ public abstract class PlayerEntityMixin extends LivingEntity {
             }
         }
         return newDamage;
-    }
-
-    @Inject(method = "tick", at = @At("HEAD"))
-    public void tick(CallbackInfo ci) {
-        PlayerMovementData.addAFKTime((IEntityDataSaver) this,1);
-    }
-
-    @Inject(method = "travel", at = @At("HEAD"))
-    public void travel(CallbackInfo ci, @Local Vec3d movementInput) {
-        if(movementInput.length() > 0.01f) {
-            PlayerMovementData.resetAFK((IEntityDataSaver) this);
-        }
-    }
-
-    @Inject(method = "resetTicksSinceLastAttack", at = @At("HEAD"))
-    public void resetTicksSinceLastAttack(CallbackInfo ci) {
-        PlayerMovementData.resetAFK((IEntityDataSaver) this);
     }
 
     // While steering a cave troll the troll does the hitting

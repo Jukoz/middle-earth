@@ -1,14 +1,14 @@
 package net.sevenstars.middleearth.network.packets.client2server;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
-import net.sevenstars.api.network.contexts.ServerPacketContext;
-import net.sevenstars.api.network.packets.ClientToServerPacket;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.item.items.StarlightPhialItem;
@@ -24,7 +24,7 @@ import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 import java.util.Optional;
 
-public class PacketConfirmOnboarding extends ClientToServerPacket<PacketConfirmOnboarding>
+public class PacketConfirmOnboarding implements CustomPayload
 {
     public static final Id<PacketConfirmOnboarding> ID = new Id<>(Identifier.of(MiddleEarth.MOD_ID, "packet_confirm_onboarding"));
 
@@ -51,18 +51,8 @@ public class PacketConfirmOnboarding extends ClientToServerPacket<PacketConfirmO
         return ID;
     }
 
-    @Override
-    public PacketCodec<RegistryByteBuf, PacketConfirmOnboarding> streamCodec() {
-        return CODEC;
-    }
-
-    @Override
-    public void process(ServerPacketContext context) {
+    public void process(ServerPlayNetworking.Context context) {
         ServerPlayerEntity player = context.player();
-        player.getEntityWorld().getServer().execute(() -> confirm(player));
-    }
-
-    private void confirm(ServerPlayerEntity player) {
         if(PlayerDataService.playerPassedOnboarding(player) && !FactionUtil.canReset(player)) {
             MiddleEarth.LOGGER.logWarn("PacketConfirmOnboarding::<%s> already has a faction and resets are off".formatted(player.getName().getString()));
             return;
