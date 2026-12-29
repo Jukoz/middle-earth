@@ -22,7 +22,7 @@ public class NpcJobs {
     public static final RegistryKey<NpcJob> SMITH = key("smith");
     public static final RegistryKey<NpcJob> COOK = key("cook");
     public static final RegistryKey<NpcJob> POTTER = key("potter");
-    // Doesn't fell trees or work a log pile. Logs it cuts go on the wood pile
+    // Works a wood pile, not a stack of logs. With none near it goes for a tree
     public static final RegistryKey<NpcJob> WOODCUTTER = key("woodcutter");
     public static final RegistryKey<NpcJob> MINER = key("miner");
     public static final RegistryKey<NpcJob> BEEKEEPER = key("beekeeper");

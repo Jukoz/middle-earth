@@ -31,7 +31,7 @@ import java.util.Set;
 public class Duties {
     // With the seconds it stays there, and the blocks and the tool of an errand done to a block
     public enum Kind {
-        ROUND(8), TRADE(30), CHORE(25, BlockTagsME.NPC_CHORES, Items.AIR), GATHER(25, BlockTagsME.NPC_FORAGE, Items.AIR), CHOP(40, BlockTags.LOGS, Items.IRON_AXE),
+        ROUND(8), TRADE(30), TEND(30), CHORE(25, BlockTagsME.NPC_CHORES, Items.AIR), GATHER(25, BlockTagsME.NPC_FORAGE, Items.AIR), CHOP(40, BlockTags.LOGS, Items.IRON_AXE),
         FISH(60), HUNT(40), HAUL(3), SIT(90), MEET(40), MOURN(20);
 
         private final int stay;
@@ -46,10 +46,6 @@ public class Duties {
             this.stay = stay;
             this.blocks = blocks;
             this.tool = tool;
-        }
-
-        Item tool() {
-            return tool;
         }
 
         boolean isDoneTo(BlockState state) {
@@ -73,8 +69,7 @@ public class Duties {
     private static final EntityAttributeModifier WATCHFUL = new EntityAttributeModifier(MiddleEarth.id("watchful"), NpcSchedule.GUARD_SIGHT_RADIUS - NpcEntity.BASE_SIGHT, EntityAttributeModifier.Operation.ADD_VALUE);
 
     private Optional<Stop> stop = Optional.empty();
-    // The stations it works at this shift, empty until it looks for them
-    private List<BlockPos> workplace = List.of();
+    private final Stations stations = new Stations();
     // Where one of its own fell, until it sets out for there
     private Optional<BlockPos> fallen = Optional.empty();
     // Whom its mourning stop is for, of no meaning at any other stop
@@ -114,8 +109,9 @@ public class Duties {
 
     // The tool for the block there, which can be gone or another since it was chosen
     public Optional<Item> tool(NpcEntity npc, BlockState state) {
-        if(doing(Kind.TRADE))
-            return trade(npc).filter(work -> Stations.stands(work, state)).map(NpcJob.Work::tool);
+        // An animal can stand in any cell, and have walked off, which its worker sees when it gets there
+        if(doing(Kind.TRADE, Kind.TEND))
+            return trade(npc).filter(work -> doing(Kind.TEND) || state.isIn(work.station())).map(NpcJob.Work::tool);
         return stop.filter(found -> found.kind.isDoneTo(state)).map(found -> found.kind.tool);
     }
 
@@ -176,7 +172,7 @@ public class Duties {
     }
 
     private void reset() {
-        workplace = List.of();
+        stations.clear();
         setOff(Optional.empty(), 0);
     }
 
@@ -186,25 +182,11 @@ public class Duties {
             return Pastimes.pastime(world, npc);
         if(npc.isGuard())
             return Spots.reachable(npc, Spots.grounds(world, npc), Kind.ROUND);
-        return trade(npc).flatMap(work -> station(world, npc, work)).or(() -> done.flatMap(errand -> Errands.haul(world, npc, errand))).or(() -> Errands.errand(world, npc));
+        return trade(npc).flatMap(work -> stations.next(world, npc, work)).or(() -> done.flatMap(errand -> Errands.haul(world, npc, errand))).or(() -> Errands.errand(world, npc));
     }
 
     private static Optional<NpcJob.Work> trade(NpcEntity npc) {
         return npc.identity().job().flatMap(job -> job.value().work());
-    }
-
-    // Another of its workplace, one nobody else is bound for if there is any, or the same one again. With none left it looks for a new workplace the next time
-    private Optional<Stop> station(ServerWorld world, NpcEntity npc, NpcJob.Work work) {
-        Set<BlockPos> taken = Spots.taken(Spots.others(world, npc, Spots.BOUND));
-        // Animals walk about
-        if(workplace.isEmpty() || work.stalls())
-            workplace = Stations.workplace(world, npc, work);
-        List<BlockPos> stations = Util.copyShuffled(workplace.stream().filter(station -> Stations.stands(work, world.getBlockState(station))), npc.getRandom());
-        stations.sort(Comparator.comparing((BlockPos station) -> taken.contains(station)).thenComparing(station -> place().filter(station::equals).isPresent()));
-        Optional<Stop> next = Stations.reachable(npc, work, stations).map(station -> new Stop(station, Kind.TRADE));
-        if(next.isEmpty())
-            workplace = List.of();
-        return next;
     }
 
     private static void setGuarding(NpcEntity npc, boolean on) {
@@ -219,7 +201,7 @@ public class Duties {
 
     // Floors in a loose ring round the one who fell that nobody else is bound for, those clear of the others first
     private static List<BlockPos> ring(ServerWorld world, NpcEntity npc, BlockPos centre) {
-        Set<BlockPos> taken = Spots.taken(Spots.others(world, npc, Spots.BOUND));
+        Set<BlockPos> taken = Spots.taken(Spots.others(world, npc));
         List<BlockPos> floors = Util.copyShuffled(BlockPos.stream(centre.add(-RING, -1, -RING), centre.add(RING, 1, RING)).map(BlockPos::toImmutable)
                 .filter(spot -> !spot.isWithinDistance(centre, RING - 1) && !taken.contains(spot) && Spots.onWholeFloor(world, spot)
                         && world.getBlockState(spot).getCollisionShape(world, spot).isEmpty()), npc.getRandom());

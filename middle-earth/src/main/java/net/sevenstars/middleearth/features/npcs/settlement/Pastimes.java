@@ -9,7 +9,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.block.special.SeatBlock;
-import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.utils.ItemTagsME;
 
@@ -58,7 +57,7 @@ public class Pastimes {
     private static List<BlockPos> seats(ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.household().bed().orElseThrow();
         boolean rains = Spots.rains(world, npc);
-        List<BlockPos> seats = Spots.markers(world, npc, NpcBlocks.SEATS);
+        List<BlockPos> seats = Spots.seats(world, npc);
         seats.removeIf(seat -> rains && (!seat.isWithinDistance(bed, INDOORS) || world.hasRain(seat.up())));
         return free(world, npc, seats).stream().filter(seat -> SeatBlock.isFree(world, seat)).toList();
     }
@@ -74,7 +73,7 @@ public class Pastimes {
 
     // Those nobody else is bound for, in its own order of liking. Every other time the ones beside somebody at leisure come first, which can be out of its reach
     private static List<BlockPos> free(ServerWorld world, NpcEntity npc, List<BlockPos> spots) {
-        List<NpcEntity> others = Spots.others(world, npc, Spots.BOUND);
+        List<NpcEntity> others = Spots.others(world, npc);
         Set<BlockPos> taken = Spots.taken(others);
         BlockPos bed = npc.household().bed().orElseThrow();
         List<BlockPos> free = spots.stream().filter(spot -> !taken.contains(spot)).sorted(Comparator.comparingLong(spot -> MathHelper.hashCode(spot.subtract(bed)))).collect(Collectors.toList());

@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.Tameable;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -15,10 +16,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -45,14 +45,14 @@ public class Errands {
             Duties.Kind.HUNT, (world, npc) -> Util.copyShuffled(prey(npc, new Box(npc.household().bed().orElseThrow()).expand(REACH)).stream().map(Entity::getBlockPos), npc.getRandom()),
             Duties.Kind.MEET, Pastimes::square);
 
-    // The first kind, in a random order but one done with its trade's tool before the others, with any place here that nobody else is bound for. If it can walk to none of the few it tries it looks again later, as each try is a path search
+    // The first kind, in a random order but for a woodcutter, who goes for a tree before anything else, with any place here that nobody else is bound for. If it can walk to none of the few it tries it looks again later, as each try is a path search
     static Optional<Duties.Stop> errand(ServerWorld world, NpcEntity npc) {
         // In the rain only about the house
         Set<Duties.Kind> kinds = Spots.rains(world, npc) ? Set.of(Duties.Kind.CHORE) : PLACES.keySet();
-        Set<BlockPos> taken = Spots.taken(Spots.others(world, npc, Spots.BOUND));
+        Set<BlockPos> taken = Spots.taken(Spots.others(world, npc));
         List<Duties.Kind> order = Util.copyShuffled(kinds.stream(), npc.getRandom());
-        Optional<Item> tool = npc.identity().job().flatMap(job -> job.value().work()).map(NpcJob.Work::tool);
-        order.sort(Comparator.comparing(kind -> !tool.equals(Optional.of(kind.tool()))));
+        if(npc.identity().job().filter(job -> job.matchesKey(NpcJobs.WOODCUTTER)).isPresent() && order.remove(Duties.Kind.CHOP))
+            order.addFirst(Duties.Kind.CHOP);
         for(Duties.Kind kind : order) {
             List<BlockPos> places = PLACES.get(kind).apply(world, npc).stream().filter(place -> !taken.contains(place)).toList();
             if(places.isEmpty())
@@ -60,7 +60,7 @@ public class Errands {
             if(kind != Duties.Kind.HUNT)
                 return Spots.reachable(npc, places, kind);
             // It stands where its prey is in range, which somebody else can be bound for
-            return Spots.firstPath(npc, places, SHOT).map(path -> new Duties.Stop(path.getEnd().getBlockPos(), kind)).filter(stop -> !taken.contains(stop.pos()));
+            return Spots.firstPath(npc, places, SHOT, Path::reachesTarget).map(path -> new Duties.Stop(path.getEnd().getBlockPos(), kind)).filter(stop -> !taken.contains(stop.pos()));
         }
         return Optional.empty();
     }
@@ -71,7 +71,7 @@ public class Errands {
         Optional<Item> load = switch(done.kind()) {
             case GATHER, CHOP -> Optional.of(state.getBlock().asItem()).filter(item -> done.kind().isDoneTo(state) && item != Items.AIR);
             case FISH -> Optional.of(Items.COD);
-            case CHORE, HUNT, HAUL, MEET, MOURN, SIT, TRADE, ROUND -> Optional.empty();
+            case CHORE, HUNT, HAUL, MEET, MOURN, SIT, TRADE, TEND, ROUND -> Optional.empty();
         };
         return load.map(item -> new Duties.Stop(npc.household().bed().orElseThrow(), Duties.Kind.HAUL, Optional.of(item)));
     }

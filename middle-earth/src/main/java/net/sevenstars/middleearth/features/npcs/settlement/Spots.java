@@ -11,7 +11,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.poi.PointOfInterestStorage;
-import net.minecraft.world.poi.PointOfInterestType;
+import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
@@ -22,35 +22,36 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 // What there is to go to round a resident's bed, and whether it can walk there
 public class Spots {
     // Spots a way is looked for to, each a search
     static final int TRIES = 4;
-    // Longest way to one, in blocks, and how far from the bed a marker can be. One further off is gone to from a spot between
+    // Longest way to one, in blocks, and how far from the bed a seat can be
     static final int LONGEST = 96;
-    // A marker can be the longest way from the bed, and one bound for it that far beyond
-    static final int BOUND = 2 * LONGEST;
+    // A seat can be the longest way from the bed, and one bound for it that far beyond
+    private static final int BOUND = 2 * LONGEST;
     private static final int SAMPLES = 128;
 
     static Optional<StructureStart> site(ServerWorld world, BlockPos bed) {
         return Optional.of(world.getStructureAccessor().getStructureContaining(bed, entry -> true)).filter(StructureStart::hasChildren);
     }
 
-    // Each block of the kind in its site, or with no structure each within the longest way of the bed
-    static List<BlockPos> markers(ServerWorld world, NpcEntity npc, PointOfInterestType kind) {
+    // The seats in its site, or with no structure those within the longest way of the bed
+    static List<BlockPos> seats(ServerWorld world, NpcEntity npc) {
         BlockPos bed = npc.household().bed().orElseThrow();
         Optional<StructureStart> site = site(world, bed);
-        return world.getPointOfInterestStorage().getPositions(type -> type.value() == kind,
+        return world.getPointOfInterestStorage().getPositions(type -> type.value() == NpcBlocks.SEATS,
                 // By column: a road follows the ground out of its box
                 pos -> world.isPosLoaded(pos) && site.filter(start -> !start.getBoundingBox().intersectsXZ(pos.getX(), pos.getZ(), pos.getX(), pos.getZ())).isEmpty(),
                 bed, LONGEST, PointOfInterestStorage.OccupationStatus.ANY).collect(Collectors.toList());
     }
 
-    // Within the distance of its bed
-    static List<NpcEntity> others(ServerWorld world, NpcEntity npc, int distance) {
-        return world.getEntitiesByClass(NpcEntity.class, new Box(npc.household().bed().orElseThrow()).expand(distance), other -> other != npc);
+    // All who can be bound for the same places
+    static List<NpcEntity> others(ServerWorld world, NpcEntity npc) {
+        return world.getEntitiesByClass(NpcEntity.class, new Box(npc.household().bed().orElseThrow()).expand(BOUND), other -> other != npc);
     }
 
     // Where they are bound. One that flees keeps its place
@@ -101,15 +102,15 @@ public class Spots {
     }
 
     static Optional<Duties.Stop> reachable(NpcEntity npc, List<BlockPos> places, Duties.Kind kind) {
-        return firstPath(npc, places, 1).map(path -> new Duties.Stop(path.getTarget(), kind));
+        return firstPath(npc, places, 1, Path::reachesTarget).map(path -> new Duties.Stop(path.getTarget(), kind));
     }
 
-    // To within the distance of the first of a few places it can walk to
-    static Optional<Path> firstPath(NpcEntity npc, List<BlockPos> places, int distance) {
+    // The first way found to one of a few places, searched to within the distance and ending where it should
+    static Optional<Path> firstPath(NpcEntity npc, List<BlockPos> places, int distance, Predicate<Path> arrives) {
         for(BlockPos place : places.subList(0, Math.min(TRIES, places.size()))) {
             // Unlike the search without a length, this one does not move a solid target up
             Path path = npc.getNavigation().findPathTo(place, distance, LONGEST);
-            if(path != null && path.reachesTarget())
+            if(path != null && arrives.test(path))
                 return Optional.of(path);
         }
         return Optional.empty();

@@ -12,7 +12,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.NpcSchedule;
+import net.sevenstars.middleearth.features.npcs.settlement.Duties;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -69,9 +69,9 @@ public class WorkGoal extends BoutGoal {
         return npc.getRandom().nextInt(RUN) == 0 ? npc.getRandom().nextBetween(REST, REST_MAX) : QUICK;
     }
 
-    // Only a trade's place can be a stall: a cell with nothing to bump into, air or water or grass. Null with no animal about
+    // The animal can stand in a cell that holds a block. Null with no animal about
     private @Nullable BlockPos struck(World world, BlockPos place) {
-        if(!NpcSchedule.atTrade(npc) || !world.getBlockState(place).getCollisionShape(world, place).isEmpty())
+        if(!npc.duties().doing(Duties.Kind.TEND) || !world.getBlockState(place).getCollisionShape(world, place).isEmpty())
             return place;
         return world.getEntitiesByClass(AnimalEntity.class, new Box(place).expand(STALL_REACH), Entity::isAlive).isEmpty() ? null : place.down();
     }

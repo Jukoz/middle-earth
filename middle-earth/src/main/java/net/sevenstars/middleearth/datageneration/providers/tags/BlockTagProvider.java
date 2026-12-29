@@ -81,7 +81,7 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
         valueLookupBuilder(BlockTagsME.NPC_CHORES)
                 .add(Blocks.BARREL, StorageBlocks.THIN_BARREL, Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.COMPOSTER, Blocks.CRAFTING_TABLE);
         Block[] pots = {DecorativeBlockRegistryME.FAT_POT, DecorativeBlockRegistryME.BROWN_FAT_POT, DecorativeBlockRegistryME.GRAY_FAT_POT};
-        valueLookupBuilder(BlockTagsME.FARMER_STATIONS).add(Blocks.FARMLAND).addOptionalTag(BlockTagsME.FARMLANDS);
+        valueLookupBuilder(BlockTagsME.FARMER_STATIONS).addOptionalTag(BlockTagsME.FARMLANDS);
         valueLookupBuilder(BlockTagsME.BAKER_STATIONS).add(Blocks.SMOKER);
         valueLookupBuilder(BlockTagsME.SMITH_STATIONS).add(SmithingBlocks.FORGE, Blocks.GRINDSTONE, SmithingBlocks.TREATED_ANVIL, SmithingBlocks.DWARVEN_TREATED_ANVIL,
                 SmithingBlocks.ELVEN_TREATED_ANVIL, SmithingBlocks.ORCISH_TREATED_ANVIL).addOptionalTag(BlockTags.ANVIL);

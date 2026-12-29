@@ -40,7 +40,7 @@ import java.util.UUID;
 public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
-    // One on its rounds may chase round its bed as well as round where it is bound, so the length of that way comes on top
+    // One that leaves a seat can be the longest way from its bed, so that length comes on top
     private static final int LOST_RADIUS = Spots.LONGEST + NpcSchedule.CHASE_RADIUS + 32;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;

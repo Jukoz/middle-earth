@@ -115,7 +115,7 @@ public class NpcSchedule {
 
     // In hiding, or out of the rain unless it is on guard or works at its stations. Wading is not rain
     public static boolean takesShelter(NpcEntity npc) {
-        return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !atTrade(npc) && !onShift(npc);
+        return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !npc.duties().doing(Duties.Kind.TRADE, Duties.Kind.TEND) && !onShift(npc);
     }
 
     // Due in bed. An alarm keeps a commoner up, while a fighter is woken by its target. Nobody rests before they have been to one who fell
@@ -130,11 +130,6 @@ public class NpcSchedule {
 
     public static boolean onShift(NpcEntity npc) {
         return npc.isGuard() && activity(npc) == Activity.WORK;
-    }
-
-    // At a station of its trade, or on the way there
-    public static boolean atTrade(NpcEntity npc) {
-        return npc.duties().doing(Duties.Kind.TRADE);
     }
 
     // Where it should be at now, not fighting
@@ -201,7 +196,12 @@ public class NpcSchedule {
     }
 
     public static boolean atStation(NpcEntity npc, BlockPos station) {
-        return npc.getBlockPos().isWithinDistance(station, STATION_RADIUS);
+        return atStation(npc.getBlockPos(), station);
+    }
+
+    // For one standing in the cell
+    public static boolean atStation(BlockPos cell, BlockPos station) {
+        return cell.isWithinDistance(station, STATION_RADIUS);
     }
 
     // Standing or sitting at the place it should be at now
