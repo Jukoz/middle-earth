@@ -51,7 +51,7 @@ public class MEWallTorchBlock extends WallTorchBlock {
     }
 
     protected static void setLit(WorldAccess world, BlockState state, BlockPos pos, boolean lit) {
-        world.setBlockState(pos, state.cycle(LIT), 2 | 3);
+        world.setBlockState(pos, state.with(LIT, lit), 2 | 3);
         if(lit){
             world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.5F, 1.0F);
         }

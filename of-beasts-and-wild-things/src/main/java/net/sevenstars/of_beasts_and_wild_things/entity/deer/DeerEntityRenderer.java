@@ -3,6 +3,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.deer;
 import com.google.common.collect.Maps;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -40,5 +41,11 @@ public class DeerEntityRenderer extends MobEntityRenderer<DeerEntity, DeerEntity
         super.updateRenderState(deerEntity, deerEntityRenderState, f);
         deerEntityRenderState.variant = deerEntity.getVariant();
         deerEntityRenderState.isRunning = deerEntity.getPose().equals(EntityPose.SHOOTING);
+    }
+
+    // The model has no baby version, so shrink it like the hitbox and the shadow
+    @Override
+    protected void scale(DeerEntityRenderState state, MatrixStack matrices) {
+        matrices.scale(state.ageScale, state.ageScale, state.ageScale);
     }
 }

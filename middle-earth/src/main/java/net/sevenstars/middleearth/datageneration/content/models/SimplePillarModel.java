@@ -10,6 +10,8 @@ public class SimplePillarModel {
 
     public record StonePillar(Block base, Block origin) {}
 
+    public record CarvedWindow(Block block, Block verticalSlab, Block origin) {}
+
     public static List<Pillar> blocks = new ArrayList<>() {
         {
         }
@@ -21,7 +23,7 @@ public class SimplePillarModel {
         }
     };
 
-    public static List<StonePillar> carvedWindows = new ArrayList<>() {
+    public static List<CarvedWindow> carvedWindows = new ArrayList<>() {
         {
 
         }

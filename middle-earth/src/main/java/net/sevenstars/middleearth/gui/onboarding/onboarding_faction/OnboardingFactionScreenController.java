@@ -5,23 +5,19 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.registry.Registry;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
-import net.sevenstars.middleearth.network.packets.client2server.*;
+import net.sevenstars.middleearth.network.packets.client2server.PacketConfirmOnboarding;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -33,25 +29,25 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler
 import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceStatTooltip;
+import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
+import org.joml.Vector3i;
 
 import java.util.*;
 
 public class OnboardingFactionScreenController {
-    public static OnboardingFactionScreenController INSTANCE;
-    private static OnboardingFactionScreenController pendingMandatory;
-    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".onboarding_faction_screen");
-    private static final float DEFAULT_DELAY = 3;
+    private static OnboardingFactionScreenController limboController;
 
     World world;
     OnboardingFactionScreen screen;
     OnboardingFactionScreenService service;
     private float currentDelay;
+    // Only in limbo, elsewhere the screen closes on confirm
+    private boolean confirmSent;
     private boolean shouldBeDetailed;
-    private boolean mandatory;
 
-    private HashMap<DispositionType, List<Faction>> factions;
+    private Map<DispositionType, List<Faction>> factions;
 
     private DispositionType selectedDispositionType;
     private Faction selectedFaction;
@@ -67,12 +63,8 @@ public class OnboardingFactionScreenController {
         this.world = world;
         this.currentDelay = delay;
         this.service = new OnboardingFactionScreenService(world);
-        INSTANCE = this;
         this.playerAttributes = playerAttributes;
         setupInitialDatas();
-    }
-    public static OnboardingFactionScreenController getInstance(){
-        return INSTANCE;
     }
 
     public void open(){
@@ -85,46 +77,35 @@ public class OnboardingFactionScreenController {
             screen.elements.mapWidget.isForcingTargetMovement = true;
             setDisposition(factions.keySet().stream().findFirst().orElse(DispositionType.GOOD));
         }
-        screen.elements.spawnConfirmButton.active = currentDelay == 0;
+        updateConfirmButton();
 
         updateScreenInformation();
     }
 
-    // Wait for the loading screen to close, or it replaces ours
-    public void openMandatory(){
-        mandatory = true;
-        reopenWhenNoScreen();
+    // Limbo has nothing else in it, so they can't leave without picking
+    public boolean isMandatory(){
+        return DimensionRegistryME.isInLimbo(world);
     }
 
-    public void reopenWhenNoScreen(){
-        pendingMandatory = this;
+    // Opens once no other screen is up, and again whenever another one closes
+    public void keepOpen(){
+        if(limboController == null || limboController.world != world)
+            limboController = this;
+        else // The server refused or asked again, what they had selected stays
+            limboController.confirmSent = false;
     }
 
-    public static void tickPendingMandatory(MinecraftClient client){
-        if(pendingMandatory == null)
-            return;
-        if(client.player == null){
-            pendingMandatory = null;
+    public static void keepOpenInLimbo(MinecraftClient client){
+        if(limboController == null || limboController.world != client.world){
+            limboController = null;
             return;
         }
-        if(client.currentScreen != null)
-            return;
-        pendingMandatory.open();
-        pendingMandatory = null;
-    }
-
-    public boolean isMandatory(){
-        return mandatory;
-    }
-
-    public void close(){
-        mandatory = false;
-        this.screen.close();
-        INSTANCE = null;
+        if(client.currentScreen == null)
+            limboController.open();
     }
 
     private void setupInitialDatas() {
-        factions = new HashMap<>();
+        factions = new EnumMap<>(DispositionType.class);
         for(DispositionType dispositionType : DispositionType.values()){
             var unfilteredFactions = service.getFactionsByDisposition(dispositionType);
             List<Faction> filteredFactions = new ArrayList<>();
@@ -140,6 +121,12 @@ public class OnboardingFactionScreenController {
     }
 
     public void updateScreenInformation() {
+        updateWidgets();
+        updateNpcPreview();
+    }
+
+    // The person in the preview stays, updating it picks another one
+    public void updateWidgets() {
         if(screen.elements.searchBarWidget.searchIsToggled()){
             screen.elements.dispositionSelectionWidget.enableVisuals(false);
             screen.elements.factionSelectionWidget.enableVisuals(false);
@@ -212,8 +199,6 @@ public class OnboardingFactionScreenController {
         } else {
             this.screen.elements.raceSelectionWidget.enableVisuals(false);
         }
-
-        updateNpcPreview();
     }
 
     //region [Helpers]
@@ -238,10 +223,6 @@ public class OnboardingFactionScreenController {
         if(selectedSubfaction != null)
             faction = selectedSubfaction;
         return faction;
-    }
-
-    public void screenResize() {
-        this.updateScreenInformation();
     }
 
     public void updateDisposition(int indexDifference){
@@ -434,7 +415,7 @@ public class OnboardingFactionScreenController {
     public void updateSpawnPoint(int indexDifference){
         Faction factionToUse = getCurrentFaction();
 
-        if(factionToUse == null || factionToUse.getSpawnData().getSpawnList() == null || factionToUse.getSpawnData().getSpawnList().isEmpty()){
+        if(factionToUse == null || factionToUse.getSpawnData().getSpawnList().isEmpty()){
             setSpawnPoint(null);
             return;
         }
@@ -453,20 +434,7 @@ public class OnboardingFactionScreenController {
         setSpawnPoint(currentSpawnPointIndex);
     }
 
-    public void assignNewSpawnIndex(Integer index){
-        Faction currentFaction = getCurrentFaction();
-        if(index == null
-                || currentFaction == null
-                || currentFaction.getSpawnAmount() <= index) {
-            selectedSpawn = null;
-            return;
-        }
-        selectedSpawn = currentFaction.getSpawnData().getSpawnList().get(index);
-        moveToCurrentSpawn();
-        updateScreenInformation();
-    }
-
-    private void setSpawnPoint(Integer index){
+    public void setSpawnPoint(Integer index){
         Faction currentFaction = getCurrentFaction();
         if(index == null
             || currentFaction == null
@@ -476,16 +444,17 @@ public class OnboardingFactionScreenController {
         }
 
         selectedSpawn = currentFaction.getSpawnData().getSpawnList().get(index);
-        screen.elements.mapWidget.selectSpawn(index);
+        screen.elements.mapWidget.updateSelectedSpawn(index);
 
         moveToCurrentSpawn();
         updateScreenInformation();
     }
 
     public void moveToCurrentSpawn(){
-        if(screen.elements.mapWidget.isForcingTargetMovement){
-            BlockPos blockPos = selectedSpawn.getBlockPos();
-            Vector2i point = new Vector2i(blockPos.getX(), blockPos.getZ());
+        if(selectedSpawn != null && screen.elements.mapWidget.isForcingTargetMovement){
+            // Not getBlockPos, its height lookup loads map images on the client
+            Vector3i position = selectedSpawn.getWorldCoordinates();
+            Vector2i point = new Vector2i(position.x, position.z);
             screen.elements.mapWidget.moveTo(point, new Vector2d(3.5, 45.0));
         }
     }
@@ -517,31 +486,24 @@ public class OnboardingFactionScreenController {
 
     public void confirmSelection(){
         Faction faction = getCurrentFaction();
-        if(faction == null) return;
+        if(faction == null || selectedSpawn == null) return;
 
-        Vec3d coordinate = selectedSpawn.getCoordinates();
-        if(selectedSpawn.isDynamic()){
-            ClientPlayNetworking.send(new PacketTeleportToDynamicCoordinate(coordinate.getX(), coordinate.getZ(), true));
+        ClientPlayNetworking.send(new PacketConfirmOnboarding(faction.getId(), selectedSpawn.getIdentifier(),
+                Optional.ofNullable(selectedRace).map(Race::getId)));
+        if(isMandatory()){
+            // Stays up until they are moved, or the server refuses and sends the screen again
+            confirmSent = true;
+            updateConfirmButton();
         } else {
-            ClientPlayNetworking.send(new PacketTeleportToCustomCoordinate(coordinate.getX(), coordinate.getY(), coordinate.getZ(), true));
+            screen.close();
         }
-
-        ClientPlayNetworking.send(new PacketSetRace(selectedRace.getId().toString()));
-        ClientPlayNetworking.send(new PacketSetAffiliation(selectedDispositionType.name(), faction.getId().toString(), selectedSpawn.getIdentifier().toString()));
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
-        if(player != null){
-            BlockPos overworldBlockPos = player.getBlockPos();
-            ClientPlayNetworking.send(new PacketSetSpawnData(overworldBlockPos.getX(), overworldBlockPos.getY(), overworldBlockPos.getZ()));
-        }
-        mandatory = false;
-        screen.close();
     }
 
     public int getMaxSpawnAmount() {
         final int[] maxMarkerCount = {0};
         this.factions.values().forEach(factionList -> factionList.forEach(faction -> {
             SpawnDataHandler spawnDataHandler = faction.getSpawnData();
-            if(spawnDataHandler != null && spawnDataHandler.getSpawnList() != null){
+            if(spawnDataHandler != null){
                 int count = spawnDataHandler.getSpawnList().size();
                 if(count > maxMarkerCount[0]){
                     maxMarkerCount[0] = count;
@@ -613,11 +575,12 @@ public class OnboardingFactionScreenController {
     }
 
     public void tick() {
-        if(this.currentDelay > 0){
-            this.currentDelay = Math.max(0, this.currentDelay - 1f / 20);
-            if(this.currentDelay == 0)
-                screen.elements.spawnConfirmButton.active = true;
-        }
+        this.currentDelay = Math.max(0, this.currentDelay - 1f / 20);
+        updateConfirmButton();
+    }
+
+    private void updateConfirmButton() {
+        screen.elements.spawnConfirmButton.active = currentDelay == 0 && !confirmSent;
     }
 
     public float getCurrentDelay(){

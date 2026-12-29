@@ -5,7 +5,6 @@ import net.sevenstars.middleearth.features.storage.StorageBlockEntities;
 import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.entity.ViewerCountManager;
 import net.minecraft.entity.ContainerUser;
@@ -73,11 +72,6 @@ public class SackBlockEntity extends LootableContainerBlockEntity implements Sid
     @Override
     protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
         return new SackScreenHandler(syncId, playerInventory, this);
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return Text.translatable(MiddleEarth.id("sack").toTranslationKey("screen"));
     }
 
     @Override
@@ -157,7 +151,7 @@ public class SackBlockEntity extends LootableContainerBlockEntity implements Sid
     }
 
     public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
-        return !(Block.getBlockFromItem(stack.getItem()) instanceof ShulkerBoxBlock);
+        return stack.getItem().canBeNested();
     }
 
     public boolean canExtract(int slot, ItemStack stack, Direction dir) {

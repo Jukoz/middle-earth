@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
@@ -57,17 +58,28 @@ public class MistweedPlantBlock extends CustomPlantBlock implements Fertilizable
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        Hand hand = Hand.MAIN_HAND;
-        if (!world.isClient() && player.getAbilities().allowModifyWorld) {
-            ItemStack itemStack = player.getStackInHand(hand);
-            if (!state.get(ACTIVE) && itemStack.isIn(ItemTags.AXES)) {
-                activateState(null, state, world, pos);
-            } else if (state.get(ACTIVE) && itemStack.isOf(Items.HONEYCOMB)) {
-                deactivateState(null, state, world, pos);
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        boolean active = state.get(ACTIVE);
+        boolean canToggle = active ? stack.isOf(Items.HONEYCOMB) : stack.isIn(ItemTags.AXES);
+        if (!canToggle || !player.canModifyBlocks()) {
+            return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
+        }
+        if (!world.isClient()) {
+            if (active) {
+                deactivateState(player, state, world, pos);
+                stack.decrementUnlessCreative(1, player);
+            } else {
+                activateState(player, state, world, pos);
+                stack.damage(1, player, hand);
             }
         }
         return ActionResult.SUCCESS;
+    }
+
+    // Its settings come from short grass, which any placed block replaces
+    @Override
+    protected boolean canReplace(BlockState state, ItemPlacementContext context) {
+        return false;
     }
 
     protected static void activateState(@Nullable PlayerEntity player, BlockState state, World world, BlockPos pos) {

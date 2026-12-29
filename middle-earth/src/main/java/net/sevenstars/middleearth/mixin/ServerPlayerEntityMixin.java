@@ -1,11 +1,8 @@
 package net.sevenstars.middleearth.mixin;
 
 import com.mojang.authlib.GameProfile;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.network.ServerPlayerInteractionManager;
 import net.minecraft.server.world.ServerWorld;
@@ -16,14 +13,11 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.entity.EntityAttributesME;
+import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
-import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.middleearth.utils.IEntityDataSaver;
 import net.sevenstars.middleearth.utils.PlayerMovementData;
 import net.sevenstars.middleearth.world.StartInMiddleEarth;
@@ -54,37 +48,24 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
         return this.interactionManager.getGameMode();
     }
 
+    // Bed missing or blocked, and no respawn point set
     // alive is only true after a death, not when leaving the End
-    @Inject(method = "getRespawnTarget", at = @At(value = "RETURN", ordinal = 1), cancellable = true)
-    public void getRespawnTargetWithBrokenBed(boolean alive, TeleportTarget.PostDimensionTransition postDimensionTransition, CallbackInfoReturnable<TeleportTarget> cir) {
-        if(DimensionRegistryME.isInMiddleEarth(this.getEntityWorld()) || (alive && StartInMiddleEarth.isEnabled(this.server))){
+    @Inject(method = "getRespawnTarget", at = {@At(value = "RETURN", ordinal = 1), @At(value = "RETURN", ordinal = 2)}, cancellable = true)
+    public void getRespawnTargetWithoutBed(boolean alive, TeleportTarget.PostDimensionTransition postDimensionTransition, CallbackInfoReturnable<TeleportTarget> cir) {
+        if((ServerConfigME.ENABLE_SPAWN_OVERRIDE && DimensionRegistryME.isInMiddleEarth(this.getEntityWorld())) || (alive && StartInMiddleEarth.isEnabled(this.server))){
             if (tryToOverrideSpawn(postDimensionTransition, cir)) return;
             resetSpawn(postDimensionTransition, cir);
-            return;
         }
-        cir.setReturnValue(TeleportTarget.missingSpawnBlock((ServerPlayerEntity) (Object) this, postDimensionTransition));
-    }
-
-    @Inject(method = "getRespawnTarget", at = @At(value = "RETURN", ordinal = 2), cancellable = true)
-    public void getRespawnTargetNatural(boolean alive, TeleportTarget.PostDimensionTransition postDimensionTransition, CallbackInfoReturnable<TeleportTarget> cir) {
-        if(DimensionRegistryME.isInMiddleEarth(this.getEntityWorld()) || (alive && StartInMiddleEarth.isEnabled(this.server))){
-            if (tryToOverrideSpawn(postDimensionTransition, cir)) return;
-            resetSpawn(postDimensionTransition, cir);
-            return;
-        }
-        cir.setReturnValue(TeleportTarget.missingSpawnBlock((ServerPlayerEntity) (Object) this, postDimensionTransition));
     }
 
     @Unique
     private void resetSpawn(TeleportTarget.PostDimensionTransition postDimensionTransition, CallbackInfoReturnable<TeleportTarget> cir){
         if(this.server == null) return;
 
-        PlayerManager manager = this.server.getPlayerManager();
-        ServerPlayerEntity foundPlayer = manager.getPlayer(this.getUuid());
-        if(foundPlayer == null) return;
+        ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
         ServerWorld spawnWorld = this.server.getSpawnWorld();
         WorldProperties.SpawnPoint worldSpawn = spawnWorld.getSpawnPoint();
-        foundPlayer.setSpawnPoint(new ServerPlayerEntity.Respawn(worldSpawn, true), true);
+        player.setSpawnPoint(new ServerPlayerEntity.Respawn(worldSpawn, true), true);
 
         Vec3d spawnPos = this.getWorldSpawnPos(spawnWorld, worldSpawn.getPos()).toBottomCenterPos();
         cir.setReturnValue(new TeleportTarget(spawnWorld, spawnPos, Vec3d.ZERO, worldSpawn.yaw(), worldSpawn.pitch(), postDimensionTransition));
@@ -92,33 +73,20 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
 
     @Unique
     private boolean tryToOverrideSpawn(TeleportTarget.PostDimensionTransition postDimensionTransition, CallbackInfoReturnable<TeleportTarget> cir) {
-        MinecraftServer server = this.server;
+        if(this.server == null) return false;
 
-        if(server == null) return false;
-        PlayerManager manager = server.getPlayerManager();
-        ServerPlayerEntity foundPlayer = manager.getPlayer(this.getUuid());
+        ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
+        if(PlayerDataService.getPlayerSpawnData(player, getEntityWorld()) instanceof SpawnData data && data.getIdentifier() != null) {
+            ServerWorld MEWorld = this.server.getWorld(DimensionRegistryME.ME_WORLD_KEY);
+            if(MEWorld != null){
+                BlockPos pos = DimensionRegistryME.findFreeSpawnPos(MEWorld, data.getBlockPos());
 
-        if(foundPlayer == null) return false;
-        if(PlayerDataService.getPlayerSpawnData(foundPlayer, getEntityWorld()) instanceof SpawnData data && data.getIdentifier() != null) {
-            BlockPos spawnCoordinates = data.getWorldCoordinateBlockPos();
-            if(spawnCoordinates != null){
-                ServerWorld MEWorld = this.server.getWorld(DimensionRegistryME.ME_WORLD_KEY);
-                if(MEWorld != null){
-                    Vec3d coordinates = new Vec3d(spawnCoordinates.getX(), spawnCoordinates.getY() + 1, spawnCoordinates.getZ());
+                DimensionRegistryME.setRespawnPoint(player, pos);
 
-                    ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z), 0, 0), true);
-                    foundPlayer.setSpawnPoint(respawn, true);
-
-                    cir.setReturnValue(new TeleportTarget(MEWorld, spawnCoordinates.toCenterPos(), Vec3d.ZERO, 0, 0, postDimensionTransition));
-                    return true;
-                }
+                cir.setReturnValue(new TeleportTarget(MEWorld, pos.toBottomCenterPos(), Vec3d.ZERO, 0, 0, postDimensionTransition));
+                return true;
             }
         }
-        ServerWorld spawnWorld = server.getSpawnWorld();
-        WorldProperties.SpawnPoint worldSpawn = spawnWorld.getSpawnPoint();
-        foundPlayer.setSpawnPoint(new ServerPlayerEntity.Respawn(worldSpawn, true), true);
-
-        cir.setReturnValue(new TeleportTarget(spawnWorld, worldSpawn.getPos().toCenterPos(), Vec3d.ZERO, worldSpawn.yaw(), worldSpawn.pitch(), postDimensionTransition));
         return false;
     }
 
@@ -132,47 +100,15 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
         return this.interactionManager.getGameMode() == GameMode.CREATIVE;
     }
 
+    @Inject(method = "playerTick", at = @At("HEAD"), cancellable = true)
+    private void freezeInLimbo(CallbackInfo ci) {
+        if(DimensionRegistryME.isInLimbo(this.getEntityWorld()))
+            ci.cancel();
+    }
+
     @Inject(method = "tick", at = @At("HEAD"))
     public void tick(CallbackInfo ci) {
         PlayerMovementData.addAFKTime((IEntityDataSaver) this,1);
-        if(isCreative() || isSpectator()) {
-            if(hasStatusEffect(StatusEffectRegistryME.ENSHROUDED) && getStatusEffect(StatusEffectRegistryME.ENSHROUDED).isInfinite()){
-                setStatusEffect(new StatusEffectInstance(StatusEffectRegistryME.ENSHROUDED, 40), this);
-                setStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 40), this);
-                setStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40), this);
-                setStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 40), this);
-            }
-            return;
-        }
-
-        long currentTick = getEntityWorld().getTime();
-        if(currentTick % 5 == 0){
-            if(getEntityWorld() == null) return;
-            PlayerData data = StateSaverAndLoader.getPlayerState(getEntityWorld().getPlayerByUuid(getUuid()));
-            if(data == null) return;
-
-            int currentLightLevel = getEntityWorld().getLightLevel(getBlockPos());
-
-            double delversFearStrenght = getAttributeValue(EntityAttributesME.DELVERS_FEAR_STRENGTH);
-
-            if(delversFearStrenght > 0.0 && currentLightLevel < 3 && !getEntityWorld().isSkyVisible(getBlockPos())) {
-                data.addToDelversFearCountInSeconds();
-
-                if(data.getDelversFearCountInSeconds() > delversFearStrenght){
-                    addStatusEffect(new StatusEffectInstance(StatusEffectRegistryME.ENSHROUDED, -1));
-                    addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, -1));
-                    addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, -1));
-                }
-            } else {
-                if(hasStatusEffect(StatusEffectRegistryME.ENSHROUDED) && getStatusEffect(StatusEffectRegistryME.ENSHROUDED).isInfinite()){
-                    setStatusEffect(new StatusEffectInstance(StatusEffectRegistryME.ENSHROUDED, 40), this);
-                    setStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 40), this);
-                    setStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40), this);
-
-                }
-                data.resetDelversFearCount();
-            }
-        }
     }
 
     // While steering a cave troll the troll does the hitting

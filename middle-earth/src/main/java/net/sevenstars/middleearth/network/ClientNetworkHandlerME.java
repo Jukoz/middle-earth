@@ -6,6 +6,8 @@ import net.sevenstars.middleearth.features.inscription.network.InscriptionEnchan
 
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
 
+import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
+
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.sevenstars.api.network.ClientNetworkHandlerAPI;
 import net.sevenstars.api.network.connections.IConnectionToServer;
@@ -16,11 +18,11 @@ public class ClientNetworkHandlerME extends ClientNetworkHandlerAPI {
         // Application [CLIENT SIDE]
         ClientPlayNetworking.registerGlobalReceiver(PacketForceOnboardingScreen.ID, wrapClientHandler(connection, PacketForceOnboardingScreen::process));
         ClientPlayNetworking.registerGlobalReceiver(PacketOnboardingResult.ID, wrapClientHandler(connection, PacketOnboardingResult::process));
-        ClientPlayNetworking.registerGlobalReceiver(PacketLivingEntityData.ID, wrapClientHandler(connection, PacketLivingEntityData::process));
         ClientPlayNetworking.registerGlobalReceiver(InscriptionEnchantInfoPacket.ID, wrapClientHandler(connection, InscriptionEnchantInfoPacket::process));
         ClientPlayNetworking.registerGlobalReceiver(ShapingAnvilRecipePacket.ID, wrapClientHandler(connection, ShapingAnvilRecipePacket::process));
         ClientPlayNetworking.registerGlobalReceiver(ArtisanRecipePacket.ID, wrapClientHandler(connection, ArtisanRecipePacket::process));
         ClientPlayNetworking.registerGlobalReceiver(PacketOpenMapScreen.ID, wrapClientHandler(connection, PacketOpenMapScreen::process));
         ClientPlayNetworking.registerGlobalReceiver(PacketConfigAction.ID, wrapClientHandler(connection, PacketConfigAction::process));
+        ClientPlayNetworking.registerGlobalReceiver(TitleMessagePacket.ID, wrapClientHandler(connection, TitleMessagePacket::process));
     }
 }

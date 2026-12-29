@@ -5,9 +5,11 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.block.Block;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
+import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.regions.Region;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
@@ -16,7 +18,10 @@ import net.sevenstars.middleearth.resources.datas.structure_manager_datas.SpawnN
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public class LanguageProvider extends FabricLanguageProvider {
@@ -58,6 +63,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         TranslationEntries.blockEntries.forEach(block -> {
             translateBlock(translationBuilder, block);
         });
+        translateUnlistedBlocks(translationBuilder);
 
         TranslationEntries.spawnEggEntries.forEach(spawnEgg -> {
             var path = spawnEgg.getPath();
@@ -96,7 +102,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         }
 
         for (DispositionType dispositionType : DispositionType.values()){
-            createTranslation(translationBuilder, "disposition", dispositionType.name().toLowerCase());
+            createTranslation(translationBuilder, "disposition", dispositionType.name().toLowerCase(Locale.ROOT));
         }
 
         TranslationEntries.factionEntries.forEach(faction -> {
@@ -122,9 +128,9 @@ public class LanguageProvider extends FabricLanguageProvider {
             createTranslation(translationBuilder, "spawn", faction);
         });
 
-        TranslationEntries.inscriptionEntries.forEach(inscription -> {
-            createTranslation(translationBuilder, "inscription", inscription);
-        });
+        for (InscriptionWord word : InscriptionWord.values()) {
+            createTranslation(translationBuilder, "inscription", word.asString());
+        }
 
         Region.ALL.forEach(region -> {
             translationBuilder.add(region.nameKey(), region.englishName());
@@ -143,6 +149,21 @@ public class LanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(block, generateName(Registries.BLOCK.getId(block).getPath()));
         if (block.asItem() == null) return;
         translationBuilder.add(block.asItem(), generateName(Registries.ITEM.getId(block.asItem()).getPath()));
+    }
+
+    // Pots, crops, wall variants and blocks whose item is registered apart, the item side has its own entry
+    private void translateUnlistedBlocks(TranslationBuilder translationBuilder) {
+        Set<Block> listedBlocks = new HashSet<>(TranslationEntries.blockEntries);
+        for (Block block : Registries.BLOCK) {
+            Identifier id = Registries.BLOCK.getId(block);
+            // A key added twice makes datagen fail
+            if (!id.getNamespace().equals(MiddleEarth.MOD_ID) || listedBlocks.contains(block)
+                    || TranslationEntries.manualEntries.containsKey(block.getTranslationKey()))
+                continue;
+            // A wall variant shares the item, and so the name, of its standing one
+            String path = id.getPath().contains("wall") ? Registries.ITEM.getId(block.asItem()).getPath() : id.getPath();
+            translationBuilder.add(block, generateName(path));
+        }
     }
 
     public void createTranslation(TranslationBuilder translationBuilder, String prefix, String suffix){

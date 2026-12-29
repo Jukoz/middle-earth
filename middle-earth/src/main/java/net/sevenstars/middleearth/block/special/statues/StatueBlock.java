@@ -42,11 +42,8 @@ public class StatueBlock extends Block implements Waterloggable {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos());
         World world = ctx.getWorld();
         if(blockPos.getY() < world.getTopYInclusive() - 1 && world.getBlockState(blockPos.up()).canReplace(ctx)){
-            if(blockState.isOf(Blocks.WATER)){
-                return (BlockState)((BlockState)this.getDefaultState().with(HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(HALF, DoubleBlockHalf.LOWER).with(WATERLOGGED, true));
-            } else{
-                return (BlockState)((BlockState)this.getDefaultState().with(HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(HALF, DoubleBlockHalf.LOWER).with(WATERLOGGED, false));
-            }
+            return this.getDefaultState().with(HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(HALF, DoubleBlockHalf.LOWER)
+                    .with(WATERLOGGED, blockState.getFluidState().getFluid() == Fluids.WATER);
         } else {
             return null;
         }
@@ -118,12 +115,7 @@ public class StatueBlock extends Block implements Waterloggable {
     }
 
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
-        if (world.getBlockState(pos.up()).isOf(Blocks.WATER)){
-            world.setBlockState(pos.up(), (BlockState)state.with(HALF, DoubleBlockHalf.UPPER).with(WATERLOGGED, true), 3);
-        } else {
-            world.setBlockState(pos.up(), (BlockState)state.with(HALF, DoubleBlockHalf.UPPER).with(WATERLOGGED, false), 3);
-        }
-
+        world.setBlockState(pos.up(), state.with(HALF, DoubleBlockHalf.UPPER).with(WATERLOGGED, world.getFluidState(pos.up()).getFluid() == Fluids.WATER), 3);
     }
 
     @Override

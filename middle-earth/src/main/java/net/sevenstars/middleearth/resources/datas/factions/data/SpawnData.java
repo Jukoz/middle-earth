@@ -104,14 +104,6 @@ public class SpawnData {
         }
         return worldCoordinates;
     }
-    public BlockPos getWorldCoordinateBlockPos() {
-        BlockPos worldCoordinates = new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z);
-        if(isDynamic) {
-            int ratio = (MiddleEarthMapConfigs.FULL_MAP_SIZE / MiddleEarthMapConfigs.REGION_SIZE);
-            worldCoordinates = new BlockPos((int) coordinates.x * ratio, (int) coordinates.y, (int) coordinates.z * ratio);
-        }
-        return worldCoordinates;
-    }
 
     public boolean isDynamic() {
         return isDynamic;

@@ -62,8 +62,8 @@ public class ArcTrunkPlacer extends TrunkPlacer {
         BlockPos blockPos = startPos.down();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        double angle = Math.random() * 180;
-        float acceleration = (float) ((Math.random() * (maxAcceleration - minAcceleration)) + minAcceleration);
+        double angle = random.nextDouble() * 180;
+        float acceleration = (float) ((random.nextDouble() * (maxAcceleration - minAcceleration)) + minAcceleration);
         List<FoliagePlacer.TreeNode> treeNodes = createArcBranch(world, replacer, random, mutable, config, startPos, getHeight(random), angle, acceleration, this.velocity);
 
         return ImmutableList.copyOf(treeNodes);

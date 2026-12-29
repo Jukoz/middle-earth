@@ -2,6 +2,7 @@ package net.sevenstars.of_beasts_and_wild_things.entity.swan;
 
 import com.mojang.serialization.Dynamic;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.*;
@@ -25,6 +26,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
@@ -38,11 +40,14 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.WorldChunk;
 import net.sevenstars.api.registries.brain.MemoryModulesAPI;
 import net.sevenstars.api.registries.brain.SchedulesAPI;
 import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
@@ -59,6 +64,7 @@ import java.util.Optional;
 
 public class SwanEntity extends AnimalEntity {
     private static final int EGG_COOLDOWN = 12000; // = 10 minutes
+    private static final int SPAWN_WATER_DISTANCE = 8;
     public int idleAnimationTimeout = this.random.nextInt(400) + 800; // 40 - 60 Seconds
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(SwanEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> SLEEPING = DataTracker.registerData(SwanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -81,6 +87,14 @@ public class SwanEntity extends AnimalEntity {
                 .add(EntityAttributes.MOVEMENT_SPEED, 0.25)
                 .add(EntityAttributes.ATTACK_DAMAGE, 1.5)
                 .add(EntityAttributes.ATTACK_SPEED, 1.0);
+    }
+
+    public static boolean canSpawn(EntityType<SwanEntity> type, WorldAccess world, SpawnReason reason, BlockPos pos, Random random) {
+        BlockState ground = world.getBlockState(pos.down());
+        // the dirt tag has grass and mud in it
+        return (ground.isIn(BlockTags.DIRT) || ground.isIn(BlockTags.SAND) || ground.isOf(Blocks.GRAVEL))
+                && isLightLevelValidForNaturalSpawn(world, pos)
+                && BlockPos.findClosest(pos, SPAWN_WATER_DISTANCE, 4, near -> world.getFluidState(near).isIn(FluidTags.WATER)).isPresent();
     }
 
     @Override
@@ -115,7 +129,11 @@ public class SwanEntity extends AnimalEntity {
         Optional<GlobalPos> optional = this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME);
 
         if(optional.isPresent()) {
-            if(!this.getEntityWorld().getBlockState(optional.get().pos()).isOf(BlocksWT.BIRD_NEST)) {
+            GlobalPos home = optional.get();
+            World world = this.getEntityWorld();
+            // World.getBlockState would load a far nest's chunk and keep it loaded
+            WorldChunk chunk = world.getChunkManager().getWorldChunk(home.pos().getX() >> 4, home.pos().getZ() >> 4);
+            if(home.dimension() != world.getRegistryKey() || (chunk != null && !chunk.getBlockState(home.pos()).isOf(BlocksWT.BIRD_NEST))) {
                 this.getBrain().forget(MemoryModuleType.HOME);
             }
         }
@@ -132,7 +150,7 @@ public class SwanEntity extends AnimalEntity {
         }
 
         Optional<Integer> cooldown = this.getBrain().getOptionalRegisteredMemory(MemoryModulesWT.EGG_COOLDOWN);
-        if(cooldown.isEmpty()) {
+        if(cooldown.isEmpty() && !this.isBaby()) {
             Optional<GlobalPos> optional = this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME);
 
             if(optional.isPresent()) {
@@ -159,6 +177,14 @@ public class SwanEntity extends AnimalEntity {
 
     public void stopSleeping() {
         this.setSleeping(false);
+    }
+
+    @Override
+    protected void onGrowUp() {
+        super.onGrowUp();
+        if(!this.isBaby()) {
+            this.getBrain().setSchedule(SchedulesAPI.DEFAULT_SLEEP);
+        }
     }
 
     @Override

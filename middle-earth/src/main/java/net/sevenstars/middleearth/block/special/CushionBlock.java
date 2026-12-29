@@ -22,7 +22,8 @@ public class CushionBlock extends SeatBlock {
         return SHAPE;
     }
 
-    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+    @Override
+    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         super.onLandedUpon(world, state, pos, entity, fallDistance * 0.5F);
     }
 

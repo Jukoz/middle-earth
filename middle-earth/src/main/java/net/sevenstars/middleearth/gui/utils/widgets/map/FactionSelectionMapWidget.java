@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.gui.utils.widgets.map;
 
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.middleearth.gui.utils.widgets.map.types.MapMarkerType;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.minecraft.client.gui.DrawContext;
@@ -15,12 +14,16 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 public class FactionSelectionMapWidget extends MapWidget {
     MapMarkerWidget[] spawnMapMarkers;
     List<SpawnData> spawns = new ArrayList<>();
-    public FactionSelectionMapWidget(int mapWidth, int mapHeight, int maxMarkerAmount) {
+    private final IntConsumer onSpawnSelected;
+
+    public FactionSelectionMapWidget(int mapWidth, int mapHeight, int maxMarkerAmount, IntConsumer onSpawnSelected) {
         super(mapWidth, mapHeight);
+        this.onSpawnSelected = onSpawnSelected;
         spawnMapMarkers = new MapMarkerWidget[maxMarkerAmount];
         for(int i = 0; i< maxMarkerAmount; i++){
             int finalIndex = i;
@@ -44,9 +47,7 @@ public class FactionSelectionMapWidget extends MapWidget {
 
     public void selectSpawn(int index){
         addCooldown();
-        if(OnboardingFactionScreenController.getInstance() != null)
-            OnboardingFactionScreenController.getInstance().assignNewSpawnIndex(index);
-        updateSelectedSpawn(index);
+        onSpawnSelected.accept(index);
     }
 
     public void updateSelectedSpawn(int index){
@@ -62,7 +63,11 @@ public class FactionSelectionMapWidget extends MapWidget {
     @Override
     protected void draw(DrawContext context, int startX, int startY) {
         super.draw(context, startX, startY);
-        if(spawns == null || spawns.isEmpty()) return;
+        // Markers left over from a faction with more spawns would still take clicks
+        for(int i = spawns.size(); i < spawnMapMarkers.length; i++){
+            spawnMapMarkers[i].activateButton(false);
+        }
+        if(spawns.isEmpty()) return;
 
         HashMap<Integer, List<Vector2i>> uniqueIndexes = new HashMap<>();
         for(int i = 0; i < spawns.size() && i < this.spawnMapMarkers.length; i++){

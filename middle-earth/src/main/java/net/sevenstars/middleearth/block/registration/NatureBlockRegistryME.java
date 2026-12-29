@@ -1,19 +1,11 @@
 package net.sevenstars.middleearth.block.registration;
 
-import net.sevenstars.middleearth.features.farming.block.crop.BellpepperCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.CucumberCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.FlaxCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.GarlicCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.LeekCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.LettuceCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.OnionCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.PipeweedCropBlock;
-import net.sevenstars.middleearth.features.farming.block.crop.TomatoCropBlock;
 
 import net.sevenstars.middleearth.common.registration.RegistrationLists;
 import net.minecraft.block.piston.PistonBehavior;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.*;
+import net.sevenstars.middleearth.item.FoodItemsME;
 import net.sevenstars.middleearth.block.special.hangingstuff.CustomHangingBlock;
 import net.sevenstars.middleearth.block.special.hangingstuff.HangingCobwebBlock;
 import net.sevenstars.middleearth.block.special.plants.*;
@@ -496,7 +488,7 @@ public class NatureBlockRegistryME {
                     .strength(LEAVES_STRENGTH).mapColor(MapColor.PALE_YELLOW).sounds(BlockSoundGroup.GRASS).burnable(), true);
 
     public static final Block FLOWERING_MALLORN_LEAVES = registerBlock("flowering_mallorn_leaves",
-            (settings) -> new TintedParticleLeavesBlock(0.01F, settings), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES)
+            (settings) -> new CustomLeavesBlock(0.01F, settings, true), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES)
                     .strength(LEAVES_STRENGTH).mapColor(MapColor.PALE_YELLOW).sounds(BlockSoundGroup.GRASS), true);
 
     public static final Block ORANGE_MAPLE_LEAVES = registerBlock("orange_maple_leaves",
@@ -528,10 +520,10 @@ public class NatureBlockRegistryME {
             CustomHangingBlock::new, AbstractBlock.Settings.copy(Blocks.PALE_HANGING_MOSS), true);
 
     public static final Block TOUGH_BERRY_BUSH = registerBlock("tough_berry_bush",
-            ToughBerryBushBlock::new, AbstractBlock.Settings.copy(Blocks.SWEET_BERRY_BUSH).ticksRandomly().noCollision().breakInstantly()
+            settings -> new ToughBerryBushBlock(() -> FoodItemsME.TOUGH_BERRIES, settings), AbstractBlock.Settings.copy(Blocks.SWEET_BERRY_BUSH).ticksRandomly().noCollision().breakInstantly()
                     .sounds(BlockSoundGroup.SWEET_BERRY_BUSH), false);
     public static final Block STRAWBERRY_BUSH = registerBlock("strawberry_bush",
-            StrawBerryBushBlock::new, AbstractBlock.Settings.copy(Blocks.SWEET_BERRY_BUSH).ticksRandomly().noCollision().breakInstantly().sounds(BlockSoundGroup.SWEET_BERRY_BUSH), false);
+            settings -> new BerryBushBlock(() -> FoodItemsME.STRAWBERRIES, settings), AbstractBlock.Settings.copy(Blocks.SWEET_BERRY_BUSH).ticksRandomly().noCollision().breakInstantly().sounds(BlockSoundGroup.SWEET_BERRY_BUSH), false);
 
     public static final Block WILD_WHEAT = registerCrossBlock("wild_wheat",
             WildCropBlock::new, AbstractBlock.Settings.copy(Blocks.SHORT_GRASS).sounds(BlockSoundGroup.CROP), true);

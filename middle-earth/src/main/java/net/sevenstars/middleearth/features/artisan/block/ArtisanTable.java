@@ -1,15 +1,13 @@
 package net.sevenstars.middleearth.features.artisan.block;
 
 import com.mojang.serialization.MapCodec;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.*;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.screen.ScreenHandlerContext;
+import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.Text;
@@ -28,8 +26,6 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.artisan.gui.ArtisanTableScreenHandler;
-import net.sevenstars.middleearth.resources.datas.common.DispositionType;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.stream.Stream;
@@ -52,32 +48,8 @@ public class ArtisanTable extends HorizontalFacingBlock {
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if(!world.isClient()) {
-            player.openHandledScreen(new ExtendedScreenHandlerFactory<>() {
-                @Override
-                public Object getScreenOpeningData(ServerPlayerEntity player) {
-                    DispositionType dispositionType = PlayerDataService.getPlayerDisposition(player, world);
-                    if (dispositionType == null){
-                        dispositionType = DispositionType.NEUTRAL;
-                    }
-
-                    return dispositionType + "/" + player.isCreative();
-                }
-
-                @Override
-                public Text getDisplayName() {
-                    return TITLE;
-                }
-
-                @Nullable
-                @Override
-                public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-                    DispositionType dispositionType = PlayerDataService.getPlayerDisposition(player, world);
-                    if (dispositionType == null){
-                        dispositionType = DispositionType.NEUTRAL;
-                    }
-                    return new ArtisanTableScreenHandler(syncId, playerInventory, dispositionType + "/" + player.isCreative());
-                }
-            });
+            player.openHandledScreen(new SimpleNamedScreenHandlerFactory((syncId, playerInventory, user) ->
+                    new ArtisanTableScreenHandler(syncId, playerInventory, ScreenHandlerContext.create(world, pos)), TITLE));
         }
 
         return ActionResult.SUCCESS;

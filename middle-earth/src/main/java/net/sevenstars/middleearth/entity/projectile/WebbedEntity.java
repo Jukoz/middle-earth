@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.entity.projectile;
 
-import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -12,42 +11,25 @@ import net.minecraft.item.Items;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.EntityTypeTagsME;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.middleearth.world.features.vegetation.VegetationConfiguredFeatureRegistryME;
 
-import java.util.Optional;
 
 public class WebbedEntity extends AbstractProjectileEntity {
-    private static ConfiguredFeature feature;
-    private float damage;
-
     public WebbedEntity(EntityType<? extends WebbedEntity> entityType, World world) {
         super(entityType, world);
     }
 
     public WebbedEntity(World world, LivingEntity owner, float dmg) {
         super(EntitiesME.WEB, owner, world, new ItemStack(Items.COBWEB));
-        this.damage = dmg;
-        if(feature == null) {
-            if(!this.getEntityWorld().isClient()) {
-                if(this.getEntityWorld() instanceof ServerWorld serverWorld) {
-                    Optional<? extends RegistryEntry<ConfiguredFeature<?, ?>>> optional = serverWorld.getRegistryManager()
-                            .getOrThrow(RegistryKeys.CONFIGURED_FEATURE)
-                            .getOptional(VegetationConfiguredFeatureRegistryME.PATCH_WEBBING);
-                    optional.ifPresent(configuredFeatureRegistryEntry -> feature = configuredFeatureRegistryEntry.value());
-                }
-            }
-        }
+        this.setDamage(dmg);
     }
 
     protected Item getDefaultItem() {
@@ -66,16 +48,10 @@ public class WebbedEntity extends AbstractProjectileEntity {
     public void onEntityHit(EntityHitResult entityHitResult) {
         super.onEntityHit(entityHitResult);
         Entity entity = entityHitResult.getEntity();
-        if(this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            entity.damage(serverWorld, this.getDamageSources().thrown( this, this.getOwner()), this.damage);
-            if(entity instanceof LivingEntity livingEntity) {
-                livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 200));
-                livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAVING, 200));
-                livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffectRegistryME.RESTRAINED, 200));
-                //if(entity instanceof ServerPlayerEntity playerEntity) {
-                //    ServerPlayNetworking.send(playerEntity, new PacketLivingEntityData(1));
-                //}
-            }
+        if(!this.getEntityWorld().isClient() && entity instanceof LivingEntity livingEntity) {
+            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 200));
+            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAVING, 200));
+            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffectRegistryME.RESTRAINED, 200));
         }
     }
 
@@ -93,18 +69,6 @@ public class WebbedEntity extends AbstractProjectileEntity {
         spawnWebbing();
     }
 
-    @Override
-    protected void onBlockHit(BlockHitResult blockHitResult) {
-        super.onBlockHit(blockHitResult);
-        spawnWebbing();
-    }
-
-    @Override
-    protected void onBlockCollision(BlockState state) {
-        super.onBlockCollision(state);
-        spawnWebbing();
-    }
-
     private void spawnParticles(int amount) {
         if (amount > 0) {
             for (int j = 0; j < amount; j++) {
@@ -118,8 +82,11 @@ public class WebbedEntity extends AbstractProjectileEntity {
     }
 
     private void spawnWebbing() {
-        if(this.getEntityWorld() instanceof ServerWorld serverWorld && feature != null) {
-            feature.generate(serverWorld, serverWorld.getChunkManager().getChunkGenerator(), random, this.getBlockPos());
+        if(this.getEntityWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.getRegistryManager()
+                    .getOrThrow(RegistryKeys.CONFIGURED_FEATURE)
+                    .getOptional(VegetationConfiguredFeatureRegistryME.PATCH_WEBBING)
+                    .ifPresent(feature -> feature.value().generate(serverWorld, serverWorld.getChunkManager().getChunkGenerator(), random, this.getBlockPos()));
         }
     }
 }

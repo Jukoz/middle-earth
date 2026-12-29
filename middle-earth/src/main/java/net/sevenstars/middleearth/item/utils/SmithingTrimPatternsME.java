@@ -1,5 +1,7 @@
 package net.sevenstars.middleearth.item.utils;
 
+import net.minecraft.item.equipment.trim.ArmorTrim;
+import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.equipment.trim.ArmorTrimPattern;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.minecraft.registry.*;
@@ -17,6 +19,11 @@ public class SmithingTrimPatternsME {
     public static void register(Registerable<ArmorTrimPattern> registry, RegistryKey<ArmorTrimPattern> key) {
         ArmorTrimPattern armorTrimPattern = new ArmorTrimPattern(key.getValue(), Text.translatable(Util.createTranslationKey("trim_pattern", key.getValue())), false);
         registry.register(key, armorTrimPattern);
+    }
+
+    public static ArmorTrim smithingPart(RegistryWrapper.WrapperLookup registries, RegistryKey<ArmorTrimMaterial> material) {
+        return new ArmorTrim(registries.getOrThrow(RegistryKeys.TRIM_MATERIAL).getOrThrow(material),
+                registries.getOrThrow(RegistryKeys.TRIM_PATTERN).getOrThrow(SMITHING_PART));
     }
 
     private static RegistryKey<ArmorTrimPattern> of(String id) {

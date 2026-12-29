@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.network.handlers;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.gui.onboarding.OnboardingSelectionScreen;
 import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.api.network.contexts.ClientPacketContext;
@@ -16,7 +15,7 @@ import java.util.List;
  * Client side only
  */
 public class OnboardingScreenHandler {
-    public static void handle(ClientPacketContext context, boolean havePlayerData, float delay, List<AttributePoolElement> playerAttributes){
+    public static void handle(ClientPacketContext context, boolean havePlayerData, boolean canChangeFaction, float delay, List<AttributePoolElement> playerAttributes){
         try{
             World world = context.player().getEntityWorld();
             if(DimensionRegistryME.isInOverworld(world)){
@@ -25,7 +24,7 @@ public class OnboardingScreenHandler {
                     var controller = new OnboardingFactionScreenController(world, delay, playerAttributes);
                     controller.open();
                 } else {
-                    client.setScreen(new OnboardingSelectionScreen(delay, ServerConfigME.ENABLE_FACTION_RESET, playerAttributes));
+                    client.setScreen(new OnboardingSelectionScreen(delay, canChangeFaction, playerAttributes));
                 }
             }
         } catch (Exception e){

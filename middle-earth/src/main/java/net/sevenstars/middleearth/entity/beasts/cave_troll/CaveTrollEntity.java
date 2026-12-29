@@ -4,14 +4,10 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -28,15 +24,12 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
-import net.minecraft.particle.BlockStateParticleEffect;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
@@ -44,7 +37,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -65,39 +57,26 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.WorldAccess;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
-import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
+import net.sevenstars.middleearth.entity.beasts.trolls.AbstractTrollEntity;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.entity.spider.Pouncer;
-import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 import net.sevenstars.middleearth.sound.SoundsME;
-import net.sevenstars.middleearth.utils.PlayerUtil;
 import net.sevenstars.middleearth.utils.SpawnUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 // TODO Add sounds
-public class CaveTrollEntity extends AbstractBeastEntity {
+public class CaveTrollEntity extends AbstractTrollEntity {
     public LootTable scavengeLootTable;
     public LootWorldContext lootWorldContext;
-    private float smashingStrength; // Used in server-side only
-    private float smashingTime; // Used in server-side only
     private float enragedTime; // Used in server-side only
     private boolean riderJumpHeld; // Used in server-side only
-    private static final byte SKIP_TO_SLAM_STATUS = 100;
-    // Ticks into the smash animation where the downswing starts
-    private static final int DOWNSWING_TICK = 27;
+    private static final byte SKIP_TO_DOWNSWING_STATUS = 100;
     private static final Identifier RIDER_REACH_ID = MiddleEarth.id("cave_troll_rider_reach");
     private static final double RIDER_REACH_BONUS = 3.0;
-    // Flat bonus for a player rider, what Hard adds
-    private static final float PLAYER_RIDER_DAMAGE_BONUS = 6.0f;
     private static final int RIDDEN_ABILITY_COOLDOWN = 120;
-
-    private static final double MAX_CHARGE_SPEED = 0.6; // Blocks per tick at the end of a charge
-    private static final double SMASH_REACH = 2.5;
-    private static final double SMASH_RADIUS = 5.0;
-    private static final double SMASH_HEIGHT = 1.5;
 
     // Ground covered per footfall, in blocks.
     public static final float WALK_STRIDE = 1.95f;
@@ -110,7 +89,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     public static final TrackedData<Boolean> SCAVENGING = DataTracker.registerData(CaveTrollEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final TrackedData<Boolean> ROARING = DataTracker.registerData(CaveTrollEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final TrackedData<Boolean> SLEEPING = DataTracker.registerData(CaveTrollEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    public static final TrackedData<Boolean> SMASHING = DataTracker.registerData(CaveTrollEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final TrackedData<Boolean> ENRAGED = DataTracker.registerData(CaveTrollEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> VARIANT = DataTracker.registerData(CaveTrollEntity.class, TrackedDataHandlerRegistry.INTEGER);
     public final AnimationState chaseAnimationState = new AnimationState();
@@ -119,9 +97,8 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     public final AnimationState sleepingAnimationState = new AnimationState();
     public final AnimationState stopSleepingAnimationState = new AnimationState();
     public final AnimationState roaringAnimationState = new AnimationState();
-    public final AnimationState smashingAnimationState = new AnimationState();
 
-    public CaveTrollEntity(EntityType<? extends AbstractBeastEntity> entityType, World world) {
+    public CaveTrollEntity(EntityType<? extends CaveTrollEntity> entityType, World world) {
         super(entityType, world);
         if(scavengeLootTable == null && !world.isClient()) {
             if(world instanceof ServerWorld serverWorld) {
@@ -159,7 +136,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         builder.add(SCAVENGING, false);
         builder.add(ROARING, false);
         builder.add(SLEEPING, false);
-        builder.add(SMASHING, false);
         builder.add(ENRAGED, false);
         builder.add(VARIANT, 0);
     }
@@ -174,6 +150,15 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
         this.dataTracker.set(VARIANT, view.getInt("Variant", 0));
+
+        // Older saves hold given gear without the guaranteed drop. A troll saved with riders is an NPC mount, its saddle was never given
+        if(this.isTame() && view.getListReadView(PASSENGERS_KEY).isEmpty()) {
+            for(EquipmentSlot slot : List.of(EquipmentSlot.MAINHAND, EquipmentSlot.SADDLE)) {
+                if(!this.getEquippedStack(slot).isEmpty()) {
+                    this.setDropGuaranteed(slot);
+                }
+            }
+        }
     }
 
 
@@ -244,44 +229,61 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        boolean isClient = this.isClientWorld();
+        if(this.refusesRace(player)) {
+            return ActionResult.CONSUME;
+        }
+
         ItemStack itemStack = player.getStackInHand(hand);
-
-        if(!this.getEntityWorld().isClient()) { // Server side
-            for(RaceType race : this.getCompatibleRaces()) { // Check for race
-                if(PlayerUtil.isOfRace(player, race) || player.isCreative()) {
-
-                    if(isTrollWeapon(itemStack) && isOwner(player) && this.getMainHandStack().isEmpty()) { // Give the troll a weapon
-                        this.equipStack(EquipmentSlot.MAINHAND, itemStack.copyAndEmpty());
-                        itemStack.decrementUnlessCreative(1, player);
-                        return ActionResult.SUCCESS_SERVER;
-                    }
-                    else if(player.isSneaking() && itemStack.isEmpty() && isOwner(player) && !this.getMainHandStack().isEmpty()) {  // Take weapon away from troll
-                        player.giveOrDropStack(this.getMainHandStack().copyAndEmpty());
-                        return ActionResult.SUCCESS_SERVER;
-                    }
-                    else if(canAddPassenger(player) && isTame() && itemStack.isEmpty()) { // Ride if player is compatible and hand is empty
-                        putPlayerOnBack(player);
-                        return ActionResult.SUCCESS_SERVER;
-                    }
-                    else if(!itemStack.isEmpty()) {
-                        return super.interactMob(player, hand);
-                    }
+        if(this.isTame()) {
+            boolean owner = isClient || this.isOwner(player);
+            if(owner && isTrollWeapon(itemStack) && this.getMainHandStack().isEmpty()) { // Give the troll a weapon
+                if(!isClient) {
+                    this.giveGear(EquipmentSlot.MAINHAND, itemStack.copyAndEmpty());
                 }
+                return ActionResult.SUCCESS_SERVER;
             }
-        }
-        else {  // Client side
-            if(!itemStack.isEmpty()) {
-                return super.interactMob(player, hand);
+            if(owner && player.isSneaking() && itemStack.isEmpty() && !this.getMainHandStack().isEmpty()) { // Take weapon away from troll
+                if(!isClient) {
+                    player.giveOrDropStack(this.getMainHandStack().copyAndEmpty());
+                }
+                return ActionResult.SUCCESS_SERVER;
+            }
+            if(itemStack.isEmpty() && canAddPassenger(player)) { // Ride
+                if(!isClient) {
+                    putPlayerOnBack(player);
+                }
+                return ActionResult.SUCCESS_SERVER;
             }
         }
 
-        return ActionResult.PASS; // Player is of incompatible race - don't interact
+        return itemStack.isEmpty() ? ActionResult.PASS : super.interactMob(player, hand);
+    }
+
+    // Gear from a player always drops on death
+    public void giveGear(EquipmentSlot slot, ItemStack stack) {
+        this.equipStack(slot, stack);
+        if(!stack.isEmpty()) {
+            this.setDropGuaranteed(slot);
+        }
     }
 
     // No horse armor
     @Override
     public boolean canUseSlot(EquipmentSlot slot) {
         return slot != EquipmentSlot.BODY && super.canUseSlot(slot);
+    }
+
+    // Animals never despawn, wild trolls do like other monsters
+    @Override
+    public boolean canImmediatelyDespawn(double distanceSquared) {
+        return true;
+    }
+
+    // A wild troll's hand only holds what it dug up
+    @Override
+    public boolean cannotDespawn() {
+        return super.cannotDespawn() || this.hasPassengers() || this.hasChest() || !this.getBannerStack().isEmpty();
     }
 
     // The banner lives in the body slot
@@ -324,15 +326,10 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
                 @Override
                 public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-                    return new CaveTrollScreenHandler(syncId, playerInventory, CaveTrollEntity.this);
+                    return new CaveTrollScreenHandler(syncId, playerInventory, CaveTrollEntity.this, getChestInventory());
                 }
             });
         }
-    }
-
-    @Override
-    public boolean canBeLeashed() {
-        return false;
     }
 
     @Override
@@ -381,10 +378,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     @Override
     public void tickMovement() {
         this.tickHandSwing();
-        if(this.getEntityWorld().isClient()) {
-            setupAnimationStates();
-        }
-        else {
+        if(!this.getEntityWorld().isClient()) {
             if(this.getTargetInBrain() != null && !this.isSprinting()) {
                 this.setSprinting(true);
             }
@@ -392,20 +386,13 @@ public class CaveTrollEntity extends AbstractBeastEntity {
                 this.setSprinting(false);
             }
 
-            // Space during a charge cuts it short with the slam
+            // Space during a charge cuts it short with the smash
             boolean jumpHeld = this.getControllingPassenger() instanceof ServerPlayerEntity rider && rider.getPlayerInput().jump();
-            if(jumpHeld && !this.riderJumpHeld && this.isCharging() && this.isSmashing() && this.age - this.smashingTime < DOWNSWING_TICK) {
+            if(jumpHeld && !this.riderJumpHeld && this.isCharging() && this.skipToDownswing()) {
                 this.setCharging(false);
-                this.smashingTime = this.age - DOWNSWING_TICK;
-                this.getEntityWorld().sendEntityStatus(this, SKIP_TO_SLAM_STATUS);
+                this.getEntityWorld().sendEntityStatus(this, SKIP_TO_DOWNSWING_STATUS);
             }
             this.riderJumpHeld = jumpHeld;
-
-            if(this.isSmashing() && this.hasControllingPassenger()) {
-                if(this.age - this.smashingTime > 30) {
-                    smashAttack(smashingStrength);
-                }
-            }
 
             if(this.isEnraged() && this.age - this.enragedTime > 1200) {
                 this.setEnraged(false);
@@ -444,35 +431,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
                 reach.removeModifier(RIDER_REACH_ID);
             }
         }
-    }
-
-    private double getWeaponModifier(RegistryEntry<EntityAttribute> attribute, String id) {
-        AttributeModifiersComponent component = this.getWeaponStack().get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
-        if(component != null) {
-            for(AttributeModifiersComponent.Entry modifier : component.modifiers()) {
-                if(modifier.matches(attribute, Identifier.ofVanilla(id))) {
-                    return modifier.modifier().value();
-                }
-            }
-        }
-        return 0;
-    }
-
-    void knockAway(LivingEntity target, double strength) {
-        knockAway(target, this.getEntityPos(), strength);
-    }
-
-    private static boolean isWithinSmashRadius(Box box, Vec3d impact) {
-        double dx = Math.max(Math.max(box.minX - impact.x, impact.x - box.maxX), 0.0);
-        double dz = Math.max(Math.max(box.minZ - impact.z, impact.z - box.maxZ), 0.0);
-        return dx * dx + dz * dz <= SMASH_RADIUS * SMASH_RADIUS;
-    }
-
-    private void knockAway(LivingEntity target, Vec3d origin, double strength) {
-        Vec3d away = target.getEntityPos().subtract(origin).getHorizontal().normalize();
-        target.takeKnockback(strength, -away.x, -away.z);
-        // Player velocity is client authoritative unless flagged
-        target.knockedBack = true;
     }
 
     @Override
@@ -562,7 +520,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
             y = sprinting ? y + 0.15 : y; // Add offset if sprinting
 
-            if(this.getEntityWorld().isClient()) {
+            if(this.getEntityWorld().isClient() && this.smashingAnimationState.isRunning()) {
                 float time = (this.smashingAnimationState.getTimeInMilliseconds(this.age) / 2000.0F) * 2 * MathHelper.PI; // Goes from 0 to 2Pi over the duration of the animation
                 if(this.smashingAnimationState.getTimeInMilliseconds(this.age) < 1000) {
                     front -= MathHelper.sin(time) * 0.3;
@@ -588,6 +546,8 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
     @Override
     protected void setupAnimationStates() {
+        super.setupAnimationStates();
+
         if(this.isScavenging()) { // Looking for food
             this.scavengingAnimationState.startIfNotRunning(this.age);
         }
@@ -630,134 +590,27 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         else {
             this.roaringAnimationState.stop();
         }
-
-        if(this.isSmashing()) {
-            this.smashingAnimationState.startIfNotRunning(this.age);
-        }
-        else if(smashingAnimationState.getTimeInMilliseconds(this.age) >= 2000) {
-            smashingAnimationState.stop();
-        }
-    }
-
-    @Override
-    public int chargeDuration() {
-        return 30;
     }
 
     @Override
     public int maxChargeCooldown() {
-        return this.hasControllingPassenger() ? RIDDEN_ABILITY_COOLDOWN : 300;
+        return this.hasControllingPassenger() ? RIDDEN_ABILITY_COOLDOWN : super.maxChargeCooldown();
+    }
+
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
+        // The rider's own client only starts the cooldown on the ground
+        if(!this.firstUpdate && this.getEntityWorld().isClient() && SMASHING.equals(data) && this.isSmashing()
+                && this.hasControllingPassenger() && this.chargeTimeout == 0) {
+            this.chargeTimeout = maxChargeCooldown();
+        }
+        super.onTrackedDataSet(data);
     }
 
     @Nullable
     @Override
     public LivingEntity getTarget() {
         return getTargetInBrain();
-    }
-
-    @Override
-    public void chargeAttack() {
-        List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f));
-        Vec3d direction = Vec3d.ZERO;
-        LivingEntity target = this.getTarget();
-        int difficulty = this.hasControllingPassenger() ? this.getEntityWorld().getDifficulty().getId() : 0;
-        float riderBonus = riderDamageBonus();
-
-        if(!this.isTame() && !this.getEntityWorld().isClient()) { // Charge Attack for wild Troll
-            if(target != null) { // Has attack target memory
-                direction = this.getEntityPos().relativize(target.getEntityPos()); // Vector from Troll to target entity
-            }
-
-            this.setYaw((float) Math.toDegrees(Math.atan2(-direction.x, direction.z))); // Turning the troll into the right direction
-            this.setChargeVelocity(direction);
-        }
-        else if (this.getEntityWorld().isClient() && this.hasControllingPassenger()) { // Charge Attack for tamed Troll
-            this.setChargeVelocity(this.getRotationVector());
-        }
-
-        for(Entity entity : entities) { // Check through all nearby entities
-            if(entity != this.getOwner() && !this.getPassengerList().contains(entity)) { // Exclude passengers and owner
-                if(getEntityWorld() instanceof ServerWorld serverWorld) {
-                    if(entity.damage(serverWorld, attackSource(), 10.0f + riderBonus) && entity instanceof LivingEntity living) {
-                        knockAway(living, 1.5);
-                    }
-                }
-
-            }
-        }
-    }
-
-    // Starts as a stumble and eases into a run, so the speed rises with the square of the charge's progress
-    @Override
-    public void setChargeVelocity(Vec3d direction) {
-        double progress = MathHelper.clamp(1.0 - (double)(this.chargeTimeout - (maxChargeCooldown() - chargeDuration())) / chargeDuration(), 0.0, 1.0);
-        this.setVelocity(direction
-                .getHorizontal().normalize()
-                .multiply(MAX_CHARGE_SPEED * progress * progress)
-                .add(0, this.getVelocity().y, 0));
-    }
-
-    // Fixed for a player rider, scales with difficulty for an NPC rider
-    private float riderDamageBonus() {
-        if(this.getControllingPassenger() instanceof PlayerEntity) {
-            return PLAYER_RIDER_DAMAGE_BONUS;
-        }
-        return this.hasControllingPassenger() ? this.getEntityWorld().getDifficulty().getId() * 2 : 0.0f;
-    }
-
-    // Player-sourced, so world difficulty does not scale it
-    private DamageSource attackSource() {
-        if(this.getControllingPassenger() instanceof PlayerEntity rider) {
-            return this.getDamageSources().playerAttack(rider);
-        }
-        return this.getDamageSources().mobAttack(this);
-    }
-
-    public void smashAttack(float strength) { // Strength goes from 0 to 100
-        setSmashing(false);
-        // The fists land in front of the troll; everything within the radius and up to SMASH_HEIGHT off the ground is hit
-        Vec3d impact = this.getEntityPos().add(Vec3d.fromPolar(0.0f, this.getBodyYaw()).multiply(SMASH_REACH));
-        Box box = new Box(impact.subtract(SMASH_RADIUS, 0, SMASH_RADIUS), impact.add(SMASH_RADIUS, SMASH_HEIGHT, SMASH_RADIUS));
-
-        double weaponDamage = getWeaponModifier(EntityAttributes.ATTACK_DAMAGE, "base_attack_damage");
-
-        List<Entity> entities = this.getEntityWorld().getOtherEntities(this, box);
-        World world = this.getEntityWorld();
-        float riderBonus = riderDamageBonus();
-
-        if(world instanceof ServerWorld serverWorld) {
-            double baseDamage = this.getAttributeBaseValue(EntityAttributes.ATTACK_DAMAGE);
-            float charge = strength / 100f;
-            float damage = (float)((baseDamage + weaponDamage) * (0.4f + 0.6f * charge)) + riderBonus;
-
-            for(Entity entity : entities) {
-                if(this.isValidTarget(entity) && isWithinSmashRadius(entity.getBoundingBox(), impact)) {
-                    if(entity.damage(serverWorld, attackSource(), damage) && entity instanceof LivingEntity living) {
-                        knockAway(living, impact, 0.6 + 0.8 * charge);
-                    }
-                }
-            }
-
-            BlockPos impactBlock = BlockPos.ofFloored(impact);
-            int radius = MathHelper.floor(SMASH_RADIUS);
-            for(int x = -radius; x <= radius; x++) { // Spawn particles on affected blocks
-                for(int z = -radius; z <= radius; z++) {
-                    if(x * x + z * z > SMASH_RADIUS * SMASH_RADIUS) {
-                        continue;
-                    }
-                    BlockPos ground = impactBlock.add(x, -1, z);
-                    BlockStateParticleEffect particles = new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(ground));
-                    serverWorld.spawnParticles(particles, ground.getX() + 0.5, impactBlock.getY(), ground.getZ() + 0.5, 7, 0.5, 0.3, 0.5, 0.2);
-                }
-            }
-
-            this.playSound(SoundsME.TROLL_SLAM, 1.5f, 1.0f);
-        }
-    }
-
-    @Override
-    public float getWeaponDisableBlockingForSeconds() {
-        return this.isCharging() || this.isSmashing() ? 10.0f : 0f;
     }
 
     @Override
@@ -775,9 +628,7 @@ public class CaveTrollEntity extends AbstractBeastEntity {
         if(this.hasControllingPassenger() && !this.getControllingPassenger().isSprinting()) {
             if(!this.isSitting()) {
                 this.playJumpSound();
-                this.setSmashing(true);
-                this.smashingTime = this.age;
-                this.smashingStrength = height;
+                this.startSmash(height);
             }
             else {
                 this.setSitting(false);
@@ -787,17 +638,14 @@ public class CaveTrollEntity extends AbstractBeastEntity {
             boolean wasSitting = this.isSitting();
             super.startJumping(height);
             if(this.hasControllingPassenger() && !wasSitting) {
-                // The smash wind-up lasts as long as the charge, so the slam lands as the charge ends
-                this.setSmashing(true);
-                this.smashingTime = this.age;
-                this.smashingStrength = height;
+                this.startSmash(height);
             }
         }
     }
 
     @Override
     public void handleStatus(byte status) {
-        if(status == SKIP_TO_SLAM_STATUS) {
+        if(status == SKIP_TO_DOWNSWING_STATUS) {
             this.smashingAnimationState.start(this.age - DOWNSWING_TICK);
         }
         else {
@@ -836,14 +684,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
 
     public void setEnraged(boolean isEnraged) {
         this.dataTracker.set(ENRAGED, isEnraged);
-    }
-
-    public boolean isSmashing() {
-        return this.dataTracker.get(SMASHING);
-    }
-
-    public void setSmashing(boolean isSmashing) {
-        this.dataTracker.set(SMASHING, isSmashing);
     }
 
     @Override
@@ -891,18 +731,8 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     }
 
     @Override
-    public DispositionType getDisposition() {
-        return DispositionType.EVIL;
-    }
-
-    @Override
     public List<RaceType> getCompatibleRaces() {
         return ImmutableList.of(RaceType.SNAGA, RaceType.GOBLIN, RaceType.ORC, RaceType.URUK);
-    }
-
-    @Override
-    public boolean isCommandItem(ItemStack stack) {
-        return stack.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "bones")));
     }
 
     @Override
@@ -957,18 +787,6 @@ public class CaveTrollEntity extends AbstractBeastEntity {
     @Override
     protected SoundEvent getAmbientSound() {
         return SoundsME.CAVE_TROLL_IDLE;
-    }
-
-    // The horse base class plays hoof sounds on jumps and landings
-    @Override
-    public void playSound(SoundEvent sound, float volume, float pitch) {
-        if(sound == SoundEvents.ENTITY_HORSE_JUMP || sound == SoundEvents.ENTITY_HORSE_LAND) {
-            sound = SoundsME.CAVE_TROLL_STEP;
-        }
-        else if(sound == SoundEvents.ENTITY_CAMEL_DASH) { // Remove weird charge sound
-            return;
-        }
-        super.playSound(sound, volume, pitch);
     }
 
     @Override

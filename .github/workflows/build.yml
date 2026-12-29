@@ -35,6 +35,9 @@ jobs:
       - name: data generation
         run: ./gradlew middle-earth:runDatagenClient
 
+      - name: data generation of beasts and wild things
+        run: ./gradlew of-beasts-and-wild-things:runDatagenClient
+
       - name: build
         run: ./gradlew build
 

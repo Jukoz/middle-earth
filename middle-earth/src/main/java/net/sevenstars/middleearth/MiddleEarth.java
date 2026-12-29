@@ -24,13 +24,12 @@ import net.sevenstars.middleearth.event.EventRegistryME;
 import net.sevenstars.middleearth.gui.ScreenHandlerRegistryME;
 import net.sevenstars.middleearth.item.*;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
-import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
 import net.sevenstars.middleearth.network.ServerNetworkHandlerME;
 import net.sevenstars.api.network.connections.ConnectionToClient;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.recipe.RecipeSerializerRegistryME;
 import net.sevenstars.middleearth.recipe.RecipesME;
-import net.sevenstars.middleearth.features.inscription.recipe.InscriptionWordBank;
+import net.sevenstars.middleearth.resources.datas.biome_events.BiomeEventDataLookup;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.registries.RegistriesME;
 import net.sevenstars.middleearth.sound.SoundsME;
@@ -69,6 +68,7 @@ public class MiddleEarth implements ModInitializer {
 
 		ServerNetworkHandlerME.register(new ConnectionToClient());
 		EventRegistryME.register();
+		BiomeEventDataLookup.register();
 		StartInMiddleEarth.register();
 
 		// register on server start
@@ -86,7 +86,6 @@ public class MiddleEarth implements ModInitializer {
 		OreStoneSetRegistryME.registerModBlockSets();
 		WeaponItemsME.registerModItems();
 		EquipmentItemsME.registerModItems();
-		DyeablePiecesME.addDyeablePieces();
 		ToolItemsME.registerModItems();
 		FoodItemsME.registerModItems();
 		ResourceItemsME.registerModItems();
@@ -108,6 +107,7 @@ public class MiddleEarth implements ModInitializer {
 
 		RegistriesME.registerFuels();
 		RegistriesME.registerToolTipAppenders();
+		RegistriesME.registerDefaultItemComponents();
 		RegistriesME.registerFlammableBlocks();
 		RegistriesME.registerTillableBlocks();
 		RegistriesME.registerShovelPaths();
@@ -144,7 +144,6 @@ public class MiddleEarth implements ModInitializer {
 
 		CustomWorldGeneration.generateModWorldGen();
 		LootModifiers.modifyLootTables();
-		InscriptionWordBank.addWordsToBank();
 
 		// Dynamic Data
         DynamicRegistriesME.register();

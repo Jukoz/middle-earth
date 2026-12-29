@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -42,12 +43,13 @@ public class StructureManagerData {
         return spawnNestNodeData;
     }
 
+    @Nullable
     public SpawnNestNodeData getNpcSpawnNest(Identifier idToCompare) {
         for (var nest : spawnNestNodeData){
             if(nest.getId().equals(idToCompare))
                 return nest;
         }
         MiddleEarth.LOGGER.logDebugMsg("StructureManagerData :: Couldn't find nest id : %s".formatted(idToCompare));
-        return spawnNestNodeData.getFirst();
+        return null;
     }
 }

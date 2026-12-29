@@ -50,6 +50,10 @@ public class TrollRiderCamera {
                 client.options.setPerspective(perspectiveBeforeMounting);
                 perspectiveBeforeMounting = null;
             }
+            // Or the world it is in stays in memory after the player has left it
+            if(!isRidingTroll(client.getCameraEntity())) {
+                lastVehicle = null;
+            }
         });
     }
 

@@ -3,7 +3,6 @@ package net.sevenstars.api.entity.ai.brain.task;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.SweetBerryBushBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.WalkTarget;
@@ -72,7 +71,7 @@ public class MoveTowardsBlockTask {
     private static boolean isValidBlock(BlockState blockState, Block block) {
         if(blockState.isOf(block)) {
             if(block == Blocks.SWEET_BERRY_BUSH) {
-                return (Integer)blockState.get(SweetBerryBushBlock.AGE) >= 2;
+                return EatBerriesTask.isRipeBush(blockState);
             }
             return true;
         }
@@ -104,7 +103,7 @@ public class MoveTowardsBlockTask {
                     lowPrioPos = pos;
 
                 pos = scanYLevel(entity, y - i, block, lowPrioBlock);
-                if(pos != null && world.getBlockState(pos).isOf(block))
+                if(pos != null && isValidBlock(world.getBlockState(pos), block))
                     return new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                 else if(lowPrioBlock != null && pos != null && isValidBlock(world.getBlockState(pos), lowPrioBlock) && lowPrioPos == null)
                     lowPrioPos = pos;
@@ -200,7 +199,7 @@ public class MoveTowardsBlockTask {
 
             for(int j = 0; j <= i; j++) {
                 pos = new BlockPos(x++, y, z--);
-                if(world.getBlockState(pos).isOf(block))
+                if(isValidBlock(world.getBlockState(pos), block))
                     return pos;
                 else if (lowPrioBlock != null && isValidBlock(world.getBlockState(pos), lowPrioBlock)) {
                     lowPrioPos = pos;
