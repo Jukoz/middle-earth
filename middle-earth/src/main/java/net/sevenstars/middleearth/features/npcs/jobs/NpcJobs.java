@@ -1,14 +1,17 @@
 package net.sevenstars.middleearth.features.npcs.jobs;
 
+import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.tag.TagKey;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
 import net.sevenstars.middleearth.item.FoodItemsME;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+import net.sevenstars.middleearth.utils.BlockTagsME;
 
 import java.util.Optional;
 
@@ -32,17 +35,17 @@ public class NpcJobs {
     public static final RegistryKey<NpcJob> PRISONER = key("prisoner");
 
     public static void bootstrap(Registerable<NpcJob> context) {
-        context.register(FARMER, trade(Items.IRON_HOE));
+        context.register(FARMER, trade(Items.IRON_HOE, BlockTagsME.FARMER_STATIONS));
         // A peel, for the loaves
-        context.register(BAKER, trade(Items.WOODEN_SHOVEL));
-        context.register(SMITH, trade(SmithingItems.SMITHING_HAMMER));
-        context.register(COOK, trade(Items.BOWL));
-        context.register(POTTER, trade(Items.FLOWER_POT));
-        context.register(WOODCUTTER, trade(Items.IRON_AXE));
-        context.register(MINER, trade(Items.IRON_PICKAXE));
-        context.register(BEEKEEPER, trade(Items.SHEARS));
-        context.register(INNKEEPER, trade(FoodItemsME.MEAT_BOWL));
-        context.register(STABLES_MASTER, NpcJob.trade(new NpcJob.Work(FoodItemsME.SACK_OF_HORSEFEED, true)));
+        context.register(BAKER, trade(Items.WOODEN_SHOVEL, BlockTagsME.BAKER_STATIONS));
+        context.register(SMITH, trade(SmithingItems.SMITHING_HAMMER, BlockTagsME.SMITH_STATIONS));
+        context.register(COOK, trade(Items.BOWL, BlockTagsME.COOK_STATIONS));
+        context.register(POTTER, trade(Items.FLOWER_POT, BlockTagsME.POTTER_STATIONS));
+        context.register(WOODCUTTER, trade(Items.IRON_AXE, BlockTagsME.WOODCUTTER_STATIONS));
+        context.register(MINER, trade(Items.IRON_PICKAXE, BlockTagsME.MINER_STATIONS));
+        context.register(BEEKEEPER, trade(Items.SHEARS, BlockTagsME.BEEKEEPER_STATIONS));
+        context.register(INNKEEPER, trade(FoodItemsME.MEAT_BOWL, BlockTagsME.INNKEEPER_STATIONS));
+        context.register(STABLES_MASTER, NpcJob.trade(new NpcJob.Work(FoodItemsME.SACK_OF_HORSEFEED, BlockTagsME.STABLES_MASTER_STATIONS, true)));
         context.register(LORD, NpcJob.duty());
         context.register(PRISONER, new NpcJob(Optional.of(Routine.DAY), NpcJob.UNARMED, Optional.empty()));
     }
@@ -51,7 +54,7 @@ public class NpcJobs {
         return RegistryKey.of(DynamicRegistriesME.NPC_JOB, MiddleEarth.id(name));
     }
 
-    private static NpcJob trade(Item tool) {
-        return NpcJob.trade(new NpcJob.Work(tool, false));
+    private static NpcJob trade(Item tool, TagKey<Block> station) {
+        return NpcJob.trade(new NpcJob.Work(tool, station, false));
     }
 }

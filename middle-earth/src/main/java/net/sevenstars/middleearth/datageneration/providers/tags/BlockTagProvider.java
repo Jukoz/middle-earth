@@ -12,6 +12,7 @@ import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -79,6 +80,18 @@ public class BlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(Registries.BLOCK.stream().filter(block -> block instanceof PlantBlock && !(block instanceof FluidFillable || block instanceof LilyPadBlock)).toArray(Block[]::new));
         valueLookupBuilder(BlockTagsME.NPC_CHORES)
                 .add(Blocks.BARREL, StorageBlocks.THIN_BARREL, Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.COMPOSTER, Blocks.CRAFTING_TABLE);
+        Block[] pots = {DecorativeBlockRegistryME.FAT_POT, DecorativeBlockRegistryME.BROWN_FAT_POT, DecorativeBlockRegistryME.GRAY_FAT_POT};
+        valueLookupBuilder(BlockTagsME.FARMER_STATIONS).add(Blocks.FARMLAND).addOptionalTag(BlockTagsME.FARMLANDS);
+        valueLookupBuilder(BlockTagsME.BAKER_STATIONS).add(Blocks.SMOKER);
+        valueLookupBuilder(BlockTagsME.SMITH_STATIONS).add(SmithingBlocks.FORGE, Blocks.GRINDSTONE, SmithingBlocks.TREATED_ANVIL, SmithingBlocks.DWARVEN_TREATED_ANVIL,
+                SmithingBlocks.ELVEN_TREATED_ANVIL, SmithingBlocks.ORCISH_TREATED_ANVIL).addOptionalTag(BlockTags.ANVIL);
+        valueLookupBuilder(BlockTagsME.COOK_STATIONS).add(Blocks.SMOKER).add(pots).addOptionalTag(BlockTags.CAMPFIRES);
+        valueLookupBuilder(BlockTagsME.POTTER_STATIONS).add(pots);
+        valueLookupBuilder(BlockTagsME.WOODCUTTER_STATIONS).add(StorageBlocks.WOOD_PILE);
+        valueLookupBuilder(BlockTagsME.MINER_STATIONS).addOptionalTag(ConventionalBlockTags.ORES);
+        valueLookupBuilder(BlockTagsME.BEEKEEPER_STATIONS).addOptionalTag(BlockTags.BEEHIVES);
+        valueLookupBuilder(BlockTagsME.INNKEEPER_STATIONS).addTag(BlockTagsME.COOK_STATIONS);
+        valueLookupBuilder(BlockTagsME.STABLES_MASTER_STATIONS).add(Blocks.HAY_BLOCK);
 
         mineableAxe.add(MineableAxe.blocks.toArray(new Block[0]));
         mineablePickaxe.add(MineablePickaxe.blocks.toArray(new Block[0]));

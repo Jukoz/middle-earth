@@ -6,14 +6,18 @@ import net.minecraft.structure.StructureStart;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcSchedule;
+import net.sevenstars.middleearth.features.npcs.Refuge;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +32,7 @@ public class Spots {
     static final int LONGEST = 96;
     // A marker can be the longest way from the bed, and one bound for it that far beyond
     static final int BOUND = 2 * LONGEST;
+    private static final int SAMPLES = 128;
 
     static Optional<StructureStart> site(ServerWorld world, BlockPos bed) {
         return Optional.of(world.getStructureAccessor().getStructureContaining(bed, entry -> true)).filter(StructureStart::hasChildren);
@@ -56,6 +61,22 @@ public class Spots {
     // Over its house
     static boolean rains(ServerWorld world, NpcEntity npc) {
         return world.hasRain(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, npc.household().bed().orElseThrow()));
+    }
+
+    // Open to the sky inside the ring round its site. Every other time the highest first, which are its walls where a way leads up
+    static List<BlockPos> grounds(ServerWorld world, NpcEntity npc) {
+        if(npc.household().underground())
+            return List.of();
+        BlockPos bed = npc.household().bed().orElseThrow();
+        Optional<Refuge> site = npc.household().refuge();
+        BlockPos centre = site.map(ring -> BlockPos.ofFloored(ring.centre())).orElse(bed);
+        int radius = site.map(ring -> MathHelper.ceil(ring.radius())).orElse(NpcSchedule.HOME_RADIUS);
+        // A whole floor, which most roofs are not
+        List<BlockPos> spots = columns(world, npc.getRandom(), centre, radius, SAMPLES).stream()
+                .filter(spot -> spot.isWithinDistance(bed, NpcSchedule.HOME_RADIUS) && onWholeFloor(world, spot)).collect(Collectors.toList());
+        if(npc.getRandom().nextBoolean())
+            spots.sort(Comparator.comparingInt(BlockPos::getY).reversed());
+        return spots;
     }
 
     // The open cell on top of the ground in random columns round the centre

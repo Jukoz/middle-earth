@@ -13,13 +13,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
-import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-// Strikes the block of its station, for a job with work, or with no station the block of its errand. Nothing is made
-// A stall is linked by the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
+// Strikes the block of its station or its errand. Nothing is made
+// A stall is the cell its animal stands in: the stables master faces it and works the floor under it, while an animal is about
 public class WorkGoal extends BoutGoal {
     private static final int BOUT = 100;
     // Ticks between strokes, and after one in this many, at which it rests
@@ -27,7 +26,7 @@ public class WorkGoal extends BoutGoal {
     // A stall with no animal this near its cell is not worked
     private static final int STALL_REACH = 3;
 
-    // The block the strokes fall on: the link, or the floor of a stall
+    // The block the strokes fall on: the one it went to, or the floor of a stall
     private @Nullable BlockPos block;
     private Item tool;
 
@@ -38,11 +37,11 @@ public class WorkGoal extends BoutGoal {
     @Override
     protected boolean finds() {
         World world = npc.getEntityWorld();
-        Optional<NpcJob.Work> work = NpcSchedule.atTrade(npc) ? npc.identity().job().flatMap(job -> job.value().work()) : npc.duties().work(world.getBlockState(link));
-        if(work.isEmpty())
+        Optional<Item> held = npc.duties().tool(npc, world.getBlockState(link));
+        if(held.isEmpty())
             return false;
-        block = struck(world, link, work.get().stall());
-        tool = work.get().tool();
+        block = struck(world, link);
+        tool = held.get();
         return block != null;
     }
 
@@ -70,9 +69,9 @@ public class WorkGoal extends BoutGoal {
         return npc.getRandom().nextInt(RUN) == 0 ? npc.getRandom().nextBetween(REST, REST_MAX) : QUICK;
     }
 
-    // The job says it is a stall, the link does not: a cell with nothing to bump into is one, air or water or grass. Null with no animal about
-    private static @Nullable BlockPos struck(World world, BlockPos place, boolean stall) {
-        if(!stall || !world.getBlockState(place).getCollisionShape(world, place).isEmpty())
+    // Only a trade's place can be a stall: a cell with nothing to bump into, air or water or grass. Null with no animal about
+    private @Nullable BlockPos struck(World world, BlockPos place) {
+        if(!NpcSchedule.atTrade(npc) || !world.getBlockState(place).getCollisionShape(world, place).isEmpty())
             return place;
         return world.getEntitiesByClass(AnimalEntity.class, new Box(place).expand(STALL_REACH), Entity::isAlive).isEmpty() ? null : place.down();
     }

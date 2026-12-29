@@ -39,11 +39,6 @@ public class BedTags {
         return DataResult.success(new Lodging(classes.transform(key -> defined.getOrThrow(key)), job));
     }
 
-    // A job with work, and nothing to work at. The resident still lives there
-    public static boolean needsLinks(BedTag tag, Lodging lodging) {
-        return tag.links().isEmpty() && lodging.job().filter(job -> job.value().isTrade()).isPresent();
-    }
-
     public static boolean isBedHead(BlockState state) {
         return state.getBlock() instanceof BedBlock && state.get(BedBlock.PART) == BedPart.HEAD;
     }

@@ -26,12 +26,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-// Where a guard or one with no station goes in its work hours, and anybody in its free time, one place after another. It moves on when it has been there a while, not by the clock
-// A guard shares its site's markers with the others there: it stands at a post nobody has, goes by the patrol spots and takes another post. With no markers it walks the grounds and the walls and looks in on somebody's work or cell. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt, and brings home what it found. Free time is spent on seats and in the square. All of them first go to where one of their own fell
+// Where a resident goes, one place after another. It moves on when it has been there a while, not by the clock
+// At work a guard walks the grounds of its site, and a trade works at the stations it finds near its bed. Anybody else goes on errands: a chore about the house, or out to gather, chop, fish or hunt, and brings home what it found. Free time is spent on seats and in the square. All of them first go to where one of their own fell
 public class Duties {
-    // With the seconds it stays there, and the blocks and the tool of one done to a block. A post and a patrol spot are markers, the others it finds
+    // With the seconds it stays there, and the blocks and the tool of an errand done to a block
     public enum Kind {
-        POST(50), PATROL(4), ROUND(8), CHORE(25, BlockTagsME.NPC_CHORES, Items.AIR), GATHER(25, BlockTagsME.NPC_FORAGE, Items.AIR), CHOP(40, BlockTags.LOGS, Items.IRON_AXE),
+        ROUND(8), TRADE(30), CHORE(25, BlockTagsME.NPC_CHORES, Items.AIR), GATHER(25, BlockTagsME.NPC_FORAGE, Items.AIR), CHOP(40, BlockTags.LOGS, Items.IRON_AXE),
         FISH(60), HUNT(40), HAUL(3), SIT(90), MEET(40), MOURN(20);
 
         private final int stay;
@@ -46,6 +46,10 @@ public class Duties {
             this.stay = stay;
             this.blocks = blocks;
             this.tool = tool;
+        }
+
+        Item tool() {
+            return tool;
         }
 
         boolean isDoneTo(BlockState state) {
@@ -69,7 +73,8 @@ public class Duties {
     private static final EntityAttributeModifier WATCHFUL = new EntityAttributeModifier(MiddleEarth.id("watchful"), NpcSchedule.GUARD_SIGHT_RADIUS - NpcEntity.BASE_SIGHT, EntityAttributeModifier.Operation.ADD_VALUE);
 
     private Optional<Stop> stop = Optional.empty();
-    private final Rounds rounds = new Rounds();
+    // The stations it works at this shift, empty until it looks for them
+    private List<BlockPos> workplace = List.of();
     // Where one of its own fell, until it sets out for there
     private Optional<BlockPos> fallen = Optional.empty();
     // Whom its mourning stop is for, of no meaning at any other stop
@@ -107,9 +112,11 @@ public class Duties {
         return doing(Kind.SIT, Kind.MEET);
     }
 
-    // What its errand does to the block there, which can be gone or another since it was chosen
-    public Optional<NpcJob.Work> work(BlockState state) {
-        return stop.filter(found -> found.kind.isDoneTo(state)).map(found -> new NpcJob.Work(found.kind.tool, false));
+    // The tool for the block there, which can be gone or another since it was chosen
+    public Optional<Item> tool(NpcEntity npc, BlockState state) {
+        if(doing(Kind.TRADE))
+            return trade(npc).filter(work -> Stations.stands(work, state)).map(NpcJob.Work::tool);
+        return stop.filter(found -> found.kind.isDoneTo(state)).map(found -> found.kind.tool);
     }
 
     // What it holds from the way there on: air for empty hands, as at leisure, and nothing for what it has in hand anyway
@@ -128,8 +135,8 @@ public class Duties {
             return;
         Activity activity = NpcSchedule.activity(npc);
         setGuarding(npc, NpcSchedule.onShift(npc));
-        // Its trade's stations go by the clock, and a prisoner has nowhere to be
-        boolean chooses = npc.isResident() && !NpcSchedule.staysIn(npc) && !NpcSchedule.atTrade(npc) && !npc.isPrisoner();
+        // A prisoner has nowhere to be
+        boolean chooses = npc.isResident() && !NpcSchedule.staysIn(npc) && !npc.isPrisoner();
         if(!chooses || activity != during)
             reset();
         during = activity;
@@ -168,9 +175,8 @@ public class Duties {
         left = next.isPresent() ? WALK : otherwise;
     }
 
-    // Not the last post, which it leaves to others after its next shift too
     private void reset() {
-        rounds.endLap();
+        workplace = List.of();
         setOff(Optional.empty(), 0);
     }
 
@@ -179,8 +185,26 @@ public class Duties {
         if(activity != Activity.WORK || npc.identity().job().filter(job -> !job.value().isTrade()).isPresent())
             return Pastimes.pastime(world, npc);
         if(npc.isGuard())
-            return rounds.next(world, npc, place());
-        return done.flatMap(errand -> Errands.haul(world, npc, errand)).or(() -> Errands.errand(world, npc));
+            return Spots.reachable(npc, Spots.grounds(world, npc), Kind.ROUND);
+        return trade(npc).flatMap(work -> station(world, npc, work)).or(() -> done.flatMap(errand -> Errands.haul(world, npc, errand))).or(() -> Errands.errand(world, npc));
+    }
+
+    private static Optional<NpcJob.Work> trade(NpcEntity npc) {
+        return npc.identity().job().flatMap(job -> job.value().work());
+    }
+
+    // Another of its workplace, one nobody else is bound for if there is any, or the same one again. With none left it looks for a new workplace the next time
+    private Optional<Stop> station(ServerWorld world, NpcEntity npc, NpcJob.Work work) {
+        Set<BlockPos> taken = Spots.taken(Spots.others(world, npc, Spots.BOUND));
+        // Animals walk about
+        if(workplace.isEmpty() || work.stalls())
+            workplace = Stations.workplace(world, npc, work);
+        List<BlockPos> stations = Util.copyShuffled(workplace.stream().filter(station -> Stations.stands(work, world.getBlockState(station))), npc.getRandom());
+        stations.sort(Comparator.comparing((BlockPos station) -> taken.contains(station)).thenComparing(station -> place().filter(station::equals).isPresent()));
+        Optional<Stop> next = Stations.reachable(npc, work, stations).map(station -> new Stop(station, Kind.TRADE));
+        if(next.isEmpty())
+            workplace = List.of();
+        return next;
     }
 
     private static void setGuarding(NpcEntity npc, boolean on) {

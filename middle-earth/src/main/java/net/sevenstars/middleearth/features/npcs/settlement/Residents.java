@@ -16,12 +16,10 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcHousehold;
-import net.sevenstars.middleearth.features.npcs.NpcIdentity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -42,7 +40,7 @@ import java.util.UUID;
 public class Residents {
     private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
-    // A guard may chase round its bed as well as its post, so the length of its way to a post comes on top
+    // One on its rounds may chase round its bed as well as round where it is bound, so the length of that way comes on top
     private static final int LOST_RADIUS = Spots.LONGEST + NpcSchedule.CHASE_RADIUS + 32;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
@@ -156,12 +154,9 @@ public class Residents {
         }
         RegistryEntry.Reference<NpcClass> npcClass = lodging.getOrThrow().classes().get(world.random);
         Optional<RegistryEntry<NpcJob>> job = lodging.getOrThrow().job();
-        Direction facing = world.getBlockState(bed).get(BedBlock.FACING);
         // Asked of vanilla once, never per tick
         Optional<Refuge> refuge = Spots.site(world, bed).map(start -> Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE)));
-        // A guard goes by its duties
-        List<BlockPos> links = NpcIdentity.isGuard(npcClass.value(), job.map(RegistryEntry::value)) ? List.of() : tag.links(bed, facing);
-        NpcHousehold household = new NpcHousehold(Optional.of(bed), links, refuge, tag.watch());
+        NpcHousehold household = new NpcHousehold(Optional.of(bed), refuge, tag.watch());
         NpcEntity npc = NpcEntity.spawn(world, npcClass, job, household, bed.up());
         // Moved beside the bed once its size is rolled: half the shipped beds have no headroom above them
         WakeSpot.beside(npc, bed).ifPresentOrElse(spot -> npc.refreshPositionAndAngles(spot.x, spot.y, spot.z, npc.getYaw(), npc.getPitch()),

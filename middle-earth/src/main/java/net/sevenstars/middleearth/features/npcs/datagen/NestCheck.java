@@ -44,9 +44,6 @@ import java.util.stream.Stream;
 
 // Fails datagen when a shipped bed or door holds data the game cannot use
 public class NestCheck implements DataProvider {
-    // Beds meant to have a trade and nowhere to work at it
-    private static final Map<String, BlockPos> IDLE = Map.of("longbeards/house.nbt", new BlockPos(3, 1, 6));
-
     private final CompletableFuture<RegistryWrapper.WrapperLookup> registries;
 
     public NestCheck(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registries) {
@@ -111,7 +108,7 @@ public class NestCheck implements DataProvider {
                 continue;
             }
             BedTag tag = BedTag.CODEC.parse(NbtOps.INSTANCE, tagData).getOrThrow(message -> new IllegalStateException(name + ": " + message));
-            bedProblems(tag, at, pos.equals(IDLE.get(name)), failures, registries);
+            bedProblems(tag, at, failures, registries);
         }
     }
 
@@ -120,22 +117,18 @@ public class NestCheck implements DataProvider {
         return new BlockPos(pos.getInt(0, 0), pos.getInt(1, 0), pos.getInt(2, 0));
     }
 
-    // Data the game cannot use fails, and so does a job with nowhere to do its work, and a watch that does not match the classes the nest can roll.
+    // Data the game cannot use fails, and so does a watch that does not match the classes the nest can roll.
     // A host needs a watch exactly when it can roll a class that keeps shifts
-    private static void bedProblems(BedTag tag, String at, boolean idle, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
+    private static void bedProblems(BedTag tag, String at, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
         DataResult<BedTags.Lodging> resolved = BedTags.resolve(registries, tag);
         if(resolved.isError()) {
             failures.add(at + resolved.error().get().message());
             return;
         }
         BedTags.Lodging lodging = resolved.getOrThrow();
-        if(BedTags.needsLinks(tag, lodging) && !idle)
-            failures.add(at + "a " + tag.job().orElseThrow().getValue().getPath() + " with no link to work at");
         Optional<NpcJob> job = lodging.job().map(RegistryEntry::value);
         List<NpcClass> classes = lodging.classes().getEntries().stream().map(entry -> entry.value().value()).toList();
         boolean shifts = classes.stream().anyMatch(npcClass -> NpcIdentity.routine(npcClass, job) == Routine.SHIFTS);
-        if(!tag.links().isEmpty() && classes.stream().allMatch(npcClass -> NpcIdentity.isGuard(npcClass, job)))
-            failures.add(at + "links a guard, whose posts are blocks on the floor");
         if(shifts != tag.watch().isPresent())
             failures.add(at + (shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it"));
     }

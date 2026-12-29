@@ -19,7 +19,6 @@ import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Optional;
 
 // The NPC day as tracks of vanilla's timeline: idle, work or rest, with the times in timeline/npc_schedule.json
@@ -27,15 +26,11 @@ import java.util.Optional;
 public class NpcSchedule {
     // Blocks round the bed that its resident keeps to when idle
     public static final int HOME_RADIUS = 32;
-    // Blocks round a link, or a bed at rest, that count as being at it
+    // Blocks round where it is bound, or a bed at rest, that count as being at it
     private static final int STATION_RADIUS = 2;
-    // Blocks round a link for one who finds somebody standing at it: the room before a station can be a single cell
+    // Blocks round a station for one who finds somebody standing at it: the room before a station can be a single cell
     private static final int SHARED_RADIUS = 3;
-    // Blocks round a stop on a guard's rounds, which can be somebody's station or behind the bars of a cell
-    private static final int ROUND_RADIUS = 5;
     private static final double BESIDE = 1.5;
-    // Ticks at one link before the next
-    private static final int WORK_SPELL = 600;
     // Blocks round its home point in which a fighter takes on an enemy in view, larger on guard. Less than the chase, or it would take back the one it gave up
     private static final int SIGHT_RADIUS = 32;
     public static final int GUARD_SIGHT_RADIUS = 48;
@@ -137,20 +132,14 @@ public class NpcSchedule {
         return npc.isGuard() && activity(npc) == Activity.WORK;
     }
 
-    // Its work hours, when it has stations to work at and nobody to mourn
+    // At a station of its trade, or on the way there
     public static boolean atTrade(NpcEntity npc) {
-        return activity(npc) == Activity.WORK && !npc.duties().mourns() && !npc.household().links().isEmpty();
+        return npc.duties().doing(Duties.Kind.TRADE);
     }
 
-    // Where it should be at now, not fighting. At work a trade's stations in turn, each bed at its own place in the spread, or else where its duties take it
+    // Where it should be at now, not fighting
     public static Optional<BlockPos> link(NpcEntity npc) {
-        List<BlockPos> links = npc.household().links();
-        if(npc.getTarget() != null || staysIn(npc))
-            return Optional.empty();
-        if(!atTrade(npc))
-            return npc.duties().place();
-        long turn = Math.floorMod(npc.getEntityWorld().getTime() + offset(npc.household().bed().get()), (long) WORK_SPELL * links.size());
-        return Optional.of(links.get((int) (turn / WORK_SPELL)));
+        return npc.getTarget() != null || staysIn(npc) ? Optional.empty() : npc.duties().place();
     }
 
     // At its place, or with none round the bed, close to it while it stays in. One that hides may be at a neighbour's
@@ -170,7 +159,7 @@ public class NpcSchedule {
         Optional<BlockPos> link = link(npc);
         if(link.isPresent()) {
             home = link.get();
-            radius = npc.duties().doing(Duties.Kind.ROUND) ? ROUND_RADIUS : shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
+            radius = shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
         // A bed that is broken or replaced is not gone to: it wanders round where it was
         } else if(npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home))
             radius = STATION_RADIUS;
@@ -183,7 +172,7 @@ public class NpcSchedule {
                 && other.squaredDistanceTo(npc) < BESIDE * BESIDE && atStation(other, link)).isEmpty();
     }
 
-    // Inside the ring round its home point, or with none. A guard on its way to a far post has the ring round its bed as well
+    // Inside the ring round its home point, or with none. A guard on its way to a far spot has the ring round its bed as well
     private static boolean inRing(NpcEntity npc, BlockPos pos, int radius) {
         return !npc.hasPositionTarget() || npc.getPositionTarget().isWithinDistance(pos, radius)
                 || Duties.guarding(npc) && npc.household().bed().filter(bed -> bed.isWithinDistance(pos, radius)).isPresent();

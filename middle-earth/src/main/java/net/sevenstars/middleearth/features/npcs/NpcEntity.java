@@ -86,7 +86,6 @@ import net.sevenstars.middleearth.features.npcs.ai.StrikeGoal;
 import net.sevenstars.middleearth.features.npcs.ai.StrollGoal;
 import net.sevenstars.middleearth.features.npcs.ai.TalkGoal;
 import net.sevenstars.middleearth.features.npcs.ai.ThreatGoal;
-import net.sevenstars.middleearth.features.npcs.ai.WatchGoal;
 import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
@@ -199,7 +198,6 @@ public class NpcEntity extends PathAwareEntity {
         goalSelector.add(6, new CarryGoal(this));
         goalSelector.add(6, new SitGoal(this));
         goalSelector.add(6, new TalkGoal(this));
-        goalSelector.add(6, new WatchGoal(this));
         goalSelector.add(7, new StrollGoal(this, 0.6));
         // Stands with a player who comes close, and now and then with another npc
         goalSelector.add(8, new StopAndLookAtEntityGoal(this, PlayerEntity.class, 3, 1));

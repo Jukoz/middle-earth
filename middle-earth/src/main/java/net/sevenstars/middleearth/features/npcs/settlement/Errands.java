@@ -15,8 +15,10 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,7 +26,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
-// Where a resident with no station finds something to do. All of it is only acted: nothing is picked, felled, caught or shot
+// Where a resident with no trade, or no station for it, finds something to do. All of it is only acted: nothing is picked, felled, caught or shot
 public class Errands {
     // Blocks from its prey a hunter stops at
     private static final int SHOT = 8;
@@ -43,12 +45,15 @@ public class Errands {
             Duties.Kind.HUNT, (world, npc) -> Util.copyShuffled(prey(npc, new Box(npc.household().bed().orElseThrow()).expand(REACH)).stream().map(Entity::getBlockPos), npc.getRandom()),
             Duties.Kind.MEET, Pastimes::square);
 
-    // The first kind, in a random order, with any place here that nobody else is bound for. If it can walk to none of the few it tries it looks again later, as each try is a path search
+    // The first kind, in a random order but one done with its trade's tool before the others, with any place here that nobody else is bound for. If it can walk to none of the few it tries it looks again later, as each try is a path search
     static Optional<Duties.Stop> errand(ServerWorld world, NpcEntity npc) {
         // In the rain only about the house
         Set<Duties.Kind> kinds = Spots.rains(world, npc) ? Set.of(Duties.Kind.CHORE) : PLACES.keySet();
         Set<BlockPos> taken = Spots.taken(Spots.others(world, npc, Spots.BOUND));
-        for(Duties.Kind kind : Util.copyShuffled(kinds.stream(), npc.getRandom())) {
+        List<Duties.Kind> order = Util.copyShuffled(kinds.stream(), npc.getRandom());
+        Optional<Item> tool = npc.identity().job().flatMap(job -> job.value().work()).map(NpcJob.Work::tool);
+        order.sort(Comparator.comparing(kind -> !tool.equals(Optional.of(kind.tool()))));
+        for(Duties.Kind kind : order) {
             List<BlockPos> places = PLACES.get(kind).apply(world, npc).stream().filter(place -> !taken.contains(place)).toList();
             if(places.isEmpty())
                 continue;
@@ -66,7 +71,7 @@ public class Errands {
         Optional<Item> load = switch(done.kind()) {
             case GATHER, CHOP -> Optional.of(state.getBlock().asItem()).filter(item -> done.kind().isDoneTo(state) && item != Items.AIR);
             case FISH -> Optional.of(Items.COD);
-            case CHORE, HUNT, HAUL, MEET, MOURN, SIT, POST, PATROL, ROUND -> Optional.empty();
+            case CHORE, HUNT, HAUL, MEET, MOURN, SIT, TRADE, ROUND -> Optional.empty();
         };
         return load.map(item -> new Duties.Stop(npc.household().bed().orElseThrow(), Duties.Kind.HAUL, Optional.of(item)));
     }

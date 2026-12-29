@@ -2,10 +2,13 @@ package net.sevenstars.middleearth.features.npcs.jobs;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.block.Block;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -41,12 +44,12 @@ public record NpcJob(Optional<Routine> routine, Gear gear, Optional<Work> work) 
         return work.isPresent();
     }
 
-    // The tool in hand while it works. A trade's is done at the bed's links, an errand's at the block it went to
-    // A stall is linked by the open cell its animal stands in, and its floor is what is worked
-    public record Work(Item tool, boolean stall) {
+    // The tool in hand while it works, and what it is done at. One who tends stalls goes to the animals first
+    public record Work(Item tool, TagKey<Block> station, boolean stalls) {
         public static final Codec<Work> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Registries.ITEM.getCodec().fieldOf("tool").forGetter(work -> work.tool()),
-                Codec.BOOL.optionalFieldOf("stall", false).forGetter(work -> work.stall())
-        ).apply(instance, (tool, stall) -> new Work(tool, stall)));
+                TagKey.codec(RegistryKeys.BLOCK).fieldOf("station").forGetter(work -> work.station()),
+                Codec.BOOL.optionalFieldOf("stalls", false).forGetter(work -> work.stalls())
+        ).apply(instance, (tool, station, stalls) -> new Work(tool, station, stalls)));
     }
 }
