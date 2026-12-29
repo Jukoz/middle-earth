@@ -124,8 +124,6 @@ public class SimpleItemModel {
             add(ResourceItemsME.FANG);
             add(ResourceItemsME.SPIDER_STINGER);
 
-            add(ResourceItemsME.SWAN_FEATHER);
-
             add(ResourceItemsME.ASH);
 
             add(ResourceItemsME.RAW_TIN);

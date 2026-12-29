@@ -8,8 +8,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 
 public class BeastChargeTask extends MultiTickTask<AbstractBeastEntity> {
-    private final int MAX_COOLDOWN;
-    public BeastChargeTask(int runtime, int maxCooldown) {
+    public BeastChargeTask(int runtime) {
         super(
                 ImmutableMap.of(
                         MemoryModuleType.ATTACK_TARGET,
@@ -17,8 +16,6 @@ public class BeastChargeTask extends MultiTickTask<AbstractBeastEntity> {
                 ),
                 runtime
         );
-
-        this.MAX_COOLDOWN = maxCooldown;
     }
 
     @Override
@@ -26,8 +23,7 @@ public class BeastChargeTask extends MultiTickTask<AbstractBeastEntity> {
         return entity.getTarget() != null &&
                 entity.getChargeTimeout() == 0  &&
                 entity.canSee(entity.getTarget()) &&
-                entity.canCharge() &&
-                entity.squaredDistanceTo(entity.getTarget()) > 20;
+                entity.canCharge();
     }
 
     @Override
@@ -37,8 +33,7 @@ public class BeastChargeTask extends MultiTickTask<AbstractBeastEntity> {
 
     @Override
     protected void run(ServerWorld world, AbstractBeastEntity entity, long time) {
-        entity.setCharging(true);
-        entity.setChargeTimeout(MAX_COOLDOWN);
+        entity.startCharge();
     }
 
     @Override

@@ -53,9 +53,12 @@ public class LayeredCakeBlock extends Block {
             Block var10 = Block.getBlockFromItem(item);
             if (var10 instanceof CandleBlock) {
                 CandleBlock candleBlock = (CandleBlock)var10;
+                BlockState candleCake = CandleLayeredCakeBlock.getCandleCakeFromCandle(candleBlock);
+                if (candleCake == null) return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
+
                 stack.decrementUnlessCreative(1, player);
                 world.playSound(null, pos, SoundEvents.BLOCK_CAKE_ADD_CANDLE, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                world.setBlockState(pos, CandleLayeredCakeBlock.getCandleCakeFromCandle(candleBlock));
+                world.setBlockState(pos, candleCake);
                 world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
                 player.incrementStat(Stats.USED.getOrCreateStat(item));
                 return ActionResult.SUCCESS;
@@ -110,12 +113,14 @@ public class LayeredCakeBlock extends Block {
         builder.add(BITES);
     }
 
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    @Override
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         return getComparatorOutput(state.get(BITES));
     }
 
     public static int getComparatorOutput(int bites) {
-        return (MAX_BITES - bites) * 2;
+        // From 15 for a whole cake down to 1 for the last slice
+        return 1 + (MAX_BITES - bites) * 14 / MAX_BITES;
     }
 
     protected boolean hasComparatorOutput(BlockState state) {

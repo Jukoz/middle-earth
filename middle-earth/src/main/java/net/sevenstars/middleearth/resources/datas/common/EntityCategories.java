@@ -3,6 +3,8 @@ package net.sevenstars.middleearth.resources.datas.common;
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringIdentifiable;
 
+import java.util.Locale;
+
 public enum EntityCategories implements StringIdentifiable {
     SHARED,
     MALE,
@@ -12,6 +14,6 @@ public enum EntityCategories implements StringIdentifiable {
 
     @Override
     public String asString() {
-        return name().toLowerCase();
+        return name().toLowerCase(Locale.ROOT);
     }
 }

@@ -52,14 +52,9 @@ public record AttributeRoll(RegistryEntry<EntityAttribute> attribute, FloatProvi
         return attribute.getKey().orElseThrow().getValue();
     }
 
-    // Modifiers already on a rolled attribute are dropped once, then the rolls apply in order:
-    // a later base wins and a modifier replaces one with the same id
+    // The rolls apply in order: a later base wins and a modifier replaces one with the same id.
+    // Other modifiers stay, players have those of their gear and effects
     public static void apply(List<AttributeRoll> rolls, LivingEntity entity) {
-        for(AttributeRoll roll : rolls) {
-            EntityAttributeInstance instance = entity.getAttributeInstance(roll.attribute());
-            if(instance != null)
-                instance.clearModifiers();
-        }
         for(AttributeRoll roll : rolls) {
             EntityAttributeInstance instance = entity.getAttributeInstance(roll.attribute());
             if(instance == null)
@@ -71,13 +66,29 @@ public record AttributeRoll(RegistryEntry<EntityAttribute> attribute, FloatProvi
         }
     }
 
-    public static void reverse(LivingEntity entity) {
-        for(RegistryEntry<EntityAttribute> attribute : Registries.ATTRIBUTE.getIndexedEntries()) {
-            EntityAttributeInstance instance = entity.getAttributeInstance(attribute);
+    // Every modifier on the rolled attributes, whoever put it there
+    public static void clearModifiers(List<AttributeRoll> rolls, LivingEntity entity) {
+        for(AttributeRoll roll : rolls) {
+            EntityAttributeInstance instance = entity.getAttributeInstance(roll.attribute());
+            if(instance != null)
+                instance.clearModifiers();
+        }
+    }
+
+    public static void removeModifiers(List<AttributeRoll> rolls, LivingEntity entity) {
+        for(AttributeRoll roll : rolls) {
+            EntityAttributeInstance instance = entity.getAttributeInstance(roll.attribute());
             if(instance == null)
                 continue;
-            instance.setBaseValue(defaultBase(attribute, entity));
-            instance.clearModifiers();
+            for(EntityAttributeModifier modifier : roll.modifiers()) {
+                instance.removeModifier(modifier.id());
+            }
+        }
+    }
+
+    public static void resetBaseValues(LivingEntity entity) {
+        for(RegistryEntry<EntityAttribute> attribute : Registries.ATTRIBUTE.getIndexedEntries()) {
+            entity.getAttributes().resetToBaseValue(attribute);
         }
     }
 

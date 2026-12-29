@@ -12,21 +12,20 @@ import net.sevenstars.middleearth.features.smithing.gui.shapinganvil.ShapingAnvi
 import net.sevenstars.api.network.contexts.ClientPacketContext;
 import net.sevenstars.api.network.packets.ServerToClientPacket;
 
+import java.util.List;
+
 public class ShapingAnvilRecipePacket extends ServerToClientPacket<ShapingAnvilRecipePacket> {
     public static final Id<ShapingAnvilRecipePacket> ID = new Id<>(MiddleEarth.id("shaping_anvil_recipe_packet"));
 
     public static final PacketCodec<RegistryByteBuf, ShapingAnvilRecipePacket> CODEC = PacketCodec.tuple(
-            PacketCodecs.INTEGER, p -> p.index,
-            ItemStack.PACKET_CODEC, p -> p.output,
+            ItemStack.PACKET_CODEC.collect(PacketCodecs.toList()), p -> p.outputs,
             ShapingAnvilRecipePacket::new
     );
 
-    private final int index;
-    private final ItemStack output;
+    private final List<ItemStack> outputs;
 
-    public ShapingAnvilRecipePacket(int index, ItemStack output) {
-        this.index = index;
-        this.output = output;
+    public ShapingAnvilRecipePacket(List<ItemStack> outputs) {
+        this.outputs = outputs;
     }
 
     @Override
@@ -43,7 +42,6 @@ public class ShapingAnvilRecipePacket extends ServerToClientPacket<ShapingAnvilR
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        ShapingAnvilScreen screen = (ShapingAnvilScreen)client.currentScreen;
-        if (screen != null) screen.addRecipe(this.index, this.output);
+        if (client.currentScreen instanceof ShapingAnvilScreen screen) screen.setOutputs(this.outputs);
     }
 }

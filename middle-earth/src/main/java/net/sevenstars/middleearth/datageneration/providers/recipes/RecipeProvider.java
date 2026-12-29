@@ -249,13 +249,13 @@ public class RecipeProvider extends FabricRecipeProvider {
                             ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, record.planksBlocks.base(), 4)
                                     .input(record.logBlocks.log())
                                     .criterion(hasItem(record.logBlocks.log()),
-                                            conditionsFromItem(record.planksBlocks.base()))
+                                            conditionsFromItem(record.logBlocks.log()))
                                     .offerTo(exporter);
 
                             ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, record.planksBlocks.base(), 4)
                                     .input(record.logBlocks.wood())
                                     .criterion(hasItem(record.logBlocks.wood()),
-                                            conditionsFromItem(record.planksBlocks.base()))
+                                            conditionsFromItem(record.logBlocks.wood()))
                                     .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, Registries.BLOCK.getId(record.planksBlocks.base()).getPath() + "_from_wood")));
                         }
 
@@ -263,7 +263,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                         ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, record.planksBlocks.base(), 4)
                                 .input(record.mushroomStemBlocks.stem())
                                 .criterion(hasItem(record.mushroomStemBlocks.stem()),
-                                        conditionsFromItem(record.planksBlocks.base()))
+                                        conditionsFromItem(record.mushroomStemBlocks.stem()))
                                 .offerTo(exporter);
 
                         offerWallRecipe(RecipeCategory.BUILDING_BLOCKS, record.mushroomStemBlocks.wall(), record.mushroomStemBlocks.stem());
@@ -292,13 +292,13 @@ public class RecipeProvider extends FabricRecipeProvider {
                         ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, record.planksBlocks.base(), 4)
                                 .input(record.strippedLogBlocks.log())
                                 .criterion(hasItem(record.strippedLogBlocks.log()),
-                                        conditionsFromItem(record.planksBlocks.base()))
+                                        conditionsFromItem(record.strippedLogBlocks.log()))
                                 .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, Registries.BLOCK.getId(record.planksBlocks.base()).getPath() + "_from_stripped_log")));
 
                         ShapelessRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, record.planksBlocks.base(), 4)
                                 .input(record.strippedLogBlocks.wood())
                                 .criterion(hasItem(record.strippedLogBlocks.wood()),
-                                        conditionsFromItem(record.planksBlocks.base()))
+                                        conditionsFromItem(record.strippedLogBlocks.wood()))
                                 .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, Registries.BLOCK.getId(record.planksBlocks.base()).getPath() + "_from_stripped_wood")));
                     }
 
@@ -671,8 +671,8 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .pattern("LGL")
                         .input('L', ResourceItemsME.LEAD_NUGGET)
                         .input('G', Items.GLASS)
-                        .criterion(hasItem(ResourceItemsME.ROD),
-                                conditionsFromItem(ResourceItemsME.ROD))
+                        .criterion(hasItem(ResourceItemsME.LEAD_NUGGET),
+                                conditionsFromItem(ResourceItemsME.LEAD_NUGGET))
                         .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.ROPE, 3)
@@ -2392,7 +2392,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('N', ResourceItemsME.BRONZE_NUGGET)
                         .input('I', ResourceItemsME.BRONZE_INGOT)
                         .criterion(hasItem(ResourceItemsME.BRONZE_INGOT),
-                                conditionsFromItem(ResourceItemsME.STEEL_INGOT))
+                                conditionsFromItem(ResourceItemsME.BRONZE_INGOT))
                         .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.BRONZE_BROAD_CHAIN, 8)
@@ -2402,7 +2402,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('N', ResourceItemsME.BRONZE_NUGGET)
                         .input('I', ResourceItemsME.BRONZE_INGOT)
                         .criterion(hasItem(ResourceItemsME.BRONZE_INGOT),
-                                conditionsFromItem(ResourceItemsME.STEEL_INGOT))
+                                conditionsFromItem(ResourceItemsME.BRONZE_INGOT))
                         .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.CRUDE_CHAIN, 4)
@@ -2412,7 +2412,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('N', ResourceItemsME.CRUDE_NUGGET)
                         .input('I', ResourceItemsME.CRUDE_INGOT)
                         .criterion(hasItem(ResourceItemsME.CRUDE_INGOT),
-                                conditionsFromItem(ResourceItemsME.STEEL_INGOT))
+                                conditionsFromItem(ResourceItemsME.CRUDE_INGOT))
                         .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.CRUDE_BROAD_CHAIN, 8)
@@ -2422,7 +2422,7 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .input('N', ResourceItemsME.CRUDE_NUGGET)
                         .input('I', ResourceItemsME.CRUDE_INGOT)
                         .criterion(hasItem(ResourceItemsME.CRUDE_INGOT),
-                                conditionsFromItem(ResourceItemsME.STEEL_INGOT))
+                                conditionsFromItem(ResourceItemsME.CRUDE_INGOT))
                         .offerTo(exporter);
 
                 ShapedRecipeJsonBuilder.create(itemLookup, RecipeCategory.BUILDING_BLOCKS, DecorativeBlockRegistryME.SPIKY_CHAIN, 4)

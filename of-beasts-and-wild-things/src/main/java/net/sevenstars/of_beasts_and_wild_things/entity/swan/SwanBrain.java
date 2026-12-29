@@ -73,7 +73,8 @@ public class SwanBrain {
                 new UpdateLookControlTask(45, 90),
                 DefendHomeTask.create(5),
                 UpdateAttackTargetTask.create((ServerWorld world, SwanEntity swan) -> swan.getHurtBy()),
-                new TickCooldownTask(MemoryModulesWT.EGG_COOLDOWN)
+                new TickCooldownTask(MemoryModulesWT.EGG_COOLDOWN),
+                new TickCooldownTask(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS)
         ));
     }
 

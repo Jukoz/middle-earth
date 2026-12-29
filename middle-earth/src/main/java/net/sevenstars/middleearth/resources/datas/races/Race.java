@@ -36,7 +36,7 @@ public class Race {
 
     public static final Codec<Race> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf(ID_FIELD).forGetter(Race::getId),
-            Codec.STRING.xmap(name -> RaceType.valueOf(name.toUpperCase()), raceType -> raceType.name()).fieldOf(TYPE_FIELD).forGetter(Race::getRaceType),
+            Codec.STRING.xmap(name -> RaceType.valueOf(name.toUpperCase(Locale.ROOT)), raceType -> raceType.name()).fieldOf(TYPE_FIELD).forGetter(Race::getRaceType),
             AttributeRoll.CODEC.listOf().fieldOf(BASE_ATTRIBUTE_FIELD).forGetter(Race::getBaseAttributes),
             Codec.unboundedMap(EntityCategories.CODEC, AttributeRoll.CODEC.listOf()).fieldOf(CATEGORY_BASED_ATTRIBUTE_FIELD).forGetter(Race::getCategoryAttributes),
             Codec.list(Codec.STRING, 0, 5).optionalFieldOf(COMMAND_JOIN_FIELD, List.of()).forGetter(Race::getJoinCommands),
@@ -98,8 +98,8 @@ public class Race {
         AttributeRoll.apply(baseAttributes, playerEntity);
     }
 
-    public void reverseAttributes(PlayerEntity playerEntity){
-        AttributeRoll.reverse(playerEntity);
+    public void removePlayerModifiers(PlayerEntity playerEntity){
+        AttributeRoll.removeModifiers(baseAttributes, playerEntity);
     }
 
     public String getTranslatableKey() {

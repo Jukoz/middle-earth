@@ -28,6 +28,7 @@ import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
+import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
@@ -70,7 +71,7 @@ public class Faction {
     private final Identifier parentFactionId;
     private final BannerData bannerData;
     private final SpawnDataHandler spawnDataHandler;
-    private List<InitialDiplomacy> initialDiplomacies;
+    private final List<InitialDiplomacy> initialDiplomacies;
     private final Optional<TagKey<EntityType<?>>> friendlyCreatures;
 
     private List<Identifier> subFactions = null;
@@ -89,9 +90,9 @@ public class Faction {
 
         this.translatableKey = "faction.".concat(this.id.toTranslationKey());
         this.joinable = joinable;
-        this.dispositionType = DispositionType.valueOf(disposition.toUpperCase());
+        this.dispositionType = DispositionType.valueOf(disposition.toUpperCase(Locale.ROOT));
 
-        this.factionType = FactionType.valueOf(factionType.toUpperCase());
+        this.factionType = FactionType.valueOf(factionType.toUpperCase(Locale.ROOT));
         this.parentFactionId = parentFaction.orElse(null);
 
         this.initialDiplomacies = initialDiplomaciesNbt;
@@ -134,7 +135,7 @@ public class Faction {
             this.factionSelectionOrderIndex = initialIndex;
             FactionSelectionOrderIndexPerDisposition.put(dispositionType, List.of(initialIndex));
         }
-        this.initialDiplomacies = List.of();
+        this.initialDiplomacies = FactionRegistry.diplomacyOf(faction);
         this.friendlyCreatures = friendlyCreatures;
 
         this.translatableKey = "faction.".concat(this.id.toTranslationKey());
@@ -156,7 +157,7 @@ public class Faction {
         if(this.id.toString().contains("dorwinion")){
             throw new RuntimeException("There is no dorwinion in Middle-earth");
         }
-        if(this.id.toString().toLowerCase().contains("dorw")){
+        if(this.id.toString().toLowerCase(Locale.ROOT).contains("dorw")){
             throw new RuntimeException("Do not even try... We are watching you");
         }
 
@@ -226,10 +227,6 @@ public class Faction {
 
     private List<InitialDiplomacy> getInitialDiplomaciesNbtList() {
         return initialDiplomacies;
-    }
-
-    public void setInitialDiplomacies(List<InitialDiplomacy> initialDiplomacies) {
-        this.initialDiplomacies = initialDiplomacies;
     }
 
     public Optional<List<String>> getJoinCommands() {
@@ -339,7 +336,7 @@ public class Faction {
     }
 
     public int getSpawnAmount(){
-        if(spawnDataHandler == null || spawnDataHandler.getSpawnList() == null)
+        if(spawnDataHandler == null)
             return 0;
         return spawnDataHandler.getSpawnList().size();
     }

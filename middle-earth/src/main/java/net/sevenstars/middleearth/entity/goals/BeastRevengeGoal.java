@@ -8,7 +8,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.TrackTargetGoal;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.util.math.Box;
 import org.jetbrains.annotations.Nullable;
@@ -75,7 +74,7 @@ public class BeastRevengeGoal extends TrackTargetGoal {
         Box box = Box.from(this.mob.getEntityPos()).expand(d, 10.0, d);
         List<MobEntity> list = (List<MobEntity>)this.mob.getEntityWorld().getEntitiesByClass(this.mob.getClass(), box, EntityPredicates.EXCEPT_SPECTATOR);
         for (MobEntity mobEntity : list) {
-            if (this.mob == mobEntity || mobEntity.getTarget() != null || this.mob instanceof TameableEntity && ((TameableEntity)this.mob).getOwner() != ((TameableEntity)mobEntity).getOwner() || mobEntity.isTeammate(this.mob.getAttacker())) continue;
+            if (this.mob == mobEntity || mobEntity.getTarget() != null || mobEntity instanceof AbstractBeastEntity beast && beast.isTame() || mobEntity.isTeammate(this.mob.getAttacker())) continue;
             if (this.noHelpTypes != null) {
                 boolean bl = false;
                 for (Class<?> class_ : this.noHelpTypes) {

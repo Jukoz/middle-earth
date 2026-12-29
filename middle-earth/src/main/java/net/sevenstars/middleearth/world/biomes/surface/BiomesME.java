@@ -285,6 +285,7 @@ public class BiomesME {
 
         SpawnSettingsBuilderME.addRareWarg(spawnSettings);
         SpawnSettingsBuilderME.addRabbits(spawnSettings);
+        SpawnSettingsBuilderME.addDeer(spawnSettings);
 
         addDefaultVegetation(generationSettings);
         BiomeFeaturesME.addCoarseDirtOre(vegetation);
@@ -307,7 +308,6 @@ public class BiomesME {
             BiomeFeaturesME.addDolomiteBoulder(vegetation);
             BiomeFeaturesME.addVeryRareLavender(vegetation);
         } else {
-            SpawnSettingsBuilderME.addDeer(spawnSettings);
             vegetation.add(VegetationPlacedFeatures.PATCH_LARGE_FERN);
             BiomeFeaturesME.addNettles(vegetation);
             BiomeFeaturesME.addBracken(vegetation);
@@ -453,6 +453,7 @@ public class BiomesME {
 
     public static void createBelfalasShoresBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
+        SpawnSettingsBuilderME.addWaterSwans(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
         addGondorVegetation(generationSettings);
@@ -1128,7 +1129,6 @@ public class BiomesME {
 
     public static void createNindalf(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
-        SpawnSettingsBuilderME.addPlainsMobs(spawnSettings);
         SpawnSettingsBuilderME.addSwampMobs(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
@@ -1487,6 +1487,7 @@ public class BiomesME {
     public static void createHaradBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int step) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addHaradMobs(spawnSettings);
+        SpawnSettingsBuilderME.addCamel(spawnSettings);
         SpawnSettingsBuilderME.addFarmAnimals(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
@@ -1548,6 +1549,7 @@ public class BiomesME {
     public static void createHaradDesertBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addHaradMobs(spawnSettings);
+        SpawnSettingsBuilderME.addCamel(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
         addHaradDesertVegetation(generationSettings);
@@ -1673,7 +1675,6 @@ public class BiomesME {
 
     public static void createIthilienBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, boolean wastes, boolean glade) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
-        SpawnSettingsBuilderME.addFarmAnimals(spawnSettings);
         SpawnSettingsBuilderME.addDeer(spawnSettings);
         SpawnSettingsBuilderME.addRabbits(spawnSettings);
         SpawnSettingsBuilderME.addRareWarg(spawnSettings);
@@ -1817,7 +1818,6 @@ public class BiomesME {
 
     public static void createLindonBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int step) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
-        SpawnSettingsBuilderME.addFarmAnimals(spawnSettings);
         SpawnSettingsBuilderME.addPlainsMobs(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
@@ -1947,7 +1947,6 @@ public class BiomesME {
 
     public static void createLothlorienBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey, int step) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
-        SpawnSettingsBuilderME.addFarmAnimals(spawnSettings);
         SpawnSettingsBuilderME.addDeer(spawnSettings);
         SpawnSettingsBuilderME.addGreatHorn(spawnSettings);
         SpawnSettingsBuilderME.addSwan(spawnSettings);
@@ -3804,6 +3803,7 @@ public class BiomesME {
     public static void createRiverBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addRiverAnimals(spawnSettings);
+        SpawnSettingsBuilderME.addWaterSwans(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
         BiomeFeaturesME.addRiverDisks(undergroundOres);
@@ -3821,6 +3821,7 @@ public class BiomesME {
     public static void createLakeBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addRiverAnimals(spawnSettings);
+        SpawnSettingsBuilderME.addWaterSwans(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
         addOceanVegetation(generationSettings);
@@ -4038,7 +4039,7 @@ public class BiomesME {
 
     public static void createPondBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
-        SpawnSettingsBuilderME.addSwan(spawnSettings);
+        SpawnSettingsBuilderME.addPondSwans(spawnSettings);
         SpawnSettingsBuilderME.addSwampMobs(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 
@@ -4065,7 +4066,7 @@ public class BiomesME {
     public static void createMangrovePondBiome(Registerable<Biome> context, RegistryKey<Biome> biomeRegistryKey) {
         SpawnSettings.Builder spawnSettings = new SpawnSettings.Builder();
         SpawnSettingsBuilderME.addRiverAnimals(spawnSettings);
-        SpawnSettingsBuilderME.addSwan(spawnSettings);
+        SpawnSettingsBuilderME.addPondSwans(spawnSettings);
         SpawnSettingsBuilderME.addSwampMobs(spawnSettings);
         GenerationSettings.LookupBackedBuilder generationSettings = new GenerationSettings.LookupBackedBuilder(context.getRegistryLookup(RegistryKeys.PLACED_FEATURE), context.getRegistryLookup(RegistryKeys.CONFIGURED_CARVER));
 

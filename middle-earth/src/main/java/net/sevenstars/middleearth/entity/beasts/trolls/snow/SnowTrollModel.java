@@ -3,33 +3,19 @@ package net.sevenstars.middleearth.entity.beasts.trolls.snow;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
-import net.minecraft.client.render.entity.animation.Animation;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.util.math.MathHelper;
-import net.sevenstars.middleearth.entity.beasts.trolls.TrollEntityRenderState;
-import net.sevenstars.middleearth.entity.beasts.trolls.stone.StoneTrollAnimations;
+import net.sevenstars.middleearth.entity.beasts.trolls.TrollModel;
 
 @Environment(value= EnvType.CLIENT)
-public class SnowTrollModel extends EntityModel<TrollEntityRenderState> {
-    private final ModelPart troll;
-    private final ModelPart head;
-
-    private final Animation walkingAnimation;
-    private final Animation attackinggAnimation;
-    private final Animation chargingAnimation;
-    private final Animation throwingAnimation;
-
+public class SnowTrollModel extends TrollModel {
     public SnowTrollModel(ModelPart root) {
-        super(root);
-
-        this.troll = root.getChild("roots");
-        this.head = troll.getChild("torso").getChild("head");
-
-        this.walkingAnimation = SnowTrollAnimations.WALKING.createAnimation(root);
-        this.attackinggAnimation = SnowTrollAnimations.ATTACK.createAnimation(root);
-        this.chargingAnimation = SnowTrollAnimations.CHARGING.createAnimation(root);
-        this.throwingAnimation = SnowTrollAnimations.THROWING.createAnimation(root);
+        this(root, root.getChild("roots").getChild("torso"));
     }
+
+    private SnowTrollModel(ModelPart root, ModelPart torso) {
+        super(root, torso.getChild("head"), torso.getChild("arms"), -60.0F,
+                SnowTrollAnimations.WALKING, SnowTrollAnimations.ATTACK, SnowTrollAnimations.CHARGING, SnowTrollAnimations.THROWING, SnowTrollAnimations.SMASH);
+    }
+
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
@@ -70,24 +56,5 @@ public class SnowTrollModel extends EntityModel<TrollEntityRenderState> {
 
         ModelPartData bone = torso.addChild("bone", ModelPartBuilder.create(), ModelTransform.origin(0.0F, 0.0F, 0.0F));
         return TexturedModelData.of(modelData, 256, 256);
-    }
-
-    @Override
-    public void setAngles(TrollEntityRenderState state) {
-        super.setAngles(state);
-        this.setHeadAngles(state.relativeHeadYaw, state.pitch);
-
-        this.walkingAnimation.applyWalking(state.limbSwingAnimationProgress, state.limbSwingAmplitude, 1.0F, 2.5F);
-        this.attackinggAnimation.apply(state.attackAnimationState, state.age);
-        this.chargingAnimation.apply(state.chargeAnimationState, state.age);
-        this.throwingAnimation.apply(state.throwingAnimationState, state.age);
-    }
-
-    private void setHeadAngles(float headYaw, float headPitch) {
-        headYaw = MathHelper.clamp(headYaw, -30.0F, 30.0F);
-        headPitch = MathHelper.clamp(headPitch, -25.0F, 40.0F) + -60.0F;
-
-        this.head.yaw = headYaw * 0.017453292F;
-        this.head.pitch = headPitch * 0.017453292F;
     }
 }

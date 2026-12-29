@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.registries;
 
+import net.sevenstars.middleearth.block.registration.BlockEntityRegistryME;
 import net.sevenstars.middleearth.features.farming.FarmingItems;
 
 import net.sevenstars.middleearth.features.storage.StorageBlocks;
@@ -8,7 +9,9 @@ import net.sevenstars.middleearth.features.cooking.CookingItems;
 
 import net.sevenstars.middleearth.mixin.ShovelItemAccessor;
 import net.fabricmc.fabric.api.item.v1.ComponentTooltipAppenderRegistry;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.registry.*;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -21,6 +24,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.LeveledCauldronBlock;
 import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ProvidesTrimMaterialComponent;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.ItemStack;
@@ -38,12 +42,15 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.features.building.GenericBlockSetRegistryME;
+import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.smithing.datagen.HotMetalsModel;
 import net.sevenstars.middleearth.datageneration.content.models.SimpleDyeableItemModel;
 import net.sevenstars.middleearth.datageneration.content.tags.LeavesSets;
 import net.sevenstars.middleearth.datageneration.content.tags.Saplings;
 import net.sevenstars.middleearth.item.*;
+import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
+import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 
 import java.util.ArrayList;
 import java.io.FileWriter;
@@ -90,7 +97,17 @@ public class RegistriesME {
             addAlias(alias.registry(), alias.oldName(), alias.newName(), log);
         }
 
-        if (MiddleEarth.IS_DEBUG){
+        // Merged into the wild-things feather
+        Identifier swanFeather = Registries.ITEM.getId(ItemsWT.SWAN_FEATHER);
+        addMergedAlias(Registries.ITEM, "swan_feather", swanFeather);
+
+        // Each fire block used to have its own block entity type
+        Identifier toggleableFire = Registries.BLOCK_ENTITY_TYPE.getId(BlockEntityRegistryME.TOGGLEABLE_FIRE);
+        for (String name : List.of("big_brazier", "small_brazier", "gilded_big_brazier", "gilded_small_brazier", "fire_bowl", "bonfire", "chimney")) {
+            addMergedAlias(Registries.BLOCK_ENTITY_TYPE, name, toggleableFire);
+        }
+
+        if (FabricLoader.getInstance().isDevelopmentEnvironment()){
             try (FileWriter writer = new FileWriter("aliases.txt")) {
                 for (String line : log) {
                     writer.write(line + "\r\n");
@@ -100,6 +117,11 @@ public class RegistriesME {
                 MiddleEarth.LOGGER.logError("RegistriesME :: An error occurred.", e);
             }
         }
+    }
+
+    private static void addMergedAlias(Registry<?> registry, String oldName, Identifier newId) {
+        registry.addAlias(MiddleEarth.id(oldName), newId);
+        registry.addAlias(Identifier.of(MiddleEarth.OLD_MOD_ID, oldName), newId);
     }
 
     private static void addAlias(Registry<?> registry, String oldName, String newName, List<String> log) {
@@ -119,6 +141,13 @@ public class RegistriesME {
         ComponentTooltipAppenderRegistry.addAfter(DataComponentTypes.TRIM, DataComponentTypesME.HELMET_ATTACHMENT_DATA);
         ComponentTooltipAppenderRegistry.addAfter(DataComponentTypes.TRIM, DataComponentTypesME.BACK_ATTACHMENT_DATA);
         ComponentTooltipAppenderRegistry.addAfter(DataComponentTypes.TRIM, DataComponentTypesME.BLOCK_AUTHOR_DATA);
+    }
+
+    public static void registerDefaultItemComponents() {
+        // Jadeite is a block set, so its item has no settings of its own to put the trim material on
+        DefaultItemComponentEvents.MODIFY.register(context ->
+                context.modify(StoneBlockSetRegistryME.JADEITE_SET.baseBlocks.base().asItem(), builder ->
+                        builder.add(DataComponentTypes.PROVIDES_TRIM_MATERIAL, new ProvidesTrimMaterialComponent(SmithingTrimMaterialsME.JADE))));
     }
 
     public static void registerFlammableBlocks() {
@@ -176,6 +205,11 @@ public class RegistriesME {
         FlammableBlockRegistry.getDefaultInstance().add(DecorativeBlockRegistryME.REINFORCED_SCAFFOLDING, 60, 60);
 
         FlammableBlockRegistry.getDefaultInstance().add(StorageBlocks.WOOD_PILE, 5, 5);
+
+        FlammableBlockRegistry.getDefaultInstance().add(DecorativeBlockRegistryME.TREATED_WOOD_STOOL, 5, 20);
+        FlammableBlockRegistry.getDefaultInstance().add(DecorativeBlockRegistryME.TREATED_WOOD_BENCH, 5, 20);
+        FlammableBlockRegistry.getDefaultInstance().add(DecorativeBlockRegistryME.TREATED_WOOD_TABLE, 5, 20);
+        FlammableBlockRegistry.getDefaultInstance().add(DecorativeBlockRegistryME.TREATED_WOOD_CHAIR, 5, 20);
 
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.LEBETHRON_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(NatureBlockRegistryME.BERRY_HOLLY_LEAVES, 30, 60);
@@ -375,6 +409,11 @@ public class RegistriesME {
 
             builder.add(DecorativeBlockRegistryME.ROPE, 150);
             builder.add(StorageBlocks.WOOD_PILE, 200);
+
+            builder.add(DecorativeBlockRegistryME.TREATED_WOOD_STOOL, 300);
+            builder.add(DecorativeBlockRegistryME.TREATED_WOOD_BENCH, 300);
+            builder.add(DecorativeBlockRegistryME.TREATED_WOOD_TABLE, 300);
+            builder.add(DecorativeBlockRegistryME.TREATED_WOOD_CHAIR, 300);
 
             builder.add(BlockRegistryME.WHITE_WOOL_SLAB, 50);
             builder.add(BlockRegistryME.ORANGE_WOOL_SLAB, 50);

@@ -1,6 +1,7 @@
 accessWidener v2 named
 
 extendable method net/minecraft/entity/vehicle/VehicleEntity asItem ()Lnet/minecraft/item/Item;
+extendable method net/minecraft/item/Item$Settings getValidatedComponents (Lnet/minecraft/text/Text;Lnet/minecraft/util/Identifier;)Lnet/minecraft/component/ComponentMap;
 accessible method net/minecraft/block/AbstractCauldronBlock canBeFilledByDripstone (Lnet/minecraft/fluid/Fluid;)Z
 accessible method net/minecraft/entity/Entity isBeingRainedOn ()Z
 accessible method net/minecraft/block/entity/BlockEntityType <init> (Lnet/minecraft/block/entity/BlockEntityType$BlockEntityFactory;Ljava/util/Set;)V
@@ -11,3 +12,4 @@ accessible method net/minecraft/block/TrapdoorBlock getBlockSetType ()Lnet/minec
 accessible method net/minecraft/block/TrapdoorBlock flip (Lnet/minecraft/block/BlockState;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/player/PlayerEntity;)V
 accessible field net/minecraft/block/FenceGateBlock type Lnet/minecraft/block/WoodType;
 accessible field net/minecraft/world/attribute/timeline/Timeline tracks Ljava/util/Map;
+accessible field net/minecraft/client/gui/render/SpecialGuiElementRenderer textureView Lcom/mojang/blaze3d/textures/GpuTextureView;

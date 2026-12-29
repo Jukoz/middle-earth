@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.features.storage.block.wood_pile;
 
 import net.sevenstars.middleearth.features.storage.StorageBlockEntities;
-import net.sevenstars.middleearth.features.storage.StorageBlocks;
 
 import net.minecraft.block.Block;
 import net.minecraft.storage.ReadView;
@@ -16,12 +15,13 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -39,13 +39,8 @@ public class WoodPileBlockEntity extends LootableContainerBlockEntity implements
     }
 
     @Override
-    public Text getDisplayName() {
-        return Text.translatable("screen." + MiddleEarth.MOD_ID + "." + ID);
-    }
-
-    @Override
     protected Text getContainerName() {
-        return Text.translatable("me.container.wood_pile");
+        return Text.translatable("screen." + MiddleEarth.MOD_ID + "." + ID);
     }
 
     @Override
@@ -102,34 +97,55 @@ public class WoodPileBlockEntity extends LootableContainerBlockEntity implements
         if (stack.getCount() > getMaxCountPerStack()) {
             stack.setCount(getMaxCountPerStack());
         }
-        if(this.hasAmount(9)){
-            BlockState oldState = this.getWorld().getBlockState(this.getPos());
-            BlockState fullState = StorageBlocks.WOOD_PILE.getDefaultState()
-                    .with(STAGE, 3)
-                    .with(Properties.HORIZONTAL_FACING, oldState.get(Properties.HORIZONTAL_FACING));
-            this.getWorld().setBlockState(this.getPos(), Block.pushEntitiesUpBeforeBlockChange(oldState, fullState, this.getWorld(), this.getPos()));
-        } else if (this.hasAmount(5)){
-            this.getWorld().setBlockState(this.getPos(), StorageBlocks.WOOD_PILE.getDefaultState()
-                    .with(STAGE, 2)
-                    .with(Properties.HORIZONTAL_FACING, this.getWorld().getBlockState(this.getPos()).get(Properties.HORIZONTAL_FACING)));
-        } else if (this.isEmpty()){
-            this.getWorld().setBlockState(this.getPos(), StorageBlocks.WOOD_PILE.getDefaultState()
-                    .with(STAGE, 0)
-                    .with(Properties.HORIZONTAL_FACING, this.getWorld().getBlockState(this.getPos()).get(Properties.HORIZONTAL_FACING)));
-        } else if (!this.hasAmount(5) && !isEmpty()){
-            this.getWorld().setBlockState(this.getPos(), StorageBlocks.WOOD_PILE.getDefaultState()
-                    .with(STAGE, 1)
-                    .with(Properties.HORIZONTAL_FACING, this.getWorld().getBlockState(this.getPos()).get(Properties.HORIZONTAL_FACING)));
-        }
+        markDirty();
+        updateStage();
     }
+
+    @Override
+    public boolean isValid(int slot, ItemStack stack) {
+        return isWood(stack);
+    }
+
+    public static boolean isWood(ItemStack stack) {
+        return stack.isIn(ItemTags.LOGS) || stack.isIn(ItemTags.PLANKS) || stack.isOf(Items.STICK);
+    }
+
+    // Keeps a blocked hopper from taking and returning the same item every tick, which would flicker the stage
+    @Override
+    public boolean canTransferTo(Inventory hopperInventory, int slot, ItemStack stack) {
+        return hopperInventory.containsAny(other -> other.isEmpty()
+                || ItemStack.areItemsAndComponentsEqual(stack, other) && other.getCount() < hopperInventory.getMaxCount(other));
+    }
+
     @Override
     public ItemStack removeStack(int slot, int count) {
         ItemStack result = Inventories.splitStack(getItems(), slot, count);
         if (!result.isEmpty()) {
             markDirty();
+            updateStage();
         }
 
         return result;
+    }
+
+    @Override
+    public ItemStack removeStack(int slot) {
+        ItemStack result = super.removeStack(slot);
+        updateStage();
+        return result;
+    }
+
+    // Not part of markDirty, placing a structure calls that and many piles in structures only look filled
+    private void updateStage() {
+        if (world == null || world.isClient()) return;
+
+        BlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof WoodPileBlock)) return;
+
+        int stage = hasAmount(9) ? 3 : hasAmount(5) ? 2 : hasAmount(1) ? 1 : 0;
+        if (state.get(STAGE) != stage) {
+            world.setBlockState(pos, Block.pushEntitiesUpBeforeBlockChange(state, state.with(STAGE, stage), world, pos));
+        }
     }
 
     public boolean hasAmount(int amount) {

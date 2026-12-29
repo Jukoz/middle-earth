@@ -330,6 +330,7 @@ public class NpcEntity extends PathAwareEntity {
 
         List<AttributeRoll> rolls = new ArrayList<>(getRace().npcAttributes(category));
         rolls.addAll(npcClass.attributes());
+        AttributeRoll.clearModifiers(rolls, this);
         AttributeRoll.apply(rolls, this);
 
         Gear gear = npcClass.gear().get(random);

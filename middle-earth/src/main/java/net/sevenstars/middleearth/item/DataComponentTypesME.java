@@ -39,7 +39,7 @@ public class DataComponentTypesME {
     });
 
     public static final ComponentType<SneakAttackDataComponent> SNEAK_ATTACK_DATA = register("sneak_attack", (builder) -> {
-        return builder.codec(SneakAttackDataComponent.CODEC).packetCodec(SneakAttackDataComponent.PACKET_CODEC);
+        return builder.codec(SneakAttackDataComponent.CODEC).packetCodec(SneakAttackDataComponent.PACKET_CODEC).skipsHandAnimation();
     });
 
     public static final ComponentType<FactionDataComponent> FACTION_DATA = register("faction", (builder) -> {

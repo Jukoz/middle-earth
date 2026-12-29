@@ -21,7 +21,7 @@ public class SpawnUtil {
         return true;
     }
 
-    public static boolean canSpawn(BlockPos blockPos, ServerWorldAccess serverWorldAccess, SpawnReason spawnReason) {
+    public static boolean canSpawn(BlockPos blockPos, ServerWorldAccess serverWorldAccess) {
         BlockPos below = blockPos.down();
         boolean isOnSolidGround = serverWorldAccess.getBlockState(below).isSolidBlock(serverWorldAccess, below);
         boolean isNotOnTopOfLogs = !serverWorldAccess.getBlockState(below).isIn(BlockTags.LOGS);

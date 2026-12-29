@@ -12,6 +12,8 @@ public class ClientConfigME {
 
     /**Should you see the map overlay button in the middle-earth map gui**/
     public static boolean ENABLE_MAP_OVERLAY;
+    /**Should a title show the name of the region you enter**/
+    public static boolean ENABLE_REGION_TITLES;
     /**Should you see the experimental npc visuals, or use the simplified version**/
     public static boolean ENABLE_SIMPLIFIED_CHARACTER_RENDERING;
     /**Distance of rendering armor on NPCs**/
@@ -47,6 +49,8 @@ public class ClientConfigME {
         configs.addComment(I18n.translate("config.%s.client.comment.gui".formatted(MiddleEarth.MOD_ID)));
         configs.addDescription(I18n.translate("config.%s.client.description.gui.line_1".formatted(MiddleEarth.MOD_ID)));
         configs.addKeyValuePair(new Pair<>("enableMapOverlay", false), "boolean");
+        configs.addDescription(I18n.translate("config.%s.client.description.gui.line_2".formatted(MiddleEarth.MOD_ID)));
+        configs.addKeyValuePair(new Pair<>("enableRegionTitles", true), "boolean");
         configs.addLineJump();
         configs.addComment(I18n.translate("config.%s.client.comment.npc".formatted(MiddleEarth.MOD_ID)));
         configs.addDescription(I18n.translate("config.%s.client.description.npc.line_1".formatted(MiddleEarth.MOD_ID)));
@@ -65,21 +69,24 @@ public class ClientConfigME {
 
     private static void assignClientConfigs() {
         ENABLE_MAP_OVERLAY = CONFIG.getOrDefault("enableMapOverlay", false);
+        ENABLE_REGION_TITLES = CONFIG.getOrDefault("enableRegionTitles", true);
         ENABLE_SIMPLIFIED_CHARACTER_RENDERING = CONFIG.getOrDefault("enableSimplifiedCharacterRendering", false);
         LOD_NPC_ARMOR_DISTANCE = CONFIG.getOrDefault("npcsArmorDistanceLOD", 48);
         LOD_NPC_FEATURES_DISTANCE = CONFIG.getOrDefault("npcsFeaturesDistanceLOD", 24);
         DISABLE_GLINT = CONFIG.getOrDefault("disableGlint", true);
-        MiddleEarth.LOGGER.logDebugMsg("All client configs (" + configs.getConfigsList().size() + ") have been set properly");
+        MiddleEarth.LOGGER.logDebugMsg("All client configs (" + configs.getEntries().size() + ") have been set properly");
     }
 
     /**
      * /middle_earth config reload
      */
-    public static void reload() {
-        if (CONFIG != null) {
-            CONFIG.reload();
-            assignClientConfigs();
+    public static boolean reload() {
+        if (CONFIG == null) {
+            return false;
         }
+        CONFIG.reload();
+        assignClientConfigs();
+        return !CONFIG.isBroken();
     }
 
     /**

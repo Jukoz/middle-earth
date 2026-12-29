@@ -17,7 +17,7 @@ public class MiddleEarthMapUtils {
     public final float ratioZ;
     private final int maxImageCoordinateX;
     private final int maxImageCoordinateZ;
-    private MinecraftServer server;
+    private volatile MinecraftServer server;
     public static synchronized MiddleEarthMapUtils getInstance()
     {
         if (single_instance == null)
@@ -29,6 +29,9 @@ public class MiddleEarthMapUtils {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             this.server = server;
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            this.server = null;
+        });
 
         BufferedImage initial = FileUtils.getInstance().getResourceImage(MiddleEarthMapConfigs.INITIAL_IMAGE);
         ratioX = (float) (MiddleEarthMapConfigs.REGION_SIZE / initial.getWidth() * Math.pow(2, MiddleEarthMapConfigs.MAP_ITERATION) * MiddleEarthMapConfigs.PIXEL_WEIGHT);
@@ -38,9 +41,12 @@ public class MiddleEarthMapUtils {
     }
 
     public List<ServerPlayerEntity> getPlayers() {
+        MinecraftServer server = this.server;
+        if(server == null) return List.of();
         return server.getPlayerManager().getPlayerList();
     }
     public int getTick() {
+        MinecraftServer server = this.server;
         if(server == null) return 1;
         return server.getTicks();
     }

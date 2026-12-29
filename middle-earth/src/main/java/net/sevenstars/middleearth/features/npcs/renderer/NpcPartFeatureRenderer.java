@@ -36,7 +36,7 @@ public class NpcPartFeatureRenderer extends FeatureRenderer<NpcEntityRenderState
 
     @Override
     public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, NpcEntityRenderState state, float limbAngle, float limbDistance) {
-        if(!visible.test(state))
+        if(state.invisible || !visible.test(state))
             return;
         int overlay = LivingEntityRenderer.getOverlay(state, 0f);
         for(NpcRenderedPart part : parts) {

@@ -2,16 +2,12 @@ package net.sevenstars.middleearth.entity.beasts.cave_troll;
 
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Hand;
@@ -41,7 +37,7 @@ public final class RiderSwing {
     }
 
     public static float cooldownTicks(CaveTrollEntity troll) {
-        return (float)(20.0 / playerStat(troll, EntityAttributes.ATTACK_SPEED, PLAYER_BASE_ATTACK_SPEED));
+        return (float)(20.0 / troll.weaponStat(EntityAttributes.ATTACK_SPEED, PLAYER_BASE_ATTACK_SPEED));
     }
 
     public static void swing(ServerWorld world, CaveTrollEntity troll, PlayerEntity rider, Entity target) {
@@ -76,13 +72,7 @@ public final class RiderSwing {
 
     // The weapon's tooltip damage, or a fist when the troll holds nothing that hits
     private static double weaponDamage(CaveTrollEntity troll) {
-        double bonus = playerStat(troll, EntityAttributes.ATTACK_DAMAGE, 0.0);
+        double bonus = troll.weaponStat(EntityAttributes.ATTACK_DAMAGE, 0.0);
         return bonus > 0 ? PLAYER_BASE_ATTACK_DAMAGE + bonus : FIST_DAMAGE;
-    }
-
-    // The stat a player would have holding the troll's weapon
-    static double playerStat(CaveTrollEntity troll, RegistryEntry<EntityAttribute> attribute, double base) {
-        return troll.getMainHandStack().getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT)
-                .applyOperations(attribute, base, EquipmentSlot.MAINHAND);
     }
 }

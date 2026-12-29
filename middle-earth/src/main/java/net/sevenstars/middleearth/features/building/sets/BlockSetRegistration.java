@@ -220,7 +220,28 @@ public class BlockSetRegistration {
         return new BlockRecordTypes.MushroomStemSet(stem, slab, verticalSlab, stairs, wall, fence);
     }
 
-    public static BlockRecordTypes.PlanksSet createPlanksSet(String name, float hardness, float blastResistance, MapColor mapColor, NoteBlockInstrument instrument, BlockSoundGroup soundGroup, List<ItemStack> group) {
+    public static void registerFlammable(BlockRecordTypes.RegularSet set) {
+        FlammableBlockRegistry.getDefaultInstance().add(set.base(), 5, 20);
+        FlammableBlockRegistry.getDefaultInstance().add(set.slab(), 5, 20);
+        FlammableBlockRegistry.getDefaultInstance().add(set.verticalSlab(), 5, 20);
+        FlammableBlockRegistry.getDefaultInstance().add(set.stairs(), 5, 20);
+        FlammableBlockRegistry.getDefaultInstance().add(set.wall(), 5, 20);
+    }
+
+    // Burns and smelts like planks
+    public static void registerBurnableWood(BlockRecordTypes.RegularSet set) {
+        registerFlammable(set);
+
+        FuelRegistryEvents.BUILD.register(((builder, context) -> {
+            builder.add(set.base(), 300);
+            builder.add(set.slab(), 150);
+            builder.add(set.verticalSlab(), 150);
+            builder.add(set.stairs(), 300);
+            builder.add(set.wall(), 300);
+        }));
+    }
+
+    public static BlockRecordTypes.PlanksSet createPlanksSet(String name, float hardness, float blastResistance, MapColor mapColor, NoteBlockInstrument instrument, BlockSoundGroup soundGroup, List<ItemStack> group, boolean burns) {
 
         Block base = getVanillaOrCreateNew(name, Block::new,
                     AbstractBlock.Settings.create()
@@ -243,20 +264,22 @@ public class BlockSetRegistration {
         Block gate = getVanillaOrCreateNew(name + "_fence_gate", (settings) -> new FenceGateBlock(
                 WoodType.OAK, settings), AbstractBlock.Settings.copy(base).strength(hardness, blastResistance), group);
 
-        FlammableBlockRegistry.getDefaultInstance().add(base, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(slab, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(verticalSlab, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(stairs, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(fence, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(gate, 5, 20);
+        if (burns) {
+            FlammableBlockRegistry.getDefaultInstance().add(base, 5, 20);
+            FlammableBlockRegistry.getDefaultInstance().add(slab, 5, 20);
+            FlammableBlockRegistry.getDefaultInstance().add(verticalSlab, 5, 20);
+            FlammableBlockRegistry.getDefaultInstance().add(stairs, 5, 20);
+            FlammableBlockRegistry.getDefaultInstance().add(fence, 5, 20);
+            FlammableBlockRegistry.getDefaultInstance().add(gate, 5, 20);
 
-        FuelRegistryEvents.BUILD.register(((builder, context) -> {
-            builder.add(slab, 150);
-            builder.add(verticalSlab, 150);
-            builder.add(stairs, 300);
-            builder.add(fence, 300);
-            builder.add(gate, 300);
-        }));
+            FuelRegistryEvents.BUILD.register(((builder, context) -> {
+                builder.add(slab, 150);
+                builder.add(verticalSlab, 150);
+                builder.add(stairs, 300);
+                builder.add(fence, 300);
+                builder.add(gate, 300);
+            }));
+        }
 
         return new BlockRecordTypes.PlanksSet(base, slab, verticalSlab, stairs, fence, gate);
     }
@@ -270,7 +293,7 @@ public class BlockSetRegistration {
                 BlockSetType.OAK, settings), AbstractBlock.Settings.copy(base).strength(hardness, blastResistance).mapColor(mapColor).sounds(soundGroup).nonOpaque(), group);
 
         Block pressurePlate = getVanillaOrCreateNew(name + "_pressure_plate", (settings) -> new PressurePlateBlock(
-                BlockSetType.OAK, settings), AbstractBlock.Settings.copy(base).strength(0.5f, blastResistance).mapColor(mapColor).sounds(soundGroup).noCollision(), group);
+                BlockSetType.OAK, settings), AbstractBlock.Settings.copy(base).strength(0.5f, blastResistance).mapColor(mapColor).sounds(soundGroup).solid().noCollision().pistonBehavior(PistonBehavior.DESTROY), group);
 
         Block button = getVanillaOrCreateNew(name + "_button", (settings) -> new ButtonBlock(
                 BlockSetType.OAK, 30, settings), AbstractBlock.Settings.copy(base).strength(0.5f, blastResistance).mapColor(mapColor).sounds(soundGroup).noCollision().pistonBehavior(PistonBehavior.DESTROY), group);
@@ -285,7 +308,7 @@ public class BlockSetRegistration {
         return new BlockRecordTypes.WoodRedstoneBlocks(door, trapdoor, pressurePlate, button);
     }
 
-    public static BlockRecordTypes.WoodFurnitureBlocks createWoodFurnitureSet(String name, float hardness, float blastResistance, MapColor mapColor, BlockSoundGroup soundGroup, Block base, List<ItemStack> group) {
+    public static BlockRecordTypes.WoodFurnitureBlocks createWoodFurnitureSet(String name, float hardness, float blastResistance, MapColor mapColor, BlockSoundGroup soundGroup, Block base, List<ItemStack> group, boolean burns) {
 
         Block table = BlockRegistryME.registerWoodBlock(name + "_table", WoodTableBlock::new,
                 AbstractBlock.Settings.copy(base).strength(hardness, blastResistance).mapColor(mapColor).sounds(soundGroup).nonOpaque(),false);
@@ -302,17 +325,19 @@ public class BlockSetRegistration {
         Block ladder = BlockRegistryME.registerWoodBlock(name + "_ladder", ThickLadderBlock::new,
                 AbstractBlock.Settings.copy(base).sounds(BlockSoundGroup.LADDER).nonOpaque(),false);
 
-        FlammableBlockRegistry.getDefaultInstance().add(stool, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(bench, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(table, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(chair, 5, 20);
+        if (burns) {
+            FlammableBlockRegistry.getDefaultInstance().add(stool, 5, 20);
+            FlammableBlockRegistry.getDefaultInstance().add(bench, 5, 20);
+            FlammableBlockRegistry.getDefaultInstance().add(table, 5, 20);
+            FlammableBlockRegistry.getDefaultInstance().add(chair, 5, 20);
 
-        FuelRegistryEvents.BUILD.register(((builder, context) -> {
-            builder.add(table, 300);
-            builder.add(chair, 300);
-            builder.add(bench, 300);
-            builder.add(stool, 300);
-        }));
+            FuelRegistryEvents.BUILD.register(((builder, context) -> {
+                builder.add(table, 300);
+                builder.add(chair, 300);
+                builder.add(bench, 300);
+                builder.add(stool, 300);
+            }));
+        }
 
         return new BlockRecordTypes.WoodFurnitureBlocks(table, chair, stool, bench, ladder);
     }
@@ -341,11 +366,16 @@ public class BlockSetRegistration {
         Block wall = getVanillaOrCreateNew(name + "_wall", WallBlock::new,
                 AbstractBlock.Settings.copy(base), group);
 
+        // No copy of the base for these two, it would keep requiring a tool
         Block pressurePlate = getVanillaOrCreateNew(name + "_pressure_plate", (settings) -> new PressurePlateBlock(
-                BlockSetType.STONE, settings), AbstractBlock.Settings.copy(base).noCollision(), group);
+                BlockSetType.STONE, settings), AbstractBlock.Settings.create()
+                        .mapColor(base.getDefaultMapColor()).instrument(base.getDefaultState().getInstrument()).strength(0.5f, base.getBlastResistance())
+                        .solid().noCollision().pistonBehavior(PistonBehavior.DESTROY), group);
 
         Block button = getVanillaOrCreateNew(name + "_button", (settings) -> new ButtonBlock(
-                BlockSetType.STONE, 20, settings), AbstractBlock.Settings.copy(base).noCollision(), group);
+                BlockSetType.STONE, 20, settings), AbstractBlock.Settings.create()
+                        .mapColor(base.getDefaultMapColor()).instrument(base.getDefaultState().getInstrument()).strength(0.5f, base.getBlastResistance())
+                        .noCollision().pistonBehavior(PistonBehavior.DESTROY), group);
 
         Block trapdoor = getVanillaOrCreateNew(name + "_trapdoor", (settings) -> new TrapdoorBlock(
                 BlockSetType.STONE, settings), AbstractBlock.Settings.copy(base).nonOpaque(), group);

@@ -5,6 +5,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 
+import java.util.Locale;
+
 public enum NpcRenderedPart implements StringIdentifiable {
     BODY(CharacterMaterialTypes.SKIN, Folder.SKINS),
     HEAD(CharacterMaterialTypes.SKIN, Folder.SKINS),
@@ -75,6 +77,6 @@ public enum NpcRenderedPart implements StringIdentifiable {
 
     @Override
     public String asString() {
-        return name().toLowerCase();
+        return name().toLowerCase(Locale.ROOT);
     }
 }

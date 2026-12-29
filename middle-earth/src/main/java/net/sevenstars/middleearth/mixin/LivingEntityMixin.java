@@ -1,77 +1,79 @@
 package net.sevenstars.middleearth.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
+import net.minecraft.entity.attribute.AttributeContainer;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
+import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
-import net.sevenstars.middleearth.network.packets.server2client.PacketLivingEntityData;
-import org.jetbrains.annotations.NotNull;
+import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Collection;
+import java.util.Map;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity {
-    @Shadow @Final protected EntityEquipment equipment;
+    @Shadow @Final private Map<RegistryEntry<StatusEffect>, StatusEffectInstance> activeStatusEffects;
 
     @Shadow public abstract ItemStack getEquippedStack(EquipmentSlot slot);
-
-    @Shadow public abstract ItemStack getStackInHand(Hand hand);
-
-    @Shadow public abstract boolean hasStatusEffect(RegistryEntry<StatusEffect> effect);
-
-    @Shadow public abstract @NotNull ItemStack getWeaponStack();
 
     public LivingEntityMixin(EntityType<?> type, World world) {
         super(type, world);
     }
 
-    @Inject(method = "getAttackDistanceScalingFactor", at = @At("RETURN"), cancellable = true)
-    public void getAttackDistanceScalingFactor(Entity entity, CallbackInfoReturnable<Double> cir) {
-        if (entity != null) {
-            ItemStack leggings = this.getEquippedStack(EquipmentSlot.LEGS);
-            if(!leggings.isEmpty()) {
-                RegistryEntry<Enchantment> enchantmentRegistryEntry = entity.getEntityWorld().getRegistryManager()
-                        .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.STEALTHY_TRAIL).orElseThrow();
-                int level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, leggings);
-                if(level > 0) {
-                    double original = cir.getReturnValue();
-                    double viewDistance = original + Math.max(-0.9f, -0.2f * level);
-                    cir.setReturnValue(viewDistance);
-                }
-            }
-        }
+    @Shadow public abstract AttributeContainer getAttributes();
+
+    @Inject(method = "createLivingAttributes", at = @At("RETURN"))
+    private static void addDetectionRange(CallbackInfoReturnable<DefaultAttributeContainer.Builder> cir) {
+        cir.getReturnValue().add(EntityAttributesME.DETECTION_RANGE);
     }
 
-    @Inject(method = "getEquippedStack", at = @At("HEAD"), cancellable = true)
-    public void getEquippedStack(EquipmentSlot slot, CallbackInfoReturnable<ItemStack> cir) {
-        if (slot != EquipmentSlot.OFFHAND) return;
-        if (TwoHandedItems.isTwoHanded(this.equipment.get(EquipmentSlot.MAINHAND))
-                || TwoHandedItems.isTwoHanded(this.equipment.get(EquipmentSlot.OFFHAND))) {
-            cir.setReturnValue(ItemStack.EMPTY);
-        }
+    // Subtracted, not multiplied, so Stealthy Trail stays as strong while sneaking
+    @ModifyReturnValue(method = "getAttackDistanceScalingFactor", at = @At("RETURN"))
+    private double applyDetectionRange(double original) {
+        if(!this.getAttributes().hasAttribute(EntityAttributesME.DETECTION_RANGE)) return original;
+        return original - (1.0 - this.getAttributes().getValue(EntityAttributesME.DETECTION_RANGE));
+    }
+
+    @WrapOperation(method = {"setCurrentHand", "tickActiveItemStack", "tryUseDeathProtector"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getStackInHand(Lnet/minecraft/util/Hand;)Lnet/minecraft/item/ItemStack;"))
+    private ItemStack blockOffHandUse(LivingEntity entity, Hand hand, Operation<ItemStack> original) {
+        return hand == Hand.OFF_HAND && TwoHandedItems.isOffHandBlocked(entity) ? ItemStack.EMPTY : original.call(entity, hand);
+    }
+
+    // Only drawing code asks by arm
+    @ModifyReturnValue(method = "getStackInArm", at = @At("RETURN"))
+    private ItemStack hideBlockedOffHand(ItemStack original, Arm arm) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        return arm != entity.getMainArm() && TwoHandedItems.isOffHandBlocked(entity) ? ItemStack.EMPTY : original;
     }
 
     @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",
@@ -93,11 +95,19 @@ public abstract class LivingEntityMixin extends Entity {
         return effect;
     }
 
+    // Vanilla only tells the affected player and riders, but everybody nearby needs this effect for the restrained pose
     @Inject(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z", at = @At("TAIL"))
     public final void addStatusEffect(StatusEffectInstance effect, Entity source, CallbackInfoReturnable<Boolean> cir) {
-        if(!this.getEntityWorld().isClient()) {
-            for (ServerPlayerEntity player : ((ServerWorld) this.getEntityWorld()).getPlayers()) {
-                ServerPlayNetworking.send(player, new PacketLivingEntityData(this.getId(), effect));
+        if(this.getEntityWorld() instanceof ServerWorld world && effect.getEffectType().equals(StatusEffectRegistryME.RESTRAINED)) {
+            world.getChunkManager().sendToOtherNearbyPlayers(this, new EntityStatusEffectS2CPacket(this.getId(), this.activeStatusEffects.get(effect.getEffectType()), false));
+        }
+    }
+
+    @Inject(method = "onStatusEffectsRemoved", at = @At("TAIL"))
+    private void onStatusEffectsRemoved(Collection<StatusEffectInstance> effects, CallbackInfo ci) {
+        for(StatusEffectInstance effect : effects) {
+            if(effect.getEffectType().equals(StatusEffectRegistryME.RESTRAINED)) {
+                ((ServerWorld) this.getEntityWorld()).getChunkManager().sendToOtherNearbyPlayers(this, new RemoveEntityStatusEffectS2CPacket(this.getId(), effect.getEffectType()));
             }
         }
     }

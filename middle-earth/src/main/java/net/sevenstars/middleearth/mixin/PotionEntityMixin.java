@@ -1,7 +1,7 @@
 package net.sevenstars.middleearth.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import net.sevenstars.middleearth.block.special.fireBlocks.AbstractToggleableFireBlock;
+import net.sevenstars.middleearth.block.special.fireBlocks.ToggleableFireBlock;
 import net.sevenstars.middleearth.block.special.torches.METorchBlock;
 import net.sevenstars.middleearth.block.special.torches.MEWallTorchBlock;
 import net.minecraft.block.BlockState;
@@ -27,9 +27,9 @@ public abstract class PotionEntityMixin extends ThrownItemEntity {
     @Inject(at = @At("TAIL"), method = "extinguishFire")
     private void onDestroyedByExplosion(BlockPos pos, CallbackInfo ci, @Local BlockState blockState) {
 
-        if (AbstractToggleableFireBlock.isLitFireBlock(blockState) || METorchBlock.isLitTorch(blockState) || MEWallTorchBlock.isLitWallTorch(blockState)){
+        if (ToggleableFireBlock.isLitFireBlock(blockState) || METorchBlock.isLitTorch(blockState) || MEWallTorchBlock.isLitWallTorch(blockState)){
             this.getEntityWorld().syncWorldEvent((PlayerEntity)null, 1009, pos, 0);
-            AbstractToggleableFireBlock.extinguish(this.getOwner(), this.getEntityWorld(), pos, blockState);
+            ToggleableFireBlock.extinguish(this.getOwner(), this.getEntityWorld(), pos, blockState);
             this.getEntityWorld().setBlockState(pos, (BlockState)blockState.with(CampfireBlock.LIT, false));
         }
     }

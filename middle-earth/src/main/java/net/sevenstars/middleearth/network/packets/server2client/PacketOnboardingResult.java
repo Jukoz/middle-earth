@@ -3,11 +3,11 @@ package net.sevenstars.middleearth.network.packets.server2client;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.player.PlayerEntity;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.gui.onboarding.OnboardingSelectionScreen;
+import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.middleearth.gui.return_confirmation.ReturnConfirmationScreen;
 import net.sevenstars.api.network.contexts.ClientPacketContext;
-import net.sevenstars.middleearth.network.handlers.OnboardingScreenHandler;
 import net.sevenstars.api.network.packets.ServerToClientPacket;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
@@ -42,14 +42,6 @@ public class PacketOnboardingResult extends ServerToClientPacket<PacketOnboardin
         this.attributeList = attributeList;
     }
 
-    public PacketOnboardingResult(boolean havePlayerData, boolean canChangeFaction, boolean canReturnToOverworld, float delayOnTeleportationConfirm,  PlayerEntity player) {
-        this.havePlayerData = havePlayerData;
-        this.canChangeFaction = canChangeFaction;
-        this.canReturnToOverworld = canReturnToOverworld;
-        this.delayOnTeleportationConfirm = delayOnTeleportationConfirm;
-        this.attributeList = AttributeRoll.snapshot(player);
-    }
-
     @Override
     public Id<PacketOnboardingResult> getId() {
         return ID;
@@ -73,7 +65,15 @@ public class PacketOnboardingResult extends ServerToClientPacket<PacketOnboardin
             MinecraftClient client = MinecraftClient.getInstance();
             client.setScreen(new ReturnConfirmationScreen(delay));
         } else if(DimensionRegistryME.isInOverworld(context.player().getEntityWorld())){
-            OnboardingScreenHandler.handle(context, havePlayerData, delay, attributeList);
+            try {
+                if(!havePlayerData) {
+                    new OnboardingFactionScreenController(context.player().getEntityWorld(), delay, attributeList).open();
+                } else {
+                    MinecraftClient.getInstance().setScreen(new OnboardingSelectionScreen(delay, canChangeFaction, attributeList));
+                }
+            } catch(Exception e) {
+                MiddleEarth.LOGGER.logError("PacketOnboardingResult::process - could not open the onboarding screen.", e);
+            }
         }
     }
 }

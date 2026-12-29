@@ -91,7 +91,7 @@ public class CaveTrollBrain {
                         Pair.of(2, new RandomTask<>(ImmutableList.of(
                                 Pair.of(MeleeAttackTask.create(30), 4),
                                 Pair.of(RangedApproachTask.create(2.5F), 3),
-                                Pair.of(new BeastChargeTask(troll.chargeDuration(), troll.maxChargeCooldown()), 1),
+                                Pair.of(new BeastChargeTask(troll.chargeDuration()), 1),
                                 Pair.of(new CaveTrollRoarTask(), 2),
                                 Pair.of(new CaveTrollSmashTask(), 2)
                         )))

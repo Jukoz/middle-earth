@@ -73,7 +73,13 @@ public class PheasantEntity extends AnimalEntity {
     @Nullable
     @Override
     public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
-        return EntitiesWT.PHEASANT.create(world, SpawnReason.BREEDING);
+        PheasantEntity child = EntitiesWT.PHEASANT.create(world, SpawnReason.BREEDING);
+
+        if(child != null) {
+            child.setVariant(this.getVariant());
+        }
+
+        return child;
     }
 
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,

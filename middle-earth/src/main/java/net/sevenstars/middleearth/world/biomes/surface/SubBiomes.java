@@ -5,8 +5,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.biome.Biome;
 
 import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SubBiomes {
     public static HashMap<RegistryKey<Biome>, SubBiome> subBiomesMap;
@@ -193,26 +191,17 @@ public class SubBiomes {
                 .addSubBiomeData(0.36f, 1.0f, BiomeKeyRegistryME.HARAD_WOODS));
     }
 
-    public static boolean isSubBiome(RegistryKey<Biome> biomeRegistryKey) {
-        AtomicBoolean containsBiome = new AtomicBoolean(false);
-        subBiomesMap.forEach((key, value) -> {
-            if(value.containsSubBiome(biomeRegistryKey)) {
-                containsBiome.set(true);
-            }
-        });
-        return containsBiome.get();
-    }
-
     public static SubBiome getSubBiome(RegistryKey<Biome> biomeRegistryKey) {
         return subBiomesMap.get(biomeRegistryKey);
     }
 
-    public static SubBiome getSubBiomeFromChild(RegistryKey<Biome> biomeRegistryKey) {
-        for(Map.Entry<RegistryKey<Biome>, SubBiome> entry : subBiomesMap.entrySet()) {
-            if(entry.getValue().containsSubBiome(biomeRegistryKey)) {
-                return entry.getValue();
-            }
-        }
-        return null;
+    public static boolean haveSameHills(RegistryKey<Biome> first, RegistryKey<Biome> second) {
+        SubBiome firstHills = getSubBiome(first);
+        SubBiome secondHills = getSubBiome(second);
+        float firstStart = firstHills == null ? Float.MAX_VALUE : firstHills.getHillStart();
+        float secondStart = secondHills == null ? Float.MAX_VALUE : secondHills.getHillStart();
+        if(firstStart == Float.MAX_VALUE || secondStart == Float.MAX_VALUE) return firstStart == secondStart;
+        // 0.05 is a step of less than 3 blocks
+        return Math.abs(firstStart - secondStart) < 0.05f && firstHills.getFrequency() == secondHills.getFrequency();
     }
 }

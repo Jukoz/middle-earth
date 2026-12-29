@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.features.smithing.gui.forge;
 
 import com.google.common.collect.Lists;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
@@ -13,8 +12,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
-import net.sevenstars.middleearth.features.smithing.network.ForgeModeSwitchPacket;
-import net.sevenstars.middleearth.features.smithing.network.ForgeOutputPacket;
 
 import java.util.List;
 
@@ -94,15 +91,8 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         this.rightExtractCycleButton.visible = false;
 
         this.extractButton = new TexturedButtonWidget(x + 131, y + 12, 28 ,36, EXTRACT_BUTTON_TEXTURES, (button)-> {
-            int amount = 0;
-            switch (outputMode){
-                case 1 -> amount = 16;
-                case 2 -> amount = 144;
-                case 3, 4 -> amount = 288;
-                case 5 -> amount = 432;
-            }
-
-            ClientPlayNetworking.send(new ForgeOutputPacket(amount, handler.getPos().getX(),handler.getPos().getY(),handler.getPos().getZ(), outputMode));
+            // 0 is the mode switch button
+            if (outputMode != 0) clickButton(outputMode);
             }, Text.translatable("button." + MiddleEarth.MOD_ID + ".extract_metal")
         );
 
@@ -113,14 +103,14 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         }
 
         this.modeSwitchToAlloyButton = new TexturedButtonWidget(x + 23, y + 68, 10 ,10, HEATING_SWITCH_BUTTON_TEXTURES, (button)-> {
-            ClientPlayNetworking.send(new ForgeModeSwitchPacket(handler.getPos().getX(),handler.getPos().getY(),handler.getPos().getZ()));
+            clickButton(ForgeAlloyingScreenHandler.SWITCH_MODE_BUTTON);
             this.modeSwitchToAlloyButton.visible = false;
             this.modeSwitchToAlloyButton.active = false;
             this.modeSwitchToHeatingButton.visible = true;
             this.modeSwitchToHeatingButton.active = true;
         }, Text.translatable("button." + MiddleEarth.MOD_ID + ".switch_mode"));
         this.modeSwitchToHeatingButton = new TexturedButtonWidget(x + 23, y + 60, 10 ,10, ALLOYING_SWITCH_BUTTON_TEXTURES, (button)-> {
-            ClientPlayNetworking.send(new ForgeModeSwitchPacket(handler.getPos().getX(),handler.getPos().getY(),handler.getPos().getZ()));
+            clickButton(ForgeAlloyingScreenHandler.SWITCH_MODE_BUTTON);
             this.modeSwitchToHeatingButton.visible = false;
             this.modeSwitchToHeatingButton.active = false;
             this.modeSwitchToAlloyButton.visible = true;
@@ -136,6 +126,10 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
 
         addDrawableChild(modeSwitchToHeatingButton);
         addDrawableChild(modeSwitchToAlloyButton);
+    }
+
+    private void clickButton(int id) {
+        this.client.interactionManager.clickButton(handler.syncId, id);
     }
 
     @Override
@@ -263,7 +257,6 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX,mouseY,delta);
         super.render(context, mouseX, mouseY, delta);
         int x = (width - backgroundWidth) / 2;
         int y = (height - backgroundHeight) / 2;

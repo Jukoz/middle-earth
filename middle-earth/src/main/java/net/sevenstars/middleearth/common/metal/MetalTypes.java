@@ -1,15 +1,20 @@
 package net.sevenstars.middleearth.common.metal;
 
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 
 public enum MetalTypes implements StringIdentifiable {
     EMPTY(-1, "empty", null, null, false, 0),
 
-    COPPER(0, "copper", Items.COPPER_INGOT, null, true, 11823181),
-    TIN(1, "tin", ResourceItemsME.TIN_INGOT, ResourceItemsME.TIN_NUGGET, true, 13026492),
+    COPPER(0, "copper", Items.COPPER_INGOT, Items.COPPER_NUGGET, true, 11823181),
+    TIN(1, "tin", ResourceItemsME.TIN_INGOT, ResourceItemsME.TIN_NUGGET, false, 13026492),
 
     BRONZE(2, "bronze", ResourceItemsME.BRONZE_INGOT, ResourceItemsME.BRONZE_NUGGET, false, 10714446),
     CRUDE(3, "crude", ResourceItemsME.CRUDE_INGOT, ResourceItemsME.CRUDE_NUGGET, false, 7560021),
@@ -35,8 +40,8 @@ public enum MetalTypes implements StringIdentifiable {
         for (MetalTypes metal : MetalTypes.values()) {
             if (metal.name.equals(name)) return metal;
         }
-        System.out.println("CRASH AT : " + name);
-        return null;
+        MiddleEarth.LOGGER.logWarn("Unknown metal: " + name);
+        return EMPTY;
     }
 
     private final int id;
@@ -55,8 +60,8 @@ public enum MetalTypes implements StringIdentifiable {
         this.color = color;
     }
 
-    public boolean isVanilla() {
-        return vanilla;
+    public RegistryKey<ArmorTrimMaterial> getTrimMaterial() {
+        return RegistryKey.of(RegistryKeys.TRIM_MATERIAL, vanilla ? Identifier.ofVanilla(name) : MiddleEarth.id(name));
     }
 
     public String getName() {

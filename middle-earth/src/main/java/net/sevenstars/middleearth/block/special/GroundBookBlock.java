@@ -22,12 +22,20 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
+
 public class GroundBookBlock extends Block {
     public static final EnumProperty<Direction> HORIZONTAL_FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
 
-    public GroundBookBlock(Settings settings) {
+    private static final Map<Direction, VoxelShape> OPEN_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(Block.createCuboidShape(0, 0, 2, 16, 5, 14));
+
+    private final Map<Direction, VoxelShape> closedShapes;
+
+    // The closed shape is for a book facing north
+    public GroundBookBlock(VoxelShape closedShape, Settings settings) {
         super(settings);
+        this.closedShapes = VoxelShapes.createHorizontalFacingShapeMap(closedShape);
         setDefaultState(getDefaultState().with(HORIZONTAL_FACING, Direction.NORTH).with(OPEN, false));
     }
 
@@ -71,19 +79,6 @@ public class GroundBookBlock extends Block {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        if(state.get(OPEN)){
-            return switch(state.get(Properties.HORIZONTAL_FACING)) {
-                case WEST, EAST -> Block.createCuboidShape(2, 0, 0, 14, 5, 16);
-                case SOUTH, NORTH -> Block.createCuboidShape(0, 0, 2, 16, 5, 14);
-                default -> VoxelShapes.cuboid(1,1,1,1,1,1);
-            };
-        } else {
-            return switch(state.get(Properties.HORIZONTAL_FACING)) {
-                case WEST, EAST -> Block.createCuboidShape(3, 0, 4, 13, 3, 12);
-                case SOUTH, NORTH -> Block.createCuboidShape(4, 0, 3, 12, 3, 13);
-                default -> VoxelShapes.cuboid(1,1,1,1,1,1);
-            };
-        }
-
+        return (state.get(OPEN) ? OPEN_SHAPES : this.closedShapes).get(state.get(HORIZONTAL_FACING));
     }
 }

@@ -1,6 +1,8 @@
 package net.sevenstars.middleearth.item.items.weapons;
 
 import net.minecraft.item.Item;
+import net.sevenstars.middleearth.item.DataComponentTypesME;
+import net.sevenstars.middleearth.item.dataComponents.WeaponTypeDataComponent;
 import net.sevenstars.middleearth.item.utils.WeaponTypesME;
 import net.minecraft.item.ToolMaterial;
 
@@ -13,7 +15,7 @@ public class CustomSpearWeaponItem extends Item {
     public WeaponTypesME type;
 
     public CustomSpearWeaponItem(ToolMaterial toolMaterial, Item.Settings settings) {
-        super(settings);
+        super(settings.component(DataComponentTypesME.WEAPON_TYPE_DATA, new WeaponTypeDataComponent(WeaponTypesME.SPEAR.name)));
         this.type = WeaponTypesME.SPEAR;
     }
 

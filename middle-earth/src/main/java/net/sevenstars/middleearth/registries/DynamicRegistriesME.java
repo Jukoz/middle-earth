@@ -17,6 +17,8 @@ import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.settlement.Place;
 import net.sevenstars.middleearth.features.npcs.settlement.PlaceRegistry;
+import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
+import net.sevenstars.middleearth.features.inscription.InscriptionPhrases;
 import net.sevenstars.middleearth.registries.content.biomevents.BiomeEventRegistry;
 import net.sevenstars.middleearth.registries.content.greathornvariants.GreatHornVariantRegistry;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetsRegistry;
@@ -43,9 +45,18 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
     public static final RegistryKey<Registry<SpiderVariant>> SPIDER_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("spider_variants"));
     public static final RegistryKey<Registry<GreatHornVariant>> GREAT_HORN_VARIANTS = RegistryKey.ofRegistry(MiddleEarth.id("great_horn_variants"));
 
-    private record Entry<T>(RegistryKey<Registry<T>> key, Codec<T> codec, RegistryBuilder.BootstrapFunction<T> bootstrap) {
+    public static final RegistryKey<Registry<InscriptionPhrase>> INSCRIPTION = RegistryKey.ofRegistry(MiddleEarth.id("inscription"));
+
+    private record Entry<T>(RegistryKey<Registry<T>> key, Codec<T> codec, RegistryBuilder.BootstrapFunction<T> bootstrap, boolean synced) {
+        Entry(RegistryKey<Registry<T>> key, Codec<T> codec, RegistryBuilder.BootstrapFunction<T> bootstrap) {
+            this(key, codec, bootstrap, true);
+        }
+
         void register() {
-            DynamicRegistries.registerSynced(key, codec);
+            if(synced)
+                DynamicRegistries.registerSynced(key, codec);
+            else
+                DynamicRegistries.register(key, codec);
         }
 
         void addTo(RegistryBuilder registryBuilder) {
@@ -64,7 +75,9 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
                 new Entry<>(BIOME_EVENT, BiomeEventData.CODEC, BiomeEventRegistry::bootstrap),
                 new Entry<>(TEXTURE_PRESETS, TexturePresetDataPool.CODEC, TexturePresetsRegistry::bootstrap),
                 new Entry<>(SPIDER_VARIANTS, SpiderVariant.CODEC, SpiderVariantRegistry::bootstrap),
-                new Entry<>(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC, GreatHornVariantRegistry::bootstrap)
+                new Entry<>(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC, GreatHornVariantRegistry::bootstrap),
+                // Only the server reads these
+                new Entry<>(INSCRIPTION, InscriptionPhrase.CODEC, InscriptionPhrases::bootstrap, false)
         );
     }
 

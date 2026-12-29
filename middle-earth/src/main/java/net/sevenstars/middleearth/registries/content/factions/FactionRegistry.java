@@ -15,10 +15,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.InitialDiplomacy
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import static net.sevenstars.middleearth.resources.datas.common.AffinityLevel.*;
 
@@ -87,34 +84,36 @@ public class FactionRegistry {
             DIPLOMACY.add(new Pair(first, other, affinity));
     }
 
+    public static List<InitialDiplomacy> diplomacyOf(RegistryKey<Faction> faction) {
+        List<InitialDiplomacy> diplomacy = new ArrayList<>();
+        for(Pair pair : DIPLOMACY) {
+            if(pair.first().equals(faction))
+                diplomacy.add(new InitialDiplomacy(pair.second(), pair.affinity()));
+            else if(pair.second().equals(faction))
+                diplomacy.add(new InitialDiplomacy(pair.first(), pair.affinity()));
+        }
+        return diplomacy;
+    }
+
     public static void bootstrap(Registerable<Faction> context) {
         RegistryEntryLookup<Faction> registryEntryLookup = context.getRegistryLookup(FACTION_KEY);
 
-        Map<RegistryKey<Faction>, Faction> factions = new LinkedHashMap<>();
-        factions.put(GONDOR, GondorFactionPool.GONDOR);
-        factions.put(ROHAN, RohanFactionPool.ROHAN);
-        factions.put(DALE, DaleFactionPool.DALE);
-        factions.put(LONGBEARDS, LongbeardsFactionPool.LONGBEARDS);
-        factions.put(LONGBEARDS_EREBOR, LongbeardsFactionPool.EREBOR);
-        factions.put(LOTHLORIEN, LothlorienFactionPool.LOTHLORIEN);
-        factions.put(WOODLAND_REALM, WoodlandRealmFactionPool.WOODLAND_REALM);
-        factions.put(MORDOR, MordorFactionPool.MORDOR);
-        factions.put(HOBGOBLIN_TRIBES, HobgoblinTribesFactionPool.HOBGOBLIN_TRIBES);
-        factions.put(HOBGOBLIN_TRIBES_GUNDABAD, HobgoblinTribesFactionPool.GUNDABAD);
-        factions.put(GOBLIN_TOWN, GoblinTownFactionPool.GOBLIN_TOWN);
-        factions.put(MORIA, MoriaFactionPool.MORIA);
-        factions.put(ISENGARD, IsengardFactionPool.ISENGARD);
-        factions.put(SHIRE, ShireFactionPool.SHIRE);
-        factions.put(BRIGAND, BrigandFactionPool.BRIGAND);
-        factions.put(WILD_GOBLINS, WildGoblinsFactionPool.WILD_GOBLIN);
-
-        Map<RegistryKey<Faction>, List<InitialDiplomacy>> diplomacy = new HashMap<>();
-        for(Pair pair : DIPLOMACY) {
-            diplomacy.computeIfAbsent(pair.first(), key -> new ArrayList<>()).add(new InitialDiplomacy(pair.second(), pair.affinity()));
-            diplomacy.computeIfAbsent(pair.second(), key -> new ArrayList<>()).add(new InitialDiplomacy(pair.first(), pair.affinity()));
-        }
-        factions.forEach((key, faction) -> faction.setInitialDiplomacies(diplomacy.getOrDefault(key, List.of())));
-        factions.forEach((key, faction) -> register(context, registryEntryLookup, key, faction));
+        register(context, registryEntryLookup, GONDOR, GondorFactionPool.GONDOR);
+        register(context, registryEntryLookup, ROHAN, RohanFactionPool.ROHAN);
+        register(context, registryEntryLookup, DALE, DaleFactionPool.DALE);
+        register(context, registryEntryLookup, LONGBEARDS, LongbeardsFactionPool.LONGBEARDS);
+        register(context, registryEntryLookup, LONGBEARDS_EREBOR, LongbeardsFactionPool.EREBOR);
+        register(context, registryEntryLookup, LOTHLORIEN, LothlorienFactionPool.LOTHLORIEN);
+        register(context, registryEntryLookup, WOODLAND_REALM, WoodlandRealmFactionPool.WOODLAND_REALM);
+        register(context, registryEntryLookup, MORDOR, MordorFactionPool.MORDOR);
+        register(context, registryEntryLookup, HOBGOBLIN_TRIBES, HobgoblinTribesFactionPool.HOBGOBLIN_TRIBES);
+        register(context, registryEntryLookup, HOBGOBLIN_TRIBES_GUNDABAD, HobgoblinTribesFactionPool.GUNDABAD);
+        register(context, registryEntryLookup, GOBLIN_TOWN, GoblinTownFactionPool.GOBLIN_TOWN);
+        register(context, registryEntryLookup, MORIA, MoriaFactionPool.MORIA);
+        register(context, registryEntryLookup, ISENGARD, IsengardFactionPool.ISENGARD);
+        register(context, registryEntryLookup, SHIRE, ShireFactionPool.SHIRE);
+        register(context, registryEntryLookup, BRIGAND, BrigandFactionPool.BRIGAND);
+        register(context, registryEntryLookup, WILD_GOBLINS, WildGoblinsFactionPool.WILD_GOBLIN);
     }
 
     private static void register(Registerable<Faction> context, RegistryEntryLookup<Faction> registryEntryLookup, RegistryKey<Faction> registryKey, Faction element){
@@ -122,7 +121,7 @@ public class FactionRegistry {
         // [LANG datagen]
         TranslationEntries.factionEntries.add(registryKey.getValue().getPath());
         SpawnDataHandler spawnDataHandler = element.getSpawnData();
-        if(spawnDataHandler != null && spawnDataHandler.getAllSpawnIdentifiers() != null)
+        if(spawnDataHandler != null)
             for(Identifier spawnId : spawnDataHandler.getAllSpawnIdentifiers())
                 TranslationEntries.spawnEntries.add(spawnId.getPath());
     }

@@ -5,11 +5,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.server.GameProfileResolver;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Uuids;
@@ -30,9 +30,11 @@ public record ArtisanDataComponent(UUID uuid) implements TooltipAppender {
 
     @Override
     public void appendTooltip(Item.TooltipContext context, Consumer<Text> textConsumer, TooltipType type, ComponentsAccess components) {
-        GameProfileResolver profileResolver = MinecraftClient.getInstance().getApiServices().profileResolver();
-        profileResolver.getProfileById(uuid).ifPresent(profile -> textConsumer.accept(
-                Text.translatable("tooltip.%s.artisan".formatted(MiddleEarth.MOD_ID)).append(profile.name()).formatted(Formatting.GRAY)));
+        // Empty until the lookup is done, and for an unknown player
+        String maker = MinecraftClient.getInstance().getPlayerSkinCache().get(ProfileComponent.ofDynamic(uuid)).getProfile().name();
+        if (!maker.isEmpty()) {
+            textConsumer.accept(Text.translatable("tooltip.%s.artisan".formatted(MiddleEarth.MOD_ID)).append(maker).formatted(Formatting.GRAY));
+        }
     }
 
     @Override
