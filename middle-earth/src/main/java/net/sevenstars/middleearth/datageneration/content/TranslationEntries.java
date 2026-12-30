@@ -157,6 +157,7 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "bane_of_giants"), "Bane of Giants");
             put(of(LangCategory.ENCHANTMENT, "beheading"), "Beheading");
             put(of(LangCategory.ENCHANTMENT, "celerity"), "Celerity");
+            put(of(LangCategory.ENCHANTMENT, "chiseling"), "Chiseling");
             put(of(LangCategory.ENCHANTMENT, "first_strike"), "First Strike");
             put(of(LangCategory.ENCHANTMENT, "galadriel_gift"), "Galadriel's Gift");
             put(of(LangCategory.ENCHANTMENT, "good_tilled_earth"), "Good Tilled Earth");
