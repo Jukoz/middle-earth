@@ -5,7 +5,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProperties;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -30,6 +29,11 @@ public class PlayerDataService {
         data.assignNewFactionInformation(null, null);
         data.assignNewOrigin(null);
     }
+    // Not every faction has a spawn, playerPassedOnboarding wants both
+    public static boolean hasFaction(PlayerEntity player){
+        PlayerData playerData = getPlayerData(player);
+        return playerData != null && playerData.getFaction() != null;
+    }
     public static boolean playerPassedOnboarding(PlayerEntity player){
         PlayerData playerData = getPlayerData(player);
         return !(playerData.getFaction() == null || playerData.getSpawn() == null);
@@ -44,7 +48,7 @@ public class PlayerDataService {
             return null;
         }
     }
-    public static boolean setNewFactionInformation(PlayerEntity player, World world, Identifier factionId, Identifier spawnId){
+    public static boolean setNewFactionInformation(PlayerEntity player, World world, Identifier factionId, @Nullable Identifier spawnId){
         PlayerData playerData = getPlayerData(player);
         playerData.assignNewFactionInformation(factionId, spawnId);
         return true;
@@ -67,6 +71,7 @@ public class PlayerDataService {
     public static void setRace(PlayerEntity player, @Nullable Identifier raceId){
         getPlayerData(player).assignNewRace(raceId);
     }
+    @Nullable
     public static SpawnData getPlayerSpawnData(PlayerEntity player, World world){
         if(getPlayerFaction(player, world) == null) return null;
         // Looked up in all factions, one without spawns keeps the spawn of an earlier faction
@@ -80,11 +85,8 @@ public class PlayerDataService {
             data.assignNewFactionInformation(faction.getId(), spawnId);
 
             if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld())){
-                ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(DimensionRegistryME.ME_WORLD_KEY, getPlayerSpawnData(player, world).getBlockPos(), 0, 0), true);
-                player.setSpawnPoint(respawn, true);
-                return true;
+                DimensionRegistryME.setRespawnPoint(player, getPlayerSpawnData(player, world).getBlockPos());
             }
-
             return true;
         }
         return false;
@@ -104,6 +106,11 @@ public class PlayerDataService {
     public static BlockPos getOriginOrDefault(PlayerEntity player){
         BlockPos origin = getOrigin(player);
         return origin != null ? origin : getDefaultOrigin(player);
+    }
+    // Where returning to the overworld takes them
+    public static void saveOrigin(ServerPlayerEntity player) {
+        if(DimensionRegistryME.isInOverworld(player.getEntityWorld()))
+            setOverworldOrigin(player, player.getBlockPos());
     }
     public static void setOverworldOrigin(ServerPlayerEntity player, BlockPos pos) {
         getPlayerData(player).assignNewOrigin(pos);

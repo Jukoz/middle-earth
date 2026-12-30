@@ -18,7 +18,6 @@ import net.minecraft.world.WorldProperties;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
-import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.chunkgen.MiddleEarthChunkGenerator;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
@@ -41,6 +40,10 @@ public class DimensionRegistryME {
 
     public static RegistryKey<World> OW_WORLD_KEY =
             RegistryKey.of(RegistryKeys.WORLD, OW_DIMENSION_KEY.getValue());
+
+    // An empty void where new players wait until they have picked a faction
+    public static final RegistryKey<World> LIMBO_WORLD_KEY = RegistryKey.of(RegistryKeys.WORLD, MiddleEarth.id("limbo"));
+    public static final Vec3d LIMBO_POS = new Vec3d(0.5, 1, 0.5);
 
     public static void register() {
         Registry.register(Registries.CHUNK_GENERATOR, ME_DIMENSION_ID, MiddleEarthChunkGenerator.CODEC);
@@ -86,28 +89,29 @@ public class DimensionRegistryME {
     }
 
     // Returns where the player landed, which is also their new respawn point
-    public static BlockPos teleportToSpawn(ServerPlayerEntity player, BlockPos spawnPos, boolean welcomeNeeded) {
-        if(isInOverworld(player.getEntityWorld()))
-            PlayerDataService.setOverworldOrigin(player, player.getBlockPos());
+    public static BlockPos teleportToSpawn(ServerPlayerEntity player, BlockPos spawnPos) {
+        PlayerDataService.saveOrigin(player);
         BlockPos landing = findFreeSpawnPos(player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY), spawnPos);
-        teleportPlayerToMe(player, landing.toBottomCenterPos(), true, welcomeNeeded);
+        teleportPlayerToMe(player, landing.toBottomCenterPos());
+        setRespawnPoint(player, landing);
         return landing;
     }
 
-    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates, boolean setSpawnPoint, boolean welcomeNeeded){
+    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates){
         ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
         player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
+    }
 
-        if(setSpawnPoint){
-            ServerPlayerEntity.Respawn respawn = new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, BlockPos.ofFloored(coordinates), player.getYaw(), 0.0F), true);
-            player.setSpawnPoint(respawn, true);
-        }
-        if(welcomeNeeded)
-            FactionUtil.sendOnFactionJoinMessage(player);
+    public static void setRespawnPoint(ServerPlayerEntity player, BlockPos pos) {
+        player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, pos, 0, 0), true), true);
     }
 
     public static boolean isInMiddleEarth(World world){
         return world.getRegistryKey().getValue().equals(ME_DIMENSION_ID);
+    }
+
+    public static boolean isInLimbo(World world){
+        return world.getRegistryKey().equals(LIMBO_WORLD_KEY);
     }
 
     public static boolean isInOverworld(World world){
@@ -115,9 +119,8 @@ public class DimensionRegistryME {
     }
 
     public static void teleportPlayerToOverworld(ServerPlayerEntity player) {
-        ServerWorld overworld = player.getEntityWorld().getServer().getOverworld();
         Vec3d coordinates = PlayerDataService.getOriginOrDefault(player).toBottomCenterPos();
-        player.teleportTo(new TeleportTarget(overworld, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
+        player.teleportTo(new TeleportTarget(player.getEntityWorld().getServer().getOverworld(), coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
     }
 
     /**

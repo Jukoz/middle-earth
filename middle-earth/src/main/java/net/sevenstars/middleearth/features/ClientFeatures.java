@@ -6,6 +6,8 @@ import net.sevenstars.middleearth.features.cooking.CookingClient;
 import net.sevenstars.middleearth.features.storage.StorageClient;
 import net.sevenstars.middleearth.features.inscription.InscriptionClient;
 import net.sevenstars.middleearth.features.artisan.ArtisanClient;
+import net.sevenstars.middleearth.features.regions.RegionsClient;
+import net.sevenstars.middleearth.features.titles.TitleMessagesClient;
 
 import java.util.List;
 
@@ -15,6 +17,8 @@ public class ClientFeatures {
             new CookingClient(),
             new StorageClient(),
             new InscriptionClient(),
-            new ArtisanClient()
+            new ArtisanClient(),
+            new TitleMessagesClient(),
+            new RegionsClient()
     );
 }

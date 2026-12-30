@@ -13027,7 +13027,7 @@
   "command.middle-earth.join.faction.join.success": "%s已成功加入%s派系",
 
   "command.middle-earth.clear.faction.success": "你的派系数据已成功清除",
-  "command.middle-earth.clear.player.faction.success": "已成功清除%s的派系数据",
+  "command.middle-earth.clear.faction.success.player": "已成功清除%s的派系数据",
 
   "command.middle-earth.open_target.onboarding.success": "已成功打开%s的引导界面",
   "command.middle-earth.open_target.onboarding.error": "无法打开%s的引导界面，对方已经选择过派系了",
@@ -13035,50 +13035,46 @@
 
   "command.middle-earth.get.faction.success": "你的初始派系是%s",
   "command.middle-earth.get.faction.no_faction": "你尚无初始派系",
-  "command.middle-earth.get.player.faction.success": "%s的初始派系是%s",
-  "command.middle-earth.get.player.faction.no_faction": "%s尚无初始派系",
+  "command.middle-earth.get.faction.success.player": "%s的初始派系是%s",
+  "command.middle-earth.get.faction.no_faction.player": "%s尚无初始派系",
 
   "command.middle-earth.get.spawn.overworld.success": "你在主世界的重生点坐标是[%s, %s, %s](xyz)",
-  "command.middle-earth.get.spawn.overworld.no_spawn": "你尚未指定主世界的重生点坐标，默认是[%s, %s, %s](xyz)",
-  "command.middle-earth.get.player.spawn.overworld.success": "%s在主世界的重生点坐标是[%s, %s, %s](xyz)",
-  "command.middle-earth.get.player.spawn.overworld.no_spawn": "%s尚未指定主世界的重生点坐标，默认是[%s, %s, %s](xyz)",
+  "command.middle-earth.get.spawn.overworld.success.player": "%s在主世界的重生点坐标是[%s, %s, %s](xyz)",
 
   "command.middle-earth.get.spawn.middle_earth.success": "你会在中洲<%s>处重生，重生点坐标是[%s, %s, %s](xyz)",
   "command.middle-earth.get.spawn.middle_earth.no_spawn": "未指定任何中洲的重生处",
-  "command.middle-earth.get.player.spawn.middle_earth.success": "%s会在中洲<%s>处重生，重生点坐标是[%s, %s, %s](xyz)",
-  "command.middle-earth.get.player.spawn.middle_earth.no_spawn": "%s尚未指定中洲的重生处",
+  "command.middle-earth.get.spawn.middle_earth.success.player": "%s会在中洲<%s>处重生，重生点坐标是[%s, %s, %s](xyz)",
+  "command.middle-earth.get.spawn.middle_earth.no_spawn.player": "%s尚未指定中洲的重生处",
 
   "command.middle-earth.set.spawn.overworld.success": "你返回主世界的新重生点坐标是[%s, %s, %s](xyz)",
-  "command.middle-earth.set.player.spawn.overworld.success": "%s返回主世界的新重生点坐标是[%s, %s, %s](xyz)",
+  "command.middle-earth.set.spawn.overworld.success.player": "%s返回主世界的新重生点坐标是[%s, %s, %s](xyz)",
 
   "command.middle-earth.set.spawn.middle_earth.success": "你在中洲的重生处已设为<%s>，重生点坐标是[%s, %s, %s](xyz)",
   "command.middle-earth.set.spawn.middle_earth.no_faction": "你尚未加入任一派系，无法指定自己在中洲的重生处",
   "command.middle-earth.set.spawn.middle_earth.no_spawn_found": "重生处<%s>不存在",
-  "command.middle-earth.set.player.spawn.middle_earth.success": "%s在中洲的重生处已设为<%s>，重生点坐标是[%s, %s, %s](xyz)",
-  "command.middle-earth.set.player.spawn.middle_earth.no_faction": "%s尚未加入任一派系，你无法指定对方在中洲的重生处",
+  "command.middle-earth.set.spawn.middle_earth.success.player": "%s在中洲的重生处已设为<%s>，重生点坐标是[%s, %s, %s](xyz)",
+  "command.middle-earth.set.spawn.middle_earth.no_faction.player": "%s尚未加入任一派系，你无法指定对方在中洲的重生处",
 
   "command.middle-earth.reset.spawn.overworld.success": "你返回主世界的新重生点坐标已重置为[%s, %s, %s](xyz)",
-  "command.middle-earth.reset.player.spawn.overworld.success": "%s返回主世界的新重生点坐标已重设为[%s, %s, %s](xyz)",
+  "command.middle-earth.reset.spawn.overworld.success.player": "%s返回主世界的新重生点坐标已重设为[%s, %s, %s](xyz)",
 
   "command.middle-earth.reset.spawn.middle_earth.success": "你在中洲的重生处已重置为<%s>，重生点坐标是[%s, %s, %s](xyz)",
   "command.middle-earth.reset.spawn.middle_earth.no_faction": "你尚未加入任一派系，无法重置自己在中洲的重生处",
-  "command.middle-earth.reset.player.spawn.middle_earth.success": "%s在中洲的重生处已重置为<%s>，重生点坐标是[%s, %s, %s](xyz)",
-  "command.middle-earth.reset.player.spawn.middle_earth.no_faction": "%s尚未加入任一派系，你无法重置对方在中洲的重生处",
+  "command.middle-earth.reset.spawn.middle_earth.success.player": "%s在中洲的重生处已重置为<%s>，重生点坐标是[%s, %s, %s](xyz)",
+  "command.middle-earth.reset.spawn.middle_earth.no_faction.player": "%s尚未加入任一派系，你无法重置对方在中洲的重生处",
 
   "command.middle-earth.teleport.spawn.middle_earth.success": "你已传送到中洲的重生处<%s>",
   "command.middle-earth.teleport.spawn.middle_earth.no_spawn": "你尚未指定中洲的重生处",
-  "command.middle-earth.teleport.player.spawn.middle_earth.success": "%s已传送到中洲的重生处<%s>，重生点坐标为[%s, %s, %s](xyz)",
-  "command.middle-earth.teleport.player.spawn.middle_earth.no_spawn": "%s尚未指定中洲的重生处",
+  "command.middle-earth.teleport.spawn.middle_earth.success.player": "%s已传送到中洲的重生处<%s>，重生点坐标为[%s, %s, %s](xyz)",
+  "command.middle-earth.teleport.spawn.middle_earth.no_spawn.player": "%s尚未指定中洲的重生处",
 
   "command.middle-earth.teleport.spawn.overworld.success": "你已传送到返回主世界的重生点坐标处",
-  "command.middle-earth.teleport.spawn.overworld.error": "你在传送至返回主世界的重生点坐标处时出错了",
-  "command.middle-earth.teleport.player.spawn.overworld.success": "%s已传送到返回主世界的重生点坐标处，坐标为[%s, %s, %s](xyz)",
-  "command.middle-earth.teleport.player.spawn.overworld.no_spawn": "%s在传送至返回主世界的重生点坐标处时出错了",
+  "command.middle-earth.teleport.spawn.overworld.success.player": "%s已传送到返回主世界的重生点坐标处，坐标为[%s, %s, %s](xyz)",
 
   "command.middle-earth.teleport.to.spawn.middle_earth.success": "你已传送至<%s>，坐标为[%s, %s, %s](xyz)",
   "command.middle-earth.teleport.to.spawn.middle_earth.error": "你无法传送到<%s>",
-  "command.middle-earth.teleport.player.to.spawn.middle_earth.success": "%s已传送至<%s>，坐标为[%s, %s, %s](xyz)",
-  "command.middle-earth.teleport.player.to.spawn.middle_earth.error": "%s无法传送到<%s>",
+  "command.middle-earth.teleport.to.spawn.middle_earth.success.player": "%s已传送至<%s>，坐标为[%s, %s, %s](xyz)",
+  "command.middle-earth.teleport.to.spawn.middle_earth.error.player": "%s无法传送到<%s>",
 
   "command.middle-earth.race.set.success": "你的种族已设为%s",
   "command.middle-earth.race.set.fail": "尝试将种族设为%s时失败了",
@@ -13113,6 +13109,7 @@
   "config.middle-earth.client.comment.title.line_1": "本文件是中洲模组与客户端相关的配置选项",
   "config.middle-earth.client.comment.gui":  "与交互界面显示相关的配置",
   "config.middle-earth.client.description.gui.line_1": "是否在中洲地图界面显示切换地图遮罩按钮？\n    # 启用地图遮罩后，可通过数据包的方式改变游戏内中洲地图的显示效果",
+  "config.middle-earth.client.description.gui.line_2": "进入新区域时，是否以标题显示该区域的名称？",
   "config.middle-earth.client.comment.npc":  "与 NPC 模型简化相关的配置",
   "config.middle-earth.client.description.npc.line_1": "是否在游戏内使用简化的 NPC 模型视觉效果？",
   "config.middle-earth.client.comment.lod":  "与 NPC 渲染细节相关的配置",
@@ -13205,8 +13202,8 @@
   "enchantment.middle-earth.aule_blessing": "奥力的祝福",
 
   "__COMMENT__": "事件提示 - event",
-  "event.middle-earth.join.faction.success": "你加入了%s",
-  "event.middle-earth.leave.faction.success": "你离开了%s",
+  "event.middle-earth.join.faction.title": "宣誓效忠",
+  "event.middle-earth.leave.faction.title": "背弃誓言",
 
   "__COMMENT__": "报错 - exception",
   "exception.middle-earth.no_faction.target": "%s尚未加入派系",

@@ -1,9 +1,7 @@
 package net.sevenstars.middleearth.resources.datas.factions;
 
-import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -13,10 +11,13 @@ import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.exceptions.IdenticalFactionException;
 import net.sevenstars.middleearth.exceptions.NoFactionException;
 import net.sevenstars.middleearth.exceptions.SpawnIdentifierException;
+import net.sevenstars.middleearth.features.titles.TitleDivider;
+import net.sevenstars.middleearth.features.titles.TitleMessage;
+import net.sevenstars.middleearth.features.titles.TitleTheme;
+import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,30 +44,41 @@ public class FactionUtil {
         return ServerConfigME.ENABLE_FACTION_RESET || allowedResets.contains(player.getUuid());
     }
 
-    public static void updateFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
-        assertUpdateFactionValues(player, faction, spawnId);
+    public static void joinFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) throws SpawnIdentifierException {
+        // Without a spawn id, a faction that has no spawns can still be joined
+        if(spawnId != null && FactionLookup.getSpawns(player.getEntityWorld(), faction).stream().noneMatch(spawn -> spawn.getIdentifier().equals(spawnId)))
+            throw new SpawnIdentifierException();
 
         Faction previousFaction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
 
-        // [REPLACE] If previous faction is not null and next faction is not null
-        if(previousFaction != null){
-            sendOnLeaveCommand(player, previousFaction);
-            // Send leaving message to affected player
-            MutableText targetText = Text.translatable("event.%s.leave.faction.success".formatted(MiddleEarth.MOD_ID), previousFaction.getFullName());
-            player.sendMessage(targetText.withColor(ColorsME.WARNING.color));
-        }
+        // [REPLACE] Skipped if they had no faction
+        sendOnLeaveCommand(player, previousFaction);
 
         // [JOIN] Add new affiliation data
-        if(spawnId == null)
-            spawnId = getDefaultSpawnId(player, faction);
-        PlayerDataService.setNewFactionInformation(player, player.getEntityWorld(), faction.getId(), spawnId);
+        PlayerDataService.setNewFactionInformation(player, player.getEntityWorld(), faction.getId(),
+                spawnId != null ? spawnId : getDefaultSpawnId(player, faction));
+        revokeReset(player);
+        // So the join commands don't run in limbo
+        if(DimensionRegistryME.isInLimbo(player.getEntityWorld()))
+            teleportToFactionSpawn(player);
         sendOnJoinCommand(player, faction);
 
-        // Send join message to affected player
-        MutableText targetText = Text.translatable("event.%s.join.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-        player.sendMessage(targetText.withColor(ColorsME.SUCCESS.color));
+        sendTitle(player, faction, "event.%s.join.faction.title");
+    }
 
-        sendOnFactionJoinMessage(player);
+    // For the faction they are already in
+    public static void changeSpawn(ServerPlayerEntity player, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
+        SpawnData current = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        if(spawnId == null || current != null && spawnId.equals(current.getIdentifier()))
+            throw new IdenticalFactionException();
+        if(!PlayerDataService.setSpawn(player, player.getEntityWorld(), spawnId))
+            throw new SpawnIdentifierException();
+    }
+
+    private static void sendTitle(ServerPlayerEntity player, Faction faction, String subtitleKey) {
+        ServerPlayNetworking.send(player, new TitleMessagePacket(new TitleMessage(faction.getFullName(),
+                Text.translatable(subtitleKey.formatted(MiddleEarth.MOD_ID)),
+                TitleDivider.LOOP, TitleTheme.of(faction.getDisposition()))));
     }
 
     // False when their stored spawn is gone, they can then join the same faction again
@@ -76,16 +88,7 @@ public class FactionUtil {
                 && (FactionLookup.getSpawns(player.getEntityWorld(), faction).isEmpty() || PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld()) != null);
     }
 
-    private static void assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
-        // Same faction is refused whatever the spawn
-        if(isInFaction(player, faction))
-            throw new IdenticalFactionException();
-
-        // Without a spawn id, a faction that has no spawns can still be joined
-        if(spawnId != null && FactionLookup.getSpawns(player.getEntityWorld(), faction).stream().noneMatch(spawn -> spawn.getIdentifier().equals(spawnId)))
-            throw new SpawnIdentifierException();
-    }
-
+    @Nullable
     private static Identifier getDefaultSpawnId(ServerPlayerEntity player, Faction faction) {
         List<SpawnData> spawns = FactionLookup.getSpawns(player.getEntityWorld(), faction);
         // Brigands and wild goblins have no spawn at all, the player keeps the one they had
@@ -117,24 +120,6 @@ public class FactionUtil {
         CommandUtils.sendAllCommands(player, commands);
     }
 
-    public static void sendOnFactionJoinMessage(ServerPlayerEntity player) {
-        Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
-        if(faction == null){
-            MiddleEarth.LOGGER.logError("Couldn't find faction");
-            return;
-        }
-
-
-        MutableText targetText = Text.translatable("event.%s.join.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-        player.networkHandler.sendPacket(
-            new TitleS2CPacket(Text.of(""))
-        );
-        player.networkHandler.sendPacket(
-                new SubtitleS2CPacket(targetText.withColor(ColorsME.SUCCESS.color))
-        );
-
-    }
-
     public static void clearFaction(ServerPlayerEntity player) throws NoFactionException {
         Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
         if(faction == null)
@@ -142,8 +127,14 @@ public class FactionUtil {
         PlayerDataService.clearPlayerData(player);
         RaceUtil.reset(player);
         sendOnLeaveCommand(player, faction);
-        MutableText targetText = Text.translatable("event.%s.leave.faction.success".formatted(MiddleEarth.MOD_ID), faction.getFullName());
-        player.sendMessage(targetText.withColor(ColorsME.WARNING.color));
+        sendTitle(player, faction, "event.%s.leave.faction.title");
+    }
+
+    // Returns where the player landed, or null if they have no faction spawn
+    @Nullable
+    public static BlockPos teleportToFactionSpawn(ServerPlayerEntity player) {
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        return spawn == null ? null : DimensionRegistryME.teleportToSpawn(player, spawn.getBlockPos());
     }
 
     // Returns where the player landed, or null for an unknown spawn
@@ -154,7 +145,7 @@ public class FactionUtil {
             return null;
         ServerWorld middleEarth = target.getEntityWorld().getServer().getWorld(DimensionRegistryME.ME_WORLD_KEY);
         BlockPos landing = DimensionRegistryME.findFreeSpawnPos(middleEarth, spawn.getBlockPos());
-        DimensionRegistryME.teleportPlayerToMe(target, landing.toBottomCenterPos(), false, false);
+        DimensionRegistryME.teleportPlayerToMe(target, landing.toBottomCenterPos());
         return landing;
     }
 }

@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+// TODO: not in middle-earth.mixins.json until the Rings of Power, see FarmlandMarks
 @Mixin(HoeItem.class)
 public class HoeItemMixin {
 

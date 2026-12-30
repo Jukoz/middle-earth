@@ -570,7 +570,7 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "join.faction.join.success"), "%s successfully joined the %s Faction");
 
             put(of(LangCategory.COMMAND, "clear.faction.success"), "Successfully cleared your faction data");
-            put(of(LangCategory.COMMAND, "clear.player.faction.success"), "Successfully cleared %s faction data");
+            put(of(LangCategory.COMMAND, "clear.faction.success.player"), "Successfully cleared %s faction data");
 
             put(of(LangCategory.COMMAND, "open_target.onboarding.success"), "Successfully opened the onboarding screen for %s.");
             put(of(LangCategory.COMMAND, "open_target.onboarding.error"), "Impossible to open the onboarding screen for %s, their faction is already chosen.");
@@ -581,50 +581,48 @@ public class TranslationEntries {
 
             put(of(LangCategory.COMMAND, "get.faction.success"), "Your initial faction is %s");
             put(of(LangCategory.COMMAND, "get.faction.no_faction"), "You have no initial faction");
-            put(of(LangCategory.COMMAND, "get.player.faction.success"), "%s initial faction is %s");
-            put(of(LangCategory.COMMAND, "get.player.faction.no_faction"), "%s has no initial faction");
+            put(of(LangCategory.COMMAND, "get.faction.success.player"), "%s initial faction is %s");
+            put(of(LangCategory.COMMAND, "get.faction.no_faction.player"), "%s has no initial faction");
 
             put(of(LangCategory.COMMAND, "get.spawn.overworld.success"), "Your overworld spawn is [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.spawn.overworld.no_spawn"), "You have no overworld spawn assigned, default is at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.player.spawn.overworld.success"), "%s overworld spawn is [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.player.spawn.overworld.no_spawn"), "%s has no overworld spawn assigned, default is at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "get.spawn.overworld.success.player"), "%s overworld spawn is [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "get.spawn.middle_earth.success"), "Your Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "get.spawn.middle_earth.no_spawn"), "No Middle-earth spawn assigned");
-            put(of(LangCategory.COMMAND, "get.player.spawn.middle_earth.success"), "%s Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.player.spawn.middle_earth.no_spawn"), "%s has no Middle-earth spawn assigned");
+            put(of(LangCategory.COMMAND, "get.spawn.middle_earth.success.player"), "%s Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "get.spawn.middle_earth.no_spawn.player"), "%s has no Middle-earth spawn assigned");
 
             put(of(LangCategory.COMMAND, "set.spawn.overworld.success"), "Your new Overworld return spawn is at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "set.player.spawn.overworld.success"), "%s new Overworld return spawn is at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "set.spawn.overworld.success.player"), "%s new Overworld return spawn is at [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "set.spawn.middle_earth.success"), "Your Middle-earth spawn has been set to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "set.spawn.middle_earth.no_faction"), "You cannot assign yourself a Middle-earth spawn without having joined an initial faction");
             put(of(LangCategory.COMMAND, "set.spawn.middle_earth.no_spawn_found"), "Couldn't find the spawn <%s>");
-            put(of(LangCategory.COMMAND, "set.player.spawn.middle_earth.success"), "%s Middle-earth spawn has been set to <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "set.player.spawn.middle_earth.no_faction"), "You cannot assign a Middle-earth spawn to %s when they have not joined an initial faction");
+            put(of(LangCategory.COMMAND, "set.spawn.middle_earth.success.player"), "%s Middle-earth spawn has been set to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "set.spawn.middle_earth.no_faction.player"), "You cannot assign a Middle-earth spawn to %s when they have not joined an initial faction");
 
             put(of(LangCategory.COMMAND, "reset.spawn.overworld.success"), "Your Overworld return spawn is reset to [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "reset.player.spawn.overworld.success"), "%s Overworld return spawn is reset to [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "reset.spawn.overworld.success.player"), "%s Overworld return spawn is reset to [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.success"), "Your Middle-earth spawn has been reset to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_faction"), "You have no Middle-earth spawn to reset");
             put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_spawn"), "Your faction has no spawn of its own, so yours stays as it is");
-            put(of(LangCategory.COMMAND, "reset.player.spawn.middle_earth.success"), "%s Middle-earth spawn has been reset to <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "reset.player.spawn.middle_earth.no_faction"), "%s has no Middle-earth spawn to reset");
-            put(of(LangCategory.COMMAND, "reset.player.spawn.middle_earth.no_spawn"), "The faction of %s has no spawn of its own, so theirs stays as it is");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.success.player"), "%s Middle-earth spawn has been reset to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_faction.player"), "%s has no Middle-earth spawn to reset");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_spawn.player"), "The faction of %s has no spawn of its own, so theirs stays as it is");
 
             put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.success"), "You got teleported to your Middle-earth spawn <%s>");
             put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.no_spawn"), "You have no Middle-earth spawn assigned");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.middle_earth.success"), "%s got teleported to their Middle-earth spawn <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.middle_earth.no_spawn"), "%s has no Middle-earth spawn assigned");
+            put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.success.player"), "%s got teleported to their Middle-earth spawn <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.no_spawn.player"), "%s has no Middle-earth spawn assigned");
 
             put(of(LangCategory.COMMAND, "teleport.spawn.overworld.success"), "You got teleported to your Overworld return spawn");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.overworld.success"), "%s got teleported to their Overworld return spawn at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "teleport.spawn.overworld.success.player"), "%s got teleported to their Overworld return spawn at [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.success"), "You got teleported to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.error"), "You couldn't be teleported to <%s>");
-            put(of(LangCategory.COMMAND, "teleport.player.to.spawn.middle_earth.success"), "%s got teleported to <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "teleport.player.to.spawn.middle_earth.error"), "%s couldn't be teleported to <%s>");
+            put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.success.player"), "%s got teleported to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.error.player"), "%s couldn't be teleported to <%s>");
 
             put(of(LangCategory.COMMAND, "race.set.success"), "Your race is set to %s");
             put(of(LangCategory.COMMAND, "race.set.fail"), "Failed to set race to %s");
@@ -667,8 +665,8 @@ public class TranslationEntries {
             put(of(LangCategory.ALERT, "seat.occupied"), "This seat is occupied.");
             put(of(LangCategory.ALERT, "seat.space_not_empty"), "Block above the seat is not empty.");
 
-            put(of(LangCategory.EVENT, "join.faction.success"), "You have joined %s");
-            put(of(LangCategory.EVENT, "leave.faction.success"), "You have left %s");
+            put(of(LangCategory.EVENT, "join.faction.title"), "Allegiance sworn");
+            put(of(LangCategory.EVENT, "leave.faction.title"), "Allegiance forsaken");
 
             put(of(LangCategory.EXCEPTION, "no_faction.target"), "%s has no faction");
             put(of(LangCategory.EXCEPTION, "no_faction.source"), "You have no faction");
@@ -712,7 +710,7 @@ public class TranslationEntries {
             put(of(LangCategory.SCREEN, "button.zoom_out"), "Zoom Out");
             put(of(LangCategory.SCREEN, "button.zoom_in"), "Zoom In");
             put(of(LangCategory.SCREEN, "button.confirm"), "Confirm");
-            put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction , ");
+            put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction: ");
             put(of(LangCategory.SCREEN, "information.races"), "Race");
             put(of(LangCategory.SCREEN, "information.races.many"), "Races");
             put(of(LangCategory.SCREEN, "information.description"), "Description");
@@ -918,6 +916,7 @@ public class TranslationEntries {
             put(of(LangCategory.CONFIG, "client.comment.title.line_1"), "This file stores client configuration options for the Middle-earth mod.");
             put(of(LangCategory.CONFIG, "client.comment.gui"), "GUI configurations");
             put(of(LangCategory.CONFIG, "client.description.gui.line_1"), "Should you see the map overlay button in the middle-earth map gui?");
+            put(of(LangCategory.CONFIG, "client.description.gui.line_2"), "Should a title show the name of the region you enter?");
             put(of(LangCategory.CONFIG, "client.comment.npc"), "NPC simplified model");
             put(of(LangCategory.CONFIG, "client.description.npc.line_1"), "Should you see the experimental npc visuals, or use the simplified version.");
             put(of(LangCategory.CONFIG, "client.comment.lod"), "LOD distance for NPCs");
