@@ -16,7 +16,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class CropHarvesting {
@@ -35,12 +34,7 @@ public class CropHarvesting {
 
         if (player instanceof ServerPlayerEntity serverPlayer) {
             Direction facing = player.getHorizontalFacing();
-            List<BlockPos> crops = new ArrayList<>(List.of(center));
-            if (!player.isSneaking()) {
-                crops.addAll(BlockArea.around(center, facing, facing.rotateYClockwise(), harvestLevel));
-            }
-
-            for (BlockPos pos : crops) {
+            for (BlockPos pos : BlockArea.of(center, facing, facing.rotateYClockwise(), player.isSneaking() ? 0 : harvestLevel)) {
                 // The hoe can break partway through
                 if (stack.isEmpty()) {
                     break;

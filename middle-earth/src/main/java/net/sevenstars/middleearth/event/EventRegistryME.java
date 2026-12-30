@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -25,6 +26,7 @@ import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.enchantments.Beheading;
 import net.sevenstars.middleearth.enchantments.CropHarvesting;
 import net.sevenstars.middleearth.enchantments.BlockBreaking;
+import net.sevenstars.middleearth.enchantments.Hewing;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.item.ResourceItemsME;
@@ -99,6 +101,7 @@ public class EventRegistryME {
         });
 
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register(Beheading::afterKill);
+        AttackBlockCallback.EVENT.register(Hewing::onAttackBlock);
         PlayerBlockBreakEvents.AFTER.register(BlockBreaking::afterBreak);
     }
 

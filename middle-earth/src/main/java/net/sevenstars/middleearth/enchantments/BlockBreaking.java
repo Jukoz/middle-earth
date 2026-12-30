@@ -29,18 +29,15 @@ public class BlockBreaking {
 
         List<BlockPos> positions = new ArrayList<>(TreeFeller.findLogs(world, stack, pos, state));
         positions.addAll(Hewing.findBlocks(player, stack, pos));
-        breakExtra(serverPlayer, stack, state.getBlock().getHardness(), positions);
-    }
-
-    private static void breakExtra(ServerPlayerEntity player, ItemStack stack, float hardness, List<BlockPos> positions) {
+        float hardness = state.getHardness(world, pos);
         breakingExtra = true;
         try {
-            for (BlockPos pos : positions) {
+            for (BlockPos extra : positions) {
                 // The mined block only drops after this, so it needs the last use
                 if (stack.willBreakNextUse()) {
                     break;
                 }
-                breakBlock(player, pos, stack, hardness);
+                breakBlock(serverPlayer, extra, stack, hardness);
             }
         } finally {
             breakingExtra = false;
@@ -50,7 +47,9 @@ public class BlockBreaking {
     private static void breakBlock(ServerPlayerEntity player, BlockPos pos, ItemStack stack, float hardness) {
         ServerWorld world = player.getEntityWorld();
         BlockState state = world.getBlockState(pos);
-        if (state.isAir() || !stack.isSuitableFor(state) || state.getBlock().getHardness() > hardness) {
+        float blockHardness = state.getHardness(world, pos);
+        // Below 0 is unbreakable
+        if (state.isAir() || !stack.isSuitableFor(state) || blockHardness < 0 || blockHardness > hardness) {
             return;
         }
 
