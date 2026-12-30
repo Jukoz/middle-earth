@@ -1,9 +1,12 @@
 package net.sevenstars.middleearth.enchantments;
 
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 
 /**
@@ -17,7 +20,10 @@ public class EnchantmentsME {
     public static final RegistryKey<Enchantment> BEHEADING = of("beheading");
     public static final RegistryKey<Enchantment> CELERITY = of("celerity");
     public static final RegistryKey<Enchantment> FIRST_STRIKE = of("first_strike");
+    public static final RegistryKey<Enchantment> GALADRIEL_GIFT = of("galadriel_gift");
+    public static final RegistryKey<Enchantment> GOOD_TILLED_EARTH = of("good_tilled_earth");
     public static final RegistryKey<Enchantment> GROUNDED = of("grounded");
+    public static final RegistryKey<Enchantment> HARVEST = of("harvest");
     public static final RegistryKey<Enchantment> HEWING = of("hewing");
     public static final RegistryKey<Enchantment> HIGH_STEP = of("high_step");
     public static final RegistryKey<Enchantment> MINER_REACH = of("miner_reach");
@@ -26,10 +32,15 @@ public class EnchantmentsME {
     public static final RegistryKey<Enchantment> STRIDE = of("stride");
     public static final RegistryKey<Enchantment> TREE_FELLER = of("tree_feller");
     public static final RegistryKey<Enchantment> VANTAGE = of("vantage");
+    public static final RegistryKey<Enchantment> YAVANNA_TOUCH = of("yavanna_touch");
 
     private static RegistryKey<Enchantment> of(String path) {
         Identifier id = MiddleEarth.id(path);
         return RegistryKey.of(RegistryKeys.ENCHANTMENT, id);
+    }
+
+    public static int getLevel(World world, RegistryKey<Enchantment> enchantment, ItemStack stack) {
+        return EnchantmentHelper.getLevel(world.getRegistryManager().getEntryOrThrow(enchantment), stack);
     }
 
     public static void registerModEnchantmentEffects() {
