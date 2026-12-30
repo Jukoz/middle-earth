@@ -1,11 +1,8 @@
 package net.sevenstars.middleearth.features.artisan.recipe;
 
-import net.sevenstars.middleearth.features.artisan.ArtisanBlocks;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.impl.recipe.ingredient.CustomIngredientImpl;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.recipe.*;
@@ -15,9 +12,11 @@ import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
 import net.sevenstars.middleearth.item.items.armor.CustomChestplateItem;
 import net.sevenstars.middleearth.item.items.armor.CustomHelmetItem;
+import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.collection.DefaultedList;
@@ -28,28 +27,16 @@ import java.util.List;
 public class ArtisanRecipe implements Recipe<MultipleStackRecipeInput> {
     public final String category;
     public final ItemStack output;
-    public final String disposition;
+    public final DispositionType disposition;
     public final List<Ingredient> inputs;
     public final int xp;
 
-    public ArtisanRecipe(String category, ItemStack output, List<Ingredient> recipeItems, String disposition, int xp) {
+    public ArtisanRecipe(String category, ItemStack output, List<Ingredient> recipeItems, DispositionType disposition, int xp) {
         this.category = category;
         this.output = output;
         this.inputs = recipeItems;
         this.disposition = disposition;
         this.xp = xp;
-    }
-
-    public ArtisanRecipe(String category, ItemStack output, List<Ingredient> recipeItems) {
-        this.category = category;
-        this.output = output;
-        this.inputs = recipeItems;
-        this.disposition = null;
-        this.xp = 0;
-    }
-
-    public ItemStack createIcon() {
-        return new ItemStack(ArtisanBlocks.ARTISAN_TABLE);
     }
 
     @Override
@@ -143,10 +130,6 @@ public class ArtisanRecipe implements Recipe<MultipleStackRecipeInput> {
         return defaultedList;
     }
 
-    public String getDisposition() {
-        return disposition;
-    }
-
     @Override
     public RecipeSerializer<? extends Recipe<MultipleStackRecipeInput>> getSerializer() {
         return Serializer.INSTANCE;
@@ -189,11 +172,17 @@ public class ArtisanRecipe implements Recipe<MultipleStackRecipeInput> {
                     Codec.STRING.fieldOf("category").forGetter(recipe -> recipe.category),
                     ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
                     Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.inputs),
-                    Codec.STRING.fieldOf("disposition").forGetter(recipe -> recipe.disposition),
+                    DispositionType.CODEC.fieldOf("disposition").forGetter(recipe -> recipe.disposition),
                     Codec.INT.fieldOf("xp").forGetter(recipe -> recipe.xp)
             ).apply(instance, ArtisanRecipe::new));
 
-            this.packetCodec = PacketCodec.ofStatic(Serializer::write, Serializer::read);
+            this.packetCodec = PacketCodec.tuple(
+                    PacketCodecs.STRING, recipe -> recipe.category,
+                    ItemStack.PACKET_CODEC, recipe -> recipe.output,
+                    Ingredient.PACKET_CODEC.collect(PacketCodecs.toList()), recipe -> recipe.inputs,
+                    DispositionType.PACKET_CODEC, recipe -> recipe.disposition,
+                    PacketCodecs.VAR_INT, recipe -> recipe.xp,
+                    ArtisanRecipe::new);
         }
 
         @Override
@@ -204,28 +193,6 @@ public class ArtisanRecipe implements Recipe<MultipleStackRecipeInput> {
         @Override
         public PacketCodec<RegistryByteBuf, ArtisanRecipe> packetCodec() {
             return this.packetCodec;
-        }
-
-        private static ArtisanRecipe read(RegistryByteBuf buf) {
-            String category = buf.readString();
-            ItemStack output = ItemStack.PACKET_CODEC.decode(buf);
-            int i = buf.readVarInt();
-            DefaultedList<Ingredient> defaultedList = DefaultedList.ofSize(i);
-            defaultedList.replaceAll(empty -> CustomIngredientImpl.PACKET_CODEC.decode(buf));
-            String disposition = buf.readString();
-            int xp = buf.readVarInt();
-            return new ArtisanRecipe(category, output, defaultedList, disposition, xp);
-        }
-
-        private static void write(RegistryByteBuf buf, ArtisanRecipe recipe) {
-            buf.writeString(recipe.category);
-            ItemStack.PACKET_CODEC.encode(buf, recipe.output);
-            buf.writeVarInt(recipe.inputs.size());
-            for (Ingredient ingredient : recipe.inputs) {
-                CustomIngredientImpl.PACKET_CODEC.encode(buf, ingredient);
-            }
-            buf.writeString(recipe.disposition);
-            buf.writeVarInt(recipe.xp);
         }
     }
 }

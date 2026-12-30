@@ -8,7 +8,7 @@ import net.sevenstars.api.network.packets.ClientToServerPacket;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.util.Hand;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
 
@@ -33,11 +33,12 @@ public class PacketTeleportToCurrentOverworldSpawn extends ClientToServerPacket<
     public void process(ServerPacketContext context) {
         try{
             context.player().getEntityWorld().getServer().execute(() -> {
-                if(ServerConfigME.ENABLE_RETURN_TO_OVERWORLD && DimensionRegistryME.isInMiddleEarth(context.player().getEntityWorld())){
-                    DimensionRegistryME.teleportPlayerToOverworld(context.player());
-
-                    if(!context.player().isCreative() && context.player().getMainHandStack().getItem() instanceof StarlightPhialItem)
-                        context.player().getStackInHand(Hand.MAIN_HAND).decrement(1);
+                ServerPlayerEntity player = context.player();
+                if(ServerConfigME.ENABLE_RETURN_TO_OVERWORLD && StarlightPhialItem.canTravelFrom(player, DimensionRegistryME.ME_WORLD_KEY)){
+                    DimensionRegistryME.teleportPlayerToOverworld(player);
+                    StarlightPhialItem.consumeHeld(player);
+                } else {
+                    StarlightPhialItem.refuseTravel(player);
                 }
             });
         } catch (Exception e){

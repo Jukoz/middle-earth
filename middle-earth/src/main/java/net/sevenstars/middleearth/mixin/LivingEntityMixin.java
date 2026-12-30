@@ -25,6 +25,7 @@ import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.enchantments.AilmentProtection;
 import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
+import net.sevenstars.middleearth.item.utils.ArtefactDurability;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import org.jetbrains.annotations.NotNull;
@@ -106,6 +107,11 @@ public abstract class LivingEntityMixin extends Entity {
                 ((ServerWorld) this.getEntityWorld()).getChunkManager().sendToOtherNearbyPlayers(this, new RemoveEntityStatusEffectS2CPacket(this.getId(), effect.getEffectType()));
             }
         }
+    }
+
+    @ModifyReturnValue(method = "getWeaponDisableBlockingForSeconds", at = @At("RETURN"))
+    private float spareShieldsWhenBroken(float original) {
+        return ArtefactDurability.isBroken(this.getWeaponStack()) ? 0.0f : original;
     }
 
     @Inject(at = @At("HEAD"), method = "drop")

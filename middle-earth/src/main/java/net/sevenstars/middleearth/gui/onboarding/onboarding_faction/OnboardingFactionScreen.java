@@ -110,7 +110,7 @@ public class OnboardingFactionScreen extends Screen {
         }
     }
 
-    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".onboarding_faction_screen");
+    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".faction_selection_screen");
 
 
     // Public fields
@@ -509,9 +509,7 @@ public class OnboardingFactionScreen extends Screen {
 
     @Override
     public boolean charTyped(CharInput input) {
-        char chr = (char) input.codepoint();
-        int modifiers = input.modifiers();
-        this.elements.searchBarWidget.charTyped(chr, modifiers);
+        this.elements.searchBarWidget.charTyped(input);
         return super.charTyped(input);
     }
 

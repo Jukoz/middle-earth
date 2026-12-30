@@ -14,6 +14,7 @@ public class ArtisanIndexPacket extends ClientToServerPacket<ArtisanIndexPacket>
     public static final Id<ArtisanIndexPacket> ID = new Id<>(MiddleEarth.id("artisan_index_packet"));
     public static final PacketCodec<RegistryByteBuf, ArtisanIndexPacket> CODEC = PacketCodec.tuple(
             PacketCodecs.INTEGER, p -> p.index,
+            PacketCodecs.INTEGER, p -> p.outputsVersion,
             PacketCodecs.INTEGER, p -> p.syncId,
             ArtisanIndexPacket::new
     );
@@ -27,10 +28,12 @@ public class ArtisanIndexPacket extends ClientToServerPacket<ArtisanIndexPacket>
     }
 
     private final int index;
+    private final int outputsVersion;
     private final int syncId;
 
-    public ArtisanIndexPacket(int index, int syncId) {
+    public ArtisanIndexPacket(int index, int outputsVersion, int syncId) {
         this.index = index;
+        this.outputsVersion = outputsVersion;
         this.syncId = syncId;
     }
 
@@ -51,7 +54,7 @@ public class ArtisanIndexPacket extends ClientToServerPacket<ArtisanIndexPacket>
                 ServerPlayerEntity player = context.player();
                 ScreenHandler screenHandler = player.currentScreenHandler;
                 if (screenHandler.syncId == this.syncId && screenHandler instanceof ArtisanTableScreenHandler artisanTableScreenHandler) {
-                    artisanTableScreenHandler.updateIndex(index);
+                    artisanTableScreenHandler.updateIndex(this.index, this.outputsVersion);
                 }
             });
         }catch (Exception e){

@@ -8,19 +8,18 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeEntry;
+import net.minecraft.item.Items;
 import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.screen.ArrayPropertyDelegate;
-import net.minecraft.screen.Property;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
-import net.sevenstars.middleearth.features.smithing.recipe.AnvilShapingRecipe;
 
 import java.util.List;
 
@@ -28,11 +27,11 @@ public class ShapingAnvilScreenHandler extends ScreenHandler {
     private final Inventory inventory;
     private final PropertyDelegate propertyDelegate;
     private final World world;
-    private List<RecipeEntry<AnvilShapingRecipe>> availableRecipes;
+    private Item outputsInput = Items.AIR;
+    private List<ItemStack> outputs = List.of();
     private ItemStack outputStack;
     private ItemStack syncedInput = ItemStack.EMPTY;
     private PlayerEntity player;
-    private Property recipesSize;
 
     public ShapingAnvilScreenHandler(int syncId, PlayerInventory playerInventory) {
         this(syncId, playerInventory, new SimpleInventory(1), new ArrayPropertyDelegate(2));
@@ -47,10 +46,6 @@ public class ShapingAnvilScreenHandler extends ScreenHandler {
         this.world = playerInventory.player.getEntityWorld();
         this.outputStack = ItemStack.EMPTY;
         this.player = playerInventory.player;
-
-        this.recipesSize = Property.create();
-
-        this.addProperty(recipesSize).set(0);
 
         this.addSlot(new ShapingAnvilSlot(inventory, 0, 136, 33){
             @Override
@@ -108,25 +103,20 @@ public class ShapingAnvilScreenHandler extends ScreenHandler {
         ItemStack input = inventory.getStack(0);
         if (!this.world.isClient()){
             ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
-            this.availableRecipes = serverRecipeManager.getAllMatches(SmithingRecipes.ANVIL_SHAPING, new SingleStackRecipeInput(input), this.world).toList();
-            recipesSize.set(this.availableRecipes.size());
-            ServerPlayNetworking.send((ServerPlayerEntity) player, new ShapingAnvilRecipePacket(this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList()));
+            this.setOutputs(input.getItem(), serverRecipeManager.getAllMatches(SmithingRecipes.ANVIL_SHAPING, new SingleStackRecipeInput(input), this.world)
+                    .map(recipe -> recipe.value().getOutput()).toList());
+            ServerPlayNetworking.send((ServerPlayerEntity) player, new ShapingAnvilRecipePacket(this.outputsInput, this.outputs));
         }
     }
 
-    public int getAvailableRecipeCount() {
-        int count = 0;
-        ItemStack input = inventory.getStack(0);
-        if (!this.world.isClient()){
-            ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
-            this.availableRecipes = serverRecipeManager.getAllMatches(SmithingRecipes.ANVIL_SHAPING, new SingleStackRecipeInput(input), this.world).toList();
-            count = this.availableRecipes.size();
-        }
-        return count;
+    public void setOutputs(Item input, List<ItemStack> outputs) {
+        this.outputsInput = input;
+        this.outputs = outputs;
     }
 
-    public List<RecipeEntry<AnvilShapingRecipe>> getAvailableRecipes() {
-        return availableRecipes;
+    // The list lags behind the slot; the same item always has the same recipes
+    public List<ItemStack> getOutputs() {
+        return this.getSlot(0).getStack().isOf(this.outputsInput) ? this.outputs : List.of();
     }
 
     public int getSelectedRecipe() {
@@ -143,7 +133,7 @@ public class ShapingAnvilScreenHandler extends ScreenHandler {
     }
 
     private boolean isInBounds(int id) {
-        return id >= 0 && id < this.recipesSize.get();
+        return id >= 0 && id < this.getOutputs().size();
     }
 
     public ItemStack getOutputStack() {

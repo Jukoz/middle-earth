@@ -33,9 +33,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
@@ -43,7 +41,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -169,12 +166,7 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
         if(input.get(DataComponentTypes.TRIM) != null){
             output.set(DataComponentTypes.TRIM, input.get(DataComponentTypes.TRIM));
         } else{
-            MetalTypes metal = null;
-            if(input.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "ingot_shaping")))) {
-                metal = MetalTypes.getMetalByIngot(input.getItem());
-            }else if(input.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "nugget_shaping")))) {
-                metal = MetalTypes.getMetalByNugget(input.getItem());
-            }
+            MetalTypes metal = MetalTypes.fromIngotOrNugget(input);
             // A part without a trim (from /give) has no known metal
             if(metal != null) {
                 output.set(DataComponentTypes.TRIM, SmithingTrimPatternsME.smithingPart(world.getRegistryManager(), metal.getTrimMaterial()));

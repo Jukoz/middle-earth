@@ -66,7 +66,7 @@ public class PaperSheetBlock extends Block {
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if(itemStack.getItem() == this.asItem() && state.get(PAPERS) < MAX_PAPERS) {
+        if(itemStack.getItem() == this.asItem() && state.get(PAPERS) < MAX_PAPERS && player.canModifyBlocks()) {
             stack.decrementUnlessCreative(1, player);
             world.setBlockState(pos, state.cycle(PAPERS));
             return ActionResult.CONSUME;

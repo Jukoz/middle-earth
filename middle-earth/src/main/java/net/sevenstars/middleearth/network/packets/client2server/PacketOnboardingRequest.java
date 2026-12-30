@@ -38,7 +38,7 @@ public class PacketOnboardingRequest extends ClientToServerPacket<PacketOnboardi
 
                 PacketOnboardingResult newPacket = new PacketOnboardingResult(
                         PlayerDataService.playerPassedOnboarding(context.player()),
-                        FactionUtil.canReset(player),
+                        FactionUtil.canChooseFaction(player),
                         ServerConfigME.ENABLE_RETURN_TO_OVERWORLD,
                         ServerConfigME.DELAY_ON_TELEPORT_CONFIRMATION,
                         AttributePoolElement.createAttributeNbtListFromPlayer(player)

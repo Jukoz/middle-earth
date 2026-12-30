@@ -74,7 +74,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
     private int boostTime = 0;
     private int fuelTime = 0;
     private int maxFuelTime = 0;
-    private int mode = 0;
+    private boolean alloying = false;
     private int storage = 0;
 
     private final ServerRecipeManager.MatchGetter<MultipleStackRecipeInput, ? extends AlloyingRecipe> matchGetter;
@@ -94,7 +94,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
                     case 0 -> ForgeBlockEntity.this.progress;
                     case 1 -> ForgeBlockEntity.this.fuelTime;
                     case 2 -> ForgeBlockEntity.this.maxFuelTime;
-                    case 3 -> ForgeBlockEntity.this.mode;
+                    case 3 -> ForgeBlockEntity.this.alloying ? 1 : 0;
                     case 4 -> ForgeBlockEntity.this.storage;
                     case 5 -> ForgeBlockEntity.this.currentMetal.getId();
                     default -> throw new IllegalStateException("Unexpected value: " + index);
@@ -107,7 +107,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
                     case 0 -> ForgeBlockEntity.this.progress = value;
                     case 1 -> ForgeBlockEntity.this.fuelTime = value;
                     case 2 -> ForgeBlockEntity.this.maxFuelTime = value;
-                    case 3 -> ForgeBlockEntity.this.mode = value;
+                    case 3 -> ForgeBlockEntity.this.alloying = value == 1;
                     case 4 -> ForgeBlockEntity.this.storage = value;
                 }
             }
@@ -192,7 +192,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         view.putInt(ID + ".boost-time", this.boostTime);
         view.putInt(ID + ".fuel-time", this.fuelTime);
         view.putInt(ID + ".max-fuel-time", this.maxFuelTime);
-        view.putInt(ID + ".mode", this.mode);
+        view.putInt(ID + ".mode", this.alloying ? 1 : 0);
         view.putInt(ID + ".storage", this.storage);
         view.putString(ID + ".current-metal", this.currentMetal.getName());
     }
@@ -206,9 +206,9 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         this.boostTime = view.getInt(ID + ".boost-time", 0);
         this.fuelTime = view.getInt(ID + ".fuel-time", 0);
         this.maxFuelTime = view.getInt(ID + ".max-fuel-time", 0);
-        this.mode = view.getInt(ID + ".mode", 0);
+        this.alloying = view.getInt(ID + ".mode", 0) == 1;
         this.storage = view.getInt(ID + ".storage", 0);
-        this.currentMetal = MetalTypes.fromValue(view.getString(ID + ".current-metal", "bronze").toLowerCase(Locale.ROOT));
+        this.currentMetal = MetalTypes.fromValue(view.getString(ID + ".current-metal", "empty").toLowerCase(Locale.ROOT));
         if (this.currentMetal == MetalTypes.EMPTY) this.storage = 0;
     }
 
@@ -217,17 +217,14 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         super.onBlockReplaced(pos, oldState);
         if (this.world == null || oldState.get(ForgeBlock.PART) != ForgePart.BOTTOM || this.currentMetal == MetalTypes.EMPTY) return;
 
-        dropMetal(pos, this.currentMetal.getIngot(), this.storage / 144);
-        // Netherite has no nugget
-        if (this.currentMetal.getNugget() != null) {
-            dropMetal(pos, this.currentMetal.getNugget(), this.storage % 144 / 16);
-        }
+        dropMetal(pos, ForgeOutput.INGOT, this.storage / 144);
+        dropMetal(pos, ForgeOutput.NUGGET, this.storage % 144 / 16);
     }
 
-    private void dropMetal(BlockPos pos, Item item, int count) {
-        if (count <= 0) return;
-        ItemStack stack = new ItemStack(item, count);
-        stack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(1000));
+    private void dropMetal(BlockPos pos, ForgeOutput output, int count) {
+        ItemStack stack = createOutput(output);
+        if (count <= 0 || stack.isEmpty()) return;
+        stack.setCount(count);
         ItemScatterer.spawn(this.world, pos.getX(), pos.getY(), pos.getZ(), stack);
     }
 
@@ -264,7 +261,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
     public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
         if (this.world.getBlockState(this.pos).get(ForgeBlock.PART) == ForgePart.TOP) return false;
 
-        if (mode == 0 && dir != null) return false;
+        if (!alloying && dir != null) return false;
         if (slot == OUTPUT_SLOT) return false;
 
         if (slot == FUEL_SLOT) {
@@ -337,11 +334,9 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
     }
 
     public void switchMode() {
-        if (mode == 1){
-            mode = 0;
-        } else if (mode == 0) {
-            mode = 1;
-        }
+        alloying = !alloying;
+        // Heating progresses twice as fast
+        progress = 0;
         update();
     }
 
@@ -419,7 +414,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
 
         entity.update();
 
-        if(entity.mode == 1) { // Alloying mode
+        if(entity.alloying) {
             if(hasAlloyingRecipe(entity, world)) {
                 if(entity.hasFuel(entity)) {
                     int progressValue = 1;
@@ -436,7 +431,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
                     }
                 }
             }
-        } else { // Heating mode
+        } else {
             dropExtraItems(entity);
             if(hasHeatingRecipe(entity)) {
                 if(entity.hasFuel(entity)) {

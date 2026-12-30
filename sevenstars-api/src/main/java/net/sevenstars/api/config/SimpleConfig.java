@@ -28,10 +28,10 @@ import net.fabricmc.loader.api.FabricLoader;import net.sevenstars.api.SevenStars
 
 import java.io.File;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -109,13 +109,40 @@ public class SimpleConfig {
         if (parent != null) {
             parent.mkdirs();
         }
-        Files.createFile( request.file.toPath() );
-
         // write default config data
-        try (PrintWriter writer = new PrintWriter(request.file, StandardCharsets.UTF_8)) {
-            writer.write( request.getConfig() );
-        }
+        writeFile( request.getConfig() );
 
+    }
+
+    // Goes through a temporary file, a full disk would leave the config itself empty
+    private void writeFile( String contents ) throws IOException {
+        Path path = request.file.toPath();
+        if( request.file.exists() ) {
+            path = path.toRealPath(); // Moving over a link would replace the link
+        }
+        Path temporary = path.resolveSibling( path.getFileName() + ".tmp" );
+        // Moving would also replace a write protected config
+        if( Files.isWritable( path.getParent() ) && ( !request.file.exists() || Files.isWritable( path ) ) ) {
+            try {
+                Files.writeString( temporary, contents );
+                if( moveOver( temporary, path ) ) {
+                    return;
+                }
+            } finally {
+                Files.deleteIfExists( temporary );
+            }
+        }
+        // A file mounted on its own can only be written in place
+        Files.writeString( path, contents );
+    }
+
+    private static boolean moveOver( Path source, Path target ) {
+        try {
+            Files.move( source, target, StandardCopyOption.ATOMIC_MOVE );
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     private void loadConfig() throws IOException {
@@ -275,13 +302,20 @@ public class SimpleConfig {
     }
 
     /**
-     * deletes the config file from the filesystem
+     * Writes the defaults over the config file and loads them. If that fails
+     * the file and the current values stay.
      *
      * @return true if the operation was successful
      */
-    public boolean delete() {
-        SevenStarsApi.LOGGER.logWarn( "Config '" + request.filename + "' was removed from existence! Restart the game to regenerate it." );
-        return request.file.delete();
+    public boolean reset() {
+        try {
+            createConfig();
+        } catch (IOException e) {
+            SevenStarsApi.LOGGER.logError( "Config '" + request.filename + "' failed to reset!", e );
+            return false;
+        }
+        reload();
+        return !broken;
     }
 
     public void reload() {
@@ -323,7 +357,7 @@ public class SimpleConfig {
             String refreshed = translateComments(existing, this.request.provider.getComments(), newProvider.getComments());
             refreshed = addMissingKeys(refreshed, newProvider.getEntries());
             if (!refreshed.equals(existing)) {
-                Files.writeString(this.request.file.toPath(), contents.contains("\r\n") ? refreshed.replace("\n", "\r\n") : refreshed, StandardCharsets.UTF_8);
+                writeFile(contents.contains("\r\n") ? refreshed.replace("\n", "\r\n") : refreshed);
             }
             // Only now, the old comments are needed to find the ones in the file
             this.request.provider(newProvider);

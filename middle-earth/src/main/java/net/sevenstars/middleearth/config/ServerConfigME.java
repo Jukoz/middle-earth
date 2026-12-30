@@ -136,28 +136,25 @@ public class ServerConfigME {
      * /middle_earth config reload
      */
     public static boolean reload() {
-        if (CONFIG == null) {
-            return false;
-        }
         CONFIG.reload();
         assignServerConfigs();
         return !CONFIG.isBroken();
     }
 
-    public static Text getReloadResult(String side, boolean reloaded) {
-        if (reloaded) {
-            return Text.translatable("command.%s.config.reload.success".formatted(MiddleEarth.MOD_ID), side);
+    public static Text getResult(boolean reset, String side, boolean succeeded) {
+        String key = "command.%s.config.%s.%s".formatted(MiddleEarth.MOD_ID, side, reset ? "reset" : "reload");
+        if (succeeded) {
+            return Text.translatable(key + ".success");
         }
-        return Text.translatable("command.%s.config.reload.fail".formatted(MiddleEarth.MOD_ID), side).withColor(ColorsME.ALERT.color);
+        return Text.translatable(key + ".fail").withColor(ColorsME.ALERT.color);
     }
 
     /**
      * /middle_earth config reset
      */
-    public static void reset() {
-        if (CONFIG != null) {
-            CONFIG.delete();
-        }
-        registerConfigs();
+    public static boolean reset() {
+        boolean reset = CONFIG.reset();
+        assignServerConfigs();
+        return reset;
     }
 }

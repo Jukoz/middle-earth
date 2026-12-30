@@ -10,8 +10,10 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.thrown.PotionEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,7 +31,10 @@ public abstract class PotionEntityMixin extends ThrownItemEntity {
 
         if (ToggleableFireBlock.isLitFireBlock(blockState) || METorchBlock.isLitTorch(blockState) || MEWallTorchBlock.isLitWallTorch(blockState)){
             this.getEntityWorld().syncWorldEvent((PlayerEntity)null, 1009, pos, 0);
-            ToggleableFireBlock.extinguish(this.getOwner(), this.getEntityWorld(), pos, blockState);
+            if (this.getEntityWorld() instanceof ServerWorld world && ToggleableFireBlock.isLitFireBlock(blockState)) {
+                ToggleableFireBlock.spawnSmoke(world, pos);
+            }
+            this.getEntityWorld().emitGameEvent(this.getOwner(), GameEvent.BLOCK_CHANGE, pos);
             this.getEntityWorld().setBlockState(pos, (BlockState)blockState.with(CampfireBlock.LIT, false));
         }
     }

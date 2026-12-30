@@ -8,8 +8,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.particle.ParticleUtil;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -22,6 +20,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
@@ -86,14 +85,14 @@ public class MistweedPlantBlock extends CustomPlantBlock implements Fertilizable
         world.setBlockState(pos, state.with(ACTIVE, true), 11);
         world.playSound(null, pos, SoundEvents.ITEM_AXE_WAX_OFF, SoundCategory.BLOCKS, 1.0F, 1.0F);
         world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-        ParticleUtil.spawnParticlesAround(world, pos, 3, 3.0, 1.0, true, ParticleTypes.WAX_OFF);
+        world.syncWorldEvent(WorldEvents.WAX_REMOVED, pos, 0);
     }
 
     protected static void deactivateState(@Nullable PlayerEntity player, BlockState state, World world, BlockPos pos) {
         world.setBlockState(pos, state.with(ACTIVE, false), 11);
-        world.playSound(null, pos, SoundEvents.ITEM_HONEYCOMB_WAX_ON, SoundCategory.BLOCKS, 1.0F, 1.0F);
         world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-        ParticleUtil.spawnParticlesAround(world, pos, 3, 3.0, 1.0, true, ParticleTypes.WAX_ON);
+        // Plays the sound as well
+        world.syncWorldEvent(WorldEvents.BLOCK_WAXED, pos, 0);
     }
 
     public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {

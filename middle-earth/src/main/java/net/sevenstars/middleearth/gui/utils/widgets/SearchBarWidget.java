@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.gui.utils.widgets;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
@@ -11,6 +12,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringHelper;
+import net.minecraft.util.Util;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
@@ -370,19 +372,10 @@ public class SearchBarWidget extends CustomWidget {
         return false;
     }
 
-    public boolean charTyped(char chr, int modifiers) {
-        if (!searchBarToggle) {
-            return false;
-        } else if (StringHelper.isValidChar(chr)) {
-            this.addText(chr);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    private void addText(Character newChar) {
-        write(searchBarInput + StringHelper.stripInvalidChars(Character.toString(newChar)));
+    public boolean charTyped(CharInput input) {
+        if (!searchBarToggle || !input.isValidChar()) return false;
+        write(searchBarInput + input.asString());
+        return true;
     }
 
     private void write(String newText) {
@@ -397,8 +390,7 @@ public class SearchBarWidget extends CustomWidget {
 
     private void erase(int amount) {
         if(!searchBarInput.isEmpty()){
-            amount = Math.min(searchBarInput.length(), amount);
-            write(searchBarInput.substring(0, searchBarInput.length() - amount));
+            write(searchBarInput.substring(0, Util.moveCursor(searchBarInput, searchBarInput.length(), -amount)));
         }
     }
 

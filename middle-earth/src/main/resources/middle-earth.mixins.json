@@ -18,6 +18,7 @@
     "CrafterBlockMixin",
     "CraftingMixin",
     "CropBlockMixin",
+    "EnderPearlEntityMixin",
     "EntityDataSaverMixin",
     "FarmlandBlockMixin",
     "FarmlandPlantMixin",
@@ -26,6 +27,7 @@
     "FoliagePlacerTypeInvoker",
     "FrogEntityMixin",
     "GrassBlockMixin",
+    "ItemStackMixin",
     "LivingEntityMixin",
     "MobEntityMixin",
     "PigEntityMixin",
@@ -52,7 +54,6 @@
     "client.AbstractClientPlayerEntityMixin",
     "client.AtmosphericFogModifierMixin",
     "client.ClientWorldMixin",
-    "client.CreateWorldScreenMixin",
     "client.BipedEntityModelMixin",
     "client.BipedEntityRendererMixin",
     "client.BipedEntityRenderStateMixin",
@@ -66,7 +67,8 @@
     "client.LivingEntityRendererMixin",
     "client.MinecraftClientMixin",
     "client.PlayerEntityModelMixin",
-    "client.PlayerEntityRendererMixin"
+    "client.PlayerEntityRendererMixin",
+    "client.WorldCreatorMixin"
   ],
   "server": [
     "AbstractPropertiesHandlerAccessor",

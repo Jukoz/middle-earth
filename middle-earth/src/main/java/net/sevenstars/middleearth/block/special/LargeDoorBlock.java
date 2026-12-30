@@ -92,27 +92,64 @@ public class LargeDoorBlock extends Block {
         return origin.offset(state.get(HINGE) == DoorHinge.LEFT ? facing.rotateYClockwise() : facing.rotateYCounterclockwise(), column);
     }
 
+    private BlockState partState(BlockState state, int column, int row) {
+        return state.with(getPart(), doorHeight * column + row);
+    }
+
     private void placeDoor(World world, BlockPos origin, BlockState state) {
         for (int j = 0; j < doorWidth; j++){
             BlockPos column = columnPos(origin, state, isOpen(state), j);
             for (int k = 0; k < doorHeight; k++) {
-                world.setBlockState(column.up(k), state.with(getPart(), doorHeight * j + k), 3);
+                world.setBlockState(column.up(k), partState(state, j, k), 3);
             }
         }
     }
 
     private void breakDoor(World world, BlockPos pos, BlockState state, boolean drop) {
         BlockPos origin = getOrigin(pos, state);
+        //Part 0 goes first, it holds the drop and removing it breaks the rest through onStateReplaced
         for (int j = 0; j < doorWidth; j++){
             BlockPos column = columnPos(origin, state, isOpen(state), j);
             for (int k = 0; k < doorHeight; k++) {
-                world.breakBlock(column.up(k), drop && j == 0 && k == 0);
+                BlockPos partPos = column.up(k);
+                if (world.getBlockState(partPos) == partState(state, j, k)) {
+                    world.breakBlock(partPos, drop && j == 0 && k == 0);
+                }
             }
         }
     }
 
+    private void moveDoor(World world, BlockPos origin, BlockState state, boolean opening) {
+        //Same flags as vanilla doors, notifying neighbors would break the door while it moves
+        int flags = Block.NOTIFY_LISTENERS | Block.REDRAW_ON_MAIN_THREAD;
+        for (int j = 0; j < doorWidth; j++){
+            BlockPos from = columnPos(origin, state, !opening, j);
+            BlockPos to = columnPos(origin, state, opening, j);
+            for (int k = 0; k < doorHeight; k++) {
+                BlockState part = partState(state, j, k);
+                if (world.getBlockState(from.up(k)) != part) continue;
+                //The hinge column turns in place
+                if (j > 0) {
+                    world.setBlockState(from.up(k), Blocks.AIR.getDefaultState(), flags);
+                }
+                world.setBlockState(to.up(k), part.with(OPEN, opening), flags);
+            }
+        }
+    }
+
+    //Not a shape update, structures place doors that cross a chunk border one half at a time
+    @Override
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        breakDoor(world, pos, state, true);
+        super.onStateReplaced(state, world, pos, moved);
+    }
+
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
+        if (ctx.getBlockPos().getY() + doorHeight - 1 > ctx.getWorld().getTopYInclusive()) {
+            return null;
+        }
+
         BlockState state = this.getDefaultState().with(HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing()).with(OPEN, false).with(getPart(), 0).with(HINGE, this.getHinge(ctx));
 
         //Check space for placement
@@ -143,6 +180,9 @@ public class LargeDoorBlock extends Block {
         BlockPos blockPos6 = blockPos2.offset(direction3);
         BlockState blockState4 = blockView.getBlockState(blockPos6);
         int i = (blockState.isFullCube(blockView, blockPos3) ? -1 : 0) + (blockState2.isFullCube(blockView, blockPos4) ? -1 : 0) + (blockState3.isFullCube(blockView, blockPos5) ? 1 : 0) + (blockState4.isFullCube(blockView, blockPos6) ? 1 : 0);
+        if (i != 0) {
+            return i > 0 ? DoorHinge.RIGHT : DoorHinge.LEFT;
+        }
         int j = direction.getOffsetX();
         int k = direction.getOffsetZ();
         Vec3d vec3d = ctx.getHitPos();
@@ -192,14 +232,7 @@ public class LargeDoorBlock extends Block {
 
         if(canToggle(origin, state, world)){
             boolean opening = !isOpen(state);
-            //Remove blocks
-            for (int j = 0; j < doorWidth; j++){
-                BlockPos column = columnPos(origin, state, !opening, j);
-                for (int k = 0; k < doorHeight; k++) {
-                    world.setBlockState(column.up(k), Blocks.AIR.getDefaultState(), 3);
-                }
-            }
-            placeDoor(world, origin, state.with(OPEN, opening));
+            moveDoor(world, origin, state, opening);
             this.playOpenCloseSound(player, world, pos, opening);
             world.emitGameEvent(player, opening ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         } else {

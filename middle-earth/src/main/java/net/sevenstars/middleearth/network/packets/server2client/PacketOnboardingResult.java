@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.network.packets.server2client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.gui.return_confirmation.ReturnConfirmationScreen;
@@ -21,7 +20,7 @@ public class PacketOnboardingResult extends ServerToClientPacket<PacketOnboardin
     public static final Id<PacketOnboardingResult> ID = new Id<>(Identifier.of(MiddleEarth.MOD_ID, "packet_onboarding_result"));
     public static final PacketCodec<RegistryByteBuf, PacketOnboardingResult> CODEC = PacketCodec.tuple(
             PacketCodecs.BOOLEAN, p -> p.havePlayerData,
-            PacketCodecs.BOOLEAN, p -> p.canChangeFaction,
+            PacketCodecs.BOOLEAN, p -> p.canChooseFaction,
             PacketCodecs.BOOLEAN, p -> p.canReturnToOverworld,
             PacketCodecs.FLOAT, p -> p.delayOnTeleportationConfirm,
             PacketCodecs.NBT_COMPOUND, p -> p.attributeList,
@@ -29,25 +28,17 @@ public class PacketOnboardingResult extends ServerToClientPacket<PacketOnboardin
     );
 
     private final boolean havePlayerData;
-    private final boolean canChangeFaction;
+    private final boolean canChooseFaction;
     private final boolean canReturnToOverworld;
     private final float delayOnTeleportationConfirm;
     private final NbtCompound attributeList;
 
-    public PacketOnboardingResult(boolean havePlayerData, boolean canChangeFaction, boolean canReturnToOverworld, float delayOnTeleportationConfirm, NbtCompound attributeList) {
+    public PacketOnboardingResult(boolean havePlayerData, boolean canChooseFaction, boolean canReturnToOverworld, float delayOnTeleportationConfirm, NbtCompound attributeList) {
         this.havePlayerData = havePlayerData;
-        this.canChangeFaction = canChangeFaction;
+        this.canChooseFaction = canChooseFaction;
         this.canReturnToOverworld = canReturnToOverworld;
         this.delayOnTeleportationConfirm = delayOnTeleportationConfirm;
         this.attributeList = attributeList;
-    }
-
-    public PacketOnboardingResult(boolean havePlayerData, boolean canChangeFaction, boolean canReturnToOverworld, float delayOnTeleportationConfirm,  PlayerEntity player) {
-        this.havePlayerData = havePlayerData;
-        this.canChangeFaction = canChangeFaction;
-        this.canReturnToOverworld = canReturnToOverworld;
-        this.delayOnTeleportationConfirm = delayOnTeleportationConfirm;
-        this.attributeList = AttributePoolElement.createAttributeNbtListFromPlayer(player);
     }
 
     @Override
@@ -73,7 +64,7 @@ public class PacketOnboardingResult extends ServerToClientPacket<PacketOnboardin
             MinecraftClient client = MinecraftClient.getInstance();
             client.setScreen(new ReturnConfirmationScreen(delay));
         } else if(DimensionRegistryME.isInOverworld(context.player().getEntityWorld())){
-            OnboardingScreenHandler.handle(context, havePlayerData, canChangeFaction, delay, AttributePoolElement.obtainAttributeList(attributeList));
+            OnboardingScreenHandler.handle(context, havePlayerData, canChooseFaction, delay, AttributePoolElement.obtainAttributeList(attributeList));
         }
     }
 }

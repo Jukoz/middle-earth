@@ -4,7 +4,7 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Hand;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.sevenstars.api.network.contexts.ServerPacketContext;
@@ -23,6 +23,7 @@ import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
+import java.util.List;
 import java.util.Optional;
 
 public class PacketConfirmOnboarding extends ClientToServerPacket<PacketConfirmOnboarding>
@@ -63,16 +64,17 @@ public class PacketConfirmOnboarding extends ClientToServerPacket<PacketConfirmO
         player.getEntityWorld().getServer().execute(() -> confirm(player));
     }
 
-    private void refuse(ServerPlayerEntity player, String reason) {
+    private void refuse(ServerPlayerEntity player, String key, String reason) {
         MiddleEarth.LOGGER.logWarn("PacketConfirmOnboarding::" + reason);
+        player.sendMessage(Text.translatable("event.%s.onboarding.refused.%s".formatted(MiddleEarth.MOD_ID, key)));
         // Their screen is still up and unlocks when it's sent again
         if(DimensionRegistryME.isInLimbo(player.getEntityWorld()))
             PacketForceOnboardingScreen.send(player);
     }
 
     private void confirm(ServerPlayerEntity player) {
-        if(PlayerDataService.playerPassedOnboarding(player) && !FactionUtil.canReset(player)) {
-            refuse(player, "<%s> already has a faction and resets are off".formatted(player.getName().getString()));
+        if(!FactionUtil.canChooseFaction(player)) {
+            refuse(player, "not_allowed", "<%s> may not choose a faction now".formatted(player.getName().getString()));
             return;
         }
 
@@ -81,27 +83,36 @@ public class PacketConfirmOnboarding extends ClientToServerPacket<PacketConfirmO
         try {
             faction = FactionLookup.getFactionById(world, factionId);
         } catch (FactionIdentifierException e) {
-            refuse(player, "Unknown faction <%s>".formatted(factionId));
+            refuse(player, "unavailable", "Unknown faction <%s>".formatted(factionId));
+            return;
+        }
+        if(!faction.isJoinable()) {
+            refuse(player, "unavailable", "Faction <%s> can't be joined".formatted(factionId));
             return;
         }
         SpawnData spawn = faction.getSpawnData().findSpawn(spawnId);
         if(spawn == null) {
-            refuse(player, "Unknown spawn <%s> for faction <%s>".formatted(spawnId, factionId));
+            refuse(player, "unavailable", "Unknown spawn <%s> for faction <%s>".formatted(spawnId, factionId));
             return;
         }
         Race race = raceId.map(id -> RaceLookup.getRace(world, id)).orElse(null);
         if(raceId.isPresent() && race == null) {
-            refuse(player, "Unknown race <%s>".formatted(raceId.get()));
+            refuse(player, "unavailable", "Unknown race <%s>".formatted(raceId.get()));
+            return;
+        }
+
+        List<Race> races = faction.getRaces(world);
+        boolean allowed = race == null ? races.isEmpty() : races.contains(race);
+        if(!allowed) {
+            refuse(player, "unavailable", "Race <%s> isn't in faction <%s>".formatted(raceId.orElse(null), factionId));
             return;
         }
 
         boolean sameFaction = FactionUtil.isInFaction(player, faction);
-        // Another race uses up the reset an operator allowed, like joining does
-        if(race != null && race != PlayerDataService.getPlayerRace(player, world))
-            FactionUtil.revokeReset(player);
+        FactionUtil.revokeReset(player);
 
         // Before joining, so the faction's join commands run in Middle-earth
-        DimensionRegistryME.teleportToSpawn(player, spawn.getBlockPos());
+        FactionUtil.teleportToSpawn(player, spawn.getBlockPos());
 
         if(race != null)
             RaceUtil.updateRace(player, race);
@@ -111,12 +122,7 @@ public class PacketConfirmOnboarding extends ClientToServerPacket<PacketConfirmO
             return;
         }
 
-        try {
-            FactionUtil.joinFaction(player, faction, spawnId);
-            if(!player.isCreative() && player.getMainHandStack().getItem() instanceof StarlightPhialItem)
-                player.getStackInHand(Hand.MAIN_HAND).decrement(1);
-        } catch (Exception e) {
-            MiddleEarth.LOGGER.logError("PacketConfirmOnboarding::Couldn't join faction <%s>".formatted(factionId), e);
-        }
+        FactionUtil.switchFaction(player, faction, spawnId);
+        StarlightPhialItem.consumeHeld(player);
     }
 }

@@ -8,6 +8,7 @@ import net.minecraft.storage.WriteView;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.storage.gui.wood_pile.WoodPileScreenHandler;
 import net.sevenstars.middleearth.utils.ImplementedInventory;
+import net.sevenstars.middleearth.utils.ItemUtil;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -53,15 +54,9 @@ public class WoodPileBlockEntity extends LootableContainerBlockEntity implements
         this.inventory = inventory;
     }
 
-    @Nullable
-    @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-        return new WoodPileScreenHandler(syncId, playerInventory, this);
-    }
-
     @Override
     protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
-        return null;
+        return new WoodPileScreenHandler(syncId, playerInventory, this);
     }
 
     @Override
@@ -113,8 +108,7 @@ public class WoodPileBlockEntity extends LootableContainerBlockEntity implements
     // Keeps a blocked hopper from taking and returning the same item every tick, which would flicker the stage
     @Override
     public boolean canTransferTo(Inventory hopperInventory, int slot, ItemStack stack) {
-        return hopperInventory.containsAny(other -> other.isEmpty()
-                || ItemStack.areItemsAndComponentsEqual(stack, other) && other.getCount() < hopperInventory.getMaxCount(other));
+        return ItemUtil.hasRoomFor(hopperInventory, stack);
     }
 
     @Override

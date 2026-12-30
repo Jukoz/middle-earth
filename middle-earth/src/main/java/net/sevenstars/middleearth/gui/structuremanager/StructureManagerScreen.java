@@ -231,9 +231,7 @@ public class StructureManagerScreen extends HandledScreen<StructureManagerScreen
 
     @Override
     public boolean charTyped(CharInput input) {
-        char chr = (char) input.codepoint();
-        int modifiers = input.modifiers();
-        this.searchBarWidget.charTyped(chr, modifiers);
+        this.searchBarWidget.charTyped(input);
         return super.charTyped(input);
     }
 

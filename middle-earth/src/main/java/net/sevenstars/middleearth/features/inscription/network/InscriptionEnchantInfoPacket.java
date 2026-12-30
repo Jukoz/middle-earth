@@ -22,6 +22,7 @@ public class InscriptionEnchantInfoPacket extends ServerToClientPacket<Inscripti
     public static final PacketCodec<RegistryByteBuf, InscriptionEnchantInfoPacket> CODEC = PacketCodec.tuple(
             PacketCodecs.optional(Enchantment.ENTRY_PACKET_CODEC), p -> p.enchantment,
             PacketCodecs.INTEGER, p -> p.level,
+            PacketCodecs.INTEGER, p -> p.levelCost,
             InscriptionWord.PACKET_CODEC.collect(PacketCodecs.toList()), p -> p.words,
             PacketCodecs.INTEGER, p -> p.usableCount,
             InscriptionEnchantInfoPacket::new
@@ -29,13 +30,15 @@ public class InscriptionEnchantInfoPacket extends ServerToClientPacket<Inscripti
 
     private final Optional<RegistryEntry<Enchantment>> enchantment;
     private final int level;
+    private final int levelCost;
     // Usable words first
     private final List<InscriptionWord> words;
     private final int usableCount;
 
-    public InscriptionEnchantInfoPacket(Optional<RegistryEntry<Enchantment>> enchantment, int level, List<InscriptionWord> words, int usableCount) {
+    public InscriptionEnchantInfoPacket(Optional<RegistryEntry<Enchantment>> enchantment, int level, int levelCost, List<InscriptionWord> words, int usableCount) {
         this.enchantment = enchantment;
         this.level = level;
+        this.levelCost = levelCost;
         this.words = words;
         this.usableCount = usableCount;
     }
@@ -54,6 +57,6 @@ public class InscriptionEnchantInfoPacket extends ServerToClientPacket<Inscripti
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.currentScreen instanceof InscriptionTableScreen screen) screen.updateInfo(this.enchantment.orElse(null), this.level, this.words, this.usableCount);
+        if (client.currentScreen instanceof InscriptionTableScreen screen) screen.updateInfo(this.enchantment.orElse(null), this.level, this.levelCost, this.words, this.usableCount);
     }
 }

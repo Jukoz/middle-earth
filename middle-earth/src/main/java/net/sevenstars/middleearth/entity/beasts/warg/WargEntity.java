@@ -61,6 +61,7 @@ public class WargEntity extends AbstractBeastEntity {
     private static final double PASSENGER_SADDLE_Y_OFFSET = 0.12;
     private static final double PASSENGER_SADDLE_BACKWARD_OFFSET = 0.18;
     public int idleAnimationTimeout = this.random.nextInt(600) + 1700;
+    private boolean hasCharged;
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntitiesME.WARG.getDimensions().scaled(1.0f);
 
     public WargEntity(EntityType<? extends WargEntity> entityType, World world) {
@@ -84,11 +85,6 @@ public class WargEntity extends AbstractBeastEntity {
         this.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(this.getChildHealthBonus(random::nextInt));
         this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(this.getChildMovementSpeedBonus(random::nextDouble));
         this.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE).setBaseValue(this.getChildAttackDamageBonus(random::nextDouble));
-    }
-
-    @Override
-    public boolean canUseSlot(EquipmentSlot slot) {
-        return true;
     }
 
     @Override
@@ -157,8 +153,11 @@ public class WargEntity extends AbstractBeastEntity {
 
             if(this.chargeTimeout <= maxChargeCooldown() - 10 && this.isOnGround()) {
                 this.setCharging(false);
-                this.setHasCharged(false);
             }
+        }
+        // A charge can also end in the air or in water
+        if(!this.isCharging()) {
+            this.hasCharged = false;
         }
     }
 
@@ -352,8 +351,8 @@ public class WargEntity extends AbstractBeastEntity {
 
     @Override
     public void chargeAttack() {
-        if(!this.hasCharged()) {
-            this.setHasCharged(true);
+        if(!this.hasCharged) {
+            this.hasCharged = true;
             if(!this.isTame() && !this.getEntityWorld().isClient()) {
                 if(targetDir == Vec3d.ZERO && this.getTarget() != null) {
                     targetDir = new Vec3d( this.getTarget().getBlockPos().getX() - this.getBlockPos().getX(),
@@ -363,7 +362,6 @@ public class WargEntity extends AbstractBeastEntity {
                 this.setVelocity(targetDir.multiply(1,0,1).normalize().add(0,0.6,0).multiply(0.7f));
             }
             else if (this.getEntityWorld().isClient()) {
-                this.setHasCharged(true);
                 this.setVelocity(this.getRotationVector().multiply(1,0,1).normalize().add(0,0.35,0).multiply(1.3f));
             }
         }
@@ -373,9 +371,8 @@ public class WargEntity extends AbstractBeastEntity {
 
         List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f));
 
-        Entity owner = this.getOwner();
         for(Entity entity : entities) {
-            if((owner == null || entity.getUuid() != owner.getUuid()) && entity != this && !this.getPassengerList().contains(entity) && !((entity instanceof WargEntity) && !this.isTame())) {
+            if(this.canHitWithCharge(entity)) {
                 if(getEntityWorld() instanceof ServerWorld serverWorld)
                     entity.damage(serverWorld, entity.getDamageSources().mobAttack(this), this.getAttackDamage());
 
@@ -388,9 +385,14 @@ public class WargEntity extends AbstractBeastEntity {
                 }
 
                 this.setCharging(false);
-                this.setHasCharged(false);
             }
         }
+    }
+
+    // Wild wargs do not hit each other
+    @Override
+    protected boolean canHitWithCharge(Entity entity) {
+        return super.canHitWithCharge(entity) && (this.isTame() || !(entity instanceof WargEntity));
     }
 
     @Override
@@ -420,14 +422,6 @@ public class WargEntity extends AbstractBeastEntity {
     //@Override
     public boolean isHorseArmor(ItemStack stack) {
         return stack.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "warg_armor")));
-    }
-
-    public boolean hasCharged() {
-        return hasCharged;
-    }
-
-    public void setHasCharged(boolean hasCharged) {
-        this.hasCharged = hasCharged;
     }
 
     @Override

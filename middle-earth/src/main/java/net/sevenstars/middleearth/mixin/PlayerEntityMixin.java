@@ -23,6 +23,7 @@ import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.utils.PlayerUtil;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -37,7 +38,7 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     @Shadow public abstract PlayerInventory getInventory();
 
     @Shadow protected float damageTiltYaw;
-    int climbDistance = 0;
+    int climbTicks = 0;
     //TODO Shield stuff broken, most likely because of new data comps
     //@Shadow protected abstract void takeShieldHit(LivingEntity attacker);
 
@@ -123,15 +124,25 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     @Inject(method = "isClimbing", at = @At("HEAD"), cancellable = true)
     private void isClimbingInject(CallbackInfoReturnable<Boolean> cir) {
         if ((LivingEntity)this instanceof PlayerEntity entity){
-            if(entity.getAbilities().flying) return;
-            if(!entity.isTouchingWater() && !entity.isOnGround() && PlayerUtil.isAgainstWall(entity)){
-                climbDistance += 1;
-                if(climbDistance < entity.getAttributeValue(EntityAttributesME.CLIMBING_STRENGTH)){
-                    cir.setReturnValue(true);
-                }
-            } else if(entity.isOnGround()){
-                climbDistance = 0;
+            if(climbTicks < entity.getAttributeValue(EntityAttributesME.CLIMBING_STRENGTH) && isOnClimbableWall(entity)){
+                cir.setReturnValue(true);
             }
         }
+    }
+
+    // Not in isClimbing, which runs several times a tick
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void countClimbTicks(CallbackInfo ci) {
+        PlayerEntity player = (PlayerEntity)(Object)this;
+        if(player.isOnGround() || player.isTouchingWater()) {
+            climbTicks = 0;
+        } else if(isOnClimbableWall(player)) {
+            climbTicks++;
+        }
+    }
+
+    @Unique
+    private static boolean isOnClimbableWall(PlayerEntity player) {
+        return !player.getAbilities().flying && !player.isTouchingWater() && !player.isOnGround() && PlayerUtil.isAgainstWall(player);
     }
 }

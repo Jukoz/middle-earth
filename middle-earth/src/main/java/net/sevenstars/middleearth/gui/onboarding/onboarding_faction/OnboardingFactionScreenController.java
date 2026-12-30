@@ -478,7 +478,8 @@ public class OnboardingFactionScreenController {
             selectedSubfaction = null;
 
         Faction factionToUse = getCurrentFaction();
-        setSpawnPoint(random.nextInt(factionToUse.getSpawnAmount()));
+        int spawnAmount = factionToUse.getSpawnAmount();
+        setSpawnPoint(spawnAmount == 0 ? null : random.nextInt(spawnAmount));
 
         List<Race> races = factionToUse.getRaces(world);
         setRace((races == null || races.isEmpty()) ? 0 : random.nextInt(races.size()));
@@ -580,7 +581,7 @@ public class OnboardingFactionScreenController {
     }
 
     private void updateConfirmButton() {
-        screen.elements.spawnConfirmButton.active = currentDelay == 0 && !confirmSent;
+        screen.elements.spawnConfirmButton.active = currentDelay == 0 && !confirmSent && selectedSpawn != null;
     }
 
     public float getCurrentDelay(){

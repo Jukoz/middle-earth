@@ -10,8 +10,8 @@ import net.minecraft.entity.ai.brain.task.SingleTickTask;
 import net.minecraft.entity.ai.brain.task.TaskTriggerer;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -20,49 +20,28 @@ public class MoveTowardsBlockTask {
 
     private static final int DEFAULT_HORIZONTAL_RADIUS = 12;
     private static final int DEFAULT_VERTICAL_RADIUS = 7;
-    private boolean shouldRun;
-
 
     public static SingleTickTask<LivingEntity> create(float speed, TagKey<Block> blockTag) {
-        return create(speed, blockTag, null);
-    }
-
-    public static SingleTickTask<LivingEntity> create(float speed, TagKey<Block> blockTag, TagKey<Block> lowPrioBlockTag) {
-        return create(speed, null, null, blockTag, lowPrioBlockTag, LivingEntity::isOnGround);
+        return create(speed, state -> state.isIn(blockTag), null);
     }
 
     public static SingleTickTask<LivingEntity> create(float speed, Block block) {
-        return create(speed, block, null);
+        return create(speed, state -> isValidBlock(state, block), null);
     }
 
     public static SingleTickTask<LivingEntity> create(float speed, Block block, Block lowPrioBlock) {
-        return create(speed, block, lowPrioBlock, null, null, LivingEntity::isOnGround);
+        return create(speed, state -> isValidBlock(state, block), state -> isValidBlock(state, lowPrioBlock));
     }
 
-    // main create method
-    private static SingleTickTask<LivingEntity> create(float speed, Block block, Block lowPrioBlock, TagKey<Block> blockTag, TagKey<Block> lowPrioBlockTag, Predicate<LivingEntity> shouldRun) {
+    private static SingleTickTask<LivingEntity> create(float speed, Predicate<BlockState> wanted, @Nullable Predicate<BlockState> fallback) {
         return TaskTriggerer.task((context) -> {
             return context.group(context.queryMemoryAbsent(MemoryModuleType.WALK_TARGET)).apply(context, (walkTarget) -> {
                 return (world, entity, time) -> {
-                    if (!shouldRun.test(entity)) {
+                    if (!entity.isOnGround()) {
                         return false;
-                    } else {
-                        Optional<Vec3d> optional;
-                        if(block != null) {
-                            optional = Optional.ofNullable(findTargetPos(entity, block, lowPrioBlock));
-                        }
-                        else if (blockTag != null) {
-                            optional = Optional.ofNullable(findTargetPosFromTag(entity, blockTag, lowPrioBlockTag));
-                        }
-                        else {
-                            return false;
-                        }
-
-                        walkTarget.remember(optional.map((pos) -> {
-                            return new WalkTarget(pos, speed, 0);
-                        }));
-                        return true;
                     }
+                    walkTarget.remember(Optional.ofNullable(findTargetPos(entity, wanted, fallback)).map(pos -> new WalkTarget(pos, speed, 0)));
+                    return true;
                 };
             });
         });
@@ -79,191 +58,49 @@ public class MoveTowardsBlockTask {
         return false;
     }
 
-    private static Vec3d findTargetPos(LivingEntity entity, Block block, Block lowPrioBlock) {
+    @Nullable
+    private static BlockPos findTargetPos(LivingEntity entity, Predicate<BlockState> wanted, @Nullable Predicate<BlockState> fallback) {
         World world = entity.getEntityWorld();
-        int y = entity.getBlockY();
-        BlockPos pos;
-        BlockPos lowPrioPos = null;
+        BlockPos fallbackPos = null;
 
-        // This for-loop calls the scan method with y-levels alternating between above and below, starting from the entities y-level and moving away
-        for(int i = 0; i <= DEFAULT_VERTICAL_RADIUS; i++) {
-            if(i == 0) {
-                pos = scanYLevel(entity, y, block, lowPrioBlock);
-                if(pos != null && isValidBlock(world.getBlockState(pos), block))
-                    return new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                else if(lowPrioBlock != null && pos != null && isValidBlock(world.getBlockState(pos), lowPrioBlock))
-                    lowPrioPos = pos;
-
+        // Own level first, then one up, one down, two up...
+        for(int step = 0; step <= 2 * DEFAULT_VERTICAL_RADIUS; step++) {
+            int offset = step % 2 == 0 ? -step / 2 : (step + 1) / 2;
+            BlockPos pos = scanYLevel(entity, entity.getBlockY() + offset, wanted, fallback);
+            if(pos != null && wanted.test(world.getBlockState(pos))) {
+                return pos;
             }
-            else {
-                pos = scanYLevel(entity, y + i, block, lowPrioBlock);
-                if(pos != null && isValidBlock(world.getBlockState(pos), block))
-                    return new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                else if(lowPrioBlock != null && pos != null && isValidBlock(world.getBlockState(pos), lowPrioBlock) && lowPrioPos == null)
-                    lowPrioPos = pos;
-
-                pos = scanYLevel(entity, y - i, block, lowPrioBlock);
-                if(pos != null && isValidBlock(world.getBlockState(pos), block))
-                    return new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                else if(lowPrioBlock != null && pos != null && isValidBlock(world.getBlockState(pos), lowPrioBlock) && lowPrioPos == null)
-                    lowPrioPos = pos;
+            if(fallbackPos == null) {
+                fallbackPos = pos;
             }
         }
-
-        if(lowPrioPos != null) {
-            return new Vec3d(lowPrioPos.getX() + 0.5, lowPrioPos.getY(), lowPrioPos.getZ() + 0.5);
-        }
-        return null;
+        return fallbackPos;
     }
 
-    private static Vec3d findTargetPosFromTag(LivingEntity entity, TagKey<Block> blockTag, TagKey<Block> lowPrioBlockTag) {
-        World world = entity.getEntityWorld();
-        int y = entity.getBlockY();;
-        BlockPos pos;
-        BlockPos lowPrioPos = null;
-
-        // This for-loop calls the scan method with y-levels alternating between above and below, starting from the entities y-level and moving away
-        for(int i = 0; i <= DEFAULT_VERTICAL_RADIUS; i++) {
-            if(i == 0) {
-                pos = scanYLevelFromTag(entity, y, blockTag, lowPrioBlockTag);
-                if(pos != null && world.getBlockState(pos).isIn(blockTag))
-                    return new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                else if(lowPrioBlockTag != null && pos != null && world.getBlockState(pos).isIn(lowPrioBlockTag))
-                    lowPrioPos = pos;
-
-            }
-            else {
-                pos = scanYLevelFromTag(entity, y + i, blockTag, lowPrioBlockTag);
-                if(pos != null && world.getBlockState(pos).isIn(blockTag))
-                    return new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                else if(lowPrioBlockTag != null && pos != null && world.getBlockState(pos).isIn(lowPrioBlockTag) && lowPrioPos == null)
-                    lowPrioPos = pos;
-
-                pos = scanYLevelFromTag(entity, y - i, blockTag, lowPrioBlockTag);
-                if(pos != null && world.getBlockState(pos).isIn(blockTag))
-                    return new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                else if(lowPrioBlockTag != null && pos != null && world.getBlockState(pos).isIn(lowPrioBlockTag) && lowPrioPos == null)
-                    lowPrioPos = pos;
-            }
-        }
-
-        if(lowPrioPos != null) {
-            return new Vec3d(lowPrioPos.getX(), lowPrioPos.getY(), lowPrioPos.getZ());
-        }
-        return null;
-    }
-
-    private static BlockPos scanYLevel(LivingEntity entity, int y, Block block, Block lowPrioBlock) {
+    @Nullable
+    private static BlockPos scanYLevel(LivingEntity entity, int y, Predicate<BlockState> wanted, @Nullable Predicate<BlockState> fallback) {
         World world = entity.getEntityWorld();
         int x = entity.getBlockX();
         int z = entity.getBlockZ();
+        BlockPos fallbackPos = null;
 
-        BlockPos pos;
-        BlockPos lowPrioPos = null;
-
-        // This for-loop looks for a matching block by going round in a spiral shape
+        // Spirals outwards in diamond rings
         for(int i = 0; i <= DEFAULT_HORIZONTAL_RADIUS; i++) {
-            pos = new BlockPos(x++, y, z);
-            if(isValidBlock(world.getBlockState(pos), block))
-                return pos;
-            else if (lowPrioBlock != null && isValidBlock(world.getBlockState(pos), lowPrioBlock)) {
-                lowPrioPos = pos;
-            }
-
-            for(int j = 0; j < i; j++) {
-                pos = new BlockPos(x++, y, z++);
-                if(isValidBlock(world.getBlockState(pos), block))
+            for(int j = 0; j < 4 * i + 4; j++) {
+                BlockPos pos = new BlockPos(x, y, z);
+                BlockState state = world.getBlockState(pos);
+                if(wanted.test(state)) {
                     return pos;
-                else if (lowPrioBlock != null && isValidBlock(world.getBlockState(pos), lowPrioBlock)) {
-                    lowPrioPos = pos;
                 }
-            }
-
-            for(int j = 0; j <= i; j++) {
-                pos = new BlockPos(x--, y, z++);
-                if(isValidBlock(world.getBlockState(pos), block))
-                    return pos;
-                else if (lowPrioBlock != null && isValidBlock(world.getBlockState(pos), lowPrioBlock)) {
-                    lowPrioPos = pos;
+                if(fallback != null && fallbackPos == null && fallback.test(state)) {
+                    fallbackPos = pos;
                 }
-            }
-
-            for(int j = 0; j <= i; j++) {
-                pos = new BlockPos(x--, y, z--);
-                if(isValidBlock(world.getBlockState(pos), block))
-                    return pos;
-                else if (lowPrioBlock != null && isValidBlock(world.getBlockState(pos), lowPrioBlock)) {
-                    lowPrioPos = pos;
-                }
-            }
-
-            for(int j = 0; j <= i; j++) {
-                pos = new BlockPos(x++, y, z--);
-                if(isValidBlock(world.getBlockState(pos), block))
-                    return pos;
-                else if (lowPrioBlock != null && isValidBlock(world.getBlockState(pos), lowPrioBlock)) {
-                    lowPrioPos = pos;
+                x += j <= i || j > 3 * i + 2 ? 1 : -1;
+                if(j > 0) {
+                    z += j <= 2 * i + 1 ? 1 : -1;
                 }
             }
         }
-
-        return lowPrioPos;
-    }
-
-    private static BlockPos scanYLevelFromTag(LivingEntity entity, int y, TagKey<Block> blockTag, TagKey<Block> lowPrioBlockTag) {
-        World world = entity.getEntityWorld();
-        int x = entity.getBlockX();
-        int z = entity.getBlockZ();
-
-        BlockPos pos;
-        BlockPos lowPrioPos = null;
-
-        // This for-loop looks for a matching block by going round in a spiral shape
-        for(int i = 0; i <= DEFAULT_HORIZONTAL_RADIUS; i++) {
-            pos = new BlockPos(x++, y, z);
-            if(world.getBlockState(pos).isIn(blockTag))
-                return pos;
-            else if (lowPrioBlockTag != null && world.getBlockState(pos).isIn(lowPrioBlockTag) && lowPrioPos == null) {
-                lowPrioPos = pos;
-            }
-
-            for(int j = 0; j < i; j++) {
-                pos = new BlockPos(x++, y, z++);
-                if(world.getBlockState(pos).isIn(blockTag))
-                    return pos;
-                else if (lowPrioBlockTag != null && world.getBlockState(pos).isIn(lowPrioBlockTag) && lowPrioPos == null) {
-                    lowPrioPos = pos;
-                }
-            }
-
-            for(int j = 0; j <= i; j++) {
-                pos = new BlockPos(x--, y, z++);
-                if(world.getBlockState(pos).isIn(blockTag))
-                    return pos;
-                else if (lowPrioBlockTag != null && world.getBlockState(pos).isIn(lowPrioBlockTag) && lowPrioPos == null) {
-                    lowPrioPos = pos;
-                }
-            }
-
-            for(int j = 0; j <= i; j++) {
-                pos = new BlockPos(x--, y, z--);
-                if(world.getBlockState(pos).isIn(blockTag))
-                    return pos;
-                else if (lowPrioBlockTag != null && world.getBlockState(pos).isIn(lowPrioBlockTag) && lowPrioPos == null) {
-                    lowPrioPos = pos;
-                }
-            }
-
-            for(int j = 0; j <= i; j++) {
-                pos = new BlockPos(x++, y, z--);
-                if(world.getBlockState(pos).isIn(blockTag))
-                    return pos;
-                else if (lowPrioBlockTag != null && world.getBlockState(pos).isIn(lowPrioBlockTag) && lowPrioPos == null) {
-                    lowPrioPos = pos;
-                }
-            }
-        }
-
-        return lowPrioPos;
+        return fallbackPos;
     }
 }

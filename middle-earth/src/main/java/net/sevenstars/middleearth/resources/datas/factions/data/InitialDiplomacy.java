@@ -10,6 +10,8 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 
+import java.util.Locale;
+
 public class InitialDiplomacy {
 
     public static final Codec<InitialDiplomacy> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -22,17 +24,12 @@ public class InitialDiplomacy {
 
     public InitialDiplomacy(String factionId, String affinity) {
         this.factionId = MiddleEarth.ofId(factionId);
-        this.affinity = AffinityLevel.valueOf(affinity);
+        this.affinity = AffinityLevel.valueOf(affinity.toUpperCase(Locale.ROOT));
     }
 
     public InitialDiplomacy(RegistryKey<Faction> factionRegistryKey, AffinityLevel affinity) {
         this.factionId = factionRegistryKey.getValue();
         this.affinity = affinity;
-    }
-
-    public InitialDiplomacy(NbtElement nbtElement) {
-        NbtCompound compound = nbtElement.asCompound().get();
-        compound.get("faction");
     }
 
     public String getFactionIdentifierForNbt() {

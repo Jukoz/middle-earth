@@ -35,7 +35,6 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 public class ArtisanTableScreenHandler extends ScreenHandler {
@@ -44,6 +43,8 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     private final World world;
     private List<RecipeEntry<ArtisanRecipe>> availableRecipes;
     private List<ItemStack> outputs;
+    // Goes up with every new list, so a click on an older one can be told apart
+    private int outputsVersion;
     long lastTakeTime;
     private ArtisanTableSlot[][] inputSlots;
     final Slot outputSlot;
@@ -142,15 +143,23 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     }
 
     // Only the server knows the recipes, it sends the whole list after every change of the input
-    public void setAvailableOutputs(List<ItemStack> outputs) {
+    public void setAvailableOutputs(List<ItemStack> outputs, int version) {
         this.outputs = outputs;
+        this.outputsVersion = version;
+        this.selectedRecipe.set(-1);
         this.contentsChangedListener.run();
     }
 
-    public void setSelectedRecipe(int index) {
-        selectedRecipe.set(index);
-        ArtisanIndexPacket anvilIndexPacket = new ArtisanIndexPacket(index, this.syncId);
-        ClientPlayNetworking.send(anvilIndexPacket);
+    // Client side, the server answers with the result
+    public boolean selectRecipe(int index) {
+        if (!this.isInBounds(index)) return false;
+        // The server doesn't send an unchanged result again, so a second click must not clear it here
+        if (index != this.selectedRecipe.get()) {
+            this.selectedRecipe.set(index);
+            this.outputSlot.setStackNoCallbacks(ItemStack.EMPTY);
+        }
+        ClientPlayNetworking.send(new ArtisanIndexPacket(index, this.outputsVersion, this.syncId));
+        return true;
     }
 
     private int getExperience(World world) {
@@ -159,15 +168,6 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
 
     public boolean canUse(PlayerEntity player) {
         return canUse(this.context, player, ArtisanBlocks.ARTISAN_TABLE) || canUse(this.context, player, ArtisanBlocks.ORCISH_ARTISAN_TABLE);
-    }
-
-    public boolean onButtonClick(PlayerEntity player, int id) {
-        // The server doesn't send an unchanged result again, so a second click must not clear it here
-        if (this.isInBounds(id) && id != this.selectedRecipe.get()) {
-            this.selectedRecipe.set(id);
-            this.populateResult(player);
-        }
-        return true;
     }
 
     private boolean isInBounds(int id) {
@@ -187,7 +187,8 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         this.updateInput();
     }
 
-    public void updateIndex(int index){
+    public void updateIndex(int index, int version){
+        if (version != this.outputsVersion || !this.isInBounds(index)) return;
         this.selectedRecipe.set(index);
         this.populateResult(this.playerEntity);
     }
@@ -233,10 +234,11 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
             this.availableRecipes = serverRecipeManager.getAllMatches(RecipesME.ARTISAN_TABLE_SUPPLIER.get(), new MultipleStackRecipeInput(inputs), this.world)
                     .filter(recipe -> {
                         if (!recipe.value().category.equals(currentCategory)) return false;
-                        DispositionType disposition = DispositionType.valueOf(recipe.value().disposition.toUpperCase(Locale.ROOT));
+                        DispositionType disposition = recipe.value().disposition;
                         return disposition == DispositionType.NEUTRAL || disposition == playerDisposition || serverPlayer.isCreative();
                     }).toList();
-            ServerPlayNetworking.send(serverPlayer, new ArtisanRecipePacket(this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList()));
+            this.outputsVersion++;
+            ServerPlayNetworking.send(serverPlayer, new ArtisanRecipePacket(this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList(), this.outputsVersion));
         }
     }
 

@@ -54,7 +54,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.WorldAccess;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
 import net.sevenstars.middleearth.entity.beasts.trolls.AbstractTrollEntity;
@@ -260,6 +259,11 @@ public class CaveTrollEntity extends AbstractTrollEntity {
         return itemStack.isEmpty() ? ActionResult.PASS : super.interactMob(player, hand);
     }
 
+    @Override
+    public boolean canCarryChest() {
+        return true;
+    }
+
     // Gear from a player always drops on death
     public void giveGear(EquipmentSlot slot, ItemStack stack) {
         this.equipStack(slot, stack);
@@ -370,6 +374,7 @@ public class CaveTrollEntity extends AbstractTrollEntity {
             this.getBrain().forget(MemoryModulesME.FOOD_EATEN_COUNT);
             this.getBrain().forget(MemoryModuleType.NEAREST_ATTACKABLE);
             this.getBrain().forget(MemoryModuleType.ATTACK_TARGET);
+            this.getBrain().forget(MemoryModuleType.HURT_BY_ENTITY);
             this.setOwner(livingEntity);
         }
 
@@ -414,6 +419,10 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
+        // The cooldown is shorter with a rider, so a charge from before would last too long
+        if(this.getFirstPassenger() == passenger) {
+            this.setCharging(false);
+        }
         if(passenger instanceof PlayerEntity player) {
             EntityAttributeInstance reach = player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
             if(reach != null && !reach.hasModifier(RIDER_REACH_ID)) {
@@ -625,21 +634,17 @@ public class CaveTrollEntity extends AbstractTrollEntity {
 
     @Override
     public void startJumping(int height) {
-        if(this.hasControllingPassenger() && !this.getControllingPassenger().isSprinting()) {
-            if(!this.isSitting()) {
-                this.playJumpSound();
-                this.startSmash(height);
+        if(this.isSitting()) {
+            this.setSitting(false);
+        }
+        else if(this.hasControllingPassenger() && this.tryStartRiderJump(this.maxChargeCooldown())) {
+            if(this.getControllingPassenger().isSprinting()) {
+                this.setCharging(true);
             }
             else {
-                this.setSitting(false);
+                this.playJumpSound();
             }
-        }
-        else {
-            boolean wasSitting = this.isSitting();
-            super.startJumping(height);
-            if(this.hasControllingPassenger() && !wasSitting) {
-                this.startSmash(height);
-            }
+            this.startSmash(Math.min(height, 100));
         }
     }
 
@@ -810,10 +815,5 @@ public class CaveTrollEntity extends AbstractTrollEntity {
 
     public static boolean canSpawn(EntityType<CaveTrollEntity> type, ServerWorldAccess serverWorldAccess, SpawnReason spawnReason, BlockPos blockPos, Random random) {
         return SpawnUtil.canSpawn(blockPos, serverWorldAccess, spawnReason);
-    }
-
-    @Override
-    public boolean canSpawn(WorldAccess world, SpawnReason spawnReason) {
-        return true;
     }
 }

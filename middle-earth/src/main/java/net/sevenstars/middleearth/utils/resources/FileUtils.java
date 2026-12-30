@@ -9,6 +9,7 @@ import net.sevenstars.middleearth.world.map.MiddleEarthMapConfigs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2i;
 
 import javax.imageio.ImageIO;
@@ -36,6 +37,7 @@ public class FileUtils {
         this.classLoader = classLoader;
     }
 
+    @Nullable
     public BufferedImage getResourceImage(String path) {
         try{
             return ImageUtils.fetchResourceImage(path);
@@ -44,6 +46,7 @@ public class FileUtils {
         }
     }
 
+    @Nullable
     public BufferedImage getRunImage(String path) {
         try{
             File f = new File(path);
@@ -51,6 +54,7 @@ public class FileUtils {
                 return null;
             return ImageIO.read(f);
         } catch (IOException e) {
+            MiddleEarth.LOGGER.logError("Couldn't read the image %s.".formatted(path), e);
             return null;
         }
     }
@@ -58,6 +62,7 @@ public class FileUtils {
     private static final Vector2i[] directions = {new Vector2i(-1, 1), new Vector2i(0, 1), new Vector2i(1, 1),
                                             new Vector2i(-1, 0), new Vector2i(1, 0),
                                             new Vector2i(-1, -1), new Vector2i(0, -1), new Vector2i(1, -1)};
+    @Nullable
     public BufferedImage getRunImageWithBorders(int x, int y, int padding) {
         String basePath = MiddleEarthMapConfigs.BIOME_PATH.formatted(MiddleEarthMapConfigs.MAP_ITERATION);
         String centerPath = basePath + MiddleEarthMapConfigs.IMAGE_NAME.formatted(x, y);
@@ -92,7 +97,7 @@ public class FileUtils {
             File f = new File(path + fileName);
             ImageIO.write(bufferedImage, fileType.extension, f);
         } catch(Exception e){
-            MiddleEarth.LOGGER.logError("Image Utils couldn't save image for {0}.".formatted(path + fileName));
+            MiddleEarth.LOGGER.logError("Image Utils couldn't save image for %s.".formatted(path + fileName), e);
         }
     }
 

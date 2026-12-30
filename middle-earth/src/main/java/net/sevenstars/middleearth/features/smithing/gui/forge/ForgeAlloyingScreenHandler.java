@@ -14,6 +14,7 @@ import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public class ForgeAlloyingScreenHandler extends ScreenHandler {
     // The other button ids are the ForgeOutput ids
@@ -119,11 +120,12 @@ public class ForgeAlloyingScreenHandler extends ScreenHandler {
         return this.propertyDelegate.get(5);
     }
 
-    public int checkMaxOutput(){
+    @Nullable
+    public ForgeOutput getMaxOutput() {
         int liquid = propertyDelegate.get(4);
-        int maxOutput = 0;
+        ForgeOutput maxOutput = null;
         for (ForgeOutput output : ForgeOutput.values()) {
-            if (liquid >= output.getCost()) maxOutput = output.getId();
+            if (liquid >= output.getCost()) maxOutput = output;
         }
         return maxOutput;
     }

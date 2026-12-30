@@ -5,6 +5,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.util.SpriteIdentifier;
@@ -73,7 +74,11 @@ public class PatternedModelRenderer implements SpecialModelRenderer<ComponentMap
         renderLayer(matrices, queue, light, overlay, this.sprites.canvasBase(), color);
         for(int i = 0; i < 16 && i < patterns.layers().size(); ++i) {
             BannerPatternsComponent.Layer layer = patterns.layers().get(i);
-            renderLayer(matrices, queue, light, overlay, this.sprites.patterns().apply(layer.pattern()), layer.color());
+            SpriteIdentifier patternSprite = this.sprites.patterns().apply(layer.pattern());
+            // Vanilla's flow and guster, six of ours and patterns from other mods have no texture for these shields
+            if (!this.spriteHolder.getSprite(patternSprite).getContents().getId().equals(MissingSprite.getMissingSpriteId())) {
+                renderLayer(matrices, queue, light, overlay, patternSprite, layer.color());
+            }
         }
     }
 

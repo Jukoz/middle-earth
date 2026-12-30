@@ -108,10 +108,6 @@ public class PlateBlock extends BlockWithEntity {
     }
 
     protected static ActionResult tryEat(World world, BlockPos pos, PlayerEntity player) {
-        if (!player.canConsume(false)) {
-            return ActionResult.PASS;
-        }
-
         PlateBlockEntity plateBlockEntity = (PlateBlockEntity) world.getBlockEntity(pos);
         if(plateBlockEntity == null) return ActionResult.FAIL;
 
@@ -121,18 +117,26 @@ public class PlateBlock extends BlockWithEntity {
         }
 
         FoodComponent foodComponent = food.get(DataComponentTypes.FOOD);
-        ConsumableComponent consumableComponent = food.get(DataComponentTypes.CONSUMABLE);
-        if(foodComponent != null && consumableComponent != null) {
-            // Taken off the plate first, eating can move the player or break the plate
-            ItemStack rest = food.copyWithCount(food.getCount() - 1);
-            plateBlockEntity.setStack(rest);
+        // Such as the bowl left by a stew
+        if(foodComponent == null || !food.contains(DataComponentTypes.CONSUMABLE)) {
+            plateBlockEntity.setStack(ItemStack.EMPTY);
+            if(!world.isClient()) player.getInventory().offerOrDrop(food);
+            return ActionResult.SUCCESS;
+        }
 
-            ItemStack remainderItem = eat(food, foodComponent, world, player);
-            if(rest.isEmpty() && !plateBlockEntity.isRemoved()) {
-                plateBlockEntity.setStack(remainderItem);
-            } else if(!world.isClient()) {
-                player.getInventory().offerOrDrop(remainderItem);
-            }
+        if (!player.canConsume(false)) {
+            return ActionResult.PASS;
+        }
+
+        // Taken off the plate first, eating can move the player or break the plate
+        ItemStack rest = food.copyWithCount(food.getCount() - 1);
+        plateBlockEntity.setStack(rest);
+
+        ItemStack remainderItem = eat(food, foodComponent, world, player);
+        if(rest.isEmpty() && !plateBlockEntity.isRemoved()) {
+            plateBlockEntity.setStack(remainderItem);
+        } else if(!world.isClient()) {
+            player.getInventory().offerOrDrop(remainderItem);
         }
 
         return ActionResult.SUCCESS;

@@ -7,6 +7,7 @@ import net.sevenstars.middleearth.item.items.weapons.ranged.CustomCrossbowWeapon
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.item.BowItem;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -32,10 +33,7 @@ public class HeldItemRendererMixin {
     private static void getHandRenderType(ClientPlayerEntity player, CallbackInfoReturnable<HeldItemRenderer.HandRenderType> cir) {
         ItemStack itemStack = player.getMainHandStack();
         ItemStack itemStack2 = drawnOffHandStack(player);
-        boolean bl = itemStack.getItem() instanceof CustomCrossbowWeaponItem || itemStack2.getItem() instanceof CustomCrossbowWeaponItem
-                || itemStack.isOf(Items.CROSSBOW) || itemStack2.isOf(Items.CROSSBOW)
-                || itemStack.isOf(Items.BOW) || itemStack2.isOf(Items.BOW);
-        if (!bl) {
+        if (!isDrawnWeapon(itemStack) && !isDrawnWeapon(itemStack2)) {
             cir.setReturnValue(HeldItemRenderer.HandRenderType.RENDER_BOTH_HANDS);
         } else if (player.isUsingItem()){
             cir.setReturnValue(getUsingItemHandRenderType(player));
@@ -48,7 +46,7 @@ public class HeldItemRendererMixin {
     private static void getUsingItemHandRenderType(ClientPlayerEntity player, CallbackInfoReturnable<HeldItemRenderer.HandRenderType> cir) {
         ItemStack itemStack = player.getActiveItem();
         Hand hand = player.getActiveHand();
-        if (!itemStack.isOf(Items.BOW) && !(itemStack.getItem() instanceof CustomCrossbowWeaponItem) && !itemStack.isOf(Items.CROSSBOW)) {
+        if (!isDrawnWeapon(itemStack)) {
             cir.setReturnValue(hand == Hand.MAIN_HAND && isChargedCrossbow(drawnOffHandStack(player)) ? HeldItemRenderer.HandRenderType.RENDER_MAIN_HAND_ONLY : HeldItemRenderer.HandRenderType.RENDER_BOTH_HANDS);
         } else {
             cir.setReturnValue(HeldItemRenderer.HandRenderType.shouldOnlyRender(hand));
@@ -67,8 +65,18 @@ public class HeldItemRendererMixin {
     }
 
     @Unique
+    private static boolean isCrossbow(ItemStack stack) {
+        return stack.getItem() instanceof CustomCrossbowWeaponItem || stack.isOf(Items.CROSSBOW);
+    }
+
+    @Unique
+    private static boolean isDrawnWeapon(ItemStack stack) {
+        return stack.getItem() instanceof BowItem || isCrossbow(stack);
+    }
+
+    @Unique
     private static boolean isChargedCrossbow(ItemStack stack) {
-        return (stack.getItem() instanceof CustomCrossbowWeaponItem || stack.isOf(Items.CROSSBOW)) && CrossbowItem.isCharged(stack);
+        return isCrossbow(stack) && CrossbowItem.isCharged(stack);
     }
 
 

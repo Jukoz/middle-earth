@@ -37,10 +37,7 @@ public class PacketConfigAction extends ServerToClientPacket<PacketConfigAction>
     @Override
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
-        if (reset) {
-            ClientConfigME.reset();
-        } else {
-            context.player().sendMessage(ServerConfigME.getReloadResult("CLIENT", ClientConfigME.reload()), false);
-        }
+        boolean succeeded = reset ? ClientConfigME.reset() : ClientConfigME.reload();
+        context.player().sendMessage(ServerConfigME.getResult(reset, "client", succeeded), false);
     }
 }

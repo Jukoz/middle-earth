@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
@@ -29,7 +30,9 @@ import net.sevenstars.middleearth.enchantments.TreeFeller;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.item.ResourceItemsME;
+import net.sevenstars.middleearth.item.utils.ArtefactDurability;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
+import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
@@ -53,6 +56,7 @@ public class EventRegistryME {
         });
 
         UseItemCallback.EVENT.register((player, world, hand) -> refuseBlockedOffHand(player, hand));
+        UseItemCallback.EVENT.register((player, world, hand) -> refuseBrokenSpear(player.getStackInHand(hand)));
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> refuseBlockedOffHand(player, hand));
         // After the off hand check, the first answer wins
         UseBlockCallback.EVENT.register(CropHarvesting::onUseBlock);
@@ -62,8 +66,14 @@ public class EventRegistryME {
         ServerLifecycleEvents.SERVER_STARTING.register(server ->
                 MiddleEarthHeightMap.setSeed(server.getSaveProperties().getGeneratorOptions().getSeed()));
 
+        ServerLifecycleEvents.SERVER_STARTED.register(server ->
+                server.getRegistryManager().getOrThrow(DynamicRegistriesME.INSCRIPTION).stream()
+                        .filter(phrase -> server.getRegistryManager().getOptionalEntry(phrase.enchantment()).isEmpty())
+                        .forEach(phrase -> MiddleEarth.LOGGER.logWarn("Inscription for unknown enchantment " + phrase.enchantment().getValue())));
+
         ServerPlayConnectionEvents.JOIN.register((serverPlayNetworkHandler, packetSender, minecraftServer) -> {
             ServerPlayerEntity player = serverPlayNetworkHandler.getPlayer();
+            RaceUtil.resetClearedRace(player);
             RaceUtil.applyRace(player);
 
             if(!player.getCommandTags().contains(GOT_STARTER_ITEM)) {
@@ -107,5 +117,9 @@ public class EventRegistryME {
 
     private static ActionResult refuseBlockedOffHand(PlayerEntity player, Hand hand) {
         return hand == Hand.OFF_HAND && TwoHandedItems.isOffHandBlocked(player) ? ActionResult.FAIL : ActionResult.PASS;
+    }
+
+    private static ActionResult refuseBrokenSpear(ItemStack stack) {
+        return stack.contains(DataComponentTypes.KINETIC_WEAPON) && ArtefactDurability.isBroken(stack) ? ActionResult.FAIL : ActionResult.PASS;
     }
 }

@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
-import net.minecraft.inventory.CraftingResultInventory;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
@@ -156,10 +155,7 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     @Override
     protected void handledScreenTick() {
         super.handledScreenTick();
-        CraftingResultInventory resultInventory = this.handler.output;
-        if(resultInventory != null && resultInventory.getStack(0) != ItemStack.EMPTY) {
-            equipArmorStand(resultInventory.getStack(0));
-        }
+        equipArmorStand(this.handler.output.getStack(0));
     }
 
     public void equipArmorStand(ItemStack stack) {
@@ -335,9 +331,8 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
                 int m = l - this.scrollOffset;
                 double d = mouseX - (double)(i + m % 4 * 16);
                 double e = mouseY - (double)(j + m / 4 * 18);
-                if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && (this.handler).onButtonClick(this.client.player, l)) {
+                if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && this.handler.selectRecipe(l)) {
                     MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                    this.handler.setSelectedRecipe(l);
                     return true;
                 }
             }

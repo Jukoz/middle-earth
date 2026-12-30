@@ -1,6 +1,6 @@
 {
   "values": [
-    "minecraft:swift_sneak",
+    { "id": "minecraft:swift_sneak", "required": false },
     "middle-earth:stride"
   ]
 }

@@ -82,16 +82,21 @@ public class EatBerriesTask extends MultiTickTask<LivingEntity> {
 
     @Override
     protected void finishRunning(ServerWorld world, LivingEntity entity, long time) {
+        // Fleeing sets its own pose
+        if(entity.isInPose(EntityPose.DIGGING)) {
+            entity.setPose(EntityPose.STANDING);
+        }
+        // Interrupted
+        if(!this.isTimeLimitExceeded(time)) {
+            return;
+        }
         world.playSound(entity, entity.getBlockPos(), SoundEvents.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, SoundCategory.BLOCKS, 1.0f, 1.0f);
-        entity.setPose(EntityPose.STANDING);
 
         Vec3d rotationVector = entity.getRotationVector().normalize();
         BlockPos pos = entity.getBlockPos().add((int)Math.round(rotationVector.getX()), 0, (int)Math.round(rotationVector.getZ()));
 
-        if(isRipeBush(world.getBlockState(pos))) {
-            if(world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
-                world.setBlockState(pos, world.getBlockState(pos).with(SweetBerryBushBlock.AGE, 1));
-            }
+        if(isRipeBush(world.getBlockState(pos)) && world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
+            world.setBlockState(pos, world.getBlockState(pos).with(SweetBerryBushBlock.AGE, 1));
 
             ItemStack itemStack = new ItemStack(world.getBlockState(pos).getBlock().asItem());
             world.spawnEntity(new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), itemStack));

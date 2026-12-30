@@ -2,10 +2,13 @@ package net.sevenstars.middleearth.network.packets.client2server;
 
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.api.network.contexts.ServerPacketContext;
 import net.sevenstars.api.network.packets.ClientToServerPacket;
+import net.sevenstars.middleearth.item.items.StarlightPhialItem;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 
 
@@ -30,6 +33,10 @@ public class PacketTeleportToCurrentSpawn extends ClientToServerPacket<PacketTel
 
     @Override
     public void process(ServerPacketContext context) {
-        context.player().getEntityWorld().getServer().execute(() -> FactionUtil.teleportToFactionSpawn(context.player()));
+        context.player().getEntityWorld().getServer().execute(() -> {
+            ServerPlayerEntity player = context.player();
+            if(!StarlightPhialItem.canTravelFrom(player, World.OVERWORLD) || FactionUtil.teleportToFactionSpawn(player) == null)
+                StarlightPhialItem.refuseTravel(player);
+        });
     }
 }

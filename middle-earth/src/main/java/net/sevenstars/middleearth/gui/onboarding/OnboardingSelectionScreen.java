@@ -31,15 +31,15 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
 
     private int mouseX;
     private int mouseY;
-    private final boolean canResetCharacter;
+    private final boolean canChooseFaction;
     private ClientPlayerEntity player;
     float currentDelay;
 
     List<AttributePoolElement> playerAttributes;
 
-    public OnboardingSelectionScreen(float delay, boolean canResetCharacter, List<AttributePoolElement> playerAttributes) {
+    public OnboardingSelectionScreen(float delay, boolean canChooseFaction, List<AttributePoolElement> playerAttributes) {
         super(ONBOARDING_SELECTION_TITLE);
-        this.canResetCharacter = canResetCharacter;
+        this.canChooseFaction = canChooseFaction;
         this.playerAttributes = playerAttributes;
         focusEnabled = false;
         currentDelay = delay;
@@ -55,7 +55,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
         if(currentDelay > 0)
             continueAsCharacterButton.active = false;
 
-        if(canResetCharacter){
+        if(canChooseFaction){
             ButtonWidget.PressAction resetCharacterAction = button -> {
                 var controller = new OnboardingFactionScreenController(this.player.getEntityWorld(), currentDelay, playerAttributes);
                 controller.open();
@@ -130,7 +130,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
                     startY + 5, Colors.LIGHT_RED, true);
         }
 
-        if(canResetCharacter) {
+        if(canChooseFaction) {
 
             startY += panelSizeY + margin;
 

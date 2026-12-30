@@ -15,7 +15,7 @@ import java.util.List;
  * Client side only
  */
 public class OnboardingScreenHandler {
-    public static void handle(ClientPacketContext context, boolean havePlayerData, boolean canChangeFaction, float delay, List<AttributePoolElement> playerAttributes){
+    public static void handle(ClientPacketContext context, boolean havePlayerData, boolean canChooseFaction, float delay, List<AttributePoolElement> playerAttributes){
         try{
             World world = context.player().getEntityWorld();
             if(DimensionRegistryME.isInOverworld(world)){
@@ -24,7 +24,7 @@ public class OnboardingScreenHandler {
                     var controller = new OnboardingFactionScreenController(world, delay, playerAttributes);
                     controller.open();
                 } else {
-                    client.setScreen(new OnboardingSelectionScreen(delay, canChangeFaction, playerAttributes));
+                    client.setScreen(new OnboardingSelectionScreen(delay, canChooseFaction, playerAttributes));
                 }
             }
         } catch (Exception e){

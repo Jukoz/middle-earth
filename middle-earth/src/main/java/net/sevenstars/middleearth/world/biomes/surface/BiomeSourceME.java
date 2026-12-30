@@ -57,19 +57,19 @@ public class BiomeSourceME extends BiomeSource {
     }
 
     private RegistryKey<Biome> getCaveBiome(int x, int z, BiomeData surfaceBiome) {
-        x += MiddleEarthHeightMap.getNoiseSeed();
-        z += MiddleEarthHeightMap.getNoiseSeed();
-        float temperature = (float) SimplexNoise.noise((double) x / CAVE_NOISE,  (double) z / CAVE_NOISE);
-        float humidity = (float) SimplexNoise.noise((double) (x + CAVE_OFFSET) / CAVE_NOISE, (double)(z + CAVE_OFFSET) / CAVE_NOISE);
+        double noiseX = MiddleEarthHeightMap.toNoise(x);
+        double noiseZ = MiddleEarthHeightMap.toNoise(z);
+        float temperature = (float) SimplexNoise.noise(noiseX / CAVE_NOISE, noiseZ / CAVE_NOISE);
+        float humidity = (float) SimplexNoise.noise((noiseX + CAVE_OFFSET) / CAVE_NOISE, (noiseZ + CAVE_OFFSET) / CAVE_NOISE);
         return CaveBiomesME.getBiome(new Vec2f(temperature, humidity), surfaceBiome);
     }
 
     public static double getSubBiomeNoise(int x, int z, float frequency) {
-        x += MiddleEarthHeightMap.getNoiseSeed();
-        z += MiddleEarthHeightMap.getNoiseSeed();
+        double noiseX = MiddleEarthHeightMap.toNoise(x);
+        double noiseZ = MiddleEarthHeightMap.toNoise(z);
         float noiseFrequency = (SUB_BIOME_NOISE * frequency);
-        double perlin = 1 * BlendedNoise.noise((double) x / noiseFrequency, (double) z / noiseFrequency);
-        perlin += 0.5f * BlendedNoise.noise((double) x * 2 / noiseFrequency, (double) z * 2 / noiseFrequency);
+        double perlin = 1 * BlendedNoise.noise(noiseX / noiseFrequency, noiseZ / noiseFrequency);
+        perlin += 0.5f * BlendedNoise.noise(noiseX * 2 / noiseFrequency, noiseZ * 2 / noiseFrequency);
         perlin = perlin / (1 + 0.5f); // 2 octaves
         return perlin;
     }

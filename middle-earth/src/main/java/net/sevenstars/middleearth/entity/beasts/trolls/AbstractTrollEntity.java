@@ -9,6 +9,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -117,7 +118,7 @@ public abstract class AbstractTrollEntity extends AbstractBeastEntity {
 
         if(this.getEntityWorld() instanceof ServerWorld serverWorld) {
             for(Entity entity : serverWorld.getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f))) {
-                if(entity != this.getOwner() && !this.getPassengerList().contains(entity) // Exclude passengers and owner
+                if(this.canHitWithCharge(entity)
                         && entity.damage(serverWorld, attackSource(), CHARGE_DAMAGE + riderDamageBonus()) && entity instanceof LivingEntity living) {
                     knockAway(living, 1.5);
                 }
@@ -225,10 +226,10 @@ public abstract class AbstractTrollEntity extends AbstractBeastEntity {
         return this.hasControllingPassenger() ? this.getEntityWorld().getDifficulty().getId() * 2 : 0.0f;
     }
 
-    // Player-sourced, so world difficulty does not scale it
+    // Caused by the player, so world difficulty does not scale it. Dealt by the troll, so its charge and smash disable shields
     private DamageSource attackSource() {
         if(this.getControllingPassenger() instanceof PlayerEntity rider) {
-            return this.getDamageSources().playerAttack(rider);
+            return this.getDamageSources().create(DamageTypes.PLAYER_ATTACK, this, rider);
         }
         return this.getDamageSources().mobAttack(this);
     }

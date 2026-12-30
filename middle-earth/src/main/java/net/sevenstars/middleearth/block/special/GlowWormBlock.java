@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -33,14 +34,9 @@ public class GlowWormBlock extends AbstractPlantBlock {
         Hand hand = Hand.MAIN_HAND;
         ItemStack itemStack = player.getStackInHand(hand);
 
-        if (itemStack.isOf(Items.GLASS_BOTTLE)) {
-            itemStack.decrement(1);
+        if (itemStack.isOf(Items.GLASS_BOTTLE) && player.canModifyBlocks()) {
             world.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            if (itemStack.isEmpty()) {
-                player.setStackInHand(hand, new ItemStack(ResourceItemsME.GLOWWORM_BOTTLE));
-            } else if (!player.getInventory().insertStack(new ItemStack(ResourceItemsME.GLOWWORM_BOTTLE))) {
-                player.dropItem(new ItemStack(ResourceItemsME.GLOWWORM_BOTTLE), false);
-            }
+            player.setStackInHand(hand, ItemUsage.exchangeStack(itemStack, player, new ItemStack(ResourceItemsME.GLOWWORM_BOTTLE)));
             world.removeBlock(pos,false);
         }
         return ActionResult.SUCCESS;

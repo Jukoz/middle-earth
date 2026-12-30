@@ -126,12 +126,8 @@ public class Race {
         baseAttributePool.applyToPlayer(playerEntity);
     }
 
-    public void removePlayerModifiers(PlayerEntity playerEntity){
-        baseAttributePool.removeModifiersFromPlayer(playerEntity);
-    }
-
-    public String getTranslatableKey() {
-        return translatableKey;
+    public void removePlayerAttributes(PlayerEntity playerEntity){
+        baseAttributePool.removeFromPlayer(playerEntity);
     }
 
     public RaceType getRaceType() {

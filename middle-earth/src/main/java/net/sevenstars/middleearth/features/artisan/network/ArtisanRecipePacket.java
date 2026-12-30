@@ -18,13 +18,16 @@ public class ArtisanRecipePacket extends ServerToClientPacket<ArtisanRecipePacke
 
     public static final PacketCodec<RegistryByteBuf, ArtisanRecipePacket> CODEC = PacketCodec.tuple(
             ItemStack.PACKET_CODEC.collect(PacketCodecs.toList()), p -> p.outputs,
+            PacketCodecs.INTEGER, p -> p.version,
             ArtisanRecipePacket::new
     );
 
     private final List<ItemStack> outputs;
+    private final int version;
 
-    public ArtisanRecipePacket(List<ItemStack> outputs) {
+    public ArtisanRecipePacket(List<ItemStack> outputs, int version) {
         this.outputs = outputs;
+        this.version = version;
     }
 
     @Override
@@ -41,7 +44,7 @@ public class ArtisanRecipePacket extends ServerToClientPacket<ArtisanRecipePacke
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
         if (context.player().currentScreenHandler instanceof ArtisanTableScreenHandler screenHandler) {
-            screenHandler.setAvailableOutputs(this.outputs);
+            screenHandler.setAvailableOutputs(this.outputs, this.version);
         }
     }
 }

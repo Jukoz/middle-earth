@@ -85,7 +85,7 @@ public class SkullCandleBlock extends AbstractLightableBlock {
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getMainHandStack();
-        if(itemStack.isIn(ItemTags.CANDLES) && state.get(CANDLES) < 3) {
+        if(itemStack.isIn(ItemTags.CANDLES) && state.get(CANDLES) < 3 && player.canModifyBlocks()) {
             stack.decrementUnlessCreative(1, player);
             world.setBlockState(pos, state.cycle(CANDLES));
             return ActionResult.CONSUME;

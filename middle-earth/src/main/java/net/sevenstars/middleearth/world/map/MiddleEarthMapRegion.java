@@ -19,29 +19,26 @@ public class MiddleEarthMapRegion {
         this.coordinate = coordinate;
         String biomePath = MiddleEarthMapConfigs.BIOME_PATH.formatted(MiddleEarthMapConfigs.MAP_ITERATION) + MiddleEarthMapConfigs.IMAGE_NAME.formatted(coordinate.x,coordinate.y);
         String heightPath = MiddleEarthMapConfigs.HEIGHT_PATH + MiddleEarthMapConfigs.IMAGE_NAME.formatted(coordinate.x, coordinate.y);
-        biomeImage = FileUtils.getInstance().getRunImage(biomePath);
-        heightImage = FileUtils.getInstance().getRunImage(heightPath);
+        biomeImage = loadImage(biomePath);
+        heightImage = loadImage(heightPath);
 
         //MiddleEarth.LOGGER.sendChat(biomePath);
         //MiddleEarth.LOGGER.sendChat(heightPath);
     }
 
+    // Throws, or the region would be saved as ocean
+    private static BufferedImage loadImage(String path) {
+        BufferedImage image = FileUtils.getInstance().getRunImage(path);
+        if(image == null) throw new IllegalStateException("Couldn't read the map image %s".formatted(path));
+        return image;
+    }
+
     public MapBasedCustomBiome getBiome(Vector2i imageCoordinates){
-        try {
-            if(biomeImage != null){
-                return MapBasedBiomePool.getBiomeByColor(biomeImage.getRGB(imageCoordinates.x, imageCoordinates.y));
-            }
-        } catch (Exception exception){
-            return MapBasedBiomePool.defaultBiome;
-        }
-        return MapBasedBiomePool.defaultBiome;
+        return MapBasedBiomePool.getBiomeByColor(biomeImage.getRGB(imageCoordinates.x, imageCoordinates.y));
     }
 
     public Color getHeightColor(Vector2i imageCoordinates) {
-        if(heightImage != null){
-            return new Color(heightImage.getRGB(imageCoordinates.x, imageCoordinates.y));
-        }
-        return new Color(Math.abs(MapBasedBiomePool.defaultBiome.getHeight()), 1, 0);
+        return new Color(heightImage.getRGB(imageCoordinates.x, imageCoordinates.y));
     }
 
     public boolean isInRange(Vector2i playerCoord) {

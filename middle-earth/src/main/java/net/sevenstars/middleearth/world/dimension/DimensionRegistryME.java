@@ -77,9 +77,20 @@ public class DimensionRegistryME {
     }
 
     private static boolean isFree(ServerWorld world, BlockPos pos) {
+        return isSafe(world, pos) && !world.getBlockState(pos.down()).isIn(BlockTags.LOGS);
+    }
+
+    private static boolean isSafe(ServerWorld world, BlockPos pos) {
         BlockState ground = world.getBlockState(pos.down());
         return canStandIn(world, pos) && canStandIn(world, pos.up())
-                && ground.getFluidState().isEmpty() && !ground.isIn(BlockTags.LOGS);
+                && ground.blocksMovement() && ground.getFluidState().isEmpty();
+    }
+
+    // A log floor is fine to come back to, and one up is for those who left from a slab or path
+    public static BlockPos findReturnPos(ServerWorld world, BlockPos origin) {
+        if(isSafe(world, origin))
+            return origin;
+        return isSafe(world, origin.up()) ? origin.up() : findFreeSpawnPos(world, origin);
     }
 
     // Vanilla's test for a forced respawn point, which lets water plants through
@@ -88,22 +99,20 @@ public class DimensionRegistryME {
         return state.getBlock().canMobSpawnInside(state) && state.getFluidState().isEmpty();
     }
 
-    // Returns where the player landed, which is also their new respawn point
-    public static BlockPos teleportToSpawn(ServerPlayerEntity player, BlockPos spawnPos) {
-        PlayerDataService.saveOrigin(player);
-        BlockPos landing = findFreeSpawnPos(player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY), spawnPos);
-        teleportPlayerToMe(player, landing.toBottomCenterPos());
-        setRespawnPoint(player, landing);
-        return landing;
-    }
-
     public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates){
+        PlayerDataService.saveOrigin(player);
         ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
         player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
     }
 
     public static void setRespawnPoint(ServerPlayerEntity player, BlockPos pos) {
         player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, pos, 0, 0), true), true);
+    }
+
+    // Beds and anchors are not forced, vanilla's /spawnpoint is
+    public static boolean hasForcedRespawnIn(ServerPlayerEntity player, RegistryKey<World> world) {
+        ServerPlayerEntity.Respawn respawn = player.getRespawn();
+        return respawn != null && respawn.forced() && respawn.respawnData().getDimension().equals(world);
     }
 
     public static boolean isInMiddleEarth(World world){
@@ -119,8 +128,11 @@ public class DimensionRegistryME {
     }
 
     public static void teleportPlayerToOverworld(ServerPlayerEntity player) {
-        Vec3d coordinates = PlayerDataService.getOriginOrDefault(player).toBottomCenterPos();
-        player.teleportTo(new TeleportTarget(player.getEntityWorld().getServer().getOverworld(), coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
+        ServerWorld overworld = player.getEntityWorld().getServer().getOverworld();
+        BlockPos landing = findReturnPos(overworld, PlayerDataService.getOriginOrDefault(player));
+        // On top of a carpet, or a fence or wall that reaches into this block
+        double height = Math.max(0, overworld.getDismountHeight(landing));
+        player.teleportTo(new TeleportTarget(overworld, Vec3d.ofCenter(landing, height), Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
     }
 
     /**

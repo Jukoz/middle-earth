@@ -120,11 +120,11 @@ public class PointedStoneBlock extends PointedDripstoneBlock {
             world.setBlockState(dripping.pos, clay);
             Block.pushEntitiesUpBeforeBlockChange(dripping.sourceState, clay, world, dripping.pos);
             world.emitGameEvent(GameEvent.BLOCK_CHANGE, dripping.pos, GameEvent.Emitter.of(clay));
-            world.syncWorldEvent(1504, tipPos, 0);
+            createParticle(world, tipPos, world.getBlockState(tipPos), fluid);
         } else {
             BlockPos cauldronPos = getCauldronPos(world, tipPos, fluid);
             if (cauldronPos != null) {
-                world.syncWorldEvent(1504, tipPos, 0);
+                createParticle(world, tipPos, world.getBlockState(tipPos), fluid);
                 int delay = 50 + tipPos.getY() - cauldronPos.getY();
                 world.scheduleBlockTick(cauldronPos, world.getBlockState(cauldronPos).getBlock(), delay);
             }
@@ -245,7 +245,12 @@ public class PointedStoneBlock extends PointedDripstoneBlock {
         double f = pos.getY() + DOWN_TIP_Y - 0.0625;
         double g = pos.getZ() + 0.5 + vec3d.z;
         ParticleEffect particleEffect = getParticleEffect(world, fluid, pos);
-        world.addParticleClient(particleEffect, e, f, g, 0.0, 0.0, 0.0);
+        // World event 1504 only works for dripstone
+        if (world instanceof ServerWorld serverWorld) {
+            serverWorld.spawnParticles(particleEffect, e, f, g, 1, 0.0, 0.0, 0.0, 0.0);
+        } else {
+            world.addParticleClient(particleEffect, e, f, g, 0.0, 0.0, 0.0);
+        }
     }
 
     private static ParticleEffect getParticleEffect(World world, Fluid fluid, BlockPos pos) {

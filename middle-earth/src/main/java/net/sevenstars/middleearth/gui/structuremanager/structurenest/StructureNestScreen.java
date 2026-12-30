@@ -232,9 +232,7 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
 
     @Override
     public boolean charTyped(CharInput input) {
-        char chr = (char) input.codepoint();
-        int modifiers = input.modifiers();
-        this.managerSearchBarWidget.charTyped(chr, modifiers);
+        this.managerSearchBarWidget.charTyped(input);
         return super.charTyped(input);
     }
 

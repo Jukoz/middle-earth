@@ -142,7 +142,6 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         this.dataTracker.set(LEFT_HORN, view.getBoolean("HasLeftHorn", true));
         this.dataTracker.set(RIGHT_HORN, view.getBoolean("HasRightHorn", true));
         this.dataTracker.set(BRUSHED_BEARD, view.getBoolean("HasBrushedBeard", false));
-        this.dataTracker.set(MOUNTABLE, ServerConfigME.ENABLE_MOUNT_BROADHOOF_GOAT);
     }
 
     protected static float getChildHealthBonus(IntUnaryOperator randomIntGetter) {
@@ -251,6 +250,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
             BroadhoofGoatHorns broadhoofHorns = i < 2 ? this.getHorns() : (i < 4 ? broadhoofEntity.getHorns() : Util.getRandom(BroadhoofGoatHorns.values(), this.random));
 
             broadhoofEntity2.setGoatVariant(goatColor, goatPattern, broadhoofHorns);
+            broadhoofEntity2.setHair(this.random.nextBoolean());
             this.setChildAttributes(entity, broadhoofEntity2);
         }
         return broadhoofEntity2;
@@ -317,7 +317,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         }
 
         for(Entity entity : entities) {
-            if(entity != this.getOwner() && entity != this && !this.getPassengerList().contains(entity) && !this.getEntityWorld().isClient()) {
+            if(!this.getEntityWorld().isClient() && this.canHitWithCharge(entity)) {
                 entity.damage((ServerWorld) this.getEntityWorld(), entity.getDamageSources().mobAttack(this), getAttackDamage());
 
                 Vec3d velocity = this.getVelocity();
@@ -388,6 +388,11 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
+
+        // Every tick, so kids and a config reload are covered too
+        if(!this.isClientWorld()) {
+            this.dataTracker.set(MOUNTABLE, ServerConfigME.ENABLE_MOUNT_BROADHOOF_GOAT);
+        }
 
         if(this.isSitting()) {
             this.getNavigation().stop();
@@ -491,10 +496,6 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         this.setGoatVariant(color, pattern, horns);
 
         this.setHair(this.random.nextBoolean());
-
-        if(!this.getEntityWorld().isClient()) {
-            this.dataTracker.set(MOUNTABLE, ServerConfigME.ENABLE_MOUNT_BROADHOOF_GOAT);
-        }
 
         return super.initialize(world, difficulty, spawnReason, entityData);
     }

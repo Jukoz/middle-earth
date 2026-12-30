@@ -14,7 +14,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler> {
@@ -24,11 +23,8 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
     private boolean mouseClicked;
     private int scrollOffset;
 
-    private List<ItemStack> outputs;
-
     public ShapingAnvilScreen(ShapingAnvilScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);
-        outputs = new ArrayList<>();
     }
 
     @Override
@@ -37,12 +33,8 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
         titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
     }
 
-    public void setOutputs(List<ItemStack> outputs) {
-        this.outputs = outputs;
-    }
-
     private boolean shouldScroll() {
-        return this.outputs.size() > 12;
+        return this.handler.getOutputs().size() > 12;
     }
 
     @Override
@@ -51,7 +43,7 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
         double mouseY = click.y();
         int i = this.x + 20;
         int j = this.y + 14;
-        int k = this.scrollOffset + 12;
+        int k = Math.min(this.scrollOffset + 12, this.handler.getOutputs().size());
 
         for(int l = this.scrollOffset; l < k; ++l) {
             int m = l - this.scrollOffset;
@@ -126,7 +118,8 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
     }
 
     private void renderRecipeBackground(DrawContext context, int mouseX, int mouseY, int x, int y, int scrollOffset) {
-        for(int i = this.scrollOffset; i < scrollOffset && i < this.outputs.size(); ++i) {
+        List<ItemStack> outputs = this.handler.getOutputs();
+        for(int i = this.scrollOffset; i < scrollOffset && i < outputs.size(); ++i) {
             int j = i - this.scrollOffset;
             int k = x + j % 4 * 16;
             int l = j / 4;
@@ -143,7 +136,8 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
     }
 
     private void renderRecipeIcons(DrawContext context, int x, int y, int scrollOffset) {
-        for (int i = this.scrollOffset; i < scrollOffset && i < this.outputs.size(); ++i) {
+        List<ItemStack> outputs = this.handler.getOutputs();
+        for (int i = this.scrollOffset; i < scrollOffset && i < outputs.size(); ++i) {
             int j = i - this.scrollOffset;
             int k = x + 1 + j % 4 * 16;
             int l = j / 4;

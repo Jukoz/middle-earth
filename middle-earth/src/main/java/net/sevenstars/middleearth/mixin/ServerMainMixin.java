@@ -23,7 +23,7 @@ public class ServerMainMixin {
                                                             Registry<DimensionOptions> dimensionsRegistry, boolean demo, boolean bonusChest,
                                                             CallbackInfoReturnable<SaveLoading.LoadContext<SaveProperties>> cir) {
         String levelType = ((AbstractPropertiesHandlerAccessor) propertiesLoader.getPropertiesHandler()).getProperties().getProperty("level-type", "").toLowerCase(Locale.ROOT);
-        StartInMiddleEarth.enableIfPreset(cir.getReturnValue().extraData().getGameRules(),
-                StartInMiddleEarth.PRESET_ID.equals(Identifier.tryParse(levelType)));
+        if(StartInMiddleEarth.PRESET_ID.equals(Identifier.tryParse(levelType)))
+            StartInMiddleEarth.setEnabled(cir.getReturnValue().extraData().getGameRules(), true);
     }
 }

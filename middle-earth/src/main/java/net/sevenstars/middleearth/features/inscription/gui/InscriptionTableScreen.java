@@ -22,6 +22,7 @@ import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.sevenstars.api.enums.LangCategory;
@@ -56,6 +57,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
 
     private RegistryEntry<Enchantment> enchantment;
     private int level;
+    private int levelCost;
     private Text enchantText = AWAITING_RUNES;
 
     private final CyclingSlotIcon catalystSlotIcon = new CyclingSlotIcon(0);
@@ -83,9 +85,10 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
                 EMPTY_SLOT_SAPPHIRE_TEXTURE));
     }
 
-    public void updateInfo(RegistryEntry<Enchantment> enchantment, int level, List<InscriptionWord> sortedWords, int usableCount){
+    public void updateInfo(RegistryEntry<Enchantment> enchantment, int level, int levelCost, List<InscriptionWord> sortedWords, int usableCount){
         this.enchantment = enchantment;
         this.level = level;
+        this.levelCost = levelCost;
         this.usableCount = usableCount;
         if (!sortedWords.equals(this.sortedWords)){
             this.sortedWords = sortedWords;
@@ -136,7 +139,7 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
 
         this.confirmationButton = new WidgetArrowButtonPage(i + 204, j + 50, button -> {
             if (button instanceof WidgetArrowButtonPage && this.enchantment != null){
-                ClientPlayNetworking.send(new InscriptionConfirmationPacket());
+                ClientPlayNetworking.send(new InscriptionConfirmationPacket(this.enchantment, this.level));
                 this.enchantText = Text.of(this.enchantment.value().description().getString());
             }
         });
@@ -182,13 +185,12 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 123, j + 25, 347, 39, 130, 16, 512, 256);
             context.drawText(this.textRenderer, enchant, i + 188 - textRenderer.getWidth(enchant) / 2, j + 29, ColorHelper.fullAlpha(0xad6b3f), false);
 
-            int k = this.handler.getLevelCost();
             int l = this.handler.getPlayerLevels();
 
             int color;
-            Text text = inscriptionText(k == 1 ? "level" : "levels", k);
+            Text text = inscriptionText(this.levelCost == 1 ? "level" : "levels", this.levelCost);
 
-            if (this.client.player.isInCreativeMode() || (l >= k && k != 0)){
+            if (this.client.player.isInCreativeMode() || l >= this.levelCost){
                 color = -8323296;
                 this.confirmationButton.active = true;
             } else{
@@ -358,8 +360,18 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         private static final Identifier BUTTON_UNAVAILABLE = MiddleEarth.id("arrow_button_unavailable");
         private static final Identifier HIGHLIGHTED_BUTTON_TEXTURE = MiddleEarth.id("arrow_button_highlighted");
 
+        private long lastClickTime;
+
         public WidgetArrowButtonPage(final int x, final int y, final ButtonWidget.PressAction onPress) {
             super(x, y, 16, 11, ScreenTexts.EMPTY, onPress, DEFAULT_NARRATION_SUPPLIER);
+        }
+
+        @Override
+        public void onClick(Click click, boolean doubled) {
+            // doubled also counts a first click somewhere else
+            long time = Util.getMeasuringTimeMs();
+            if (time - this.lastClickTime >= 250) super.onClick(click, doubled);
+            this.lastClickTime = time;
         }
 
         @Override

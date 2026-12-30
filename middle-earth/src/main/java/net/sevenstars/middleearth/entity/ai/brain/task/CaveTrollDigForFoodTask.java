@@ -37,6 +37,10 @@ public class CaveTrollDigForFoodTask extends MultiTickTask<CaveTrollEntity> {
     @Override
     protected void finishRunning(ServerWorld world, CaveTrollEntity entity, long time) {
         entity.setScavenging(false);
+        // Interrupted
+        if(!this.isTimeLimitExceeded(time)) {
+            return;
+        }
         entity.getBrain().remember(MemoryModulesME.DIG_FOR_FOOD_COOLDOWN, 2400 + entity.getRandom().nextInt(1200));
         entity.getBrain().remember(MemoryModulesAPI.ACTION_TIMEOUT, 200);
 

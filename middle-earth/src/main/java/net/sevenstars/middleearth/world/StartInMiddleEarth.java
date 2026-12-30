@@ -45,9 +45,8 @@ public class StartInMiddleEarth {
     }
 
     // No server yet, the world is still being created
-    public static void enableIfPreset(GameRules rules, boolean isPreset) {
-        if(isPreset)
-            rules.setValue(RULE, true, null);
+    public static void setEnabled(GameRules rules, boolean enabled) {
+        rules.setValue(RULE, enabled, null);
     }
 
     public static boolean isEnabled(MinecraftServer server) {

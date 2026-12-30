@@ -44,7 +44,7 @@ public class DefendHomeTask {
             if(optionalPlayers != null && optionalPlayers.isPresent()) {
                 for(PlayerEntity player : optionalPlayers.get()) {
                     if(world.isNight() && player.isSneaking()) { // Don't trigger if player is sneaking
-                        return null;
+                        continue;
                     }
 
                     if(entity instanceof AnimalEntity && ((AnimalEntity)entity).isInLove()) { // Don't trigger if entity is distracted

@@ -2,9 +2,11 @@ package net.sevenstars.middleearth.resources.persistent_datas;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProperties;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -16,8 +18,6 @@ import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
 public class PlayerDataService {
     private static PlayerData getPlayerData(PlayerEntity player){
         return StateSaverAndLoader.getPlayerState(player);
@@ -27,17 +27,13 @@ public class PlayerDataService {
         PlayerData data = getPlayerData(player);
         data.assignNewRace(null);
         data.assignNewFactionInformation(null, null);
-        data.assignNewOrigin(null);
     }
-    // Not every faction has a spawn, playerPassedOnboarding wants both
+    // Not every faction has a spawn, playerPassedOnboarding wants both. A data pack can remove either
     public static boolean hasFaction(PlayerEntity player){
-        PlayerData playerData = getPlayerData(player);
-        return playerData != null && playerData.getFaction() != null;
+        return getPlayerFaction(player, player.getEntityWorld()) != null;
     }
     public static boolean playerPassedOnboarding(PlayerEntity player){
-        PlayerData playerData = getPlayerData(player);
-        if(playerData == null) return false;
-        return !(playerData.getFaction() == null || playerData.getSpawn() == null);
+        return getPlayerSpawnData(player, player.getEntityWorld()) != null;
     }
     public static Faction getPlayerFaction(PlayerEntity player, World world){
         PlayerData playerData = getPlayerData(player);
@@ -80,27 +76,6 @@ public class PlayerDataService {
         // Looked up in all factions, one without spawns keeps the spawn of an earlier faction
         return FactionLookup.findSpawn(world, getPlayerData(player).getSpawn());
     }
-    public static boolean setSpawn(ServerPlayerEntity player, World world, Identifier spawnId) {
-        Faction faction = getPlayerFaction(player, world);
-        if(faction == null) return false;
-        if(FactionLookup.getSpawns(world, faction).stream().anyMatch(spawn -> spawn.getIdentifier().equals(spawnId))){
-            PlayerData data = getPlayerData(player);
-            data.assignNewFactionInformation(faction.getId(), spawnId);
-
-            if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld())){
-                DimensionRegistryME.setRespawnPoint(player, getPlayerSpawnData(player, world).getBlockPos());
-            }
-            return true;
-        }
-        return false;
-    }
-    public static boolean resetSpawn(ServerPlayerEntity player, World world) {
-        Faction faction = getPlayerFaction(player, world);
-        if(faction == null) return false;
-        List<SpawnData> spawns = FactionLookup.getSpawns(world, faction);
-        if(spawns.isEmpty()) return false;
-        return setSpawn(player, world, spawns.getFirst().getIdentifier());
-    }
     // Null when none was stored
     @Nullable
     public static BlockPos getOrigin(PlayerEntity player){
@@ -124,6 +99,11 @@ public class PlayerDataService {
         return newOrigin;
     }
     private static BlockPos getDefaultOrigin(PlayerEntity player){
-        return player.getEntityWorld().getServer().getOverworld().getSpawnPoint().getPos();
+        ServerWorld overworld = player.getEntityWorld().getServer().getOverworld();
+        WorldProperties.SpawnPoint worldSpawn = overworld.getSpawnPoint();
+        if(worldSpawn.getDimension().equals(World.OVERWORLD))
+            return worldSpawn.getPos();
+        // Starts in the air, so a cave at that spot isn't used
+        return DimensionRegistryME.findFreeSpawnPos(overworld, BlockPos.ORIGIN.withY(overworld.getTopYInclusive()));
     }
 }

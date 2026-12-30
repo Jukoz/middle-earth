@@ -13,11 +13,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
-import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.utils.ColorsME;
 
@@ -38,51 +36,45 @@ public class CommandInformation {
                 .executes(CommandInformation::getInfo)));
     }
 
-    private static int getInfo(CommandContext<ServerCommandSource> context) {
-        if(!context.getSource().isExecutedByPlayer() || context.getSource().getPlayer() == null)
-            return 1;
-
-        ServerPlayerEntity source = context.getSource().getPlayer();
-
-        PlayerData data = StateSaverAndLoader.getPlayerState(source);
+    private static int getInfo(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        ServerPlayerEntity source = context.getSource().getPlayerOrThrow();
 
         Race race =  PlayerDataService.getPlayerRace(source, source.getEntityWorld());
         if(race != null)
-            source.sendMessage(Text.literal("Race : ").append(Text.translatable(race.getTranslatableKey())));
+            source.sendMessage(Text.translatable("command.%s.info.race".formatted(MiddleEarth.MOD_ID), race.getFullName()));
 
         Faction faction =  PlayerDataService.getPlayerFaction(source, source.getEntityWorld());
         if(faction != null)
-            source.sendMessage(Text.literal("Faction : ").append(faction.getFullName()));
+            source.sendMessage(Text.translatable("command.%s.info.faction".formatted(MiddleEarth.MOD_ID), faction.getFullName()));
 
         SpawnData spawnData =  PlayerDataService.getPlayerSpawnData(source, source.getEntityWorld());
         if(spawnData != null){
-            source.sendMessage(Text.literal("Middle-earth Spawn : ").append(spawnData.getFullName()));
+            source.sendMessage(Text.translatable("command.%s.info.spawn".formatted(MiddleEarth.MOD_ID), spawnData.getFullName()));
         }
 
         BlockPos origin = PlayerDataService.getOrigin(source);
         if(origin != null){
-            source.sendMessage(Text.literal("Origin : ").append(Text.translatable("flat_world_preset.minecraft.overworld")).append(" " + origin.toShortString()));
+            source.sendMessage(Text.translatable("command.%s.info.origin".formatted(MiddleEarth.MOD_ID),
+                    Text.translatable("flat_world_preset.minecraft.overworld"), origin.toShortString()));
         }
-        return 0;
+        return 1;
     }
 
     private static int getTargetInfo(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity targettedPlayer = EntityArgumentType.getPlayer(context, PLAYER);
 
-        PlayerData data = StateSaverAndLoader.getPlayerState(targettedPlayer);
-
         Race race =  PlayerDataService.getPlayerRace(targettedPlayer, targettedPlayer.getEntityWorld());
         if(race != null)
-            context.getSource().sendMessage(Text.literal("Race : ").append(Text.translatable(race.getTranslatableKey())));
+            context.getSource().sendMessage(Text.translatable("command.%s.info.race".formatted(MiddleEarth.MOD_ID), race.getFullName()));
         else
             context.getSource().sendMessage(Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
 
         Faction faction =  PlayerDataService.getPlayerFaction(targettedPlayer, targettedPlayer.getEntityWorld());
         if(faction != null)
-            context.getSource().sendMessage(Text.literal("Faction : ").append(faction.getFullName()));
+            context.getSource().sendMessage(Text.translatable("command.%s.info.faction".formatted(MiddleEarth.MOD_ID), faction.getFullName()));
         else
             context.getSource().sendMessage(Text.translatable("command.%s.get.faction.no_faction.player".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
-        return 0;
+        return 1;
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> fabricClientCommandSourceCommandDispatcher, CommandRegistryAccess commandRegistryAccess) {

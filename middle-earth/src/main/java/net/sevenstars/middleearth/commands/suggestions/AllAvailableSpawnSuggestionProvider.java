@@ -8,7 +8,6 @@ import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
@@ -22,16 +21,10 @@ import java.util.concurrent.CompletableFuture;
 public class AllAvailableSpawnSuggestionProvider implements SuggestionProvider<ServerCommandSource> {
     @Override
     public CompletableFuture<Suggestions> getSuggestions(CommandContext<ServerCommandSource> context, SuggestionsBuilder builder) {
-        try {
-            List<Identifier> candidates = null;
-            candidates = getAllSpawns(context);
-            return SuggestionUtil.getCorrespondingIdentifiers(candidates, builder);
-        } catch (FactionIdentifierException e) {
-            throw new RuntimeException(e);
-        }
+        return SuggestionUtil.getCorrespondingIdentifiers(getAllSpawns(context), builder);
     }
 
-    private static List<Identifier> getAllSpawns(CommandContext<ServerCommandSource> context) throws FactionIdentifierException {
+    private static List<Identifier> getAllSpawns(CommandContext<ServerCommandSource> context) {
         ServerPlayerEntity targettedPlayer = null; // Null for command blocks
         try {
             targettedPlayer = EntityArgumentType.getPlayer(context, "player");  // Targeted player when the argument is there
@@ -51,17 +44,14 @@ public class AllAvailableSpawnSuggestionProvider implements SuggestionProvider<S
                 currentSelectedFaction = PlayerDataService.getPlayerFaction(targettedPlayer, targettedPlayer.getEntityWorld());
             }
         }
-        List<Identifier> candidates = new ArrayList<>();
 
         if(currentSelectedFaction != null) {
-            List<SpawnData> spawns = FactionLookup.getSpawns(context.getSource().getWorld(), currentSelectedFaction);
-            if(!spawns.isEmpty()){
-                spawns.forEach(spawn -> candidates.add(spawn.getIdentifier()));
-                return candidates;
-            }
+            return FactionLookup.getSpawns(context.getSource().getWorld(), currentSelectedFaction).stream()
+                    .map(SpawnData::getIdentifier).toList();
         }
 
         // Return all faction spawns
+        List<Identifier> candidates = new ArrayList<>();
         List<Faction> allFactions = FactionLookup.getAllJoinableFaction(context.getSource().getWorld());
         for(Faction faction : allFactions){
             SpawnDataHandler spawnDataHandler = faction.getSpawnData();

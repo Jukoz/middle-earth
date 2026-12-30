@@ -16,6 +16,7 @@ import net.sevenstars.middleearth.utils.ColorsME;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
@@ -23,15 +24,24 @@ import static net.minecraft.server.command.CommandManager.literal;
 public class CommandUtils {
     public static final String COMMAND_PLAYER_REPLACEMENT = "<p>";
     public static final String PLAYER = "player";
+    private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
 
     public static void sendAllCommands(ServerPlayerEntity player, List<String> commands){
         CommandManager commandManager =  player.getEntityWorld().getServer().getCommandManager();
         ServerCommandSource commandSource = player.getEntityWorld().getServer().getCommandSource();
 
+        String target = toArgument(player.getName().getString());
         for(String com : commands) {
-            com = com.replace(COMMAND_PLAYER_REPLACEMENT, player.getName().getString());
+            com = com.replace(COMMAND_PLAYER_REPLACEMENT, target);
             commandManager.parseAndExecute(commandSource, com);
         }
+    }
+
+    // Offline mode allows names like @a. Arguments for players refuse a UUID, so those names go in a selector
+    private static String toArgument(String name) {
+        if(PLAIN_NAME.matcher(name).matches())
+            return name;
+        return "@a[name='%s',limit=1]".formatted(name.replace("\\", "\\\\").replace("'", "\\'"));
     }
 
     // The root stays open for the config command, so every other command under it needs this
@@ -57,8 +67,17 @@ public class CommandUtils {
         return context -> {
             if(context.getNodes().stream().anyMatch(node -> node.getNode().getName().equals(PLAYER)))
                 return action.run(context, new CommandTarget(EntityArgumentType.getPlayer(context, PLAYER), true));
-            ServerPlayerEntity player = context.getSource().getPlayer();
-            return player == null ? 0 : action.run(context, new CommandTarget(player, false));
+            return action.run(context, new CommandTarget(context.getSource().getPlayerOrThrow(), false));
+        };
+    }
+
+    // A teleport doesn't take anyone off the death screen
+    public static PlayerAction ifAlive(PlayerAction action) {
+        return (context, target) -> {
+            if(!target.player().isDead())
+                return action.run(context, target);
+            context.getSource().sendMessage(message(ColorsME.WARNING, target, "teleport.dead"));
+            return 0;
         };
     }
 

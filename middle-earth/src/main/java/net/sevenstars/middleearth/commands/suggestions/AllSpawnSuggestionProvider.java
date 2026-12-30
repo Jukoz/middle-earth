@@ -4,7 +4,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
@@ -18,16 +17,10 @@ import java.util.concurrent.CompletableFuture;
 public class AllSpawnSuggestionProvider implements SuggestionProvider<ServerCommandSource> {
     @Override
     public CompletableFuture<Suggestions> getSuggestions(CommandContext<ServerCommandSource> context, SuggestionsBuilder builder) {
-        try {
-            List<Identifier> candidates = null;
-            candidates = getAllSpawns(context);
-            return SuggestionUtil.getCorrespondingIdentifiers(candidates, builder);
-        } catch (FactionIdentifierException e) {
-            throw new RuntimeException(e);
-        }
+        return SuggestionUtil.getCorrespondingIdentifiers(getAllSpawns(context), builder);
     }
 
-    private static List<Identifier> getAllSpawns(CommandContext<ServerCommandSource> context) throws FactionIdentifierException {
+    private static List<Identifier> getAllSpawns(CommandContext<ServerCommandSource> context) {
         List<Faction> factions = FactionLookup.getAllFactions(context.getSource().getWorld());
         List<Identifier> candidates = new ArrayList<>();
 
@@ -35,13 +28,6 @@ public class AllSpawnSuggestionProvider implements SuggestionProvider<ServerComm
             SpawnDataHandler spawnDataHandler = faction.getSpawnData();
             if(spawnDataHandler != null){
                 candidates.addAll(spawnDataHandler.getAllSpawnIdentifiers());
-            }
-            if(faction.getSubFactions() != null){
-                for(Identifier subfactionId : faction.getSubFactions()){
-                    Faction subFaction = FactionLookup.getFactionById(context.getSource().getWorld(), subfactionId);
-                    SpawnDataHandler subFacspawnDataHandler = subFaction.getSpawnData();
-                    candidates.addAll(subFacspawnDataHandler.getAllSpawnIdentifiers());
-                }
             }
         }
 

@@ -12,6 +12,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
+import net.sevenstars.middleearth.features.smithing.block.forge.ForgeOutput;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -55,7 +57,8 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
     public TexturedButtonWidget modeSwitchToAlloyButton;
     public TexturedButtonWidget modeSwitchToHeatingButton;
 
-    private int outputMode = 0;
+    @Nullable
+    private ForgeOutput output;
     private boolean heatingMode = true;
 
     public ForgeAlloyingScreen(ForgeAlloyingScreenHandler handler, PlayerInventory inventory, Text title) {
@@ -71,32 +74,31 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         this.heatingMode = handler.heatingMode();
 
         this.leftExtractCycleButton = new TexturedButtonWidget(x + 121, y + 24, 7 ,11, LEFT_CYCLE_EXTRACT_BUTTON_TEXTURES, (button) -> {
-            if(outputMode == 1){
-                outputMode = handler.checkMaxOutput();
-            } else if(outputMode > 1){
-                outputMode--;
+            if(output == ForgeOutput.NUGGET){
+                output = handler.getMaxOutput();
+            } else if(output != null){
+                output = ForgeOutput.byId(output.getId() - 1);
             }
             setExtractButtonTooltip();
-        });
+        }, Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.previous_cast"));
         this.leftExtractCycleButton.visible = false;
 
         this.rightExtractCycleButton = new TexturedButtonWidget(x + 162, y + 24, 7,11, RIGHT_CYCLE_EXTRACT_BUTTON_TEXTURES, (button -> {
-            if(outputMode == handler.checkMaxOutput()){
-                outputMode = 1;
-            } else if(outputMode < 5){
-                outputMode++;
+            if(output == null || output == handler.getMaxOutput()){
+                output = ForgeOutput.NUGGET;
+            } else {
+                output = ForgeOutput.byId(output.getId() + 1);
             }
             setExtractButtonTooltip();
-        }));
+        }), Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.next_cast"));
         this.rightExtractCycleButton.visible = false;
 
         this.extractButton = new TexturedButtonWidget(x + 131, y + 12, 28 ,36, EXTRACT_BUTTON_TEXTURES, (button)-> {
-            // 0 is the mode switch button
-            if (outputMode != 0) clickButton(outputMode);
-            }, Text.translatable("button." + MiddleEarth.MOD_ID + ".extract_metal")
+            if (output != null) clickButton(output.getId());
+            }, Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.extract_metal")
         );
 
-        if(this.outputMode == 0 && handler.checkMaxOutput() > 0) {
+        if(output == null && handler.getMaxOutput() != null) {
             this.extractButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".forge_output_mode_await")));
         } else {
             setExtractButtonTooltip();
@@ -108,14 +110,14 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
             this.modeSwitchToAlloyButton.active = false;
             this.modeSwitchToHeatingButton.visible = true;
             this.modeSwitchToHeatingButton.active = true;
-        }, Text.translatable("button." + MiddleEarth.MOD_ID + ".switch_mode"));
+        }, Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.switch_mode"));
         this.modeSwitchToHeatingButton = new TexturedButtonWidget(x + 23, y + 60, 10 ,10, ALLOYING_SWITCH_BUTTON_TEXTURES, (button)-> {
             clickButton(ForgeAlloyingScreenHandler.SWITCH_MODE_BUTTON);
             this.modeSwitchToHeatingButton.visible = false;
             this.modeSwitchToHeatingButton.active = false;
             this.modeSwitchToAlloyButton.visible = true;
             this.modeSwitchToAlloyButton.active = true;
-        }, Text.translatable("button." + MiddleEarth.MOD_ID + ".switch_mode"));
+        }, Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.switch_mode"));
 
         this.modeSwitchToHeatingButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID +".forge_mode_switch_heating")));
         this.modeSwitchToAlloyButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID +".forge_mode_switch_alloying")));
@@ -138,37 +140,18 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         heatingMode = handler.heatingMode();
         updateSwitchState();
 
-        this.leftExtractCycleButton.visible = true;
-        this.rightExtractCycleButton.visible = true;
         this.extractButton.visible = true;
 
-        if(handler.checkMaxOutput() == 4 && outputMode >= 5){
-            outputMode = 5;
-        }
-        if(handler.checkMaxOutput() == 3 && outputMode >= 4){
-            outputMode = 4;
-        }
-        if(handler.checkMaxOutput() == 2 && outputMode >= 2){
-            outputMode = 2;
-        }
-        if(handler.checkMaxOutput() == 1 && outputMode >= 1){
-            outputMode = 1;
-        }
-        if(handler.checkMaxOutput() == 0 && outputMode >= 1) {
-            outputMode = 0;
-        }
+        ForgeOutput maxOutput = handler.getMaxOutput();
+        if(maxOutput == null || output != null && output.compareTo(maxOutput) > 0) output = maxOutput;
 
-        extractButton.active = handler.checkMaxOutput() > 0 && outputMode != 0;
+        extractButton.active = output != null;
 
-        if(handler.checkMaxOutput() <= 1){
-            this.leftExtractCycleButton.visible = false;
-            this.rightExtractCycleButton.visible = false;
-        } else {
-            this.leftExtractCycleButton.visible = true;
-            this.rightExtractCycleButton.visible = true;
-        }
+        boolean canCycle = maxOutput != null && maxOutput != ForgeOutput.NUGGET;
+        this.leftExtractCycleButton.visible = canCycle;
+        this.rightExtractCycleButton.visible = canCycle;
 
-        if(this.outputMode == 0 && handler.checkMaxOutput() > 0) {
+        if(output == null && handler.getMaxOutput() != null) {
             this.extractButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".forge_output_mode_await")));
         } else {
             setExtractButtonTooltip();
@@ -176,8 +159,12 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
     }
 
     protected void setExtractButtonTooltip() {
-        int id = outputMode;
-        if(outputMode == 4) id = 3;
+        int id = switch (output) {
+            case null -> 0;
+            // Costs the same as a rod
+            case ARMOR_PLATE -> ForgeOutput.ROD.getId();
+            default -> output.getId();
+        };
         this.extractButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".forge_output_mode" + id)));
     }
 
@@ -263,19 +250,19 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         drawMouseoverTooltip(context, mouseX, mouseY);
         renderLiquidStorageTooltip(context, mouseX, mouseY);
 
-        int v = switch (outputMode) {
-            case 1 -> 111;
-            case 2 -> 32;
-            case 3 -> 85;
-            case 4 -> 137;
-            case 5 -> 59;
-            default -> -1;
+        int v = switch (output) {
+            case NUGGET -> 111;
+            case INGOT -> 32;
+            case ROD -> 85;
+            case ARMOR_PLATE -> 137;
+            case LARGE_ROD -> 59;
+            case null -> -1;
         };
         if(v >= 0) context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, x + EXTRACT_BUTTON_ITEM_X, y + EXTRACT_BUTTON_ITEM_Y,
                 EXTRACT_BUTTON_ITEM_U, v,18, 24, TEXTURE_SIZE ,TEXTURE_SIZE);
         else {
             int u = 0;
-            if (handler.checkMaxOutput() > 0) {
+            if (handler.getMaxOutput() != null) {
                 u = 16;
             }
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, x + EXTRACT_BUTTON_ITEM_X + 2, y + EXTRACT_BUTTON_ITEM_Y + 4,

@@ -18,7 +18,6 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -91,7 +90,8 @@ public class ToggleableFireBlock extends BlockWithEntity {
                 if (state.get(LIT) && itemStack.isIn(ItemTags.SHOVELS)) {
                     setLit(world, state, pos, false);
                     world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                    extinguish(null, world, pos, state);
+                    spawnSmoke((ServerWorld) world, pos);
+                    world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
                 } else if (!state.get(LIT) && (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH))) {
                     setLit(world, state, pos, true);
                 }
@@ -107,23 +107,16 @@ public class ToggleableFireBlock extends BlockWithEntity {
         }
     }
 
-    public static void extinguish(@Nullable Entity entity, WorldAccess world, BlockPos pos, BlockState state) {
-        if (world.isClient()) {
-            for(int i = 0; i < 20; ++i) {
-                spawnSmokeParticle((World)world, pos, true, true);
-            }
-        }
-
-        world.emitGameEvent(entity, GameEvent.BLOCK_CHANGE, pos);
-    }
-
-    public static void spawnSmokeParticle(World world, BlockPos pos, boolean isSignal, boolean lotsOfSmoke) {
+    public static void spawnSmoke(ServerWorld world, BlockPos pos) {
         Random random = world.getRandom();
-        SimpleParticleType simpleParticleType = isSignal ? ParticleTypes.CAMPFIRE_SIGNAL_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE;
-        world.addImportantParticleClient(simpleParticleType, true, (double)pos.getX() + 0.5 + random.nextDouble() / 3.0 * (double)(random.nextBoolean() ? 1 : -1), (double)pos.getY() + random.nextDouble() + random.nextDouble(), (double)pos.getZ() + 0.5 + random.nextDouble() / 3.0 * (double)(random.nextBoolean() ? 1 : -1), 0.0, 0.07, 0.0);
-        if (lotsOfSmoke) {
-            world.addParticleClient(ParticleTypes.SMOKE, (double)pos.getX() + 0.5 + random.nextDouble() / 4.0 * (double)(random.nextBoolean() ? 1 : -1), (double)pos.getY() + 0.4, (double)pos.getZ() + 0.5 + random.nextDouble() / 4.0 * (double)(random.nextBoolean() ? 1 : -1), 0.0, 0.005, 0.0);
+        for (int i = 0; i < 20; ++i) {
+            double x = pos.getX() + 0.5 + (random.nextDouble() - random.nextDouble()) / 3.0;
+            double y = pos.getY() + random.nextDouble() + random.nextDouble();
+            double z = pos.getZ() + 0.5 + (random.nextDouble() - random.nextDouble()) / 3.0;
+            // A count of 0 sends one particle, with the offset as its velocity
+            world.spawnParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, x, y, z, 0, 0.0, 0.07, 0.0, 1.0);
         }
+        world.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, 20, 0.125, 0.0, 0.125, 0.005);
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
