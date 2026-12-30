@@ -109,20 +109,21 @@ public class PacketConfirmOnboarding extends ClientToServerPacket<PacketConfirmO
         }
 
         boolean sameFaction = FactionUtil.isInFaction(player, faction);
+        boolean unchanged = sameFaction && spawn.equals(PlayerDataService.getPlayerSpawnData(player, world))
+                && (race == null || race.equals(PlayerDataService.getPlayerRace(player, world)));
         FactionUtil.revokeReset(player);
 
         // Before joining, so the faction's join commands run in Middle-earth
         FactionUtil.teleportToSpawn(player, spawn.getBlockPos());
+        // Same as Continue, no healing and the phial is kept
+        if(unchanged) return;
 
         if(race != null)
             RaceUtil.updateRace(player, race);
-
-        if(sameFaction) {
+        if(sameFaction)
             PlayerDataService.setNewFactionInformation(player, world, factionId, spawnId);
-            return;
-        }
-
-        FactionUtil.switchFaction(player, faction, spawnId);
+        else
+            FactionUtil.switchFaction(player, faction, spawnId);
         StarlightPhialItem.consumeHeld(player);
     }
 }
