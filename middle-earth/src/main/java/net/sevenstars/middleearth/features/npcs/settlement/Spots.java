@@ -2,25 +2,18 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
-import net.minecraft.util.Util;
-import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.NpcSchedule;
-import net.sevenstars.middleearth.features.npcs.Refuge;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -36,7 +29,6 @@ public class Spots {
     static final int LONGEST = 96;
     // A seat can be the longest way from the bed, and one bound for it that far beyond
     private static final int BOUND = 2 * LONGEST;
-    private static final int SAMPLES = 128;
 
     static Optional<StructureStart> site(ServerWorld world, BlockPos bed) {
         return Optional.of(world.getStructureAccessor().getStructureContaining(bed, entry -> true)).filter(StructureStart::hasChildren);
@@ -65,42 +57,6 @@ public class Spots {
     // Over its house
     static boolean rains(ServerWorld world, NpcEntity npc) {
         return world.hasRain(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, npc.household().bed().orElseThrow()));
-    }
-
-    // Where a guard walks: open to the sky inside the ring round its site, or in the halls of an underground one
-    static List<BlockPos> grounds(ServerWorld world, NpcEntity npc) {
-        BlockPos bed = npc.household().bed().orElseThrow();
-        Optional<Refuge> site = npc.household().refuge();
-        BlockPos centre = site.map(ring -> BlockPos.ofFloored(ring.centre())).orElse(bed);
-        int radius = site.map(ring -> MathHelper.ceil(ring.radius())).orElse(NpcSchedule.HOME_RADIUS);
-        boolean underground = npc.household().underground();
-        List<BlockPos> cells = underground ? halls(world, npc.getRandom(), bed) : columns(world, npc.getRandom(), centre, radius, SAMPLES);
-        // A whole floor, which most roofs are not
-        List<BlockPos> spots = cells.stream().filter(spot -> spot.isWithinDistance(bed, NpcSchedule.HOME_RADIUS) && onWholeFloor(world, spot)).collect(Collectors.toList());
-        // Every other time the highest first, which are its walls where a way leads up
-        if(!underground && npc.getRandom().nextBoolean())
-            spots.sort(Comparator.comparingInt(BlockPos::getY).reversed());
-        return spots;
-    }
-
-    // Random cells under cover in the rooms of its site round the bed, each let down to what is below it, every room as likely whatever its size
-    private static List<BlockPos> halls(ServerWorld world, Random random, BlockPos bed) {
-        BlockBox reach = new BlockBox(bed).expand(NpcSchedule.HOME_RADIUS);
-        List<BlockBox> rooms = site(world, bed).stream().flatMap(start -> start.getChildren().stream()).map(StructurePiece::getBoundingBox).filter(reach::intersects).toList();
-        if(rooms.isEmpty())
-            return List.of();
-        List<BlockPos> cells = new ArrayList<>();
-        for(int i = 0; i < SAMPLES; i++) {
-            BlockBox room = Util.getRandom(rooms, random);
-            BlockPos cell = new BlockPos(random.nextBetween(room.getMinX(), room.getMaxX()), random.nextBetween(room.getMinY(), room.getMaxY()), random.nextBetween(room.getMinZ(), room.getMaxZ()));
-            if(!world.isPosLoaded(cell) || !isClear(world, cell))
-                continue;
-            while(cell.getY() > room.getMinY() && isClear(world, cell.down()))
-                cell = cell.down();
-            if(Refuge.covered(world, cell))
-                cells.add(cell);
-        }
-        return cells;
     }
 
     // The open cell on top of the ground in random columns round the centre

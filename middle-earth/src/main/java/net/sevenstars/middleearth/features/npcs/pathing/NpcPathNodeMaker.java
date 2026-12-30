@@ -300,13 +300,13 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     // The tag holds vines too; they have no shape and are no way up or down
-    static boolean isClimbable(BlockView world, BlockPos pos, BlockState state) {
+    static boolean isClimbable(BlockView world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
         return state.isIn(BlockTags.CLIMBABLE) && !state.getCollisionShape(world, pos).isEmpty();
     }
 
     private boolean isClimbable(int x, int y, int z) {
-        BlockState state = stateAt(x, y, z);
-        return isClimbable(context.getWorld(), probe, state);
+        return isClimbable(context.getWorld(), probe.set(x, y, z));
     }
 
     private boolean isPassable(int x, int y, int z) {

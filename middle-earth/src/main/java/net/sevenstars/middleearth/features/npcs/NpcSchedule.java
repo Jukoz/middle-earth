@@ -11,7 +11,6 @@ import net.minecraft.world.attribute.EnvironmentAttributeTypes;
 import net.minecraft.world.attribute.timeline.Timeline;
 import net.minecraft.world.attribute.timeline.TimelineEntry;
 import net.minecraft.world.attribute.timeline.TrackEvaluator;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -105,7 +104,7 @@ public class NpcSchedule {
             }
             case SHIFTS -> {
                 // The second watch is the first half a period later. A watch comes on duty on the hour and goes off late by its bed's offset, so with both watches kept one is always on
-                long shifted = time + (Residents.getOrAssignWatch((ServerWorld) npc.getEntityWorld(), head) == Watch.SECOND ? half : 0);
+                long shifted = time + (Residents.watch(npc.getEntityWorld(), head) == Watch.SECOND ? half : 0);
                 yield watch.get(shifted) == Activity.WORK ? Activity.WORK : watch.get(shifted - offset(head));
             }
         };

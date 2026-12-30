@@ -100,8 +100,7 @@ public class NestCheck implements DataProvider {
                 failures.add(at + "a bed tag on something that is not a bed head");
                 continue;
             }
-            BedTag tag = BedTag.CODEC.parse(NbtOps.INSTANCE, tagData).getOrThrow(message -> new IllegalStateException(name + ": " + message));
-            BedTags.resolve(registries, tag).error().ifPresent(error -> failures.add(at + error.message()));
+            BedTag.CODEC.parse(NbtOps.INSTANCE, tagData).flatMap(tag -> BedTags.resolve(registries, tag)).error().ifPresent(error -> failures.add(at + error.message()));
         }
     }
 

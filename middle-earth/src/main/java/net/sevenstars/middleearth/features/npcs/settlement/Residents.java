@@ -23,6 +23,7 @@ import net.sevenstars.middleearth.features.npcs.NpcHousehold;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.Refuge;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.pathing.WakeSpot;
 import org.slf4j.Logger;
@@ -69,20 +70,24 @@ public class Residents {
         return world.getAttachedOrCreate(RECORD);
     }
 
-    public static Map<BlockPos, Watch> watches(ServerWorld world) {
+    private static Map<BlockPos, Watch> watches(ServerWorld world) {
         return world.getAttachedOrCreate(WATCHES);
     }
 
-    // A new one is the other watch than the nearest bed's that has one, so a pair of guards keeps both even while one is away or not loaded
-    public static Watch getOrAssignWatch(ServerWorld world, BlockPos bed) {
+    public static Watch watch(World world, BlockPos bed) {
+        return world.getAttachedOrElse(WATCHES, Map.of()).getOrDefault(bed, Watch.FIRST);
+    }
+
+    public static void setWatch(ServerWorld world, BlockPos bed, Watch watch) {
+        watches(world).put(bed, watch);
+    }
+
+    // The other watch than the nearest bed's that has one, so a pair of guards keeps both even while one is away or not loaded
+    private static void assignWatch(ServerWorld world, BlockPos bed, NpcEntity npc) {
         Map<BlockPos, Watch> watches = watches(world);
-        Watch watch = watches.get(bed);
-        if(watch == null) {
-            watch = watches.entrySet().stream().filter(other -> other.getKey().isWithinDistance(bed, RELIEF_RADIUS))
-                    .min(Comparator.comparingDouble(other -> other.getKey().getSquaredDistance(bed))).map(nearest -> nearest.getValue().other()).orElse(Watch.FIRST);
-            watches.put(bed, watch);
-        }
-        return watch;
+        if(npc.identity().routine() == Routine.SHIFTS && !watches.containsKey(bed))
+            watches.put(bed, watches.entrySet().stream().filter(other -> other.getKey().isWithinDistance(bed, RELIEF_RADIUS))
+                    .min(Comparator.comparingDouble(other -> other.getKey().getSquaredDistance(bed))).map(nearest -> nearest.getValue().other()).orElse(Watch.FIRST));
     }
 
     // The chunk is still being set up and a placed template has not given the bed its tag yet, so a bed is only queued
@@ -115,6 +120,8 @@ public class Residents {
             npc.leave();
             return;
         }
+        // One settled before watches were saved here, or whose class has come to keep shifts
+        assignWatch(world, bed, npc);
         BlockPos anchor = npc.hasPositionTarget() ? npc.getPositionTarget() : bed;
         if(!npc.getBlockPos().isWithinDistance(anchor, LOST_RADIUS) && npc.household().refuge().filter(refuge -> refuge.within(npc)).isEmpty()) {
             vacate(world, npc, world.getTime() + RESPAWN_TICKS);
@@ -175,14 +182,15 @@ public class Residents {
             forget(world, bed);
             return;
         }
-        // The next one can be of a class that keeps no shifts
-        watches(world).remove(bed);
         RegistryEntry.Reference<NpcClass> npcClass = lodging.getOrThrow().classes().get(world.random);
         Optional<RegistryEntry<NpcJob>> job = lodging.getOrThrow().job();
         // Asked of vanilla once, never per tick
         Optional<Refuge> refuge = Spots.site(world, bed).map(start -> Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE)));
         NpcHousehold household = new NpcHousehold(Optional.of(bed), refuge);
         NpcEntity npc = NpcEntity.spawn(world, npcClass, job, household, bed.up());
+        // Not the last resident's
+        watches(world).remove(bed);
+        assignWatch(world, bed, npc);
         // Moved beside the bed once its size is rolled: half the shipped beds have no headroom above them
         WakeSpot.beside(npc, bed).ifPresentOrElse(spot -> npc.refreshPositionAndAngles(spot.x, spot.y, spot.z, npc.getYaw(), npc.getPitch()),
                 () -> LOG.warn("No room beside bed {}", bed.toShortString()));

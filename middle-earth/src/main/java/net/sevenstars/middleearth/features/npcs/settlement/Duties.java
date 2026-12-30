@@ -186,13 +186,13 @@ public class Duties {
         if(activity != Activity.WORK || npc.identity().job().filter(job -> !job.value().isTrade()).isPresent())
             return Pastimes.pastime(world, npc);
         if(npc.isGuard())
-            return Spots.reachable(npc, Spots.grounds(world, npc), Kind.ROUND);
+            return Rounds.round(world, npc);
         // One kept from its station does an errand before it tries again, even if it did arrive for a moment
-        if(boundForStation() && !NpcSchedule.atPlace(npc))
-            return Errands.errand(world, npc);
+        boolean keptOut = boundForStation() && !NpcSchedule.atPlace(npc);
+        Optional<NpcJob.Work> trade = keptOut ? Optional.empty() : trade(npc);
         // What an errand found is brought home first
         Optional<Stop> haul = arrived ? stop.flatMap(errand -> Errands.haul(world, npc, errand)) : Optional.empty();
-        return haul.or(() -> trade(npc).flatMap(work -> stations.next(world, npc, work))).or(() -> Errands.errand(world, npc));
+        return haul.or(() -> trade.flatMap(work -> stations.next(world, npc, work))).or(() -> Errands.errand(world, npc));
     }
 
     private static Optional<NpcJob.Work> trade(NpcEntity npc) {

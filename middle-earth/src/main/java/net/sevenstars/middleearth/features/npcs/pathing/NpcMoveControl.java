@@ -47,7 +47,7 @@ public class NpcMoveControl extends MoveControl {
         // Up a ladder it climbs by jumping; elsewhere it hops only to rise more than a step, once close, as vanilla does
         if(entity.isClimbing() ? dy > 0 : dy > entity.getStepHeight() && flat < Math.max(1, entity.getWidth()))
             entity.getJumpControl().setActive();
-        if(dy > 0 && dy <= entity.getStepHeight() && isOverLadder())
+        else if(dy > 0 && dy <= entity.getStepHeight() && isOverLadder())
             entity.setVelocity(entity.getVelocity().withAxis(Direction.Axis.Y, CLIMB));
         // No vertical term: a walker above its target is there when it is over it
         if(flat < 2.5E-7) {
@@ -108,7 +108,7 @@ public class NpcMoveControl extends MoveControl {
 
     // Let go of the top rung it would rise a sixth of a block, too little for a floor raised by a shut trapdoor
     private boolean isOverLadder() {
-        return !entity.isOnGround() && !entity.isClimbing() && isLadder(entity.getBlockPos().down());
+        return !entity.isOnGround() && isLadder(entity.getBlockPos().down());
     }
 
     // Also true for the hatch or hole above a ladder
@@ -118,6 +118,6 @@ public class NpcMoveControl extends MoveControl {
     }
 
     private boolean isLadder(BlockPos pos) {
-        return NpcPathNodeMaker.isClimbable(entity.getEntityWorld(), pos, entity.getEntityWorld().getBlockState(pos));
+        return NpcPathNodeMaker.isClimbable(entity.getEntityWorld(), pos);
     }
 }
