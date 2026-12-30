@@ -592,6 +592,11 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "get.spawn.middle_earth.success.player"), "%s Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "get.spawn.middle_earth.no_spawn.player"), "%s has no Middle-earth spawn assigned");
 
+            put(of(LangCategory.COMMAND, "info.race"), "Race : %s");
+            put(of(LangCategory.COMMAND, "info.faction"), "Faction : %s");
+            put(of(LangCategory.COMMAND, "info.spawn"), "Middle-earth Spawn : %s");
+            put(of(LangCategory.COMMAND, "info.origin"), "Origin : %s %s");
+
             put(of(LangCategory.COMMAND, "set.spawn.overworld.success"), "Your new Overworld return spawn is at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "set.spawn.overworld.success.player"), "%s new Overworld return spawn is at [%s, %s, %s](xyz)");
 

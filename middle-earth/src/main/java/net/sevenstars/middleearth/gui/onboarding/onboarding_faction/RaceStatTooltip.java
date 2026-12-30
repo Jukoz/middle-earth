@@ -1,9 +1,10 @@
-package net.sevenstars.middleearth.resources.datas.races;
+package net.sevenstars.middleearth.gui.onboarding.onboarding_faction;
 
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
@@ -15,6 +16,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeModifierElement;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
+import net.sevenstars.middleearth.resources.datas.races.Race;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,16 +33,16 @@ public class RaceStatTooltip {
 
     private static List<Text> tooltipText;
 
-    public static void draw(Race race, LivingEntity entity, DrawContext context, TextRenderer renderer, int x, int y, List<AttributePoolElement> playerAttributes, boolean detailed){
+    public static void draw(Race race, PlayerEntity player, DrawContext context, TextRenderer renderer, int x, int y, boolean detailed){
         tooltipText = new ArrayList<>();
         addRaceName(race);
         addAttributeListHeader();
 
         boolean hasAttribute = false;
-        var registry = entity.getEntityWorld().getRegistryManager().getOrThrow(RegistryKeys.ATTRIBUTE);
+        var registry = player.getEntityWorld().getRegistryManager().getOrThrow(RegistryKeys.ATTRIBUTE);
         List<AttributePoolElement> nextBoundAttributes = race.getBaseAttributePool().getPool();
-        for (AttributePoolElement currentEntityAttribute : playerAttributes){
-            hasAttribute = addAttributeLine(entity, registry, currentEntityAttribute, nextBoundAttributes, detailed) || hasAttribute;
+        for (AttributePoolElement currentEntityAttribute : AttributePoolElement.listFromPlayer(player)){
+            hasAttribute = addAttributeLine(player, registry, currentEntityAttribute, nextBoundAttributes, detailed) || hasAttribute;
         }
         if(!hasAttribute){
             addNoAttributeChanges();

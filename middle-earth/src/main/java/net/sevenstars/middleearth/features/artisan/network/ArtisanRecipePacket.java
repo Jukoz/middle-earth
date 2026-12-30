@@ -13,19 +13,13 @@ import net.sevenstars.middleearth.features.artisan.gui.ArtisanTableScreenHandler
 
 import java.util.List;
 
-public class ArtisanRecipePacket implements CustomPayload {
+public record ArtisanRecipePacket(List<ItemStack> outputs) implements CustomPayload {
     public static final Id<ArtisanRecipePacket> ID = new Id<>(MiddleEarth.id("artisan_recipe_packet"));
 
     public static final PacketCodec<RegistryByteBuf, ArtisanRecipePacket> CODEC = PacketCodec.tuple(
-            ItemStack.PACKET_CODEC.collect(PacketCodecs.toList()), p -> p.outputs,
+            ItemStack.PACKET_CODEC.collect(PacketCodecs.toList()), ArtisanRecipePacket::outputs,
             ArtisanRecipePacket::new
     );
-
-    private final List<ItemStack> outputs;
-
-    public ArtisanRecipePacket(List<ItemStack> outputs) {
-        this.outputs = outputs;
-    }
 
     @Override
     public Id<ArtisanRecipePacket> getId() {

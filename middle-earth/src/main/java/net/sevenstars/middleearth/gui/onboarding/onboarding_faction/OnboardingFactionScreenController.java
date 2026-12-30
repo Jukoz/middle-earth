@@ -18,7 +18,6 @@ import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
 import net.sevenstars.middleearth.network.packets.client2server.PacketConfirmOnboarding;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
@@ -27,7 +26,6 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.datas.races.RaceStatTooltip;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
@@ -40,7 +38,6 @@ public class OnboardingFactionScreenController {
 
     private final ClientWorld world = MinecraftClient.getInstance().world;
     OnboardingFactionScreen screen;
-    OnboardingFactionScreenService service;
     private float currentDelay;
     // Only in limbo, elsewhere the screen closes on confirm
     private boolean confirmSent;
@@ -55,13 +52,10 @@ public class OnboardingFactionScreenController {
     private Race selectedRace;
     private NpcEntity currentNpcEntity;
     private List<SearchBarResult> searchBarResults;
-    private List<AttributePoolElement> playerAttributes;
 
-    public OnboardingFactionScreenController(float delay, List<AttributePoolElement> playerAttributes) {
+    public OnboardingFactionScreenController(float delay) {
         screen = new OnboardingFactionScreen(this);
         this.currentDelay = delay;
-        this.service = new OnboardingFactionScreenService(world);
-        this.playerAttributes = playerAttributes;
         setupInitialDatas();
     }
 
@@ -104,15 +98,14 @@ public class OnboardingFactionScreenController {
 
     private void setupInitialDatas() {
         factions = new EnumMap<>(DispositionType.class);
+        List<Faction> joinable = FactionLookup.getAllJoinableFaction(world);
         for(DispositionType dispositionType : DispositionType.values()){
-            var unfilteredFactions = service.getFactionsByDisposition(dispositionType);
-            List<Faction> filteredFactions = new ArrayList<>();
-            for(Faction faction : unfilteredFactions){
-                if(faction.isJoinable() && faction.getFactionType() == FactionType.FACTION)
-                    filteredFactions.add(faction);
-            }
-            if(!filteredFactions.isEmpty())
-                factions.put(dispositionType, filteredFactions);
+            List<Faction> found = joinable.stream()
+                    .filter(faction -> faction.getDisposition() == dispositionType && faction.getFactionType() == FactionType.FACTION)
+                    .sorted(Comparator.comparingInt(Faction::getFactionSelectionOrderIndex))
+                    .toList();
+            if(!found.isEmpty())
+                factions.put(dispositionType, found);
         }
 
         this.searchBarResults = fetchAllPossibleSearchBarResults();
@@ -125,17 +118,7 @@ public class OnboardingFactionScreenController {
 
     // The person in the preview stays, updating it picks another one
     public void updateWidgets() {
-        if(screen.elements.searchBarWidget.searchIsToggled()){
-            screen.elements.dispositionSelectionWidget.enableVisuals(false);
-            screen.elements.factionSelectionWidget.enableVisuals(false);
-            screen.elements.subfactionSelectionWidget.enableVisuals(false);
-            screen.elements.npcRandomizerButton.active = false;
-        } else {
-            screen.elements.dispositionSelectionWidget.enableVisuals(true);
-            screen.elements.factionSelectionWidget.enableVisuals(true);
-            screen.elements.subfactionSelectionWidget.enableVisuals(true);
-            screen.elements.npcRandomizerButton.active = true;
-        }
+        screen.elements.npcRandomizerButton.active = !screen.elements.searchBarWidget.searchIsToggled();
 
         this.screen.elements.factionName = (selectedFaction.tryGetShortName()).formatted(Formatting.BOLD).formatted(Formatting.DARK_GRAY);
         if(this.selectedSubfaction != null)
@@ -579,7 +562,7 @@ public class OnboardingFactionScreenController {
     public void drawRaceTooltip(AbstractClientPlayerEntity player, DrawContext context, TextRenderer textRenderer, int x, int y) {
         if(selectedRace == null)
             return;
-        RaceStatTooltip.draw(selectedRace, player, context, textRenderer, x, y, playerAttributes, shouldBeDetailed);
+        RaceStatTooltip.draw(selectedRace, player, context, textRenderer, x, y, shouldBeDetailed);
     }
 
     public void modifyStateDetailed(boolean b) {

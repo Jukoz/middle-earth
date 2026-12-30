@@ -23,7 +23,7 @@ import java.util.UUID;
 public class StateSaverAndLoader extends PersistentState {
     private static final PersistentStateType<StateSaverAndLoader> TYPE;
 
-    private HashMap<UUID, PlayerData> players;
+    private final HashMap<UUID, PlayerData> players;
 
     public StateSaverAndLoader() {
         this.players = new HashMap<>();
@@ -45,12 +45,6 @@ public class StateSaverAndLoader extends PersistentState {
                 uuidOpt.ifPresent(s -> this.players.put(UUID.fromString(s), newPlayerData));
             }
         }
-    }
-
-    public static StateSaverAndLoader createNew() {
-        StateSaverAndLoader state = new StateSaverAndLoader();
-        state.players = new HashMap<>();
-        return state;
     }
 
     private NbtCompound getPlayerDataNbt() {
@@ -78,7 +72,7 @@ public class StateSaverAndLoader extends PersistentState {
 
 
     static {
-        TYPE = new PersistentStateType<>("middle_earth_player_datas", StateSaverAndLoader::createNew, CODEC, (DataFixTypes) null);
+        TYPE = new PersistentStateType<>("middle_earth_player_datas", StateSaverAndLoader::new, CODEC, (DataFixTypes) null);
     }
 }
 

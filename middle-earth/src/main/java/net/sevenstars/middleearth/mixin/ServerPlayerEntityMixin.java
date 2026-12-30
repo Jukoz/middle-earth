@@ -74,7 +74,7 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
         if(this.server == null) return false;
 
         ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
-        if(PlayerDataService.getPlayerSpawnData(player, getEntityWorld()) instanceof SpawnData data && data.getIdentifier() != null) {
+        if(PlayerDataService.getPlayerSpawnData(player) instanceof SpawnData data && data.getIdentifier() != null) {
             ServerWorld MEWorld = this.server.getWorld(DimensionRegistryME.ME_WORLD_KEY);
             if(MEWorld != null){
                 BlockPos pos = DimensionRegistryME.findFreeSpawnPos(MEWorld, data.getBlockPos());

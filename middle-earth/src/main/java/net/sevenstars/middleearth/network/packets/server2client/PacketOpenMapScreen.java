@@ -8,19 +8,15 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.gui.map.MapScreenController;
+import net.sevenstars.middleearth.gui.map.MapScreen;
 
-public class PacketOpenMapScreen implements CustomPayload {
+public record PacketOpenMapScreen(boolean canTeleport) implements CustomPayload {
     public static final Id<PacketOpenMapScreen> ID = new Id<>(MiddleEarth.id("packet_open_map_screen"));
     public static final PacketCodec<RegistryByteBuf, PacketOpenMapScreen> CODEC = PacketCodec.tuple(
-            PacketCodecs.BOOLEAN, p -> p.canTeleport,
+            PacketCodecs.BOOLEAN, PacketOpenMapScreen::canTeleport,
             PacketOpenMapScreen::new
     );
-    private final boolean canTeleport;
 
-    public PacketOpenMapScreen(boolean canTeleport) {
-        this.canTeleport = canTeleport;
-    }
     @Override
     public Id<PacketOpenMapScreen> getId() {
         return ID;
@@ -28,6 +24,7 @@ public class PacketOpenMapScreen implements CustomPayload {
 
     @Environment(EnvType.CLIENT)
     public void process(ClientPlayNetworking.Context context) {
-        new MapScreenController(context.player()).open(canTeleport);
+        if(context.client().currentScreen == null)
+            context.client().setScreen(new MapScreen(context.player(), canTeleport));
     }
 }

@@ -11,20 +11,14 @@ import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
-public class PacketTeleportToDynamicWorldCoordinate implements CustomPayload {
+public record PacketTeleportToDynamicWorldCoordinate(double xCoordinate, double zCoordinate) implements CustomPayload {
     public static final Id<PacketTeleportToDynamicWorldCoordinate> ID = new Id<>(Identifier.of(MiddleEarth.MOD_ID, "packet_teleport_dynamic_world_coordinate"));
     public static final PacketCodec<RegistryByteBuf, PacketTeleportToDynamicWorldCoordinate> CODEC = PacketCodec.tuple(
-            PacketCodecs.DOUBLE, p -> p.xCoordinate,
-            PacketCodecs.DOUBLE, p -> p.zCoordinate,
+            PacketCodecs.DOUBLE, PacketTeleportToDynamicWorldCoordinate::xCoordinate,
+            PacketCodecs.DOUBLE, PacketTeleportToDynamicWorldCoordinate::zCoordinate,
             PacketTeleportToDynamicWorldCoordinate::new
     );
-    private final double xCoordinate;
-    private final double zCoordinate;
 
-    public PacketTeleportToDynamicWorldCoordinate(double xCoordinate, double zCoordinate){
-        this.xCoordinate = xCoordinate;
-        this.zCoordinate = zCoordinate;
-    }
     @Override
     public Id<PacketTeleportToDynamicWorldCoordinate> getId() {
         return ID;

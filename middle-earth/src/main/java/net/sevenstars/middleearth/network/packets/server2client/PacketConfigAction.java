@@ -11,18 +11,12 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.config.ServerConfigME;
 
-public class PacketConfigAction implements CustomPayload {
+public record PacketConfigAction(boolean reset) implements CustomPayload {
     public static final Id<PacketConfigAction> ID = new Id<>(MiddleEarth.id("packet_config_action"));
     public static final PacketCodec<RegistryByteBuf, PacketConfigAction> CODEC = PacketCodec.tuple(
-            PacketCodecs.BOOLEAN, p -> p.reset,
+            PacketCodecs.BOOLEAN, PacketConfigAction::reset,
             PacketConfigAction::new
     );
-
-    private final boolean reset;
-
-    public PacketConfigAction(boolean reset) {
-        this.reset = reset;
-    }
 
     @Override
     public Id<PacketConfigAction> getId() {

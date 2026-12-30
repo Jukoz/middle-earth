@@ -1,12 +1,8 @@
 package net.sevenstars.middleearth.network.packets.client2server;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.ItemStack;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.items.armor.CustomHelmetItem;
-import net.sevenstars.middleearth.item.items.armor.HelmetAttachmentItem;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
@@ -26,12 +22,6 @@ public class HoodStateTogglePacket implements CustomPayload {
     }
 
     public void process(ServerPlayNetworking.Context context) {
-        ServerPlayerEntity player = context.player();
-
-        ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
-        if(helmet != null){
-            if(helmet.getItem() instanceof HelmetAttachmentItem || helmet.getItem() instanceof CustomHelmetItem)
-                CustomHelmetItem.toggleHoodState(player, helmet);
-        }
+        CustomHelmetItem.toggleHoodState(context.player());
     }
 }

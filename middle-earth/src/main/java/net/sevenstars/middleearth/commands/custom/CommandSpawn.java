@@ -77,7 +77,7 @@ public class CommandSpawn {
     }
 
     static int sendSpawnSet(ServerCommandSource source, CommandTarget target) {
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player(), target.player().getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player());
         return sendChanged(source, target, "set.spawn.middle_earth.success", describe(spawn.getFullName(), spawn.getBlockPos()));
     }
 
@@ -98,7 +98,7 @@ public class CommandSpawn {
     }
 
     private static int getMiddleEarthSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player(), target.player().getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player());
         if(spawn == null)
             return sendWarning(context.getSource(), target, "get.spawn.middle_earth.no_spawn");
         context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "get.spawn.middle_earth.success", describe(spawn.getFullName(), spawn.getBlockPos())));
@@ -121,7 +121,7 @@ public class CommandSpawn {
         Identifier spawnId = IdentifierArgumentType.getIdentifier(context, SPAWN_ID);
         if(!PlayerDataService.playerPassedOnboarding(player))
             return sendWarning(context.getSource(), target, "set.spawn.middle_earth.no_faction");
-        if(!PlayerDataService.setSpawn(player, player.getEntityWorld(), spawnId))
+        if(!PlayerDataService.setSpawn(player, spawnId))
             return sendWarning(context.getSource(), new CommandTarget(player, false), "set.spawn.middle_earth.no_spawn_found", spawnId.toString());
         return sendSpawnSet(context.getSource(), target);
     }
@@ -137,9 +137,9 @@ public class CommandSpawn {
         ServerPlayerEntity player = target.player();
         if(!PlayerDataService.playerPassedOnboarding(player))
             return sendWarning(context.getSource(), target, "reset.spawn.middle_earth.no_faction");
-        if(!PlayerDataService.resetSpawn(player, player.getEntityWorld()))
+        if(!PlayerDataService.resetSpawn(player))
             return sendWarning(context.getSource(), target, "reset.spawn.middle_earth.no_spawn");
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player);
         return sendChanged(context.getSource(), target, "reset.spawn.middle_earth.success", describe(spawn.getFullName(), spawn.getBlockPos()));
     }
     // endregion
@@ -147,7 +147,7 @@ public class CommandSpawn {
     // region Teleports
     private static int teleportToFactionSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
         ServerPlayerEntity player = target.player();
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player);
         if(spawn == null)
             return sendWarning(context.getSource(), target, "teleport.spawn.middle_earth.no_spawn");
         BlockPos landing = DimensionRegistryME.teleportToSpawn(player, spawn.getBlockPos());

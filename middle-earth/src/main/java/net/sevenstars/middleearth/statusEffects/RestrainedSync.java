@@ -14,12 +14,12 @@ import net.minecraft.server.world.ServerWorld;
 public class RestrainedSync {
     public static void register() {
         ServerMobEffectEvents.AFTER_ADD.register((effect, entity, context) -> {
-            if(isRestrained(effect))
+            if(effect.equals(StatusEffectRegistryME.RESTRAINED))
                 sendToOthers(entity, new EntityStatusEffectS2CPacket(entity.getId(), effect, false));
         });
 
         ServerMobEffectEvents.AFTER_REMOVE.register((effect, entity, context) -> {
-            if(isRestrained(effect))
+            if(effect.equals(StatusEffectRegistryME.RESTRAINED))
                 sendToOthers(entity, new RemoveEntityStatusEffectS2CPacket(entity.getId(), effect.getEffectType()));
         });
 
@@ -30,10 +30,6 @@ public class RestrainedSync {
                     player.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(entity.getId(), restrained, false));
             }
         });
-    }
-
-    private static boolean isRestrained(StatusEffectInstance effect) {
-        return effect.getEffectType().equals(StatusEffectRegistryME.RESTRAINED);
     }
 
     private static void sendToOthers(LivingEntity entity, Packet<? super ClientPlayPacketListener> packet) {

@@ -1,14 +1,11 @@
 package net.sevenstars.middleearth.resources.datas.attributes;
 
-import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
@@ -16,10 +13,6 @@ import net.minecraft.util.Identifier;
 import java.util.*;
 
 public class AttributePoolElement {
-    public static final PacketCodec<ByteBuf, List<AttributePoolElement>> LIST_PACKET_CODEC = PacketCodecs.NBT_COMPOUND
-            .xmap(AttributePoolElement::createFromNbt, AttributePoolElement::createNbt)
-            .collect(PacketCodecs.toList());
-
     private Identifier identifier;
     private Double value;
     private Double valueMax;
