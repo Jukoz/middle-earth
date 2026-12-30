@@ -25,7 +25,7 @@ public class ItemStackMixin {
 
     @ModifyVariable(method = {"applyAttributeModifier", "applyAttributeModifiers"}, at = @At("STORE"))
     private AttributeModifiersComponent weakenWhenBroken(AttributeModifiersComponent modifiers) {
-        return ArtefactDurability.isBroken((ItemStack)(Object)this) ? ArtefactDurability.BROKEN_MODIFIERS : modifiers;
+        return ArtefactDurability.isBroken((ItemStack)(Object)this) ? ArtefactDurability.getBrokenModifiers(modifiers) : modifiers;
     }
 
     @ModifyReturnValue(method = "getMiningSpeedMultiplier", at = @At("RETURN"))

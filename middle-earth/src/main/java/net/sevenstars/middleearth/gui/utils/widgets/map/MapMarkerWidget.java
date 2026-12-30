@@ -32,12 +32,13 @@ public class MapMarkerWidget extends CustomWidget {
     private boolean isArrow;
     private boolean isSelected;
     private static Text TITLE;
-    private List<Text> content;
+    private Text name;
+    private Text coordinates;
     private List<MapMarkerWidget> childs = new ArrayList<>();
     private Rectangle2D borders;
-    public MapMarkerWidget(String name, ButtonWidget.PressAction onPress, Rectangle2D borders) {
+    public MapMarkerWidget(ButtonWidget.PressAction onPress, Rectangle2D borders) {
         super();
-        markerButton = ButtonWidget.builder(Text.of(name), onPress).build();
+        markerButton = ButtonWidget.builder(Text.empty(), onPress).build();
         type = MapMarkerType.NONE;
         arrowType = MapArrowType.NORMAL;
         isArrow = false;
@@ -191,25 +192,22 @@ public class MapMarkerWidget extends CustomWidget {
     }
 
     private List<Text> getContent() {
-        if(isSelected){
-            List<Text> modifiedList = new ArrayList<>();
-            modifiedList.add(
-                    Text.translatable("widget.%s.marker.selected_title_container.before".formatted(MiddleEarth.MOD_ID))
-                            .append(content.get(0).copy().withColor(ColorsME.SUCCESS.color))
-                            .append(Text.translatable("widget.%s.marker.selected_title_container.after".formatted(MiddleEarth.MOD_ID))));
-            for(int i = 1; i < content.size(); i++){
-                modifiedList.add(content.get(i));
-            }
-            return modifiedList;
-        }
-        return this.content;
+        if(!isSelected)
+            return List.of(name, coordinates);
+
+        Text selectedName = Text.translatable("widget.%s.marker.selected_title_container.before".formatted(MiddleEarth.MOD_ID))
+                .append(name.copy().withColor(ColorsME.SUCCESS.color))
+                .append(Text.translatable("widget.%s.marker.selected_title_container.after".formatted(MiddleEarth.MOD_ID)));
+        return List.of(selectedName, coordinates);
     }
 
     public static void setTitle(Text title){
         TITLE = title;
     }
-    public void setContent(List<Text> content){
-        this.content = content;
+    public void setContent(Text name, Text coordinates){
+        this.name = name;
+        this.coordinates = coordinates;
+        markerButton.setMessage(name);
     }
 
     public void activateButton(boolean state){

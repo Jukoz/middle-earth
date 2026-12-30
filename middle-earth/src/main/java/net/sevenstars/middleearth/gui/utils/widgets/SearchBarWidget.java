@@ -48,8 +48,6 @@ public class SearchBarWidget extends CustomWidget {
 
     public SearchBarWidget(int maxAmountOnScreen, List<SearchBarResult> allPossibleResults, ButtonWidget.PressAction additionalScreenClickAction, int desiredWidth) {
         this.maximumShownLength = desiredWidth - 14 - MARGIN;
-        searchBarToggle = false;
-        searchResultToggle = false;
         this.desiredWidth = desiredWidth;
         this.allPossibleResults = allPossibleResults;
         this.allCurrentResults = new ArrayList<>();
@@ -62,16 +60,15 @@ public class SearchBarWidget extends CustomWidget {
         searchBarToggleButton.setDimensions(desiredWidth, searchBarToggleButton.getHeight());
 
         // Screen click
-        screenClick = ButtonWidget.builder(Text.translatable("ui.%s.search.screen_click_button".formatted(MiddleEarth.MOD_ID)), button -> clickOnScreen(button, additionalScreenClickAction)).build();
+        screenClick = ButtonWidget.builder(Text.translatable("ui.%s.search.close".formatted(MiddleEarth.MOD_ID)), button -> clickOnScreen(button, additionalScreenClickAction)).build();
         screenClick.setAlpha(0);
-        screenClick.setMessage(Text.of(""));
 
         resultButtons = new ArrayList<>();
         for(int i = 0; i < maxAmountOnScreen; i++){
             final int index = i;
-            resultButtons.add(ButtonWidget.builder(Text.of("N/A"), x -> buttonPress(x, index)).build());
-            resultButtons.getLast().active = false;
+            resultButtons.add(ButtonWidget.builder(Text.empty(), x -> buttonPress(x, index)).build());
         }
+        toggleSearch(false);
         textRenderer = MinecraftClient.getInstance().textRenderer;
     }
 
@@ -82,10 +79,6 @@ public class SearchBarWidget extends CustomWidget {
 
     private void clickOnScreen(ButtonWidget button, ButtonWidget.PressAction additionalAction) {
         toggleSearch(false);
-        screenClick.active = false;
-        for (ButtonWidget resultButton : resultButtons)
-            resultButton.active = false;
-
         additionalAction.onPress(button);
     }
 
@@ -95,13 +88,6 @@ public class SearchBarWidget extends CustomWidget {
 
     public int drawSearchBarCentered(DrawContext context, int centerX, int startY, TextRenderer textRenderer) {
         int startX = centerX - (desiredWidth / 2);
-        return drawSearchBar(context, startX, startY, textRenderer);
-    }
-
-    public int drawSearchBarAnchored(DrawContext context, int anchorX, int startY, boolean isLeftAnchor, TextRenderer textRenderer) {
-        int startX = anchorX;
-        if (!isLeftAnchor)
-            startX -= desiredWidth;
         return drawSearchBar(context, startX, startY, textRenderer);
     }
 
@@ -120,7 +106,9 @@ public class SearchBarWidget extends CustomWidget {
         searchBarToggleButton.setDimensionsAndPosition(desiredWidth, panelSizeY, startX, startY);
         drawSearchBarBackground(context, SEARCH_WIDGET, startX, startY);
 
-        MutableText text = Text.translatable((!searchBarToggle && searchBarInput.isEmpty()) ? "ui.%s.search.label".formatted(MiddleEarth.MOD_ID) : searchBarInput);
+        MutableText text = (!searchBarToggle && searchBarInput.isEmpty())
+                ? Text.translatable("ui.%s.search.label".formatted(MiddleEarth.MOD_ID))
+                : Text.literal(searchBarInput);
         context.drawText(textRenderer, text,
                 startX + magnifyingGlassSizeX + MINIMAL_MARGIN - 1,
                 startY + (int) ((panelSizeY / 2f) - (textRenderer.fontHeight / 2f)) + 1,
@@ -137,13 +125,6 @@ public class SearchBarWidget extends CustomWidget {
 
     public int drawSearchResultsCentered(DrawContext context, int centerX, int startY) {
         int startX = centerX - (desiredWidth / 2);
-        return drawSearchResults(context, startX, startY);
-    }
-
-    public int drawSearchResultsAnchored(DrawContext context, int anchorX, int startY, boolean isLeftAnchor) {
-        int startX = anchorX;
-        if (!isLeftAnchor)
-            startX -= desiredWidth;
         return drawSearchResults(context, startX, startY);
     }
 
@@ -218,6 +199,7 @@ public class SearchBarWidget extends CustomWidget {
 
                 resultButtons.get(i).setPosition(valuePanelStartX, valuePanelStartY + 1);
                 resultButtons.get(i).setDimensions(desiredWidth - 10, valuePanelSizeY - 2);
+                resultButtons.get(i).setMessage(searchBarResult.getText());
 
                 valuePanelStartY = drawResultButtonBackground(context, SEARCH_WIDGET, valuePanelStartX, valuePanelStartY, uvX, uvY, desiredWidth - 10);
 
@@ -331,9 +313,13 @@ public class SearchBarWidget extends CustomWidget {
         screenClick.setDimensionsAndPosition(width, height, 0, 0);
     }
 
-    public void toggleSearch(boolean enabled) {
+    private void toggleSearch(boolean enabled) {
         searchBarToggle = enabled;
         searchResultToggle = enabled;
+        screenClick.active = enabled;
+        // Drawing the results turns theirs on
+        if (!enabled)
+            resultButtons.forEach(button -> button.active = false);
     }
 
     @Override
@@ -344,7 +330,7 @@ public class SearchBarWidget extends CustomWidget {
             KeyInput keyInput = new KeyInput(keyCode, scanCode, modifiers);
             switch (keyCode) {
                 case 257:
-                    triggerSearch();
+                    toggleSearch(true);
                     return true;
                 case 259:
                     erase(1);
@@ -399,21 +385,12 @@ public class SearchBarWidget extends CustomWidget {
             write("");
     }
 
-    private void triggerSearch() {
-        searchResultToggle = true;
-        screenClick.active = true;
-    }
-
     public boolean searchIsToggled() {
         return searchResultToggle;
     }
 
     public List<ButtonWidget> getAllButtons() {
         return resultButtons;
-    }
-
-    public void resetHeight() {
-        currentOffsetIndex = 0;
     }
 
     private void setOffset(int offset) {

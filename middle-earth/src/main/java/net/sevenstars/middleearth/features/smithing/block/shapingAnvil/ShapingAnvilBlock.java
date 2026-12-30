@@ -131,11 +131,11 @@ public class ShapingAnvilBlock extends BlockWithEntity {
             if (stack.getItem() instanceof SmithingHammerItem hammer && player.getAttackCooldownProgress(0.5f) > 0.9f) {
                 player.incrementStat(Stats.USED.getOrCreateStat(hammer));
                 stack.use(world, player, Hand.MAIN_HAND);
-                stack.damage(1, player, EquipmentSlot.MAINHAND);
                 if (blockEntity instanceof ShapingAnvilBlockEntity shapingAnvilBlockEntity) {
-                    ServerWorld serverWorld = (ServerWorld) world;
-                    shapingAnvilBlockEntity.bonk(shapingAnvilBlockEntity, serverWorld, stack);
+                    shapingAnvilBlockEntity.bonk((ServerWorld) world, stack);
                 }
+                // After the bonk, a broken hammer has no enchantments left
+                stack.damage(1, player, EquipmentSlot.MAINHAND);
             }
         }
     }

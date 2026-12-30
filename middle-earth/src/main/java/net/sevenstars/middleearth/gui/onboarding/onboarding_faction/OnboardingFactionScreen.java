@@ -163,7 +163,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.dispositionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateDisposition(-1),
                 x -> this.controller.updateDisposition(1),
-                null,
                 CycledSelectionButtonType.GOLD);
         elements.dispositionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -171,7 +170,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.factionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateFaction(-1),
                 x -> this.controller.updateFaction(1),
-                null,
                 CycledSelectionButtonType.SILVER);
         elements.factionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -179,7 +177,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.subfactionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateSubfaction(-1),
                 x -> this.controller.updateSubfaction(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.subfactionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -206,7 +203,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.raceSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateRace(-1),
                 x -> this.controller.updateRace(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.raceSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -214,7 +210,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.spawnPointSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateSpawnPoint(-1),
                 x -> this.controller.updateSpawnPoint(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.spawnPointSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -395,12 +390,19 @@ public class OnboardingFactionScreen extends Screen {
 
         int y = panel.startY + elements.searchBarWidget.drawSearchBarCentered(context, centerX, panel.startY, textRenderer);
         elements.searchBarWidget.setEndY(bottomY);
-        if(elements.searchBarWidget.searchIsToggled()) {
+
+        // The search results cover the rest of the column
+        boolean covered = elements.searchBarWidget.searchIsToggled();
+        List<CycledSelectionWidget> selectors = List.of(elements.dispositionSelectionWidget, elements.factionSelectionWidget, elements.subfactionSelectionWidget);
+        selectors.forEach(selector -> selector.getButtons().forEach(button -> button.visible = !covered));
+        elements.npcPreviewWidget.getButtons().forEach(button -> button.visible = !covered);
+        elements.npcRandomizerButton.visible = !covered;
+        if(covered) {
             elements.searchBarWidget.drawSearchResultsCentered(context, centerX, y - 20);
             return;
         }
 
-        for(CycledSelectionWidget widget : List.of(elements.dispositionSelectionWidget, elements.factionSelectionWidget, elements.subfactionSelectionWidget)) {
+        for(CycledSelectionWidget widget : selectors) {
             widget.drawAnchored(context, rightX, y, false, textRenderer);
             y += CycledSelectionWidget.TOTAL_HEIGHT + 2;
         }

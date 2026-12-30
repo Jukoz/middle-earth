@@ -50,7 +50,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
         ButtonWidget.PressAction continueAsFaction = button -> {
             teleportPlayerToMiddleEarth();
         };
-        continueAsCharacterButton = ButtonWidget.builder(Text.of("continue_character"), continueAsFaction).build();
+        continueAsCharacterButton = ButtonWidget.builder(Text.translatable("ui.%s.continue_character".formatted(MiddleEarth.MOD_ID)), continueAsFaction).build();
         addDrawableChild(continueAsCharacterButton);
         if(currentDelay > 0)
             continueAsCharacterButton.active = false;
@@ -60,7 +60,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
                 var controller = new OnboardingFactionScreenController(this.player.getEntityWorld(), currentDelay, playerAttributes);
                 controller.open();
             };
-            resetCharacterButton = ButtonWidget.builder(Text.of("reset_character"), resetCharacterAction).build();
+            resetCharacterButton = ButtonWidget.builder(Text.translatable("ui.%s.reset_character".formatted(MiddleEarth.MOD_ID)), resetCharacterAction).build();
             addDrawableChild(resetCharacterButton);
         }
     }
@@ -108,7 +108,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
                     startX, startY, 0, continueAsCharacterButton.isFocused() || isMouseOver(startX, panelSizeX, startY, panelSizeY) ? 19 : 0,
                     panelSizeX, panelSizeY, 256, 256);
 
-            Text continueText = Text.translatable("ui.%s.continue_character".formatted(MiddleEarth.MOD_ID));
+            Text continueText = continueAsCharacterButton.getMessage();
             context.drawText(textRenderer, continueText,
                     startX + (int)((panelSizeX - textRenderer.getWidth(continueText)) / 2f),
                     startY + (int) ((panelSizeY / 2f) - (textRenderer.fontHeight / 2f)) + 1,
@@ -138,7 +138,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
                     startX, startY,0, resetCharacterButton.isFocused() || isMouseOver(startX, panelSizeX, startY, panelSizeY) ? 19 : 0,
                     panelSizeX, panelSizeY, 256, 256);
 
-            Text resetText = Text.translatable("ui.%s.reset_character".formatted(MiddleEarth.MOD_ID));
+            Text resetText = resetCharacterButton.getMessage();
             context.drawText(textRenderer, resetText,
                     startX + (int) ((panelSizeX - textRenderer.getWidth(resetText)) / 2f),
                     startY + (int) ((panelSizeY / 2f) - (textRenderer.fontHeight / 2f)) + 1,

@@ -15444,7 +15444,6 @@
   "ui.middle-earth.structure_manager.button_spawn_all": "全部生成",
   "ui.middle-earth.search.label": "搜索……",
   "ui.middle-earth.search.toggle_button": "开关搜索栏",
-  "ui.middle-earth.search.screen_click_button": "点击屏幕按钮",
 
   "__COMMENT__": "杂项组件 - widget",
   "widget.middle-earth.spawn_tooltip_title": "重生点",

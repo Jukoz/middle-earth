@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.features.smithing.block.shapingAnvil;
 import net.sevenstars.middleearth.features.smithing.SmithingBlockEntities;
 
 import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -27,12 +26,15 @@ import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.equipment.trim.ArmorTrim;
+import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.PropertyDelegate;
@@ -94,65 +96,78 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
         };
     }
 
-    public ItemStack getRenderStack(ShapingAnvilBlockEntity entity) {
-        return entity.getStack(0);
+    public void bonk(ServerWorld world, ItemStack tool) {
+        ItemStack input = getStack(0);
+        if (input.isEmpty()) {
+            strike(world, 1.0f, 2);
+            return;
+        }
+
+        List<RecipeEntry<AnvilShapingRecipe>> match = findRecipes(world, input);
+        if (match.isEmpty() || !canShape(input)) {
+            world.playSound(null, pos, SoundEvents.BLOCK_DECORATED_POT_INSERT_FAIL, SoundCategory.BLOCKS, 1.0f, 1.0f);
+            return;
+        }
+
+        // Only tick keeps the index within the current recipes
+        AnvilShapingRecipe recipe = match.get(MathHelper.clamp(outputIndex, 0, match.size() - 1)).value();
+        int temperature = 0;
+        if(input.get(DataComponentTypesME.TEMPERATURE_DATA) != null) {
+            temperature = input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature();
+        }
+        strike(world, 1.0f - (float) temperature / 1000, Math.max(temperature / 10, 3));
+
+        int minRandProgress = 7;
+        int maxRandProgress = 14;
+        if(temperature <= 0) {
+            minRandProgress = maxRandProgress = 1;
+        } else {
+            int level = EnchantmentsME.getLevel(world, EnchantmentsME.AULE_BLESSING, tool);
+            minRandProgress += level;
+            maxRandProgress += 2 * level;
+        }
+
+        if (input.getMaxDamage() == 0 && input.getDamage() == 0){
+            input.set(DataComponentTypes.MAX_DAMAGE, recipe.getAmount());
+            input.setDamage(recipe.getAmount() - (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress));
+        } else{
+            input.setDamage(input.getDamage() - (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress));
+        }
+
+        int minRandTemperature = 10;
+        int maxRandTemperature = 18;
+        int value = (int) (Math.random() * (maxRandTemperature - minRandTemperature) + minRandTemperature);
+
+        if (temperature - value <= 0){
+            input.remove(DataComponentTypesME.TEMPERATURE_DATA);
+        } else {
+            input.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(temperature - value));
+        }
+
+        if (input.getDamage() == 0) finishShaping(world, recipe, input);
     }
 
-    public void bonk(ShapingAnvilBlockEntity entity, ServerWorld world, ItemStack tool){
-        ItemStack input = entity.getStack(0);
+    private static List<RecipeEntry<AnvilShapingRecipe>> findRecipes(ServerWorld world, ItemStack input) {
+        return world.getRecipeManager().getAllMatches(AnvilShapingRecipe.Type.INSTANCE, new SingleStackRecipeInput(input), world).toList();
+    }
 
-        ServerRecipeManager serverRecipeManager = (ServerRecipeManager)entity.getWorld().getRecipeManager();
-        List<RecipeEntry<AnvilShapingRecipe>> match = serverRecipeManager.getAllMatches(AnvilShapingRecipe.Type.INSTANCE, new SingleStackRecipeInput(input), entity.getWorld()).toList();
+    protected boolean canShape(ItemStack input) {
+        return true;
+    }
 
-        if (!match.isEmpty()){
-            // Only tick keeps the index within the current recipes
-            AnvilShapingRecipe recipe = match.get(MathHelper.clamp(entity.outputIndex, 0, match.size() - 1)).value();
-            int temperature = 0;
-            if(input.get(DataComponentTypesME.TEMPERATURE_DATA) != null) {
-                temperature = input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature();
-            }
-            entity.getWorld().playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 1.5f, 1.0f - (float) temperature / 1000);
+    // Null for parts without a trim, from /give for example
+    @Nullable
+    protected static RegistryKey<ArmorTrimMaterial> getMaterial(ItemStack input) {
+        ArmorTrim trim = input.get(DataComponentTypes.TRIM);
+        if (trim != null) return trim.material().getKey().orElse(null);
 
-            int minRandProgress = 7;
-            int maxRandProgress = 14;
-            if(temperature <= 0) {
-                minRandProgress = maxRandProgress = 1;
-            } else {
-                int level = EnchantmentsME.getLevel(world, EnchantmentsME.AULE_BLESSING, tool);
-                minRandProgress += level;
-                maxRandProgress += 2 * level;
-            }
+        MetalTypes metal = MetalTypes.fromIngotOrNugget(input);
+        return metal == null ? null : metal.getTrimMaterial();
+    }
 
-            if (input.getMaxDamage() == 0 && input.getDamage() == 0){
-                input.set(DataComponentTypes.MAX_DAMAGE, recipe.getAmount());
-                input.setDamage(recipe.getAmount() - (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress));
-            } else{
-                input.setDamage(input.getDamage() - (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress));
-            }
-
-            World serverWorld = this.getWorld();
-            if (serverWorld instanceof ServerWorld) {
-                ((ServerWorld)serverWorld).spawnParticles(ParticleTypeRegistryME.ANVIL_SPARK_PARTICLE, pos.getX()+ 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f, Math.max(temperature / 10, 3), 0.0, 0.0, 0.0, 0.0);
-            }
-
-            int minRandTemperature = 10;
-            int maxRandTemperature = 18;
-            int value = (int) (Math.random() * (maxRandTemperature - minRandTemperature) + minRandTemperature);
-
-            if (temperature - value <= 0){
-                input.remove(DataComponentTypesME.TEMPERATURE_DATA);
-            } else {
-                input.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(temperature - value));
-            }
-
-            if (input.getDamage() == 0) finishShaping(world, recipe, input);
-        } else {
-            World serverWorld = this.getWorld();
-            if (serverWorld instanceof ServerWorld) {
-                ((ServerWorld)serverWorld).spawnParticles(ParticleTypeRegistryME.ANVIL_SPARK_PARTICLE, pos.getX()+ 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f, 2, 0.0, 0.0, 0.0, 0.0);
-            }
-            entity.getWorld().playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 1.5f, 1.0f);
-        }
+    private void strike(ServerWorld world, float pitch, int sparks) {
+        world.playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 1.5f, pitch);
+        world.spawnParticles(ParticleTypeRegistryME.ANVIL_SPARK_PARTICLE, pos.getX() + 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f, sparks, 0.0, 0.0, 0.0, 0.0);
     }
 
     private void finishShaping(ServerWorld world, AnvilShapingRecipe recipe, ItemStack input) {
@@ -163,14 +178,9 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
 
         ItemStack output = recipe.craft(new SingleStackRecipeInput(input), world.getRegistryManager());
 
-        if(input.get(DataComponentTypes.TRIM) != null){
-            output.set(DataComponentTypes.TRIM, input.get(DataComponentTypes.TRIM));
-        } else{
-            MetalTypes metal = MetalTypes.fromIngotOrNugget(input);
-            // A part without a trim (from /give) has no known metal
-            if(metal != null) {
-                output.set(DataComponentTypes.TRIM, SmithingTrimPatternsME.smithingPart(world.getRegistryManager(), metal.getTrimMaterial()));
-            }
+        RegistryKey<ArmorTrimMaterial> material = getMaterial(input);
+        if(material != null) {
+            output.set(DataComponentTypes.TRIM, SmithingTrimPatternsME.smithingPart(world.getRegistryManager(), material));
         }
         if (input.get(DataComponentTypesME.TEMPERATURE_DATA) != null){
             output.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature()));
@@ -182,23 +192,11 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
 
     public static void tick(World world, BlockPos blockPos, BlockState blockState, ShapingAnvilBlockEntity entity) {
         ItemStack input = entity.getStack(0);
-        if (!input.isEmpty()){
-            ServerRecipeManager serverRecipeManager = (ServerRecipeManager)entity.getWorld().getRecipeManager();
-            List<RecipeEntry<AnvilShapingRecipe>> match = serverRecipeManager.getAllMatches(AnvilShapingRecipe.Type.INSTANCE, new SingleStackRecipeInput(input), entity.getWorld()).toList();
-            if(!match.isEmpty()){
-                entity.maxOutputIndex = match.size() - 1;
-                if (entity.outputIndex > entity.maxOutputIndex){
-                    entity.outputIndex = entity.maxOutputIndex;
-                }
-                entity.update();
-            } else {
-                entity.maxOutputIndex = 0;
-                entity.update();
-            }
-        } else {
-            entity.maxOutputIndex = 0;
-            entity.update();
-        }
+        List<RecipeEntry<AnvilShapingRecipe>> match = input.isEmpty() ? List.of() : findRecipes((ServerWorld) world, input);
+        entity.maxOutputIndex = Math.max(match.size() - 1, 0);
+        // An empty anvil keeps the last choice
+        if (!match.isEmpty()) entity.outputIndex = Math.min(entity.outputIndex, entity.maxOutputIndex);
+        entity.update();
     }
 
     @Override

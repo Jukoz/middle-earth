@@ -731,6 +731,11 @@ public class TranslationEntries {
             put(of(LangCategory.SCREEN, "button.switch_mode"), "Switch Mode");
             put(of(LangCategory.SCREEN, "button.previous_cast"), "Previous Cast");
             put(of(LangCategory.SCREEN, "button.next_cast"), "Next Cast");
+            put(of(LangCategory.SCREEN, "button.previous_option"), "Previous Option, now %s");
+            put(of(LangCategory.SCREEN, "button.next_option"), "Next Option, now %s");
+            put(of(LangCategory.SCREEN, "button.turn_left"), "Turn Left");
+            put(of(LangCategory.SCREEN, "button.turn_right"), "Turn Right");
+            put(of(LangCategory.SCREEN, "button.reset_view"), "Reset View");
             put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction: ");
             put(of(LangCategory.SCREEN, "information.races"), "Race");
             put(of(LangCategory.SCREEN, "information.races.many"), "Races");
@@ -852,9 +857,9 @@ public class TranslationEntries {
             put(of(LangCategory.WIDGET, "marker.margin_front"), "   ");
             put(of(LangCategory.WIDGET, "marker.more"), "More ...");
 
+            put(of(LangCategory.UI, "search.close"), "Close Search");
             put(of(LangCategory.UI, "search.label"), "Search...");
             put(of(LangCategory.UI, "search.toggle_button"), "Search Bar Toggle");
-            put(of(LangCategory.UI, "search.screen_click_button"), "Screen Click Button");
 
             put(of(LangCategory.UI, "selection.none"), "None");
 

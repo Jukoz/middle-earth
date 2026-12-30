@@ -98,12 +98,6 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
             }, Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.extract_metal")
         );
 
-        if(output == null && handler.getMaxOutput() != null) {
-            this.extractButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".forge_output_mode_await")));
-        } else {
-            setExtractButtonTooltip();
-        }
-
         this.modeSwitchToAlloyButton = new TexturedButtonWidget(x + 23, y + 68, 10 ,10, HEATING_SWITCH_BUTTON_TEXTURES, (button)-> {
             clickButton(ForgeAlloyingScreenHandler.SWITCH_MODE_BUTTON);
             this.modeSwitchToAlloyButton.visible = false;
@@ -143,15 +137,16 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         this.extractButton.visible = true;
 
         ForgeOutput maxOutput = handler.getMaxOutput();
-        if(maxOutput == null || output != null && output.compareTo(maxOutput) > 0) output = maxOutput;
+        boolean hasChoice = maxOutput != null && maxOutput != ForgeOutput.NUGGET;
+        // A lone nugget is picked for them
+        if(!hasChoice || output != null && output.compareTo(maxOutput) > 0) output = maxOutput;
 
         extractButton.active = output != null;
 
-        boolean canCycle = maxOutput != null && maxOutput != ForgeOutput.NUGGET;
-        this.leftExtractCycleButton.visible = canCycle;
-        this.rightExtractCycleButton.visible = canCycle;
+        this.leftExtractCycleButton.visible = hasChoice;
+        this.rightExtractCycleButton.visible = hasChoice;
 
-        if(output == null && handler.getMaxOutput() != null) {
+        if(output == null && maxOutput != null) {
             this.extractButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".forge_output_mode_await")));
         } else {
             setExtractButtonTooltip();

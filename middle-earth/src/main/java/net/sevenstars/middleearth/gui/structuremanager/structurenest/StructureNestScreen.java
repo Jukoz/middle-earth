@@ -77,7 +77,6 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
         nestCycledSelection = new CycledSelectionWidget(
                 x -> this.updateNestList(-1),
                 x -> this.updateNestList(1),
-                null,
                 CycledSelectionButtonType.GOLD);
         nestCycledSelection.getButtons().forEach(this::addDrawableChild);
         updateNestList(0);

@@ -10,18 +10,14 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.gui.utils.CycledSelectionButtonType;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class CycledSelectionWidget extends CustomWidget {
     private static final Identifier TEXTURE = Identifier.of(MiddleEarth.MOD_ID,"textures/gui/widget/cycled_selection_widget.png");
-    boolean leftCanBeActive = true;
-    boolean rightCanBeActive = true;
-    boolean centerCanBeActive = true;
     private final ButtonWidget buttonLeft;
     private final ButtonWidget buttonRight;
-    private final ButtonWidget selectionButton;
     private final CycledSelectionButtonType buttonType;
     private boolean shouldDisplay = true;
     static final int ARROW_SIZE_X = 7;
@@ -30,56 +26,43 @@ public class CycledSelectionWidget extends CustomWidget {
     static final int PANEL_SIZE_Y = CycledSelectionButtonType.HEIGHT;
     public static final int TOTAL_WIDTH = ((MARGIN + ARROW_SIZE_X) * 2) + PANEL_SIZE_X;
     public static final int TOTAL_HEIGHT = Math.max(PANEL_SIZE_Y, ARROW_SIZE_Y);
-    public MutableText text;
+    private MutableText text;
 
-    public CycledSelectionWidget(ButtonWidget.PressAction leftAction, ButtonWidget.PressAction rightAction, ButtonWidget.PressAction selectionAction, CycledSelectionButtonType buttonType){
+    public CycledSelectionWidget(ButtonWidget.PressAction leftAction, ButtonWidget.PressAction rightAction, CycledSelectionButtonType buttonType){
         this.buttonType = buttonType;
-        buttonLeft = ButtonWidget.builder(Text.of("Cycled Selection Left"), leftAction).build();
+        buttonLeft = ButtonWidget.builder(Text.empty(), leftAction).build();
         buttonLeft.setDimensions(ARROW_SIZE_X, ARROW_SIZE_Y);
 
-        buttonRight = ButtonWidget.builder(Text.of("Cycled Selection Right"), rightAction).build();
+        buttonRight = ButtonWidget.builder(Text.empty(), rightAction).build();
         buttonRight.setDimensions(ARROW_SIZE_X, ARROW_SIZE_Y);
 
-        selectionButton = ButtonWidget.builder(Text.of("Cycled Selection"), selectionAction).build();
-        selectionButton.setDimensions(PANEL_SIZE_X, PANEL_SIZE_Y);
-
-        if(selectionAction == null){
-            centerCanBeActive = false;
-            selectionButton.active = false;
-        }
-        if(leftAction == null){
-            leftCanBeActive = false;
-            buttonLeft.active = false;
-        }
-        if(rightAction == null){
-            rightCanBeActive = false;
-            buttonRight.active = false;
-        }
+        setText(null);
     }
 
     public List<ButtonWidget> getButtons(){
-        ArrayList<ButtonWidget> listOfButtons = new ArrayList<>();
-        listOfButtons.add(buttonLeft);
-        listOfButtons.add(selectionButton);
-        listOfButtons.add(buttonRight);
+        return List.of(buttonLeft, buttonRight);
+    }
 
-        return listOfButtons;
+    public void show(MutableText text, boolean canCycle){
+        shouldDisplay = true;
+        setText(text);
+        enableArrows(canCycle);
+    }
+
+    public void hide(){
+        shouldDisplay = false;
+        enableArrows(false);
     }
 
     public void enableArrows(boolean activate){
-        this.buttonLeft.active = activate && leftCanBeActive;
-        this.buttonRight.active =  activate && rightCanBeActive;
+        this.buttonLeft.active = activate;
+        this.buttonRight.active = activate;
     }
 
-    public void enableVisuals(boolean activate){
-        shouldDisplay = activate;
-        this.buttonLeft.active = activate && leftCanBeActive;
-        this.buttonRight.active = activate && rightCanBeActive;
-        this.selectionButton.active = activate && centerCanBeActive;
-    }
-
-    public void setText(MutableText text){
-        this.text = text;
+    public void setText(@Nullable MutableText text){
+        this.text = text == null ? Text.translatable("ui." + MiddleEarth.MOD_ID + ".selection.none") : text;
+        buttonLeft.setMessage(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.previous_option", this.text));
+        buttonRight.setMessage(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.next_option", this.text));
     }
 
     public int drawAnchored(DrawContext context, int anchorX, int startY, boolean isLeftAnchor, TextRenderer textRenderer){
@@ -92,11 +75,6 @@ public class CycledSelectionWidget extends CustomWidget {
         int startX = anchorX;
         if(!isLeftAnchor)
             startX -= TOTAL_WIDTH;
-        return draw(context, startX, startY, text, textRenderer);
-    }
-
-    public int drawCentered(DrawContext context, int centerX, int startY, MutableText text, TextRenderer textRenderer){
-        int startX = centerX - (TOTAL_WIDTH / 2);
         return draw(context, startX, startY, text, textRenderer);
     }
 
@@ -127,21 +105,12 @@ public class CycledSelectionWidget extends CustomWidget {
                         ARROW_SIZE_X, ARROW_SIZE_Y, 256, 256);
         }
 
-        // Center Button
+        // Center panel
         x += ARROW_SIZE_X + MARGIN;
-        selectionButton.setPosition(x, y + buttonStartOffsetY);
-        buttonIsHovered = selectionButton.active && (selectionButton.isFocused() || isMouseOver(PANEL_SIZE_X, PANEL_SIZE_Y, x, y + buttonStartOffsetY));
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE,
-                x, y + buttonStartOffsetY, buttonIsHovered ? buttonType.hoveredUvX : buttonType.uvX, buttonIsHovered ? buttonType.hoveredUvY : buttonType.uvY,
+                x, y + buttonStartOffsetY, buttonType.uvX, buttonType.uvY,
                 PANEL_SIZE_X, PANEL_SIZE_Y, 256, 256);
 
-        if(selectionButton.isFocused() && getFocusEnabled())
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE,
-                    x, y + buttonStartOffsetY, CycledSelectionButtonType.FOCUS_UV_X, CycledSelectionButtonType.FOCUS_UV_Y,
-                    PANEL_SIZE_X, PANEL_SIZE_Y, 256, 256);
-
-        if(text == null)
-            text = Text.translatable("ui.middle-earth.selection.none");
         context.drawText(textRenderer, text,
                 x + (int)((PANEL_SIZE_X - textRenderer.getWidth(text)) / 2f),
                 startY + (int) ((PANEL_SIZE_Y / 2f) - (textRenderer.fontHeight / 2f)) + 1,
