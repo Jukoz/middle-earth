@@ -157,7 +157,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         return true;
     }
 
-    public boolean canCarryChest() {
+    public boolean canAddChest() {
         return false;
     }
 
@@ -345,23 +345,18 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
             @Override
             public boolean set(ItemStack stack) {
-                if (stack.isEmpty()) {
-                    if (AbstractBeastEntity.this.hasChest()) {
-                        AbstractBeastEntity.this.setHasChest(false);
-                        AbstractBeastEntity.this.onChestedStatusChanged();
-                    }
-
-                    return true;
-                } else if (stack.isOf(Items.CHEST)) {
-                    if (!AbstractBeastEntity.this.hasChest()) {
-                        AbstractBeastEntity.this.setHasChest(true);
-                        AbstractBeastEntity.this.onChestedStatusChanged();
-                    }
-
-                    return true;
-                } else {
+                boolean chest = stack.isOf(Items.CHEST);
+                if (!chest && !stack.isEmpty()) {
                     return false;
                 }
+                if (chest != AbstractBeastEntity.this.hasChest()) {
+                    if (chest && !AbstractBeastEntity.this.canAddChest()) {
+                        return false;
+                    }
+                    AbstractBeastEntity.this.setHasChest(chest);
+                    AbstractBeastEntity.this.onChestedStatusChanged();
+                }
+                return true;
             }
         } : super.getStackReference(mappedIndex);
     }
@@ -530,7 +525,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
                 return ActionResult.SUCCESS_SERVER;
             }
 
-            if (!this.hasChest() && itemStack.isOf(Items.CHEST) && canCarryChest()) {
+            if (itemStack.isOf(Items.CHEST) && canAddChest()) {
                 if(!this.isClientWorld()) {
                     this.addChest(player, itemStack);
                 }

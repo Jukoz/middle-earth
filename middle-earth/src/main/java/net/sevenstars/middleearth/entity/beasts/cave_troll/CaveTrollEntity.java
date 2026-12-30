@@ -75,6 +75,7 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     private static final byte SKIP_TO_DOWNSWING_STATUS = 100;
     private static final Identifier RIDER_REACH_ID = MiddleEarth.id("cave_troll_rider_reach");
     private static final double RIDER_REACH_BONUS = 3.0;
+    private static final int SEATS = 3;
     private static final int RIDDEN_ABILITY_COOLDOWN = 120;
 
     // Ground covered per footfall, in blocks.
@@ -260,8 +261,8 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     }
 
     @Override
-    public boolean canCarryChest() {
-        return true;
+    public boolean canAddChest() {
+        return !this.hasChest() && getPassengerList().size() < SEATS;
     }
 
     // Gear from a player always drops on death
@@ -409,11 +410,13 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     }
 
     @Override
-    protected boolean canAddPassenger(Entity passenger) {   // Allow 3 people to ride the troll
+    protected boolean canAddPassenger(Entity passenger) {
         if(this.isSitting()) {
             return false;
         }
-        return this.hasSaddleEquipped() ? getPassengerList().size() < 3 : getPassengerList().isEmpty();
+        // A chest takes the last seat
+        int saddleSeats = this.hasChest() ? SEATS - 1 : SEATS;
+        return getPassengerList().size() < (this.hasSaddleEquipped() ? saddleSeats : 1);
     }
 
     @Override
@@ -523,7 +526,7 @@ public class CaveTrollEntity extends AbstractTrollEntity {
                     0.35 : // front-back movement when sprinting
                     0; // front-back movement when walking
 
-            if(passengerList.size() >= 3 && passenger.equals(passengerList.get(2))) {   // The left passenger (2) moves inverted to the right one (1)
+            if(passengerList.indexOf(passenger) == SEATS - 1) {   // The left passenger (2) moves inverted to the right one (1)
                 y = -y;
             }
 

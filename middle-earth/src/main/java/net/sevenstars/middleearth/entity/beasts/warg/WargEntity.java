@@ -439,11 +439,6 @@ public class WargEntity extends AbstractBeastEntity {
         return 200;
     }
 
-    @Override
-    public boolean canCarryChest() {
-        return false;
-    }
-
     /* VARIANTS */
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,
                                  @Nullable EntityData entityData) {
