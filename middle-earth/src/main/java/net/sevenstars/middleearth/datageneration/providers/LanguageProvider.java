@@ -8,6 +8,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
+import net.sevenstars.middleearth.datageneration.content.RegionNames;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.regions.Region;
@@ -23,6 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 public class LanguageProvider extends FabricLanguageProvider {
 
@@ -132,9 +134,13 @@ public class LanguageProvider extends FabricLanguageProvider {
             createTranslation(translationBuilder, "inscription", word.asString());
         }
 
+        Set<String> regionIds = Region.ALL.stream().map(Region::id).collect(Collectors.toSet());
+        if (!regionIds.equals(RegionNames.ENGLISH.keySet()))
+            throw new IllegalStateException("RegionNames out of step with Region.ALL");
         Region.ALL.forEach(region -> {
-            translationBuilder.add(region.nameKey(), region.englishName());
-            translationBuilder.add(region.subtitleKey(), region.englishSubtitle());
+            RegionNames.Name english = RegionNames.ENGLISH.get(region.id());
+            translationBuilder.add(region.nameKey(), english.name());
+            translationBuilder.add(region.subtitleKey(), english.subtitle());
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);

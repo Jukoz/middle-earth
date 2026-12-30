@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    "middle-earth:big_boulder_granite",
+    "middle-earth:big_boulder_smooth_dolomite",
+    "middle-earth:flower_green_jewel",
+    "middle-earth:medium_boulder_granite",
+    "middle-earth:medium_boulder_smooth_dolomite",
+    "middle-earth:oak_bush_tree",
+    "middle-earth:patch_grass",
+    "middle-earth:patch_heath",
+    "middle-earth:patch_hogweed",
+    "middle-earth:patch_rare_heather",
+    "middle-earth:patch_rare_wilder_grass",
+    "middle-earth:patch_red_heather",
+    "middle-earth:patch_sparse_grass",
+    "middle-earth:patch_thistle",
+    "middle-earth:patch_tuft_grass",
+    "middle-earth:patch_wild_flax",
+    "middle-earth:patch_wild_grass",
+    "middle-earth:patch_wild_leek",
+    "middle-earth:patch_wild_lettuce",
+    "middle-earth:patch_wild_onion",
+    "middle-earth:small_boulder_granite",
+    "middle-earth:small_boulder_smooth_dolomite",
+    "middle-earth:very_rare_beech_tree",
+    "minecraft:flower_default",
+    "minecraft:trees_plains"
+  ]
+}

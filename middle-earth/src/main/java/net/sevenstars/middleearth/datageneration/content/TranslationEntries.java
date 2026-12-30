@@ -719,6 +719,8 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "structure_manager.label_enable_status"), "Enabled : %s");
             put(of(LangCategory.UI, "structure_manager.button_kill_all"), "Kill All");
             put(of(LangCategory.UI, "structure_manager.button_spawn_all"), "Spawn All");
+            put(of(LangCategory.UI, "structure_manager.button_show_all"), "Show all");
+            put(of(LangCategory.UI, "structure_manager.button_respawn_all"), "Respawn all");
 
             put(of(LangCategory.SCREEN, "faction_selection_screen"), "Faction Selection");
             put(of(LangCategory.SCREEN, "button.faction_randomizer"), "Randomize Faction");
