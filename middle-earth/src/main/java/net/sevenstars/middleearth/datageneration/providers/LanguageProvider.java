@@ -24,6 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 public class LanguageProvider extends FabricLanguageProvider {
 
@@ -133,10 +134,11 @@ public class LanguageProvider extends FabricLanguageProvider {
             createTranslation(translationBuilder, "inscription", word.asString());
         }
 
+        Set<String> regionIds = Region.ALL.stream().map(Region::id).collect(Collectors.toSet());
+        if (!regionIds.equals(RegionNames.ENGLISH.keySet()))
+            throw new IllegalStateException("RegionNames out of step with Region.ALL");
         Region.ALL.forEach(region -> {
             RegionNames.Name english = RegionNames.ENGLISH.get(region.id());
-            if (english == null)
-                throw new IllegalStateException("No English name for region " + region.id());
             translationBuilder.add(region.nameKey(), english.name());
             translationBuilder.add(region.subtitleKey(), english.subtitle());
         });

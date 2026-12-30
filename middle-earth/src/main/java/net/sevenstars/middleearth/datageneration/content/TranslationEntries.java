@@ -658,7 +658,7 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "info.race"), "Race : %s");
             put(of(LangCategory.COMMAND, "info.faction"), "Faction : %s");
             put(of(LangCategory.COMMAND, "info.spawn"), "Middle-earth Spawn : %s");
-            put(of(LangCategory.COMMAND, "info.origin"), "Origin : Overworld %s, %s, %s");
+            put(of(LangCategory.COMMAND, "info.origin"), "Origin : %s %s, %s, %s");
 
             put(of(LangCategory.COMMAND, "locate_biome.not_in_middle_earth"), "This only works in Middle-earth.");
             put(of(LangCategory.COMMAND, "locate_biome.not_on_map"), "%s is not on the Middle-earth map (it comes from height, water or caves). Use /locate biome instead.");

@@ -61,7 +61,7 @@ public class CommandInformation {
 
         BlockPos origin = PlayerDataService.getOrigin(source);
         if(origin != null){
-            source.sendMessage(Text.translatable("command.%s.info.origin".formatted(MiddleEarth.MOD_ID), origin.getX(), origin.getY(), origin.getZ()));
+            source.sendMessage(Text.translatable("command.%s.info.origin".formatted(MiddleEarth.MOD_ID), Text.translatable("flat_world_preset.minecraft.overworld"), origin.getX(), origin.getY(), origin.getZ()));
         }
         return 0;
     }
