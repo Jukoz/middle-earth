@@ -28,6 +28,8 @@ import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
 import static net.sevenstars.middleearth.commands.CommandUtils.message;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendChanged;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
 
 public class CommandSpawn {
     private static final String SPAWN_BASE_COMMAND = "spawn";
@@ -68,22 +70,9 @@ public class CommandSpawn {
                         .executes(forPlayer(CommandSpawn::teleportToSpawn))));
     }
 
-    // A named player hears about it too
-    private static int sendChanged(ServerCommandSource source, CommandTarget target, String key, Object... args) {
-        source.sendMessage(message(ColorsME.SUCCESS, target, key, args));
-        if(target.named())
-            target.player().sendMessage(message(ColorsME.SUCCESS, new CommandTarget(target.player(), false), key, args));
-        return 1;
-    }
-
     static int sendSpawnSet(ServerCommandSource source, CommandTarget target) {
         SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player(), target.player().getEntityWorld());
         return sendChanged(source, target, "set.spawn.middle_earth.success", describe(spawn.getFullName(), spawn.getBlockPos()));
-    }
-
-    private static int sendWarning(ServerCommandSource source, CommandTarget target, String key, Object... args) {
-        source.sendMessage(message(ColorsME.WARNING, target, key, args));
-        return 0;
     }
 
     private static Object[] describe(Text name, BlockPos pos) {

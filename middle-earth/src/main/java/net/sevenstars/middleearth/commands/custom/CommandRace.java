@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.commands.custom;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandTarget;
 import net.sevenstars.middleearth.commands.suggestions.AllRaceSuggestionProvider;
 import net.sevenstars.middleearth.resources.datas.races.Race;
@@ -15,14 +14,16 @@ import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
+import static net.sevenstars.middleearth.commands.CommandUtils.message;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendChanged;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
 
 public class CommandRace {
     public static String RACE_BASE_COMMAND = "race";
@@ -47,18 +48,9 @@ public class CommandRace {
 
     private static int getRace(CommandContext<ServerCommandSource> context, CommandTarget target) {
         Race race = PlayerDataService.getPlayerRace(target.player(), target.player().getEntityWorld());
-        if(race == null) {
-            MutableText error = target.named()
-                    ? Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), target.player().getName())
-                    : Text.translatable("command.%s.race.get.fail".formatted(MiddleEarth.MOD_ID));
-            context.getSource().sendMessage(error.withColor(ColorsME.WARNING.color));
-            return 0;
-        }
-        MutableText raceName = race.getFullName().copyContentOnly().withColor(RACE_COLOR);
-        MutableText text = target.named()
-                ? Text.translatable("command.%s.race.get.target.success".formatted(MiddleEarth.MOD_ID), target.player().getName(), raceName)
-                : Text.translatable("command.%s.race.get.success".formatted(MiddleEarth.MOD_ID), raceName);
-        context.getSource().sendMessage(text.withColor(ColorsME.SUCCESS.color));
+        if(race == null)
+            return sendWarning(context.getSource(), target, "race.get.fail");
+        context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "race.get.success", coloredName(race)));
         return 1;
     }
 
@@ -66,25 +58,18 @@ public class CommandRace {
         Identifier raceId = IdentifierArgumentType.getIdentifier(context, RACE_ID);
         ServerPlayerEntity player = target.player();
         Race race = RaceLookup.getRace(player.getEntityWorld(), raceId);
-        if(race == null) {
-            String key = target.named() ? "command.%s.race.set.target.fail" : "command.%s.race.set.fail";
-            context.getSource().sendMessage(Text.translatable(key.formatted(MiddleEarth.MOD_ID), raceId.toString()).withColor(ColorsME.WARNING.color));
-            return 0;
-        }
+        if(race == null)
+            return sendWarning(context.getSource(), new CommandTarget(player, false), "race.set.fail", raceId.toString());
         RaceUtil.updateRace(player, race);
-        MutableText raceName = race.getFullName().copyContentOnly().withColor(RACE_COLOR);
-        player.sendMessage(Text.translatable("command.%s.race.set.success".formatted(MiddleEarth.MOD_ID), raceName).withColor(ColorsME.SUCCESS.color));
-        if(target.named())
-            context.getSource().sendMessage(Text.translatable("command.%s.race.set.target.success".formatted(MiddleEarth.MOD_ID), player.getName(), raceName).withColor(ColorsME.SUCCESS.color));
-        return 0;
+        return sendChanged(context.getSource(), target, "race.set.success", coloredName(race));
     }
 
     private static int resetRace(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        ServerPlayerEntity player = target.player();
-        RaceUtil.updateRace(player, null);
-        player.sendMessage(Text.translatable("command.%s.race.reset.success".formatted(MiddleEarth.MOD_ID)).withColor(ColorsME.SUCCESS.color));
-        if(target.named())
-            context.getSource().sendMessage(Text.translatable("command.%s.race.reset.target.success".formatted(MiddleEarth.MOD_ID), player.getName()).withColor(ColorsME.SUCCESS.color));
-        return 0;
+        RaceUtil.updateRace(target.player(), null);
+        return sendChanged(context.getSource(), target, "race.reset.success");
+    }
+
+    private static Text coloredName(Race race) {
+        return race.getFullName().copyContentOnly().withColor(RACE_COLOR);
     }
 }

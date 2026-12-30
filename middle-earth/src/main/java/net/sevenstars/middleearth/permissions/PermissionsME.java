@@ -16,20 +16,19 @@ public class PermissionsME {
         return Permissions.check(player, node("map-teleport"), DEFAULT_LEVEL);
     }
 
-    public static Predicate<ServerCommandSource> command(String command, String... action) {
-        return Permissions.require(commandNode(command, action), DEFAULT_LEVEL);
+    public static Predicate<ServerCommandSource> command(String... path) {
+        return Permissions.require(commandNode(path), DEFAULT_LEVEL);
     }
 
     // Needed on top of the plain node to name another player
     // Not ".others", LuckPerms grants everything below a granted node
-    public static Predicate<ServerCommandSource> commandForOthers(String command, String... action) {
-        return command(command, action)
-                .and(Permissions.require(commandNode(command, action) + "-others", DEFAULT_LEVEL));
+    public static Predicate<ServerCommandSource> commandForOthers(String... path) {
+        return command(path)
+                .and(Permissions.require(commandNode(path) + "-others", DEFAULT_LEVEL));
     }
 
-    private static String commandNode(String command, String... action) {
-        String node = node("command." + command);
-        return action.length == 0 ? node : node + "." + String.join(".", action);
+    private static String commandNode(String... path) {
+        return node("command." + String.join(".", path));
     }
 
     private static String node(String path) {

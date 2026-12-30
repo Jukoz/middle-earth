@@ -626,18 +626,17 @@ public class TranslationEntries {
 
             put(of(LangCategory.COMMAND, "race.set.success"), "Your race is set to %s");
             put(of(LangCategory.COMMAND, "race.set.fail"), "Failed to set race to %s");
-            put(of(LangCategory.COMMAND, "race.set.target.success"), "%s race is set to %s");
-            put(of(LangCategory.COMMAND, "race.set.target.fail"), "Failed to set race to %s");
+            put(of(LangCategory.COMMAND, "race.set.success.player"), "%s race is set to %s");
 
             put(of(LangCategory.COMMAND, "race.get.success"), "Your race is %s");
             put(of(LangCategory.COMMAND, "race.get.fail"), "You don't have a race");
-            put(of(LangCategory.COMMAND, "race.get.target.success"), "%s race is %s");
-            put(of(LangCategory.COMMAND, "race.get.target.fail"), "%s don't have a race");
+            put(of(LangCategory.COMMAND, "race.get.success.player"), "%s race is %s");
+            put(of(LangCategory.COMMAND, "race.get.fail.player"), "%s don't have a race");
 
             put(of(LangCategory.COMMAND, "race.reset.success"), "Your race is reset");
             put(of(LangCategory.COMMAND, "race.reset.fail"), "Failed to reset your race");
-            put(of(LangCategory.COMMAND, "race.reset.target.success"), "%s race is reset");
-            put(of(LangCategory.COMMAND, "race.reset.target.fail"), "Failed to reset race for %s");
+            put(of(LangCategory.COMMAND, "race.reset.success.player"), "%s race is reset");
+            put(of(LangCategory.COMMAND, "race.reset.fail.player"), "Failed to reset race for %s");
 
             put(of(LangCategory.COMMAND, "back_attachment.success"), "Back Attachment successfully applied, ");
             put(of(LangCategory.COMMAND, "back_attachment.fail"), "Failed to apply Back Attachment.");

@@ -9,7 +9,6 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandTarget;
 import net.sevenstars.middleearth.network.packets.server2client.PacketForceOnboardingScreen;
 import net.sevenstars.middleearth.permissions.PermissionsME;
@@ -20,7 +19,7 @@ import net.sevenstars.middleearth.utils.ColorsME;
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.PLAYER;
-import static net.sevenstars.middleearth.commands.CommandUtils.commandGroup;
+import static net.sevenstars.middleearth.commands.CommandUtils.command;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
 
@@ -30,13 +29,12 @@ public class CommandOnboarding {
     private static final String TRY = "try";
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [TRY OPEN]
-        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(commandGroup(dispatcher, ONBOARDING_BASE_COMMAND)
-                        .then(literal(TRY).requires(PermissionsME.command(ONBOARDING_BASE_COMMAND, TRY))
-                        .then(literal(OPEN)
+        command(dispatcher, ONBOARDING_BASE_COMMAND, literal(TRY)
+                .then(literal(OPEN)
                         .executes(forPlayer(CommandOnboarding::tryOpen))
-                        .then(argument(PLAYER, EntityArgumentType.player()).requires(PermissionsME.commandForOthers(ONBOARDING_BASE_COMMAND, TRY))
-                        .executes(forPlayer(CommandOnboarding::tryOpen)))))));
+                        .then(argument(PLAYER, EntityArgumentType.player())
+                                .requires(PermissionsME.commandForOthers(ONBOARDING_BASE_COMMAND, TRY))
+                                .executes(forPlayer(CommandOnboarding::tryOpen)))));
 
         // [OPEN]
         playerCommand(dispatcher, ONBOARDING_BASE_COMMAND, literal(OPEN).executes(forPlayer(CommandOnboarding::open)));

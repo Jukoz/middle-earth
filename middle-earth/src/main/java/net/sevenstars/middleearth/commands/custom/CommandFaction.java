@@ -12,7 +12,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandTarget;
 import net.sevenstars.middleearth.commands.suggestions.AllAvailableSpawnSuggestionProvider;
 import net.sevenstars.middleearth.commands.suggestions.FactionSuggestionProvider;
@@ -24,12 +23,11 @@ import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
 import org.jetbrains.annotations.Nullable;
 
 import static net.minecraft.server.command.CommandManager.*;
-import static net.sevenstars.middleearth.commands.CommandUtils.commandGroup;
+import static net.sevenstars.middleearth.commands.CommandUtils.command;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
 import static net.sevenstars.middleearth.commands.CommandUtils.message;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
@@ -60,12 +58,10 @@ public class CommandFaction {
                                 .executes(forPlayer((context, target) -> joinFaction(context, target, IdentifierArgumentType.getIdentifier(context, SPAWN_ID)))))));
 
         // [GET BANNER]
-        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(commandGroup(dispatcher, FACTION_BASE_COMMAND)
-                    .then(literal(BANNER).requires(PermissionsME.command(FACTION_BASE_COMMAND, BANNER))
-                    .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
-                    .suggests(new FactionSuggestionProvider())
-                    .executes(CommandFaction::getBanner)))));
+        command(dispatcher, FACTION_BASE_COMMAND, literal(BANNER)
+                .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
+                        .suggests(new FactionSuggestionProvider())
+                        .executes(CommandFaction::getBanner)));
     }
 
     private static int getBanner(CommandContext<ServerCommandSource> context) {

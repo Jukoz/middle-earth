@@ -24,10 +24,10 @@ import net.sevenstars.middleearth.utils.ColorsME;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
+import static net.sevenstars.middleearth.commands.CommandUtils.PLAYER;
 
 public class CommandInformation {
     private static final String INFO_BASE_COMMAND = "info";
-    private static final String PLAYER = "player";
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [INFO]
@@ -75,7 +75,7 @@ public class CommandInformation {
         if(race != null)
             context.getSource().sendMessage(Text.literal("Race : ").append(Text.translatable(race.getTranslatableKey())));
         else
-            context.getSource().sendMessage(Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
+            context.getSource().sendMessage(Text.translatable("command.%s.race.get.fail.player".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
 
         Faction faction =  PlayerDataService.getPlayerFaction(targettedPlayer, targettedPlayer.getEntityWorld());
         if(faction != null)

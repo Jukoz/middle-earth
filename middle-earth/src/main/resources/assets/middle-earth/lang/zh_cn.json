@@ -13078,18 +13078,17 @@
 
   "command.middle-earth.race.set.success": "你的种族已设为%s",
   "command.middle-earth.race.set.fail": "尝试将种族设为%s时失败了",
-  "command.middle-earth.race.set.target.success": "%s的种族已设为%s",
-  "command.middle-earth.race.set.target.fail": "尝试将种族设为%s时失败了",
+  "command.middle-earth.race.set.success.player": "%s的种族已设为%s",
 
   "command.middle-earth.race.get.success": "你当前的种族是%s",
   "command.middle-earth.race.get.fail": "你并不属于任一种族",
-  "command.middle-earth.race.get.target.success": "%s当前的种族是%s",
-  "command.middle-earth.race.get.target.fail": "%s并不属于任一种族",
+  "command.middle-earth.race.get.success.player": "%s当前的种族是%s",
+  "command.middle-earth.race.get.fail.player": "%s并不属于任一种族",
 
   "command.middle-earth.race.reset.success": "你的种族已重置",
   "command.middle-earth.race.reset.fail": "尝试重置你的种族时失败了",
-  "command.middle-earth.race.reset.target.success": "%s的种族已重置",
-  "command.middle-earth.race.reset.target.fail": "尝试重置%s的种族时失败了",
+  "command.middle-earth.race.reset.success.player": "%s的种族已重置",
+  "command.middle-earth.race.reset.fail.player": "尝试重置%s的种族时失败了",
 
   "command.middle-earth.back_attachment.success": "已成功加装背部附件，",
   "command.middle-earth.back_attachment.fail": "尝试加装背部附件时失败了。",

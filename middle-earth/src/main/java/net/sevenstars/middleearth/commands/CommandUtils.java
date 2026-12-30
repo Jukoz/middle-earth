@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.commands;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -38,19 +39,6 @@ public class CommandUtils {
         }
     }
 
-    // Brigadier keeps the first requirement when commands merge, so the actions below check their own
-    public static LiteralArgumentBuilder<ServerCommandSource> commandGroup(CommandDispatcher<ServerCommandSource> dispatcher, String command) {
-        return literal(command).requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, command));
-    }
-
-    public static RequiredArgumentBuilder<ServerCommandSource, EntitySelector> playerGroup(CommandDispatcher<ServerCommandSource> dispatcher, String command) {
-        return argument(PLAYER, EntityArgumentType.player()).requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, command, PLAYER));
-    }
-
-    private static Predicate<ServerCommandSource> canUseAnyUnder(CommandDispatcher<ServerCommandSource> dispatcher, String... path) {
-        return source -> dispatcher.findNode(List.of(path)).getChildren().stream().anyMatch(child -> child.canUse(source));
-    }
-
     // For a named player the key gets ".player" and their name comes first
     public static Text message(ColorsME color, CommandTarget target, String key, Object... args) {
         String fullKey = "command.%s.%s".formatted(MiddleEarth.MOD_ID, key);
@@ -58,6 +46,19 @@ public class CommandUtils {
                 ? Text.translatable(fullKey + ".player", ArrayUtils.addFirst(args, target.player().getName()))
                 : Text.translatable(fullKey, args);
         return text.withColor(color.color);
+    }
+
+    // A named player hears about it too
+    public static int sendChanged(ServerCommandSource source, CommandTarget target, String key, Object... args) {
+        source.sendMessage(message(ColorsME.SUCCESS, target, key, args));
+        if(target.named())
+            target.player().sendMessage(message(ColorsME.SUCCESS, new CommandTarget(target.player(), false), key, args));
+        return 1;
+    }
+
+    public static int sendWarning(ServerCommandSource source, CommandTarget target, String key, Object... args) {
+        source.sendMessage(message(ColorsME.WARNING, target, key, args));
+        return 0;
     }
 
     public interface PlayerAction {
@@ -74,14 +75,36 @@ public class CommandUtils {
         };
     }
 
-    // The same tree directly under the command and after a player, executed through forPlayer
-    // then() builds the tree right away, so each copy keeps its own requirement
-    public static void playerCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
-        String action = tree.getLiteral();
+    // The permission node comes from the command and the tree's literal
+    public static void command(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
                 .then(commandGroup(dispatcher, baseCommand)
-                        .then(tree.requires(PermissionsME.command(baseCommand, action)))
+                        .then(tree.requires(PermissionsME.command(baseCommand, tree.getLiteral())))));
+    }
+
+    // The same tree directly under the command and after a player, executed through forPlayer
+    public static void playerCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
+        command(dispatcher, baseCommand, tree);
+        afterPlayer(dispatcher, baseCommand, tree, PermissionsME.commandForOthers(baseCommand, tree.getLiteral()));
+    }
+
+    public static void afterPlayer(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, ArgumentBuilder<ServerCommandSource, ?> tree, Predicate<ServerCommandSource> permission) {
+        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
+                .then(commandGroup(dispatcher, baseCommand)
                         .then(playerGroup(dispatcher, baseCommand)
-                                .then(tree.requires(PermissionsME.commandForOthers(baseCommand, action))))));
+                                .then(tree.requires(permission)))));
+    }
+
+    // Brigadier keeps the first requirement when commands merge, so the actions below check their own
+    private static LiteralArgumentBuilder<ServerCommandSource> commandGroup(CommandDispatcher<ServerCommandSource> dispatcher, String command) {
+        return literal(command).requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, command));
+    }
+
+    private static RequiredArgumentBuilder<ServerCommandSource, EntitySelector> playerGroup(CommandDispatcher<ServerCommandSource> dispatcher, String command) {
+        return argument(PLAYER, EntityArgumentType.player()).requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, command, PLAYER));
+    }
+
+    private static Predicate<ServerCommandSource> canUseAnyUnder(CommandDispatcher<ServerCommandSource> dispatcher, String... path) {
+        return source -> dispatcher.findNode(List.of(path)).getChildren().stream().anyMatch(child -> child.canUse(source));
     }
 }

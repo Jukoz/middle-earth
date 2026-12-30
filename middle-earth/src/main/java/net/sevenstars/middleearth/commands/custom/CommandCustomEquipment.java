@@ -6,7 +6,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.component.type.DyedColorComponent;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.suggestions.AllBackAttachmentsSuggestionProvider;
 import net.sevenstars.middleearth.commands.suggestions.AllHelmetAttachmentsSuggestionProvider;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
@@ -19,7 +18,6 @@ import net.sevenstars.middleearth.item.items.armor.HelmetAttachmentItem;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsStatesME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
-import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.item.ItemStack;
@@ -32,7 +30,7 @@ import java.util.Locale;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
-import static net.sevenstars.middleearth.commands.CommandUtils.commandGroup;
+import static net.sevenstars.middleearth.commands.CommandUtils.command;
 
 public class CommandCustomEquipment {
     private static final String EQUIPMENT = "equipment";
@@ -42,20 +40,15 @@ public class CommandCustomEquipment {
     private static final String HELMENT_ATTACHMENT_VALUE = "helmet_attachment_value";
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
+        command(dispatcher, EQUIPMENT, literal(BACK_ATTACHMENT)
+                .then(argument(BACK_ATTACHMENT_VALUE, StringArgumentType.string())
+                        .suggests(new AllBackAttachmentsSuggestionProvider())
+                        .executes(CommandCustomEquipment::setBackAttachment)));
 
-        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(commandGroup(dispatcher, EQUIPMENT)
-                    .then(literal(BACK_ATTACHMENT).requires(PermissionsME.command(EQUIPMENT, BACK_ATTACHMENT))
-                        .then(argument(BACK_ATTACHMENT_VALUE, StringArgumentType.string())
-                                .suggests(new AllBackAttachmentsSuggestionProvider())
-                                .executes(CommandCustomEquipment::setBackAttachment)))));
-
-        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(commandGroup(dispatcher, EQUIPMENT)
-                    .then(literal(HELMET_ATTACHMENT).requires(PermissionsME.command(EQUIPMENT, HELMET_ATTACHMENT))
-                        .then(argument(HELMENT_ATTACHMENT_VALUE, StringArgumentType.string())
-                                .suggests(new AllHelmetAttachmentsSuggestionProvider())
-                                .executes(CommandCustomEquipment::setHelmetAttachment)))));
+        command(dispatcher, EQUIPMENT, literal(HELMET_ATTACHMENT)
+                .then(argument(HELMENT_ATTACHMENT_VALUE, StringArgumentType.string())
+                        .suggests(new AllHelmetAttachmentsSuggestionProvider())
+                        .executes(CommandCustomEquipment::setHelmetAttachment)));
     }
 
     private static int setBackAttachment(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
