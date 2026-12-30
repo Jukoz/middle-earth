@@ -8,6 +8,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
+import net.sevenstars.middleearth.datageneration.content.RegionNames;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.regions.Region;
@@ -133,8 +134,11 @@ public class LanguageProvider extends FabricLanguageProvider {
         }
 
         Region.ALL.forEach(region -> {
-            translationBuilder.add(region.nameKey(), region.englishName());
-            translationBuilder.add(region.subtitleKey(), region.englishSubtitle());
+            RegionNames.Name english = RegionNames.ENGLISH.get(region.id());
+            if (english == null)
+                throw new IllegalStateException("No English name for region " + region.id());
+            translationBuilder.add(region.nameKey(), english.name());
+            translationBuilder.add(region.subtitleKey(), english.subtitle());
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);

@@ -48,20 +48,20 @@ public class CommandInformation {
 
         Race race =  PlayerDataService.getPlayerRace(source, source.getEntityWorld());
         if(race != null)
-            source.sendMessage(Text.literal("Race : ").append(Text.translatable(race.getTranslatableKey())));
+            source.sendMessage(Text.translatable("command.%s.info.race".formatted(MiddleEarth.MOD_ID), Text.translatable(race.getTranslatableKey())));
 
         Faction faction =  PlayerDataService.getPlayerFaction(source, source.getEntityWorld());
         if(faction != null)
-            source.sendMessage(Text.literal("Faction : ").append(faction.getFullName()));
+            source.sendMessage(Text.translatable("command.%s.info.faction".formatted(MiddleEarth.MOD_ID), faction.getFullName()));
 
         SpawnData spawnData =  PlayerDataService.getPlayerSpawnData(source, source.getEntityWorld());
         if(spawnData != null){
-            source.sendMessage(Text.literal("Middle-earth Spawn : ").append(spawnData.getFullName()));
+            source.sendMessage(Text.translatable("command.%s.info.spawn".formatted(MiddleEarth.MOD_ID), spawnData.getFullName()));
         }
 
         BlockPos origin = PlayerDataService.getOrigin(source);
         if(origin != null){
-            source.sendMessage(Text.literal("Origin : ").append(Text.translatable("flat_world_preset.minecraft.overworld")).append(" " + origin.toShortString()));
+            source.sendMessage(Text.translatable("command.%s.info.origin".formatted(MiddleEarth.MOD_ID), origin.getX(), origin.getY(), origin.getZ()));
         }
         return 0;
     }
@@ -73,13 +73,13 @@ public class CommandInformation {
 
         Race race =  PlayerDataService.getPlayerRace(targettedPlayer, targettedPlayer.getEntityWorld());
         if(race != null)
-            context.getSource().sendMessage(Text.literal("Race : ").append(Text.translatable(race.getTranslatableKey())));
+            context.getSource().sendMessage(Text.translatable("command.%s.info.race".formatted(MiddleEarth.MOD_ID), Text.translatable(race.getTranslatableKey())));
         else
             context.getSource().sendMessage(Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
 
         Faction faction =  PlayerDataService.getPlayerFaction(targettedPlayer, targettedPlayer.getEntityWorld());
         if(faction != null)
-            context.getSource().sendMessage(Text.literal("Faction : ").append(faction.getFullName()));
+            context.getSource().sendMessage(Text.translatable("command.%s.info.faction".formatted(MiddleEarth.MOD_ID), faction.getFullName()));
         else
             context.getSource().sendMessage(Text.translatable("command.%s.get.faction.no_faction.player".formatted(MiddleEarth.MOD_ID), targettedPlayer.getName()).withColor(ColorsME.WARNING.color));
         return 0;

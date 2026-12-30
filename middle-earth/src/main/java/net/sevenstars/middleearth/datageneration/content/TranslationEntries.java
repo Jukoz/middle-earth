@@ -649,6 +649,16 @@ public class TranslationEntries {
 
             put(of(LangCategory.COMMAND, "config.reload.success"), "Reloaded Middle-earth %s config.");
             put(of(LangCategory.COMMAND, "config.reload.fail"), "Couldn't read all of the Middle-earth %s config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.reload.no_permission"), "Reloading Middle-earth SERVER config requires OP.");
+            put(of(LangCategory.COMMAND, "config.reset.success.both"), "Reset Middle-earth CLIENT and SERVER configs.");
+            put(of(LangCategory.COMMAND, "config.reset.success.server"), "Reset Middle-earth SERVER config.");
+            put(of(LangCategory.COMMAND, "config.reset.success.client"), "Reset Middle-earth CLIENT config (server config requires OP).");
+            put(of(LangCategory.COMMAND, "config.reset.no_permission"), "Resetting Middle-earth SERVER config requires OP.");
+
+            put(of(LangCategory.COMMAND, "info.race"), "Race : %s");
+            put(of(LangCategory.COMMAND, "info.faction"), "Faction : %s");
+            put(of(LangCategory.COMMAND, "info.spawn"), "Middle-earth Spawn : %s");
+            put(of(LangCategory.COMMAND, "info.origin"), "Origin : Overworld %s, %s, %s");
 
             put(of(LangCategory.COMMAND, "locate_biome.not_in_middle_earth"), "This only works in Middle-earth.");
             put(of(LangCategory.COMMAND, "locate_biome.not_on_map"), "%s is not on the Middle-earth map (it comes from height, water or caves). Use /locate biome instead.");
@@ -698,6 +708,8 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "structure_manager.label_enable_status"), "Enabled : %s");
             put(of(LangCategory.UI, "structure_manager.button_kill_all"), "Kill All");
             put(of(LangCategory.UI, "structure_manager.button_spawn_all"), "Spawn All");
+            put(of(LangCategory.UI, "structure_manager.button_show_all"), "Show all");
+            put(of(LangCategory.UI, "structure_manager.button_respawn_all"), "Respawn all");
 
             put(of(LangCategory.SCREEN, "faction_selection_screen"), "Faction Selection");
             put(of(LangCategory.SCREEN, "button.faction_randomizer"), "Randomize Faction");
