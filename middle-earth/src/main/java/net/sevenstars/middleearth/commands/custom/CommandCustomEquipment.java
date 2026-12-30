@@ -19,6 +19,7 @@ import net.sevenstars.middleearth.item.items.armor.HelmetAttachmentItem;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsStatesME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.item.ItemStack;
@@ -31,7 +32,7 @@ import java.util.Locale;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
-import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
+import static net.sevenstars.middleearth.commands.CommandUtils.commandGroup;
 
 public class CommandCustomEquipment {
     private static final String EQUIPMENT = "equipment";
@@ -43,15 +44,15 @@ public class CommandCustomEquipment {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(opLiteral(EQUIPMENT)
-                    .then(literal(BACK_ATTACHMENT)
+                .then(commandGroup(dispatcher, EQUIPMENT)
+                    .then(literal(BACK_ATTACHMENT).requires(PermissionsME.command(EQUIPMENT, BACK_ATTACHMENT))
                         .then(argument(BACK_ATTACHMENT_VALUE, StringArgumentType.string())
                                 .suggests(new AllBackAttachmentsSuggestionProvider())
                                 .executes(CommandCustomEquipment::setBackAttachment)))));
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(opLiteral(EQUIPMENT)
-                    .then(literal(HELMET_ATTACHMENT)
+                .then(commandGroup(dispatcher, EQUIPMENT)
+                    .then(literal(HELMET_ATTACHMENT).requires(PermissionsME.command(EQUIPMENT, HELMET_ATTACHMENT))
                         .then(argument(HELMENT_ATTACHMENT_VALUE, StringArgumentType.string())
                                 .suggests(new AllHelmetAttachmentsSuggestionProvider())
                                 .executes(CommandCustomEquipment::setHelmetAttachment)))));

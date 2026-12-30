@@ -12,6 +12,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandTarget;
 import net.sevenstars.middleearth.network.packets.server2client.PacketForceOnboardingScreen;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.utils.ColorsME;
@@ -19,8 +20,8 @@ import net.sevenstars.middleearth.utils.ColorsME;
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.PLAYER;
+import static net.sevenstars.middleearth.commands.CommandUtils.commandGroup;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
-import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
 
 public class CommandOnboarding {
@@ -30,11 +31,11 @@ public class CommandOnboarding {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [TRY OPEN]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(opLiteral(ONBOARDING_BASE_COMMAND)
-                        .then(literal(TRY)
+                .then(commandGroup(dispatcher, ONBOARDING_BASE_COMMAND)
+                        .then(literal(TRY).requires(PermissionsME.command(ONBOARDING_BASE_COMMAND, TRY))
                         .then(literal(OPEN)
                         .executes(forPlayer(CommandOnboarding::tryOpen))
-                        .then(argument(PLAYER, EntityArgumentType.player())
+                        .then(argument(PLAYER, EntityArgumentType.player()).requires(PermissionsME.commandForOthers(ONBOARDING_BASE_COMMAND, TRY))
                         .executes(forPlayer(CommandOnboarding::tryOpen)))))));
 
         // [OPEN]

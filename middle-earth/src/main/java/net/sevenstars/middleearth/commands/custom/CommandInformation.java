@@ -19,11 +19,11 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
-import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
 
 public class CommandInformation {
     private static final String INFO_BASE_COMMAND = "info";
@@ -32,8 +32,8 @@ public class CommandInformation {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [INFO]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(opLiteral(INFO_BASE_COMMAND)
-                .then(argument(PLAYER, EntityArgumentType.player()) // With Player Target
+                .then(literal(INFO_BASE_COMMAND).requires(PermissionsME.command(INFO_BASE_COMMAND))
+                .then(argument(PLAYER, EntityArgumentType.player()).requires(PermissionsME.commandForOthers(INFO_BASE_COMMAND)) // With Player Target
                     .executes(CommandInformation::getTargetInfo))
                 .executes(CommandInformation::getInfo)));
     }

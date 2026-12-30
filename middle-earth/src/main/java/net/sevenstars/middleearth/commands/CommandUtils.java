@@ -3,8 +3,10 @@ package net.sevenstars.middleearth.commands;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.command.EntitySelector;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -12,10 +14,12 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
@@ -34,9 +38,17 @@ public class CommandUtils {
         }
     }
 
-    // The root stays open for the config command, so every other command under it needs this
-    public static LiteralArgumentBuilder<ServerCommandSource> opLiteral(String name) {
-        return literal(name).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK));
+    // Brigadier keeps the first requirement when commands merge, so the actions below check their own
+    public static LiteralArgumentBuilder<ServerCommandSource> commandGroup(CommandDispatcher<ServerCommandSource> dispatcher, String command) {
+        return literal(command).requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, command));
+    }
+
+    public static RequiredArgumentBuilder<ServerCommandSource, EntitySelector> playerGroup(CommandDispatcher<ServerCommandSource> dispatcher, String command) {
+        return argument(PLAYER, EntityArgumentType.player()).requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, command, PLAYER));
+    }
+
+    private static Predicate<ServerCommandSource> canUseAnyUnder(CommandDispatcher<ServerCommandSource> dispatcher, String... path) {
+        return source -> dispatcher.findNode(List.of(path)).getChildren().stream().anyMatch(child -> child.canUse(source));
     }
 
     // For a named player the key gets ".player" and their name comes first
@@ -63,10 +75,13 @@ public class CommandUtils {
     }
 
     // The same tree directly under the command and after a player, executed through forPlayer
+    // then() builds the tree right away, so each copy keeps its own requirement
     public static void playerCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
+        String action = tree.getLiteral();
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(opLiteral(baseCommand)
-                        .then(tree)
-                        .then(argument(PLAYER, EntityArgumentType.player()).then(tree))));
+                .then(commandGroup(dispatcher, baseCommand)
+                        .then(tree.requires(PermissionsME.command(baseCommand, action)))
+                        .then(playerGroup(dispatcher, baseCommand)
+                                .then(tree.requires(PermissionsME.commandForOthers(baseCommand, action))))));
     }
 }

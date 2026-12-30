@@ -91,6 +91,30 @@ All of our content is under the **ARR** license (**All Right Reserved**), meanin
 
 -----
 
+## Server permissions
+Commands can be handed out without OP through any permission mod that supports the Fabric Permissions API, such as LuckPerms. Without one, or when a node isn't set, OP level 2 is required.
+
+| Node | Allows |
+|---|---|
+| `middle-earth.map-teleport` | Teleporting from the map |
+| `middle-earth.command.faction.get` / `.clear` / `.join` | `/middle_earth faction get`, `clear`, `join` |
+| `middle-earth.command.faction.banner` | `/middle_earth faction banner` |
+| `middle-earth.command.race.get` / `.set` / `.reset` | `/middle_earth race get`, `set`, `reset` |
+| `middle-earth.command.spawn.get` / `.set` / `.reset` / `.tp` | `/middle_earth spawn get`, `set`, `reset`, `tp` |
+| `middle-earth.command.onboarding.open` / `.try` | `/middle_earth onboarding open`, `try open` |
+| `middle-earth.command.info` | `/middle_earth info` |
+| `middle-earth.command.tp.to` | `/middle_earth tp to <spawn>` |
+| `middle-earth.command.tp.location` | `/middle_earth tp <player> <location>`, for any player |
+| `middle-earth.command.locate.biome` | `/middle_earth locate biome` |
+| `middle-earth.command.equipment.back_attachment` / `.helmet_attachment` | `/middle_earth equipment back_attachment`, `helmet_attachment` |
+| `middle-earth.command.config.reload` / `.reset` | Reloading or resetting the server config. Players can always do this for their own client config |
+
+`faction get`, `clear` and `join`, along with everything under `race`, `spawn`, `onboarding`, `info` and `tp to`, only work on yourself. To use them on other players, also grant the same node with `-others` added, such as `middle-earth.command.faction.join-others`.
+
+`middle-earth.command.*` grants every command, including the `-others` ones.
+
+-----
+
 ## Contribution
 ### Contributing to the source code
 If you want to help us, please join our [Discord server][discord].

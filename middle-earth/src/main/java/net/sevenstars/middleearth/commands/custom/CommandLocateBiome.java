@@ -27,6 +27,7 @@ import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandUtils;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.commands.suggestions.MapBiomeSuggestionProvider;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.sevenstars.middleearth.world.map.MapBiomeLocator;
@@ -44,8 +45,8 @@ public class CommandLocateBiome {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         dispatcher.register(CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .then(CommandUtils.opLiteral(LOCATE)
-                .then(CommandManager.literal(BIOME)
+                .then(CommandUtils.commandGroup(dispatcher, LOCATE)
+                .then(CommandManager.literal(BIOME).requires(PermissionsME.command(LOCATE, BIOME))
                 .then(CommandManager.argument(BIOME, IdentifierArgumentType.identifier())
                 .suggests(new MapBiomeSuggestionProvider())
                 .executes(CommandLocateBiome::run)))));

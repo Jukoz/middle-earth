@@ -15,6 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandUtils;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
@@ -24,9 +25,9 @@ public class CommandDimensionTeleport {
     private static final String LOCATION = "location";
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         dispatcher.register(CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .then(CommandUtils.opLiteral(TP)
-                .then(CommandManager.argument(PLAYER, EntityArgumentType.player())
-                .then(CommandManager.argument(LOCATION, Vec3ArgumentType.vec3())
+                .then(CommandUtils.commandGroup(dispatcher, TP)
+                .then(CommandUtils.playerGroup(dispatcher, TP)
+                .then(CommandManager.argument(LOCATION, Vec3ArgumentType.vec3()).requires(PermissionsME.command(TP, LOCATION))
                 .executes(CommandDimensionTeleport::run)))));
     }
 

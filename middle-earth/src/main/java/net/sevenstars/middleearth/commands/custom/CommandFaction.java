@@ -24,13 +24,14 @@ import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
 import org.jetbrains.annotations.Nullable;
 
 import static net.minecraft.server.command.CommandManager.*;
+import static net.sevenstars.middleearth.commands.CommandUtils.commandGroup;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
 import static net.sevenstars.middleearth.commands.CommandUtils.message;
-import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
 
 public class CommandFaction {
@@ -60,8 +61,8 @@ public class CommandFaction {
 
         // [GET BANNER]
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(opLiteral(FACTION_BASE_COMMAND)
-                    .then(literal(BANNER)
+                .then(commandGroup(dispatcher, FACTION_BASE_COMMAND)
+                    .then(literal(BANNER).requires(PermissionsME.command(FACTION_BASE_COMMAND, BANNER))
                     .then(argument(FACTION_ID, IdentifierArgumentType.identifier())
                     .suggests(new FactionSuggestionProvider())
                     .executes(CommandFaction::getBanner)))));
