@@ -36,7 +36,8 @@ public class CommandDimensionTeleport {
 
         ServerPlayerEntity targettedPlayer = EntityArgumentType.getPlayer(context, PLAYER);
 
-        DimensionRegistryME.teleportPlayerToMe(targettedPlayer, coordinates.toCenterPos(), true, false);
+        DimensionRegistryME.teleportPlayerToMe(targettedPlayer, coordinates.toCenterPos());
+        DimensionRegistryME.setRespawnPoint(targettedPlayer, coordinates);
         MutableText sourceText = Text.translatable("commands.teleport.success.location.single", targettedPlayer.getName(), coordinates.getX(), coordinates.getY(), coordinates.getZ());
         context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
         return 1;
