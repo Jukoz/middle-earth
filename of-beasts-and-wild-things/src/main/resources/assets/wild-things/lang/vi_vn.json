@@ -1,0 +1,15 @@
+{
+  "entity.wild-things.deer": "Con nai",
+  "entity.wild-things.pheasant": "Con gà lôi",
+  "entity.wild-things.snail": "Con ốc",
+  "entity.wild-things.swan": "Con thiên nga",
+  "item.wild-things.cooked_swan": "Thiên nga chín",
+  "item.wild-things.cooked_venison": "Thịt nai chín",
+  "item.wild-things.deer_spawn_egg": "Trứng sinh ra Con nai",
+  "item.wild-things.pheasant_spawn_egg": "Trứng sinh ra Con gà lôi",
+  "item.wild-things.raw_swan": "Thiên nga sống",
+  "item.wild-things.raw_venison": "Thịt nai sống",
+  "item.wild-things.snail_spawn_egg": "Trứng sinh ra Con ốc",
+  "item.wild-things.swan_feather": "Lông thiên nga",
+  "item.wild-things.swan_spawn_egg": "Trứng sinh ra Con thiên nga"
+}

@@ -1,0 +1,15 @@
+{
+  "entity.wild-things.deer": "Szarvas",
+  "entity.wild-things.pheasant": "Fácán",
+  "entity.wild-things.snail": "Csiga",
+  "entity.wild-things.swan": "Hattyú",
+  "item.wild-things.cooked_swan": "Sült Hattyúhús",
+  "item.wild-things.cooked_venison": "Sült Őzhús",
+  "item.wild-things.deer_spawn_egg": "Szarvas Idézőtojás",
+  "item.wild-things.pheasant_spawn_egg": "Fácán Idézőtojás",
+  "item.wild-things.raw_swan": "Nyers Hattyúhús",
+  "item.wild-things.raw_venison": "Nyers Őzhús",
+  "item.wild-things.snail_spawn_egg": "Csiga Idézőtojás",
+  "item.wild-things.swan_feather": "Hattyútoll",
+  "item.wild-things.swan_spawn_egg": "Hattyú Idézőtojás"
+}
