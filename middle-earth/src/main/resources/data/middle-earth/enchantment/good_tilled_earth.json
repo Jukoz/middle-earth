@@ -1,4 +1,12 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:true"
+      }
+    }
+  ],
   "anvil_cost": 4,
   "description": {
     "translate": "enchantment.middle-earth.good_tilled_earth"

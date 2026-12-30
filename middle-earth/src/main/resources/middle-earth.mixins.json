@@ -26,7 +26,6 @@
     "FoliagePlacerTypeInvoker",
     "FrogEntityMixin",
     "GrassBlockMixin",
-    "HoeItemMixin",
     "LivingEntityMixin",
     "MobEntityMixin",
     "PigEntityMixin",

@@ -11,7 +11,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
-// Set on farmland by an enchanted hoe, FarmlandBlockMixin adds the properties
+// Set on farmland by an enchanted hoe, FarmlandMarksMixin adds the properties
+// TODO: Galadriel's Gift and Good Tilled Earth are off until the Rings of Power. To bring them back:
+//  - add FarmlandMarksMixin and HoeItemMixin to middle-earth.mixins.json
+//  - remove the load conditions from galadriel_gift.json and good_tilled_earth.json
+//  - for the hoe enchantments, also restore their lines in InscriptionPhrases and tags/enchantment/common.json
 public class FarmlandMarks {
     public static final BooleanProperty LASTING = BooleanProperty.of("lasting");
     public static final BooleanProperty FERTILE = BooleanProperty.of("fertile");
