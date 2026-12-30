@@ -23,7 +23,6 @@ import net.sevenstars.middleearth.features.artisan.recipe.ArtisanRecipe;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class ArtisanTableDisplay extends BasicDisplay {
@@ -81,13 +80,6 @@ public class ArtisanTableDisplay extends BasicDisplay {
 
     private static List<EntryIngredient> getOutputs(ArtisanRecipe recipe) {
         return List.of(EntryIngredients.of(recipe.getOutput()));
-    }
-
-    public static ArtisanTableDisplay of(ArtisanRecipe recipe) {
-        List<EntryIngredient> inputs = EntryIngredients.ofIngredients(recipe.getIngredients());
-        List<EntryIngredient> outputs = Collections.singletonList(EntryIngredients.of(recipe.getOutput()));
-
-        return new ArtisanTableDisplay(inputs, outputs, recipe.category);
     }
 
     public String getCategory() {

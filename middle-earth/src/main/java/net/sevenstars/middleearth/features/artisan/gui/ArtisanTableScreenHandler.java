@@ -35,7 +35,6 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 public class ArtisanTableScreenHandler extends ScreenHandler {
@@ -233,7 +232,7 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
             this.availableRecipes = serverRecipeManager.getAllMatches(RecipesME.ARTISAN_TABLE_SUPPLIER.get(), new MultipleStackRecipeInput(inputs), this.world)
                     .filter(recipe -> {
                         if (!recipe.value().category.equals(currentCategory)) return false;
-                        DispositionType disposition = DispositionType.valueOf(recipe.value().disposition.toUpperCase(Locale.ROOT));
+                        DispositionType disposition = recipe.value().disposition;
                         return disposition == DispositionType.NEUTRAL || disposition == playerDisposition || serverPlayer.isCreative();
                     }).toList();
             ServerPlayNetworking.send(serverPlayer, new ArtisanRecipePacket(this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList()));

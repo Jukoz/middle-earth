@@ -14,6 +14,7 @@ import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.features.artisan.network.ArtisanTableTabPacket;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.render.LightmapTextureManager;
@@ -115,11 +116,16 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
         selectedTab = tabs.get(selectedCategory.getIndex()).getFirst();
     }
 
+    // Relative to the GUI, like titleX and titleY
+    public ScreenRect getTitleArea() {
+        return new ScreenRect(titleX, titleY, textRenderer.getWidth(title), textRenderer.fontHeight);
+    }
+
     @Override
     protected void init() {
         super.init();
         titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
-        titleY -= 1;
+        titleY = 5;
 
         (this.handler).addListener(this);
         // Resizing the window runs this again

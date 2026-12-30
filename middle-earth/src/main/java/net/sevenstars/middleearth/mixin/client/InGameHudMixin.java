@@ -3,13 +3,16 @@ package net.sevenstars.middleearth.mixin.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.sevenstars.middleearth.MiddleEarth;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
 import net.sevenstars.middleearth.client.TrollRiderCamera;
+import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
+import net.minecraft.entity.JumpingMount;
 import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,5 +49,11 @@ public abstract class InGameHudMixin {
     @WrapOperation(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/Perspective;isFirstPerson()Z"))
     private boolean showCrosshairOnTroll(Perspective perspective, Operation<Boolean> original) {
         return original.call(perspective) || TrollRiderCamera.isActive(MinecraftClient.getInstance());
+    }
+
+    // Vanilla already does this; Better Mount HUD only shows the bar while jump is held
+    @ModifyExpressionValue(method = "getCurrentBarType", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;getJumpingMount()Lnet/minecraft/entity/JumpingMount;"))
+    private JumpingMount showBeastCooldown(JumpingMount original) {
+        return this.client.player.getJumpingMount() instanceof AbstractBeastEntity beast && beast.getJumpCooldown() > 0 ? beast : original;
     }
 }

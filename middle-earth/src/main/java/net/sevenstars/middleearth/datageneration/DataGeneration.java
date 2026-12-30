@@ -11,6 +11,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.datageneration.content.EnchantmentFiles;
 import net.sevenstars.middleearth.datageneration.providers.BlockLootTableProvider;
 import net.sevenstars.middleearth.datageneration.providers.DataWorldGenerator;
+import net.sevenstars.middleearth.datageneration.providers.BetterCombatProvider;
 import net.sevenstars.middleearth.datageneration.providers.LanguageProvider;
 import net.sevenstars.middleearth.datageneration.providers.models.BlockModelProvider;
 import net.sevenstars.middleearth.datageneration.providers.models.ItemModelProvider;
@@ -68,6 +69,7 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         pack.addProvider(ArtisanTableGenericArmorRecipeProvider::new);
         pack.addProvider(DataWorldGenerator::new);
         pack.addProvider(LanguageProvider::new);
+        pack.addProvider(BetterCombatProvider::new);
     }
 
     @Override

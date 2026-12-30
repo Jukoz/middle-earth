@@ -50,6 +50,9 @@ public class CustomArmorRenderer implements ArmorRenderer {
 
     static <S extends BipedEntityRenderState> void submit(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, ItemStack stack,
                                                                   Model<? super S> model, S state, BipedEntityModel<BipedEntityRenderState> contextModel, RenderLayer layer, int tint, int batch) {
+        // Better Combat draws the player in first person with only the arms showing
+        if (!contextModel.body.visible) return;
+
         submitPiece(matrices, queue, light, model, state, contextModel, layer, tint, batch);
         if (stack.hasGlint()) {
             submitPiece(matrices, queue, light, model, state, contextModel, RenderLayers.armorEntityGlint(), -1, batch);

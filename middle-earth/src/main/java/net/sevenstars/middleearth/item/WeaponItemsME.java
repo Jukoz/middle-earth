@@ -46,6 +46,7 @@ public class WeaponItemsME {
 
     public static List<Item> spears = new ArrayList<>();
     public static List<Item> shields = new ArrayList<>();
+    public static List<Item> staffs = new ArrayList<>();
 
     //region GENERIC
     public static final Item WOODEN_DAGGER = registerItemWithModel("wooden_dagger",
@@ -1141,7 +1142,7 @@ public class WeaponItemsME {
 
     private static Item registerStaff(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
         Item item = registerItemWithModel(name, factory, settings, true);
-        SimpleBigItemModel.staffs.add(item);
+        staffs.add(item);
         return item;
     }
 

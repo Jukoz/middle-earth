@@ -1,10 +1,7 @@
 package net.sevenstars.middleearth.features.smithing.recipe;
 
-import net.sevenstars.middleearth.features.smithing.SmithingBlocks;
-
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.recipe.*;
 import net.minecraft.recipe.book.RecipeBookCategory;
 import net.minecraft.item.ItemStack;
@@ -15,25 +12,17 @@ import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.World;
 
-import java.util.List;
-
 public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
     protected final Ingredient input;
     protected final ItemStack output;
     protected final int amount;
 
     private IngredientPlacement ingredientPlacement;
-    public static final PacketCodec<ByteBuf, List<String>> STRING_LIST_CODEC =
-            PacketCodecs.STRING.collect(PacketCodecs.toList());
 
     public AnvilShapingRecipe(Ingredient input, ItemStack output, int amount) {
         this.output = output;
         this.input = input;
         this.amount = amount;
-    }
-
-    public ItemStack createIcon() {
-        return new ItemStack(SmithingBlocks.TREATED_ANVIL);
     }
 
     @Override
@@ -108,7 +97,11 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
                     CODEC.INT.fieldOf("amount").forGetter(recipe -> recipe.amount)
             ).apply(instance, AnvilShapingRecipe::new));
 
-            this.packetCodec = PacketCodec.ofStatic(Serializer::write, Serializer::read);
+            this.packetCodec = PacketCodec.tuple(
+                    Ingredient.PACKET_CODEC, recipe -> recipe.input,
+                    ItemStack.PACKET_CODEC, recipe -> recipe.output,
+                    PacketCodecs.INTEGER, recipe -> recipe.amount,
+                    AnvilShapingRecipe::new);
         }
 
         @Override
@@ -119,19 +112,6 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
         @Override
         public PacketCodec<RegistryByteBuf, AnvilShapingRecipe> packetCodec() {
             return this.packetCodec;
-        }
-
-        private static AnvilShapingRecipe read(RegistryByteBuf buf) {
-            Ingredient input = Ingredient.PACKET_CODEC.decode(buf);
-            ItemStack output = ItemStack.PACKET_CODEC.decode(buf);
-            int amount = PacketCodecs.INTEGER.decode(buf);
-            return new AnvilShapingRecipe(input,output, amount);
-        }
-
-        private static void write(RegistryByteBuf buf, AnvilShapingRecipe recipe) {
-            Ingredient.PACKET_CODEC.encode(buf, recipe.input);
-            ItemStack.PACKET_CODEC.encode(buf, recipe.output);
-            PacketCodecs.INTEGER.encode(buf, recipe.amount);
         }
     }
 }

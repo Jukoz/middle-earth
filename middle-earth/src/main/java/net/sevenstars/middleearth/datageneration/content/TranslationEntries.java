@@ -168,6 +168,23 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "tree_feller"), "Tree Feller");
             put(of(LangCategory.ENCHANTMENT, "vantage"), "Vantage");
 
+            // Shown by the Enchantment Descriptions mod
+            put(of(LangCategory.ENCHANTMENT, "ailment_protection.desc"), "Shortens harmful effects.");
+            put(of(LangCategory.ENCHANTMENT, "aule_blessing.desc"), "Hammer blows shape hot metal faster.");
+            put(of(LangCategory.ENCHANTMENT, "bane_of_giants.desc"), "Increases damage against trolls and other giants, and briefly weakens them.");
+            put(of(LangCategory.ENCHANTMENT, "beheading.desc"), "Players you kill drop their head.");
+            put(of(LangCategory.ENCHANTMENT, "celerity.desc"), "Increases attack speed.");
+            put(of(LangCategory.ENCHANTMENT, "first_strike.desc"), "Deals more damage to targets that are almost at full health.");
+            put(of(LangCategory.ENCHANTMENT, "grounded.desc"), "Reduces the knockback you take.");
+            put(of(LangCategory.ENCHANTMENT, "hewing.desc"), "Mines the blocks around the one you break. Sneak to mine only one.");
+            put(of(LangCategory.ENCHANTMENT, "high_step.desc"), "Lets you walk up full blocks.");
+            put(of(LangCategory.ENCHANTMENT, "miner_reach.desc"), "Lets you reach blocks that are further away.");
+            put(of(LangCategory.ENCHANTMENT, "stealthy_trail.desc"), "Enemies notice you from a shorter distance.");
+            put(of(LangCategory.ENCHANTMENT, "stride.desc"), "Increases walking speed.");
+            put(of(LangCategory.ENCHANTMENT, "stalwart.desc"), "Adds extra armor.");
+            put(of(LangCategory.ENCHANTMENT, "tree_feller.desc"), "Cuts down the logs above the one you chop. Sneak to chop only one.");
+            put(of(LangCategory.ENCHANTMENT, "vantage.desc"), "Lets you hit targets that are further away.");
+
             put(of(LangCategory.BLOCK, "potted_beech_sapling"), "Potted Beech Sapling");
             put(of(LangCategory.BLOCK, "potted_chestnut_sapling"), "Potted Chestnut Sapling");
             put(of(LangCategory.BLOCK, "potted_fir_sapling"), "Potted Fir Sapling");

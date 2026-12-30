@@ -1,5 +1,10 @@
 package net.sevenstars.middleearth.common.metal;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.minecraft.item.Item;
@@ -9,6 +14,8 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
+
+import java.util.Locale;
 
 public enum MetalTypes implements StringIdentifiable {
     EMPTY(-1, "empty", null, null, false, 0),
@@ -35,6 +42,12 @@ public enum MetalTypes implements StringIdentifiable {
 
     CHICKEN_NUGGY(14, "chicken_nugget", ResourceItemsME.THERAPOD_NUGGET, ResourceItemsME.PTEROSAUR_NUGGET, false, 11242339),
     ;
+
+    // EMPTY is not a metal, so it is refused
+    public static final Codec<MetalTypes> CODEC = Codec.STRING
+            .xmap(name -> fromValue(name.toLowerCase(Locale.ROOT)), MetalTypes::asString)
+            .validate(metal -> metal == EMPTY ? DataResult.error(() -> "Not a metal") : DataResult.success(metal));
+    public static final PacketCodec<ByteBuf, MetalTypes> PACKET_CODEC = PacketCodecs.codec(CODEC);
 
     public static MetalTypes fromValue(String name) {
         for (MetalTypes metal : MetalTypes.values()) {

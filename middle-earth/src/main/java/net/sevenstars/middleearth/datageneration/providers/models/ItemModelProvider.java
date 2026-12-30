@@ -218,7 +218,7 @@ public class ItemModelProvider extends FabricModelProvider {
 
     public final void registerWeaponBigItemModels(ItemModelGenerator itemModelGenerator, Item item) {
         ItemModel.Unbaked unbakedHand;
-        if (SimpleBigItemModel.staffs.contains(item)){
+        if (WeaponItemsME.staffs.contains(item)){
             unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, CustomItemModels.BIG_WEAPON_STAFF));
         } else {
             unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, CustomItemModels.BIG_WEAPON));

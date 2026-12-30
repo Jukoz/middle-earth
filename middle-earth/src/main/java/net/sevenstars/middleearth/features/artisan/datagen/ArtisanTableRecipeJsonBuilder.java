@@ -26,7 +26,6 @@ import net.minecraft.util.collection.DefaultedList;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -82,7 +81,7 @@ public class ArtisanTableRecipeJsonBuilder implements CraftingRecipeJsonBuilder 
         Advancement.Builder builder = exporter.getAdvancementBuilder().criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeKey)).rewards(AdvancementRewards.Builder.recipe(recipeKey)).criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
         Objects.requireNonNull(builder);
         this.criteria.forEach(builder::criterion);
-        ArtisanRecipe artisanRecipe = new ArtisanRecipe(this.tab, this.output, this.inputs, this.dispositionType.toString().toLowerCase(Locale.ROOT), this.xp);
+        ArtisanRecipe artisanRecipe = new ArtisanRecipe(this.tab, this.output, this.inputs, this.dispositionType, this.xp);
         exporter.accept(recipeKey, artisanRecipe, builder.build(recipeKey.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
     }
 
@@ -94,10 +93,6 @@ public class ArtisanTableRecipeJsonBuilder implements CraftingRecipeJsonBuilder 
     public static ArtisanTableRecipeJsonBuilder createArtisanRecipe(RegistryEntryLookup<Item> registryLookup, RecipeCategory category,
                                                                     ItemStack output, String tab, DispositionType dispositionType) {
         return new ArtisanTableRecipeJsonBuilder(registryLookup, category, output, tab, dispositionType, 0);
-    }
-
-    public static ArtisanTableRecipeJsonBuilder createArtisanRecipe(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, ItemStack output, String tab) {
-        return new ArtisanTableRecipeJsonBuilder(registryLookup, category, output, tab, null, 0);
     }
 
     public ArtisanTableRecipeJsonBuilder input(TagKey<Item> tag) {

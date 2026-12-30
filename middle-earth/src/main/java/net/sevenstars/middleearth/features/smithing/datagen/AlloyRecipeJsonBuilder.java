@@ -5,6 +5,7 @@ import net.minecraft.data.recipe.RecipeExporter;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
+import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.features.smithing.recipe.AlloyingRecipe;
 import net.minecraft.advancement.Advancement;
@@ -28,7 +29,7 @@ public class AlloyRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 
     private final RecipeCategory category;
     private final DefaultedList<Ingredient> inputs = DefaultedList.of();
-    private final String metalOutput;
+    private final MetalTypes metalOutput;
     private final int metalAmount;
     private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
     private String group;
@@ -36,7 +37,7 @@ public class AlloyRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 
     private final RegistryEntryLookup<Item> registryLookup;
 
-    public AlloyRecipeJsonBuilder(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, String metalOutput, int metalAmount, int xp) {
+    public AlloyRecipeJsonBuilder(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, MetalTypes metalOutput, int metalAmount, int xp) {
         this.registryLookup = registryLookup;
         this.category = category;
         this.metalOutput = metalOutput;
@@ -66,15 +67,7 @@ public class AlloyRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
         exporter.accept(recipeKey, alloyRecipeJsonBuilder, builder.build(recipeKey.getValue().withPrefixedPath("recipes/" + this.category.getName() + "/")));
     }
 
-    public String getOutputMetal() {
-        return this.metalOutput;
-    }
-
-    public int getMetalAmount() {
-        return this.metalAmount;
-    }
-
-    public static AlloyRecipeJsonBuilder createAlloyRecipe(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, String output, int amount, int xp) {
+    public static AlloyRecipeJsonBuilder createAlloyRecipe(RegistryEntryLookup<Item> registryLookup, RecipeCategory category, MetalTypes output, int amount, int xp) {
         return new AlloyRecipeJsonBuilder(registryLookup, category, output, amount, xp);
     }
 

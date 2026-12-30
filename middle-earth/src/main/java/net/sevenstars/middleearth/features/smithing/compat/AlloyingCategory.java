@@ -64,7 +64,7 @@ public class AlloyingCategory implements DisplayCategory<AlloyingDisplay> {
         widgets.add(Widgets.createTexturedWidget(TEXTURE,startPoint.x + 106, startPoint.y + 75 - storedLiquid, 211, 76 - storedLiquid, 20, storedLiquid));
 
         widgets.add(Widgets.createLabel(new Point(startPoint.x + 77, startPoint.y + 5),
-                Text.translatable("trim_material." + MiddleEarth.MOD_ID + "." + display.output)));
+                Text.translatable("trim_material." + MiddleEarth.MOD_ID + "." + display.output.asString())));
 
         return widgets;
     }
