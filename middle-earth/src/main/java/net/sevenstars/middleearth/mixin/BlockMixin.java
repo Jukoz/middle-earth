@@ -74,8 +74,12 @@ public abstract class BlockMixin {
     @WrapMethod(method = "getDroppedStacks(Lnet/minecraft/block/BlockState;Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/entity/BlockEntity;Lnet/minecraft/entity/Entity;Lnet/minecraft/item/ItemStack;)Ljava/util/List;")
     private static List<ItemStack> chiselDrops(BlockState state, ServerWorld world, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack tool, Operation<List<ItemStack>> original) {
         if (EnchantmentsME.getLevel(world, EnchantmentsME.CHISELING, tool) > 0) {
-            state = Chiseling.smooth(state);
-            tool = Chiseling.withSilkTouch(world, tool);
+            BlockState smooth = Chiseling.smooth(state);
+            if (smooth != state) {
+                List<ItemStack> drops = original.call(smooth, world, pos, blockEntity, entity, tool);
+                Chiseling.applyFortune(world, tool, drops);
+                return drops;
+            }
         }
         return original.call(state, world, pos, blockEntity, entity, tool);
     }

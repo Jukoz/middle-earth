@@ -5,26 +5,29 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.server.world.ServerWorld;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.features.building.sets.builders.StoneBlockSetBuilder;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class Chiseling {
     private static final Map<Block, Block> SMOOTH_STONES = getSmoothStones();
 
-    // Loot tables only know silk touch
-    public static ItemStack withSilkTouch(World world, ItemStack tool) {
-        ItemStack silkTouchTool = tool.copy();
-        silkTouchTool.addEnchantment(world.getRegistryManager().getEntryOrThrow(Enchantments.SILK_TOUCH), 1);
-        return silkTouchTool;
-    }
-
     public static BlockState smooth(BlockState state) {
         Block smooth = SMOOTH_STONES.get(state.getBlock());
         return smooth == null ? state : smooth.getDefaultState();
+    }
+
+    // This is on purpose because the enchantment is mostly for getting these blocks, there is no reason to make it take a long time
+    public static void applyFortune(ServerWorld world, ItemStack tool, List<ItemStack> drops) {
+        int fortune = EnchantmentsME.getLevel(world, Enchantments.FORTUNE, tool);
+        for (ItemStack drop : drops) {
+            // Same odds as fortune on ores
+            drop.setCount(drop.getCount() * Math.max(1, world.random.nextInt(fortune + 2)));
+        }
     }
 
     private static Map<Block, Block> getSmoothStones() {
