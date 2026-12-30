@@ -11,12 +11,13 @@ import net.minecraft.world.attribute.EnvironmentAttributeTypes;
 import net.minecraft.world.attribute.timeline.Timeline;
 import net.minecraft.world.attribute.timeline.TimelineEntry;
 import net.minecraft.world.attribute.timeline.TrackEvaluator;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.settlement.Duties;
-import net.sevenstars.middleearth.features.npcs.settlement.BedTag.Watch;
 import net.sevenstars.middleearth.features.npcs.settlement.Residents;
+import net.sevenstars.middleearth.features.npcs.settlement.Watch;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -28,9 +29,6 @@ public class NpcSchedule {
     public static final int HOME_RADIUS = 32;
     // Blocks round where it is bound, or a bed at rest, that count as being at it
     private static final int STATION_RADIUS = 2;
-    // Blocks round a station for one who finds somebody standing at it: the room before a station can be a single cell
-    private static final int SHARED_RADIUS = 3;
-    private static final double BESIDE = 1.5;
     // Blocks round its home point in which a fighter takes on an enemy in view, larger on guard. Less than the chase, or it would take back the one it gave up
     private static final int SIGHT_RADIUS = 32;
     public static final int GUARD_SIGHT_RADIUS = 48;
@@ -106,8 +104,8 @@ public class NpcSchedule {
                 yield day.get(time + (identity.npcClass().value().shunsSun() && !lookout ? half : 0) - offset(head));
             }
             case SHIFTS -> {
-                // The second watch is the first half a period later. A watch comes on duty on the hour and goes off late by its bed's offset, so one is always on
-                long shifted = time + (npc.household().watch().orElse(Watch.FIRST) == Watch.SECOND ? half : 0);
+                // The second watch is the first half a period later. A watch comes on duty on the hour and goes off late by its bed's offset, so with both watches kept one is always on
+                long shifted = time + (Residents.getOrAssignWatch((ServerWorld) npc.getEntityWorld(), head) == Watch.SECOND ? half : 0);
                 yield watch.get(shifted) == Activity.WORK ? Activity.WORK : watch.get(shifted - offset(head));
             }
         };
@@ -115,7 +113,7 @@ public class NpcSchedule {
 
     // In hiding, or out of the rain unless it is on guard or works at its stations. Wading is not rain
     public static boolean takesShelter(NpcEntity npc) {
-        return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !npc.duties().doing(Duties.Kind.TRADE, Duties.Kind.TEND) && !onShift(npc);
+        return NpcAlarm.hides(npc) || npc.isBeingRainedOn() && !npc.duties().boundForStation() && !onShift(npc);
     }
 
     // Due in bed. An alarm keeps a commoner up, while a fighter is woken by its target. Nobody rests before they have been to one who fell
@@ -149,22 +147,11 @@ public class NpcSchedule {
                 npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
             return;
         }
-        BlockPos home = NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc) : npc.household().bed().get();
-        int radius = HOME_RADIUS;
         Optional<BlockPos> link = link(npc);
-        if(link.isPresent()) {
-            home = link.get();
-            radius = shared(npc, home) ? SHARED_RADIUS : STATION_RADIUS;
+        BlockPos home = link.orElseGet(() -> NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc) : npc.household().bed().get());
         // A bed that is broken or replaced is not gone to: it wanders round where it was
-        } else if(npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home))
-            radius = STATION_RADIUS;
-        npc.setPositionTarget(home, radius);
-    }
-
-    // Somebody else stands at the link and this one is right beside them: behind them in the way in, not past a wall
-    private static boolean shared(NpcEntity npc, BlockPos link) {
-        return !npc.getEntityWorld().getEntitiesByClass(NpcEntity.class, npc.getBoundingBox().expand(BESIDE), other -> other != npc
-                && other.squaredDistanceTo(npc) < BESIDE * BESIDE && atStation(other, link)).isEmpty();
+        boolean close = link.isPresent() || npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home);
+        npc.setPositionTarget(home, close ? STATION_RADIUS : HOME_RADIUS);
     }
 
     // Inside the ring round its home point, or with none. A guard on its way to a far spot has the ring round its bed as well
@@ -195,11 +182,6 @@ public class NpcSchedule {
         return Optional.of(home);
     }
 
-    public static boolean atStation(NpcEntity npc, BlockPos station) {
-        return atStation(npc.getBlockPos(), station);
-    }
-
-    // For one standing in the cell
     public static boolean atStation(BlockPos cell, BlockPos station) {
         return cell.isWithinDistance(station, STATION_RADIUS);
     }

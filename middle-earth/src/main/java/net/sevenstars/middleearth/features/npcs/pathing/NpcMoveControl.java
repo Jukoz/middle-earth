@@ -4,7 +4,6 @@ import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -19,6 +18,8 @@ public class NpcMoveControl extends MoveControl {
     private static final double SLOW = 0.5;
     // Off the ground a walk counts for a fiftieth, and vanilla stops any speed under 0.003 a tick: a slow walker would never drift off a ladder's top
     private static final float DRIFT = 0.2f;
+    // Blocks a tick it still climbs over the top rung, as fast as on the ladder
+    private static final double CLIMB = 0.12;
 
     public NpcMoveControl(MobEntity entity) {
         super(entity);
@@ -46,6 +47,8 @@ public class NpcMoveControl extends MoveControl {
         // Up a ladder it climbs by jumping; elsewhere it hops only to rise more than a step, once close, as vanilla does
         if(entity.isClimbing() ? dy > 0 : dy > entity.getStepHeight() && flat < Math.max(1, entity.getWidth()))
             entity.getJumpControl().setActive();
+        if(dy > 0 && dy <= entity.getStepHeight() && isOverLadder())
+            entity.setVelocity(entity.getVelocity().withAxis(Direction.Axis.Y, CLIMB));
         // No vertical term: a walker above its target is there when it is over it
         if(flat < 2.5E-7) {
             entity.setForwardSpeed(0);
@@ -103,9 +106,18 @@ public class NpcMoveControl extends MoveControl {
         return max < 0.5 ? cell + (max + 1) / 2 : target;
     }
 
+    // Let go of the top rung it would rise a sixth of a block, too little for a floor raised by a shut trapdoor
+    private boolean isOverLadder() {
+        return !entity.isOnGround() && !entity.isClimbing() && isLadder(entity.getBlockPos().down());
+    }
+
     // Also true for the hatch or hole above a ladder
     private boolean ontoLadder() {
         BlockPos target = BlockPos.ofFloored(targetX, targetY, targetZ);
-        return entity.getEntityWorld().getBlockState(target).isIn(BlockTags.CLIMBABLE) || entity.getEntityWorld().getBlockState(target.down()).isIn(BlockTags.CLIMBABLE);
+        return isLadder(target) || isLadder(target.down());
+    }
+
+    private boolean isLadder(BlockPos pos) {
+        return NpcPathNodeMaker.isClimbable(entity.getEntityWorld(), pos, entity.getEntityWorld().getBlockState(pos));
     }
 }

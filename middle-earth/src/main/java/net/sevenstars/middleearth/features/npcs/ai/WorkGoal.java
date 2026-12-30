@@ -13,6 +13,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.settlement.Duties;
+import net.sevenstars.middleearth.features.npcs.settlement.Spots;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -71,7 +72,7 @@ public class WorkGoal extends BoutGoal {
 
     // The animal can stand in a cell that holds a block. Null with no animal about
     private @Nullable BlockPos struck(World world, BlockPos place) {
-        if(!npc.duties().doing(Duties.Kind.TEND) || !world.getBlockState(place).getCollisionShape(world, place).isEmpty())
+        if(!npc.duties().doing(Duties.Kind.TEND) || !Spots.isClear(world, place))
             return place;
         return world.getEntitiesByClass(AnimalEntity.class, new Box(place).expand(STALL_REACH), Entity::isAlive).isEmpty() ? null : place.down();
     }

@@ -107,10 +107,15 @@ public class Duties {
         return doing(Kind.SIT, Kind.MEET);
     }
 
+    // Bound for a station of its trade, or at it
+    public boolean boundForStation() {
+        return doing(Kind.TRADE, Kind.TEND);
+    }
+
     // The tool for the block there, which can be gone or another since it was chosen
     public Optional<Item> tool(NpcEntity npc, BlockState state) {
         // An animal can stand in any cell, and have walked off, which its worker sees when it gets there
-        if(doing(Kind.TRADE, Kind.TEND))
+        if(boundForStation())
             return trade(npc).filter(work -> doing(Kind.TEND) || state.isIn(work.station())).map(NpcJob.Work::tool);
         return stop.filter(found -> found.kind.isDoneTo(state)).map(found -> found.kind.tool);
     }
@@ -162,7 +167,7 @@ public class Duties {
             return;
         }
         // With nowhere to go it soon looks again
-        setOff(choose(world, npc, activity, arrived ? stop : Optional.empty()), RETRY);
+        setOff(choose(world, npc, activity), RETRY);
     }
 
     private void setOff(Optional<Stop> next, int otherwise) {
@@ -176,13 +181,18 @@ public class Duties {
         setOff(Optional.empty(), 0);
     }
 
-    private Optional<Stop> choose(ServerWorld world, NpcEntity npc, Activity activity, Optional<Stop> done) {
+    private Optional<Stop> choose(ServerWorld world, NpcEntity npc, Activity activity) {
         // A duty, as a lord's, has no work of its own
         if(activity != Activity.WORK || npc.identity().job().filter(job -> !job.value().isTrade()).isPresent())
             return Pastimes.pastime(world, npc);
         if(npc.isGuard())
             return Spots.reachable(npc, Spots.grounds(world, npc), Kind.ROUND);
-        return trade(npc).flatMap(work -> stations.next(world, npc, work)).or(() -> done.flatMap(errand -> Errands.haul(world, npc, errand))).or(() -> Errands.errand(world, npc));
+        // One kept from its station does an errand before it tries again, even if it did arrive for a moment
+        if(boundForStation() && !NpcSchedule.atPlace(npc))
+            return Errands.errand(world, npc);
+        // What an errand found is brought home first
+        Optional<Stop> haul = arrived ? stop.flatMap(errand -> Errands.haul(world, npc, errand)) : Optional.empty();
+        return haul.or(() -> trade(npc).flatMap(work -> stations.next(world, npc, work))).or(() -> Errands.errand(world, npc));
     }
 
     private static Optional<NpcJob.Work> trade(NpcEntity npc) {
@@ -204,7 +214,7 @@ public class Duties {
         Set<BlockPos> taken = Spots.taken(Spots.others(world, npc));
         List<BlockPos> floors = Util.copyShuffled(BlockPos.stream(centre.add(-RING, -1, -RING), centre.add(RING, 1, RING)).map(BlockPos::toImmutable)
                 .filter(spot -> !spot.isWithinDistance(centre, RING - 1) && !taken.contains(spot) && Spots.onWholeFloor(world, spot)
-                        && world.getBlockState(spot).getCollisionShape(world, spot).isEmpty()), npc.getRandom());
+                        && Spots.isClear(world, spot)), npc.getRandom());
         floors.sort(Comparator.comparing(spot -> taken.stream().anyMatch(other -> other.isWithinDistance(spot, APART))));
         return floors;
     }

@@ -31,15 +31,6 @@ public record NpcIdentity(RegistryEntry<NpcClass> npcClass, Optional<RegistryEnt
 
     // The job's if it has one, else the class's
     public Routine routine() {
-        return routine(npcClass.value(), job.map(RegistryEntry::value));
-    }
-
-    public static Routine routine(NpcClass npcClass, Optional<NpcJob> job) {
-        return job.flatMap(NpcJob::routine).orElse(npcClass.routine());
-    }
-
-    // A fighter with no job
-    public static boolean isGuard(NpcClass npcClass, Optional<NpcJob> job) {
-        return job.isEmpty() && !routine(npcClass, job).timid();
+        return job.flatMap(entry -> entry.value().routine()).orElse(npcClass.value().routine());
     }
 }

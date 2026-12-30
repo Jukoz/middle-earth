@@ -50,7 +50,7 @@ public record Refuge(Vec3d centre, double radius, boolean underground) {
         return !underground || !holds(npc) || covered(npc.getEntityWorld(), spot);
     }
 
-    private static boolean covered(World world, BlockPos pos) {
+    public static boolean covered(World world, BlockPos pos) {
         return !world.isSkyVisible(pos);
     }
 }

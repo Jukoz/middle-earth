@@ -28,6 +28,7 @@ import net.sevenstars.middleearth.features.npcs.pathing.WakeSpot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -42,6 +43,8 @@ public class Residents {
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     // One that leaves a seat can be the longest way from its bed, so that length comes on top
     private static final int LOST_RADIUS = Spots.LONGEST + NpcSchedule.CHASE_RADIUS + 32;
+    // Blocks between two beds whose residents take turns, if both keep shifts
+    private static final int RELIEF_RADIUS = 32;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
 
@@ -50,6 +53,9 @@ public class Residents {
 
     public static final Codec<Map<BlockPos, Either<UUID, Long>>> CODEC = PosMapCodec.of("bed", "entry", Codec.either(Uuids.INT_STREAM_CODEC, Codec.LONG));
     private static final AttachmentType<Map<BlockPos, Either<UUID, Long>>> RECORD = AttachmentRegistry.create(MiddleEarth.id("residents"), builder -> builder.persistent(CODEC).initializer(HashMap::new));
+
+    // The watch of each bed whose resident keeps shifts
+    private static final AttachmentType<Map<BlockPos, Watch>> WATCHES = AttachmentRegistry.create(MiddleEarth.id("watches"), builder -> builder.persistent(PosMapCodec.of("bed", "watch", Watch.CODEC)).initializer(HashMap::new));
 
     // Beds to look at, not saved
     private static final AttachmentType<Set<BlockPos>> PENDING = AttachmentRegistry.create(MiddleEarth.id("residents_pending"), builder -> builder.initializer(LinkedHashSet::new));
@@ -61,6 +67,22 @@ public class Residents {
 
     public static Map<BlockPos, Either<UUID, Long>> record(ServerWorld world) {
         return world.getAttachedOrCreate(RECORD);
+    }
+
+    public static Map<BlockPos, Watch> watches(ServerWorld world) {
+        return world.getAttachedOrCreate(WATCHES);
+    }
+
+    // A new one is the other watch than the nearest bed's that has one, so a pair of guards keeps both even while one is away or not loaded
+    public static Watch getOrAssignWatch(ServerWorld world, BlockPos bed) {
+        Map<BlockPos, Watch> watches = watches(world);
+        Watch watch = watches.get(bed);
+        if(watch == null) {
+            watch = watches.entrySet().stream().filter(other -> other.getKey().isWithinDistance(bed, RELIEF_RADIUS))
+                    .min(Comparator.comparingDouble(other -> other.getKey().getSquaredDistance(bed))).map(nearest -> nearest.getValue().other()).orElse(Watch.FIRST);
+            watches.put(bed, watch);
+        }
+        return watch;
     }
 
     // The chunk is still being set up and a placed template has not given the bed its tag yet, so a bed is only queued
@@ -142,6 +164,7 @@ public class Residents {
     // Nobody is due for a bed that is gone or no longer tagged
     private static void forget(ServerWorld world, BlockPos bed) {
         record(world).remove(bed);
+        watches(world).remove(bed);
     }
 
     private static void settle(ServerWorld world, BlockPos bed, BedTag tag) {
@@ -152,11 +175,13 @@ public class Residents {
             forget(world, bed);
             return;
         }
+        // The next one can be of a class that keeps no shifts
+        watches(world).remove(bed);
         RegistryEntry.Reference<NpcClass> npcClass = lodging.getOrThrow().classes().get(world.random);
         Optional<RegistryEntry<NpcJob>> job = lodging.getOrThrow().job();
         // Asked of vanilla once, never per tick
         Optional<Refuge> refuge = Spots.site(world, bed).map(start -> Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE)));
-        NpcHousehold household = new NpcHousehold(Optional.of(bed), refuge, tag.watch());
+        NpcHousehold household = new NpcHousehold(Optional.of(bed), refuge);
         NpcEntity npc = NpcEntity.spawn(world, npcClass, job, household, bed.up());
         // Moved beside the bed once its size is rolled: half the shipped beds have no headroom above them
         WakeSpot.beside(npc, bed).ifPresentOrElse(spot -> npc.refreshPositionAndAngles(spot.x, spot.y, spot.z, npc.getYaw(), npc.getPitch()),

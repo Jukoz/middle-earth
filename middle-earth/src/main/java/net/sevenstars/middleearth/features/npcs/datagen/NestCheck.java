@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.features.npcs.datagen;
 
-import com.mojang.serialization.DataResult;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
@@ -15,14 +14,9 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.DataWriter;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.features.npcs.NpcIdentity;
-import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
-import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
-import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.pathing.Openable;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTag;
 import net.sevenstars.middleearth.features.npcs.settlement.BedTags;
@@ -35,7 +29,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
@@ -108,28 +101,12 @@ public class NestCheck implements DataProvider {
                 continue;
             }
             BedTag tag = BedTag.CODEC.parse(NbtOps.INSTANCE, tagData).getOrThrow(message -> new IllegalStateException(name + ": " + message));
-            bedProblems(tag, at, failures, registries);
+            BedTags.resolve(registries, tag).error().ifPresent(error -> failures.add(at + error.message()));
         }
     }
 
     private static BlockPos cell(NbtCompound block) {
         NbtList pos = block.getListOrEmpty("pos");
         return new BlockPos(pos.getInt(0, 0), pos.getInt(1, 0), pos.getInt(2, 0));
-    }
-
-    // Data the game cannot use fails, and so does a watch that does not match the classes the nest can roll.
-    // A host needs a watch exactly when it can roll a class that keeps shifts
-    private static void bedProblems(BedTag tag, String at, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
-        DataResult<BedTags.Lodging> resolved = BedTags.resolve(registries, tag);
-        if(resolved.isError()) {
-            failures.add(at + resolved.error().get().message());
-            return;
-        }
-        BedTags.Lodging lodging = resolved.getOrThrow();
-        Optional<NpcJob> job = lodging.job().map(RegistryEntry::value);
-        List<NpcClass> classes = lodging.classes().getEntries().stream().map(entry -> entry.value().value()).toList();
-        boolean shifts = classes.stream().anyMatch(npcClass -> NpcIdentity.routine(npcClass, job) == Routine.SHIFTS);
-        if(shifts != tag.watch().isPresent())
-            failures.add(at + (shifts ? "can roll a shift worker but has no watch" : "has a watch but cannot roll a shift worker that reads it"));
     }
 }

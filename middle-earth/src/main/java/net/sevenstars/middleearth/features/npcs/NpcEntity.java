@@ -547,8 +547,7 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     public boolean isGuard() {
-        NpcIdentity identity = identity();
-        return NpcIdentity.isGuard(identity.npcClass().value(), identity.job().map(RegistryEntry::value));
+        return isFighter() && identity().job().isEmpty();
     }
 
     // It has a target and goes for it. A commoner fights only a neutral that struck it
