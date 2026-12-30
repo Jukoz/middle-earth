@@ -6,25 +6,21 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
 import net.minecraft.entity.attribute.AttributeContainer;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
-import net.sevenstars.middleearth.enchantments.EnchantmentsME;
+import net.sevenstars.middleearth.enchantments.AilmentProtection;
 import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
@@ -43,8 +39,6 @@ import java.util.Map;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity {
     @Shadow @Final private Map<RegistryEntry<StatusEffect>, StatusEffectInstance> activeStatusEffects;
-
-    @Shadow public abstract ItemStack getEquippedStack(EquipmentSlot slot);
 
     public LivingEntityMixin(EntityType<?> type, World world) {
         super(type, world);
@@ -79,20 +73,7 @@ public abstract class LivingEntityMixin extends Entity {
     @ModifyVariable(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z",
             at = @At("HEAD"), index = 1, argsOnly = true)
     public final StatusEffectInstance addStatusEffect(StatusEffectInstance effect) {
-        if(effect.getEffectType().value().getCategory().equals(StatusEffectCategory.HARMFUL)) {
-            float ailmentLevel = 0;
-            World world = this.getEntityWorld();
-            ailmentLevel += getAilmentProtectionLevel(this.getEquippedStack(EquipmentSlot.HEAD), world);
-            ailmentLevel += getAilmentProtectionLevel(this.getEquippedStack(EquipmentSlot.CHEST), world);
-            ailmentLevel += getAilmentProtectionLevel(this.getEquippedStack(EquipmentSlot.LEGS), world);
-            ailmentLevel += getAilmentProtectionLevel(this.getEquippedStack(EquipmentSlot.FEET), world);
-            if(ailmentLevel > 0) {
-                float scale = 0.08f * ailmentLevel;
-                scale = 1 - Math.min(0.8f, scale);
-                effect = effect.withScaledDuration(scale);
-            }
-        }
-        return effect;
+        return AilmentProtection.shorten((LivingEntity) (Object) this, effect);
     }
 
     // Vanilla only tells the affected player and riders, but everybody nearby needs this effect for the restrained pose
@@ -110,17 +91,6 @@ public abstract class LivingEntityMixin extends Entity {
                 ((ServerWorld) this.getEntityWorld()).getChunkManager().sendToOtherNearbyPlayers(this, new RemoveEntityStatusEffectS2CPacket(this.getId(), effect.getEffectType()));
             }
         }
-    }
-
-    private static int getAilmentProtectionLevel(ItemStack itemStack, World world) {
-        int level = 0;
-        RegistryEntry<Enchantment> enchantmentRegistryEntry = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT)
-                .getOptional(EnchantmentsME.AILMENT_PROTECTION).orElseThrow();
-        boolean hasEnchant = itemStack.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
-        if(hasEnchant) {
-            level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, itemStack);
-        }
-        return level;
     }
 
     @WrapOperation(method = "applyClimbingSpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/BlockState;isOf(Lnet/minecraft/block/Block;)Z", ordinal = 0))
