@@ -15,6 +15,7 @@ import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmen
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.SpawnNestNodeData;
+import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -81,8 +82,8 @@ public class LanguageProvider extends FabricLanguageProvider {
             translationBuilder.add(entityType, generateName(Registries.ENTITY_TYPE.getId(entityType).getPath()));
         });
 
-        TranslationEntries.biomeEntries.forEach(name -> {
-            translationBuilder.add("biome." + MiddleEarth.MOD_ID + "." + name, generateName(name));
+        BiomeKeyRegistryME.all().forEach(biome -> {
+            createTranslation(translationBuilder, "biome", biome.getValue().getPath());
         });
 
         TranslationEntries.bannerPatternEntries.forEach(name -> {

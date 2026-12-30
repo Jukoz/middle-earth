@@ -6,10 +6,15 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
-import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
-import net.sevenstars.middleearth.registries.content.biomevents.BiomeEventRegistryUtil;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class BiomeKeyRegistryME extends BiomeKeys {
+    // Has to stay above the keys that fill it
+    private static final List<RegistryKey<Biome>> KEYS = new ArrayList<>();
+
     // region SURFACE
     public static final RegistryKey<Biome> ANDUIN_VALES = register("anduin_vales");
     public static final RegistryKey<Biome> ANDUIN_VALES_FOREST = register("anduin_vales_forest");
@@ -290,11 +295,15 @@ public class BiomeKeyRegistryME extends BiomeKeys {
     // endregion
 
     private static RegistryKey<Biome> register(String name) {
-        TranslationEntries.biomeEntries.add(name);
         Identifier biomeId = MiddleEarth.id(name);
         RegistryKey<Biome> biome = RegistryKey.of(RegistryKeys.BIOME, biomeId);
-        BiomeEventRegistryUtil.addBiomeEntry(biome);
+        KEYS.add(biome);
         return biome;
+    }
+
+    // Every biome of the dimension
+    public static List<RegistryKey<Biome>> all() {
+        return Collections.unmodifiableList(KEYS);
     }
 
     public static void registerModBiomes() {
