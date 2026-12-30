@@ -72,6 +72,7 @@ public class CropHarvesting {
 
         player.incrementStat(Stats.MINED.getOrCreateStat(state.getBlock()));
         world.breakBlock(pos, false, player);
+        // Also reaches BlockBreaking, which skips it as no tool is made for crops
         PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, pos, state, null);
         if (replant) {
             replant(world, pos, state, drops);

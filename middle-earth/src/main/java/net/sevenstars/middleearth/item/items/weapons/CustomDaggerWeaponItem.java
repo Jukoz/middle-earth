@@ -23,6 +23,9 @@ import org.joml.Vector3f;
 public class CustomDaggerWeaponItem extends ReachWeaponItem {
     public static final Identifier ENTITY_INTERACTION_RANGE_MODIFIER_ID = Identifier.of(MiddleEarth.MOD_ID, "entity_interaction_range");
     private static final int SNEAK_ATTACK_TIME = 40;
+    // TODO config
+    private static final float BACK_STAB_MULTIPLIER = 1.75f;
+    private static final float SNEAK_ATTACK_MULTIPLIER = 1.5f;
 
     public CustomDaggerWeaponItem(ToolMaterial toolMaterial, Item.Settings settings) {
         super(toolMaterial, WeaponTypesME.DAGGER, settings);
@@ -58,6 +61,20 @@ public class CustomDaggerWeaponItem extends ReachWeaponItem {
         if(sneakAttackDataComponent != null) stack.set(DataComponentTypesME.SNEAK_ATTACK_DATA, new SneakAttackDataComponent(0));
     }
 
+    public static float modifyDamage(LivingEntity attacker, Entity target, float damage) {
+        ItemStack stack = attacker.getMainHandStack();
+        if(!(stack.getItem() instanceof CustomDaggerWeaponItem)) {
+            return damage;
+        }
+        if(canBackStab(target, attacker)) {
+            damage *= BACK_STAB_MULTIPLIER;
+        }
+        if(canSneakAttack(stack)) {
+            damage *= SNEAK_ATTACK_MULTIPLIER;
+        }
+        return damage;
+    }
+
     public static boolean canSneakAttack(ItemStack stack) {
         SneakAttackDataComponent sneakAttackDataComponent = stack.get(DataComponentTypesME.SNEAK_ATTACK_DATA);
         if(sneakAttackDataComponent != null) {
@@ -66,7 +83,7 @@ public class CustomDaggerWeaponItem extends ReachWeaponItem {
         } else return false;
     }
 
-    public static boolean canBackStab(Entity target, Entity attacker) {
+    private static boolean canBackStab(Entity target, Entity attacker) {
         Vector2f direction = new Vector2f((float) target.getRotationVector().x, (float) target.getRotationVector().z).normalize();
         Vector3f attackerPosDifference = target.getEntityPos().add(attacker.getEntityPos().multiply(-1)).toVector3f();
         Vector2f attackerDirection = new Vector2f(attackerPosDifference.x, attackerPosDifference.z).normalize();

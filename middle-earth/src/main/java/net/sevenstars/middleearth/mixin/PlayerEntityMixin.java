@@ -50,17 +50,7 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     @ModifyVariable(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;beforePlayerAttack()V",
     shift = At.Shift.AFTER), ordinal = 0)
     public float attack(float damage, Entity target) {
-        float newDamage = FirstStrike.modifyDamage(this, target, damage);
-        ItemStack mainStack = getMainHandStack();
-        if(mainStack.getItem() instanceof CustomDaggerWeaponItem) { // TODO config
-            if(CustomDaggerWeaponItem.canBackStab(target, this)) {
-                newDamage *= 1.75f;
-            }
-            if(CustomDaggerWeaponItem.canSneakAttack(mainStack)) {
-                newDamage *= 1.5f;
-            }
-        }
-        return newDamage;
+        return CustomDaggerWeaponItem.modifyDamage(this, target, FirstStrike.modifyDamage(this, target, damage));
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
