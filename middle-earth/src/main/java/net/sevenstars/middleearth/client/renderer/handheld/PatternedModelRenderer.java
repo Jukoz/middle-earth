@@ -75,7 +75,7 @@ public class PatternedModelRenderer implements SpecialModelRenderer<ComponentMap
         for(int i = 0; i < 16 && i < patterns.layers().size(); ++i) {
             BannerPatternsComponent.Layer layer = patterns.layers().get(i);
             SpriteIdentifier patternSprite = this.sprites.patterns().apply(layer.pattern());
-            // Vanilla's flow and guster, six of ours and patterns from other mods have no texture for these shields
+            // Three of our patterns and those from other mods have no texture for these shields
             if (!this.spriteHolder.getSprite(patternSprite).getContents().getId().equals(MissingSprite.getMissingSpriteId())) {
                 renderLayer(matrices, queue, light, overlay, patternSprite, layer.color());
             }
