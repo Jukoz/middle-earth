@@ -107,8 +107,11 @@ public class NpcMoveControl extends MoveControl {
     }
 
     // Let go of the top rung it would rise a sixth of a block, too little for a floor raised by a shut trapdoor
+    // A hatch shut over the ladder is a floor, and a hop off it needs its full height
     private boolean isOverLadder() {
-        return !entity.isOnGround() && isLadder(entity.getBlockPos().down());
+        BlockPos feet = entity.getBlockPos();
+        return !entity.isOnGround() && isLadder(feet.down())
+                && !NpcPathNodeMaker.coversMiddle(entity.getEntityWorld().getBlockState(feet).getCollisionShape(entity.getEntityWorld(), feet), 0);
     }
 
     // Also true for the hatch or hole above a ladder

@@ -416,7 +416,7 @@ public class NpcPathNodeMaker extends LandPathNodeMaker {
     }
 
     // Whether a shape's whole outline stands in the way of a walker down the middle of its cell
-    private static boolean coversMiddle(VoxelShape shape, double width) {
+    static boolean coversMiddle(VoxelShape shape, double width) {
         return shape.getMin(Direction.Axis.X) < 0.5 + width / 2 && shape.getMax(Direction.Axis.X) > 0.5 - width / 2
                 && shape.getMin(Direction.Axis.Z) < 0.5 + width / 2 && shape.getMax(Direction.Axis.Z) > 0.5 - width / 2;
     }
