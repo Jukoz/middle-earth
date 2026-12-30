@@ -80,7 +80,8 @@ public class StrollGoal extends WanderAroundFarGoal {
         return end.penalty == 0 && mob.isInPositionTargetRange(end.getBlockPos()) && Spots.onWholeFloor(mob.getEntityWorld(), end.getBlockPos());
     }
 
+    // To the very cell: a path to within a block can end in the doorway or on the ladder before it
     private @Nullable Path findStroll(BlockPos spot) {
-        return npc.getNavigation().findPathTo(spot, 1, STROLL_LENGTH);
+        return npc.getNavigation().findPathTo(spot, 0, STROLL_LENGTH);
     }
 }

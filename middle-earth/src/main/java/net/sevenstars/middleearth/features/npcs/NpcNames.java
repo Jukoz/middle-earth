@@ -62,8 +62,8 @@ public class NpcNames {
 
     // The names in use round a spot
     static Set<String> near(ServerWorld world, BlockPos pos) {
-        return world.getEntitiesByClass(NpcEntity.class, new Box(pos).expand(NEIGHBOURS), NpcEntity::hasIdentity).stream()
-                .flatMap(npc -> npc.identity().name().stream()).collect(Collectors.toCollection(HashSet::new));
+        return world.getNonSpectatingEntities(NpcEntity.class, new Box(pos).expand(NEIGHBOURS)).stream()
+                .map(npc -> npc.identity().name()).collect(Collectors.toCollection(HashSet::new));
     }
 
     // One not taken, while there are any left

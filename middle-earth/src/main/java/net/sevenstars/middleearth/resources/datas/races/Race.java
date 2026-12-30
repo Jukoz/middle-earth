@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.resources.datas.races;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -92,14 +91,6 @@ public class Race {
 
     public MutableText getFullName() {
         return Text.translatable(translatableKey);
-    }
-
-    public void applyPlayerAttributes(PlayerEntity playerEntity){
-        AttributeRoll.apply(baseAttributes, playerEntity);
-    }
-
-    public void removePlayerModifiers(PlayerEntity playerEntity){
-        AttributeRoll.removeModifiers(baseAttributes, playerEntity);
     }
 
     public String getTranslatableKey() {

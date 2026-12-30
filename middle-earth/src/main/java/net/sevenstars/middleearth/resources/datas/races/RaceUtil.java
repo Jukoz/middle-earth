@@ -16,7 +16,7 @@ public class RaceUtil {
         reset(player);
         PlayerDataService.setRace(player, race == null ? null : race.getId());
         if(race != null)
-            race.applyPlayerAttributes(player);
+            AttributeRoll.apply(race.getBaseAttributes(), player);
         player.heal(player.getMaxHealth());
     }
 
@@ -38,12 +38,12 @@ public class RaceUtil {
         // Null when the race's datapack is missing, keep the stored id for when it returns
         Race race = PlayerDataService.getPlayerRace(player, player.getEntityWorld());
         if(race != null)
-            race.applyPlayerAttributes(player);
+            AttributeRoll.apply(race.getBaseAttributes(), player);
     }
 
     public static void reset(PlayerEntity player) {
         AttributeRoll.resetBaseValues(player);
         for(Race race : RaceLookup.getAllRaces(player.getEntityWorld()))
-            race.removePlayerModifiers(player);
+            AttributeRoll.removeModifiers(race.getBaseAttributes(), player);
     }
 }

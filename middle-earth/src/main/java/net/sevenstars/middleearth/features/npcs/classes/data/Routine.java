@@ -17,10 +17,6 @@ public enum Routine implements StringIdentifiable {
 
     public static final Codec<Routine> CODEC = StringIdentifiable.<Routine>createCodec(Routine::values);
 
-    public boolean timid() {
-        return this == TIMID_DAY;
-    }
-
     @Override
     public String asString() {
         return name().toLowerCase(Locale.ROOT);

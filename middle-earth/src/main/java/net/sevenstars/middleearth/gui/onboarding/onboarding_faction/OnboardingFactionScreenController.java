@@ -158,7 +158,7 @@ public class OnboardingFactionScreenController {
 
 
         List<Race> races = races(factionToUse);
-        this.screen.elements.raceList.setText(List.of(races.isEmpty() ? Text.literal("N/A") : Texts.join(races, Race::getFullName)));
+        this.screen.elements.raceList.setText(List.of(races.isEmpty() ? Text.translatable("ui.middle-earth.selection.none") : Texts.join(races, Race::getFullName)));
         this.screen.elements.descriptionTextBlock.setText(factionToUse.getDescription());
         this.screen.elements.bannerComponents = factionToUse.getBannerPatternsWithColors(world);
         this.screen.elements.bannerColor = factionToUse.getBaseBannerColor();
@@ -184,12 +184,7 @@ public class OnboardingFactionScreenController {
     }
 
     private Faction getCurrentFaction() {
-        if(this.selectedFaction == null)
-            return null;
-        Faction faction = selectedFaction;
-        if(selectedSubfaction != null)
-            faction = selectedSubfaction;
-        return faction;
+        return selectedSubfaction != null ? selectedSubfaction : selectedFaction;
     }
 
     public void updateDisposition(int indexDifference){
@@ -234,20 +229,13 @@ public class OnboardingFactionScreenController {
         updateScreenInformation();
     }
 
-    public void setFaction(Integer index){
-        if(index == null
-            || selectedDispositionType == null
-            || factions.get(selectedDispositionType).size() <= index){
-            selectedFaction = null;
-            return;
-        }
-
+    public void setFaction(int index){
         selectedFaction = factions.get(selectedDispositionType).get(index);
         setSubfaction(0);
     }
 
     public void updateSubfaction(int indexDifference){
-        if(selectedFaction == null || selectedFaction.getSubFactions() == null || selectedFaction.getSubFactions().isEmpty()){
+        if(selectedFaction.getSubFactions() == null || selectedFaction.getSubFactions().isEmpty()){
             return;
         }
 
@@ -316,7 +304,7 @@ public class OnboardingFactionScreenController {
     public void updateSpawnPoint(int indexDifference){
         Faction factionToUse = getCurrentFaction();
 
-        if(factionToUse == null || factionToUse.getSpawnData().getSpawnList().isEmpty()){
+        if(factionToUse.getSpawnData().getSpawnList().isEmpty()){
             setSpawnPoint(null);
             return;
         }
@@ -333,12 +321,12 @@ public class OnboardingFactionScreenController {
             currentSpawnPointIndex = 0;
 
         setSpawnPoint(currentSpawnPointIndex);
+        updateScreenInformation();
     }
 
     public void setSpawnPoint(Integer index){
         Faction currentFaction = getCurrentFaction();
         if(index == null
-            || currentFaction == null
             || currentFaction.getSpawnAmount() <= index) {
             selectedSpawn = null;
             return;
@@ -348,7 +336,6 @@ public class OnboardingFactionScreenController {
         screen.elements.mapWidget.updateSelectedSpawn(index);
 
         moveToCurrentSpawn();
-        updateScreenInformation();
     }
 
     public void moveToCurrentSpawn(){
@@ -371,19 +358,16 @@ public class OnboardingFactionScreenController {
         setFaction(random.nextInt(factions.get(selectedDispositionType).size()));
         if(selectedFaction.getSubFactions() != null && !selectedFaction.getSubFactions().isEmpty())
             setSubfaction(random.nextInt(selectedFaction.getSubFactions().size()));
-        else
-            selectedSubfaction = null;
 
         Faction factionToUse = getCurrentFaction();
         setRace(random.nextInt(Math.max(1, races(factionToUse).size())));
-        setSpawnPoint(random.nextInt(factionToUse.getSpawnAmount()));
+        setSpawnPoint(random.nextInt(Math.max(1, factionToUse.getSpawnAmount())));
     }
 
     public void confirmSelection(){
-        Faction faction = getCurrentFaction();
-        if(faction == null || selectedSpawn == null) return;
+        if(selectedSpawn == null) return;
 
-        ClientPlayNetworking.send(new PacketConfirmOnboarding(faction.getId(), selectedSpawn.getIdentifier(),
+        ClientPlayNetworking.send(new PacketConfirmOnboarding(getCurrentFaction().getId(), selectedSpawn.getIdentifier(),
                 Optional.ofNullable(selectedRace).map(Race::getId)));
         if(isMandatory()){
             // Stays up until they are moved, or the server refuses and sends the screen again

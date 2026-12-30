@@ -9,7 +9,7 @@ import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 public class CaveTrollAttackablesSensor extends NearestVisibleLivingEntitySensor {
     @Override
     protected boolean matches(ServerWorld world, LivingEntity entity, LivingEntity target) {
-        return CaveTrollEntity.shouldTarget(target) && !((CaveTrollEntity)entity).isTame() && !isPassenger(entity, target);
+        return CaveTrollEntity.shouldTarget(entity, target) && !((CaveTrollEntity)entity).isTame() && !isPassenger(entity, target);
     }
 
     private boolean isPassenger(LivingEntity troll, LivingEntity target) {

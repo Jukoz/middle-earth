@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.registries.content.factions.pools;
 
 import net.minecraft.block.entity.BannerPatterns;
 import net.minecraft.util.DyeColor;
+import net.sevenstars.middleearth.entity.EntityTypeTagsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
@@ -22,7 +23,7 @@ public class WildGoblinsFactionPool {
                     new BannerData.BannerPatternWithColor(BannerPatterns.SKULL, DyeColor.WHITE)
                 )),
                     null , List.of(), List.of(),
-                    Optional.empty()
+                    Optional.of(EntityTypeTagsME.SHADOW_BEASTS)
             );
         }
 

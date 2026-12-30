@@ -1,24 +1,14 @@
 package net.sevenstars.middleearth.resources.datas.biome_events.data;
 
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
-import net.sevenstars.api.utils.IdentifierUtil;
 
 
 public class SpawnEventDataUtil {
-    // # Comparators
-    static boolean compareEntitiesByType(LivingEntity entity, Identifier entityType) {
-        if(entity == null)
-            return false;
-        return IdentifierUtil.compareId(Registries.ENTITY_TYPE.getId(entity.getType()), entityType);
-    }
-
     // Conditions
     public static boolean meetEntityThresholdRequirements(WildSpawnEventData data, World world, BlockPos pos) {
         EntityType<?> targetEntityType = Registries.ENTITY_TYPE.get(data.getEntityType());
@@ -50,7 +40,7 @@ public class SpawnEventDataUtil {
         if(currentLightLevel < minimumLight)
             return false;
         int maximumLight = data.getLightLevelMaximum().orElse(Integer.MAX_VALUE);
-        return currentLightLevel < maximumLight;
+        return currentLightLevel <= maximumLight;
     }
 
     static boolean meetWorldHeightRequirement(WildSpawnEventData data, BlockPos pos) {

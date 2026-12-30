@@ -274,12 +274,6 @@ public class WargEntity extends AbstractBeastEntity {
         return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(x, y + PASSENGER_SADDLE_Y_OFFSET, z);
     }
 
-    // It goes on at its rider's enemy
-    @Override
-    public void release(@Nullable LivingEntity enemy) {
-        this.setTarget(enemy);
-    }
-
     @Override
     public void tickMovement() {
         super.tickMovement();

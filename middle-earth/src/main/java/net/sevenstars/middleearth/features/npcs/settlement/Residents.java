@@ -16,6 +16,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -26,8 +27,6 @@ import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.pathing.WakeSpot;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -40,7 +39,6 @@ import java.util.UUID;
 
 // Who lives in each tagged bed: the resident's id, or the game time the next one is due
 public class Residents {
-    private static final Logger LOG = LoggerFactory.getLogger("Residents");
     // Blocks from where it belongs, its home point or else its bed, past which a resident is lost
     // One that leaves a seat can be the longest way from its bed, so that length comes on top
     private static final int LOST_RADIUS = Spots.LONGEST + NpcSchedule.CHASE_RADIUS + 32;
@@ -48,6 +46,8 @@ public class Residents {
     private static final int RELIEF_RADIUS = 32;
     // Three days
     public static final int RESPAWN_TICKS = SharedConstants.TICKS_PER_IN_GAME_DAY * 3;
+    // Five minutes
+    private static final int UNSEEN_TICKS = 5 * SharedConstants.TICKS_PER_MINUTE;
 
     // On the bed's head half. Made here, before any chunk or template is read: an attachment of an unknown type is dropped for good
     public static final AttachmentType<BedTag> BED_TAG = AttachmentRegistry.createPersistent(MiddleEarth.id("bed_tag"), BedTag.CODEC);
@@ -60,6 +60,9 @@ public class Residents {
 
     // Beds to look at, not saved
     private static final AttachmentType<Set<BlockPos>> PENDING = AttachmentRegistry.create(MiddleEarth.id("residents_pending"), builder -> builder.initializer(LinkedHashSet::new));
+
+    // Since when the resident of a loaded bed has not been in the world, not saved
+    private static final AttachmentType<Map<BlockPos, Long>> UNSEEN = AttachmentRegistry.create(MiddleEarth.id("residents_unseen"), builder -> builder.initializer(HashMap::new));
 
     public static void register() {
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register(Residents::load);
@@ -85,8 +88,10 @@ public class Residents {
     // The other watch than the nearest bed's that has one, so a pair of guards keeps both even while one is away or not loaded
     private static void assignWatch(ServerWorld world, BlockPos bed, NpcEntity npc) {
         Map<BlockPos, Watch> watches = watches(world);
-        if(npc.identity().routine() == Routine.SHIFTS && !watches.containsKey(bed))
-            watches.put(bed, watches.entrySet().stream().filter(other -> other.getKey().isWithinDistance(bed, RELIEF_RADIUS))
+        // Not the last resident's
+        watches.remove(bed);
+        if(npc.identity().routine() == Routine.SHIFTS)
+            setWatch(world, bed, watches.entrySet().stream().filter(other -> other.getKey().isWithinDistance(bed, RELIEF_RADIUS))
                     .min(Comparator.comparingDouble(other -> other.getKey().getSquaredDistance(bed))).map(nearest -> nearest.getValue().other()).orElse(Watch.FIRST));
     }
 
@@ -115,15 +120,17 @@ public class Residents {
     public static void check(ServerWorld world, NpcEntity npc) {
         if(!npc.isResident())
             return;
-        BlockPos bed = npc.household().bed().get();
-        if(!holds(world, bed, npc)) {
+        BlockPos bed = npc.bed();
+        // Given up as lost, and nobody else has moved in yet
+        Either<UUID, Long> entry = record(world).get(bed);
+        if(entry != null && entry.right().isPresent())
+            set(world, bed, Either.left(npc.getUuid()));
+        else if(!holds(world, bed, npc)) {
             npc.leave();
             return;
         }
-        // One settled before watches were saved here, or whose class has come to keep shifts
-        assignWatch(world, bed, npc);
         BlockPos anchor = npc.hasPositionTarget() ? npc.getPositionTarget() : bed;
-        if(!npc.getBlockPos().isWithinDistance(anchor, LOST_RADIUS) && npc.household().refuge().filter(refuge -> refuge.within(npc)).isEmpty()) {
+        if(!npc.getBlockPos().isWithinDistance(anchor, LOST_RADIUS) && npc.household().refuge().filter(refuge -> refuge.within(npc.getBlockPos())).isEmpty()) {
             vacate(world, npc, world.getTime() + RESPAWN_TICKS);
             npc.leave();
         }
@@ -144,7 +151,7 @@ public class Residents {
         Set<BlockPos> queued = world.getAttachedOrCreate(PENDING);
         long now = world.getTime();
         if(now % 20 == 0)
-            record(world).forEach((bed, entry) -> entry.ifRight(due -> {
+            record(world).forEach((bed, entry) -> entry.ifLeft(resident -> seek(world, bed, resident, now)).ifRight(due -> {
                 if(due <= now && canSettle(world, bed))
                     queued.add(bed);
             }));
@@ -153,13 +160,27 @@ public class Residents {
                 continue;
             queued.remove(bed);
             Either<UUID, Long> entry = record(world).get(bed);
+            // A resident outlives its bed, and its death makes the entry due
+            if(entry != null && entry.left().isPresent())
+                continue;
             BlockEntity blockEntity = world.getBlockEntity(bed);
             BedTag tag = blockEntity == null ? null : blockEntity.getAttached(BED_TAG);
-            if(tag != null && (entry == null || entry.right().filter(due -> due <= now).isPresent()))
-                settle(world, bed, tag);
-            // A resident outlives its bed, and its death makes the entry due
-            else if(tag == null && entry != null && entry.right().isPresent())
+            if(tag == null)
                 forget(world, bed);
+            else if(entry == null || entry.right().get() <= now)
+                settle(world, bed, tag);
+        }
+    }
+
+    // A resident can be gone with nobody told: killed just before a crash that kept its death but not this record, or trimmed with its chunk
+    // Its bed falls due once it has been unseen for long. One that was only in a chunk not loaded takes the bed back when it returns
+    private static void seek(ServerWorld world, BlockPos bed, UUID resident, long now) {
+        Map<BlockPos, Long> unseen = world.getAttachedOrCreate(UNSEEN);
+        if(world.getEntity(resident) != null || !canSettle(world, bed))
+            unseen.remove(bed);
+        else if(now - unseen.computeIfAbsent(bed, key -> now) >= UNSEEN_TICKS) {
+            unseen.remove(bed);
+            set(world, bed, Either.right(now + RESPAWN_TICKS));
         }
     }
 
@@ -178,7 +199,7 @@ public class Residents {
         DynamicRegistryManager registries = world.getRegistryManager();
         DataResult<BedTags.Lodging> lodging = BedTags.resolve(registries, tag);
         if(lodging.isError()) {
-            LOG.warn("Bed {} names something the data does not have: {}", bed.toShortString(), lodging.error().get().message());
+            MiddleEarth.LOGGER.logWarn("Bed " + bed.toShortString() + " names something the data does not have: " + lodging.error().get().message());
             forget(world, bed);
             return;
         }
@@ -188,13 +209,17 @@ public class Residents {
         Optional<Refuge> refuge = Spots.site(world, bed).map(start -> Refuge.of(start, registries.getOrThrow(RegistryKeys.STRUCTURE)));
         NpcHousehold household = new NpcHousehold(Optional.of(bed), refuge);
         NpcEntity npc = NpcEntity.spawn(world, npcClass, job, household, bed.up());
-        // Not the last resident's
-        watches(world).remove(bed);
-        assignWatch(world, bed, npc);
         // Moved beside the bed once its size is rolled: half the shipped beds have no headroom above them
-        WakeSpot.beside(npc, bed).ifPresentOrElse(spot -> npc.refreshPositionAndAngles(spot.x, spot.y, spot.z, npc.getYaw(), npc.getPitch()),
-                () -> LOG.warn("No room beside bed {}", bed.toShortString()));
-        LOG.debug("Resident {} at bed {}, refuge {}", npcClass.registryKey().getValue(), bed.toShortString(), refuge);
+        Optional<Vec3d> spot = WakeSpot.beside(npc, bed);
+        if(spot.isEmpty()) {
+            MiddleEarth.LOGGER.logWarn("No room beside bed " + bed.toShortString());
+            npc.discard();
+            set(world, bed, Either.right(world.getTime() + RESPAWN_TICKS));
+            return;
+        }
+        npc.refreshPositionAndAngles(spot.get(), npc.getYaw(), npc.getPitch());
+        assignWatch(world, bed, npc);
+        MiddleEarth.LOGGER.logDebugMsg("Resident " + npcClass.registryKey().getValue() + " at bed " + bed.toShortString() + ", refuge " + refuge);
         set(world, bed, Either.left(npc.getUuid()));
     }
 }

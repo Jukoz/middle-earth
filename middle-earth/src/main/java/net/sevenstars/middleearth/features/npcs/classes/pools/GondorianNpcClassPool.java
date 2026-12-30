@@ -28,7 +28,6 @@ public class GondorianNpcClassPool {
     private static final int DARK_BLUE = 0x182038;
     private static final int LIGHT_ORANGE = 0xc67640;
     private static final int DARK_ORANGE = 0x82492c;
-    private static final int LIGHT_BEIGE = 0xe8cb9b;
     private static final int DARK_BEIGE = 0xa89371;
     private static final int LIGHT_GRAY = 0x68697d;
     private static final int DARK_GRAY = 0x555666;

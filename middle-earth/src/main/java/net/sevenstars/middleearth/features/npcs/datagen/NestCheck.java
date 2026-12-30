@@ -1,10 +1,12 @@
 package net.sevenstars.middleearth.features.npcs.datagen;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtCrashException;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
@@ -35,7 +37,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-// Fails datagen when a shipped bed or door holds data the game cannot use
+// Fails datagen when a shipped template holds a bed tag, off limits data or an entity the game cannot use
 public class NestCheck implements DataProvider {
     private final CompletableFuture<RegistryWrapper.WrapperLookup> registries;
 
@@ -62,13 +64,20 @@ public class NestCheck implements DataProvider {
     public static void check(Path root, RegistryWrapper.WrapperLookup registries) {
         Set<String> failures = new TreeSet<>();
         try(Stream<Path> files = Files.walk(root)) {
-            for(Path file : files.filter(path -> path.toString().endsWith(".nbt")).toList())
-                check(root.relativize(file).toString().replace('\\', '/'), NbtIo.readCompressed(file, NbtSizeTracker.ofUnlimitedBytes()), failures, registries);
+            for(Path file : files.filter(path -> path.toString().endsWith(".nbt")).toList()) {
+                String name = root.relativize(file).toString().replace('\\', '/');
+                // A file cut short throws the second
+                try {
+                    check(name, NbtIo.readCompressed(file, NbtSizeTracker.ofUnlimitedBytes()), failures, registries);
+                } catch(IOException | NbtCrashException e) {
+                    failures.add(name + ": " + e);
+                }
+            }
         } catch(IOException e) {
             throw new UncheckedIOException(e);
         }
         if(!failures.isEmpty())
-            throw new IllegalStateException("Bad bed and off limits data:\n" + String.join("\n", failures));
+            throw new IllegalStateException("Bad structure templates:\n" + String.join("\n", failures));
     }
 
     private static void check(String name, NbtCompound template, Set<String> failures, RegistryWrapper.WrapperLookup registries) {
@@ -93,7 +102,7 @@ public class NestCheck implements DataProvider {
             Openable opening = Openable.of(state, cells.getOrDefault(pos.down(), Blocks.AIR.getDefaultState()));
             if(data.contains(OffLimits.KEY) && (opening == null || !opening.anchor(pos, state).equals(pos)))
                 failures.add(at + "off limits on what no npc opens, or not at its anchor");
-            NbtCompound tagData = data.getCompoundOrEmpty("fabric:attachments").getCompound(Residents.BED_TAG.identifier().toString()).orElse(null);
+            NbtCompound tagData = data.getCompoundOrEmpty(AttachmentTarget.NBT_ATTACHMENT_KEY).getCompound(Residents.BED_TAG.identifier().toString()).orElse(null);
             if(tagData == null)
                 continue;
             if(!BedTags.isBedHead(state)) {

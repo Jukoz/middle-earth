@@ -34,8 +34,9 @@ public final class NpcRelations {
         return judged != npc && takeSides(npc, judged) && standing(npc, judged) == AffinityLevel.HOSTILE;
     }
 
+    // A prisoner takes no side
     private static boolean takeSides(NpcEntity npc, Entity judged) {
-        return !standsApart(npc) && !(judged instanceof NpcEntity otherNpc && standsApart(otherNpc));
+        return !npc.isPrisoner() && !(judged instanceof NpcEntity otherNpc && otherNpc.isPrisoner());
     }
 
     // A mount is judged by its rider, and its blows are the rider's
@@ -44,16 +45,11 @@ public final class NpcRelations {
         return rider != null && rider != other ? rider : other;
     }
 
-    // A prisoner takes no side, nor does an npc that has no class yet (a bare summon's first tick)
-    private static boolean standsApart(NpcEntity npc) {
-        return !npc.hasIdentity() || npc.isPrisoner();
-    }
-
     // By faction and kind
     private static AffinityLevel standing(NpcEntity npc, Entity other) {
         Faction own = npc.faction();
         if(other instanceof NpcEntity otherNpc)
-            return ofFaction(own, otherNpc.faction().getId());
+            return own.affinityToward(otherNpc.faction().getId());
         if(other instanceof PlayerEntity player)
             return ofPlayer(own, player);
         return ofCreature(own, other);
@@ -62,7 +58,7 @@ public final class NpcRelations {
     // A player with no faction rewards a kill, so does an enemy of the npc's faction
     public static boolean rewards(NpcEntity npc, PlayerEntity player) {
         Faction own = npc.faction();
-        return playerFaction(player).map(faction -> ofFaction(own, faction) == AffinityLevel.HOSTILE).orElse(true);
+        return playerFaction(player).map(faction -> own.affinityToward(faction) == AffinityLevel.HOSTILE).orElse(true);
     }
 
     private static Optional<Identifier> playerFaction(PlayerEntity player) {
@@ -73,12 +69,8 @@ public final class NpcRelations {
         if(player.getEntityWorld().isClient())
             return AffinityLevel.NEUTRAL;
         // Good factions leave a player with no faction alone
-        return playerFaction(player).map(faction -> ofFaction(own, faction))
+        return playerFaction(player).map(own::affinityToward)
                 .orElse(own.getDisposition() == DispositionType.GOOD ? AffinityLevel.NEUTRAL : AffinityLevel.HOSTILE);
-    }
-
-    private static AffinityLevel ofFaction(Faction own, Identifier other) {
-        return own.getId().equals(other) ? AffinityLevel.ALLY : own.affinityToward(other);
     }
 
     private static AffinityLevel ofCreature(Faction own, Entity other) {

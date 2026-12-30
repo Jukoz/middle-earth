@@ -5,6 +5,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
@@ -41,7 +42,7 @@ public class Pastimes {
     }
 
     private static Random habits(NpcEntity npc) {
-        return Random.create(MathHelper.hashCode(npc.household().bed().orElseThrow()));
+        return Random.create(MathHelper.hashCode(npc.bed()));
     }
 
     private static Optional<Duties.Stop> stand(ServerWorld world, NpcEntity npc) {
@@ -51,11 +52,13 @@ public class Pastimes {
     // Every other time with something to eat
     private static Optional<Duties.Stop> sit(ServerWorld world, NpcEntity npc) {
         Optional<Item> meal = npc.getRandom().nextBoolean() ? Optional.empty() : Registries.ITEM.getRandomEntry(ItemTagsME.NPC_MEALS, habits(npc)).map(RegistryEntry::value);
-        return Spots.reachable(npc, seats(world, npc), Duties.Kind.SIT).map(stop -> new Duties.Stop(stop.pos(), stop.kind(), meal));
+        List<BlockPos> seats = seats(world, npc);
+        // With no way to its favourites any other will do
+        return Spots.reachable(npc, seats, Duties.Kind.SIT).or(() -> Spots.reachable(npc, Util.copyShuffled(seats.stream().skip(Spots.TRIES), npc.getRandom()), Duties.Kind.SIT)).map(stop -> new Duties.Stop(stop.pos(), stop.kind(), meal));
     }
 
     private static List<BlockPos> seats(ServerWorld world, NpcEntity npc) {
-        BlockPos bed = npc.household().bed().orElseThrow();
+        BlockPos bed = npc.bed();
         boolean rains = Spots.rains(world, npc);
         List<BlockPos> seats = Spots.seats(world, npc);
         seats.removeIf(seat -> rains && (!seat.isWithinDistance(bed, INDOORS) || world.hasRain(seat.up())));
@@ -64,7 +67,7 @@ public class Pastimes {
 
     // Floors in the middle of its site: its first piece is the one the others are built round. Underground the top of that is no floor of the site's
     static List<BlockPos> square(ServerWorld world, NpcEntity npc) {
-        Optional<StructureStart> site = Spots.site(world, npc.household().bed().orElseThrow());
+        Optional<StructureStart> site = Spots.site(world, npc.bed());
         if(site.isEmpty() || npc.household().underground() || Spots.rains(world, npc))
             return List.of();
         List<BlockPos> floors = Spots.columns(world, npc.getRandom(), site.get().getChildren().getFirst().getBoundingBox().getCenter(), SQUARE, SAMPLES);
@@ -75,7 +78,7 @@ public class Pastimes {
     private static List<BlockPos> free(ServerWorld world, NpcEntity npc, List<BlockPos> spots) {
         List<NpcEntity> others = Spots.others(world, npc);
         Set<BlockPos> taken = Spots.taken(others);
-        BlockPos bed = npc.household().bed().orElseThrow();
+        BlockPos bed = npc.bed();
         List<BlockPos> free = spots.stream().filter(spot -> !taken.contains(spot)).sorted(Comparator.comparingLong(spot -> MathHelper.hashCode(spot.subtract(bed)))).collect(Collectors.toList());
         if(npc.getRandom().nextBoolean()) {
             List<BlockPos> company = others.stream().filter(other -> other.duties().atLeisure()).flatMap(other -> other.duties().place().stream()).toList();

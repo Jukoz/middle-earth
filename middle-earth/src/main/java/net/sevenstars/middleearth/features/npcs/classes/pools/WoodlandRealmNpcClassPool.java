@@ -87,7 +87,7 @@ public class WoodlandRealmNpcClassPool {
                 .add(EquipmentSlot.CHEST, Gear.pool()
                     .add(EquipmentItemsME.WOODLAND_REALM_LEATHER_ARMING_COAT, color(0x424733), cape(BackAttachmentsME.CAPE, 0x3a261b))
                     .add(EquipmentItemsME.WOODLAND_REALM_LEATHER_BRONZED_ARMING_COAT, color(0x424733), cape(BackAttachmentsME.CAPE, 0x3a261b))
-                    .add(EquipmentItemsME.BRONZED_ELVEN_GORGET_MAIL_HAUBERK, color(0x424733), cape(BackAttachmentsME.CAPE, 0x3a261b)))
+                    .add(EquipmentItemsME.BRONZED_ELVEN_GORGET_MAIL_HAUBERK, cape(BackAttachmentsME.CAPE, 0x3a261b)))
                 .add(EquipmentSlot.LEGS, Gear.pool()
                     .add(EquipmentItemsME.ELVEN_ARMING_SKIRT, color(0x424733))
                     .add(EquipmentItemsME.BRONZED_ELVEN_MAIL_SKIRT))
@@ -102,7 +102,7 @@ public class WoodlandRealmNpcClassPool {
                     .add(EquipmentItemsME.WOODLAND_REALM_SILVER_TRIMMED_RANGER_HELMET, 2))
                 .add(EquipmentSlot.CHEST, Gear.pool()
                     .add(EquipmentItemsME.WOODLAND_REALM_LEATHER_SILVER_ARMING_COAT, color(0x3a261b), cape(BackAttachmentsME.CAPE, 0x3a261b))
-                    .add(EquipmentItemsME.ELVEN_SILVER_GORGET_MAIL_HAUBERK, color(0x424733), cape(BackAttachmentsME.CAPE, 0x3a261b)))
+                    .add(EquipmentItemsME.ELVEN_SILVER_GORGET_MAIL_HAUBERK, cape(BackAttachmentsME.CAPE, 0x3a261b)))
                 .add(EquipmentSlot.LEGS, Gear.pool()
                     .add(EquipmentItemsME.ELVEN_ARMING_SKIRT, color(0x3a261b))
                     .add(EquipmentItemsME.BRONZED_ELVEN_MAIL_SKIRT))
@@ -226,6 +226,6 @@ public class WoodlandRealmNpcClassPool {
                     AttributeRoll.between(EntityAttributes.ARMOR, 10, 20),
                     // Does 1.5x damage, with 1 -> 2 base damage (strong)
                     AttributeRoll.between(EntityAttributes.ATTACK_DAMAGE, 1, 2)
-                            .modifier(RacePools.RaceAttributes.TOTAL_DAMAGE_MODIFIER, 1.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                            .modifier(RacePools.RaceAttributes.TOTAL_DAMAGE_MODIFIER, 0.5, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             ));
 }

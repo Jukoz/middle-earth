@@ -16,7 +16,7 @@ import net.sevenstars.middleearth.item.WeaponItemsME;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.registries.content.factions.FactionRegistry;
 import net.sevenstars.middleearth.registries.content.races.RaceRegistry;
-import net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool.GundabadTexturePresetsPool;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool;
 
 import java.util.List;
 
@@ -79,7 +79,7 @@ public class GundabadNpcClassPool {
                     .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS))
                     .addEach(EquipmentItemsME.ORCISH_LEATHER_STRAP, CAPES, colors(ALL_COLORS))
                     .addEach(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, CAPES, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_CAPE, colors(ALL_COLORS)))
+                    .add(EquipmentItemsME.ORCISH_CAPE))
                 .add(EquipmentSlot.LEGS, ORC_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.ORCISH_SANDALS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
@@ -143,7 +143,7 @@ public class GundabadNpcClassPool {
                     .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, colors(ALL_COLORS))
                     .addEach(EquipmentItemsME.ORCISH_LEATHER_STRAP, CAPES, colors(ALL_COLORS))
                     .addEach(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, List.of(cape(BackAttachmentsME.ORCISH_CAPE), cape(BackAttachmentsME.ORCISH_LONG_CAPE), cape(BackAttachmentsME.CAPE, ALL_COLORS), cape(BackAttachmentsME.ORCISH_SHOULDERS, ALL_COLORS)), colors(ALL_COLORS))
-                    .add(EquipmentItemsME.ORCISH_CAPE, colors(ALL_COLORS)))
+                    .add(EquipmentItemsME.ORCISH_CAPE))
                 .add(EquipmentSlot.LEGS, ORC_LEGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.GUNDABAD_LACED_BOOTS)
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
@@ -178,7 +178,7 @@ public class GundabadNpcClassPool {
     public static final RegistryKey<NpcClass> VETERAN = POOL.define("veteran", NpcClass.builder(RaceRegistry.URUK, GundabadTexturePresetsPool.HOBGOBLIN, NpcClass.VETERAN_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATE_LONG_HORN_HELMET, 4, colors(ALL_COLORS))
+                    .add(EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATE_LONG_HORN_HELMET, 4)
                     .add(EquipmentItemsME.GUNDABAD_SOLDIER_HELMET, 2)
                     .add(EquipmentItemsME.GUNDABAD_SCREECHER_HELMET, 2)
                     .add(EquipmentItemsME.GUNDABAD_HOBGOBLIN_PLATE_SMALL_HORN_HELMET, 2))

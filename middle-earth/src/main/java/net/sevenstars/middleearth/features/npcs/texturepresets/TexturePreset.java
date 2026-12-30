@@ -74,8 +74,8 @@ public record TexturePreset(
         return new TexturePreset(patterns, materials, clothes, simplified, emissiveEyes);
     }
 
-    public TexturePreset withEmissiveEyes(boolean emissiveEyes) {
-        return new TexturePreset(patterns, materials, clothes, simplified, emissiveEyes);
+    public TexturePreset withEmissiveEyes() {
+        return new TexturePreset(patterns, materials, clothes, simplified, true);
     }
 
     public Optional<Identifier> pattern(NpcRenderedPart type, Random random) {

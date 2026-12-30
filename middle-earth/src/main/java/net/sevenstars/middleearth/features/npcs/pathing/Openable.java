@@ -46,9 +46,10 @@ public enum Openable {
         return hatch ? HATCH : null;
     }
 
-    // Prisoners open nothing, and no npc opens what is off limits
+    // Prisoners open nothing, and no npc opens what is off limits. Nor can it open a large door with no room to swing
     public boolean mayOpen(NpcEntity npc, BlockPos pos, BlockState state) {
-        return !npc.isPrisoner() && !OffLimits.isTagged(npc.getEntityWorld(), anchor(pos, state));
+        World world = npc.getEntityWorld();
+        return !npc.isPrisoner() && !OffLimits.isTagged(world, anchor(pos, state)) && (this != LARGE_DOOR || ((LargeDoorBlock) state.getBlock()).canToggle(world, pos, state));
     }
 
     // The one cell that stands for the whole thing: a large door's origin, a door's lower half, else where it stands

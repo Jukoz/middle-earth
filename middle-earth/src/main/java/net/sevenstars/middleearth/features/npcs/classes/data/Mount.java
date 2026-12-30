@@ -17,6 +17,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
+import net.sevenstars.middleearth.entity.beasts.warg.WargEntity;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
@@ -77,22 +78,25 @@ public record Mount(EntityType<?> type, Optional<ItemStack> armor, List<Passenge
                 continue;
             RegistryEntry<NpcClass> npcClass = classes.getOrThrow(passenger.npcClass());
             // A passenger is as wild as its rider and of its party
-            NpcEntity npc = NpcEntity.spawnWild(world, npcClass, mount.getBlockPos(), rider);
-            if(npc != null)
-                npc.startRiding(mount, true, true);
+            NpcEntity.spawnWild(world, npcClass, mount.getBlockPos(), rider).startRiding(mount, true, true);
         }
     }
 
     // Undoes what spawn gave the mount, once its rider is dead or lets it go. The enemy is the rider's
-    public static void release(LivingEntity mount, @Nullable LivingEntity enemy) {
-        mount.equipStack(EquipmentSlot.SADDLE, ItemStack.EMPTY);
-        mount.equipStack(EquipmentSlot.BODY, ItemStack.EMPTY);
+    public static void release(MobEntity mount, @Nullable LivingEntity enemy) {
+        for(EquipmentSlot slot : List.of(EquipmentSlot.SADDLE, EquipmentSlot.BODY)) {
+            // What a player put on it is a sure drop
+            if(mount.getEquipmentDropChances().dropsExactly(slot) && mount.getEntityWorld() instanceof ServerWorld world)
+                mount.dropStack(world, mount.getEquippedStack(slot));
+            mount.equipStack(slot, ItemStack.EMPTY);
+        }
         if(mount instanceof AbstractHorseEntity horse) {
             horse.setTame(false);
             horse.setOwner(null);
         }
-        if(mount instanceof AbstractBeastEntity beast)
-            beast.release(enemy);
+        // A warg goes on at its rider's enemy
+        if(mount instanceof WargEntity warg)
+            warg.setTarget(enemy);
     }
 
     // Rides along with the chance, otherwise the seat stays empty

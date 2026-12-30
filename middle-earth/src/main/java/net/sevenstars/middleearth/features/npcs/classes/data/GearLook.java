@@ -8,7 +8,6 @@ import net.sevenstars.middleearth.item.dataComponents.BackAttachmentDataComponen
 import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
 import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmentsME;
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
-import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsStatesME;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +41,7 @@ public interface GearLook {
         return each(colors, (stack, color) -> stack.set(DataComponentTypesME.BACK_ATTACHMENT_DATA, new BackAttachmentDataComponent(kind, color)));
     }
 
-    // Up and down both, unless the hood only has one state
+    // Up and down both. A hood with a single state is written with hoodUp or hoodDown
     static GearLook hood(HelmetAttachmentsME kind) {
         return hood(kind, List.of(false, true), UNDYED);
     }
@@ -60,10 +59,6 @@ public interface GearLook {
     }
 
     private static GearLook hood(HelmetAttachmentsME kind, List<Boolean> states, List<Integer> colors) {
-        // A hood with a fixed state ignores what was asked for
-        HelmetAttachmentsStatesME fixed = kind.getConstantState();
-        if(fixed != null)
-            states = List.of(fixed == HelmetAttachmentsStatesME.DOWN);
         List<HelmetAttachmentDataComponent> hoods = new ArrayList<>();
         for(boolean down : states) {
             for(int color : colors)

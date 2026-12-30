@@ -63,7 +63,12 @@ public class NpcRegistry {
             npcClass.entityType();
             require(factions, npcClass.faction(), key, "faction");
             require(textures, npcClass.texture(), key, "texture");
-            npcClass.mount().ifPresent(mount -> mount.passengers().forEach(passenger -> require(classes, passenger.npcClass(), key, "mount passenger")));
+            npcClass.mount().ifPresent(mount -> mount.passengers().forEach(passenger -> {
+                require(classes, passenger.npcClass(), key, "mount passenger");
+                // It would spawn that mount too, with passengers of its own, and so on without end
+                if(classes.getValueOrThrow(passenger.npcClass()).mount().isPresent())
+                    throw new IllegalStateException("NPC class " + key.getValue() + " has a mount passenger with a mount of its own: " + passenger.npcClass().getValue());
+            }));
         }
     }
 

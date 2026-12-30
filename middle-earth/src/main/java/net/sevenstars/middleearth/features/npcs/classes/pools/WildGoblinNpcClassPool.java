@@ -46,7 +46,7 @@ public class WildGoblinNpcClassPool {
         .add(EquipmentItemsME.RUSTED_MORDOR_HELMET);
 
     private static final GearPool LEGS = Gear.pool()
-        .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COAT, color(ORC_DARK_BROWN))
+        .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COAT)
         .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_LEATHER_SKIRT, color(ORC_DARK_BROWN))
         .add(EquipmentItemsME.ORCISH_LEATHER_SKIRT, color(ORC_DARK_BROWN));
 
@@ -60,7 +60,7 @@ public class WildGoblinNpcClassPool {
                     .add(EquipmentItemsME.ORCISH_LEATHER_STRAP, color(ORC_DARK_BROWN))
                     .addEach(EquipmentItemsME.ORCISH_LEATHER_STRAP, CAPES, color(ORC_DARK_BROWN))
                     .addEach(EquipmentItemsME.GUNDABAD_BONE_PAULDRON, List.of(cape(BackAttachmentsME.ORCISH_CAPE), cape(BackAttachmentsME.ORCISH_LONG_CAPE), cape(BackAttachmentsME.CAPE, ORC_DARK_BROWN)), color(ORC_DARK_BROWN))
-                    .add(EquipmentItemsME.ORCISH_CAPE, color(ORC_DARK_BROWN)))
+                    .add(EquipmentItemsME.ORCISH_CAPE))
                 .add(EquipmentSlot.LEGS, Gear.pool().addOrcLegs(List.of(ORC_DARK_BROWN)))
                 .add(EquipmentSlot.FEET, EquipmentItemsME.ORCISH_SANDALS, color(ORC_DARK_BROWN))
                 .add(EquipmentSlot.MAINHAND, Gear.pool()
@@ -156,7 +156,7 @@ public class WildGoblinNpcClassPool {
                     AttributeRoll.between(EntityAttributes.SCALE, 0.85, 0.91),
                     AttributeRoll.between(EntityAttributes.MOVEMENT_SPEED, 0.25, 0.30),
                     AttributeRoll.of(EntityAttributes.MAX_HEALTH, 28),
-                    AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 2).modifier(MiddleEarth.id("brute_attack_damage_buff"), 1.35, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+                    AttributeRoll.of(EntityAttributes.ATTACK_DAMAGE, 2).modifier(MiddleEarth.id("brute_attack_damage_buff"), 0.35, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
             )
             .shunningSun());
 }

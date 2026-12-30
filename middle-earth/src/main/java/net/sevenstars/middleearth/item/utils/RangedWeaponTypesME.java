@@ -3,8 +3,9 @@ package net.sevenstars.middleearth.item.utils;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringIdentifiable;
-import net.sevenstars.middleearth.item.DataComponentTypesME;
-import net.sevenstars.middleearth.item.dataComponents.WeaponTypeDataComponent;
+import net.sevenstars.middleearth.item.items.weapons.ranged.CustomBowWeaponItem;
+import net.sevenstars.middleearth.item.items.weapons.ranged.CustomCrossbowWeaponItem;
+import net.sevenstars.middleearth.item.items.weapons.ranged.CustomLongbowWeaponItem;
 
 public enum RangedWeaponTypesME implements StringIdentifiable {
 
@@ -35,14 +36,15 @@ public enum RangedWeaponTypesME implements StringIdentifiable {
         this.arrowSpeed = arrowSpeed;
     }
 
-    // The type a stack's weapon type data names. One with none is vanilla's or a crossbow, and draws as its kind
+    // The item's own type. Vanilla's have none and draw as their kind
     public static RangedWeaponTypesME of(ItemStack stack) {
-        WeaponTypeDataComponent data = stack.get(DataComponentTypesME.WEAPON_TYPE_DATA);
-        for(RangedWeaponTypesME type : values()) {
-            if(data != null && type.name.equals(data.type()))
-                return type;
-        }
-        return stack.getItem() instanceof CrossbowItem ? CROSSBOW : BOW;
+        return switch(stack.getItem()) {
+            case CustomBowWeaponItem bow -> bow.type;
+            case CustomLongbowWeaponItem longbow -> longbow.type;
+            case CustomCrossbowWeaponItem crossbow -> crossbow.type;
+            case CrossbowItem crossbow -> CROSSBOW;
+            default -> BOW;
+        };
     }
 
     @Override

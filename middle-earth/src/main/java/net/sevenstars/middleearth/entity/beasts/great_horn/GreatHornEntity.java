@@ -475,8 +475,11 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     @Override
     public void setOwner(@Nullable LivingEntity entity) {
         super.setOwner(entity);
-        this.dataTracker.set(BOW, 1);
-        bowAnimationTimeout = 80;
+        // Only to a player who tames it, not to an NPC or as it is let go
+        if(entity instanceof PlayerEntity) {
+            this.dataTracker.set(BOW, 1);
+            bowAnimationTimeout = 80;
+        }
     }
 
     /* VARIANTS */

@@ -36,7 +36,7 @@ public class FishGoal extends BoutGoal {
 
     @Override
     protected boolean finds() {
-        water = npc.duties().doing(Duties.Kind.FISH) ? Errands.water(npc.getEntityWorld(), link).orElse(null) : null;
+        water = npc.duties().doing(Duties.Kind.FISH) ? Errands.water(npc.getEntityWorld(), place).orElse(null) : null;
         return water != null;
     }
 

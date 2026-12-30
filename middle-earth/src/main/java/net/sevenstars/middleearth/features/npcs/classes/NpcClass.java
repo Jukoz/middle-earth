@@ -18,6 +18,7 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
+import net.sevenstars.middleearth.utils.WeightedPoolCodecs;
 
 import java.util.List;
 import java.util.Optional;
@@ -55,7 +56,7 @@ public record NpcClass(
             RegistryKey.createCodec(DynamicRegistriesME.RACE).fieldOf("race").forGetter(npcClass -> npcClass.race()),
             RegistryKey.createCodec(DynamicRegistriesME.FACTION).fieldOf("faction").forGetter(npcClass -> npcClass.faction()),
             RegistryKey.createCodec(DynamicRegistriesME.TEXTURE_PRESETS).fieldOf("texture").forGetter(npcClass -> npcClass.texture()),
-            WeightedPool.createNonEmptyCodec(Gear.CODEC).fieldOf("gear").forGetter(npcClass -> npcClass.gear()),
+            WeightedPoolCodecs.pickable(Gear.CODEC).fieldOf("gear").forGetter(npcClass -> npcClass.gear()),
             AttributeRoll.CODEC.listOf().optionalFieldOf("attributes", List.of()).forGetter(npcClass -> npcClass.attributes()),
             Mount.CODEC.optionalFieldOf("mount").forGetter(npcClass -> npcClass.mount()),
             IntProvider.NON_NEGATIVE_CODEC.fieldOf("experience").forGetter(npcClass -> npcClass.experience()),

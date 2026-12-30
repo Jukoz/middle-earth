@@ -32,7 +32,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "middle-earth:maggoty_bread",
+          "name": "minecraft:bread",
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -48,7 +48,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:dirty_bone",
+          "name": "minecraft:bone",
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -88,7 +88,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "middle-earth:crude_nugget",
+          "name": "middle-earth:tin_nugget",
           "functions": [
             {
               "function": "minecraft:set_count",

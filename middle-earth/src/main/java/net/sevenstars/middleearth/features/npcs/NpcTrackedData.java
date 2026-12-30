@@ -8,10 +8,9 @@ import net.sevenstars.middleearth.MiddleEarth;
 import java.util.Optional;
 
 public class NpcTrackedData {
-    public static final TrackedDataHandler<Optional<NpcIdentity>> NPC_IDENTITY = register("npc_identity", TrackedDataHandler.create(PacketCodecs.optional(NpcIdentity.PACKET_CODEC)));
+    public static final TrackedDataHandler<Optional<NpcIdentity>> NPC_IDENTITY = TrackedDataHandler.create(PacketCodecs.optional(NpcIdentity.PACKET_CODEC));
 
-    private static <T> TrackedDataHandler<T> register(String name, TrackedDataHandler<T> handler) {
-        FabricTrackedDataRegistry.register(MiddleEarth.id(name), handler);
-        return handler;
+    static {
+        FabricTrackedDataRegistry.register(MiddleEarth.id("npc_identity"), NPC_IDENTITY);
     }
 }

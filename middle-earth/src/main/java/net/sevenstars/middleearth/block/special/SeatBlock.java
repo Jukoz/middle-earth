@@ -76,8 +76,8 @@ public class SeatBlock extends Block {
         if(!world.spawnEntity(seat))
             return false;
         rider.startRiding(seat, true, true);
-        rider.setYaw(yaw);
-        rider.setHeadYaw(yaw);
+        // Sent to a player too, whose client would turn them back
+        rider.rotate(yaw, false, rider.getPitch(), false);
         return true;
     }
 

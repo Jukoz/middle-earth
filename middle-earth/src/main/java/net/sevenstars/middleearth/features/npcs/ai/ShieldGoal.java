@@ -18,7 +18,8 @@ public class ShieldGoal extends Goal {
     }
 
     private static boolean shoots(LivingEntity target) {
-        return target instanceof RangedAttackMob || target.isHolding(Gear::isRanged);
+        LivingEntity rider = target.getControllingPassenger();
+        return target instanceof RangedAttackMob || target.isHolding(Gear::isRanged) || rider != null && shoots(rider);
     }
 
     private boolean wants() {

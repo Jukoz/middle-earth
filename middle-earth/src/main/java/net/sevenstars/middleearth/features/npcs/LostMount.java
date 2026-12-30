@@ -56,10 +56,10 @@ public class LostMount {
         return LazyEntityReference.resolve(mount, npc.getEntityWorld(), MobEntity.class);
     }
 
-    // Null while it may not get on: a passenger leaves the first seat to the one who steers, and nobody joins an enemy
+    // Null while it may not get on, or the mount is in another dimension: a passenger leaves the first seat to the one who steers, and nobody joins an enemy
     public @Nullable MobEntity boardable(NpcEntity npc) {
         MobEntity found = get(npc);
-        if(found == null || !isUsable(found))
+        if(found == null || found.getEntityWorld() != npc.getEntityWorld() || !isUsable(found))
             return null;
         LivingEntity controller = found.getControllingPassenger();
         return (controller == null ? steered : npc.isTeammate(controller)) ? found : null;
@@ -91,9 +91,9 @@ public class LostMount {
         mount = null;
     }
 
-    // Unless someone else is on it by then
+    // Unless someone else is on it by then, a player bareback too. One without its saddle was tame all the same
     private static void setLoose(MobEntity lost, @Nullable LivingEntity enemy) {
-        if(isUsable(lost) && lost.getControllingPassenger() == null)
+        if(lost.isAlive() && lost.getControllingPassenger() == null && !lost.hasPlayerRider())
             Mount.release(lost, enemy);
     }
 

@@ -110,7 +110,7 @@ public class PlaceRegistry {
                         .add(GondorianNpcClassPool.PEASANT, 1))
                 .nest(Nest.PRISONER, prisoners()).build());
 
-        context.register(GUNDABAD_CAMP, goblins().build());
+        context.register(GUNDABAD_CAMP, goblins());
 
         context.register(ISENGARD_CAMP, Place.builder()
                 .nest(Nest.FOLK, people()
@@ -148,7 +148,7 @@ public class PlaceRegistry {
                 .nest(Nest.WARRIOR, people()
                         .add(MordorNpcClassPool.WARRIOR, 1)).build());
 
-        context.register(MORIA_HALL, goblins().build());
+        context.register(MORIA_HALL, goblins());
 
         context.register(ROHAN_VILLAGE, Place.builder()
                 .nest(Nest.FOLK, people()
@@ -203,7 +203,7 @@ public class PlaceRegistry {
     }
 
     // The nests of a goblin place, which Gundabad and Moria share
-    private static Place.Builder goblins() {
+    private static Place goblins() {
         return Place.builder()
                 .nest(Nest.FOLK, people()
                         .add(GundabadNpcClassPool.GOBLIN, 1)
@@ -214,7 +214,7 @@ public class PlaceRegistry {
                         .add(GundabadNpcClassPool.WARRIOR, 2)
                         .add(GundabadNpcClassPool.SCOUT, 1))
                 .nest(Nest.ELITE, people()
-                        .add(GundabadNpcClassPool.VETERAN, 1));
+                        .add(GundabadNpcClassPool.VETERAN, 1)).build();
     }
 
     private static WeightedPool.Builder<RegistryKey<NpcClass>> people() {

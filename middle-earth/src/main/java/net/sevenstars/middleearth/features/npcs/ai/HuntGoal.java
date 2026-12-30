@@ -27,7 +27,7 @@ public class HuntGoal extends BoutGoal {
 
     @Override
     protected boolean finds() {
-        prey = npc.duties().doing(Duties.Kind.HUNT) ? npc.closest(getServerWorld(npc), Errands.prey(npc, npc.getBoundingBox().expand(RANGE)), RANGE) : null;
+        prey = npc.duties().doing(Duties.Kind.HUNT) ? npc.closest(getServerWorld(npc), Errands.prey(getServerWorld(npc), npc, npc.getBoundingBox().expand(RANGE)), RANGE) : null;
         return prey != null;
     }
 

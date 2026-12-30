@@ -21,8 +21,7 @@ public abstract class BoutGoal extends Goal {
 
     protected final NpcEntity npc;
     private final int bout;
-    // The place it holds
-    protected @Nullable BlockPos link;
+    protected @Nullable BlockPos place;
     private long end, next;
 
     protected BoutGoal(NpcEntity npc, int bout) {
@@ -47,15 +46,16 @@ public abstract class BoutGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if(!npc.startsBout() || !NpcSchedule.atPlace(npc))
+        // Once a second, and one try in three: a pause between bouts of a few seconds, in which it can glance at someone passing
+        if(!npc.onceASecond() || npc.getRandom().nextInt(3) != 0 || npc.hasVehicle() || !NpcSchedule.atPlace(npc))
             return false;
-        link = npc.getPositionTarget();
+        place = npc.getPositionTarget();
         return finds() && lasts();
     }
 
     @Override
     public boolean shouldContinue() {
-        return npc.getEntityWorld().getTime() < end && npc.getPositionTarget().equals(link) && NpcSchedule.atPlace(npc) && lasts();
+        return npc.getEntityWorld().getTime() < end && npc.getPositionTarget().equals(place) && NpcSchedule.atPlace(npc) && lasts();
     }
 
     @Override

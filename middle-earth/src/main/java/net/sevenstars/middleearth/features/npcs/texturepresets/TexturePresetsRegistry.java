@@ -5,7 +5,7 @@ import net.sevenstars.middleearth.features.npcs.texturepresets.pools.brigand.Bri
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.dale.DaleTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.goblintown.GoblinTownTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.gondor.GondorTexturePresetsPool;
-import net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool.GundabadTexturePresetsPool;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.isengard.IsengardTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.longbeards.erebor.EreborTexturePresetsPool;
 import net.sevenstars.middleearth.features.npcs.texturepresets.pools.lothlorien.LothlorienTexturePresetsPool;

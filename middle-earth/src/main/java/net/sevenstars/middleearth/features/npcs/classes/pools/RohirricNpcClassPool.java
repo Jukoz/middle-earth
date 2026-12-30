@@ -122,7 +122,7 @@ public class RohirricNpcClassPool {
                     .add(EquipmentItemsME.ROHIRRIC_ORNAMENTED_SOLDIER_HELMET))
                 .add(EquipmentSlot.CHEST, Gear.pool()
                     .addEach(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_VEST, RED_COLORS)
-                    .addEach(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_SCALE_VEST, RED_COLORS)
+                    .add(EquipmentItemsME.ROHIRRIC_REINFORCED_LEATHER_SCALE_VEST, 2)
                     .addEach(EquipmentItemsME.ROHIRRIC_BRACED_MAIL_SHIRT, RED_COLORS)
                     .addEach(EquipmentItemsME.ROHIRRIC_LEATHER_SCALE_VEST, RED_COLORS)
                     .addEach(EquipmentItemsME.ROHIRRIC_LEATHER_VEST, RED_COLORS))

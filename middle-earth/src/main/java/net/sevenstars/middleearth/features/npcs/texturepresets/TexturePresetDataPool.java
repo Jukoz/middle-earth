@@ -6,13 +6,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
+import net.sevenstars.middleearth.utils.WeightedPoolCodecs;
 
 import java.util.Map;
 
 // Presets by category
 public record TexturePresetDataPool(Map<EntityCategories, WeightedPool<TexturePreset>> presets) {
     public static final Codec<TexturePresetDataPool> CODEC = RecordCodecBuilder.<TexturePresetDataPool>create(instance -> instance.group(
-            Codec.unboundedMap(EntityCategories.CODEC, WeightedPool.createNonEmptyCodec(TexturePreset.CODEC)).fieldOf("categories").forGetter(TexturePresetDataPool::presets)
+            Codec.unboundedMap(EntityCategories.CODEC, WeightedPoolCodecs.pickable(TexturePreset.CODEC)).fieldOf("categories").forGetter(TexturePresetDataPool::presets)
     ).apply(instance, TexturePresetDataPool::new)).validate(pool ->
             pool.presets().isEmpty() || pool.presets().containsKey(EntityCategories.SHARED) ? DataResult.error(() -> "texture presets need male, female or both, and no shared") : DataResult.success(pool));
 

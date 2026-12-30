@@ -1,7 +1,9 @@
 package net.sevenstars.middleearth.item;
 
 import net.sevenstars.middleearth.common.registration.RegistrationLists;
+import net.minecraft.block.DispenserBlock;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -53,7 +55,10 @@ public class EggItemsME {
         RegistrationLists.SIMPLE_ITEM_MODELS.add(item);
         TranslationEntries.itemEntries.add(item);
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.ITEM, name));
-        return Registry.register(Registries.ITEM, Identifier.of(MiddleEarth.MOD_ID, name), item);
+        Registry.register(Registries.ITEM, Identifier.of(MiddleEarth.MOD_ID, name), item);
+        // Vanilla gives its own eggs theirs before the mod's items exist
+        DispenserBlock.registerBehavior(item, DispenserBlock.BEHAVIORS.get(Items.PIG_SPAWN_EGG));
+        return item;
     }
 
     public static void registerModItems() {

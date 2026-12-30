@@ -38,10 +38,10 @@ public class WorkGoal extends BoutGoal {
     @Override
     protected boolean finds() {
         World world = npc.getEntityWorld();
-        Optional<Item> held = npc.duties().tool(npc, world.getBlockState(link));
+        Optional<Item> held = npc.duties().tool(npc, world.getBlockState(place));
         if(held.isEmpty())
             return false;
-        block = struck(world, link);
+        block = struck(world);
         tool = held.get();
         return block != null;
     }
@@ -53,7 +53,7 @@ public class WorkGoal extends BoutGoal {
 
     @Override
     protected Vec3d aim() {
-        return Vec3d.ofCenter(link);
+        return Vec3d.ofCenter(place);
     }
 
     @Override
@@ -71,9 +71,11 @@ public class WorkGoal extends BoutGoal {
     }
 
     // The animal can stand in a cell that holds a block. Null with no animal about
-    private @Nullable BlockPos struck(World world, BlockPos place) {
-        if(!npc.duties().doing(Duties.Kind.TEND) || !Spots.isClear(world, place))
+    private @Nullable BlockPos struck(World world) {
+        if(!npc.duties().doing(Duties.Kind.TEND))
             return place;
-        return world.getEntitiesByClass(AnimalEntity.class, new Box(place).expand(STALL_REACH), Entity::isAlive).isEmpty() ? null : place.down();
+        if(world.getEntitiesByClass(AnimalEntity.class, new Box(place).expand(STALL_REACH), Entity::isAlive).isEmpty())
+            return null;
+        return Spots.isClear(world, place) ? place.down() : place;
     }
 }

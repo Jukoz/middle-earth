@@ -30,8 +30,8 @@ public class GoblinTownNpcClassPool {
     private static final List<Integer> ALL_COLORS = List.of( BROWN, ORC_DARK_BROWN );
 
     private static final GearPool LEGS = Gear.pool()
-        .add(EquipmentItemsME.GOBLIN_TOWN_LEATHER_SKIRT, colors(ALL_COLORS))
-        .add(EquipmentItemsME.GOBLIN_TOWN_LOINCLOTH, colors(ALL_COLORS))
+        .add(EquipmentItemsME.GOBLIN_TOWN_LEATHER_SKIRT)
+        .add(EquipmentItemsME.GOBLIN_TOWN_LOINCLOTH)
         .add(EquipmentItemsME.ORCISH_LEATHER_SKIRT, colors(ALL_COLORS));
 
     private static final GearPool FEET = Gear.pool()
@@ -62,11 +62,11 @@ public class GoblinTownNpcClassPool {
                 .none(EquipmentSlot.HEAD)
                 .add(EquipmentSlot.CHEST, Gear.pool()
                     .none(12)
-                    .add(EquipmentItemsME.GOBLIN_TOWN_BONE_STRAP, colors(ALL_COLORS))
-                    .addEach(EquipmentItemsME.GOBLIN_TOWN_BONE_STRAP, List.of(cape(BackAttachmentsME.ORCISH_CAPE), cape(BackAttachmentsME.ORCISH_SHOULDERS, BROWN_GOBLIN)), colors(ALL_COLORS)))
+                    .add(EquipmentItemsME.GOBLIN_TOWN_BONE_STRAP)
+                    .addEach(EquipmentItemsME.GOBLIN_TOWN_BONE_STRAP, List.of(cape(BackAttachmentsME.ORCISH_CAPE), cape(BackAttachmentsME.ORCISH_SHOULDERS, BROWN_GOBLIN))))
                 .add(EquipmentSlot.LEGS, Gear.pool()
-                    .add(EquipmentItemsME.GOBLIN_TOWN_LOINCLOTH, colors(ALL_COLORS))
-                    .add(EquipmentItemsME.GOBLIN_TOWN_LEATHER_SKIRT, colors(ALL_COLORS))
+                    .add(EquipmentItemsME.GOBLIN_TOWN_LOINCLOTH)
+                    .add(EquipmentItemsME.GOBLIN_TOWN_LEATHER_SKIRT)
                     .add(EquipmentItemsME.ORCISH_STRIP_LEATHER_SKIRT, colors(ALL_COLORS))
                     .add(EquipmentItemsME.ORCISH_LEATHER_SKIRT, colors(ALL_COLORS)))
                 .add(EquipmentSlot.FEET, Gear.pool()
@@ -178,7 +178,7 @@ public class GoblinTownNpcClassPool {
                     .add(EquipmentItemsME.GOBLIN_TOWN_BELLY_PLATE))
                 .add(EquipmentSlot.LEGS, Gear.pool()
                     .add(EquipmentItemsME.ORCISH_MAIL_COAT)
-                    .add(EquipmentItemsME.GOBLIN_TOWN_LOINCLOTH, colors(ALL_COLORS)))
+                    .add(EquipmentItemsME.GOBLIN_TOWN_LOINCLOTH))
                 .add(EquipmentSlot.FEET, Gear.pool()
                     .add(EquipmentItemsME.ORCISH_BROWN_FUR_BOOTS)
                     .add(EquipmentItemsME.ORCISH_TAN_FUR_BOOTS)

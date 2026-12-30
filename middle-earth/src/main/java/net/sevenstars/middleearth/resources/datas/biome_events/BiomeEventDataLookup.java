@@ -32,7 +32,8 @@ public class BiomeEventDataLookup {
     }
 
     public static boolean canEntitySpawn(ServerWorld world, RegistryEntry<Biome> biome, BlockPos pos, EntityType<?> type, Random random) {
-        return data(world, biome).map(data -> data.canSpawn(type, world, pos, random) && (type.getSpawnGroup() != SpawnGroup.MONSTER || isBelowMobCap(world, pos, type))).orElse(true);
+        // canSpawn last, as it announces the spawn
+        return data(world, biome).map(data -> (type.getSpawnGroup() != SpawnGroup.MONSTER || isBelowMobCap(world, pos, type)) && data.canSpawn(type, world, pos, random)).orElse(true);
     }
 
     public static Optional<WildSpawnEventData> pickWildFolk(ServerWorld world, RegistryEntry<Biome> biome, BlockPos pos, Random random) {

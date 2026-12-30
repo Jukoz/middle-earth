@@ -352,6 +352,8 @@ public class Faction {
     }
 
     public AffinityLevel affinityToward(Identifier faction) {
-        return initialDiplomacies.stream().filter(diplomacy -> diplomacy.isAbout(faction)).findFirst().map(InitialDiplomacy::getAffinity).orElse(AffinityLevel.NEUTRAL);
+        if(getId().equals(faction))
+            return AffinityLevel.ALLY;
+        return initialDiplomacies.stream().filter(diplomacy -> diplomacy.faction().getValue().equals(faction)).findFirst().map(InitialDiplomacy::affinity).orElse(AffinityLevel.NEUTRAL);
     }
 }

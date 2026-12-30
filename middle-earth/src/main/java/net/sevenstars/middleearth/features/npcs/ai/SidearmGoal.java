@@ -13,7 +13,7 @@ public class SidearmGoal extends Goal {
     private static final double SHEATHE = 8;
     // Longest walk to it, in blocks: not off a wall and round by the gate
     private static final int WALK = 16;
-    // Ticks between looks: one can cost a search. An archer that is come upon backs out of DRAW in eight
+    // Ticks between looks: one can cost a search. An archer that is come upon backs out of DRAW in eight. Even, as vanilla asks only on even ticks of the same count
     private static final int INTERVAL = 4;
 
     private final NpcEntity npc;

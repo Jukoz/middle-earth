@@ -17,6 +17,8 @@ import net.sevenstars.middleearth.resources.datas.attributes.AttributeRoll;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class RaceStatTooltip {
     private static final String betterSign = "▲";
@@ -38,8 +40,11 @@ public class RaceStatTooltip {
         boolean hasAttribute = false;
         var registry = entity.getEntityWorld().getRegistryManager().getOptional(RegistryKeys.ATTRIBUTE).get();
         List<AttributeRoll> nextBoundAttributes = race.getBaseAttributes();
+        // The player's gear and effects stay whatever the race
+        Set<Identifier> raceModifiers = RaceLookup.getAllRaces(entity.getEntityWorld()).stream().flatMap(other -> other.getBaseAttributes().stream())
+                .flatMap(roll -> roll.modifiers().stream()).map(EntityAttributeModifier::id).collect(Collectors.toSet());
         for (AttributeRoll currentEntityAttribute : playerAttributes){
-            hasAttribute = addAttributeLine(entity, registry, currentEntityAttribute, nextBoundAttributes, detailed) || hasAttribute;
+            hasAttribute = addAttributeLine(entity, registry, currentEntityAttribute, nextBoundAttributes, raceModifiers, detailed) || hasAttribute;
         }
         if(!hasAttribute){
             addNoAttributeChanges();
@@ -60,7 +65,7 @@ public class RaceStatTooltip {
         tooltipText.add(Text.translatable(MiddleEarth.id("race_stats.no_attribute_change").toTranslationKey("tooltip")).formatted(Formatting.DARK_GRAY));
     }
 
-    private static boolean addAttributeLine(LivingEntity entity, Registry<EntityAttribute> registry, AttributeRoll currentEntityAttribute, List<AttributeRoll> nextBoundAttributes, boolean detailed) {
+    private static boolean addAttributeLine(LivingEntity entity, Registry<EntityAttribute> registry, AttributeRoll currentEntityAttribute, List<AttributeRoll> nextBoundAttributes, Set<Identifier> raceModifiers, boolean detailed) {
         Identifier attributeId = currentEntityAttribute.id();
         boolean buffIsReversed = registry.getEntry(attributeId).get().isIn(TagKey.of(RegistryKeys.ATTRIBUTE, MiddleEarth.id("is_buff_reversed")));
 
@@ -74,8 +79,8 @@ public class RaceStatTooltip {
         // Compare modifiers
         List<Text> modifierTexts = new ArrayList<>();
 
-        List<EntityAttributeModifier> currentModifiers = filterAttributeModifiers(currentEntityAttribute);
-        List<EntityAttributeModifier> nextBoundModifiers = filterAttributeModifiers(nextAttribute);
+        List<EntityAttributeModifier> currentModifiers = currentEntityAttribute.modifiers().stream().filter(modifier -> raceModifiers.contains(modifier.id())).toList();
+        List<EntityAttributeModifier> nextBoundModifiers = nextAttribute == null ? List.of() : nextAttribute.modifiers();
 
         if(!currentModifiers.isEmpty() || !nextBoundModifiers.isEmpty()){
             List<EntityAttributeModifier> removedModifiersList = new ArrayList<>();
@@ -274,13 +279,6 @@ public class RaceStatTooltip {
         }
         return nextBoundModifiers.stream().anyMatch(x -> x.id().equals(currentModifier.id()));
     }
-
-    private static List<EntityAttributeModifier> filterAttributeModifiers(AttributeRoll roll) {
-        if(roll == null)
-            return new ArrayList<>();
-        return roll.modifiers().stream().filter(modifier -> !modifier.id().getPath().contains("creative")).toList();
-    }
-
 
     // Race base attributes and player snapshots are fixed values, so the low end is the value
     private static double baseOf(AttributeRoll roll) {

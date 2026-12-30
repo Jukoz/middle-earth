@@ -37,7 +37,7 @@ public class IsengardNpcClassPool {
         .addEach(EquipmentItemsME.ORCISH_LEATHER_CHESTPLATE, CAPES, colors(ALL_COLORS));
 
     private static final GearPool LEGS = Gear.pool()
-        .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COAT, colors(ALL_COLORS))
+        .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COAT)
         .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_LEATHER_SKIRT, colors(ALL_COLORS))
         .add(EquipmentItemsME.RUSTED_ORCISH_REINFORCED_STRIP_LEATHER_SKIRT, colors(ALL_COLORS));
 
@@ -51,7 +51,7 @@ public class IsengardNpcClassPool {
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .none(4)
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_SCOUT_CAP, 3, colors(ALL_COLORS))
+                    .add(EquipmentItemsME.URUK_HAI_LEATHER_SCOUT_CAP, 3)
                     .add(EquipmentItemsME.LEATHER_SKULLCAP, colors(ALL_COLORS))
                     .add(EquipmentItemsME.RUSTED_ORCISH_MAIL_COIF, 2))
                 .add(EquipmentSlot.CHEST, Gear.pool()
@@ -77,7 +77,7 @@ public class IsengardNpcClassPool {
     public static final RegistryKey<NpcClass> WARRIOR = POOL.define("warrior", NpcClass.builder(RaceRegistry.ORC, IsengardTexturePresetsPool.ORC, NpcClass.MILITIA_XP, Routine.DAY)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_SCOUT_CAP, 4, colors(ALL_COLORS))
+                    .add(EquipmentItemsME.URUK_HAI_LEATHER_SCOUT_CAP, 4)
                     .add(EquipmentItemsME.URUK_HAI_LIGHT_HELMET, 2)
                     .add(EquipmentItemsME.RUSTED_MORDOR_KETTLE_HAT, 2)
                     .add(EquipmentItemsME.ORCISH_BRACED_HELMET)
@@ -110,7 +110,7 @@ public class IsengardNpcClassPool {
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
                     .add(EquipmentItemsME.URUK_HAI_PLATE_HELMET, 5)
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_SCOUT_CAP, 4, colors(ALL_COLORS))
+                    .add(EquipmentItemsME.URUK_HAI_LEATHER_SCOUT_CAP, 4)
                     .add(EquipmentItemsME.URUK_HAI_LIGHT_HELMET, 2)
                     .add(EquipmentItemsME.URUK_HAI_REINFORCED_HELMET)
                     .add(EquipmentItemsME.URUK_HAI_SAPPER_HELMET)
@@ -133,7 +133,7 @@ public class IsengardNpcClassPool {
     public static final RegistryKey<NpcClass> URUK_HAI_SCOUT = POOL.define("scout", NpcClass.builder(RaceRegistry.URUK, IsengardTexturePresetsPool.URUK_HAI, NpcClass.SOLDIER_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, Gear.pool()
-                    .add(EquipmentItemsME.URUK_HAI_LEATHER_SCOUT_CAP, 4, colors(ALL_COLORS))
+                    .add(EquipmentItemsME.URUK_HAI_LEATHER_SCOUT_CAP, 4)
                     .add(EquipmentItemsME.URUK_HAI_REINFORCED_HELMET)
                     .add(EquipmentItemsME.URUK_HAI_SOLDIER_HELMET)
                     .add(EquipmentItemsME.URUK_HAI_LIGHT_HELMET)
@@ -206,8 +206,7 @@ public class IsengardNpcClassPool {
     public static final RegistryKey<NpcClass> ORTHANC_GUARD = POOL.define("orthanc_guard", NpcClass.builder(RaceRegistry.HUMAN, IsengardTexturePresetsPool.HUMAN, NpcClass.VETERAN_XP, Routine.SHIFTS)
             .gear(Gear.builder()
                 .add(EquipmentSlot.HEAD, EquipmentItemsME.ORTHANC_GUARD_HELMET)
-                .add(EquipmentSlot.CHEST, Gear.pool()
-                    .add(EquipmentItemsME.ORTHANC_GUARD_CHESTPLATE, 2))
+                .add(EquipmentSlot.CHEST, EquipmentItemsME.ORTHANC_GUARD_CHESTPLATE)
                 .add(EquipmentSlot.LEGS, EquipmentItemsME.ORTHANC_GUARD_LEGGINGS)
                 .add(EquipmentSlot.FEET, EquipmentItemsME.ORTHANC_GUARD_BOOTS)
                 .add(EquipmentSlot.MAINHAND, WeaponItemsME.URUK_HAI_SPEAR)));

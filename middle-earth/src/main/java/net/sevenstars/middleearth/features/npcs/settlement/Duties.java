@@ -15,6 +15,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.SeatBlock;
+import net.sevenstars.middleearth.features.npcs.NpcAlarm;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
@@ -64,16 +65,18 @@ public class Duties {
     private static final int WALK = 150, RETRY = 8;
     // Blocks from one who fell at which the others stand, and from each other
     private static final int RING = 3, APART = 3;
+    // Looks for a way to one who fell, each at other spots of the ring, before it gives up
+    private static final int LOOKS = 3;
 
     // On guard it sees as far as it may take an enemy on
     private static final EntityAttributeModifier WATCHFUL = new EntityAttributeModifier(MiddleEarth.id("watchful"), NpcSchedule.GUARD_SIGHT_RADIUS - NpcEntity.BASE_SIGHT, EntityAttributeModifier.Operation.ADD_VALUE);
 
     private Optional<Stop> stop = Optional.empty();
     private final Stations stations = new Stations();
-    // Where one of its own fell, until it sets out for there
+    // Where one of its own fell, until it has been there
     private Optional<BlockPos> fallen = Optional.empty();
-    // Whom its mourning stop is for, of no meaning at any other stop
-    private Optional<BlockPos> grave = Optional.empty();
+    // Looks for a way there that found none
+    private int tries;
     private boolean arrived;
     private int left;
     private @Nullable Activity during;
@@ -90,17 +93,19 @@ public class Duties {
     // Before all else but a fight and shelter
     // Of several who fell it goes to the one nearest its bed. Once it has set out it keeps to that one
     public void mourn(BlockPos bed, BlockPos where) {
-        if(!doing(Kind.MOURN) && fallen.filter(other -> other.getSquaredDistance(bed) <= where.getSquaredDistance(bed)).isEmpty())
+        if(!doing(Kind.MOURN) && fallen.filter(other -> other.getSquaredDistance(bed) <= where.getSquaredDistance(bed)).isEmpty()) {
             fallen = Optional.of(where);
+            tries = 0;
+        }
     }
 
     // Whom it mourns lies there
     public Optional<BlockPos> grave() {
-        return grave;
+        return fallen;
     }
 
     public boolean mourns() {
-        return fallen.isPresent() || doing(Kind.MOURN);
+        return fallen.isPresent();
     }
 
     public boolean atLeisure() {
@@ -138,9 +143,14 @@ public class Duties {
         setGuarding(npc, NpcSchedule.onShift(npc));
         // A prisoner has nowhere to be
         boolean chooses = npc.isResident() && !NpcSchedule.staysIn(npc) && !npc.isPrisoner();
-        if(!chooses || activity != during)
+        boolean mourning = doing(Kind.MOURN);
+        if(!chooses || activity != during && !mourning) {
+            // An alarm puts mourning off, rain ends it
+            if(mourning && !NpcAlarm.hides(npc))
+                fallen = Optional.empty();
             reset();
-        during = activity;
+            during = activity;
+        }
         if(!chooses)
             return;
         if(!arrived && NpcSchedule.atPlace(npc)) {
@@ -149,7 +159,7 @@ public class Duties {
         }
         // Its seat has gone to somebody else
         boolean lost = !npc.hasVehicle() && stop.filter(seat -> seat.kind == Kind.SIT && !SeatBlock.isFree(world, seat.pos)).isPresent();
-        if(fallen.isEmpty() && !lost && left-- > 0 || npc.isSleeping())
+        if((fallen.isEmpty() || mourning) && !lost && left-- > 0 || npc.isSleeping())
             return;
         // It gets up first, as no way is found from a seat
         if(npc.hasVehicle()) {
@@ -160,10 +170,11 @@ public class Duties {
         if(!npc.footed())
             return;
         // First to the one who fell. Once it has been there its day says again where it belongs
-        if(mourns()) {
-            grave = fallen;
-            setOff(fallen.flatMap(spot -> Spots.reachable(npc, ring(world, npc, spot), Kind.MOURN)), 0);
-            fallen = Optional.empty();
+        if(fallen.isPresent()) {
+            setOff(mourning ? Optional.empty() : fallen.flatMap(spot -> Spots.reachable(npc, ring(world, npc, spot), Kind.MOURN)), 0);
+            // It has been there, or found no way in a few looks
+            if(stop.isEmpty() && (mourning || ++tries == LOOKS))
+                fallen = Optional.empty();
             return;
         }
         // With nowhere to go it soon looks again

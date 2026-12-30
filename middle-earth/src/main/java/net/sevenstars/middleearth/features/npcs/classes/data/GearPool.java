@@ -28,7 +28,7 @@ public class GearPool {
     }
 
     public GearPool add(ItemConvertible item, int weight, GearLook... looks) {
-        return addRow(stacksOf(item, looks), weight, "Gear row for " + item);
+        return addRow(stacksOf(item, looks), weight);
     }
 
     // One row of weight 1 for each of the looks in the list, after the other looks
@@ -54,7 +54,7 @@ public class GearPool {
     }
 
     public GearPool none(int weight) {
-        return addRow(EMPTY_ROW, weight, "Empty gear row");
+        return addRow(EMPTY_ROW, weight);
     }
 
     private static List<ItemStack> stacksOf(ItemConvertible item, GearLook[] looks) {
@@ -64,20 +64,16 @@ public class GearPool {
         return stacks;
     }
 
-    private GearPool addRow(List<ItemStack> stacks, int weight, String what) {
-        checkWeight(weight);
+    private GearPool addRow(List<ItemStack> stacks, int weight) {
+        // A bare colour written where the weight goes
+        if(weight < 1 || weight > MAX_WEIGHT)
+            throw new IllegalArgumentException("Gear weight " + weight + " is out of range");
         for(Weighted<List<ItemStack>> row : rows) {
             if(ItemStack.stacksEqual(row.value(), stacks))
-                throw new IllegalArgumentException(what + " is written twice, give it a weight instead");
+                throw new IllegalArgumentException("Gear row " + stacks + " is written twice, give it a weight instead");
         }
         rows.add(new Weighted<>(stacks, weight));
         return this;
-    }
-
-    // A bare colour written where the weight goes
-    private static void checkWeight(int weight) {
-        if(weight < 1 || weight > MAX_WEIGHT)
-            throw new IllegalArgumentException("Gear weight " + weight + " is out of range");
     }
 
     WeightedPool<List<ItemStack>> build(EquipmentSlot slot) {

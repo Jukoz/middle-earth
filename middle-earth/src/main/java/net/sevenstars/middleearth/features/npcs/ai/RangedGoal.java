@@ -20,7 +20,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
-import net.sevenstars.middleearth.features.npcs.NpcSchedule;
+import net.sevenstars.middleearth.features.npcs.pathing.NpcNavigation;
 import net.sevenstars.middleearth.item.utils.RangedWeaponTypesME;
 
 import org.jetbrains.annotations.Nullable;
@@ -71,12 +71,7 @@ public class RangedGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return npc.holdsRanged() && npc.fights();
-    }
-
-    @Override
-    public boolean shouldContinue() {
-        return canStart();
+        return npc.isUp() && npc.holdsRanged() && npc.fights();
     }
 
     @Override
@@ -171,7 +166,7 @@ public class RangedGoal extends Goal {
     // Between searches the navigation walks the path it has. A search that finds none, as when it is knocked into the air, leaves that path be
     private void closeIn(LivingEntity target) {
         EntityNavigation navigation = npc.getNavigation();
-        Path path = navigation.findPathTo(target.getBlockPos(), 1, NpcSchedule.CALL_RADIUS);
+        Path path = navigation.findPathTo(target.getBlockPos(), 1, NpcNavigation.FOLLOW_RANGE);
         if(path == null) {
             repath = 1;
             return;

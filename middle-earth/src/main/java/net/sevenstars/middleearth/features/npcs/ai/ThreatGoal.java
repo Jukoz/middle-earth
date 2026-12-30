@@ -1,9 +1,9 @@
 package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 
@@ -35,7 +35,7 @@ public class ThreatGoal extends ActiveTargetGoal<LivingEntity> {
         if(npc.getTarget() != null && npc.onceASecond())
             turnOnNearer(npc.getTarget());
         LivingEntity threat = npc.getTarget();
-        boolean after = threat instanceof MobEntity mob ? mob.getTarget() == npc : threat == null || npc.squaredDistanceTo(threat) < RANGE * RANGE;
+        boolean after = threat instanceof MobEntity mob ? mob.getTarget() == npc : threat != null && npc.squaredDistanceTo(threat) < RANGE * RANGE;
         return after && super.shouldContinue();
     }
 
@@ -50,10 +50,9 @@ public class ThreatGoal extends ActiveTargetGoal<LivingEntity> {
     @Override
     protected void findClosestTarget() {
         ServerWorld world = getServerWorld(npc);
-        TargetPredicate enemy = TargetPredicate.createAttackable();
-        targetEntity = world.getClosestEntity(world.getEntitiesByClass(MobEntity.class, npc.getBoundingBox().expand(RANGE), other -> other.getTarget() == npc),
-                enemy.setBaseMaxDistance(RANGE), npc, npc.getX(), npc.getEyeY(), npc.getZ());
-        if(targetEntity == null)
-            targetEntity = world.getClosestPlayer(enemy.setBaseMaxDistance(PLAYER_RANGE), npc, npc.getX(), npc.getEyeY(), npc.getZ());
+        MobEntity mob = world.getClosestEntity(world.getEntitiesByClass(MobEntity.class, npc.getBoundingBox().expand(RANGE), other -> other.getTarget() == npc),
+                targetPredicate.setBaseMaxDistance(RANGE), npc, npc.getX(), npc.getEyeY(), npc.getZ());
+        PlayerEntity player = world.getClosestPlayer(targetPredicate.setBaseMaxDistance(PLAYER_RANGE), npc, npc.getX(), npc.getEyeY(), npc.getZ());
+        targetEntity = player != null && (mob == null || npc.squaredDistanceTo(player) < npc.squaredDistanceTo(mob)) ? player : mob;
     }
 }

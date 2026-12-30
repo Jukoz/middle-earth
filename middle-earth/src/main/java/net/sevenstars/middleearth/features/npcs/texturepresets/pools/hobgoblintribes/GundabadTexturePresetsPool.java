@@ -1,4 +1,4 @@
-package net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes.GundabadTexturePresetsPool;
+package net.sevenstars.middleearth.features.npcs.texturepresets.pools.hobgoblintribes;
 
 import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.collection.WeightedPool;
@@ -11,6 +11,7 @@ import net.sevenstars.middleearth.resources.datas.common.CharacterMaterialTypes;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePreset;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.OrcFaces;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 
 import java.util.Map;
@@ -27,7 +28,7 @@ public class GundabadTexturePresetsPool {
                 CharacterPatternsRegistryME.Skins.Ear.WIDE_POINTY,
                 CharacterPatternsRegistryME.Skins.Ear.SQUARE_POINTY)
             .withMaterials(CharacterMaterialTypes.EYE, CharacterMaterialsRegistryME.Eye.ICE)
-            .withEmissiveEyes(true)
+            .withEmissiveEyes()
             .withMaterials(CharacterMaterialTypes.HAIR,
                 CharacterMaterialsRegistryME.Hair.GREASY_COPPER,
                 CharacterMaterialsRegistryME.Hair.GRAY_BEADS,
@@ -44,33 +45,10 @@ public class GundabadTexturePresetsPool {
             .withPatterns(NpcRenderedPart.BODY, CharacterPatternsRegistryME.Skins.Body.MUSCULAR, CharacterPatternsRegistryME.Skins.Body.FAT);
 
     public static final RegistryKey<TexturePresetDataPool> GOBLIN = POOL.define("goblin", new TexturePresetDataPool(Map.of(
-        EntityCategories.MALE, WeightedPool.of(
-                new Weighted<>(GOBLIN_PRESET
-                        .withPatterns(NpcRenderedPart.HEAD,
-                            CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE,
-                            CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
-                        .withPatterns(NpcRenderedPart.EYE,
-                            CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE,
-                            CharacterPatternsRegistryME.Eyes.Eye.COMMON), 1),
-                new Weighted<>(GOBLIN_PRESET
-                        .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
-                        .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL), 1),
-                new Weighted<>(GOBLIN_PRESET
-                        .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
-                        .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE), 1)
-        )
+        EntityCategories.MALE, OrcFaces.small(GOBLIN_PRESET)
     )));
 
     public static final RegistryKey<TexturePresetDataPool> HOBGOBLIN = POOL.define("hobgoblin", new TexturePresetDataPool(Map.of(
-        EntityCategories.MALE, WeightedPool.of(
-                new Weighted<>(HOBGOBLIN_PRESET
-                        .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.URUK_TALL_DUMB)
-                        .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE), 1),
-                new Weighted<>(HOBGOBLIN_PRESET
-                        .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.URUK_DUMB)
-                        .withPatterns(NpcRenderedPart.EYE,
-                            CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE,
-                            CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH), 1)
-        )
+        EntityCategories.MALE, OrcFaces.uruk(HOBGOBLIN_PRESET)
     )));
 }

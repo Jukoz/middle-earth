@@ -67,7 +67,7 @@ public class NpcAlarm {
     // The bed it hides at: its own, the nearest of a neighbour while an enemy is near that, or its own again when each has one near
     // At a neighbour's it stays there until an enemy is at the door or the alarm is over
     public static BlockPos shelter(NpcEntity npc) {
-        BlockPos own = npc.household().bed().orElseThrow();
+        BlockPos own = npc.bed();
         List<LivingEntity> enemies = npc.alarm().known(npc.getEntityWorld()).toList();
         BiPredicate<BlockPos, Double> clear = (bed, range) -> enemies.stream().noneMatch(enemy -> bed.isWithinDistance(enemy.getEntityPos(), range));
         List<BlockPos> beds = NpcRelations.mates(npc, NEIGHBOUR).stream().flatMap(mate -> mate.household().bed().stream())
@@ -143,10 +143,10 @@ public class NpcAlarm {
         raise(world, npc, player);
     }
 
-    // When it is safe those near go to where it fell
+    // When it is safe those near go to where it fell, unless that is far from their bed: up on the ground above a hideout they would not find the way back
     static void mourn(NpcEntity fallen) {
         for(NpcEntity mate : NpcRelations.mates(fallen, MOURN_RANGE))
-            mate.household().bed().ifPresent(bed -> mate.duties().mourn(bed, fallen.getBlockPos()));
+            mate.household().bed().filter(bed -> bed.isWithinDistance(fallen.getBlockPos(), NpcSchedule.HOME_RADIUS)).ifPresent(bed -> mate.duties().mourn(bed, fallen.getBlockPos()));
     }
 
     // The enemy and its band, once a minute. One called about a short while ago brings up no others, or two nobody finds would keep the alarm up without end

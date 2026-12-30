@@ -8,6 +8,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
@@ -51,7 +52,7 @@ public class WildSpawnEventData {
             Identifier.CODEC.optionalFieldOf(Fields.ENTITY_TYPE).forGetter(data -> Optional.ofNullable(data.entityType)),
             NpcClass.KEY_CODEC.optionalFieldOf(Fields.NPC_CLASS).forGetter(data -> Optional.ofNullable(data.npcClass)),
             PartyMember.CODEC.listOf().optionalFieldOf(Fields.PARTY, List.of()).forGetter(data -> data.party),
-            Codec.INT.optionalFieldOf(Fields.WEIGHT).forGetter(WildSpawnEventData::getOptionalWeight),
+            Codecs.NON_NEGATIVE_INT.optionalFieldOf(Fields.WEIGHT).forGetter(WildSpawnEventData::getOptionalWeight),
 
             EntityLimitationData.CODEC.optionalFieldOf(Fields.SAME_ENTITY_LIMITATION).forGetter(WildSpawnEventData::getSameEntityLimitation),
 
@@ -127,15 +128,16 @@ public class WildSpawnEventData {
         this.party = List.of(party);
     }
 
-    // An NPC row names the class that leads, a beast row its type. Wild folk are only placed on the surface
+    // An NPC row names the class that leads, a beast row its type. Wild folk are only placed on the surface, and their spawner counts them
     private DataResult<WildSpawnEventData> validate() {
         boolean npc = npcClass != null;
         if(npc == (entityType != null))
             return DataResult.error(() -> "a row names either an NPC class or an entity type: " + npcClass + ", " + entityType);
         if(!npc && !party.isEmpty())
             return DataResult.error(() -> "only a row for an NPC has a party: " + entityType);
-        if(npc && Boolean.TRUE.equals(requireUnderground))
-            return DataResult.error(() -> "wild folk are only placed on the surface, so an NPC row cannot require underground");
+        if(npc && (Boolean.TRUE.equals(requireUnderground) || sameEntityLimitation != null))
+            return DataResult.error(() -> "wild folk are placed on the surface and counted by their spawner, so an NPC row takes neither "
+                    + Fields.REQUIRE_UNDERGROUND + " nor " + Fields.SAME_ENTITY_LIMITATION + ": " + npcClass);
         return DataResult.success(this);
     }
 
@@ -174,24 +176,10 @@ public class WildSpawnEventData {
         if(data == null) return Optional.empty();
         return data.getEntityLimitDistance();
     }
-    public WildSpawnEventData withSameEntityLimitDistance(int newDistance) {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntityLimitDistance(newDistance);
-        this.sameEntityLimitation = data;
-        return this;
-    }
     public Optional<Integer> getSameEntityLimitAmount() {
         EntityLimitationData data = getSameEntityLimitation().orElse(null);
         if(data == null) return Optional.empty();
         return data.getEntityLimitAmount();
-    }
-    public WildSpawnEventData withSameEntityLimitAmount(int newLimitAmount) {
-        EntityLimitationData data = getSameEntityLimitation().orElse(null);
-        if(data == null) data = new EntityLimitationData();
-        data.withEntityLimitAmount(newLimitAmount);
-        this.sameEntityLimitation = data;
-        return this;
     }
     public WildSpawnEventData withSameEntity(int maxAmount, int distance) {
         EntityLimitationData data = getSameEntityLimitation().orElse(null);
@@ -282,10 +270,6 @@ public class WildSpawnEventData {
         return Optional.ofNullable(requireSky);
     }
 
-    public WildSpawnEventData withoutSkyRequirement() {
-        this.requireSky = null;
-        return this;
-    }
     public WildSpawnEventData requireSky(){
         this.requireSky = true;
         return this;
@@ -293,20 +277,12 @@ public class WildSpawnEventData {
     public Optional<Boolean> getUndergroundRequirement() {
         return Optional.ofNullable(requireUnderground);
     }
-    public WildSpawnEventData withoutUndergroundRequirement() {
-        this.requireUnderground = null;
-        return this;
-    }
     public WildSpawnEventData requireUnderground(){
         this.requireUnderground = true;
         return this;
     }
     public Optional<Boolean> getNightRequirement() {
         return Optional.ofNullable(requireNight);
-    }
-    public WildSpawnEventData withoutNightRequirement() {
-        this.requireNight = null;
-        return this;
     }
     public WildSpawnEventData requireNight(){
         this.requireNight = true;

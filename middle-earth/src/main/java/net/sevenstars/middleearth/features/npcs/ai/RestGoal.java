@@ -2,8 +2,10 @@ package net.sevenstars.middleearth.features.npcs.ai;
 
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
@@ -47,9 +49,12 @@ public class RestGoal extends Goal {
     }
 
     // Not taken by someone else, and still its own: a bed a player has put in the place of it is not slept in
+    // One that was not woken, as after a crash, leaves its bed marked as taken: it is free with no sleeper in it
     private boolean free(BlockPos bed) {
-        BlockState state = npc.getEntityWorld().getBlockState(bed);
-        return state.getBlock() instanceof BedBlock && !state.get(BedBlock.OCCUPIED) && Residents.tagged(npc.getEntityWorld(), bed);
+        World world = npc.getEntityWorld();
+        BlockState state = world.getBlockState(bed);
+        return state.getBlock() instanceof BedBlock && Residents.tagged(world, bed)
+                && (!state.get(BedBlock.OCCUPIED) || world.getEntitiesByClass(LivingEntity.class, new Box(bed), LivingEntity::isSleeping).isEmpty());
     }
 
     // Asleep also when loaded that way: the sleep outlives the goal
@@ -64,7 +69,7 @@ public class RestGoal extends Goal {
         }
         if(dueSince < 0)
             dueSince = npc.getEntityWorld().getTime();
-        BlockPos bed = npc.household().bed().orElseThrow();
+        BlockPos bed = npc.bed();
         // Not for 40 ticks after a blow, which woke it
         return npc.getRecentDamageSource() == null && (near(bed) || lost(bed)) && free(bed);
     }
@@ -79,7 +84,7 @@ public class RestGoal extends Goal {
         dueSince = -1;
         if(!npc.isSleeping()) {
             npc.getNavigation().stop();
-            npc.sleep(npc.household().bed().orElseThrow());
+            npc.sleep(npc.bed());
         }
     }
 

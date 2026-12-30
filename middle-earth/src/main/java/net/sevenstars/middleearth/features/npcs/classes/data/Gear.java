@@ -15,6 +15,7 @@ import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.dynamic.Codecs;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
+import net.sevenstars.middleearth.utils.WeightedPoolCodecs;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -27,7 +28,7 @@ import java.util.Optional;
 // The sidearm is a blade for one that drew a bow or a crossbow, to swap to up close
 public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots, Optional<WeightedPool<List<ItemStack>>> sidearm) {
     // Optional codec: an empty stack is a weighted "nothing"
-    private static final Codec<WeightedPool<List<ItemStack>>> POOL_CODEC = WeightedPool.createNonEmptyCodec(Codecs.nonEmptyList(ItemStack.OPTIONAL_CODEC.listOf()));
+    private static final Codec<WeightedPool<List<ItemStack>>> POOL_CODEC = WeightedPoolCodecs.pickable(Codecs.nonEmptyList(ItemStack.OPTIONAL_CODEC.listOf()));
     public static final Codec<Gear> CODEC = RecordCodecBuilder.<Gear>create(instance -> instance.group(
             Codec.unboundedMap(EquipmentSlot.CODEC, POOL_CODEC).fieldOf("slots").forGetter(gear -> gear.slots()),
             POOL_CODEC.optionalFieldOf("sidearm").forGetter(gear -> gear.sidearm())
@@ -64,8 +65,8 @@ public record Gear(Map<EquipmentSlot, WeightedPool<List<ItemStack>>> slots, Opti
         WeightedPool<List<ItemStack>> offHand = slots.get(EquipmentSlot.OFFHAND);
         if(offHand != null && !npc.holdsRanged() && !TwoHandedItems.isTwoHanded(npc.getMainHandStack())) {
             WeightedPool<List<ItemStack>> fitting = npc.getMainHandStack().isIn(ItemTags.SPEARS) ? withoutWeapons(offHand) : offHand;
-            if(!fitting.isEmpty())
-                npc.equipStack(EquipmentSlot.OFFHAND, pick(fitting, npc).copy());
+            // Without its weapons it can be left with nothing to pick
+            fitting.getOrEmpty(npc.getRandom()).ifPresent(row -> npc.equipStack(EquipmentSlot.OFFHAND, Util.getRandom(row, npc.getRandom()).copy()));
         }
         npc.setSidearm(sidearm.filter(pool -> npc.holdsRanged()).map(pool -> pick(pool, npc).copy()).orElse(ItemStack.EMPTY));
     }

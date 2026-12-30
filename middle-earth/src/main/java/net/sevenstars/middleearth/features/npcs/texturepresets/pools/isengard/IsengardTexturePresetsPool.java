@@ -13,6 +13,7 @@ import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePreset;
 import net.sevenstars.middleearth.features.npcs.texturepresets.ClothingPreset;
 import net.sevenstars.middleearth.features.npcs.texturepresets.TexturePresetDataPool;
+import net.sevenstars.middleearth.features.npcs.texturepresets.pools.OrcFaces;
 import net.sevenstars.middleearth.resources.datas.common.EntityCategories;
 
 import java.util.Map;
@@ -30,7 +31,7 @@ public class IsengardTexturePresetsPool {
                 CharacterPatternsRegistryME.Skins.Ear.WIDE_POINTY,
                 CharacterPatternsRegistryME.Skins.Ear.SQUARE_POINTY)
             .withMaterials(CharacterMaterialTypes.EYE, CharacterMaterialsRegistryME.Eye.YELLOW)
-            .withEmissiveEyes(true)
+            .withEmissiveEyes()
             .withMaterials(CharacterMaterialTypes.HAIR,
                 CharacterMaterialsRegistryME.Hair.DARK_BROWN_ALMANDINE,
                 CharacterMaterialsRegistryME.Hair.GREASY_ALMANDINE,
@@ -79,34 +80,10 @@ public class IsengardTexturePresetsPool {
     )));
 
     public static final RegistryKey<TexturePresetDataPool> ORC = POOL.define("orc", new TexturePresetDataPool(Map.of(
-        EntityCategories.MALE, WeightedPool.of(
-            new Weighted<>(ORC_PRESET
-                .withPatterns(NpcRenderedPart.HEAD,
-                    CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_WISE,
-                    CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_THICK_BROW)
-                .withPatterns(NpcRenderedPart.EYE,
-                    CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE,
-                    CharacterPatternsRegistryME.Eyes.Eye.COMMON), 1),
-        new Weighted<>(ORC_PRESET
-            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL)
-            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL), 1),
-        new Weighted<>(ORC_PRESET
-            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.GOBLIN_SMALL_VERY_WIDE)
-            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL_WIDE), 1)
-        )
+        EntityCategories.MALE, OrcFaces.small(ORC_PRESET)
     )));
 
     public static final RegistryKey<TexturePresetDataPool> URUK_HAI = POOL.define("uruk_hai", new TexturePresetDataPool(Map.of(
-        EntityCategories.MALE, WeightedPool.of(
-        new Weighted<>(BLACK_URUK_PRESET
-            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.URUK_TALL_DUMB)
-            .withPatterns(NpcRenderedPart.EYE, CharacterPatternsRegistryME.Eyes.Eye.SMALL_VERY_HIGH_WIDE), 1),
-
-        new Weighted<>(BLACK_URUK_PRESET
-            .withPatterns(NpcRenderedPart.HEAD, CharacterPatternsRegistryME.Skins.Head.URUK_DUMB)
-            .withPatterns(NpcRenderedPart.EYE,
-                CharacterPatternsRegistryME.Eyes.Eye.SMALL_HIGH_WIDE,
-                CharacterPatternsRegistryME.Eyes.Eye.COMMON_HIGH), 1)
-        )
+        EntityCategories.MALE, OrcFaces.uruk(BLACK_URUK_PRESET)
     )));
 }

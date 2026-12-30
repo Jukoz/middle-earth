@@ -26,11 +26,13 @@ public class GoHomeGoal extends Goal {
     // The home the walk under way is for, and whether its path reaches it
     private @Nullable BlockPos walkingTo;
     private boolean reaching;
+    // World time the way was searched for
+    private long planned;
     // Null after a walk that reached
     private @Nullable Failure failed;
 
-    // The home it did not reach, when, the squared distance from it where the walk ended, and the ticks before the next try
-    private record Failure(BlockPos home, long at, double distance, int pause) {}
+    // The home it did not reach, when its way was searched for and when the walk ended, the squared distance from it there, and the ticks before the next try
+    private record Failure(BlockPos home, long planned, long at, double distance, int pause) {}
 
     public GoHomeGoal(NpcEntity npc, double speed, double haste) {
         this.npc = npc;
@@ -45,12 +47,12 @@ public class GoHomeGoal extends Goal {
         return npc.getRandom().nextInt(10) == 0 && !npc.isInPositionTargetRange() && npc.getEntityWorld().isPosLoaded(npc.getPositionTarget()) && mayTry(npc.getPositionTarget());
     }
 
-    // A home further than its radius from the one it failed for is a new place; the same one is tried after the wait, or sooner when a block changes near it
+    // A home further than its radius from the one it failed for is a new place; the same one is tried after the wait, or sooner when a block has changed near it since its way was searched for
     private boolean mayTry(BlockPos home) {
         if(failed == null || moved(failed.home(), home))
             return true;
         long since = npc.getEntityWorld().getTime() - failed.at();
-        return since >= patience() || since >= CHANGE_GAP && npc.getNavigation() instanceof NpcNavigation navigation && navigation.changedNearby() > failed.at();
+        return since >= patience() || since >= CHANGE_GAP && npc.getNavigation() instanceof NpcNavigation navigation && navigation.changedNearby() >= failed.planned();
     }
 
     // Enemies in the way move off, so one that hides does not wait longer each time
@@ -66,7 +68,7 @@ public class GoHomeGoal extends Goal {
     @Override
     public boolean shouldContinue() {
         // A work turn can move the home mid-walk: the walk to the old one is dropped for a new one
-        return !npc.getNavigation().isIdle() && !npc.isInPositionTargetRange() && (walkingTo == null || walkingTo.equals(npc.getPositionTarget()));
+        return !npc.getNavigation().isIdle() && !npc.isInPositionTargetRange() && npc.getPositionTarget().equals(walkingTo);
     }
 
     @Override
@@ -77,7 +79,7 @@ public class GoHomeGoal extends Goal {
         // No path at all is a walker that is not at a valid position, in the air: not a way that does not reach
         if(path != null) {
             walkingTo = home;
-            reaching = path.reachesTarget();
+            planned = npc.getEntityWorld().getTime();
         }
         npc.getNavigation().startMovingAlong(path, speed());
     }
@@ -109,11 +111,11 @@ public class GoHomeGoal extends Goal {
             npc.getNavigation().stop();
         if(npc.isInPositionTargetRange())
             failed = null;
-        else if(npc.getNavigation().isIdle() && !moved(home, npc.getPositionTarget())) {
+        else if(npc.getNavigation().isIdle() && home.equals(npc.getPositionTarget())) {
             boolean heldUp = reaching && npc.getNavigation().getCurrentPath() == null;
             double distance = npc.getBlockPos().getSquaredDistance(home);
             boolean again = failed != null && !moved(failed.home(), home) && distance >= failed.distance() && !heldUp && !NpcAlarm.hides(npc);
-            failed = new Failure(home, npc.getEntityWorld().getTime(), distance, again ? Math.min(failed.pause() * 2, MAX_RETRY) : RETRY);
+            failed = new Failure(home, planned, npc.getEntityWorld().getTime(), distance, again ? Math.min(failed.pause() * 2, MAX_RETRY) : RETRY);
         }
     }
 }

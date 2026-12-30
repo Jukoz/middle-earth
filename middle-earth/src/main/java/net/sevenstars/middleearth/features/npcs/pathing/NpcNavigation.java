@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.npcs.pathing;
 
 import com.google.common.collect.MapMaker;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
@@ -26,7 +27,7 @@ public class NpcNavigation extends MobNavigation {
     // Blocks a hop rises
     private static final double HOP = 1.25;
 
-    // World time of the last such change that was not a door or gate
+    // World time of the last such change that was not a door or gate it may open
     private long changedNearby;
     // What each path was searched with. Weak and by identity: a path's hash moves as it is walked
     private final Map<Path, Search> searches = new MapMaker().weakKeys().makeMap();
@@ -95,13 +96,17 @@ public class NpcNavigation extends MobNavigation {
         return changedNearby;
     }
 
-    // A walker opens a shut door or gate when it gets there, so one changing on its way is no reason to replan. A hatch is: its leaf and the step onto the ladder are part of the way
+    // A walker opens a shut door or gate when it gets there, so one changing on its way is no reason to replan, unless it may not open it. A hatch is: its leaf and the step onto the ladder are part of the way
     // Vanilla asks every loaded mob before its own tests, the one place to see a change near a walker with no path
     @Override
     public boolean shouldRecalculatePath(BlockPos pos) {
         boolean replan = super.shouldRecalculatePath(pos);
         boolean nearby = pos.isWithinDistance(entity.getBlockPos(), NEARBY) || entity.hasPositionTarget() && pos.isWithinDistance(entity.getPositionTarget(), NEARBY);
-        if(!replan && !nearby || Openable.of(world.getBlockState(pos)) != null)
+        if(!replan && !nearby)
+            return false;
+        BlockState state = world.getBlockState(pos);
+        Openable kind = Openable.of(state);
+        if(kind != null && kind.mayOpen((NpcEntity) entity, pos, state))
             return false;
         if(nearby)
             changedNearby = world.getTime();

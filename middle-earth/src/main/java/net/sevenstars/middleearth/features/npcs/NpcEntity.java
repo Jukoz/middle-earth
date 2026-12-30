@@ -23,6 +23,7 @@ import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.StopAndLookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
@@ -90,6 +91,7 @@ import net.sevenstars.middleearth.features.npcs.ai.WorkGoal;
 import net.sevenstars.middleearth.features.npcs.classes.NpcClass;
 import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Mount;
+import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJob;
 import net.sevenstars.middleearth.features.npcs.jobs.NpcJobs;
 import net.sevenstars.middleearth.features.npcs.pathing.NpcMoveControl;
@@ -142,7 +144,7 @@ public class NpcEntity extends PathAwareEntity {
     private @Nullable BlockPos wildHome;
     // Its leader's id, null when it leads or is alone. Not resolved, so a leader in another chunk or dead still names the party
     private @Nullable UUID party;
-    // A resident saved with a class the data no longer has: it gives up its bed and goes on its first tick
+    // A resident or a wild one saved with a class the data no longer has: it gives up its bed, if it has one, and goes on its first tick
     private boolean classGone;
     private Race.Intelligence band = Race.Intelligence.CAREFUL;
     private boolean takesStairs;
@@ -239,14 +241,14 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     // Anchored where it was born, or at its leader's anchor, in its leader's party. Set before the mount, whose passengers follow their leader
-    public static @Nullable NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
+    public static NpcEntity spawnWild(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos, @Nullable NpcEntity leader) {
         return npcClass.value().entityType().spawn(world, npc -> {
             npc.wildHome = leader == null ? pos : leader.wildHome;
             Set<String> taken = NpcNames.near(world, pos);
             if(leader != null) {
                 npc.follow(leader);
                 // A rider is not in the world yet when its passengers spawn
-                leader.identity().name().ifPresent(taken::add);
+                taken.add(leader.identity().name());
             }
             npc.setUp(npcClass, Optional.empty(), taken);
             npc.spawnMount();
@@ -293,6 +295,11 @@ public class NpcEntity extends PathAwareEntity {
         return household.bed().isPresent();
     }
 
+    // Of a resident
+    public BlockPos bed() {
+        return household.bed().orElseThrow();
+    }
+
     // No longer a resident: wild where it stands, so it loiters there and goes like any wild NPC. The next setHome anchors it there
     public void leave() {
         household = NpcHousehold.EMPTY;
@@ -312,7 +319,7 @@ public class NpcEntity extends PathAwareEntity {
         return dataTracker.get(IDENTITY).orElseThrow();
     }
 
-    // Not for an npc in the world, but another one being looked at before it is set up
+    // Not for an npc in the world, but one that is read or named before it is set up
     public boolean hasIdentity() {
         return dataTracker.get(IDENTITY).isPresent();
     }
@@ -322,11 +329,15 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     private void setUp(RegistryEntry<NpcClass> entry, Optional<RegistryEntry<NpcJob>> job, Set<String> taken) {
+        // A command can change the class of one that wears another's gear. What a summon names itself is kept
+        if(hasIdentity())
+            for(EquipmentSlot slot : EquipmentSlot.VALUES)
+                equipStack(slot, ItemStack.EMPTY);
         DynamicRegistryManager registries = getRegistryManager();
         NpcClass npcClass = entry.value();
         TexturePresetDataPool textures = registries.getOrThrow(DynamicRegistriesME.TEXTURE_PRESETS).getOrThrow(npcClass.texture()).value();
         EntityCategories category = textures.randomCategory(random);
-        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, job, Optional.of(NpcNames.roll(npcClass, category, taken, random)), NpcTextureData.roll(textures.roll(category, random), random))));
+        dataTracker.set(IDENTITY, Optional.of(new NpcIdentity(entry, job, NpcNames.roll(npcClass, category, taken, random), NpcTextureData.roll(textures.roll(category, random), random))));
 
         List<AttributeRoll> rolls = new ArrayList<>(getRace().npcAttributes(category));
         rolls.addAll(npcClass.attributes());
@@ -351,7 +362,7 @@ public class NpcEntity extends PathAwareEntity {
     }
 
     public Race getRace() {
-        return getRegistryManager().getOrThrow(DynamicRegistriesME.RACE).getOrThrow(RegistryKey.of(DynamicRegistriesME.RACE, EntityType.getId(getType()))).value();
+        return getRegistryManager().getOrThrow(DynamicRegistriesME.RACE).getOrThrow(identity().npcClass().value().race()).value();
     }
 
     public Faction faction() {
@@ -376,7 +387,7 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
-        // Not the one it was rolled to stand in, or it would be read as a resident of that class
+        // Not the one it was rolled to stand in, or it would be read as one of that class
         if(!classGone)
             dataTracker.get(IDENTITY).ifPresent(identity -> view.put(IDENTITY_KEY, NpcIdentity.CODEC, identity));
         view.put(HOUSEHOLD_KEY, NpcHousehold.CODEC, household);
@@ -418,7 +429,7 @@ public class NpcEntity extends PathAwareEntity {
         // An egg has set its class already
         } else if(!hasIdentity()) {
             setUp(randomClass(), Optional.empty());
-            classGone = isResident();
+            classGone = isResident() || isWild();
         }
     }
 
@@ -426,6 +437,9 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason, @Nullable EntityData data) {
         EntityData initialized = super.initialize(world, difficulty, reason, data);
+        // Nobody else sends away those of a spawner, which counts only the ones close to it
+        if(reason == SpawnReason.SPAWNER)
+            wildHome = getBlockPos();
         if(hasIdentity())
             spawnMount();
         return initialized;
@@ -481,9 +495,9 @@ public class NpcEntity extends PathAwareEntity {
         return (age + getId()) % 20 == 0;
     }
 
-    // Once a second, and one try in three: a pause between bouts of a few seconds, in which it can glance at someone passing
-    public boolean startsBout() {
-        return onceASecond() && random.nextInt(3) == 0 && !hasVehicle();
+    // Off its bed and its seat. One loaded on either gets up before it fights
+    public boolean isUp() {
+        return !isSleeping() && !(getVehicle() instanceof SeatEntity);
     }
 
     // In the air it has no path to judge: knocked back by a blow, or on a hop
@@ -527,8 +541,7 @@ public class NpcEntity extends PathAwareEntity {
     protected Text getDefaultName() {
         if(!hasIdentity())
             return super.getDefaultName();
-        Text title = title();
-        return identity().name().<Text>map(name -> Text.translatable(NpcIdentity.NAMED_KEY, name, title)).orElse(title);
+        return Text.translatable(NpcIdentity.NAMED_KEY, identity().name(), title());
     }
 
     private Text title() {
@@ -543,9 +556,10 @@ public class NpcEntity extends PathAwareEntity {
 
     // A commoner, whose routine is timid, runs from its enemy where a fighter goes for it
     public boolean isFighter() {
-        return !identity().routine().timid();
+        return identity().routine() != Routine.TIMID_DAY;
     }
 
+    // A resident fighter with no trade or duty. True of a wild one too, so callers also ask for its bed or work hours
     public boolean isGuard() {
         return isFighter() && identity().job().isEmpty();
     }
@@ -763,10 +777,19 @@ public class NpcEntity extends PathAwareEntity {
         return identity().npcClass().value().experience().get(random);
     }
 
-    // Only a player who is an enemy or has no faction is paid for the kill
+    // A blow of a player's mount is the player's
+    @Override
+    protected @Nullable PlayerEntity setAttackingPlayer(DamageSource source) {
+        if(source.getAttacker() != null && NpcRelations.judged(source.getAttacker()) instanceof PlayerEntity player)
+            setAttacking(player, 100);
+        return super.setAttackingPlayer(source);
+    }
+
+    // Only a player who is an enemy or has no faction is paid for the kill, one by fire or a fall soon after its blow too
     @Override
     protected void drop(ServerWorld world, DamageSource source) {
-        if(source.getAttacker() instanceof PlayerEntity player && NpcRelations.rewards(this, player))
+        PlayerEntity player = getAttackingPlayer();
+        if(player != null && NpcRelations.rewards(this, player))
             super.drop(world, source);
     }
 
@@ -787,9 +810,13 @@ public class NpcEntity extends PathAwareEntity {
         return shieldDownUntil;
     }
 
-    // The class's id names its table: middle-earth:dale.peasant rolls middle-earth:entities/dale.peasant
+    // The class's id names its table: middle-earth:dale.peasant rolls middle-earth:entities/dale.peasant. One given its own, as by a summon, rolls that
     @Override
     protected void dropLoot(ServerWorld world, DamageSource source, boolean causedByPlayer) {
+        if(!getLootTableKey().equals(getType().getLootTableKey())) {
+            super.dropLoot(world, source, causedByPlayer);
+            return;
+        }
         dropLoot(world, source, causedByPlayer, RegistryKey.of(RegistryKeys.LOOT_TABLE, identity().npcClass().getKey().orElseThrow().getValue().withPrefixedPath("entities/")));
     }
 
@@ -800,11 +827,12 @@ public class NpcEntity extends PathAwareEntity {
 
     @Override
     public void onDeath(DamageSource source) {
-        if(getControllingVehicle() instanceof LivingEntity mount)
+        if(getControllingVehicle() instanceof MobEntity mount)
             Mount.release(mount, enemy());
         super.onDeath(source);
         if(getEntityWorld() instanceof ServerWorld world) {
-            alarm.killedBy(world, this, source.getAttacker());
+            // Fire and falls have no attacker, and are the work of the player who struck it just before
+            alarm.killedBy(world, this, source.getAttacker() == null ? getAttackingPlayer() : source.getAttacker());
             NpcAlarm.mourn(this);
         }
     }
@@ -820,6 +848,14 @@ public class NpcEntity extends PathAwareEntity {
         if(reason == RemovalReason.DISCARDED && getControllingVehicle() instanceof MobEntity mount)
             mount.discard();
         lostMount.letGo(world, this);
+    }
+
+    // On its way to another dimension, which does not wake a sleeper either
+    @Override
+    protected void removeFromDimension() {
+        if(isSleeping())
+            wakeUp();
+        super.removeFromDimension();
     }
 
     public LostMount lostMount() {
@@ -849,8 +885,11 @@ public class NpcEntity extends PathAwareEntity {
     @Override
     public void onRemove(RemovalReason reason) {
         super.onRemove(reason);
-        if((reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION) && getEntityWorld() instanceof ServerWorld world)
+        if((reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION) && getEntityWorld() instanceof ServerWorld world) {
             Residents.vacate(world, this, world.getTime() + Residents.RESPAWN_TICKS);
+            // Nobody else shuts the door it went through. By now its body no longer stands in it
+            goalSelector.getGoals().stream().filter(goal -> goal.getGoal() instanceof OpenGoal).forEach(PrioritizedGoal::stop);
+        }
     }
 
     // Its beast goes where it fits itself, under ceilings its rider does not

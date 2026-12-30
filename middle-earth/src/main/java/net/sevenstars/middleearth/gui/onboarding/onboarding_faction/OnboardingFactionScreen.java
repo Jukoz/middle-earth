@@ -147,7 +147,10 @@ public class OnboardingFactionScreen extends Screen {
         if(elements == null){
             elements = new OnboardingFactionScreenElements();
             elements.searchBarWidget = new SearchBarWidget(9, controller.getAllSearchBarResults(), x -> controller.updateScreenInformation(), CycledSelectionWidget.TOTAL_WIDTH);
-            elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount(), this.controller::setSpawnPoint);
+            elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount(), index -> {
+                controller.setSpawnPoint(index);
+                controller.updateScreenInformation();
+            });
         }
 
         elements.bannerField = this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.STANDING_BANNER_FLAG).getChild("flag");

@@ -33,7 +33,7 @@ public class FleeGoal extends Goal {
     private static final int CORNER_TICKS = 40;
     // Ticks between tries while it stands with nowhere picked
     private static final int RETRY_INTERVAL = 5;
-    // Blocks within which a cornered commoner faces its enemy and strikes one within reach, and never walks at it. Further off it goes about its day
+    // Blocks within which a cornered commoner faces its enemy and strikes one within reach, and never walks at it. Further off it flees again
     private static final double CLOSE = 8;
     // Ticks between blows, as vanilla's melee goal
     private static final int BLOW_INTERVAL = 20;
@@ -44,7 +44,7 @@ public class FleeGoal extends Goal {
     private int retry;
     // World time of the first of the hops in a row that found nowhere, -1 when the last found a way
     private long missingSince = -1;
-    // The enemy it stands against from then on
+    // The enemy it stands against from then on, while that one is close
     private @Nullable UUID cornered;
     private int cooldown;
 
@@ -58,17 +58,19 @@ public class FleeGoal extends Goal {
     @Override
     public boolean canStart() {
         LivingEntity enemy = npc.getTarget();
+        forget(enemy);
         if(!fleeing(enemy))
             return false;
-        return isCornered(enemy) ? close(enemy) : npc.footed() && (near(enemy) || struck() || !home());
+        return isCornered(enemy) || npc.footed() && (near(enemy) || struck() || !home());
     }
 
     @Override
     public boolean shouldContinue() {
         LivingEntity enemy = npc.getTarget();
+        forget(enemy);
         if(!fleeing(enemy))
             return false;
-        return isCornered(enemy) ? close(enemy) : npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || struck() || !npc.getNavigation().isIdle() || !home();
+        return isCornered(enemy) || npc.squaredDistanceTo(enemy) < CLEAR * CLEAR || struck() || !npc.getNavigation().isIdle() || !home();
     }
 
     @Override
@@ -117,6 +119,14 @@ public class FleeGoal extends Goal {
         return enemy != null && enemy.getUuid().equals(cornered);
     }
 
+    // Cornered no longer, with that enemy gone or moved off
+    private void forget(@Nullable LivingEntity enemy) {
+        if(cornered != null && (!isCornered(enemy) || !close(enemy))) {
+            cornered = null;
+            missingSince = -1;
+        }
+    }
+
     private boolean close(LivingEntity enemy) {
         return npc.squaredDistanceTo(enemy) < CLOSE * CLOSE;
     }
@@ -153,7 +163,7 @@ public class FleeGoal extends Goal {
         long now = npc.getEntityWorld().getTime();
         if(missingSince < 0)
             missingSince = now;
-        else if(now - missingSince >= CORNER_TICKS) {
+        else if(now - missingSince >= CORNER_TICKS && close(enemy)) {
             cornered = enemy.getUuid();
             stand();
         }

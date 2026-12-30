@@ -5,7 +5,6 @@ import net.minecraft.structure.StructurePiece;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcSchedule;
@@ -16,12 +15,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-// Where a guard walks: open to the sky inside the ring round its site, or in the halls of an underground one
+// Where a guard walks: open to the sky on its site or inside the ring round it, or in the halls of an underground one
 class Rounds {
     private static final int SAMPLES = 128;
 
     static Optional<Duties.Stop> round(ServerWorld world, NpcEntity npc) {
-        BlockPos bed = npc.household().bed().orElseThrow();
+        BlockPos bed = npc.bed();
         List<BlockPos> cells = npc.household().underground() ? halls(world, npc.getRandom(), bed) : openGround(world, npc, bed);
         // A whole floor, which most roofs are not
         List<BlockPos> spots = cells.stream().filter(spot -> spot.isWithinDistance(bed, NpcSchedule.HOME_RADIUS) && Spots.onWholeFloor(world, spot)).toList();
@@ -29,10 +28,10 @@ class Rounds {
     }
 
     private static List<BlockPos> openGround(ServerWorld world, NpcEntity npc, BlockPos bed) {
-        Optional<Refuge> site = npc.household().refuge();
-        BlockPos centre = site.map(ring -> BlockPos.ofFloored(ring.centre())).orElse(bed);
-        int radius = site.map(ring -> MathHelper.ceil(ring.radius())).orElse(NpcSchedule.HOME_RADIUS);
-        List<BlockPos> cells = Spots.columns(world, npc.getRandom(), centre, radius, SAMPLES);
+        List<BlockPos> cells = Spots.columns(world, npc.getRandom(), bed, NpcSchedule.HOME_RADIUS, SAMPLES);
+        // The ring alone leaves out the ends of the widest sites
+        Optional<BlockBox> grounds = Spots.grounds(world, bed);
+        npc.household().refuge().ifPresent(ring -> cells.removeIf(cell -> !ring.within(cell) && grounds.filter(box -> Spots.isOn(box, cell)).isEmpty()));
         // Every other time the highest first, which are its walls where a way leads up
         if(npc.getRandom().nextBoolean())
             cells.sort(Comparator.comparingInt(BlockPos::getY).reversed());

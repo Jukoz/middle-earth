@@ -9,6 +9,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
@@ -46,7 +47,8 @@ public class WildFolk {
     }
 
     private static void tick(ServerWorld world) {
-        if(!world.getRegistryKey().equals(DimensionRegistryME.ME_WORLD_KEY) || world.getDifficulty() == Difficulty.PEACEFUL || !world.getGameRules().getValue(GameRules.DO_MOB_SPAWNING))
+        // The time a turn comes from stands still in a frozen world
+        if(!world.getTickManager().shouldTick() || !DimensionRegistryME.isInMiddleEarth(world) || world.getDifficulty() == Difficulty.PEACEFUL || !world.getGameRules().getValue(GameRules.DO_MOB_SPAWNING))
             return;
         for(ServerPlayerEntity player : world.getPlayers())
             if(!player.isSpectator() && Math.floorMod(world.getTime() + player.getUuid().hashCode(), INTERVAL) == 0)
@@ -54,6 +56,9 @@ public class WildFolk {
     }
 
     private static void attempt(ServerWorld world, ServerPlayerEntity player) {
+        // The entities of a chunk load after its blocks, and those not there yet would not be counted
+        if(!ChunkPos.stream(new ChunkPos(player.getBlockPos()), RANGE >> 4).allMatch(chunk -> !world.isChunkLoaded(chunk.x, chunk.z) || world.isChunkLoaded(chunk.toLong())))
+            return;
         Random random = world.random;
         int count = world.getEntitiesByClass(NpcEntity.class, around(world, player.getBlockPos(), RANGE), NpcEntity::isWild).size();
         if(count >= LIMIT)
@@ -76,6 +81,8 @@ public class WildFolk {
         Registry<NpcClass> classes = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_CLASS);
         WildSpawnEventData row = pick.get();
         RegistryEntry<NpcClass> leaderClass = classes.getOrThrow(row.getNpcClass());
+        if(!mountFits(world, leaderClass, spot))
+            return;
         List<RegistryEntry<NpcClass>> members = new ArrayList<>();
         for(WildSpawnEventData.PartyMember member : row.getParty()) {
             RegistryEntry<NpcClass> memberClass = classes.getOrThrow(member.npcClass());
@@ -89,8 +96,6 @@ public class WildFolk {
             return;
 
         NpcEntity leader = NpcEntity.spawnWild(world, leaderClass, spot, null);
-        if(leader == null)
-            return;
         for(RegistryEntry<NpcClass> member : members) {
             BlockPos at = spot.add(random.nextBetween(-SCATTER, SCATTER), 0, random.nextBetween(-SCATTER, SCATTER));
             at = new BlockPos(at.getX(), world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ());
@@ -102,6 +107,11 @@ public class WildFolk {
     // The NPC and the riders its mount carries
     private static int seats(RegistryEntry<NpcClass> npcClass) {
         return 1 + npcClass.value().mount().map(mount -> mount.passengers().size()).orElse(0);
+    }
+
+    // Wider than its rider
+    private static boolean mountFits(ServerWorld world, RegistryEntry<NpcClass> npcClass, BlockPos pos) {
+        return npcClass.value().mount().map(mount -> world.isSpaceEmpty(mount.type().getSpawnBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))).orElse(true);
     }
 
     // Solid ground to stand on and room for an NPC, which is the same for every race

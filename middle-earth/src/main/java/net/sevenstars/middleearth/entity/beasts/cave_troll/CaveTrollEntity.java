@@ -60,6 +60,8 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
 import net.sevenstars.middleearth.entity.beasts.trolls.AbstractTrollEntity;
 import net.sevenstars.middleearth.entity.spider.Pouncer;
+import net.sevenstars.middleearth.features.npcs.NpcEntity;
+import net.sevenstars.middleearth.features.npcs.NpcRelations;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 import net.sevenstars.middleearth.sound.SoundsME;
 import net.sevenstars.middleearth.utils.SpawnUtil;
@@ -153,10 +155,10 @@ public class CaveTrollEntity extends AbstractTrollEntity {
         super.readCustomData(view);
         this.dataTracker.set(VARIANT, view.getInt("Variant", 0));
 
-        // Older saves hold given gear without the guaranteed drop. A troll saved with riders is an NPC mount, its saddle was never given
-        if(this.isTame() && view.getListReadView(PASSENGERS_KEY).isEmpty()) {
+        // Older saves hold given gear without the guaranteed drop. An NPC mount's saddle was never given and has a chance of 0
+        if(this.isTame()) {
             for(EquipmentSlot slot : List.of(EquipmentSlot.MAINHAND, EquipmentSlot.SADDLE)) {
-                if(!this.getEquippedStack(slot).isEmpty()) {
+                if(!this.getEquippedStack(slot).isEmpty() && this.getEquipmentDropChances().get(slot) > 0) {
                     this.setDropGuaranteed(slot);
                 }
             }
@@ -647,7 +649,7 @@ public class CaveTrollEntity extends AbstractTrollEntity {
 
     @Override
     protected Brain<?> deserializeBrain(Dynamic<?> dynamic) {
-        return CaveTrollBrain.create(this, dynamic);
+        return CaveTrollBrain.create(dynamic);
     }
 
     // The brain is always built by CaveTrollBrain.create, so the cast holds
@@ -672,8 +674,8 @@ public class CaveTrollEntity extends AbstractTrollEntity {
         return itemStack.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "chains")));
     }
 
-    public static boolean shouldTarget(LivingEntity target) {
-        return target instanceof PlayerEntity || target instanceof Pouncer;
+    public static boolean shouldTarget(LivingEntity troll, LivingEntity target) {
+        return target instanceof PlayerEntity || target instanceof Pouncer || target instanceof NpcEntity npc && NpcRelations.isEnemy(npc, troll);
     }
 
     @Override

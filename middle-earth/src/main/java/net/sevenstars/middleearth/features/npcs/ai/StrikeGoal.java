@@ -31,7 +31,7 @@ public class StrikeGoal extends MeleeAttackGoal {
     // Vanilla tries once a second, and a try in mid-air finds no path: an enemy whose blows knock it up as often would keep it from ever striking back
     @Override
     public boolean canStart() {
-        return npc.fights() && (npc.footed() || npc.hasVehicle()) && super.canStart();
+        return npc.fights() && npc.isUp() && (npc.footed() || npc.hasVehicle()) && super.canStart();
     }
 
     // Vanilla ends it as the walk does, right beside the enemy, and starts it again no sooner than a second on

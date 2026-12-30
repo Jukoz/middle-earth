@@ -35,7 +35,6 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 import net.sevenstars.middleearth.features.npcs.NpcRenderedPart;
-import net.sevenstars.middleearth.features.npcs.NpcTextureData;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.registries.AtlasesME;
@@ -90,10 +89,9 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     @Override
     public void updateRenderState(NpcEntity npc, NpcEntityRenderState state, float tickDelta) {
         super.updateRenderState(npc, state, tickDelta);
-        NpcTextureData textures = npc.identity().textures();
-        state.parts = textures.parts();
+        state.parts = npc.identity().textures().parts();
         state.simplified = ClientConfigME.ENABLE_SIMPLIFIED_CHARACTER_RENDERING && state.parts.containsKey(NpcRenderedPart.SIMPLIFIED_SKIN);
-        state.emissiveEyes = textures.emissiveEyes() && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
+        state.emissiveEyes = state.parts.containsKey(NpcRenderedPart.EYE_EMISSIVE) && npc.getEntityWorld().getLightLevel(npc.getBlockPos()) <= EMISSIVE_EYES_LIGHT;
         state.blinking = npc.isSleeping() || npc.age % BLINK_INTERVAL >= BLINK_INTERVAL - BLINK_DURATION;
         state.speaking = npc.isSpeaking() && npc.isAlive() && !state.invisible;
         state.detailed = state.within(ClientConfigME.LOD_NPC_FEATURES_DISTANCE);
@@ -171,10 +169,10 @@ public class NpcEntityRenderer extends BipedEntityRenderer<NpcEntity, NpcEntityR
     }
 
     // What the arm does with its item: the player's mapping, which is private to the player renderer. A loaded crossbow is held up
-    // whether or not it is in use, since the goal keeps drawing it until the shot
+    // in a fight whether or not it is in use, since the goal keeps drawing it until the shot. The bolt stays in after the fight
     private ArmPose handPose(NpcEntity npc, Arm arm) {
         ItemStack stack = npc.getStackInArm(arm);
-        if(CrossbowItem.isCharged(stack))
+        if(CrossbowItem.isCharged(stack) && npc.isAttacking())
             return ArmPose.CROSSBOW_HOLD;
         if(npc.isUsingItem() && npc.getActiveHand() == (arm == npc.getMainArm() ? Hand.MAIN_HAND : Hand.OFF_HAND)) {
             ArmPose used = switch(stack.getUseAction()) {

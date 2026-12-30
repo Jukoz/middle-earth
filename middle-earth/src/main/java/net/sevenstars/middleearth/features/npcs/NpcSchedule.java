@@ -70,6 +70,7 @@ public class NpcSchedule {
         return timeline.getPeriod().orElseThrow(() -> new IllegalStateException("Timeline " + SCHEDULE.getValue() + " has no period_ticks"));
     }
 
+    // An activity track can only override, so its argument is an activity too
     @SuppressWarnings("unchecked")
     private static TrackEvaluator<Activity> evaluator(Timeline timeline, EnvironmentAttribute<Activity> attribute) {
         TimelineEntry<Activity, Activity> entry = (TimelineEntry<Activity, Activity>) timeline.tracks.get(attribute);
@@ -130,26 +131,28 @@ public class NpcSchedule {
     }
 
     // Where it should be at now, not fighting
-    public static Optional<BlockPos> link(NpcEntity npc) {
+    public static Optional<BlockPos> place(NpcEntity npc) {
         return npc.getTarget() != null || staysIn(npc) ? Optional.empty() : npc.duties().place();
     }
 
     // At its place, or with none round the bed, close to it while it stays in. One that hides may be at a neighbour's
     public static void setHome(NpcEntity npc) {
+        // An egg or a summon keeps the home it was given
+        if(!npc.isResident() && !npc.isWild())
+            return;
         if(npc.getTarget() != null) {
             chaseCentre(npc).ifPresentOrElse(centre -> npc.setPositionTarget(centre, CHASE_RADIUS), npc::clearPositionTarget);
             return;
         }
         if(!npc.isResident()) {
-            // A wild NPC loiters round where it was born or left. An egg or a summon keeps the home it was given
-            if(npc.isWild())
-                npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
+            // A wild NPC loiters round where it was born or left
+            npc.setPositionTarget(npc.wildHome(), HOME_RADIUS);
             return;
         }
-        Optional<BlockPos> link = link(npc);
-        BlockPos home = link.orElseGet(() -> NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc) : npc.household().bed().get());
+        Optional<BlockPos> place = place(npc);
+        BlockPos home = place.orElseGet(() -> NpcAlarm.hides(npc) ? NpcAlarm.shelter(npc) : npc.bed());
         // A bed that is broken or replaced is not gone to: it wanders round where it was
-        boolean close = link.isPresent() || npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home);
+        boolean close = place.isPresent() || npc.isPrisoner() || staysIn(npc) && Residents.tagged(npc.getEntityWorld(), home);
         npc.setPositionTarget(home, close ? STATION_RADIUS : HOME_RADIUS);
     }
 
@@ -168,13 +171,13 @@ public class NpcSchedule {
         return inRing(npc, pos, CHASE_RADIUS) || onSite(npc, pos);
     }
 
-    // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter has where its duties took it, or its bed, or where it was born or left, else none
+    // A fleeing commoner hops to spots round itself, which an anchor would corner. A fighter has where its duties took it, or its bed, or where it was born or left
     private static Optional<BlockPos> chaseCentre(NpcEntity npc) {
         if(!npc.fights())
             return Optional.empty();
         if(!npc.isResident())
-            return Optional.ofNullable(npc.wildHome());
-        BlockPos home = npc.duties().place().orElse(npc.household().bed().get());
+            return Optional.of(npc.wildHome());
+        BlockPos home = npc.duties().place().orElse(npc.bed());
         // Once it has followed an enemy out of that ring and is on its site, the ring is round the middle
         if(!home.isWithinDistance(npc.getBlockPos(), CHASE_RADIUS) && onSite(npc, npc.getBlockPos()))
             return Optional.of(BlockPos.ofFloored(npc.household().refuge().get().centre()));
@@ -187,7 +190,7 @@ public class NpcSchedule {
 
     // Standing or sitting at the place it should be at now
     public static boolean atPlace(NpcEntity npc) {
-        return npc.isInPositionTargetRange() && link(npc).filter(npc.getPositionTarget()::equals).isPresent();
+        return npc.isInPositionTargetRange() && place(npc).filter(npc.getPositionTarget()::equals).isPresent();
     }
 
     // An enemy a fighter may take on sight: in view inside the ring round its home point

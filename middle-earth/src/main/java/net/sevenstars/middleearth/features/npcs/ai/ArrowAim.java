@@ -46,7 +46,8 @@ final class ArrowAim {
     // Position change over the last tick
     // Dont use velocity: friction has halved it and a mob on the ground has downwards velocity
     private static Vec3d movementOf(LivingEntity target) {
-        if(target instanceof PlayerEntity)
+        // A mount a player steers is moved by their client, as they are
+        if(target instanceof PlayerEntity || target.getControllingPassenger() instanceof PlayerEntity)
             return target.getMovement();
         return new Vec3d(target.getX() - target.lastX, target.isOnGround() ? 0 : target.getY() - target.lastY, target.getZ() - target.lastZ);
     }

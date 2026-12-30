@@ -2,7 +2,9 @@ package net.sevenstars.middleearth.features.npcs.settlement;
 
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -14,7 +16,6 @@ import net.sevenstars.middleearth.features.npcs.NpcBlocks;
 import net.sevenstars.middleearth.features.npcs.NpcEntity;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -34,29 +35,38 @@ public class Spots {
         return Optional.of(world.getStructureAccessor().getStructureContaining(bed, entry -> true)).filter(StructureStart::hasChildren);
     }
 
+    // The box of its site's pieces. The start's own is 12 blocks wider where the structure shapes its ground
+    static Optional<BlockBox> grounds(ServerWorld world, BlockPos bed) {
+        return site(world, bed).map(start -> StructurePiece.boundingBox(start.getChildren().stream()));
+    }
+
+    // By column: a road follows the ground out of its box
+    static boolean isOn(BlockBox grounds, BlockPos pos) {
+        return grounds.intersectsXZ(pos.getX(), pos.getZ(), pos.getX(), pos.getZ());
+    }
+
     // The seats in its site, or with no structure those within the longest way of the bed
     static List<BlockPos> seats(ServerWorld world, NpcEntity npc) {
-        BlockPos bed = npc.household().bed().orElseThrow();
-        Optional<StructureStart> site = site(world, bed);
+        BlockPos bed = npc.bed();
+        Optional<BlockBox> grounds = grounds(world, bed);
         return world.getPointOfInterestStorage().getPositions(type -> type.value() == NpcBlocks.SEATS,
-                // By column: a road follows the ground out of its box
-                pos -> world.isPosLoaded(pos) && site.filter(start -> !start.getBoundingBox().intersectsXZ(pos.getX(), pos.getZ(), pos.getX(), pos.getZ())).isEmpty(),
+                pos -> world.isPosLoaded(pos) && grounds.filter(box -> !isOn(box, pos)).isEmpty(),
                 bed, LONGEST, PointOfInterestStorage.OccupationStatus.ANY).collect(Collectors.toList());
     }
 
     // All who can be bound for the same places
     static List<NpcEntity> others(ServerWorld world, NpcEntity npc) {
-        return world.getEntitiesByClass(NpcEntity.class, new Box(npc.household().bed().orElseThrow()).expand(BOUND), other -> other != npc);
+        return world.getEntitiesByClass(NpcEntity.class, new Box(npc.bed()).expand(BOUND), other -> other != npc);
     }
 
-    // Where they are bound. One that flees keeps its place
+    // Where they are bound
     static Set<BlockPos> taken(List<NpcEntity> others) {
-        return others.stream().map(NpcEntity::getPositionTarget).collect(Collectors.toCollection(HashSet::new));
+        return others.stream().flatMap(other -> other.duties().place().stream()).collect(Collectors.toSet());
     }
 
     // Over its house
     static boolean rains(ServerWorld world, NpcEntity npc) {
-        return world.hasRain(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, npc.household().bed().orElseThrow()));
+        return world.hasRain(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, npc.bed()));
     }
 
     // The open cell on top of the ground in random columns round the centre

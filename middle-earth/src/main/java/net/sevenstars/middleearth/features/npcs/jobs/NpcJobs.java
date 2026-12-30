@@ -1,12 +1,14 @@
 package net.sevenstars.middleearth.features.npcs.jobs;
 
 import net.minecraft.block.Block;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.TagKey;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.npcs.classes.data.Gear;
 import net.sevenstars.middleearth.features.npcs.classes.data.Routine;
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
 import net.sevenstars.middleearth.item.FoodItemsME;
@@ -34,6 +36,9 @@ public class NpcJobs {
     // Nowhere to go but the bed, and nothing in its hands
     public static final RegistryKey<NpcJob> PRISONER = key("prisoner");
 
+    // Nothing of its class in either hand
+    private static final Gear UNARMED = Gear.builder().none(EquipmentSlot.MAINHAND).none(EquipmentSlot.OFFHAND).build();
+
     public static void bootstrap(Registerable<NpcJob> context) {
         context.register(FARMER, trade(Items.IRON_HOE, BlockTagsME.FARMER_STATIONS));
         // A peel, for the loaves
@@ -45,9 +50,9 @@ public class NpcJobs {
         context.register(MINER, trade(Items.IRON_PICKAXE, BlockTagsME.MINER_STATIONS));
         context.register(BEEKEEPER, trade(Items.SHEARS, BlockTagsME.BEEKEEPER_STATIONS));
         context.register(INNKEEPER, trade(FoodItemsME.MEAT_BOWL, BlockTagsME.INNKEEPER_STATIONS));
-        context.register(STABLES_MASTER, NpcJob.trade(new NpcJob.Work(FoodItemsME.SACK_OF_HORSEFEED, BlockTagsME.STABLES_MASTER_STATIONS, true)));
-        context.register(LORD, NpcJob.duty());
-        context.register(PRISONER, new NpcJob(Optional.of(Routine.DAY), NpcJob.UNARMED, Optional.empty()));
+        context.register(STABLES_MASTER, trade(FoodItemsME.SACK_OF_HORSEFEED, BlockTagsME.STABLES_MASTER_STATIONS));
+        context.register(LORD, new NpcJob(Optional.empty(), Gear.EMPTY, Optional.empty()));
+        context.register(PRISONER, new NpcJob(Optional.of(Routine.DAY), UNARMED, Optional.empty()));
     }
 
     private static RegistryKey<NpcJob> key(String name) {
@@ -55,6 +60,6 @@ public class NpcJobs {
     }
 
     private static NpcJob trade(Item tool, TagKey<Block> station) {
-        return NpcJob.trade(new NpcJob.Work(tool, station, false));
+        return new NpcJob(Optional.of(Routine.TIMID_DAY), UNARMED, Optional.of(new NpcJob.Work(tool, station)));
     }
 }

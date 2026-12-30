@@ -174,12 +174,14 @@ public class LargeDoorBlock extends Block {
     }
 
     //Check space for door opening/closing
-    private boolean canToggle(BlockPos origin, BlockState state, World world) {
+    public boolean canToggle(World world, BlockPos pos, BlockState state) {
+        BlockPos origin = getOrigin(pos, state);
         //The hinge column stays where it is
         for (int j = 1; j < doorWidth; j++){
             BlockPos column = columnPos(origin, state, !isOpen(state), j);
             for (int k = 0; k < doorHeight; k++) {
-                if(!world.getBlockState(column.up(k)).isReplaceable()){
+                //A path search asks too, and must not load chunks
+                if(world.isPosLoaded(column.up(k)) && !world.getBlockState(column.up(k)).isReplaceable()){
                     return false;
                 }
             }
@@ -198,12 +200,12 @@ public class LargeDoorBlock extends Block {
 
     // False when it is already so, or when there is no room for the leaves to swing
     public boolean setOpen(@Nullable Entity entity, World world, BlockState state, BlockPos pos, boolean open) {
-        BlockPos origin = getOrigin(pos, state);
-        if(isOpen(state) == open || !canToggle(origin, state, world))
+        if(isOpen(state) == open || !canToggle(world, pos, state))
             return false;
 
-        //Remove blocks
-        for (int j = 0; j < doorWidth; j++){
+        BlockPos origin = getOrigin(pos, state);
+        //Remove the leaf. The hinge column is replaced in place: with air there for a moment, a mob would plan its path through half a door
+        for (int j = 1; j < doorWidth; j++){
             BlockPos column = columnPos(origin, state, !open, j);
             for (int k = 0; k < doorHeight; k++) {
                 world.setBlockState(column.up(k), Blocks.AIR.getDefaultState(), 3);

@@ -26,14 +26,14 @@ public class CaveTrollBrain {
     protected static final ImmutableList<SensorType<? extends Sensor<? super CaveTrollEntity>>> SENSORS;
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_MODULES;
 
-    protected static Brain<?> create(CaveTrollEntity troll, Dynamic<?> dynamic) {
+    protected static Brain<?> create(Dynamic<?> dynamic) {
         Brain.Profile<CaveTrollEntity> profile = Brain.createProfile(MEMORY_MODULES, SENSORS);
         Brain<CaveTrollEntity> brain = profile.deserialize(dynamic);
 
         addCoreActivities(brain);
         addIdleActivities(brain);
         addTamedActivities(brain);
-        addFightActivities(brain, troll);
+        addFightActivities(brain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.FIGHT);
 
@@ -85,13 +85,13 @@ public class CaveTrollBrain {
         );
     }
 
-    private static void addFightActivities(Brain<CaveTrollEntity> brain, CaveTrollEntity troll) {
+    private static void addFightActivities(Brain<CaveTrollEntity> brain) {
         brain.setTaskList(Activity.FIGHT, ImmutableList.of(
                         Pair.of(0, ForgetAttackTargetTask.create()),
                         Pair.of(2, new RandomTask<>(ImmutableList.of(
                                 Pair.of(MeleeAttackTask.create(30), 4),
                                 Pair.of(RangedApproachTask.create(2.5F), 3),
-                                Pair.of(new BeastChargeTask(troll.chargeDuration()), 1),
+                                Pair.of(new BeastChargeTask(CaveTrollEntity.WIND_UP_TICKS), 1),
                                 Pair.of(new CaveTrollRoarTask(), 2),
                                 Pair.of(new CaveTrollSmashTask(), 2)
                         )))

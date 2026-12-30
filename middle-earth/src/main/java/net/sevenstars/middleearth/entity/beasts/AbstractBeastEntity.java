@@ -33,6 +33,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.sevenstars.middleearth.entity.ai.StrafeMoveControl;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
 import net.sevenstars.middleearth.utils.PlayerUtil;
@@ -73,6 +74,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
     // region Initializing
     protected AbstractBeastEntity(EntityType<? extends AbstractBeastEntity> entityType, World world) {
         super(entityType, world);
+        moveControl = new StrafeMoveControl(this);
     }
 
     protected void initDataTracker(DataTracker.Builder builder) {
@@ -219,10 +221,6 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
     @Nullable
     public MobEntity getMobRider() {
         return this.getControllingPassenger() instanceof MobEntity rider ? rider : null;
-    }
-
-    // Back to its own ways once its rider is dead or lets it go. The enemy is the rider's
-    public void release(@Nullable LivingEntity enemy) {
     }
 
     // A mob's pace is also its input, so a speed of 0.2 crawls. Under a mob rider the input is its own, as under a player
