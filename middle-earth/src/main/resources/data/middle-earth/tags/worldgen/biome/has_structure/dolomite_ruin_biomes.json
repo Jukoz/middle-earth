@@ -3,9 +3,7 @@
   "values": [
 	"middle-earth:anduin_vales",
 	"middle-earth:eregion",
-	"middle-earth:enedwaith",
-	"middle-earth:enedwaith_field",
-	"middle-earth:enedwaith_wheat_field",
+	"#middle-earth:region/enedwaith",
 	"middle-earth:druwaith_iaur"
   ]
 }

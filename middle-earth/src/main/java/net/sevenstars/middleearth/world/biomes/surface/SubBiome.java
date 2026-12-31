@@ -2,24 +2,24 @@ package net.sevenstars.middleearth.world.biomes.surface;
 
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.biome.Biome;
+import net.sevenstars.middleearth.utils.noises.BlendedNoise;
+import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
 
 import java.util.ArrayList;
 
 public class SubBiome {
+    private static final float HILL_HEIGHT = 56;
+    private static final int NOISE_STRETCH = 256;
+
     public ArrayList<SubBiomeData> subBiomesData;
-    private float additionalHeight;
     private float frequency;
 
     public SubBiome() {
-        this(56);
+        this(1);
     }
 
-    public SubBiome(float additionalHeight) {
-        this(additionalHeight, 1);
-    }
-    public SubBiome(float additionalHeight, float frequency) {
+    public SubBiome(float frequency) {
         this.subBiomesData = new ArrayList<>();
-        this.additionalHeight = additionalHeight;
         this.frequency = frequency;
     }
 
@@ -60,6 +60,16 @@ public class SubBiome {
         return frequency;
     }
 
+    public double getNoise(int x, int z) {
+        x += MiddleEarthHeightMap.getNoiseSeed();
+        z += MiddleEarthHeightMap.getNoiseSeed();
+        float stretch = NOISE_STRETCH * frequency;
+        double perlin = 1 * BlendedNoise.noise((double) x / stretch, (double) z / stretch);
+        perlin += 0.5f * BlendedNoise.noise((double) x * 2 / stretch, (double) z * 2 / stretch);
+        perlin = perlin / (1 + 0.5f); // 2 octaves
+        return perlin;
+    }
+
     // Lowest noise value with a hill, MAX_VALUE without hills
     public float getHillStart() {
         float start = Float.MAX_VALUE;
@@ -77,7 +87,7 @@ public class SubBiome {
             if(!biomeData.additionalHeight) return 0;
             float distanceLeft = recursiveFindClosestVoid(value, -1);
             float distanceRight = recursiveFindClosestVoid(value, 1);
-            return Math.min(value - distanceLeft, distanceRight - value) * 56f;
+            return Math.min(value - distanceLeft, distanceRight - value) * HILL_HEIGHT;
         }
     }
 

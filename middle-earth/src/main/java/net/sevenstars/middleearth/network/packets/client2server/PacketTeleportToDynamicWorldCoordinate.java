@@ -4,12 +4,16 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.api.network.contexts.ServerPacketContext;
 import net.sevenstars.api.network.packets.ClientToServerPacket;
 import net.sevenstars.middleearth.permissions.PermissionsME;
+import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 
 public class PacketTeleportToDynamicWorldCoordinate extends ClientToServerPacket<PacketTeleportToDynamicWorldCoordinate> {
     public static final Id<PacketTeleportToDynamicWorldCoordinate> ID = new Id<>(Identifier.of(MiddleEarth.MOD_ID, "packet_teleport_dynamic_world_coordinate"));
@@ -40,8 +44,16 @@ public class PacketTeleportToDynamicWorldCoordinate extends ClientToServerPacket
         context.player().getEntityWorld().getServer().execute(() -> {
             if(!PermissionsME.checkMapTeleport(context.player()))
                 return;
-            Vec3d coordinates = new Vec3d(xCoordinate, DimensionRegistryME.getDimensionHeight((int)xCoordinate, (int)zCoordinate).y, zCoordinate);
-            DimensionRegistryME.teleportPlayerToMe(context.player(), coordinates);
+            ServerWorld middleEarth = context.player().getEntityWorld().getServer().getWorld(DimensionRegistryME.ME_WORLD_KEY);
+            int x = MathHelper.floor(xCoordinate);
+            int z = MathHelper.floor(zCoordinate);
+            int ground = MiddleEarthHeightMap.getGroundHeight(x, z);
+            BlockPos landing = new BlockPos(x, MiddleEarthHeightMap.getSurfaceHeight(x, z, ground) + 1, z);
+            // Open water is fine to land on, and looking for a shore can load many chunks
+            if(!middleEarth.isAir(landing) || !middleEarth.getFluidState(landing.down()).isIn(FluidTags.WATER)) {
+                landing = DimensionRegistryME.findFreeSpawnPos(middleEarth, landing);
+            }
+            DimensionRegistryME.teleportPlayerToMe(context.player(), landing.toBottomCenterPos());
         });
     }
 }
