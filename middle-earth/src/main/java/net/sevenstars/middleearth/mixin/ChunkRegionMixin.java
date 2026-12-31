@@ -15,10 +15,11 @@ import java.util.List;
 
 @Mixin(ChunkRegion.class)
 public class ChunkRegionMixin implements ShieldedRegion {
+    // null until set, Mixin does not reliably copy field initializers
     @Unique
-    private List<StructureShield.Piece> pieces = List.of();
+    private List<StructureShield.Piece> pieces;
     @Unique
-    private List<BlockBox> shielded = List.of();
+    private List<BlockBox> shielded;
 
     @Override
     public void middleEarth$setPieces(List<StructureShield.Piece> pieces) {
@@ -27,7 +28,7 @@ public class ChunkRegionMixin implements ShieldedRegion {
 
     @Override
     public List<StructureShield.Piece> middleEarth$getPieces() {
-        return pieces;
+        return pieces == null ? List.of() : pieces;
     }
 
     @Override
@@ -38,6 +39,9 @@ public class ChunkRegionMixin implements ShieldedRegion {
     // setBlockState and the ores ask this before writing
     @Inject(method = "isValidForSetBlock", at = @At("HEAD"), cancellable = true)
     private void shieldStructures(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        if (shielded == null) {
+            return;
+        }
         for (BlockBox box : shielded) {
             if (box.contains(pos)) {
                 cir.setReturnValue(false);
