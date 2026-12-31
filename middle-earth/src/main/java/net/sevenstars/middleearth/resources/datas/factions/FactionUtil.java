@@ -89,9 +89,10 @@ public class FactionUtil {
     // Stores the faction, with the join and leave commands and the title
     private static void switchFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) {
         Faction previous = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+        PlayerDataService.setNewFactionInformation(player, faction.getId(), spawnId);
+        // After the change, or it overwrites what a leave command sets
         if(previous != null)
             previous.getLeaveCommands().ifPresent(commands -> CommandUtils.sendAllCommands(player, commands));
-        PlayerDataService.setNewFactionInformation(player, faction.getId(), spawnId);
         faction.getJoinCommands().ifPresent(commands -> CommandUtils.sendAllCommands(player, commands));
         sendTitle(player, faction, "event.%s.join.faction.title");
     }

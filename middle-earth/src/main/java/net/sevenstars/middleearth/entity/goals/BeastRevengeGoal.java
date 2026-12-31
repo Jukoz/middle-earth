@@ -51,6 +51,12 @@ public class BeastRevengeGoal extends TrackTargetGoal {
         return this.canTrack(livingEntity, VALID_AVOIDABLES_PREDICATE);
     }
 
+    // Vanilla puts a cleared target back while the goal runs
+    @Override
+    public boolean shouldContinue() {
+        return !((AbstractBeastEntity)this.mob).isTame() && super.shouldContinue();
+    }
+
     public BeastRevengeGoal setGroupRevenge(Class<?> ... noHelpTypes) {
         this.groupRevenge = true;
         this.noHelpTypes = noHelpTypes;

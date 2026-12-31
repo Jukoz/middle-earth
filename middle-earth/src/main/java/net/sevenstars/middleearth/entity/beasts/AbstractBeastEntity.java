@@ -458,8 +458,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     public void tameBeast(PlayerEntity player) {
         if (player instanceof ServerPlayerEntity) {
-            this.setOwner(player);
-            this.setTame(true);
+            this.tameBeast((LivingEntity) player);
             Criteria.TAME_ANIMAL.trigger((ServerPlayerEntity)player, this);
         }
     }
@@ -467,6 +466,8 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
     public void tameBeast(LivingEntity livingEntity) {
         this.setOwner(livingEntity);
         this.setTame(true);
+        // Herd members get a target without running the revenge goal
+        this.setTarget(null);
     }
 
     // Heals or breeds. PASS if there was nothing to feed
