@@ -93,6 +93,9 @@ public class FactionUtil {
         // After the change, or it overwrites what a leave command sets
         if(previous != null)
             previous.getLeaveCommands().ifPresent(commands -> CommandUtils.sendAllCommands(player, commands));
+        // A leave command can move them on to another faction. Not caught from /faction join, which queues them
+        Faction current = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+        if(current == null || !current.getId().equals(faction.getId())) return;
         faction.getJoinCommands().ifPresent(commands -> CommandUtils.sendAllCommands(player, commands));
         sendTitle(player, faction, "event.%s.join.faction.title");
     }

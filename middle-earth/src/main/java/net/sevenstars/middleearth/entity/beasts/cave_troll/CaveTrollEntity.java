@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.entity.beasts.cave_troll;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.brain.Brain;
@@ -333,17 +332,8 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     }
 
     @Override
-    public void tameBeast(PlayerEntity player) {
-        if (player instanceof ServerPlayerEntity) {
-            this.tameBeast((LivingEntity) player);
-            Criteria.TAME_ANIMAL.trigger((ServerPlayerEntity)player, this);
-        }
-    }
-
-    @Override
     public void tameBeast(LivingEntity livingEntity) {
         if(!this.getEntityWorld().isClient()) {
-            this.setTame(true);
             this.setTameness(75);
             this.stopSleeping();
             this.getBrain().remember(MemoryModulesME.TAME, true);
@@ -352,7 +342,7 @@ public class CaveTrollEntity extends AbstractTrollEntity {
             this.getBrain().forget(MemoryModuleType.NEAREST_ATTACKABLE);
             this.getBrain().forget(MemoryModuleType.ATTACK_TARGET);
             this.getBrain().forget(MemoryModuleType.HURT_BY_ENTITY);
-            this.setOwner(livingEntity);
+            super.tameBeast(livingEntity);
         }
 
     }
