@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
-import net.sevenstars.middleearth.enchantments.EnchantmentsME;
+import net.sevenstars.middleearth.enchantments.FirstStrike;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
 import net.sevenstars.middleearth.utils.IEntityDataSaver;
 import net.sevenstars.middleearth.utils.PlayerMovementData;
@@ -50,22 +50,7 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     @ModifyVariable(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;beforePlayerAttack()V",
     shift = At.Shift.AFTER), ordinal = 0)
     public float attack(float damage, Entity target) {
-        float newDamage = damage;
-        ItemStack mainStack = getMainHandStack();
-        if(EnchantmentsME.getLevel(getEntityWorld(), EnchantmentsME.FIRST_STRIKE, mainStack) > 0
-                && target instanceof LivingEntity livingEntity
-                && livingEntity.getHealth() / livingEntity.getMaxHealth() > 0.9f) {
-            newDamage *= 1.5f;
-        }
-        if(mainStack.getItem() instanceof CustomDaggerWeaponItem) { // TODO config
-            if(CustomDaggerWeaponItem.canBackStab(target, this)) {
-                newDamage *= 1.75f;
-            }
-            if(CustomDaggerWeaponItem.canSneakAttack(mainStack)) {
-                newDamage *= 1.5f;
-            }
-        }
-        return newDamage;
+        return CustomDaggerWeaponItem.modifyDamage(this, target, FirstStrike.modifyDamage(this, target, damage));
     }
 
     @Inject(method = "tick", at = @At("HEAD"))

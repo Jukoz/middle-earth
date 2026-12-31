@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.enchantments;
 
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CropBlock;
@@ -14,7 +15,6 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.block.utils.BlockUtilsME;
 
 import java.util.List;
 
@@ -40,7 +40,7 @@ public class CropHarvesting {
                     break;
                 }
                 BlockState state = world.getBlockState(pos);
-                if (isMatureCrop(state) && BlockUtilsME.canBreak(serverPlayer, pos, state, null)) {
+                if (isMatureCrop(state) && askToBreak(serverPlayer, pos, state)) {
                     harvest(serverPlayer, pos, state, stack, replant);
                     stack.damage(1, player, hand);
                 }
@@ -53,12 +53,27 @@ public class CropHarvesting {
         return state.getBlock() instanceof CropBlock crop && crop.isMature(state);
     }
 
+    // Vanilla and claim mods only check the block the player clicked
+    private static boolean askToBreak(ServerPlayerEntity player, BlockPos pos, BlockState state) {
+        ServerWorld world = player.getEntityWorld();
+        if (!world.canEntityModifyAt(player, pos) || player.isBlockBreakingRestricted(world, pos, player.getGameMode())) {
+            return false;
+        }
+        if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(world, player, pos, state, null)) {
+            PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(world, player, pos, state, null);
+            return false;
+        }
+        return true;
+    }
+
     private static void harvest(ServerPlayerEntity player, BlockPos pos, BlockState state, ItemStack stack, boolean replant) {
         ServerWorld world = player.getEntityWorld();
         List<ItemStack> drops = Block.getDroppedStacks(state, world, pos, null, player, stack);
 
         player.incrementStat(Stats.MINED.getOrCreateStat(state.getBlock()));
         world.breakBlock(pos, false, player);
+        // Also reaches BlockBreaking, which skips it as no tool is made for crops
+        PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, pos, state, null);
         if (replant) {
             replant(world, pos, state, drops);
         }
