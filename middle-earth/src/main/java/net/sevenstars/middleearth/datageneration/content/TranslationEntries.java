@@ -27,9 +27,6 @@ public class TranslationEntries {
     public static List<EntityType<?>> entityEntries = new ArrayList<>() {
     };
 
-    public static List<String> biomeEntries = new ArrayList<>() {
-    };
-
     public static List<String> bannerPatternEntries = new ArrayList<>() {
     };
     public static List<String> raceEntries = new ArrayList<>() {
