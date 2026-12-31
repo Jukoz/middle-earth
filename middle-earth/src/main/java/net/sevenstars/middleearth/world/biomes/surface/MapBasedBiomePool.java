@@ -28,7 +28,6 @@ public class MapBasedBiomePool {
     public static List<RegistryKey<Biome>> mirkwoodSwampBiomes = new ArrayList<>();
     public static List<RegistryKey<Biome>> oasisBiomes = new ArrayList<>();
     public static List<RegistryKey<Biome>> anduinWaterBiomes = new ArrayList<>();
-    public static List<RegistryKey<Biome>> deadMarshesBiomes = new ArrayList<>();
     public static List<RegistryKey<Biome>> mangrovePondBiomes = new ArrayList<>();
 
     public static Color DEFAULT_COLOR = new Color(0x375ac3);
@@ -418,7 +417,6 @@ public class MapBasedBiomePool {
         wastePondBiomes.add(BiomeKeyRegistryME.TOROGWAITH);
         wastePondBiomes.add(BiomeKeyRegistryME.UDUN);
 
-        deadMarshesBiomes.add(BiomeKeyRegistryME.DEAD_MARSHES);
 
         mangrovePondBiomes.add(BiomeKeyRegistryME.ETHIR_ANDUIN);
 

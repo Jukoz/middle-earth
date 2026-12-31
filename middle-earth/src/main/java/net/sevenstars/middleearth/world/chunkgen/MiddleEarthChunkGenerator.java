@@ -2,18 +2,13 @@ package net.sevenstars.middleearth.world.chunkgen;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.RegistryEntryLookup;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.structure.PoolStructurePiece;
-import net.minecraft.structure.StructurePiece;
-import net.minecraft.structure.StructureStart;
-import net.minecraft.structure.pool.StructurePool;
-import net.minecraft.structure.pool.StructurePoolElement;
 import net.minecraft.util.math.*;
 import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
@@ -23,337 +18,59 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.StructureTerrainAdaptation;
-import net.minecraft.world.gen.StructureWeightSampler;
 import net.minecraft.world.gen.chunk.Blender;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.VerticalBlockSample;
-import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.noise.NoiseConfig;
-import net.minecraft.world.gen.structure.Structure;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.features.building.StoneBlockSetRegistryME;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.utils.noises.BlendedNoise;
 import net.sevenstars.middleearth.utils.noises.SimplexNoise;
 import net.sevenstars.middleearth.world.biomes.BlocksLayeringData;
-import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
+import net.sevenstars.middleearth.world.biomes.SlopeMap;
 import net.sevenstars.middleearth.world.biomes.surface.*;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
-import net.sevenstars.middleearth.world.map.MiddleEarthMapConfigs;
-import net.sevenstars.middleearth.world.map.MiddleEarthMapRuntime;
+import net.sevenstars.middleearth.world.gen.structure.StructureGround;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapUtils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+
+import static net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap.DIRT_HEIGHT;
+import static net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap.WATER_HEIGHT;
 
 public class MiddleEarthChunkGenerator extends ChunkGenerator {
     public static final int MEDGON_LEVEL = -32;
     public static final int NURGON_LEVEL = 0;
     public static final int DEEPSLATE_LEVEL = 32;
-    public static final int STONE_HEIGHT = 36;
-    public static final int WATER_HEIGHT = 64;
     public static final int LAVA_HEIGHT = -60;
-    public static final int HEIGHT = 27 + STONE_HEIGHT;
-    public static final int DIRT_HEIGHT = 3 + HEIGHT;
     public static final int CAVE_NOISE = 5;
+    private static final int SOIL_DEPTH = 4;
+
+    // Grass and the soil under it
+    private static final Map<Block, Block> SOILS = Map.of(
+            Blocks.GRASS_BLOCK, Blocks.DIRT,
+            BlockRegistryME.CHALKSOIL_GRASS_BLOCK, BlockRegistryME.CHALKSOIL,
+            BlockRegistryME.LOAM_GRASS_BLOCK, BlockRegistryME.LOAM,
+            BlockRegistryME.PEAT_GRASS_BLOCK, BlockRegistryME.PEAT,
+            BlockRegistryME.SILT_GRASS_BLOCK, BlockRegistryME.SILT);
 
     MiddleEarthMapUtils middleEarthMapUtils;
-    MiddleEarthMapRuntime middleEarthMapRuntime;
 
-    public static final int mapMultiplier = (int) Math.pow(2, MiddleEarthMapConfigs.MAP_ITERATION + MiddleEarthMapConfigs.PIXEL_WEIGHT - 2);
-    public static final Vec2f mountDoom = new Vec2f(2131.5f, 1715.2f).multiply(mapMultiplier);
     private static final int CAVE_STRETCH_H = 60;
     private static final int SPAGHETTI_CAVE_STRETCH_H = 90;
     private static final int CAVE_STRETCH_V = 50;
 
-    RegistryEntryLookup<Biome> biomeRegistry;
     public static final MapCodec<MiddleEarthChunkGenerator> CODEC = RecordCodecBuilder.mapCodec((instance) ->
             instance.group(RegistryOps.getEntryLookupCodec(RegistryKeys.BIOME))
                     .apply(instance, instance.stable(MiddleEarthChunkGenerator::new)));
 
     public MiddleEarthChunkGenerator(RegistryEntryLookup<Biome> biomeRegistry) {
-        super(new BiomeSourceME(
-                new ArrayList<>(Arrays.asList(
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OCEAN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ANDUIN_VALES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ANDUIN_VALES_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ANORIEN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ANORIEN_RIVERSIDE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ANORIEN_FOOTHILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BARROW_DOWNS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BELERIAND_ISLAND),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BELFALAS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BELFALAS_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BELFALAS_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BELFALAS_BEACH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BLACKROOT_VALE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BLACKROOT_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BLUE_MOUNTAINS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BLUE_MOUNTAINS_FOOTHILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BLUE_MOUNTAINS_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BLUE_MOUNTAINS_HIGH_LANDS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BLUE_MOUNTAINS_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BLUE_MOUNTAINS_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BROWN_LANDS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.CARADHRAS_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.CARADHRAS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.CARADHRAS_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.CELEBDIL_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.CELEBDIL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.CELEBDIL_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.CORSAIR_COASTS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DALE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DALE_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DALE_MEADOW),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DALE_CITY),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DAGORLAD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DALE_RIVERSIDE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DARK_MIRKWOOD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DARK_MIRKWOOD_EDGE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DARK_ANDUIN_VALES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DEAD_MARSHES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DEAD_MARSHES_WATER),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DESOLATED_LANDS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DOL_GULDUR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DOL_GULDUR_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DORWINION),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DORWINION_LAVENDER_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DORWINION_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DUNLAND_FOOTHILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DUNLAND_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EAST_BIGHT),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EASTERN_NURN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EASTERN_RHOVANION),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EASTERN_RHOVANION_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EMYN_MUIL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EMYN_MUIL_CLIFFS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EMYN_MUIL_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EMYN_MUIL_POND),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ENEDWAITH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ENEDWAITH_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ENEDWAITH_WHEAT_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EREGION),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EREGION_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EREGION_GLADE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ETHIR_ANDUIN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ETHIR_ANDUIN_RIVER_DELTA),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FANGORN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FANGORN_FOOTHILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FANUIDHOL_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FANUIDHOL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FANUIDHOL_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD_RIVER),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GREAT_RIVER),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GUNDABAD_PLAINS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GUNDABAD_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FORODWAITH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FROZEN_OCEAN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FROZEN_POND),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LINDON_SHORES_CLIFFS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LINDON_SHORES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GONDOR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GONDOR_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GONDOR_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GORGOROTH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GORGOROTH_ASHEN_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GORGOROTH_DELTA),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GREY_MOUNTAINS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GREY_MOUNTAINS_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GREY_MOUNTAINS_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GREY_ASHEN_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GREY_PLAINS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GREY_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.HARAD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.HARAD_DESERT),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.HARAD_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.HARONDOR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.HILLS_OF_EVENDIM),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.IRON_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.IRON_FOOTHILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.IRON_HILLS_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.IRON_HILLS_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.IRON_HILLS_PLAINS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NORTHERN_RHOVANION_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NORTHERN_RHOVANION_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ISENGARD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ISENGARD_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ITHILIEN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ITHILIEN_GLADE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ITHILIEN_WASTES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ITHILIEN_WASTES_GLADE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LAMEDON),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LAMEDON_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LEBENNIN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LEBENNIN_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LEBENNIN_SHORES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LINDON),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LINDON_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LINDON_HIDDEN_BLOSSOM),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LINDON_MEADOW),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LONELY_MOUNTAIN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LONELY_MOUNTAIN_FOOTHILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LONELY_MOUNTAIN_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LONELY_MOUNTAIN_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LONELY_MOUNTAIN_TAIGA),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LONG_LAKE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LONG_LAKE_SHORES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LONG_MARSHES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LORIEN_EDGE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOSSARNACH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOSSARNACH_CHERRY_BLOSSOM),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOSSARNACH_VALLEY),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOSSARNACH_VALLEY_RED),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOSSARNACH_VALLEY_ORANGE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOSSARNACH_VALLEY_YELLOW),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOSSARNACH_VALLEY_GREEN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOTHLORIEN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOTHLORIEN_GLADE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LOTHLORIEN_BLOSSOM),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OASIS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.POND),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MANGROVE_POND),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MINHIRIATH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MINHIRIATH_WHEAT_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD_EDGE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD_FOOTHILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD_MOUNTAINS_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD_MOUNTAINS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD_MOUNTAINS_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD_MARSHES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MIRKWOOD_SWAMP),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MISTY_MOUNTAINS_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MISTY_MOUNTAINS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MISTY_MOUNTAINS_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MORDOR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MORDOR_ASHEN_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MORDOR_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ERED_LITHUI),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ERED_LITHUI_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ERED_LITHUI_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MORDOR_WASTES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MORGUL_VALE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MORGUL_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MORGUL_RIVER),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MOUNT_GUNDABAD_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MOUNT_GUNDABAD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MOUNT_GUNDABAD_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MOUNT_DOOM_PIT),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MOUNT_DOOM),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NAN_CURUNIR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NEN_HITHOEL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NEN_HITHOEL_RAPIDS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NEN_HITHOEL_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NEN_HITHOEL_SHORES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NINDALF),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NORTH_DOWNS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DUNLAND),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NORTHERN_DUNLAND_GLADE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NORTHERN_MIRKWOOD_MARSHES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NORTHERN_MIRKWOOD_SWAMP),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NORTHERN_WASTELANDS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NURN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NURN_EDGE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NURN_EDGE_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NURN_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NURN_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NURN_RIVER),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.NURN_SEA),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OCEAN_COAST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_ANGMAR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_ANGMAR_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_ANGMAR_COLD_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_ANGMAR_FROZEN_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_ARTHEDAIN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_ARTHEDAIN_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_ARTHEDAIN_MEADOW),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_ARTHEDAIN_FOOTHILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_CARDOLAN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_CARDOLAN_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_CARDOLAN_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_RHUDAUR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_RHUDAUR_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OLD_RHUDAUR_HILL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.OSGILIATH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.PELENNOR_FIELDS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.PELENNOR_WHEAT_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.RIVER),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.RHUN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.RHUN_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.RHUN_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.RHUN_HIDDEN_BLOSSOM),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.HIGH_MOOR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.HIGH_MOOR_VALE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.HIGH_MOOR_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ROHAN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ROHAN_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ROHAN_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SEA_OF_RHUN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SARN_GEBIR_WILDLANDS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SARN_GEBIR_SHORES),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SHIRE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SHIRE_EDGE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SHIRE_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SHIRE_HILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SHIRE_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SOUTHEAST_RHOVANION),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SOUTHEAST_RHOVANION_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DRUWAITH_IAUR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.SOUTHERN_FOROCHEL),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EPHEL_DUATH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EPHEL_DUATH_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.EPHEL_DUATH_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.THE_ANGLE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.THE_OLD_FOREST),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.THE_WOLD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.THE_WOLD_WHEAT_FIELD),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.THE_WHITE_DOWNS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.TOLFALAS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.TOROGWAITH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.TROLLSHAWS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.UDUN),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.UMBAR),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.UMBAR_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WASTE_POND),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WEBBED_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WEBBED_DARK_WOODS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WITHERED_HEATH),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WHITE_MOUNTAINS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WHITE_MOUNTAINS_BASE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WHITE_MOUNTAINS_PEAKS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WOODLAND_REALM),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WOODLAND_FOOTHILLS),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WOODLAND_GLADE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.AUTUMN_WOODLAND),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.WOODLAND_HILLS),
-
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BASIC_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LUSH_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DRIPSTONE_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DOLOMITE_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GALONN_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.GILDED_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.IZHERABAN_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.LIMESTONE_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MOUNTAIN_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MUD_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.FUNGUS_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MITHRIL_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.BASALT_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.MAGMA_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.DRY_CAVE),
-                    biomeRegistry.getOrThrow(BiomeKeyRegistryME.ICE_CAVE)
-                ))
-            )
-        );
-        this.biomeRegistry = biomeRegistry;
+        super(new BiomeSourceME(biomeRegistry));
 
         this.middleEarthMapUtils = MiddleEarthMapUtils.getInstance();
-        this.middleEarthMapRuntime = MiddleEarthMapRuntime.getInstance();
-
     }
 
     @Override
@@ -366,13 +83,12 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
 
     }
 
-    private static final int STRUCTURE_MARGIN_ADAPT = 10;
     @Override
     public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) {
         int bottomY = chunk.getBottomY();
         // long, so adding it to a position doesn't wrap
         long seed = MiddleEarthHeightMap.getNoiseSeed();
-        List<StructureStart> structureStarts = structures.getStructureStarts(chunk.getPos(), s -> true);
+        StructureGround structureGround = new StructureGround(structures, chunk.getPos());
         CaveSampler caves = new CaveSampler(chunk.getPos().getStartX(), chunk.getPos().getStartZ(), bottomY, chunk.getTopYInclusive());
 
         for(int x = 0; x < 16; x++) {
@@ -392,65 +108,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
 
                 float caveBlendNoise = (float) ((2 * CAVE_NOISE * BlendedNoise.noise((double) (posX + seed) / 24f,  (double) (posZ + seed) / 24f)) - CAVE_NOISE);
                 float slopeAngle = getTerrainSlope(height, posX, posZ);
-                int waterHeight = customHeightBiomeHeightData.getWaterHeight();
-
-                RegistryKey<Biome> biomeRegistryKey = customHeightBiomeHeightData.getBiomeKey();
-                if(biomeRegistryKey == BiomeKeyRegistryME.MOUNT_DOOM || biomeRegistryKey == BiomeKeyRegistryME.MOUNT_DOOM_PIT) {
-                    float percentage = (float) Math.sqrt(mountDoom.distanceSquared(new Vec2f(posX, posZ))) / 42;
-                    percentage = Math.min(1, Math.max(0.0f, percentage));
-                    percentage = (float) Math.pow(percentage, 2.47f);
-                    height = height * percentage;
-                    height -= (1 - percentage) * getNoisyHeight(posX, posZ) * 8;
-                } else if(biomeRegistryKey == BiomeKeyRegistryME.DEAD_MARSHES || biomeRegistryKey == BiomeKeyRegistryME.DEAD_MARSHES_WATER) {
-                    float oldHeight = height;
-                    height = getMarshesHeight(posX, posZ, height);
-                    float percentage = Math.min(MiddleEarthHeightMap.getImageNoiseModifier(posX, posZ), 0.3f) / 0.3f;
-                    height = MiddleEarthHeightMap.lerp(height, oldHeight, percentage);
-                } else {
-                    height += BiomeSourceME.getHillHeight(posX, posZ, MiddleEarthHeightMap.getBiomeFromMap(posX, posZ).getBiomeKey(), 1);
-                }
-
-                float newHeight = height;
-                float bestInfluence = 0f;
-                for (StructureStart structureStart : structureStarts) {
-                    Structure structure = structureStart.getStructure();
-                    StructureTerrainAdaptation adaptation = structure.getTerrainAdaptation();
-                    if (adaptation == StructureTerrainAdaptation.BEARD_BOX) {
-                        for (StructurePiece piece : structureStart.getChildren()) {
-                            if (piece instanceof PoolStructurePiece poolPiece) {
-                                StructurePoolElement element = poolPiece.getPoolElement();
-                                StructurePool.Projection projection = element.getProjection();
-                                if (projection == StructurePool.Projection.RIGID) {
-                                    float minStructureHeight = poolPiece.getBoundingBox().getMinY();
-                                    BlockBox expandedBox = poolPiece.getBoundingBox().expand(STRUCTURE_MARGIN_ADAPT + 1, STRUCTURE_MARGIN_ADAPT + 1, STRUCTURE_MARGIN_ADAPT + 1);
-                                    if(expandedBox.contains(posX,(int)(DIRT_HEIGHT + height), posZ)) {
-                                        int minX = poolPiece.getBoundingBox().getMinX();
-                                        int maxX = poolPiece.getBoundingBox().getMaxX();
-                                        int minZ = poolPiece.getBoundingBox().getMinZ();
-                                        int maxZ = poolPiece.getBoundingBox().getMaxZ();
-
-                                        if (posX >= minX && posX <= maxX && posZ >= minZ && posZ <= maxZ) {
-                                            bestInfluence = 1.0f;
-                                            newHeight = minStructureHeight - DIRT_HEIGHT;
-                                            break;
-                                        } else {
-                                            double dx = Math.max(0, Math.max(minX - posX, posX - maxX));
-                                            double dz = Math.max(0, Math.max(minZ - posZ, posZ - maxZ));
-                                            float distanceToEdge = (float) Math.sqrt(dx * dx + dz * dz);
-
-                                            float influence = 1.0f - Math.min(1.0f, distanceToEdge / STRUCTURE_MARGIN_ADAPT);
-                                            if(influence > bestInfluence) {
-                                                bestInfluence = influence;
-                                                newHeight = MathHelper.lerp(influence, height, minStructureHeight - DIRT_HEIGHT);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                height = newHeight;
+                float ground = structureGround.shapeGround(posX, posZ, DIRT_HEIGHT + MiddleEarthHeightMap.getNaturalHeight(posX, posZ, height));
 
                 chunk.setBlockState(chunk.getPos().getBlockPos(x, bottomY, z), Blocks.BEDROCK.getDefaultState(), 0);
                 for(int y = bottomY + 1; y <= LAVA_HEIGHT; y++) {
@@ -470,7 +128,7 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                     trySetBlock(caves, chunk, chunk.getPos().getBlockPos(x, y, z), Blocks.DEEPSLATE.getDefaultState());
                 }
 
-                float dirtHeight = HEIGHT + height - 1;
+                float dirtHeight = ground - SOIL_DEPTH;
                 int currentHeight = DEEPSLATE_LEVEL + (int) caveBlendNoise;
                 int totalLayersHeight = (int) (dirtHeight - currentHeight);
                 for(BlocksLayeringData.LayerData layerData : customHeightBiomeHeightData.getBiome().getBlocksLayering().layers) {
@@ -479,62 +137,30 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
                         trySetBlock(caves, chunk, chunk.getPos().getBlockPos(x, currentHeight++, z), layerData.block.getDefaultState());
                     }
                 }
-                chunk.setBlockState(chunk.getPos().getBlockPos(x, (int) (HEIGHT + height - 2), z), customHeightBiomeHeightData.getBiome().getBlocksLayering().layers.getLast().block.getDefaultState());
-                BlockState surfaceBlock = customHeightBiomeHeightData.getBiome().getSlopeMap().slopeDatas.getFirst().block.getDefaultState();
-                BlockState underSurfaceBlock;
+                chunk.setBlockState(chunk.getPos().getBlockPos(x, (int) (dirtHeight - 1), z), customHeightBiomeHeightData.getBiome().getBlocksLayering().layers.getLast().block.getDefaultState());
 
-                if(DIRT_HEIGHT + height < waterHeight && surfaceBlock == Blocks.GRASS_BLOCK.getDefaultState()) {
-                    surfaceBlock = Blocks.DIRT.getDefaultState();
-                    underSurfaceBlock = surfaceBlock;
-                } else if(DIRT_HEIGHT + height < waterHeight && surfaceBlock == BlockRegistryME.CHALKSOIL_GRASS_BLOCK.getDefaultState()) {
-                    surfaceBlock = BlockRegistryME.CHALKSOIL.getDefaultState();
-                    underSurfaceBlock = surfaceBlock;
-                }else if(DIRT_HEIGHT + height < waterHeight && surfaceBlock == BlockRegistryME.LOAM_GRASS_BLOCK.getDefaultState()) {
-                    surfaceBlock = BlockRegistryME.LOAM.getDefaultState();
-                    underSurfaceBlock = surfaceBlock;
-                } else if(DIRT_HEIGHT + height < waterHeight && surfaceBlock == BlockRegistryME.PEAT_GRASS_BLOCK.getDefaultState()) {
-                    surfaceBlock = BlockRegistryME.PEAT.getDefaultState();
-                    underSurfaceBlock = surfaceBlock;
-                } else if(DIRT_HEIGHT + height < waterHeight && surfaceBlock == BlockRegistryME.SILT_GRASS_BLOCK.getDefaultState()) {
-                    surfaceBlock = BlockRegistryME.SILT.getDefaultState();
-                    underSurfaceBlock = surfaceBlock;
-                } else {
-                    surfaceBlock = customHeightBiomeHeightData.getBiome().getSlopeMap().getBlockAtAngle(slopeAngle).getDefaultState();
-                    if(surfaceBlock == Blocks.GRASS_BLOCK.getDefaultState() || surfaceBlock == BlockRegistryME.SNOWY_GRASS_BLOCK.getDefaultState()) {
-                        underSurfaceBlock = Blocks.DIRT.getDefaultState();
-                    } else if(surfaceBlock == BlockRegistryME.CHALKSOIL_GRASS_BLOCK.getDefaultState()) {
-                        underSurfaceBlock = BlockRegistryME.CHALKSOIL.getDefaultState();
-                    }else if(surfaceBlock == BlockRegistryME.LOAM_GRASS_BLOCK.getDefaultState()) {
-                        underSurfaceBlock = BlockRegistryME.LOAM.getDefaultState();
-                    } else if(surfaceBlock == BlockRegistryME.PEAT_GRASS_BLOCK.getDefaultState()) {
-                        underSurfaceBlock = BlockRegistryME.PEAT.getDefaultState();
-                    } else if(surfaceBlock == BlockRegistryME.SILT_GRASS_BLOCK.getDefaultState()) {
-                        underSurfaceBlock = BlockRegistryME.SILT.getDefaultState();
-                    }
-                    else underSurfaceBlock = surfaceBlock;
+                SlopeMap slopeMap = customHeightBiomeHeightData.getBiome().getSlopeMap();
+                Block surface = ground < WATER_HEIGHT ? SOILS.get(slopeMap.slopeDatas.getFirst().block) : null;
+                if(surface == null) surface = slopeMap.getBlockAtAngle(slopeAngle);
+                // Snowy grass stays under water, so it isn't in the map
+                Block soil = surface == BlockRegistryME.SNOWY_GRASS_BLOCK ? Blocks.DIRT : SOILS.getOrDefault(surface, surface);
+
+                for(int y = (int) dirtHeight; y < ground; y++) {
+                    chunk.setBlockState(chunk.getPos().getBlockPos(x, y, z), soil.getDefaultState());
                 }
+                chunk.setBlockState(chunk.getPos().getBlockPos(x, (int) ground, z), surface.getDefaultState());
 
-                chunk.setBlockState(chunk.getPos().getBlockPos(x, (int) (HEIGHT + height - 1), z), underSurfaceBlock);
-                for(int y = (int) (HEIGHT + height); y < DIRT_HEIGHT + height; y++) {
-                    chunk.setBlockState(chunk.getPos().getBlockPos(x, y, z), underSurfaceBlock);
+                boolean isMountDoom = MiddleEarthHeightMap.isMountDoom(MiddleEarthHeightMap.getBiomeFromMap(posX, posZ).getBiomeKey());
+                BlockState fluid = (isMountDoom ? Blocks.LAVA : Blocks.WATER).getDefaultState();
+                for(int y = (int) (ground + 1); y <= MiddleEarthHeightMap.getFluidHeight(posX, posZ); y++) {
+                    chunk.setBlockState(chunk.getPos().getBlockPos(x, y, z), fluid);
                 }
-                chunk.setBlockState(chunk.getPos().getBlockPos(x, (int) (DIRT_HEIGHT + height), z), surfaceBlock);
-
-                if(biomeRegistryKey == BiomeKeyRegistryME.MOUNT_DOOM || biomeRegistryKey == BiomeKeyRegistryME.MOUNT_DOOM_PIT) {
-                    for(int y = (int) (DIRT_HEIGHT + height + 1); y <= 100; y++) {
-                        chunk.setBlockState(chunk.getPos().getBlockPos(x, y, z), Blocks.LAVA.getDefaultState());
-                    }
-                    if(DIRT_HEIGHT + height < 110) {
-                        chunk.setBlockState(chunk.getPos().getBlockPos(x, (int) (DIRT_HEIGHT + height), z), Blocks.MAGMA_BLOCK.getDefaultState());
-                    }
-                } else {
-                    for(int y = (int) (DIRT_HEIGHT + height + 1); y <= waterHeight; y++) {
-                        chunk.setBlockState(chunk.getPos().getBlockPos(x, y, z), Blocks.WATER.getDefaultState());
-                    }
+                if(isMountDoom && ground < 110) {
+                    chunk.setBlockState(chunk.getPos().getBlockPos(x, (int) ground, z), Blocks.MAGMA_BLOCK.getDefaultState());
                 }
 
                 if(ServerConfigME.ENABLE_PROCEDURAL_STRUCTURES) {
-                    ProceduralStructures.generateStructures(customHeightBiomeHeightData, chunk, posX, (int) (DIRT_HEIGHT + height), posZ);
+                    ProceduralStructures.generateStructures(customHeightBiomeHeightData, chunk, posX, (int) ground, posZ);
                 }
             }
         }
@@ -550,12 +176,6 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         float highestSlope = (eastSlope + southSlope) / 2;
 
         return (float) Math.toDegrees(Math.atan(highestSlope));
-    }
-
-    public double getStructureWeightAt(StructureAccessor structures, Chunk chunk, int x, int y, int z) {
-        StructureWeightSampler sampler = StructureWeightSampler.createStructureWeightSampler(structures, chunk.getPos());
-        DensityFunction.UnblendedNoisePos unblendedNoisePos = new DensityFunction.UnblendedNoisePos(x, y, z);
-        return sampler.sample(unblendedNoisePos);
     }
 
     private void trySetBlock(CaveSampler caves, Chunk chunk, BlockPos blockPos, BlockState blockState) {
@@ -664,20 +284,11 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         }
     }
 
-    public static float getMarshesHeight(int x, int z, float height) {
-        height = -2 + (2.0f * (float) BlendedNoise.noise((double) x / 19,  (double) z / 19));
-        height += (float) BlendedNoise.noise((double) x / 11,  (double) z / 11);
-        return height;
-    }
-
-    public static float getNoisyHeight(int x, int z) {
-        float height = -2 + (4.0f * (float) BlendedNoise.noise((double) x / 8,  (double) z / 8));
-        height += 2 * (float) BlendedNoise.noise((double) x / 4,  (double) z / 4);
-        return height;
-    }
-    
     @Override
     public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
+        if (world instanceof ShieldedRegion region) {
+            region.middleEarth$setPieces(StructureShield.pieces(world, chunk.getPos()));
+        }
         super.generateFeatures(world, chunk, structureAccessor);
     }
 
@@ -710,10 +321,10 @@ public class MiddleEarthChunkGenerator extends ChunkGenerator {
         return -4;
     }
 
+    // First free block above the ground or fluid, like vanilla's
     @Override
     public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world, NoiseConfig noiseConfig) {
-        float worldHeight = 1 + DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z);
-        return Math.max(64, (int)worldHeight);
+        return MiddleEarthHeightMap.getSurfaceHeight(x, z, MiddleEarthHeightMap.getGroundHeight(x, z)) + 1;
     }
 
     @Override

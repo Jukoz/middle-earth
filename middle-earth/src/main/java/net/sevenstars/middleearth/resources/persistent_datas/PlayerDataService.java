@@ -81,7 +81,8 @@ public class PlayerDataService {
             data.assignNewFactionInformation(faction.getId(), spawnId);
 
             if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld())){
-                DimensionRegistryME.setRespawnPoint(player, getPlayerSpawnData(player).getBlockPos());
+                BlockPos spawnPos = getPlayerSpawnData(player).getBlockPos();
+                DimensionRegistryME.setRespawnPoint(player, DimensionRegistryME.findFreeSpawnPos(player.getEntityWorld(), spawnPos));
             }
             return true;
         }

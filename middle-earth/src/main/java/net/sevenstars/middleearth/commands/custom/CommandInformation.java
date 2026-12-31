@@ -62,7 +62,7 @@ public class CommandInformation {
 
         BlockPos origin = PlayerDataService.getOrigin(player);
         if(origin != null)
-            source.sendMessage(info("origin", Text.translatable("flat_world_preset.minecraft.overworld"), origin.toShortString()));
+            source.sendMessage(info("origin", Text.translatable("flat_world_preset.minecraft.overworld"), origin.getX(), origin.getY(), origin.getZ()));
         return 1;
     }
 
