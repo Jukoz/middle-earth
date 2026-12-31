@@ -8,6 +8,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
+import net.sevenstars.middleearth.datageneration.content.RegionNames;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
 import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.regions.Region;
@@ -15,6 +16,7 @@ import net.sevenstars.middleearth.item.utils.armor.backAttachments.BackAttachmen
 import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsME;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.structure_manager_datas.SpawnNestNodeData;
+import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -23,6 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 public class LanguageProvider extends FabricLanguageProvider {
 
@@ -81,8 +84,8 @@ public class LanguageProvider extends FabricLanguageProvider {
             translationBuilder.add(entityType, generateName(Registries.ENTITY_TYPE.getId(entityType).getPath()));
         });
 
-        TranslationEntries.biomeEntries.forEach(name -> {
-            translationBuilder.add("biome." + MiddleEarth.MOD_ID + "." + name, generateName(name));
+        BiomeKeyRegistryME.all().forEach(biome -> {
+            createTranslation(translationBuilder, "biome", biome.getValue().getPath());
         });
 
         TranslationEntries.bannerPatternEntries.forEach(name -> {
@@ -132,9 +135,13 @@ public class LanguageProvider extends FabricLanguageProvider {
             createTranslation(translationBuilder, "inscription", word.asString());
         }
 
+        Set<String> regionIds = Region.ALL.stream().map(Region::id).collect(Collectors.toSet());
+        if (!regionIds.equals(RegionNames.ENGLISH.keySet()))
+            throw new IllegalStateException("RegionNames out of step with Region.ALL");
         Region.ALL.forEach(region -> {
-            translationBuilder.add(region.nameKey(), region.englishName());
-            translationBuilder.add(region.subtitleKey(), region.englishSubtitle());
+            RegionNames.Name english = RegionNames.ENGLISH.get(region.id());
+            translationBuilder.add(region.nameKey(), english.name());
+            translationBuilder.add(region.subtitleKey(), english.subtitle());
         });
 
         TranslationEntries.manualEntries.forEach(translationBuilder::add);

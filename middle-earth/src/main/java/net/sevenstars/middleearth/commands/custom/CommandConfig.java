@@ -8,6 +8,7 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.network.packets.server2client.PacketConfigAction;
@@ -56,7 +57,7 @@ public class CommandConfig {
             source.sendMessage(ServerConfigME.getReloadResult("SERVER", reloaded));
             return reloaded ? 1 : 0;
         }
-        source.sendMessage(Text.literal("Reloading Middle-earth SERVER config requires permission."));
+        source.sendMessage(configMessage("reload.no_permission"));
         return player != null ? 1 : 0;
     }
 
@@ -72,16 +73,20 @@ public class CommandConfig {
         if (serverAllowed) {
             ServerConfigME.reset();
             if (player != null) {
-                source.sendMessage(Text.literal("Reset Middle-earth CLIENT and SERVER configs."));
+                source.sendMessage(configMessage("reset.success.both"));
             } else {
-                source.sendMessage(Text.literal("Reset Middle-earth SERVER config."));
+                source.sendMessage(configMessage("reset.success.server"));
             }
         } else if (player != null) {
-            source.sendMessage(Text.literal("Reset Middle-earth CLIENT config (server config requires permission)."));
+            source.sendMessage(configMessage("reset.success.client"));
         } else {
-            source.sendMessage(Text.literal("Resetting Middle-earth SERVER config requires permission."));
+            source.sendMessage(configMessage("reset.no_permission"));
             return 0;
         }
         return 1;
+    }
+
+    private static Text configMessage(String key) {
+        return Text.translatable("command.%s.config.%s".formatted(MiddleEarth.MOD_ID, key));
     }
 }

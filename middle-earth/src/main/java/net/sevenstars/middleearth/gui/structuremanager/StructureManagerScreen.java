@@ -171,7 +171,7 @@ public class StructureManagerScreen extends HandledScreen<StructureManagerScreen
                 showAllButton.getX(), showAllButton.getY(),
                 35, showAllButton.isMouseOver(mouseX, mouseY) ? 23 : 1,
                 showAllButton.getWidth(), showAllButton.getHeight(), 256, 256);
-        Text showAllText = Text.translatable("Show all");
+        Text showAllText = Text.translatable("ui.middle-earth.structure_manager.button_show_all");
         int showAllStartX = showAllButton.getX() + (showAllButton.getWidth() / 2) - (textRenderer.getWidth(showAllText) / 2);
         context.drawText(textRenderer, showAllText,showAllStartX,showAllButton.getY() + 6, Color.BLACK.getRGB(), false);
 
@@ -181,7 +181,7 @@ public class StructureManagerScreen extends HandledScreen<StructureManagerScreen
                 respawnAllButton.getX(), respawnAllButton.getY(),
                 35, respawnAllButton.isMouseOver(mouseX, mouseY) ? 23 : 1,
                 respawnAllButton.getWidth(), respawnAllButton.getHeight(), 256, 256);
-        Text respawnAllText = Text.translatable("Respawn all");
+        Text respawnAllText = Text.translatable("ui.middle-earth.structure_manager.button_respawn_all");
         int respawnAllStartX = respawnAllButton.getX() + (respawnAllButton.getWidth() / 2) - (textRenderer.getWidth(respawnAllText) / 2);
         context.drawText(textRenderer, respawnAllText, respawnAllStartX,respawnAllButton.getY() + 6, Color.BLACK.getRGB(), false);
     }
