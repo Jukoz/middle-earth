@@ -39,8 +39,7 @@ As of now, the mod is in the Alpha development stage, meaning this project is st
 -----
 
 ## Server permissions
-Commands can be handed out without OP through permission mods such as LuckPerms, with nodes like `middle-earth.command.faction.join`. The full list will be on our [wiki][wiki].
-<!-- TODO: add the permission node docs to the wiki -->
+Commands can be handed out without OP through permission mods such as LuckPerms, with nodes like `middle-earth.command.faction.join`. To name a player, also grant the same node with `-others` added, such as `middle-earth.command.faction.join-others`. The full list will be on our [wiki][wiki].
 
 -----
 

@@ -20,15 +20,14 @@ import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
-import static net.sevenstars.middleearth.commands.CommandUtils.message;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendChanged;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendSuccess;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
 
 public class CommandSpawn {
@@ -82,8 +81,7 @@ public class CommandSpawn {
     // region Getters
     private static int getOverworldSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
         BlockPos pos = PlayerDataService.getOriginOrDefault(target.player());
-        context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "get.spawn.overworld.success", pos.getX(), pos.getY(), pos.getZ()));
-        return 1;
+        return sendSuccess(context.getSource(), target, "get.spawn.overworld.success", pos.getX(), pos.getY(), pos.getZ());
     }
 
     private static int getMiddleEarthSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
@@ -91,8 +89,7 @@ public class CommandSpawn {
         if(spawn == null)
             return sendWarning(context.getSource(), target, "get.spawn.middle_earth.no_spawn");
         BlockPos pos = spawn.getBlockPos();
-        context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "get.spawn.middle_earth.success", spawn.getFullName(), pos.getX(), pos.getY(), pos.getZ()));
-        return 1;
+        return sendSuccess(context.getSource(), target, "get.spawn.middle_earth.success", spawn.getFullName(), pos.getX(), pos.getY(), pos.getZ());
     }
     // endregion
 
@@ -112,7 +109,7 @@ public class CommandSpawn {
         if(!PlayerDataService.playerPassedOnboarding(player))
             return sendWarning(context.getSource(), target, "set.spawn.middle_earth.no_faction");
         if(!PlayerDataService.setSpawn(player, player.getEntityWorld(), spawnId))
-            return sendWarning(context.getSource(), new CommandTarget(player, false), "set.spawn.middle_earth.no_spawn_found", spawnId.toString());
+            return sendWarning(context.getSource(), "set.spawn.middle_earth.no_spawn_found", spawnId.toString());
         return sendSpawnSet(context.getSource(), target);
     }
     // endregion

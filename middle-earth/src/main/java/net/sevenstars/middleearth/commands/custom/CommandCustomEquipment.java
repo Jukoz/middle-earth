@@ -71,7 +71,7 @@ public class CommandCustomEquipment {
             handStack.set(DataComponentTypesME.BACK_ATTACHMENT_DATA, BackAttachmentDataComponent.newBackAttachment(backAttachment));
             MutableText sourceText = Text.translatable("command.%s.back_attachment.success".formatted(MiddleEarth.MOD_ID)).append(Text.translatable("tooltip." + MiddleEarth.MOD_ID + "." + backAttachment.getName()));
             context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
-            return 0;
+            return 1;
         } else {
             MutableText sourceText = Text.translatable("command.%s.back_attachment.wrong_item".formatted(MiddleEarth.MOD_ID));
             context.getSource().sendMessage(sourceText.withColor(ColorsME.WARNING.color));
@@ -103,7 +103,7 @@ public class CommandCustomEquipment {
             }
             MutableText sourceText = Text.translatable("command.%s.helmet_attachment.success".formatted(MiddleEarth.MOD_ID)).append(Text.translatable("tooltip." + MiddleEarth.MOD_ID + "." + helmetAttachment.getName()));
             context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
-            return 0;
+            return 1;
         } else {
             MutableText sourceText = Text.translatable("command.%s.helmet_attachment.wrong_item".formatted(MiddleEarth.MOD_ID));
             context.getSource().sendMessage(sourceText.withColor(ColorsME.WARNING.color));

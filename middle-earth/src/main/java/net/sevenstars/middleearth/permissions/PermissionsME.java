@@ -9,6 +9,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import java.util.function.Predicate;
 
 // Every node falls back to OP level 2 when no permission mod sets it
+// Servers store these names, so renaming a command or argument breaks their setup
 public class PermissionsME {
     private static final PermissionLevel DEFAULT_LEVEL = PermissionLevel.GAMEMASTERS;
 

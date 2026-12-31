@@ -20,9 +20,9 @@ import net.minecraft.util.Identifier;
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
-import static net.sevenstars.middleearth.commands.CommandUtils.message;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendChanged;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendSuccess;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
 
 public class CommandRace {
@@ -50,8 +50,7 @@ public class CommandRace {
         Race race = PlayerDataService.getPlayerRace(target.player(), target.player().getEntityWorld());
         if(race == null)
             return sendWarning(context.getSource(), target, "race.get.fail");
-        context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "race.get.success", coloredName(race)));
-        return 1;
+        return sendSuccess(context.getSource(), target, "race.get.success", coloredName(race));
     }
 
     private static int setRace(CommandContext<ServerCommandSource> context, CommandTarget target) {
@@ -59,7 +58,7 @@ public class CommandRace {
         ServerPlayerEntity player = target.player();
         Race race = RaceLookup.getRace(player.getEntityWorld(), raceId);
         if(race == null)
-            return sendWarning(context.getSource(), new CommandTarget(player, false), "race.set.fail", raceId.toString());
+            return sendWarning(context.getSource(), "race.set.fail", raceId.toString());
         RaceUtil.updateRace(player, race);
         return sendChanged(context.getSource(), target, "race.set.success", coloredName(race));
     }

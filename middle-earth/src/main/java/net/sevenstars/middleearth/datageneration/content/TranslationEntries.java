@@ -569,8 +569,8 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "clear.faction.success"), "Successfully cleared your faction data");
             put(of(LangCategory.COMMAND, "clear.faction.success.player"), "Successfully cleared %s faction data");
 
-            put(of(LangCategory.COMMAND, "open_target.onboarding.success"), "Successfully opened the onboarding screen for %s.");
-            put(of(LangCategory.COMMAND, "open_target.onboarding.error"), "Impossible to open the onboarding screen for %s, their faction is already chosen.");
+            put(of(LangCategory.COMMAND, "open.onboarding.success.player"), "Successfully opened the onboarding screen for %s.");
+            put(of(LangCategory.COMMAND, "open.onboarding.error.player"), "Impossible to open the onboarding screen for %s, their faction is already chosen.");
             put(of(LangCategory.COMMAND, "open.onboarding.error"), "Impossible to open the onboarding screen, you already have your chosen faction.");
             put("generator." + MiddleEarth.MOD_ID + ".middle_earth", "Middle-earth");
             put("gamerule." + MiddleEarth.MOD_ID + ".start_in_middle_earth", "Start in Middle-earth");
@@ -631,9 +631,7 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "race.get.fail.player"), "%s don't have a race");
 
             put(of(LangCategory.COMMAND, "race.reset.success"), "Your race is reset");
-            put(of(LangCategory.COMMAND, "race.reset.fail"), "Failed to reset your race");
             put(of(LangCategory.COMMAND, "race.reset.success.player"), "%s race is reset");
-            put(of(LangCategory.COMMAND, "race.reset.fail.player"), "Failed to reset race for %s");
 
             put(of(LangCategory.COMMAND, "back_attachment.success"), "Back Attachment successfully applied, ");
             put(of(LangCategory.COMMAND, "back_attachment.fail"), "Failed to apply Back Attachment.");
