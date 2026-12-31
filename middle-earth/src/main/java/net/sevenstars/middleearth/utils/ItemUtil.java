@@ -16,7 +16,7 @@ public class ItemUtil {
         return Registries.ITEM.getId(item);
     }
 
-    public static boolean hasRoomFor(Inventory inventory, ItemStack stack) {
+    public static boolean hasRoomForOne(Inventory inventory, ItemStack stack) {
         return inventory.containsAny(other -> other.isEmpty()
                 || ItemStack.areItemsAndComponentsEqual(stack, other) && other.getCount() < inventory.getMaxCount(other));
     }

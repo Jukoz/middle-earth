@@ -97,17 +97,17 @@ public class PlateBlock extends BlockWithEntity {
 
     protected static ActionResult onEat(World world, BlockPos pos, PlayerEntity player) {
         if (world.isClient()) {
-            if (tryEat(world, pos, player).isAccepted()) {
+            if (usePlate(world, pos, player).isAccepted()) {
                 return ActionResult.SUCCESS;
             }
             if (player.getStackInHand(Hand.MAIN_HAND).isEmpty()) {
                 return ActionResult.CONSUME;
             }
         }
-        return tryEat(world, pos, player);
+        return usePlate(world, pos, player);
     }
 
-    protected static ActionResult tryEat(World world, BlockPos pos, PlayerEntity player) {
+    protected static ActionResult usePlate(World world, BlockPos pos, PlayerEntity player) {
         PlateBlockEntity plateBlockEntity = (PlateBlockEntity) world.getBlockEntity(pos);
         if(plateBlockEntity == null) return ActionResult.FAIL;
 
@@ -124,6 +124,10 @@ public class PlateBlock extends BlockWithEntity {
             return ActionResult.SUCCESS;
         }
 
+        return tryEat(plateBlockEntity, food, foodComponent, world, player);
+    }
+
+    private static ActionResult tryEat(PlateBlockEntity plateBlockEntity, ItemStack food, FoodComponent foodComponent, World world, PlayerEntity player) {
         if (!player.canConsume(false)) {
             return ActionResult.PASS;
         }
@@ -196,19 +200,8 @@ public class PlateBlock extends BlockWithEntity {
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction[] var3 = ctx.getPlacementDirections();
-        int var4 = var3.length;
-
-        for(int var5 = 0; var5 < var4; ++var5) {
-            Direction direction = var3[var5];
-            if (direction.getAxis() == Direction.Axis.Y) {
-                BlockState blockState = this.getDefaultState().with(Properties.HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(UTENSILS, false);
-                if (blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos())) {
-                    return blockState;
-                }
-            }
-        }
-        return null;
+        BlockState blockState = this.getDefaultState().with(Properties.HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(UTENSILS, false);
+        return blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos()) ? blockState : null;
     }
 
     @Nullable

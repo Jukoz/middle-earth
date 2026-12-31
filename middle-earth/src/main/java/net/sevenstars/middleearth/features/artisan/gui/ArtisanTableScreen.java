@@ -25,8 +25,6 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.ScreenHandlerListener;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -40,7 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 
 @Environment(value= EnvType.CLIENT)
-public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler> implements ScreenHandlerListener {
+public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler> {
     private static final Identifier TEXTURE = Identifier.of(MiddleEarth.MOD_ID, "textures/gui/artisan_table.png");
     public static final int SLOT_SCALE = 18;
     public static final int SLOT_OFFSET_X = 12;
@@ -120,7 +118,6 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
         titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
         titleY -= 1;
 
-        (this.handler).addListener(this);
         // Resizing the window runs this again
         if (this.armorStand == null) {
             changeTab();
@@ -132,20 +129,6 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
             this.armorStand.headYaw = this.armorStand.getYaw();
             this.armorStand.lastHeadYaw = this.armorStand.getYaw();
         }
-        this.equipArmorStand((this.handler).getSlot(9).getStack());
-    }
-
-
-    @Override
-    public void onSlotUpdate(ScreenHandler handler, int slotId, ItemStack stack) {
-        if (slotId == 9) {
-            this.equipArmorStand(stack);
-        }
-    }
-
-    @Override
-    public void onPropertyUpdate(ScreenHandler handler, int property, int value) {
-
     }
 
     private boolean canCraft() {
@@ -159,9 +142,6 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     }
 
     public void equipArmorStand(ItemStack stack) {
-        if (this.armorStand == null) {
-            return;
-        }
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             this.armorStand.equipStack(equipmentSlot, ItemStack.EMPTY);
         }

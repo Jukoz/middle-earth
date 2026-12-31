@@ -35,7 +35,7 @@ import java.util.List;
 
 public class SackBlock extends BlockWithEntity {
     public static final Identifier CONTENTS_DYNAMIC_DROP_ID;
-    public static final MapCodec<BarrelBlock> CODEC = createCodec(BarrelBlock::new);
+    public static final MapCodec<SackBlock> CODEC = createCodec(SackBlock::new);
     public static final BooleanProperty OPEN;
 
     public SackBlock(Settings settings) {

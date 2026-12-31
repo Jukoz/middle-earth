@@ -112,10 +112,6 @@ public class AttributePoolElement {
         return this.min == this.max ? this.min : new Random().nextDouble(this.min, this.max);
     }
 
-    public boolean hasModifiers(){
-        return this.modifiers != null && !this.modifiers.isEmpty();
-    }
-
     public List<AttributeModifierElement> getModifiers() {
         if(modifiers == null)
             return new ArrayList<>();

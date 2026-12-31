@@ -98,10 +98,6 @@ public class BiomeSourceME extends BiomeSource {
         int k = BiomeCoords.toBlock(z);
 
         Column column = getColumn(i, k);
-        if (column.mapBiome == null) {
-            return biomes.get(0);
-        }
-
         RegistryKey<Biome> processedBiome;
         if (column.misties && j <= CavesPlacedFeatureRegistryME.MAX_MITHRIL_HEIGHT) {
             processedBiome = BiomeKeyRegistryME.MITHRIL_CAVE;
@@ -149,7 +145,6 @@ public class BiomeSourceME extends BiomeSource {
     private void fillColumn(Column column, int i, int k) {
         MapBasedCustomBiome biomeHeightData = middleEarthMapRuntime.getBiome(i, k);
         column.mapBiome = biomeHeightData;
-        if (biomeHeightData == null) return;
 
         BiomeData biome = biomeHeightData.getBiome();
         column.misties = biome.getCaveType() == CaveType.MISTIES;

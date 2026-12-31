@@ -54,7 +54,6 @@ public class DimensionRegistryME {
     }
 
     public static Vector3i getDimensionHeight(int x, int z) {
-        MiddleEarthHeightMap.getHeight(x, z);
         int height = (int) (1 + MiddleEarthChunkGenerator.DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z));
         return new Vector3i(x, height, z);
     }

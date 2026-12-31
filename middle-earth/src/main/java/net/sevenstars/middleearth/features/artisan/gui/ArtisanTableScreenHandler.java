@@ -152,7 +152,7 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
 
     // Client side, the server answers with the result
     public boolean selectRecipe(int index) {
-        if (!this.isInBounds(index)) return false;
+        if (index < 0 || index >= this.outputs.size()) return false;
         // The server doesn't send an unchanged result again, so a second click must not clear it here
         if (index != this.selectedRecipe.get()) {
             this.selectedRecipe.set(index);
@@ -171,11 +171,7 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     }
 
     private boolean isInBounds(int id) {
-        if(this.playerEntity.getEntityWorld().isClient()) {
-            return id >= 0 && id < this.outputs.size();
-        } else {
-            return id >= 0 && id < this.availableRecipes.size();
-        }
+        return id >= 0 && id < this.availableRecipes.size();
     }
 
     public void onContentChanged(Inventory inventory) {
@@ -243,7 +239,7 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     }
 
     void populateResult(PlayerEntity player) {
-        if (!this.availableRecipes.isEmpty() && this.isInBounds(this.selectedRecipe.get())) {
+        if (this.isInBounds(this.selectedRecipe.get())) {
             List<ItemStack> inputs = new ArrayList<>();
             for (int i = 0; i < this.input.size(); i++) {
                 inputs.add(this.input.getStack(i));

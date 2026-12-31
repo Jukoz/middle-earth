@@ -2,49 +2,29 @@ package net.sevenstars.middleearth.resources.datas.factions.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.resources.datas.common.AffinityLevel;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 
-import java.util.Locale;
-
 public class InitialDiplomacy {
 
     public static final Codec<InitialDiplomacy> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        Codec.STRING.fieldOf("faction").forGetter(InitialDiplomacy::getFactionIdentifierForNbt),
-        Codec.STRING.fieldOf("affinity").forGetter(InitialDiplomacy::getAffinityForNbt)
+        Codec.STRING.xmap(MiddleEarth::ofId, Identifier::toString).fieldOf("faction").forGetter(diplomacy -> diplomacy.factionId),
+        AffinityLevel.CODEC.fieldOf("affinity").forGetter(diplomacy -> diplomacy.affinity)
     ).apply(instance, InitialDiplomacy::new));
 
     Identifier factionId;
     AffinityLevel affinity;
 
-    public InitialDiplomacy(String factionId, String affinity) {
-        this.factionId = MiddleEarth.ofId(factionId);
-        this.affinity = AffinityLevel.valueOf(affinity.toUpperCase(Locale.ROOT));
-    }
-
-    public InitialDiplomacy(RegistryKey<Faction> factionRegistryKey, AffinityLevel affinity) {
-        this.factionId = factionRegistryKey.getValue();
+    public InitialDiplomacy(Identifier factionId, AffinityLevel affinity) {
+        this.factionId = factionId;
         this.affinity = affinity;
     }
 
-    public String getFactionIdentifierForNbt() {
-        return factionId.toString();
-    }
-
-    private String getAffinityForNbt() {
-        return this.affinity.toString();
-    }
-
-    public NbtElement getNbt() {
-        NbtCompound compound = new NbtCompound();
-        compound.putString("faction", getFactionIdentifierForNbt());
-        compound.putString("affinity", getAffinityForNbt());
-        return compound;
+    public InitialDiplomacy(RegistryKey<Faction> factionRegistryKey, AffinityLevel affinity) {
+        this(factionRegistryKey.getValue(), affinity);
     }
 
     public boolean isHostileToward(Identifier faction) {

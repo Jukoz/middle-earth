@@ -447,9 +447,6 @@ public class TranslationEntries {
             put(of(LangCategory.TOOLTIP, "forge_output_mode3"), "2 Ingots");
             put(of(LangCategory.TOOLTIP, "forge_output_mode5"), "3 Ingots");
 
-            put(of(LangCategory.TOOLTIP, "anvil_hammer"), "Left click the anvil with a");
-            put(of(LangCategory.TOOLTIP, "anvil_hammer_2"), "Smithing Hammer to shape the metal.");
-
             put(of(LangCategory.TOOLTIP, "forge_mode_switch_alloying"), "Click to switch to Heating Mode");
             put(of(LangCategory.TOOLTIP, "forge_mode_switch_heating"), "Click to switch to Alloying Mode");
             put(of(LangCategory.TOOLTIP, "ingots_number"), "Ingots");

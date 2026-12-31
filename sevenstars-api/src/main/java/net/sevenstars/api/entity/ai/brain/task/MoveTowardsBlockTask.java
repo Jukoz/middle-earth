@@ -18,22 +18,22 @@ import java.util.function.Predicate;
 
 public class MoveTowardsBlockTask {
 
-    private static final int DEFAULT_HORIZONTAL_RADIUS = 12;
-    private static final int DEFAULT_VERTICAL_RADIUS = 7;
+    private static final int HORIZONTAL_RADIUS = 13;
+    private static final int VERTICAL_RADIUS = 7;
 
     public static SingleTickTask<LivingEntity> create(float speed, TagKey<Block> blockTag) {
-        return create(speed, state -> state.isIn(blockTag), null);
+        return create(speed, state -> state.isIn(blockTag), state -> false);
     }
 
     public static SingleTickTask<LivingEntity> create(float speed, Block block) {
-        return create(speed, state -> isValidBlock(state, block), null);
+        return create(speed, state -> isValidBlock(state, block), state -> false);
     }
 
     public static SingleTickTask<LivingEntity> create(float speed, Block block, Block lowPrioBlock) {
         return create(speed, state -> isValidBlock(state, block), state -> isValidBlock(state, lowPrioBlock));
     }
 
-    private static SingleTickTask<LivingEntity> create(float speed, Predicate<BlockState> wanted, @Nullable Predicate<BlockState> fallback) {
+    private static SingleTickTask<LivingEntity> create(float speed, Predicate<BlockState> wanted, Predicate<BlockState> fallback) {
         return TaskTriggerer.task((context) -> {
             return context.group(context.queryMemoryAbsent(MemoryModuleType.WALK_TARGET)).apply(context, (walkTarget) -> {
                 return (world, entity, time) -> {
@@ -59,45 +59,25 @@ public class MoveTowardsBlockTask {
     }
 
     @Nullable
-    private static BlockPos findTargetPos(LivingEntity entity, Predicate<BlockState> wanted, @Nullable Predicate<BlockState> fallback) {
+    private static BlockPos findTargetPos(LivingEntity entity, Predicate<BlockState> wanted, Predicate<BlockState> fallback) {
         World world = entity.getEntityWorld();
         BlockPos fallbackPos = null;
 
         // Own level first, then one up, one down, two up...
-        for(int step = 0; step <= 2 * DEFAULT_VERTICAL_RADIUS; step++) {
+        for(int step = 0; step <= 2 * VERTICAL_RADIUS; step++) {
             int offset = step % 2 == 0 ? -step / 2 : (step + 1) / 2;
-            BlockPos pos = scanYLevel(entity, entity.getBlockY() + offset, wanted, fallback);
-            if(pos != null && wanted.test(world.getBlockState(pos))) {
-                return pos;
-            }
-            if(fallbackPos == null) {
-                fallbackPos = pos;
-            }
-        }
-        return fallbackPos;
-    }
-
-    @Nullable
-    private static BlockPos scanYLevel(LivingEntity entity, int y, Predicate<BlockState> wanted, @Nullable Predicate<BlockState> fallback) {
-        World world = entity.getEntityWorld();
-        int x = entity.getBlockX();
-        int z = entity.getBlockZ();
-        BlockPos fallbackPos = null;
-
-        // Spirals outwards in diamond rings
-        for(int i = 0; i <= DEFAULT_HORIZONTAL_RADIUS; i++) {
-            for(int j = 0; j < 4 * i + 4; j++) {
-                BlockPos pos = new BlockPos(x, y, z);
+            BlockPos center = entity.getBlockPos().up(offset);
+            for(BlockPos pos : BlockPos.iterateOutwards(center, HORIZONTAL_RADIUS, 0, HORIZONTAL_RADIUS)) {
+                // Would go on into the corners of the square
+                if(pos.getManhattanDistance(center) > HORIZONTAL_RADIUS) {
+                    break;
+                }
                 BlockState state = world.getBlockState(pos);
                 if(wanted.test(state)) {
-                    return pos;
+                    return pos.toImmutable();
                 }
-                if(fallback != null && fallbackPos == null && fallback.test(state)) {
-                    fallbackPos = pos;
-                }
-                x += j <= i || j > 3 * i + 2 ? 1 : -1;
-                if(j > 0) {
-                    z += j <= 2 * i + 1 ? 1 : -1;
+                if(fallbackPos == null && fallback.test(state)) {
+                    fallbackPos = pos.toImmutable();
                 }
             }
         }

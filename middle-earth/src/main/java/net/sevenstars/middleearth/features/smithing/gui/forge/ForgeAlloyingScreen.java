@@ -59,7 +59,6 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
 
     @Nullable
     private ForgeOutput output;
-    private boolean heatingMode = true;
 
     public ForgeAlloyingScreen(ForgeAlloyingScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);
@@ -71,7 +70,6 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
         int x = (width - backgroundWidth) / 2;
         int y = (height - backgroundHeight) / 2;
-        this.heatingMode = handler.heatingMode();
 
         this.leftExtractCycleButton = new TexturedButtonWidget(x + 121, y + 24, 7 ,11, LEFT_CYCLE_EXTRACT_BUTTON_TEXTURES, (button) -> {
             if(output == ForgeOutput.NUGGET){
@@ -79,7 +77,7 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
             } else if(output != null){
                 output = ForgeOutput.byId(output.getId() - 1);
             }
-            setExtractButtonTooltip();
+            updateExtractTooltip();
         }, Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.previous_cast"));
         this.leftExtractCycleButton.visible = false;
 
@@ -89,7 +87,7 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
             } else {
                 output = ForgeOutput.byId(output.getId() + 1);
             }
-            setExtractButtonTooltip();
+            updateExtractTooltip();
         }), Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.next_cast"));
         this.rightExtractCycleButton.visible = false;
 
@@ -100,17 +98,9 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
 
         this.modeSwitchToAlloyButton = new TexturedButtonWidget(x + 23, y + 68, 10 ,10, HEATING_SWITCH_BUTTON_TEXTURES, (button)-> {
             clickButton(ForgeAlloyingScreenHandler.SWITCH_MODE_BUTTON);
-            this.modeSwitchToAlloyButton.visible = false;
-            this.modeSwitchToAlloyButton.active = false;
-            this.modeSwitchToHeatingButton.visible = true;
-            this.modeSwitchToHeatingButton.active = true;
         }, Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.switch_mode"));
         this.modeSwitchToHeatingButton = new TexturedButtonWidget(x + 23, y + 60, 10 ,10, ALLOYING_SWITCH_BUTTON_TEXTURES, (button)-> {
             clickButton(ForgeAlloyingScreenHandler.SWITCH_MODE_BUTTON);
-            this.modeSwitchToHeatingButton.visible = false;
-            this.modeSwitchToHeatingButton.active = false;
-            this.modeSwitchToAlloyButton.visible = true;
-            this.modeSwitchToAlloyButton.active = true;
         }, Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.switch_mode"));
 
         this.modeSwitchToHeatingButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID +".forge_mode_switch_heating")));
@@ -122,6 +112,7 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
 
         addDrawableChild(modeSwitchToHeatingButton);
         addDrawableChild(modeSwitchToAlloyButton);
+        updateSwitchState();
     }
 
     private void clickButton(int id) {
@@ -131,7 +122,6 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
     @Override
     protected void handledScreenTick() {
         super.handledScreenTick();
-        heatingMode = handler.heatingMode();
         updateSwitchState();
 
         this.extractButton.visible = true;
@@ -146,35 +136,23 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         this.leftExtractCycleButton.visible = hasChoice;
         this.rightExtractCycleButton.visible = hasChoice;
 
-        if(output == null && maxOutput != null) {
-            this.extractButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".forge_output_mode_await")));
-        } else {
-            setExtractButtonTooltip();
-        }
+        updateExtractTooltip();
     }
 
-    protected void setExtractButtonTooltip() {
-        int id = switch (output) {
-            case null -> 0;
-            // Costs the same as a rod
-            case ARMOR_PLATE -> ForgeOutput.ROD.getId();
-            default -> output.getId();
+    private void updateExtractTooltip() {
+        String key = switch (output) {
+            case null -> handler.getMaxOutput() == null ? "forge_output_mode0" : "forge_output_mode_await";
+            case NUGGET -> "forge_output_mode1";
+            case INGOT -> "forge_output_mode2";
+            case ROD, ARMOR_PLATE -> "forge_output_mode3";
+            case LARGE_ROD -> "forge_output_mode5";
         };
-        this.extractButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".forge_output_mode" + id)));
+        this.extractButton.setTooltip(Tooltip.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID + "." + key)));
     }
 
-    protected void updateSwitchState() {
-        if(!handler.heatingMode()) {
-            this.modeSwitchToHeatingButton.visible = false;
-            this.modeSwitchToHeatingButton.active = false;
-            this.modeSwitchToAlloyButton.visible = true;
-            this.modeSwitchToAlloyButton.active = true;
-        } else {
-            this.modeSwitchToHeatingButton.visible = true;
-            this.modeSwitchToHeatingButton.active = true;
-            this.modeSwitchToAlloyButton.visible = false;
-            this.modeSwitchToAlloyButton.active = false;
-        }
+    private void updateSwitchState() {
+        this.modeSwitchToHeatingButton.visible = handler.heatingMode();
+        this.modeSwitchToAlloyButton.visible = !handler.heatingMode();
     }
 
     @Override
@@ -191,7 +169,7 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
     }
 
     private void renderProgressArrow(DrawContext context, int x, int y) {
-        if(heatingMode) {
+        if(handler.heatingMode()) {
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 36, y + 45, 202, 0, COOKING_FIRE_SIZE, COOKING_FIRE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE);
             if(handler.isCooking()) {
                 int cookingTime = (int) (handler.getScaledCooking() * COOKING_FIRE_SIZE);
@@ -220,7 +198,7 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         int y = (height - backgroundHeight) / 2;
 
         if (mouseX >= x + 73 && mouseX <= x + 93 && mouseY >= y + 52 && mouseY <= y + 77){
-            MetalTypes metal = MetalTypes.getValue(handler.getCurrentMetal());
+            MetalTypes metal = handler.getCurrentMetal();
             if(metal != MetalTypes.EMPTY){
                 context.drawOrderedTooltip(this.client.textRenderer, Lists.transform(
                         List.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID +".liquid_" + metal.asString().toLowerCase()).withColor(metal.getColor()),

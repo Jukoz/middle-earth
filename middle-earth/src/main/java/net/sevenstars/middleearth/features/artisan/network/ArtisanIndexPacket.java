@@ -19,14 +19,6 @@ public class ArtisanIndexPacket extends ClientToServerPacket<ArtisanIndexPacket>
             ArtisanIndexPacket::new
     );
 
-    public int getIndex() {
-        return index;
-    }
-
-    public int getSyncId() {
-        return syncId;
-    }
-
     private final int index;
     private final int outputsVersion;
     private final int syncId;

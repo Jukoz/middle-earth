@@ -16,6 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.rule.GameRules;
 import net.sevenstars.of_beasts_and_wild_things.entity.pheasant.PheasantEntity;
 
@@ -62,21 +63,7 @@ public class DigInDirtTask extends MultiTickTask<PheasantEntity> {
         if(world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
             BlockPos ground = entity.getBlockPos().down();
             if(world.getBlockState(ground).isOf(Blocks.ROOTED_DIRT)) {
-                ItemStack itemStack;
-                double d = entity.getRandom().nextDouble();
-                if(d <= 0.5) {
-                    itemStack = new ItemStack(Items.STICK);
-                } else if(d <= 0.65) {
-                    itemStack = new ItemStack(Items.WHEAT_SEEDS);
-                } else if(d <= 0.8) {
-                    itemStack = new ItemStack(Items.BEETROOT_SEEDS);
-                } else if(d <= 0.9) {
-                    itemStack = new ItemStack(Items.PUMPKIN_SEEDS);
-                } else {
-                    itemStack = new ItemStack(Items.MELON_SEEDS);
-                }
-
-                world.spawnEntity(new ItemEntity(world, entity.getX() + entity.getRotationVector().getX() * 0.3F, entity.getY(), entity.getZ() + entity.getRotationVector().getZ() * 0.3F, itemStack));
+                world.spawnEntity(new ItemEntity(world, entity.getX() + entity.getRotationVector().getX() * 0.3F, entity.getY(), entity.getZ() + entity.getRotationVector().getZ() * 0.3F, rollLoot(entity.getRandom())));
                 world.setBlockState(ground, Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
             } else if(world.getBlockState(ground).isOf(Blocks.COARSE_DIRT)) {
                 world.setBlockState(ground, Blocks.ROOTED_DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
@@ -85,5 +72,22 @@ public class DigInDirtTask extends MultiTickTask<PheasantEntity> {
 
         // Set cooldown to 3000t = 2min30s
         entity.getBrain().remember(MemoryModuleType.LONG_JUMP_COOLING_DOWN, 3000);
+    }
+
+    private static ItemStack rollLoot(Random random) {
+        double d = random.nextDouble();
+        if(d <= 0.5) {
+            return new ItemStack(Items.STICK);
+        }
+        if(d <= 0.65) {
+            return new ItemStack(Items.WHEAT_SEEDS);
+        }
+        if(d <= 0.8) {
+            return new ItemStack(Items.BEETROOT_SEEDS);
+        }
+        if(d <= 0.9) {
+            return new ItemStack(Items.PUMPKIN_SEEDS);
+        }
+        return new ItemStack(Items.MELON_SEEDS);
     }
 }

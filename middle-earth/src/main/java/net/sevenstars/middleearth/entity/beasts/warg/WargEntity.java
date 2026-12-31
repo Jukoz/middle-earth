@@ -97,7 +97,7 @@ public class WargEntity extends AbstractBeastEntity {
         this.goalSelector.add(7, new WanderAroundFarGoal(this, 0.5));
         this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 6.0f));
         this.goalSelector.add(9, new LookAroundGoal(this));
-        this.targetSelector.add(3, new BeastRevengeGoal(this, new Class[0]).setGroupRevenge());
+        this.targetSelector.add(3, new BeastRevengeGoal(this).setGroupRevenge());
         this.targetSelector.add(4, new BeastTargetPlayerGoal(this));
         this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, BroadhoofGoatEntity.class, true));
         this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, GreatHornEntity.class, true));
@@ -151,7 +151,7 @@ public class WargEntity extends AbstractBeastEntity {
                 this.chargeAnimationState.start(this.age);
             }
 
-            if(this.chargeTimeout <= maxChargeCooldown() - 10 && this.isOnGround()) {
+            if(this.chargeTicks >= 10 && this.isOnGround()) {
                 this.setCharging(false);
             }
         }
@@ -372,7 +372,7 @@ public class WargEntity extends AbstractBeastEntity {
         List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f));
 
         for(Entity entity : entities) {
-            if(this.canHitWithCharge(entity)) {
+            if(this.canHit(entity)) {
                 if(getEntityWorld() instanceof ServerWorld serverWorld)
                     entity.damage(serverWorld, entity.getDamageSources().mobAttack(this), this.getAttackDamage());
 
@@ -391,8 +391,8 @@ public class WargEntity extends AbstractBeastEntity {
 
     // Wild wargs do not hit each other
     @Override
-    protected boolean canHitWithCharge(Entity entity) {
-        return super.canHitWithCharge(entity) && (this.isTame() || !(entity instanceof WargEntity));
+    protected boolean canHit(Entity entity) {
+        return super.canHit(entity) && (this.isTame() || !(entity instanceof WargEntity));
     }
 
     @Override

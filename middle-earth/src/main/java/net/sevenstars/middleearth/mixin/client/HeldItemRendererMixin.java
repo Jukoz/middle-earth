@@ -11,7 +11,6 @@ import net.minecraft.item.BowItem;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Mixin;
@@ -66,7 +65,7 @@ public class HeldItemRendererMixin {
 
     @Unique
     private static boolean isCrossbow(ItemStack stack) {
-        return stack.getItem() instanceof CustomCrossbowWeaponItem || stack.isOf(Items.CROSSBOW);
+        return stack.getItem() instanceof CrossbowItem;
     }
 
     @Unique

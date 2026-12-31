@@ -46,7 +46,7 @@ public class SearchBarWidget extends CustomWidget {
 
     int endY = 0;
 
-    public SearchBarWidget(int maxAmountOnScreen, List<SearchBarResult> allPossibleResults, ButtonWidget.PressAction additionalScreenClickAction, int desiredWidth) {
+    public SearchBarWidget(int maxAmountOnScreen, List<SearchBarResult> allPossibleResults, int desiredWidth) {
         this.maximumShownLength = desiredWidth - 14 - MARGIN;
         this.desiredWidth = desiredWidth;
         this.allPossibleResults = allPossibleResults;
@@ -60,7 +60,7 @@ public class SearchBarWidget extends CustomWidget {
         searchBarToggleButton.setDimensions(desiredWidth, searchBarToggleButton.getHeight());
 
         // Screen click
-        screenClick = ButtonWidget.builder(Text.translatable("ui.%s.search.close".formatted(MiddleEarth.MOD_ID)), button -> clickOnScreen(button, additionalScreenClickAction)).build();
+        screenClick = ButtonWidget.builder(Text.translatable("ui.%s.search.close".formatted(MiddleEarth.MOD_ID)), button -> toggleSearch(false)).build();
         screenClick.setAlpha(0);
 
         resultButtons = new ArrayList<>();
@@ -74,12 +74,6 @@ public class SearchBarWidget extends CustomWidget {
 
     public void buttonPress(ButtonWidget button, int i){
         this.allCurrentResults.get(currentOffsetIndex + i).getAction().onPress(button);
-    }
-
-
-    private void clickOnScreen(ButtonWidget button, ButtonWidget.PressAction additionalAction) {
-        toggleSearch(false);
-        additionalAction.onPress(button);
     }
 
     public void setEndY(int endY) {

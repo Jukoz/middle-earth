@@ -39,7 +39,7 @@ public class CommandFaction {
     private static final String JOIN = "join";
     private static final String GET = "get";
     private static final String CLEAR = "clear";
-    private static final String FACTION_ID = "faction_id";
+    public static final String FACTION_ID = "faction_id";
     private static final String SPAWN_ID = "spawn_id";
     private static final String BANNER = "banner";
 

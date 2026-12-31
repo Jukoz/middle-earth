@@ -1,12 +1,10 @@
 package net.sevenstars.middleearth.config;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.text.Text;
 import net.minecraft.util.Language;
 import net.sevenstars.api.config.ConfigProvider;
 import net.sevenstars.api.config.SimpleConfig;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.utils.ColorsME;
 
 public class ServerConfigME {
     public static SimpleConfig CONFIG;
@@ -139,14 +137,6 @@ public class ServerConfigME {
         CONFIG.reload();
         assignServerConfigs();
         return !CONFIG.isBroken();
-    }
-
-    public static Text getResult(boolean reset, String side, boolean succeeded) {
-        String key = "command.%s.config.%s.%s".formatted(MiddleEarth.MOD_ID, side, reset ? "reset" : "reload");
-        if (succeeded) {
-            return Text.translatable(key + ".success");
-        }
-        return Text.translatable(key + ".fail").withColor(ColorsME.ALERT.color);
     }
 
     /**

@@ -28,10 +28,10 @@ public abstract class PotionEntityMixin extends ThrownItemEntity {
 
     @Inject(at = @At("TAIL"), method = "extinguishFire")
     private void onDestroyedByExplosion(BlockPos pos, CallbackInfo ci, @Local BlockState blockState) {
-
-        if (ToggleableFireBlock.isLitFireBlock(blockState) || METorchBlock.isLitTorch(blockState) || MEWallTorchBlock.isLitWallTorch(blockState)){
+        boolean litFire = ToggleableFireBlock.isLitFireBlock(blockState);
+        if (litFire || METorchBlock.isLitTorch(blockState) || MEWallTorchBlock.isLitWallTorch(blockState)){
             this.getEntityWorld().syncWorldEvent((PlayerEntity)null, 1009, pos, 0);
-            if (this.getEntityWorld() instanceof ServerWorld world && ToggleableFireBlock.isLitFireBlock(blockState)) {
+            if (this.getEntityWorld() instanceof ServerWorld world && litFire) {
                 ToggleableFireBlock.spawnSmoke(world, pos);
             }
             this.getEntityWorld().emitGameEvent(this.getOwner(), GameEvent.BLOCK_CHANGE, pos);

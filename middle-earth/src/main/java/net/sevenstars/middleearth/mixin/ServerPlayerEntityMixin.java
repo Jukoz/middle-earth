@@ -60,8 +60,7 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
         if(spawn == null) return;
 
         ServerWorld middleEarth = this.server.getWorld(DimensionRegistryME.ME_WORLD_KEY);
-        BlockPos landing = DimensionRegistryME.findFreeSpawnPos(middleEarth, spawn.getBlockPos());
-        FactionUtil.setFactionRespawnPoint(player, landing);
+        BlockPos landing = FactionUtil.storeRespawnLanding(player, spawn.getBlockPos());
         cir.setReturnValue(new TeleportTarget(middleEarth, landing.toBottomCenterPos(), Vec3d.ZERO, 0, 0, postDimensionTransition));
     }
 

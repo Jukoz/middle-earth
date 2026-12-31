@@ -22,7 +22,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.enchantments.Beheading;
 import net.sevenstars.middleearth.enchantments.CropHarvesting;
 import net.sevenstars.middleearth.enchantments.Hewing;
@@ -37,7 +36,6 @@ import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 public class EventRegistryME {
     private static final String GOT_STARTER_ITEM = MiddleEarth.MOD_ID + ".received_starter_item";
@@ -94,8 +92,7 @@ public class EventRegistryME {
         });
 
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> {
-            if(!ServerConfigME.ENABLE_KEEP_RACE_ON_DIMENSION_SWAP
-                    && DimensionRegistryME.isInMiddleEarth(origin) != DimensionRegistryME.isInMiddleEarth(destination))
+            if(RaceUtil.countsIn(origin) != RaceUtil.countsIn(destination))
                 RaceUtil.applyRace(player);
         });
 

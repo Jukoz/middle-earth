@@ -137,7 +137,7 @@ public class PlateBlockEntity extends BlockEntity implements SingleStackInventor
 
     @Override
     public boolean canTransferTo(Inventory hopperInventory, int slot, ItemStack stack) {
-        return ItemUtil.hasRoomFor(hopperInventory, stack);
+        return ItemUtil.hasRoomForOne(hopperInventory, stack);
     }
 
     public void generateItem(ServerWorld world) {

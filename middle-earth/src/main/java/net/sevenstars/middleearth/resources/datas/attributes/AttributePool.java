@@ -1,13 +1,11 @@
 package net.sevenstars.middleearth.resources.datas.attributes;
 
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.*;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,10 +59,8 @@ public class AttributePool {
                 if(attributeInstance != null){
                     attributeInstance.clearModifiers();
                     attributeInstance.setBaseValue(element.getValue());
-                    if(element.hasModifiers()){
-                        for(AttributeModifierElement modifier : element.getModifiers()){
-                            attributeInstance.addPersistentModifier(new EntityAttributeModifier(modifier.getIdentifier(), modifier.getValue(), modifier.getOperation()));
-                        }
+                    for(AttributeModifierElement modifier : element.getModifiers()){
+                        attributeInstance.addPersistentModifier(new EntityAttributeModifier(modifier.getIdentifier(), modifier.getValue(), modifier.getOperation()));
                     }
                     couldResolveOneAttribute = true;
                 }
@@ -112,21 +108,6 @@ public class AttributePool {
 
     public static void resetBaseValues(LivingEntity entity){
         Registries.ATTRIBUTE.streamEntries().forEach(entity.getAttributes()::resetToBaseValue);
-    }
-
-    public static double getDefaultAttributeValue(Identifier identifier, LivingEntity entity) {
-        var defaultAttribute = Registries.ATTRIBUTE.get(identifier);
-        if (defaultAttribute == null) {
-            return -99;
-        }
-
-        var defaultAttributeEntry = Registries.ATTRIBUTE.getEntry(identifier);
-        if (defaultAttributeEntry.isEmpty()) {
-            return -99;
-        }
-
-        var defaultAttributeContainer = DefaultAttributeRegistry.get((EntityType<? extends LivingEntity>) entity.getType());
-        return defaultAttributeContainer.getBaseValue(defaultAttributeEntry.get());
     }
 
     public List<AttributePoolElement> getPool() {

@@ -2,10 +2,13 @@ package net.sevenstars.middleearth.resources.datas.races;
 
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -13,7 +16,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeModifierElement;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
 
 import java.util.ArrayList;
@@ -63,12 +65,13 @@ public class RaceStatTooltip {
 
     private static boolean addAttributeLine(LivingEntity entity, Registry<EntityAttribute> registry, AttributePoolElement currentEntityAttribute, List<AttributePoolElement> nextBoundAttributes, boolean detailed) {
         Identifier attributeId = currentEntityAttribute.getIdentifier();
-        boolean buffIsReversed = registry.getEntry(attributeId).get().isIn(TagKey.of(RegistryKeys.ATTRIBUTE, MiddleEarth.id("is_buff_reversed")));
+        RegistryEntry<EntityAttribute> attributeEntry = registry.getEntry(attributeId).get();
+        boolean buffIsReversed = attributeEntry.isIn(TagKey.of(RegistryKeys.ATTRIBUTE, MiddleEarth.id("is_buff_reversed")));
 
         AttributePoolElement nextAttribute = nextBoundAttributes.stream().filter(attribute -> attributeId.equals(attribute.getIdentifier())).findFirst().orElse(null);
 
         double currentValue = round(currentEntityAttribute.getValue());
-        double defaultValue = round(AttributePool.getDefaultAttributeValue(attributeId, entity));
+        double defaultValue = round(DefaultAttributeRegistry.get((EntityType<? extends LivingEntity>) entity.getType()).getBaseValue(attributeEntry));
 
         double expectedNextValue = nextAttribute == null ? defaultValue : nextAttribute.getValue();
 

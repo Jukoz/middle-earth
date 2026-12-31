@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.inscription.gui;
 
 import net.sevenstars.middleearth.features.inscription.InscriptionBlocks;
+import net.sevenstars.middleearth.features.inscription.InscriptionOffer;
 import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
 import net.sevenstars.middleearth.features.inscription.InscriptionScreenHandlers;
 import net.sevenstars.middleearth.features.inscription.InscriptionWord;
@@ -171,9 +172,7 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         words.sort(Comparator.comparing(word -> !usableWords.contains(word)));
 
         ServerPlayNetworking.send((ServerPlayerEntity) player, new InscriptionEnchantInfoPacket(
-                Optional.ofNullable(this.match).map(this::enchantmentOf),
-                this.match == null ? 0 : currentLevel(this.match) + 1,
-                this.match == null ? 0 : costOf(this.match),
+                Optional.ofNullable(this.match).map(phrase -> new InscriptionOffer(enchantmentOf(phrase), currentLevel(phrase) + 1, costOf(phrase))),
                 words, usableWords.size()));
     }
 

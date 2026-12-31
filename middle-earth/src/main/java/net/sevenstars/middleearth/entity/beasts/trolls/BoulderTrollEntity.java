@@ -67,20 +67,12 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         this.goalSelector.add(7, new LookAroundGoal(this));
         this.targetSelector.add(1, new BeastTrackOwnerAttackerGoal((AbstractBeastEntity) this));
         this.targetSelector.add(2, new BeastAttackWithOwnerGoal((AbstractBeastEntity)this));
-        this.targetSelector.add(3, new BeastRevengeGoal(this, new Class[0]));
+        this.targetSelector.add(3, new BeastRevengeGoal(this));
     }
 
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(THROWING, false);
-    }
-
-    @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        if(!this.firstUpdate && THROWING.equals(data)) {
-            this.throwCooldown = this.throwCooldown == 0 ? THROW_COOLDOWN : this.throwCooldown;
-        }
-        super.onTrackedDataSet(data);
     }
 
     @Override
@@ -153,7 +145,7 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         }
     }
 
-    // Length of the throw animation in ticks
+    // Ticks until the throw ends
     protected abstract int throwDuration();
 
     // Trolls would otherwise walk on the horse hooves they inherit
@@ -221,7 +213,7 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         return super.canCharge() && !this.isThrowing();
     }
 
-    public void setThrowing(boolean throwing) {
+    private void setThrowing(boolean throwing) {
         this.dataTracker.set(THROWING, throwing);
     }
 
@@ -247,7 +239,7 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         if(player.isCreative()) {
             tameBeast(player);
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-            this.setChargeTimeout(0);
+            this.resetCharge();
         }
         else if(this.getBondingTimeout() <= 0) {
             if(random.nextFloat() <= 0.4f) {
@@ -255,7 +247,7 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
                 if(bondingTries == 3) {
                     tameBeast(player);
                     this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-                    this.setChargeTimeout(0);
+                    this.resetCharge();
                 }
             }
             player.getMainHandStack().decrement(1);

@@ -57,7 +57,7 @@ public class CandleHeapBlock extends Block {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient() && player.getAbilities().allowModifyWorld) {
+        if (world instanceof ServerWorld serverWorld && player.getAbilities().allowModifyWorld) {
             if(player.isInCreativeMode()){
                 world.setBlockState(pos, state.cycle(LIT));
             } else {
@@ -65,7 +65,8 @@ public class CandleHeapBlock extends Block {
                 if (state.get(LIT) && player.getMainHandStack().isEmpty()) {
                     setLit(world, state, pos, false);
                     world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                    extinguish((ServerWorld) world, pos);
+                    serverWorld.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20, 0.25, 0.1, 0.25, 0.005);
+                    world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
                 } else if (!state.get(LIT) && (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH))) {
                     setLit(world, state, pos, true);
                 }
@@ -79,11 +80,6 @@ public class CandleHeapBlock extends Block {
         if(lit){
             world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.5F, 1.0F);
         }
-    }
-
-    private static void extinguish(ServerWorld world, BlockPos pos) {
-        world.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20, 0.25, 0.1, 0.25, 0.005);
-        world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

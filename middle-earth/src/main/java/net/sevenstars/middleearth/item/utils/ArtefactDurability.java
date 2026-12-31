@@ -26,7 +26,7 @@ public class ArtefactDurability {
         return ItemSettingsME.createAttackSpeedModifiers(attackSpeed);
     }
 
-    // 1.1.0 and older took these off a broken artefact for good
+    // 1.1.0 and older took these off a broken artefact for good, delete once those worlds no longer matter
     public static void restoreLostComponents(ItemStack stack) {
         if (!survivesBreaking(stack) || stack.contains(DataComponentTypes.WEAPON)) return;
 

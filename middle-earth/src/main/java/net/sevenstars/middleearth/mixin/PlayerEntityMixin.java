@@ -38,7 +38,7 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     @Shadow public abstract PlayerInventory getInventory();
 
     @Shadow protected float damageTiltYaw;
-    int climbTicks = 0;
+    @Unique private int climbTicks;
     //TODO Shield stuff broken, most likely because of new data comps
     //@Shadow protected abstract void takeShieldHit(LivingEntity attacker);
 
@@ -123,10 +123,9 @@ public abstract class PlayerEntityMixin extends LivingEntity {
 
     @Inject(method = "isClimbing", at = @At("HEAD"), cancellable = true)
     private void isClimbingInject(CallbackInfoReturnable<Boolean> cir) {
-        if ((LivingEntity)this instanceof PlayerEntity entity){
-            if(climbTicks < entity.getAttributeValue(EntityAttributesME.CLIMBING_STRENGTH) && isOnClimbableWall(entity)){
-                cir.setReturnValue(true);
-            }
+        PlayerEntity player = (PlayerEntity)(Object)this;
+        if(climbTicks < player.getAttributeValue(EntityAttributesME.CLIMBING_STRENGTH) && isOnClimbableWall(player)) {
+            cir.setReturnValue(true);
         }
     }
 

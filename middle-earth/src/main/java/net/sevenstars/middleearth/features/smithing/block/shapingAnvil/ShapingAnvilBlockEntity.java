@@ -47,7 +47,6 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -56,7 +55,6 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
     private static final String ID = "shaping_anvil";
 
     private int outputIndex = 0;
-    private int maxOutputIndex = 0;
 
     public final DefaultedList<ItemStack> inventory =
             DefaultedList.ofSize(1, ItemStack.EMPTY);
@@ -77,21 +75,17 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
             public int get(int index) {
                 return switch (index) {
                     case 0 -> ShapingAnvilBlockEntity.this.outputIndex;
-                    case 1 -> ShapingAnvilBlockEntity.this.maxOutputIndex;
                     default -> throw new IllegalStateException("Unexpected value: " + index);
                 };
             }
             @Override
             public void set(int index, int value) {
-                switch (index) {
-                    case 0 -> ShapingAnvilBlockEntity.this.outputIndex = value;
-                    case 1 -> ShapingAnvilBlockEntity.this.maxOutputIndex = value;
-                }
+                if (index == 0) ShapingAnvilBlockEntity.this.outputIndex = value;
             }
 
             @Override
             public int size() {
-                return 2;
+                return 1;
             }
         };
     }
@@ -127,12 +121,12 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
             maxRandProgress += 2 * level;
         }
 
+        int progress = (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress);
         if (input.getMaxDamage() == 0 && input.getDamage() == 0){
             input.set(DataComponentTypes.MAX_DAMAGE, recipe.getAmount());
-            input.setDamage(recipe.getAmount() - (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress));
-        } else{
-            input.setDamage(input.getDamage() - (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress));
+            input.setDamage(recipe.getAmount());
         }
+        input.setDamage(input.getDamage() - progress);
 
         int minRandTemperature = 10;
         int maxRandTemperature = 18;
@@ -190,12 +184,11 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
         update();
     }
 
-    public static void tick(World world, BlockPos blockPos, BlockState blockState, ShapingAnvilBlockEntity entity) {
+    public static void tick(ServerWorld world, BlockPos blockPos, BlockState blockState, ShapingAnvilBlockEntity entity) {
         ItemStack input = entity.getStack(0);
-        List<RecipeEntry<AnvilShapingRecipe>> match = input.isEmpty() ? List.of() : findRecipes((ServerWorld) world, input);
-        entity.maxOutputIndex = Math.max(match.size() - 1, 0);
+        List<RecipeEntry<AnvilShapingRecipe>> match = input.isEmpty() ? List.of() : findRecipes(world, input);
         // An empty anvil keeps the last choice
-        if (!match.isEmpty()) entity.outputIndex = Math.min(entity.outputIndex, entity.maxOutputIndex);
+        if (!match.isEmpty()) entity.outputIndex = Math.min(entity.outputIndex, match.size() - 1);
         entity.update();
     }
 
@@ -204,7 +197,6 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
         super.writeData(view);
         Inventories.writeData(view, this.inventory, true);
         view.putInt("current-index", this.outputIndex);
-        view.putInt("current-max-index", this.maxOutputIndex);
     }
 
     @Override
@@ -213,7 +205,6 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
         this.inventory.clear();
         Inventories.readData(view, this.inventory);
         this.outputIndex = view.getInt("current-index", 0);
-        this.maxOutputIndex = view.getInt("current-max-index", 0);
     }
 
     @Override

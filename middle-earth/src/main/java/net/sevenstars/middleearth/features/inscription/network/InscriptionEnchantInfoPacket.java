@@ -3,12 +3,11 @@ package net.sevenstars.middleearth.features.inscription.network;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.enchantment.Enchantment;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.features.inscription.InscriptionOffer;
 import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.inscription.gui.InscriptionTableScreen;
 import net.sevenstars.api.network.contexts.ClientPacketContext;
@@ -20,25 +19,19 @@ import java.util.Optional;
 public class InscriptionEnchantInfoPacket extends ServerToClientPacket<InscriptionEnchantInfoPacket> {
     public static final Id<InscriptionEnchantInfoPacket> ID = new Id<>(MiddleEarth.id("inscription_enchant_info_packet"));
     public static final PacketCodec<RegistryByteBuf, InscriptionEnchantInfoPacket> CODEC = PacketCodec.tuple(
-            PacketCodecs.optional(Enchantment.ENTRY_PACKET_CODEC), p -> p.enchantment,
-            PacketCodecs.INTEGER, p -> p.level,
-            PacketCodecs.INTEGER, p -> p.levelCost,
+            PacketCodecs.optional(InscriptionOffer.PACKET_CODEC), p -> p.offer,
             InscriptionWord.PACKET_CODEC.collect(PacketCodecs.toList()), p -> p.words,
             PacketCodecs.INTEGER, p -> p.usableCount,
             InscriptionEnchantInfoPacket::new
     );
 
-    private final Optional<RegistryEntry<Enchantment>> enchantment;
-    private final int level;
-    private final int levelCost;
+    private final Optional<InscriptionOffer> offer;
     // Usable words first
     private final List<InscriptionWord> words;
     private final int usableCount;
 
-    public InscriptionEnchantInfoPacket(Optional<RegistryEntry<Enchantment>> enchantment, int level, int levelCost, List<InscriptionWord> words, int usableCount) {
-        this.enchantment = enchantment;
-        this.level = level;
-        this.levelCost = levelCost;
+    public InscriptionEnchantInfoPacket(Optional<InscriptionOffer> offer, List<InscriptionWord> words, int usableCount) {
+        this.offer = offer;
         this.words = words;
         this.usableCount = usableCount;
     }
@@ -57,6 +50,6 @@ public class InscriptionEnchantInfoPacket extends ServerToClientPacket<Inscripti
     @Environment(EnvType.CLIENT)
     public void process(ClientPacketContext context) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.currentScreen instanceof InscriptionTableScreen screen) screen.updateInfo(this.enchantment.orElse(null), this.level, this.levelCost, this.words, this.usableCount);
+        if (client.currentScreen instanceof InscriptionTableScreen screen) screen.updateInfo(this.offer.orElse(null), this.words, this.usableCount);
     }
 }

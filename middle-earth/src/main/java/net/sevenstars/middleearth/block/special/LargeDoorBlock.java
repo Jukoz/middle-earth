@@ -119,7 +119,8 @@ public class LargeDoorBlock extends Block {
         }
     }
 
-    private void moveDoor(World world, BlockPos origin, BlockState state, boolean opening) {
+    private void moveDoor(World world, BlockPos origin, BlockState state) {
+        boolean opening = !isOpen(state);
         //Same flags as vanilla doors, notifying neighbors would break the door while it moves
         int flags = Block.NOTIFY_LISTENERS | Block.REDRAW_ON_MAIN_THREAD;
         for (int j = 0; j < doorWidth; j++){
@@ -232,7 +233,7 @@ public class LargeDoorBlock extends Block {
 
         if(canToggle(origin, state, world)){
             boolean opening = !isOpen(state);
-            moveDoor(world, origin, state, opening);
+            moveDoor(world, origin, state);
             this.playOpenCloseSound(player, world, pos, opening);
             world.emitGameEvent(player, opening ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         } else {

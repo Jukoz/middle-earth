@@ -10,6 +10,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
+import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.network.packets.server2client.PacketConfigAction;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
@@ -55,7 +56,7 @@ public class CommandConfig {
             boolean succeeded = reset ? ServerConfigME.reset() : ServerConfigME.reload();
             // Whether a race counts outside Middle-earth may have changed
             source.getServer().getPlayerManager().getPlayerList().forEach(RaceUtil::applyRace);
-            source.sendMessage(ServerConfigME.getResult(reset, "server", succeeded));
+            source.sendMessage(CommandUtils.configResult("server", reset, succeeded));
             return succeeded ? 1 : 0;
         }
         source.sendMessage(Text.translatable("command.%s.config.needs_op".formatted(MiddleEarth.MOD_ID)));

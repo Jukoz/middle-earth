@@ -16,10 +16,6 @@ public record SeasonDataComponent(Season season) {
     public static final PacketCodec<RegistryByteBuf, SeasonDataComponent> PACKET_CODEC =
             PacketCodec.tuple(Season.PACKET_CODEC, SeasonDataComponent::season, SeasonDataComponent::new);
 
-    public Season season() {
-        return season;
-    }
-
     public enum Season implements StringIdentifiable {
         SPRING("spring"),
         SUMMER("summer"),

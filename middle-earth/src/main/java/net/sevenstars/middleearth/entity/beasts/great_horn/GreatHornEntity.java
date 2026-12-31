@@ -280,32 +280,30 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     }
 
     @Override
-    public void startJumping(int height) {
-        if(!this.hasControllingPassenger()) {
-            super.startJumping(height);
+    protected void riderJump(int height) {
+        if(this.getControllingPassenger().isSprinting()) {
+            // The rider's client only leaps from the ground
+            if(this.isOnGround() && this.tryStartRiderJump(this.maxChargeCooldown())) {
+                this.jumping = true;
+                this.playJumpSound();
+                this.playSound(SoundsME.GREAT_HORN_CALL, 1.0f, 1.0f);
+            }
         }
-        else if(this.getControllingPassenger().isSprinting()) {
+        else if(this.getEntityWorld() instanceof ServerWorld world && this.tryStartRiderJump(HORNS_ATTACK_COOLDOWN)) {
             this.jumping = true;
             this.playJumpSound();
-            this.playSound(SoundsME.GREAT_HORN_CALL, 1.0f, 1.0f);
-        }
-        else if(this.tryStartRiderJump(HORNS_ATTACK_COOLDOWN)) {
-            this.jumping = true;
-            this.playJumpSound();
-            this.hornAttack(Math.min(height, 100) / 100f);
+            this.hornAttack(world, height / 100f);
         }
     }
 
-    private void hornAttack(float strength) {
+    private void hornAttack(ServerWorld world, float strength) {
         dataTracker.set(ATTACK, HORNS_ATTACK_COOLDOWN);
         attackAnimationCooldown = HORNS_ATTACK_COOLDOWN;
-        List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(2.5,2,2.5));
+        List<Entity> entities = world.getOtherEntities(this, this.getBoundingBox().expand(2.5,2,2.5));
 
         for(Entity entity : entities) {
-            if(entity.isAttackable() && !this.getPassengerList().contains(entity)) {
-                if(!this.getEntityWorld().isClient()) {
-                    entity.damage((ServerWorld) this.getEntityWorld(), entity.getDamageSources().mobAttack(this), strength * getAttackDamage());
-                }
+            if(this.canHit(entity)) {
+                entity.damage(world, entity.getDamageSources().mobAttack(this), strength * getAttackDamage());
                 double dx = entity.getX() - this.getX();
                 double dz = entity.getZ() - this.getZ();
 
@@ -337,7 +335,7 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
         super.tick();
 
         if(this.isCharging()) {
-            if(this.chargeTimeout <= maxChargeCooldown() - 10 && this.isOnGround()) {
+            if(this.chargeTicks >= 10 && this.isOnGround()) {
                 this.setCharging(false);
             }
         }

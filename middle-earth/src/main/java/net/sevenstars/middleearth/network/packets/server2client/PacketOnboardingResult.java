@@ -2,18 +2,23 @@ package net.sevenstars.middleearth.network.packets.server2client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.nbt.NbtCompound;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.gui.return_confirmation.ReturnConfirmationScreen;
 import net.sevenstars.api.network.contexts.ClientPacketContext;
 import net.sevenstars.middleearth.network.handlers.OnboardingScreenHandler;
 import net.sevenstars.api.network.packets.ServerToClientPacket;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
+import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
+import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
 public class PacketOnboardingResult extends ServerToClientPacket<PacketOnboardingResult> {
@@ -39,6 +44,15 @@ public class PacketOnboardingResult extends ServerToClientPacket<PacketOnboardin
         this.canReturnToOverworld = canReturnToOverworld;
         this.delayOnTeleportationConfirm = delayOnTeleportationConfirm;
         this.attributeList = attributeList;
+    }
+
+    public static void send(ServerPlayerEntity player) {
+        ServerPlayNetworking.send(player, new PacketOnboardingResult(
+                PlayerDataService.playerPassedOnboarding(player),
+                FactionUtil.canChooseFaction(player),
+                ServerConfigME.ENABLE_RETURN_TO_OVERWORLD,
+                ServerConfigME.DELAY_ON_TELEPORT_CONFIRMATION,
+                AttributePoolElement.createAttributeNbtListFromPlayer(player)));
     }
 
     @Override

@@ -8,7 +8,6 @@ import net.minecraft.item.Items;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import org.jetbrains.annotations.Nullable;
@@ -92,40 +91,21 @@ public enum MetalTypes implements StringIdentifiable {
         return nugget;
     }
 
-    @Nullable
     public static MetalTypes getValue(int value) {
         for(MetalTypes e: MetalTypes.values()) {
             if(e.id == value) {
                 return e;
             }
         }
-        return null;
+        return EMPTY;
     }
 
     @Nullable
     public static MetalTypes fromIngotOrNugget(ItemStack stack) {
-        if(stack.isIn(TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("ingot_shaping")))) {
-            return getMetalByIngot(stack.getItem());
-        } else if(stack.isIn(TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("nugget_shaping")))) {
-            return getMetalByNugget(stack.getItem());
-        }
-        return null;
-    }
-
-    @Nullable
-    private static MetalTypes getMetalByIngot(Item ingot) {
         for(MetalTypes e: MetalTypes.values()) {
-            if(e.getIngot() == ingot) {
-                return e;
-            }
-        }
-        return null;
-    }
-
-    @Nullable
-    private static MetalTypes getMetalByNugget(Item nugget) {
-        for(MetalTypes e: MetalTypes.values()) {
-            if(e.getNugget() == nugget) {
+            // Has no trim material
+            if(e == CHICKEN_NUGGY) continue;
+            if(e.ingot == stack.getItem() || e.nugget == stack.getItem()) {
                 return e;
             }
         }

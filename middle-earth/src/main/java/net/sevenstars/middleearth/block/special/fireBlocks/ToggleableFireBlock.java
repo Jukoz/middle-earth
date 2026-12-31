@@ -82,7 +82,7 @@ public class ToggleableFireBlock extends BlockWithEntity {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient() && player.getAbilities().allowModifyWorld) {
+        if (world instanceof ServerWorld serverWorld && player.getAbilities().allowModifyWorld) {
             if(player.isInCreativeMode()){
                 world.setBlockState(pos, state.cycle(LIT));
             } else {
@@ -90,7 +90,7 @@ public class ToggleableFireBlock extends BlockWithEntity {
                 if (state.get(LIT) && itemStack.isIn(ItemTags.SHOVELS)) {
                     setLit(world, state, pos, false);
                     world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                    spawnSmoke((ServerWorld) world, pos);
+                    spawnSmoke(serverWorld, pos);
                     world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
                 } else if (!state.get(LIT) && (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH))) {
                     setLit(world, state, pos, true);

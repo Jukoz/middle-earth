@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.features.smithing.gui.shapinganvil;
 
 import net.minecraft.client.gui.Click;
-import com.google.common.collect.Lists;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -19,9 +18,7 @@ import java.util.List;
 public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler> {
     private static final Identifier TEXTURE = MiddleEarth.idFilePath( "textures", "gui", "shaping_anvil.png");
 
-    private float scrollAmount;
-    private boolean mouseClicked;
-    private int scrollOffset;
+    private static final int MAX_OUTPUTS = 12;
 
     public ShapingAnvilScreen(ShapingAnvilScreenHandler handler, PlayerInventory inventory, Text title) {
         super(handler, inventory, title);
@@ -33,35 +30,23 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
         titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
     }
 
-    private boolean shouldScroll() {
-        return this.handler.getOutputs().size() > 12;
-    }
-
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         double mouseX = click.x();
         double mouseY = click.y();
         int i = this.x + 20;
         int j = this.y + 14;
-        int k = Math.min(this.scrollOffset + 12, this.handler.getOutputs().size());
+        int k = Math.min(MAX_OUTPUTS, this.handler.getOutputs().size());
 
-        for(int l = this.scrollOffset; l < k; ++l) {
-            int m = l - this.scrollOffset;
-            double d = mouseX - (double)(i + m % 4 * 16);
-            double e = mouseY - (double)(j + m / 4 * 18);
+        for(int l = 0; l < k; ++l) {
+            double d = mouseX - (double)(i + l % 4 * 16);
+            double e = mouseY - (double)(j + l / 4 * 18);
             if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && (this.handler).onButtonClick(this.client.player, l)) {
                 MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 this.client.interactionManager.clickButton(this.handler.syncId, l);
                 return true;
             }
         }
-
-        i = this.x + 119;
-        j = this.y + 9;
-        if (mouseX >= (double)i && mouseX < (double)(i + 12) && mouseY >= (double)j && mouseY < (double)(j + 54)) {
-            this.mouseClicked = true;
-        }
-
 
         return super.mouseClicked(click, doubled);
     }
@@ -86,43 +71,20 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
         int x = (width - backgroundWidth) / 2;
         int y = (height - backgroundHeight) / 2;
 
-        int k = (int)(41.0F * this.scrollAmount);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 87, y + 15 + k, 176 + (this.shouldScroll() ? 0 : 12), 20, 12, 15, 256, 256);
+        // Disabled scrollbar, every input has few enough outputs
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 87, y + 15, 188, 20, 12, 15, 256, 256);
 
         int l = this.x + 19;
         int m = this.y + 14;
-        int n = this.scrollOffset + 12;
-        this.renderRecipeBackground(context, mouseX, mouseY, l + 1, m, n);
-        this.renderRecipeIcons(context, l, m, n);
+        this.renderRecipeBackground(context, mouseX, mouseY, l + 1, m);
+        this.renderRecipeIcons(context, l, m);
     }
 
-    private void renderOutputTooltip(DrawContext context, int mouseX, int mouseY) {
-        int x = (width - backgroundWidth) / 2;
-        int y = (height - backgroundHeight) / 2;
-
-        if (mouseX >= x + 79 && mouseX <= x + 96 && mouseY >= y + 16 && mouseY <= y + 33){
-            context.drawTooltip(this.client.textRenderer, handler.getOutputStack().getItem().getName(), mouseX, mouseY);
-        }
-    }
-
-    private void renderHammerTooltip(DrawContext context, int mouseX, int mouseY) {
-        int x = (width - backgroundWidth) / 2;
-        int y = (height - backgroundHeight) / 2;
-
-        if (mouseX >= x + 79 && mouseX <= x + 96 && mouseY >= y + 34 && mouseY <= y + 51){
-            context.drawOrderedTooltip(this.client.textRenderer,
-                    Lists.transform(List.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID +".anvil_hammer"),
-                            Text.translatable("tooltip." + MiddleEarth.MOD_ID +".anvil_hammer_2")),
-                            Text::asOrderedText), mouseX, mouseY);
-        }
-    }
-
-    private void renderRecipeBackground(DrawContext context, int mouseX, int mouseY, int x, int y, int scrollOffset) {
+    private void renderRecipeBackground(DrawContext context, int mouseX, int mouseY, int x, int y) {
         List<ItemStack> outputs = this.handler.getOutputs();
-        for(int i = this.scrollOffset; i < scrollOffset && i < outputs.size(); ++i) {
-            int j = i - this.scrollOffset;
-            int k = x + j % 4 * 16;
-            int l = j / 4;
+        for(int i = 0; i < MAX_OUTPUTS && i < outputs.size(); ++i) {
+            int k = x + i % 4 * 16;
+            int l = i / 4;
             int m = y + l * 18 + 2;
             int n = 0;
             if (i == (this.handler).getSelectedRecipe()) {
@@ -135,12 +97,11 @@ public class ShapingAnvilScreen extends HandledScreen<ShapingAnvilScreenHandler>
         }
     }
 
-    private void renderRecipeIcons(DrawContext context, int x, int y, int scrollOffset) {
+    private void renderRecipeIcons(DrawContext context, int x, int y) {
         List<ItemStack> outputs = this.handler.getOutputs();
-        for (int i = this.scrollOffset; i < scrollOffset && i < outputs.size(); ++i) {
-            int j = i - this.scrollOffset;
-            int k = x + 1 + j % 4 * 16;
-            int l = j / 4;
+        for (int i = 0; i < MAX_OUTPUTS && i < outputs.size(); ++i) {
+            int k = x + 1 + i % 4 * 16;
+            int l = i / 4;
             int m = y + l * 18 + 2;
             context.drawItem(outputs.get(i), k, m);
         }

@@ -108,7 +108,7 @@ public class CycledSelectionWidget extends CustomWidget {
         // Center panel
         x += ARROW_SIZE_X + MARGIN;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE,
-                x, y + buttonStartOffsetY, buttonType.uvX, buttonType.uvY,
+                x, y + buttonStartOffsetY, 0, buttonType.uvY,
                 PANEL_SIZE_X, PANEL_SIZE_Y, 256, 256);
 
         context.drawText(textRenderer, text,

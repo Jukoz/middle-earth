@@ -67,6 +67,13 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
     public static final int MAX_BOOST_TIME = 10;
     public static final int FUEL_SLOT = 0;
     public static final int OUTPUT_SLOT = 5;
+    public static final int PROGRESS_PROPERTY = 0;
+    public static final int FUEL_TIME_PROPERTY = 1;
+    public static final int MAX_FUEL_TIME_PROPERTY = 2;
+    public static final int ALLOYING_PROPERTY = 3;
+    public static final int STORAGE_PROPERTY = 4;
+    public static final int METAL_PROPERTY = 5;
+    public static final int PROPERTY_COUNT = 6;
     private final DefaultedList<ItemStack> inventory =
             DefaultedList.ofSize(6, ItemStack.EMPTY);
     protected final PropertyDelegate propertyDelegate;
@@ -91,12 +98,12 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> ForgeBlockEntity.this.progress;
-                    case 1 -> ForgeBlockEntity.this.fuelTime;
-                    case 2 -> ForgeBlockEntity.this.maxFuelTime;
-                    case 3 -> ForgeBlockEntity.this.alloying ? 1 : 0;
-                    case 4 -> ForgeBlockEntity.this.storage;
-                    case 5 -> ForgeBlockEntity.this.currentMetal.getId();
+                    case PROGRESS_PROPERTY -> ForgeBlockEntity.this.progress;
+                    case FUEL_TIME_PROPERTY -> ForgeBlockEntity.this.fuelTime;
+                    case MAX_FUEL_TIME_PROPERTY -> ForgeBlockEntity.this.maxFuelTime;
+                    case ALLOYING_PROPERTY -> ForgeBlockEntity.this.alloying ? 1 : 0;
+                    case STORAGE_PROPERTY -> ForgeBlockEntity.this.storage;
+                    case METAL_PROPERTY -> ForgeBlockEntity.this.currentMetal.getId();
                     default -> throw new IllegalStateException("Unexpected value: " + index);
                 };
             }
@@ -104,17 +111,17 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
             @Override
             public void set(int index, int value) {
                 switch (index) {
-                    case 0 -> ForgeBlockEntity.this.progress = value;
-                    case 1 -> ForgeBlockEntity.this.fuelTime = value;
-                    case 2 -> ForgeBlockEntity.this.maxFuelTime = value;
-                    case 3 -> ForgeBlockEntity.this.alloying = value == 1;
-                    case 4 -> ForgeBlockEntity.this.storage = value;
+                    case PROGRESS_PROPERTY -> ForgeBlockEntity.this.progress = value;
+                    case FUEL_TIME_PROPERTY -> ForgeBlockEntity.this.fuelTime = value;
+                    case MAX_FUEL_TIME_PROPERTY -> ForgeBlockEntity.this.maxFuelTime = value;
+                    case ALLOYING_PROPERTY -> ForgeBlockEntity.this.alloying = value == 1;
+                    case STORAGE_PROPERTY -> ForgeBlockEntity.this.storage = value;
                 }
             }
 
             @Override
             public int size() {
-                return 6;
+                return PROPERTY_COUNT;
             }
         };
 
@@ -410,53 +417,26 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         entity.fuelTime = Math.max(0, entity.fuelTime - 1);
         entity.boostTime = Math.max(0, entity.boostTime - 1);
 
-        boolean progress = false;
-
-        entity.update();
-
-        if(entity.alloying) {
-            if(hasAlloyingRecipe(entity, world)) {
-                if(entity.hasFuel(entity)) {
-                    int progressValue = 1;
-                    if(entity.boostTime > 0) {
-                        progressValue = 8;
-                    }
-                    entity.progress += progressValue;
-                    progress = true;
-                    entity.update();
-                    if(entity.progress >= MAX_PROGRESS) {
-                        craftItem(entity, world);
-                        entity.progress = 0;
-                        entity.update();
+        if (!entity.alloying) dropExtraItems(entity);
+        boolean ready = entity.alloying ? hasAlloyingRecipe(entity, world) : hasHeatingRecipe(entity);
+        // hasFuel burns an item, so it goes last
+        if (ready && entity.hasFuel(entity)) {
+            entity.progress += (entity.alloying ? 1 : 2) * (entity.boostTime > 0 ? 8 : 1);
+            if (entity.progress >= MAX_PROGRESS) {
+                if (entity.alloying) {
+                    craftItem(entity, world);
+                } else {
+                    for (int i = 1; i <= 4; i++) {
+                        entity.getStack(i).set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
                     }
                 }
+                entity.progress = 0;
             }
         } else {
-            dropExtraItems(entity);
-            if(hasHeatingRecipe(entity)) {
-                if(entity.hasFuel(entity)) {
-                    int progressValue = 2;
-                    if(entity.boostTime > 0) {
-                        progressValue = 16;
-                    }
-                    entity.progress += progressValue;
-                    progress = true;
-                    entity.update();
-                    if(entity.progress >= MAX_PROGRESS) {
-                        for (int i = 1; i <= 4; i++) {
-                            entity.getStack(i).set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
-                        }
-                        entity.progress = 0;
-                        entity.update();
-                    }
-                }
-            }
-        }
-
-        if (!progress){
             entity.progress = Math.max(entity.progress - 2, 0);
-            entity.update();
         }
+        entity.update();
+
         boolean isCooking = entity.fuelTime > 0;
 
         blockState = blockState.with(AbstractFurnaceBlock.LIT, isCooking);

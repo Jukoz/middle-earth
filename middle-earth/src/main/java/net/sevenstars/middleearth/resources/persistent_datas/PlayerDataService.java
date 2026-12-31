@@ -46,10 +46,8 @@ public class PlayerDataService {
             return null;
         }
     }
-    public static boolean setNewFactionInformation(PlayerEntity player, World world, Identifier factionId, @Nullable Identifier spawnId){
-        PlayerData playerData = getPlayerData(player);
-        playerData.assignNewFactionInformation(factionId, spawnId);
-        return true;
+    public static void setNewFactionInformation(PlayerEntity player, Identifier factionId, @Nullable Identifier spawnId){
+        getPlayerData(player).assignNewFactionInformation(factionId, spawnId);
     }
     public static DispositionType getPlayerDisposition(PlayerEntity player, World world){
         Faction faction = getPlayerFaction(player, world);

@@ -108,7 +108,7 @@ public class WoodPileBlockEntity extends LootableContainerBlockEntity implements
     // Keeps a blocked hopper from taking and returning the same item every tick, which would flicker the stage
     @Override
     public boolean canTransferTo(Inventory hopperInventory, int slot, ItemStack stack) {
-        return ItemUtil.hasRoomFor(hopperInventory, stack);
+        return ItemUtil.hasRoomForOne(hopperInventory, stack);
     }
 
     @Override

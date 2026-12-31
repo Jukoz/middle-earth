@@ -64,6 +64,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
     protected int attackTicksLeft = 0;
 
     protected int chargeTimeout; // ticking cooldown of the charge attack
+    protected int chargeTicks; // how long the current charge has lasted
 
     // Lag can bring a rider's next jump a little early
     private static final int RIDER_JUMP_SLACK = 10;
@@ -207,7 +208,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
                 !(livingEntity instanceof PlayerEntity player && player.isCreative());  // Is not a creative player
     }
 
-    protected boolean canHitWithCharge(Entity entity) {
+    protected boolean canHit(Entity entity) {
         return entity.isAttackable() && entity != this.getOwner() && !this.getPassengerList().contains(entity);
     }
 
@@ -380,6 +381,13 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     // region Move Set and Behavior
 
+    protected void resetCharge() {
+        // Before the timeout, as ending a charge at 0 would start the cooldown again
+        this.setCharging(false);
+        this.chargeTicks = 0;
+        this.chargeTimeout = 0;
+    }
+
     public void breakFree() {
         this.setTame(false);
         this.setOwner(null);
@@ -411,7 +419,14 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         if(this.isSitting()) {
             this.setSitting(false);
         }
-        else if(this.tryStartRiderJump(this.maxChargeCooldown())) {
+        else {
+            this.riderJump(Math.min(height, 100));
+        }
+    }
+
+    // Server only, the rider's client runs jump() instead
+    protected void riderJump(int height) {
+        if(this.tryStartRiderJump(this.maxChargeCooldown())) {
             this.playSound(SoundEvents.ENTITY_CAMEL_DASH, 1.0f, 1.0f);
             this.setCharging(true);
         }
@@ -434,7 +449,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
             this.tameBeast(player);
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
 
-            this.chargeTimeout = 0;
+            this.resetCharge();
         }
         else {
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
@@ -615,11 +630,15 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
                 this.chargeAnimationState.start(this.age);
             }
         }
-        if(this.chargeTimeout <= (maxChargeCooldown() - chargeDuration()) || !isCharging()) {
+        if(this.chargeTicks >= chargeDuration() || !isCharging()) {
             this.setCharging(false);
             this.targetDir = Vec3d.ZERO;
         }
-        if(!this.isCharging()) {
+        if(this.isCharging()) {
+            ++this.chargeTicks;
+        }
+        else {
+            this.chargeTicks = 0;
             this.chargeAnimationState.stop();
         }
         if(chargeTimeout > 0) {

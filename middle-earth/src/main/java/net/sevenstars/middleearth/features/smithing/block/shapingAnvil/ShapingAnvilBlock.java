@@ -71,7 +71,8 @@ public class ShapingAnvilBlock extends BlockWithEntity {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient() ? null : validateTicker(type, this.blockEntityType.get(), ShapingAnvilBlockEntity::tick);
+        return world instanceof ServerWorld serverWorld ? validateTicker(type, this.blockEntityType.get(),
+                (tickedWorld, pos, tickedState, entity) -> ShapingAnvilBlockEntity.tick(serverWorld, pos, tickedState, entity)) : null;
     }
 
     @Override
@@ -127,12 +128,12 @@ public class ShapingAnvilBlock extends BlockWithEntity {
     protected void onBlockBreakStart(BlockState state, World world, BlockPos pos, PlayerEntity player) {
         ItemStack stack = player.getEquippedStack(EquipmentSlot.MAINHAND);
         BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (!world.isClient()) {
+        if (world instanceof ServerWorld serverWorld) {
             if (stack.getItem() instanceof SmithingHammerItem hammer && player.getAttackCooldownProgress(0.5f) > 0.9f) {
                 player.incrementStat(Stats.USED.getOrCreateStat(hammer));
                 stack.use(world, player, Hand.MAIN_HAND);
                 if (blockEntity instanceof ShapingAnvilBlockEntity shapingAnvilBlockEntity) {
-                    shapingAnvilBlockEntity.bonk((ServerWorld) world, stack);
+                    shapingAnvilBlockEntity.bonk(serverWorld, stack);
                 }
                 // After the bonk, a broken hammer has no enchantments left
                 stack.damage(1, player, EquipmentSlot.MAINHAND);

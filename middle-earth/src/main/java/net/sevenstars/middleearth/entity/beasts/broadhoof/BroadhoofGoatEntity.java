@@ -107,7 +107,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         this.goalSelector.add(6, new TemptGoal(this, 1.0, (stack) -> {return stack.isIn(ItemTags.COW_FOOD);}, false));
         this.goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0f));
         this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(1, new BeastRevengeGoal(this, new Class[0]).setGroupRevenge());
+        this.targetSelector.add(1, new BeastRevengeGoal(this).setGroupRevenge());
     }
 
     @Override
@@ -310,14 +310,14 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
                         this.getTarget().getBlockPos().getZ() - this.getBlockPos().getZ());
             }
             this.setYaw((float) Math.toDegrees(Math.atan2(-targetDir.x, targetDir.z)));
-            this.setVelocity(targetDir.multiply(1,0,1).normalize().multiply(1.0d - ((double)MathHelper.abs(this.chargeTimeout - (maxChargeCooldown() - chargeDuration()) - (chargeDuration() * 0.2f)) / chargeDuration())).add(0, this.getVelocity().y, 0));
+            this.setVelocity(targetDir.multiply(1,0,1).normalize().multiply(this.chargeSpeed()).add(0, this.getVelocity().y, 0));
         }
         else if (this.getEntityWorld().isClient()) {
-            this.setVelocity(this.getRotationVector().multiply(1,0,1).normalize().multiply(1.0d - ((double)MathHelper.abs(this.chargeTimeout - (maxChargeCooldown() - chargeDuration()) - (chargeDuration() * 0.2f)) / chargeDuration())).add(0, this.getVelocity().y, 0));
+            this.setVelocity(this.getRotationVector().multiply(1,0,1).normalize().multiply(this.chargeSpeed()).add(0, this.getVelocity().y, 0));
         }
 
         for(Entity entity : entities) {
-            if(!this.getEntityWorld().isClient() && this.canHitWithCharge(entity)) {
+            if(!this.getEntityWorld().isClient() && this.canHit(entity)) {
                 entity.damage((ServerWorld) this.getEntityWorld(), entity.getDamageSources().mobAttack(this), getAttackDamage());
 
                 Vec3d velocity = this.getVelocity();
@@ -337,6 +337,11 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         }
         this.getEntityWorld().addParticleClient(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 0, 0, 0);
         this.chargeAnimationState.startIfNotRunning(this.age);
+    }
+
+    // Fastest at four fifths of the charge
+    private double chargeSpeed() {
+        return 1.0d - (double)MathHelper.abs(chargeDuration() * 0.8f - this.chargeTicks) / chargeDuration();
     }
 
     @Override
@@ -360,18 +365,13 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
     }
 
     @Override
-    public void startJumping(int height) {
-        if(this.hasControllingPassenger() && !this.getControllingPassenger().isSprinting()) {
-            if(!this.isSitting()) {
-                this.jumping = true;
-                this.playJumpSound();
-            }
-            else {
-                this.setSitting(false);
-            }
+    protected void riderJump(int height) {
+        if(this.getControllingPassenger().isSprinting()) {
+            super.riderJump(height);
         }
         else {
-            super.startJumping(height);
+            this.jumping = true;
+            this.playJumpSound();
         }
     }
 

@@ -42,6 +42,7 @@ public class FileUtils {
         try{
             return ImageUtils.fetchResourceImage(path);
         } catch (IOException e) {
+            MiddleEarth.LOGGER.logError("Couldn't read the image %s.".formatted(path), e);
             return null;
         }
     }

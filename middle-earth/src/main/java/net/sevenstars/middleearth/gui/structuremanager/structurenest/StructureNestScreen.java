@@ -69,7 +69,7 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
             results.add(new SearchBarResult(Text.translatable(data.getId().toTranslationKey("structure_manager_data")), data.getId(), SearchBarResultType.NORMAL, button -> selectManager(data)));
         }
 
-        this.managerSearchBarWidget = new SearchBarWidget(9, results, x -> updateScreenInformation(), 170);
+        this.managerSearchBarWidget = new SearchBarWidget(9, results, 170);
         addDrawableChild(this.managerSearchBarWidget.getSearchBarToggleButton());
         this.managerSearchBarWidget.getAllButtons().forEach(this::addDrawableChild);
         addDrawableChild(this.managerSearchBarWidget.getScreenClickButton());
@@ -240,9 +240,5 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
         this.manager = data;
         this.nest = null;
         updateNestList(0);
-    }
-
-    private void updateScreenInformation() {
-
     }
 }

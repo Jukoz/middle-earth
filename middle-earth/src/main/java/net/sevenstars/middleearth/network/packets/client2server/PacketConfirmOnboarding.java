@@ -11,7 +11,6 @@ import net.sevenstars.api.network.contexts.ServerPacketContext;
 import net.sevenstars.api.network.packets.ClientToServerPacket;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
-import net.sevenstars.middleearth.item.items.StarlightPhialItem;
 import net.sevenstars.middleearth.network.packets.server2client.PacketForceOnboardingScreen;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
@@ -19,8 +18,6 @@ import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
-import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 
 import java.util.List;
@@ -96,34 +93,13 @@ public class PacketConfirmOnboarding extends ClientToServerPacket<PacketConfirmO
             return;
         }
         Race race = raceId.map(id -> RaceLookup.getRace(world, id)).orElse(null);
-        if(raceId.isPresent() && race == null) {
-            refuse(player, "unavailable", "Unknown race <%s>".formatted(raceId.get()));
-            return;
-        }
-
         List<Race> races = faction.getRaces(world);
-        boolean allowed = race == null ? races.isEmpty() : races.contains(race);
+        boolean allowed = raceId.isEmpty() ? races.isEmpty() : races.contains(race);
         if(!allowed) {
             refuse(player, "unavailable", "Race <%s> isn't in faction <%s>".formatted(raceId.orElse(null), factionId));
             return;
         }
 
-        boolean sameFaction = FactionUtil.isInFaction(player, faction);
-        boolean unchanged = sameFaction && spawn.equals(PlayerDataService.getPlayerSpawnData(player, world))
-                && (race == null || race.equals(PlayerDataService.getPlayerRace(player, world)));
-        FactionUtil.revokeReset(player);
-
-        // Before joining, so the faction's join commands run in Middle-earth
-        FactionUtil.teleportToSpawn(player, spawn.getBlockPos());
-        // Same as Continue, no healing and the phial is kept
-        if(unchanged) return;
-
-        if(race != null)
-            RaceUtil.updateRace(player, race);
-        if(sameFaction)
-            PlayerDataService.setNewFactionInformation(player, world, factionId, spawnId);
-        else
-            FactionUtil.switchFaction(player, faction, spawnId);
-        StarlightPhialItem.consumeHeld(player);
+        FactionUtil.chooseFaction(player, faction, spawn, race);
     }
 }

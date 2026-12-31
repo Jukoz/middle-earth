@@ -12,8 +12,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.entity.EntitiesME;
-import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
@@ -50,11 +48,11 @@ public class OnboardingFactionScreenController {
     private Map<DispositionType, List<Faction>> factions;
 
     private DispositionType selectedDispositionType;
+    // Never null once the screen is open
     private Faction selectedFaction;
     private Faction selectedSubfaction;
     private SpawnData selectedSpawn;
     private Race selectedRace;
-    private NpcEntity currentNpcEntity;
     private List<SearchBarResult> searchBarResults;
     private List<AttributePoolElement> playerAttributes;
 
@@ -68,6 +66,8 @@ public class OnboardingFactionScreenController {
     }
 
     public void open(){
+        if(factions.isEmpty()) return;
+
         MinecraftClient mc = MinecraftClient.getInstance();
         if(mc.currentScreen != null)
             mc.currentScreen.close();
@@ -75,7 +75,7 @@ public class OnboardingFactionScreenController {
         if(selectedFaction == null){
             screen.elements.mapWidget.zoom(10);
             screen.elements.mapWidget.isForcingTargetMovement = true;
-            setDisposition(factions.keySet().stream().findFirst().orElse(DispositionType.GOOD));
+            setDisposition(factions.keySet().iterator().next());
         }
         updateConfirmButton();
 
@@ -120,7 +120,7 @@ public class OnboardingFactionScreenController {
         this.searchBarResults = fetchAllPossibleSearchBarResults();
     }
 
-    public void updateScreenInformation() {
+    private void updateScreenInformation() {
         updateWidgets();
         updateNpcPreview();
     }
@@ -175,12 +175,7 @@ public class OnboardingFactionScreenController {
     }
 
     private Faction getCurrentFaction() {
-        if(this.selectedFaction == null)
-            return null;
-        Faction faction = selectedFaction;
-        if(selectedSubfaction != null)
-            faction = selectedSubfaction;
-        return faction;
+        return selectedSubfaction != null ? selectedSubfaction : selectedFaction;
     }
 
     public void updateDisposition(int indexDifference){
@@ -225,26 +220,12 @@ public class OnboardingFactionScreenController {
         updateScreenInformation();
     }
 
-    public void setFaction(Integer index){
-        if(index == null
-            || selectedDispositionType == null
-            || factions.get(selectedDispositionType).size() <= index){
-            selectedFaction = null;
-            return;
-        }
-
+    private void setFaction(int index){
         selectedFaction = factions.get(selectedDispositionType).get(index);
         setSubfaction(0);
-        setRace(0);
-        setSpawnPoint(0);
     }
 
     public void updateSubfaction(int indexDifference){
-        if(selectedFaction == null || selectedFaction.getSubFactions() == null || selectedFaction.getSubFactions().isEmpty()){
-            setSubfaction(null);
-            return;
-        }
-
         int subfactionListSize =  selectedFaction.getSubFactions().size();
         if(subfactionListSize == 1){
             return; // Doesn't change anything
@@ -264,31 +245,15 @@ public class OnboardingFactionScreenController {
         updateScreenInformation();
     }
 
-    public void setSubfaction(Integer index){
-        if(index == null
-            || selectedFaction == null
-            || selectedFaction.getSubFactions() == null
-            || selectedFaction.getSubFactions().isEmpty()
-            ||  selectedFaction.getSubFactions().size() <= index){
-            selectedSubfaction = null;
-            return;
-        }
-
+    // Past the end means none, same for race and spawn
+    private void setSubfaction(int index){
         selectedSubfaction = selectedFaction.getSubfaction(world, index);
         setRace(0);
         setSpawnPoint(0);
-        updateNpcPreview();
     }
 
     public void updateRace(int indexDifference){
-        Faction factionToUse = getCurrentFaction();
-
-        if(factionToUse == null || factionToUse.getRaces(world) == null || factionToUse.getRaces(world).isEmpty()){
-            setRace(null);
-            return;
-        }
-
-        List<Race> raceList = factionToUse.getRaces(world);
+        List<Race> raceList = getCurrentFaction().getRaces(world);
         int currentRaceIndex = (selectedRace == null) ? 0
                 : raceList.indexOf(selectedRace);
 
@@ -304,40 +269,13 @@ public class OnboardingFactionScreenController {
         updateScreenInformation();
     }
 
-    private void setRace(Integer index){
-        Faction currentFaction = getCurrentFaction();
-        if(index == null
-                || currentFaction == null
-                || currentFaction.getRaces(world).size() <= index) {
-            selectedRace = null;
-            currentNpcEntity = null;
-            return;
-        }
-
-        selectedRace = currentFaction.getRaces(world).get(index);
-        currentNpcEntity = new NpcEntity(EntitiesME.NPC, world);
-        currentNpcEntity.prepareNpcIdentifier(currentFaction.getRandomNpcDataIdentifier());
-        currentNpcEntity.prepare();
-
-        updateNpcPreview();
+    private void setRace(int index){
+        List<Race> races = getCurrentFaction().getRaces(world);
+        selectedRace = index < races.size() ? races.get(index) : null;
     }
 
-    public void updateNpcPreview() {
-        updateNpcPreview(false);
-    }
-
-    public void updateNpcPreview(boolean forced){
-        Faction currentFaction = getCurrentFaction();
-
-        if(!forced){
-            if(currentNpcEntity != null && currentFaction != null && currentNpcEntity.getFactionIdentifier() == currentFaction.getId() && currentNpcEntity.getNpcType().getRace() == selectedRace.getId())
-                return;
-        }
-
-        if(currentFaction == null)
-            return;
-
-        var idList = currentFaction.getAllNpcDatas().values().stream().flatMap(List::stream).toList();
+    private void updateNpcPreview(){
+        var idList = getCurrentFaction().getAllNpcDatas().values().stream().flatMap(List::stream).toList();
 
         // filter list by race
         var optionalNpcRegistry = world.getRegistryManager().getOptional(DynamicRegistriesME.NPC_TYPE);
@@ -371,14 +309,7 @@ public class OnboardingFactionScreenController {
     }
 
     public void updateSpawnPoint(int indexDifference){
-        Faction factionToUse = getCurrentFaction();
-
-        if(factionToUse == null || factionToUse.getSpawnData().getSpawnList().isEmpty()){
-            setSpawnPoint(null);
-            return;
-        }
-
-        List<SpawnData> spawnDataList = factionToUse.getSpawnData().getSpawnList();
+        List<SpawnData> spawnDataList = getCurrentFaction().getSpawnData().getSpawnList();
         int currentSpawnPointIndex = (selectedSpawn == null) ? 0
                 : spawnDataList.indexOf(selectedSpawn);
 
@@ -389,14 +320,17 @@ public class OnboardingFactionScreenController {
         if(currentSpawnPointIndex >= spawnDataList.size())
             currentSpawnPointIndex = 0;
 
-        setSpawnPoint(currentSpawnPointIndex);
+        selectSpawnPoint(currentSpawnPointIndex);
     }
 
-    public void setSpawnPoint(Integer index){
+    public void selectSpawnPoint(int index){
+        setSpawnPoint(index);
+        updateScreenInformation();
+    }
+
+    private void setSpawnPoint(int index){
         Faction currentFaction = getCurrentFaction();
-        if(index == null
-            || currentFaction == null
-            || currentFaction.getSpawnAmount() <= index) {
+        if(currentFaction.getSpawnAmount() <= index) {
             selectedSpawn = null;
             return;
         }
@@ -405,7 +339,6 @@ public class OnboardingFactionScreenController {
         screen.elements.mapWidget.updateSelectedSpawn(index);
 
         moveToCurrentSpawn();
-        updateScreenInformation();
     }
 
     public void moveToCurrentSpawn(){
@@ -418,7 +351,7 @@ public class OnboardingFactionScreenController {
     }
 
     public void randomizeNpc(){
-        updateNpcPreview(true);
+        updateNpcPreview();
     }
 
     public void randomizeAll(){
@@ -428,26 +361,20 @@ public class OnboardingFactionScreenController {
 
     private void randomize(){
         Random random = new Random();
-        setDisposition(factions.keySet().stream().toList().get(random.nextInt(factions.keySet().size())));
+        selectedDispositionType = factions.keySet().stream().toList().get(random.nextInt(factions.keySet().size()));
         setFaction(random.nextInt(factions.get(selectedDispositionType).size()));
         if(selectedFaction.getSubFactions() != null && !selectedFaction.getSubFactions().isEmpty())
             setSubfaction(random.nextInt(selectedFaction.getSubFactions().size()));
-        else
-            selectedSubfaction = null;
 
         Faction factionToUse = getCurrentFaction();
-        int spawnAmount = factionToUse.getSpawnAmount();
-        setSpawnPoint(spawnAmount == 0 ? null : random.nextInt(spawnAmount));
-
-        List<Race> races = factionToUse.getRaces(world);
-        setRace((races == null || races.isEmpty()) ? 0 : random.nextInt(races.size()));
+        setSpawnPoint(random.nextInt(Math.max(1, factionToUse.getSpawnAmount())));
+        setRace(random.nextInt(Math.max(1, factionToUse.getRaces(world).size())));
     }
 
     public void confirmSelection(){
-        Faction faction = getCurrentFaction();
-        if(faction == null || selectedSpawn == null) return;
+        if(selectedSpawn == null) return;
 
-        ClientPlayNetworking.send(new PacketConfirmOnboarding(faction.getId(), selectedSpawn.getIdentifier(),
+        ClientPlayNetworking.send(new PacketConfirmOnboarding(getCurrentFaction().getId(), selectedSpawn.getIdentifier(),
                 Optional.ofNullable(selectedRace).map(Race::getId)));
         if(isMandatory()){
             // Stays up until they are moved, or the server refuses and sends the screen again
@@ -524,7 +451,7 @@ public class OnboardingFactionScreenController {
     public void selectFactionByIdentifier(Identifier factionId, Identifier subfactionId){
         try{
             Faction faction = FactionLookup.getFactionById(world, factionId);
-            setDisposition(faction.getDisposition());
+            selectedDispositionType = faction.getDisposition();
             setFaction(factions.get(selectedDispositionType).indexOf(faction));
             if(subfactionId != null){
                 setSubfaction(selectedFaction.getSubFactions().indexOf(subfactionId));

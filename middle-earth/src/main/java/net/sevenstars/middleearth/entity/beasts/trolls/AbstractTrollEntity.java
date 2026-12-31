@@ -118,7 +118,7 @@ public abstract class AbstractTrollEntity extends AbstractBeastEntity {
 
         if(this.getEntityWorld() instanceof ServerWorld serverWorld) {
             for(Entity entity : serverWorld.getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f))) {
-                if(this.canHitWithCharge(entity)
+                if(this.canHit(entity)
                         && entity.damage(serverWorld, attackSource(), CHARGE_DAMAGE + riderDamageBonus()) && entity instanceof LivingEntity living) {
                     knockAway(living, 1.5);
                 }
@@ -128,7 +128,7 @@ public abstract class AbstractTrollEntity extends AbstractBeastEntity {
 
     // Starts as a stumble and eases into a run, so the speed rises with the square of the charge's progress
     private void setChargeVelocity(Vec3d direction) {
-        double progress = MathHelper.clamp(1.0 - (double)(this.chargeTimeout - (maxChargeCooldown() - chargeDuration())) / chargeDuration(), 0.0, 1.0);
+        double progress = (double)this.chargeTicks / chargeDuration();
         this.setVelocity(direction
                 .getHorizontal().normalize()
                 .multiply(MAX_CHARGE_SPEED * progress * progress)

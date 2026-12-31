@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.commands;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -41,7 +42,7 @@ public class CommandUtils {
     private static String toArgument(String name) {
         if(PLAIN_NAME.matcher(name).matches())
             return name;
-        return "@a[name='%s',limit=1]".formatted(name.replace("\\", "\\\\").replace("'", "\\'"));
+        return "@a[name=%s,limit=1]".formatted(StringArgumentType.escapeIfRequired(name));
     }
 
     // The root stays open for the config command, so every other command under it needs this
@@ -58,6 +59,19 @@ public class CommandUtils {
         return text.withColor(color.color);
     }
 
+    // side is client or server, each has its own config
+    public static Text configResult(String side, boolean reset, boolean succeeded) {
+        String key = "command.%s.config.%s.%s".formatted(MiddleEarth.MOD_ID, side, reset ? "reset" : "reload");
+        if (succeeded) {
+            return Text.translatable(key + ".success");
+        }
+        return Text.translatable(key + ".fail").withColor(ColorsME.ALERT.color);
+    }
+
+    public static boolean hasArgument(CommandContext<ServerCommandSource> context, String name) {
+        return context.getNodes().stream().anyMatch(node -> node.getNode().getName().equals(name));
+    }
+
     public interface PlayerAction {
         int run(CommandContext<ServerCommandSource> context, CommandTarget target) throws CommandSyntaxException;
     }
@@ -65,7 +79,7 @@ public class CommandUtils {
     // Runs for the PLAYER argument if the command has one, otherwise for whoever ran it
     public static Command<ServerCommandSource> forPlayer(PlayerAction action) {
         return context -> {
-            if(context.getNodes().stream().anyMatch(node -> node.getNode().getName().equals(PLAYER)))
+            if(hasArgument(context, PLAYER))
                 return action.run(context, new CommandTarget(EntityArgumentType.getPlayer(context, PLAYER), true));
             return action.run(context, new CommandTarget(context.getSource().getPlayerOrThrow(), false));
         };

@@ -128,16 +128,7 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
             addDrop(cd.crop_block, cropDrops(cd.crop_block, cd.fruit, cd.seeds, cd.builder));
         }
         for (CropDrops.CropDrop cd : CropDrops.wild_crops) {
-            LootTable.Builder drops = LootTable.builder()
-                    .pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
-                            .conditionally(this.createWithShearsCondition())
-                            .with(ItemEntry.builder(cd.crop_block)))
-                    .pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
-                            .conditionally(this.createWithShearsCondition().invert())
-                            .with(ItemEntry.builder(cd.seeds)
-                                    .conditionally(RandomChanceLootCondition.builder(0.125f)))
-                            .with(ItemEntry.builder(cd.fruit)));
-            addDrop(cd.crop_block, cd.crop_block instanceof TallPlantBlock ? dropOncePerTallPlant(cd.crop_block, drops) : drops);
+            addDrop(cd.crop_block, wildCropDrops(cd));
         }
 
         for (Block pot : PotDrops.pots) {
@@ -167,12 +158,7 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
         addDrop(NatureBlockRegistryME.GIANT_BUTTERBUR, shortPlantDrops(NatureBlockRegistryME.GIANT_BUTTERBUR));
 
         addDrop(NatureBlockRegistryME.HOGWEED, dropOncePerTallPlant(NatureBlockRegistryME.HOGWEED, shortPlantDrops(NatureBlockRegistryME.HOGWEED)));
-        addDrop(NatureBlockRegistryME.TALL_WILD_WHEAT, dropOncePerTallPlant(NatureBlockRegistryME.TALL_WILD_WHEAT,
-                LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
-                        .with(AlternativeEntry.builder(
-                                ItemEntry.builder(NatureBlockRegistryME.TALL_WILD_WHEAT).conditionally(this.createWithShearsCondition()),
-                                GroupEntry.create(ItemEntry.builder(Items.WHEAT_SEEDS).weight(2), ItemEntry.builder(Items.WHEAT), ItemEntry.builder(ResourceItemsME.STRAW))
-                                        .conditionally(RandomChanceLootCondition.builder(0.3F)))))));
+        addDrop(NatureBlockRegistryME.TALL_WILD_WHEAT, tallWildWheatDrops());
         addDrop(NatureBlockRegistryME.HOBBIT_SUNFLOWERS, dropsWithProperty(NatureBlockRegistryME.HOBBIT_SUNFLOWERS, TallPlantBlock.HALF, DoubleBlockHalf.LOWER));
         addDrop(NatureBlockRegistryME.CLOVERS, segmentedDrops(NatureBlockRegistryME.CLOVERS));
 
@@ -336,19 +322,41 @@ public class BlockLootTableProvider extends FabricBlockLootTableProvider {
                                 .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(-1.0F), true)))));
     }
 
+    private LootTable.Builder wildCropDrops(CropDrops.CropDrop cd) {
+        LootTable.Builder drops = LootTable.builder()
+                .pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
+                        .conditionally(this.createWithShearsCondition())
+                        .with(ItemEntry.builder(cd.crop_block)))
+                .pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
+                        .conditionally(this.createWithShearsCondition().invert())
+                        .with(ItemEntry.builder(cd.seeds)
+                                .conditionally(RandomChanceLootCondition.builder(0.125f)))
+                        .with(ItemEntry.builder(cd.fruit)));
+        return cd.crop_block instanceof TallPlantBlock ? dropOncePerTallPlant(cd.crop_block, drops) : drops;
+    }
+
+    private LootTable.Builder tallWildWheatDrops() {
+        return dropOncePerTallPlant(NatureBlockRegistryME.TALL_WILD_WHEAT,
+                LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(AlternativeEntry.builder(
+                                ItemEntry.builder(NatureBlockRegistryME.TALL_WILD_WHEAT).conditionally(this.createWithShearsCondition()),
+                                GroupEntry.create(ItemEntry.builder(Items.WHEAT_SEEDS).weight(2), ItemEntry.builder(Items.WHEAT), ItemEntry.builder(ResourceItemsME.STRAW))
+                                        .conditionally(RandomChanceLootCondition.builder(0.3F))))));
+    }
+
     // Both halves roll the table, but the second one breaks when the first is already gone
     private LootTable.Builder dropOncePerTallPlant(Block plant, LootTable.Builder drops) {
         return drops.modifyPools(pool -> pool.conditionally(AnyOfLootCondition.builder(
-                halfWithOther(plant, DoubleBlockHalf.LOWER, 1), halfWithOther(plant, DoubleBlockHalf.UPPER, -1))));
+                halfWithOther(plant, DoubleBlockHalf.LOWER), halfWithOther(plant, DoubleBlockHalf.UPPER))));
     }
 
-    private LootCondition.Builder halfWithOther(Block plant, DoubleBlockHalf half, int otherOffset) {
+    private LootCondition.Builder halfWithOther(Block plant, DoubleBlockHalf half) {
         return AllOfLootCondition.builder(
                 BlockStatePropertyLootCondition.builder(plant)
                         .properties(StatePredicate.Builder.create().exactMatch(TallPlantBlock.HALF, half)),
                 LocationCheckLootCondition.builder(LocationPredicate.Builder.create().block(BlockPredicate.Builder.create()
                         .blocks(this.registries.getOrThrow(RegistryKeys.BLOCK), plant)
-                        .state(StatePredicate.Builder.create().exactMatch(TallPlantBlock.HALF, half.getOtherHalf()))), new BlockPos(0, otherOffset, 0)));
+                        .state(StatePredicate.Builder.create().exactMatch(TallPlantBlock.HALF, half.getOtherHalf()))), BlockPos.ORIGIN.offset(half.getOppositeDirection())));
     }
 
     public void cobbleDrops(Block stoneBlock, Block cobbledBlock) {

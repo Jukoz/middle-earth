@@ -120,28 +120,29 @@ public class SimpleConfig {
         if( request.file.exists() ) {
             path = path.toRealPath(); // Moving over a link would replace the link
         }
-        Path temporary = path.resolveSibling( path.getFileName() + ".tmp" );
         // Moving would also replace a write protected config
-        if( Files.isWritable( path.getParent() ) && ( !request.file.exists() || Files.isWritable( path ) ) ) {
-            try {
-                Files.writeString( temporary, contents );
-                if( moveOver( temporary, path ) ) {
-                    return;
-                }
-            } finally {
-                Files.deleteIfExists( temporary );
-            }
+        boolean canReplace = Files.isWritable( path.getParent() ) && ( !request.file.exists() || Files.isWritable( path ) );
+        if( canReplace && replaceFile( path, contents ) ) {
+            return;
         }
         // A file mounted on its own can only be written in place
         Files.writeString( path, contents );
     }
 
-    private static boolean moveOver( Path source, Path target ) {
+    // False if the move failed. Throws if the temporary file can't be written, the config must not be touched then
+    private boolean replaceFile( Path path, String contents ) throws IOException {
+        Path temporary = path.resolveSibling( path.getFileName() + ".tmp" );
         try {
-            Files.move( source, target, StandardCopyOption.ATOMIC_MOVE );
-            return true;
-        } catch (IOException e) {
-            return false;
+            Files.writeString( temporary, contents );
+            try {
+                Files.move( temporary, path, StandardCopyOption.ATOMIC_MOVE );
+                return true;
+            } catch (IOException e) {
+                SevenStarsApi.LOGGER.logWarn( "Config '" + request.filename + "' can't be replaced, writing it in place: " + e );
+                return false;
+            }
+        } finally {
+            Files.deleteIfExists( temporary );
         }
     }
 
@@ -303,7 +304,7 @@ public class SimpleConfig {
 
     /**
      * Writes the defaults over the config file and loads them. If that fails
-     * the file and the current values stay.
+     * the current values stay.
      *
      * @return true if the operation was successful
      */

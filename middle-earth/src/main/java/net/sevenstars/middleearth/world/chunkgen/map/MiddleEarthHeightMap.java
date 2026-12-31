@@ -55,35 +55,26 @@ public class MiddleEarthHeightMap {
         if(middleEarthMapRuntime == null) middleEarthMapRuntime = MiddleEarthMapRuntime.getInstance();
 
         Color color = middleEarthMapRuntime.getHeight(xWorld, zWorld);
+        float blue = color.getBlue();
+        float height = color.getRed();
 
-        if(color != null) {
-            float blue = color.getBlue();
-            float height = color.getRed();
-
-            if(blue > 0) { // Water carver
-                MapBasedCustomBiome meBiome = middleEarthMapRuntime.getBiome(xWorld, zWorld);
-                float percentage = (WATER_MAX - blue) / WATER_MAX;
-                percentage = Math.max(0, Math.min(1, percentage));
-                float waterDifference = (float) (meBiome.getWaterHeight() - MapBasedCustomBiome.DEFAULT_WATER_HEIGHT);
-                height -= waterDifference;
-                height *= percentage;
-                height += waterDifference;
-                height -= blue * WATER_MULTIPLIER;
-            }
-            return height;
+        if(blue > 0) { // Water carver
+            MapBasedCustomBiome meBiome = middleEarthMapRuntime.getBiome(xWorld, zWorld);
+            float percentage = (WATER_MAX - blue) / WATER_MAX;
+            percentage = Math.max(0, Math.min(1, percentage));
+            float waterDifference = (float) (meBiome.getWaterHeight() - MapBasedCustomBiome.DEFAULT_WATER_HEIGHT);
+            height -= waterDifference;
+            height *= percentage;
+            height += waterDifference;
+            height -= blue * WATER_MULTIPLIER;
         }
-        return MapBasedBiomePool.defaultBiome.getHeight() * 2.0f;
+        return height;
     }
 
     public static float getImageNoiseModifier(int xWorld, int zWorld) {
         if(middleEarthMapRuntime == null) middleEarthMapRuntime = MiddleEarthMapRuntime.getInstance();
 
-        Color color = middleEarthMapRuntime.getHeight(xWorld, zWorld);
-
-        if(color != null) {
-            return color.getGreen();
-        }
-        return 0.5f;
+        return middleEarthMapRuntime.getHeight(xWorld, zWorld).getGreen();
     }
 
     public static double getPerlinHeight(int x, int z) {

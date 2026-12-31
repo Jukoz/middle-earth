@@ -1,13 +1,16 @@
 package net.sevenstars.middleearth.world.map;
 
-import net.sevenstars.middleearth.utils.resources.FileUtils;
 import net.sevenstars.middleearth.world.biomes.surface.MapBasedBiomePool;
 import net.sevenstars.middleearth.world.biomes.surface.MapBasedCustomBiome;
 import org.joml.Vector2i;
 
+import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 public class MiddleEarthMapRegion {
     public final static int CALC_REGION_SIZE = MiddleEarthMapConfigs.REGION_SIZE * MiddleEarthMapConfigs.PIXEL_WEIGHT;
@@ -28,8 +31,13 @@ public class MiddleEarthMapRegion {
 
     // Throws, or the region would be saved as ocean
     private static BufferedImage loadImage(String path) {
-        BufferedImage image = FileUtils.getInstance().getRunImage(path);
-        if(image == null) throw new IllegalStateException("Couldn't read the map image %s".formatted(path));
+        BufferedImage image;
+        try {
+            image = ImageIO.read(new File(path));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Couldn't read the map image %s".formatted(path), e);
+        }
+        if(image == null) throw new IllegalStateException("The map image %s is not a readable image".formatted(path));
         return image;
     }
 

@@ -19,7 +19,7 @@ public enum ForgeOutput {
         return cost;
     }
 
-    // Starts at 1, the forge screen uses 0 for "nothing chosen"
+    // Starts at 1, 0 is the mode switch button
     public int getId() {
         return ordinal() + 1;
     }

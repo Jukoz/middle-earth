@@ -57,7 +57,7 @@ public class TapperBlock extends HorizontalFacingBlock {
 
     @Override
     protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
-        return null;
+        return createCodec(TapperBlock::new);
     }
 
     @Nullable

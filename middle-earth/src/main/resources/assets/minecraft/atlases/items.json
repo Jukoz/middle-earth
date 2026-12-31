@@ -20,7 +20,11 @@
         "middle-earth:trims/items/armor_plate_trim",
         "middle-earth:trims/items/helmet_plate_trim",
         "middle-earth:trims/items/shield_border_trim",
-        "middle-earth:trims/items/shield_plate_trim"
+        "middle-earth:trims/items/shield_plate_trim",
+        "trims/items/helmet_trim",
+        "trims/items/chestplate_trim",
+        "trims/items/leggings_trim",
+        "trims/items/boots_trim"
       ],
       "palette_key": "trims/color_palettes/trim_palette",
       "permutations": {
@@ -39,29 +43,6 @@
         "gold_darker": "trims/color_palettes/gold_darker",
         "diamond_darker": "trims/color_palettes/diamond_darker",
         "netherite_darker": "trims/color_palettes/netherite_darker",
-        "jade": "middle-earth:trims/color_palettes/jade",
-        "tin": "middle-earth:trims/color_palettes/tin",
-        "lead": "middle-earth:trims/color_palettes/lead",
-        "silver": "middle-earth:trims/color_palettes/silver",
-        "bronze": "middle-earth:trims/color_palettes/bronze",
-        "steel": "middle-earth:trims/color_palettes/steel",
-        "crude": "middle-earth:trims/color_palettes/crude",
-        "burzum_steel": "middle-earth:trims/color_palettes/burzum_steel",
-        "edhel_steel": "middle-earth:trims/color_palettes/edhel_steel",
-        "khazad_steel": "middle-earth:trims/color_palettes/khazad_steel",
-        "mithril": "middle-earth:trims/color_palettes/mithril"
-      }
-    },
-    {
-      "type": "paletted_permutations",
-      "textures": [
-        "trims/items/leggings_trim",
-        "trims/items/chestplate_trim",
-        "trims/items/helmet_trim",
-        "trims/items/boots_trim"
-      ],
-      "palette_key": "trims/color_palettes/trim_palette",
-      "permutations": {
         "jade": "middle-earth:trims/color_palettes/jade",
         "tin": "middle-earth:trims/color_palettes/tin",
         "lead": "middle-earth:trims/color_palettes/lead",

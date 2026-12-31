@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.resources.datas.races;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
@@ -44,13 +45,19 @@ public class RaceUtil {
     }
 
     private static void applyAttributes(PlayerEntity player, Race race) {
-        if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld()) || ServerConfigME.ENABLE_KEEP_RACE_ON_DIMENSION_SWAP)
+        if(countsIn(player.getEntityWorld()))
             race.applyPlayerAttributes(player);
+    }
+
+    public static boolean countsIn(World world) {
+        return ServerConfigME.ENABLE_KEEP_RACE_ON_DIMENSION_SWAP || DimensionRegistryME.isInMiddleEarth(world);
     }
 
     // Up to 1.1.0-1.21.11-xper, clearing a faction left the race's attributes on the player
     public static void resetClearedRace(ServerPlayerEntity player) {
-        if(player.addCommandTag(RESET_CLEARED_RACE) && StateSaverAndLoader.getPlayerState(player).getRace() == null)
+        if(!player.addCommandTag(RESET_CLEARED_RACE))
+            return;
+        if(StateSaverAndLoader.getPlayerState(player).getRace() == null)
             reset(player);
     }
 

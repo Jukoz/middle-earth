@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.item.items;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -12,7 +11,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.ResourceItemsME;
-import net.sevenstars.middleearth.network.packets.client2server.PacketOnboardingRequest;
+import net.sevenstars.middleearth.network.packets.server2client.PacketOnboardingResult;
 
 public class StarlightPhialItem extends Item {
     public StarlightPhialItem(Settings settings) {
@@ -21,9 +20,8 @@ public class StarlightPhialItem extends Item {
 
     @Override
     public ActionResult use(World world, PlayerEntity player, Hand hand) {
-        if(world.isClient()){
-            ClientPlayNetworking.send(new PacketOnboardingRequest());
-        }
+        if(player instanceof ServerPlayerEntity serverPlayer)
+            PacketOnboardingResult.send(serverPlayer);
         return ActionResult.SUCCESS;
     }
 
@@ -39,7 +37,7 @@ public class StarlightPhialItem extends Item {
     public static void consumeHeld(PlayerEntity player) {
         for(Hand hand : Hand.values()) {
             ItemStack stack = player.getStackInHand(hand);
-            if(stack.getItem() instanceof StarlightPhialItem) {
+            if(stack.isOf(ResourceItemsME.STARLIGHT_PHIAL)) {
                 stack.decrementUnlessCreative(1, player);
                 return;
             }
