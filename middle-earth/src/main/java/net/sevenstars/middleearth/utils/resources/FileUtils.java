@@ -37,14 +37,16 @@ public class FileUtils {
         this.classLoader = classLoader;
     }
 
-    @Nullable
+    // The mod can't run without its bundled images
     public BufferedImage getResourceImage(String path) {
+        BufferedImage image;
         try{
-            return ImageUtils.fetchResourceImage(path);
-        } catch (IOException e) {
-            MiddleEarth.LOGGER.logError("Couldn't read the image %s.".formatted(path), e);
-            return null;
+            image = ImageUtils.fetchResourceImage(path);
+        } catch (IOException | IllegalArgumentException e) { // IllegalArgumentException when the file is missing
+            throw new IllegalStateException("Couldn't read the image %s".formatted(path), e);
         }
+        if(image == null) throw new IllegalStateException("%s is not a readable image".formatted(path));
+        return image;
     }
 
     @Nullable

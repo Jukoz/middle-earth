@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.smithing.block.forge;
 import org.jetbrains.annotations.Nullable;
 
 public enum ForgeOutput {
+    // Cheapest first, the forge screen relies on it
     NUGGET(16),
     INGOT(144),
     ROD(288),

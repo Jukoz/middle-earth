@@ -2,11 +2,8 @@ package net.sevenstars.middleearth.resources.persistent_datas;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldProperties;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -15,7 +12,6 @@ import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
 
 public class PlayerDataService {
@@ -77,29 +73,7 @@ public class PlayerDataService {
     public static BlockPos getOrigin(ServerPlayerEntity player){
         return getPlayerData(player).getOriginPos();
     }
-    public static BlockPos getOriginOrDefault(ServerPlayerEntity player){
-        BlockPos origin = getOrigin(player);
-        return origin != null ? origin : getDefaultOrigin(player);
-    }
-    // Where returning to the overworld takes them
-    public static void saveOrigin(ServerPlayerEntity player) {
-        if(DimensionRegistryME.isInOverworld(player.getEntityWorld()))
-            setOverworldOrigin(player, player.getBlockPos());
-    }
     public static void setOverworldOrigin(ServerPlayerEntity player, BlockPos pos) {
         getPlayerData(player).assignNewOrigin(pos);
-    }
-    public static BlockPos resetOrigin(ServerPlayerEntity player) {
-        BlockPos newOrigin = getDefaultOrigin(player);
-        setOverworldOrigin(player, newOrigin);
-        return newOrigin;
-    }
-    private static BlockPos getDefaultOrigin(ServerPlayerEntity player){
-        ServerWorld overworld = player.getEntityWorld().getServer().getOverworld();
-        WorldProperties.SpawnPoint worldSpawn = overworld.getSpawnPoint();
-        if(worldSpawn.getDimension().equals(World.OVERWORLD))
-            return worldSpawn.getPos();
-        // Starts in the air, so a cave at that spot isn't used
-        return DimensionRegistryME.findFreeSpawnPos(overworld, BlockPos.ORIGIN.withY(overworld.getTopYInclusive()));
     }
 }

@@ -22,6 +22,7 @@ import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -66,7 +67,6 @@ public class FactionUtil {
 
     // From the faction screen, which has checked that they may choose this
     public static void chooseFaction(ServerPlayerEntity player, Faction faction, SpawnData spawn, @Nullable Race race) {
-        World world = player.getEntityWorld();
         boolean sameFaction = isInFaction(player, faction);
         boolean unchanged = sameFaction && spawn.equals(PlayerDataService.getPlayerSpawnData(player))
                 && (race == null || race.equals(PlayerDataService.getPlayerRace(player)));
@@ -164,38 +164,39 @@ public class FactionUtil {
             throw new NoFactionException();
         PlayerDataService.clearPlayerData(player);
         RaceUtil.reset(player);
-        if(ServerConfigME.ENABLE_SPAWN_OVERRIDE && DimensionRegistryME.hasForcedRespawnIn(player, DimensionRegistryME.ME_WORLD_KEY))
+        if(ServerConfigME.ENABLE_SPAWN_OVERRIDE && PlayerTravel.hasForcedRespawnIn(player, DimensionRegistryME.ME_WORLD_KEY))
             player.setSpawnPoint(null, false);
         faction.getLeaveCommands().ifPresent(commands -> CommandUtils.sendAllCommands(player, commands));
         sendTitle(player, faction, "event.%s.leave.faction.title");
     }
 
-    // Returns where the player landed, or null if they have no faction spawn
-    @Nullable
-    public static BlockPos teleportToFactionSpawn(ServerPlayerEntity player) {
+    // False if they have no faction spawn
+    public static boolean teleportToFactionSpawn(ServerPlayerEntity player) {
         SpawnData spawn = PlayerDataService.getPlayerSpawnData(player);
-        return spawn == null ? null : teleportToSpawn(player, spawn.getBlockPos());
+        if(spawn == null) return false;
+        teleportToSpawn(player, spawn.getBlockPos());
+        return true;
     }
 
     // Returns where the player landed
     public static BlockPos teleportToSpawn(ServerPlayerEntity player, BlockPos spawnPos) {
         BlockPos landing = storeRespawnLanding(player, spawnPos);
-        DimensionRegistryME.teleportPlayerToMe(player, landing.toBottomCenterPos());
+        PlayerTravel.teleportPlayerToMe(player, landing.toBottomCenterPos());
         return landing;
     }
 
     // For a new faction or spawn, a bed is only replaced while they are in Middle-earth
     private static void followFactionSpawn(ServerPlayerEntity player, SpawnData spawn) {
         if(!ServerConfigME.ENABLE_SPAWN_OVERRIDE) return;
-        if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld()) || DimensionRegistryME.hasForcedRespawnIn(player, DimensionRegistryME.ME_WORLD_KEY))
-            DimensionRegistryME.setRespawnPoint(player, findLanding(player, spawn.getBlockPos()));
+        if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld()) || PlayerTravel.hasForcedRespawnIn(player, DimensionRegistryME.ME_WORLD_KEY))
+            PlayerTravel.setRespawnPoint(player, findLanding(player, spawn.getBlockPos()));
     }
 
     // Returns the landing even when the config keeps it from being stored
     public static BlockPos storeRespawnLanding(ServerPlayerEntity player, BlockPos spawnPos) {
         BlockPos landing = findLanding(player, spawnPos);
         if(ServerConfigME.ENABLE_SPAWN_OVERRIDE)
-            DimensionRegistryME.setRespawnPoint(player, landing);
+            PlayerTravel.setRespawnPoint(player, landing);
         return landing;
     }
 
@@ -210,7 +211,7 @@ public class FactionUtil {
         if(spawn == null)
             return null;
         BlockPos landing = findLanding(target, spawn.getBlockPos());
-        DimensionRegistryME.teleportPlayerToMe(target, landing.toBottomCenterPos());
+        PlayerTravel.teleportPlayerToMe(target, landing.toBottomCenterPos());
         return landing;
     }
 }

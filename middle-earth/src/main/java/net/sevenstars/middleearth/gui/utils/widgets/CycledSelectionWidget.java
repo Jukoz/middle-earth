@@ -43,7 +43,7 @@ public class CycledSelectionWidget extends CustomWidget {
         return List.of(buttonLeft, buttonRight);
     }
 
-    public void show(MutableText text, boolean canCycle){
+    public void show(@Nullable MutableText text, boolean canCycle){
         shouldDisplay = true;
         setText(text);
         enableArrows(canCycle);
@@ -54,12 +54,12 @@ public class CycledSelectionWidget extends CustomWidget {
         enableArrows(false);
     }
 
-    public void enableArrows(boolean activate){
+    private void enableArrows(boolean activate){
         this.buttonLeft.active = activate;
         this.buttonRight.active = activate;
     }
 
-    public void setText(@Nullable MutableText text){
+    private void setText(@Nullable MutableText text){
         this.text = text == null ? Text.translatable("ui." + MiddleEarth.MOD_ID + ".selection.none") : text;
         buttonLeft.setMessage(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.previous_option", this.text));
         buttonRight.setMessage(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.next_option", this.text));

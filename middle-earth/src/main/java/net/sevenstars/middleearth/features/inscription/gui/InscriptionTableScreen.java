@@ -122,8 +122,8 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         }
 
         this.confirmationButton = new WidgetArrowButtonPage(i + 204, j + 50, button -> {
-            if (button instanceof WidgetArrowButtonPage && this.offer != null){
-                ClientPlayNetworking.send(new InscriptionConfirmationPacket(this.offer.enchantment(), this.offer.level()));
+            if (this.offer != null){
+                ClientPlayNetworking.send(new InscriptionConfirmationPacket(this.offer));
                 this.enchantText = Text.of(this.offer.enchantment().value().description().getString());
             }
         });

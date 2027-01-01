@@ -20,15 +20,17 @@ import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
 import static net.sevenstars.middleearth.commands.CommandUtils.ifAlive;
-import static net.sevenstars.middleearth.commands.CommandUtils.message;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendChanged;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendSuccess;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
 
 public class CommandSpawn {
     private static final String SPAWN_BASE_COMMAND = "spawn";
@@ -69,22 +71,9 @@ public class CommandSpawn {
                         .executes(forPlayer(ifAlive(CommandSpawn::teleportToSpawn)))));
     }
 
-    // A named player hears about it too
-    private static int sendChanged(ServerCommandSource source, CommandTarget target, String key, Object... args) {
-        source.sendMessage(message(ColorsME.SUCCESS, target, key, args));
-        if(target.named())
-            target.player().sendMessage(message(ColorsME.SUCCESS, new CommandTarget(target.player(), false), key, args));
-        return 1;
-    }
-
     static int sendSpawnSet(ServerCommandSource source, CommandTarget target) {
         SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player());
         return sendSpawnChanged(source, target, "set.spawn.middle_earth.success", spawn.getFullName(), spawn.getBlockPos());
-    }
-
-    private static int sendWarning(ServerCommandSource source, CommandTarget target, String key, Object... args) {
-        source.sendMessage(message(ColorsME.WARNING, target, key, args));
-        return 0;
     }
 
     private static int sendSpawnChanged(ServerCommandSource source, CommandTarget target, String key, Text name, BlockPos pos) {
@@ -93,9 +82,8 @@ public class CommandSpawn {
 
     // region Getters
     private static int getOverworldSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        BlockPos pos = PlayerDataService.getOriginOrDefault(target.player());
-        context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "get.spawn.overworld.success", pos.getX(), pos.getY(), pos.getZ()));
-        return 1;
+        BlockPos pos = PlayerTravel.getOriginOrDefault(target.player());
+        return sendSuccess(context.getSource(), target, "get.spawn.overworld.success", pos.getX(), pos.getY(), pos.getZ());
     }
 
     private static int getMiddleEarthSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
@@ -103,8 +91,7 @@ public class CommandSpawn {
         if(spawn == null)
             return sendWarning(context.getSource(), target, "get.spawn.middle_earth.no_spawn");
         BlockPos pos = spawn.getBlockPos();
-        context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "get.spawn.middle_earth.success", spawn.getFullName(), pos.getX(), pos.getY(), pos.getZ()));
-        return 1;
+        return sendSuccess(context.getSource(), target, "get.spawn.middle_earth.success", spawn.getFullName(), pos.getX(), pos.getY(), pos.getZ());
     }
     // endregion
 
@@ -124,15 +111,15 @@ public class CommandSpawn {
         if(!PlayerDataService.hasFaction(player))
             return sendWarning(context.getSource(), target, "set.spawn.middle_earth.no_faction");
         if(!FactionUtil.setSpawn(player, spawnId))
-            return sendWarning(context.getSource(), new CommandTarget(player, false), "set.spawn.middle_earth.no_spawn_found", spawnId.toString());
+            return sendWarning(context.getSource(), "set.spawn.middle_earth.no_spawn_found", spawnId.toString());
         return sendSpawnSet(context.getSource(), target);
     }
     // endregion
 
     // region Resets
     private static int resetOverworldSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        BlockPos pos = PlayerDataService.resetOrigin(target.player());
-        if(DimensionRegistryME.hasForcedRespawnIn(target.player(), World.OVERWORLD))
+        BlockPos pos = PlayerTravel.resetOrigin(target.player());
+        if(PlayerTravel.hasForcedRespawnIn(target.player(), World.OVERWORLD))
             target.player().setSpawnPoint(null, false);
         return sendChanged(context.getSource(), target, "reset.spawn.overworld.success", pos.getX(), pos.getY(), pos.getZ());
     }
@@ -159,7 +146,7 @@ public class CommandSpawn {
     }
 
     private static int teleportToOverworldSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        DimensionRegistryME.teleportPlayerToOverworld(target.player());
+        PlayerTravel.teleportPlayerToOverworld(target.player());
         BlockPos pos = target.player().getBlockPos();
         return sendChanged(context.getSource(), target, "teleport.spawn.overworld.success", pos.getX(), pos.getY(), pos.getZ());
     }

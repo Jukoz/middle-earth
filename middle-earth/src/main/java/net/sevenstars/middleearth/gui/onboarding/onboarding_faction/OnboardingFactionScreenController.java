@@ -11,6 +11,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
@@ -25,6 +26,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler
 import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
 import org.joml.Vector3i;
@@ -107,16 +109,18 @@ public class OnboardingFactionScreenController {
             if(!found.isEmpty())
                 factions.put(dispositionType, found);
         }
+        if(factions.isEmpty())
+            MiddleEarth.LOGGER.logError("There is no faction to join, the faction screen can't open.");
 
         this.searchBarResults = fetchAllPossibleSearchBarResults();
     }
 
     private void updateScreenInformation() {
         updateWidgets();
-        updateNpcPreview();
+        randomizeNpc();
     }
 
-    // The person in the preview stays, updating it picks another one
+    // The person in the preview stays
     public void updateWidgets() {
         this.screen.elements.factionName = (selectedFaction.tryGetShortName()).formatted(Formatting.BOLD).formatted(Formatting.DARK_GRAY);
         if(this.selectedSubfaction != null)
@@ -169,22 +173,14 @@ public class OnboardingFactionScreenController {
         return selectedSubfaction != null ? selectedSubfaction : selectedFaction;
     }
 
+    // Wraps around at both ends
+    private static <T> int step(List<T> options, T current, int difference){
+        return Math.floorMod(options.indexOf(current) + difference, options.size());
+    }
+
     public void updateDisposition(int indexDifference){
-        if(factions.keySet().size() == 1) return; // Doesn't change anything
-
-        int currentDispositionIndex = selectedDispositionType.ordinal();
-        for(int i = 0; i < factions.keySet().size(); i++){
-            if(factions.keySet().stream().toList().get(i) == selectedDispositionType)
-                currentDispositionIndex = i;
-        }
-        currentDispositionIndex += indexDifference;
-
-        if(currentDispositionIndex < 0)
-            currentDispositionIndex = factions.keySet().size() - 1;
-        if(currentDispositionIndex >= factions.keySet().size())
-            currentDispositionIndex = 0;
-
-        setDisposition(factions.keySet().stream().toList().get(currentDispositionIndex));
+        List<DispositionType> dispositions = List.copyOf(factions.keySet());
+        setDisposition(dispositions.get(step(dispositions, selectedDispositionType, indexDifference)));
         updateScreenInformation();
     }
 
@@ -194,20 +190,7 @@ public class OnboardingFactionScreenController {
     }
 
     public void updateFaction(int indexDifference){
-        int factionListSize = factions.get(selectedDispositionType).size();
-        if(factionListSize == 1) return; // Doesn't change anything
-
-        int currentFactionIndex = factions.get(selectedDispositionType).indexOf(selectedFaction);
-
-        currentFactionIndex += indexDifference;
-
-        if(currentFactionIndex < 0)
-            currentFactionIndex = factionListSize - 1;
-        if(currentFactionIndex >= factionListSize)
-            currentFactionIndex = 0;
-
-        setFaction(currentFactionIndex);
-
+        setFaction(step(factions.get(selectedDispositionType), selectedFaction, indexDifference));
         updateScreenInformation();
     }
 
@@ -217,22 +200,7 @@ public class OnboardingFactionScreenController {
     }
 
     public void updateSubfaction(int indexDifference){
-        int subfactionListSize =  selectedFaction.getSubFactions().size();
-        if(subfactionListSize == 1){
-            return; // Doesn't change anything
-        }
-
-        int currentSubfactionIndex = (selectedSubfaction == null) ? 0
-            : selectedFaction.getSubFactions().indexOf(selectedSubfaction.getId());
-
-        currentSubfactionIndex += indexDifference;
-
-        if(currentSubfactionIndex < 0)
-            currentSubfactionIndex = subfactionListSize - 1;
-        if(currentSubfactionIndex >= subfactionListSize)
-            currentSubfactionIndex = 0;
-
-        setSubfaction(currentSubfactionIndex);
+        setSubfaction(step(selectedFaction.getSubFactions(), selectedSubfaction.getId(), indexDifference));
         updateScreenInformation();
     }
 
@@ -244,19 +212,7 @@ public class OnboardingFactionScreenController {
     }
 
     public void updateRace(int indexDifference){
-        List<Race> raceList = getCurrentFaction().getRaces(world);
-        int currentRaceIndex = (selectedRace == null) ? 0
-                : raceList.indexOf(selectedRace);
-
-        currentRaceIndex += indexDifference;
-
-        if(currentRaceIndex < 0)
-            currentRaceIndex = raceList.size() - 1;
-        if(currentRaceIndex >= raceList.size())
-            currentRaceIndex = 0;
-
-        setRace(currentRaceIndex);
-
+        setRace(step(getCurrentFaction().getRaces(world), selectedRace, indexDifference));
         updateScreenInformation();
     }
 
@@ -265,7 +221,7 @@ public class OnboardingFactionScreenController {
         selectedRace = index < races.size() ? races.get(index) : null;
     }
 
-    private void updateNpcPreview(){
+    public void randomizeNpc(){
         var idList = getCurrentFaction().getAllNpcDatas().values().stream().flatMap(List::stream).toList();
 
         // filter list by race
@@ -295,18 +251,7 @@ public class OnboardingFactionScreenController {
     }
 
     public void updateSpawnPoint(int indexDifference){
-        List<SpawnData> spawnDataList = getCurrentFaction().getSpawnData().getSpawnList();
-        int currentSpawnPointIndex = (selectedSpawn == null) ? 0
-                : spawnDataList.indexOf(selectedSpawn);
-
-        currentSpawnPointIndex += indexDifference;
-
-        if(currentSpawnPointIndex < 0)
-            currentSpawnPointIndex = spawnDataList.size() - 1;
-        if(currentSpawnPointIndex >= spawnDataList.size())
-            currentSpawnPointIndex = 0;
-
-        selectSpawnPoint(currentSpawnPointIndex);
+        selectSpawnPoint(step(getCurrentFaction().getSpawnData().getSpawnList(), selectedSpawn, indexDifference));
     }
 
     public void selectSpawnPoint(int index){
@@ -334,10 +279,6 @@ public class OnboardingFactionScreenController {
             Vector2i point = new Vector2i(position.x, position.z);
             screen.elements.mapWidget.moveTo(point, new Vector2d(3.5, 45.0));
         }
-    }
-
-    public void randomizeNpc(){
-        updateNpcPreview();
     }
 
     public void randomizeAll(){
@@ -409,34 +350,26 @@ public class OnboardingFactionScreenController {
 
     private SearchBarResult getSearchBarResult(Faction faction) {
         MutableText text = faction.tryGetShortName();
-        Identifier factionId = faction.getId();
         SearchBarResultType type = SearchBarResultType.NORMAL;
-        return new SearchBarResult(text, factionId, type, button -> selectFactionByIdentifier(factionId, null));
+        return new SearchBarResult(text, faction.getId(), type, button -> selectFaction(faction, null));
     }
 
     private SearchBarResult getSearchBarResult(Faction faction, Faction subfaction) {
         MutableText text = subfaction.tryGetShortName();
-        Identifier factionId = faction.getId();
-        Identifier subfactionId = subfaction.getId();
         SearchBarResultType type = SearchBarResultType.SUB;
-        return new SearchBarResult(text, subfactionId, type, button -> selectFactionByIdentifier(factionId, subfactionId));
+        return new SearchBarResult(text, subfaction.getId(), type, button -> selectFaction(faction, subfaction));
     }
 
     public List<SearchBarResult> getAllSearchBarResults(){
         return searchBarResults;
     }
 
-    public void selectFactionByIdentifier(Identifier factionId, Identifier subfactionId){
-        try{
-            Faction faction = FactionLookup.getFactionById(world, factionId);
-            selectedDispositionType = faction.getDisposition();
-            setFaction(factions.get(selectedDispositionType).indexOf(faction));
-            if(subfactionId != null){
-                setSubfaction(selectedFaction.getSubFactions().indexOf(subfactionId));
-            }
-            updateScreenInformation();
-        } catch (FactionIdentifierException ignored){
-        }
+    private void selectFaction(Faction faction, @Nullable Faction subfaction){
+        selectedDispositionType = faction.getDisposition();
+        setFaction(factions.get(selectedDispositionType).indexOf(faction));
+        if(subfaction != null)
+            setSubfaction(selectedFaction.getSubFactions().indexOf(subfaction.getId()));
+        updateScreenInformation();
     }
 
     public void tick() {

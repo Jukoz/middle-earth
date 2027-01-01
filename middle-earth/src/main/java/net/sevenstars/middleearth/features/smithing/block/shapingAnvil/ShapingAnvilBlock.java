@@ -72,7 +72,7 @@ public class ShapingAnvilBlock extends BlockWithEntity {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         return world instanceof ServerWorld serverWorld ? validateTicker(type, this.blockEntityType.get(),
-                (tickedWorld, pos, tickedState, entity) -> ShapingAnvilBlockEntity.tick(serverWorld, pos, tickedState, entity)) : null;
+                (tickedWorld, pos, tickedState, entity) -> entity.tick(serverWorld)) : null;
     }
 
     @Override

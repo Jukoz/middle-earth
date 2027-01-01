@@ -8,19 +8,22 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.task.MultiTickTask;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.loot.LootTable;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.rule.GameRules;
+import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
 import net.sevenstars.of_beasts_and_wild_things.entity.pheasant.PheasantEntity;
 
 public class DigInDirtTask extends MultiTickTask<PheasantEntity> {
+    private static final RegistryKey<LootTable> DIGGING_LOOT = RegistryKey.of(RegistryKeys.LOOT_TABLE, OfBeastsAndWildThings.id("gameplay/pheasant_digging"));
+
     public DigInDirtTask() {
         super(ImmutableMap.of(
                 MemoryModuleType.WALK_TARGET, MemoryModuleState.VALUE_ABSENT,
@@ -63,7 +66,8 @@ public class DigInDirtTask extends MultiTickTask<PheasantEntity> {
         if(world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
             BlockPos ground = entity.getBlockPos().down();
             if(world.getBlockState(ground).isOf(Blocks.ROOTED_DIRT)) {
-                world.spawnEntity(new ItemEntity(world, entity.getX() + entity.getRotationVector().getX() * 0.3F, entity.getY(), entity.getZ() + entity.getRotationVector().getZ() * 0.3F, rollLoot(entity.getRandom())));
+                entity.forEachGiftedItem(world, DIGGING_LOOT, (lootWorld, stack) -> lootWorld.spawnEntity(
+                        new ItemEntity(lootWorld, entity.getX() + entity.getRotationVector().getX() * 0.3F, entity.getY(), entity.getZ() + entity.getRotationVector().getZ() * 0.3F, stack)));
                 world.setBlockState(ground, Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
             } else if(world.getBlockState(ground).isOf(Blocks.COARSE_DIRT)) {
                 world.setBlockState(ground, Blocks.ROOTED_DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
@@ -72,22 +76,5 @@ public class DigInDirtTask extends MultiTickTask<PheasantEntity> {
 
         // Set cooldown to 3000t = 2min30s
         entity.getBrain().remember(MemoryModuleType.LONG_JUMP_COOLING_DOWN, 3000);
-    }
-
-    private static ItemStack rollLoot(Random random) {
-        double d = random.nextDouble();
-        if(d <= 0.5) {
-            return new ItemStack(Items.STICK);
-        }
-        if(d <= 0.65) {
-            return new ItemStack(Items.WHEAT_SEEDS);
-        }
-        if(d <= 0.8) {
-            return new ItemStack(Items.BEETROOT_SEEDS);
-        }
-        if(d <= 0.9) {
-            return new ItemStack(Items.PUMPKIN_SEEDS);
-        }
-        return new ItemStack(Items.MELON_SEEDS);
     }
 }

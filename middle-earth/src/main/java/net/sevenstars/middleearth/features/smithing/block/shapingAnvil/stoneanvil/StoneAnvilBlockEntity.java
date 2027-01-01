@@ -24,6 +24,7 @@ public class StoneAnvilBlockEntity extends ShapingAnvilBlockEntity {
     @Override
     protected boolean canShape(ItemStack input) {
         RegistryKey<ArmorTrimMaterial> material = getMaterial(input);
+        // Unknown metal is allowed
         if (material == null) return true;
         return material.equals(MetalTypes.BRONZE.getTrimMaterial()) ||
                 material.equals(MetalTypes.CRUDE.getTrimMaterial()) ||

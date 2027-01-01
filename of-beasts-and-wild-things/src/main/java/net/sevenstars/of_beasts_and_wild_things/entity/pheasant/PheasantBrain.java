@@ -39,8 +39,6 @@ public class PheasantBrain {
 
     private static void addCoreActivities(Brain<PheasantEntity> brain) {
         brain.forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        // Saved mid-flight, nothing would clear it after loading
-        brain.forget(MemoryModuleType.IS_PANICKING);
         brain.setTaskList(Activity.CORE, 0, ImmutableList.of(new StayAboveWaterTask<>(0.8F), new MoveToTargetTask(), new TickCooldownTask(MemoryModuleType.LONG_JUMP_COOLING_DOWN)));
     }
 
@@ -48,7 +46,7 @@ public class PheasantBrain {
         brain.setTaskList(Activity.IDLE, ImmutableList.of(
                 Pair.of(0, new FleeFromEntityTask<PheasantEntity>(ImmutableList.of(PlayerEntity.class), 5, 2.5f)),
                 Pair.of(1, new RandomTask<>(ImmutableMap.of(MemoryModuleType.IS_PANICKING, MemoryModuleState.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryModuleState.VALUE_ABSENT, MemoryModuleType.LONG_JUMP_COOLING_DOWN, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
-                        Pair.of(MoveTowardsBlockTask.create(1.0F, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT), 5),
+                        Pair.of(MoveTowardsBlockTask.create(1.0F, state -> state.isOf(Blocks.ROOTED_DIRT), state -> state.isOf(Blocks.COARSE_DIRT)), 5),
                         Pair.of(new DigInDirtTask(), 5),
                         Pair.of(StrollTask.create(1.0F), 1),
                         Pair.of(new WaitTask(60, 100), 1)

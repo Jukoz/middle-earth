@@ -1,6 +1,5 @@
 package net.sevenstars.middleearth.features.smithing.gui.shapinganvil;
 
-import net.sevenstars.middleearth.features.smithing.SmithingRecipes;
 import net.sevenstars.middleearth.features.smithing.SmithingScreenHandlers;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -11,15 +10,15 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.recipe.ServerRecipeManager;
-import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
+import net.sevenstars.middleearth.features.smithing.recipe.AnvilShapingRecipe;
 
 import java.util.List;
 
@@ -93,10 +92,8 @@ public class ShapingAnvilScreenHandler extends ScreenHandler {
 
     private void updateStack() {
         ItemStack input = this.inventory.getStack(0);
-        if (!this.world.isClient()){
-            ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
-            this.setOutputs(input.getItem(), serverRecipeManager.getAllMatches(SmithingRecipes.ANVIL_SHAPING, new SingleStackRecipeInput(input), this.world)
-                    .map(recipe -> recipe.value().getOutput()).toList());
+        if (this.world instanceof ServerWorld serverWorld){
+            this.setOutputs(input.getItem(), AnvilShapingRecipe.findAll(serverWorld, input).stream().map(recipe -> recipe.value().getOutput()).toList());
             ServerPlayNetworking.send((ServerPlayerEntity) player, new ShapingAnvilRecipePacket(this.outputsInput, this.outputs));
         }
     }

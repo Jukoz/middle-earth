@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
@@ -39,8 +38,6 @@ public class DeerBrain {
 
     private static void addCoreActivities(Brain<DeerEntity> brain) {
         brain.forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        // Saved mid-flight, nothing would clear it after loading
-        brain.forget(MemoryModuleType.IS_PANICKING);
         brain.setTaskList(Activity.CORE, 0, ImmutableList.of(new StayAboveWaterTask<>(0.8F), new MoveToTargetTask(), new TickCooldownTask(MemoryModuleType.LONG_JUMP_COOLING_DOWN)));
     }
 
@@ -48,7 +45,7 @@ public class DeerBrain {
         brain.setTaskList(Activity.IDLE, ImmutableList.of(
                 Pair.of(0, new FleeFromEntityTask<DeerEntity>(ImmutableList.of(PlayerEntity.class), 5, 1.5F)),
                 Pair.of(1, new RandomTask<>(ImmutableMap.of(MemoryModuleType.IS_PANICKING, MemoryModuleState.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryModuleState.VALUE_ABSENT, MemoryModuleType.LONG_JUMP_COOLING_DOWN, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
-                        Pair.of(MoveTowardsBlockTask.create(1.0F, Blocks.SWEET_BERRY_BUSH), 5),
+                        Pair.of(MoveTowardsBlockTask.create(1.0F, EatBerriesTask::isRipeBush), 5),
                         Pair.of(new EatBerriesTask(), 5),
                         Pair.of(StrollTask.create(1.0F), 1),
                         Pair.of(new WaitTask(60, 100), 1)

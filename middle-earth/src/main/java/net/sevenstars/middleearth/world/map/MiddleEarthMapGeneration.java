@@ -159,10 +159,6 @@ public class MiddleEarthMapGeneration {
     private BufferedImage getInitialImage(){
         MiddleEarth.LOGGER.logInfoMsg("Validating ORIGINAL image existence;");
         BufferedImage initialImage = fileUtils.getResourceImage(MiddleEarthMapConfigs.INITIAL_IMAGE);
-        if(initialImage == null){
-            MiddleEarth.LOGGER.logError("Initial map image couldn't be found!");
-            return null;
-        }
         MiddleEarth.LOGGER.logInfoMsg("Validating ORIGINAL image size;");
         if(initialImage.getWidth() % MiddleEarthMapConfigs.REGION_SIZE != 0 || initialImage.getHeight() % MiddleEarthMapConfigs.REGION_SIZE != 0){
             MiddleEarth.LOGGER.logError("Initial map image has the wrong size!");

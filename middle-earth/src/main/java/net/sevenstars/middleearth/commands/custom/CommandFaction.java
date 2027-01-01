@@ -30,9 +30,10 @@ import org.jetbrains.annotations.Nullable;
 
 import static net.minecraft.server.command.CommandManager.*;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
-import static net.sevenstars.middleearth.commands.CommandUtils.message;
 import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
 import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendSuccess;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
 
 public class CommandFaction {
     public static String FACTION_BASE_COMMAND = "faction";
@@ -84,6 +85,7 @@ public class CommandFaction {
         } catch (FactionIdentifierException e){
             return bannerError(source, "fail_id", factionIdentifier);
         } catch (Exception e){
+            MiddleEarth.LOGGER.logError("Couldn't make the banner of %s.".formatted(factionIdentifier), e);
             return bannerError(source, "fail_error", factionIdentifier);
         }
         return 1;
@@ -97,19 +99,15 @@ public class CommandFaction {
 
     private static int getFaction(CommandContext<ServerCommandSource> context, CommandTarget target) {
         Faction faction = PlayerDataService.getPlayerFaction(target.player());
-        if(faction == null) {
-            context.getSource().sendMessage(message(ColorsME.WARNING, target, "get.faction.no_faction"));
-            return 0;
-        }
-        context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "get.faction.success", faction.getFullName()));
-        return 1;
+        if(faction == null)
+            return sendWarning(context.getSource(), target, "get.faction.no_faction");
+        return sendSuccess(context.getSource(), target, "get.faction.success", faction.getFullName());
     }
 
     private static int clearFaction(CommandContext<ServerCommandSource> context, CommandTarget target) {
         try {
             FactionUtil.clearFaction(target.player());
-            context.getSource().sendMessage(message(ColorsME.SUCCESS, target, "clear.faction.success"));
-            return 1;
+            return sendSuccess(context.getSource(), target, "clear.faction.success");
         } catch (NoFactionException e) {
             return sendError(context.getSource(), target.named()
                     ? Text.translatable(NoFactionException.KEY_TARGET, target.player().getName())

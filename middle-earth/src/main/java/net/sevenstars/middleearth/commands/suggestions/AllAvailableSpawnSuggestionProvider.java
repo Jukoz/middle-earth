@@ -16,10 +16,8 @@ import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
-import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -51,14 +49,6 @@ public class AllAvailableSpawnSuggestionProvider implements SuggestionProvider<S
         }
 
         // Return all faction spawns
-        List<Identifier> candidates = new ArrayList<>();
-        List<Faction> allFactions = FactionLookup.getAllJoinableFaction(context.getSource().getWorld());
-        for(Faction joinableFaction : allFactions){
-            SpawnDataHandler spawnDataHandler = joinableFaction.getSpawnData();
-            if(spawnDataHandler != null){
-                candidates.addAll(spawnDataHandler.getAllSpawnIdentifiers());
-            }
-        }
-        return candidates;
+        return SuggestionUtil.getSpawnIds(FactionLookup.getAllJoinableFaction(context.getSource().getWorld()));
     }
 }

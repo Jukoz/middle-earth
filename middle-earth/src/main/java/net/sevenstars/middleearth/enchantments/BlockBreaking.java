@@ -27,7 +27,7 @@ public class BlockBreaking {
             float hardness = mined.getBlock().getHardness();
             for (BlockPos pos : positions) {
                 // The mined block only drops after this, so it needs the last use
-                if (breaksNextBlock(stack)) {
+                if (wouldBreak(stack)) {
                     return;
                 }
                 breakAndDamage(serverPlayer, pos, stack, hardness);
@@ -35,7 +35,7 @@ public class BlockBreaking {
         }
     }
 
-    private static boolean breaksNextBlock(ItemStack stack) {
+    private static boolean wouldBreak(ItemStack stack) {
         ToolComponent tool = stack.get(DataComponentTypes.TOOL);
         return tool != null && stack.isDamageable() && stack.getMaxDamage() - stack.getDamage() <= tool.damagePerBlock();
     }

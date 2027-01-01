@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.features.storage.block.sack;
 
 import net.sevenstars.middleearth.features.storage.StorageBlockEntities;
 
-import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
@@ -153,6 +152,6 @@ public class SackBlockEntity extends LootableContainerBlockEntity implements Sid
     }
 
     void setOpen(BlockState state, boolean open) {
-        this.world.setBlockState(this.getPos(), (BlockState)state.with(BarrelBlock.OPEN, open), Block.NOTIFY_ALL);
+        this.world.setBlockState(this.getPos(), state.with(SackBlock.OPEN, open), Block.NOTIFY_ALL);
     }
 }

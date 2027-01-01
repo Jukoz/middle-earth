@@ -4,7 +4,6 @@ import net.sevenstars.middleearth.features.artisan.ArtisanBlocks;
 import net.sevenstars.middleearth.features.artisan.ArtisanScreenHandlers;
 
 import com.google.common.collect.Lists;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.screen.*;
@@ -12,7 +11,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.sevenstars.middleearth.common.recipe.MultipleStackRecipeInput;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.ArtisanDataComponent;
-import net.sevenstars.middleearth.features.artisan.network.ArtisanIndexPacket;
 import net.sevenstars.middleearth.features.artisan.network.ArtisanRecipePacket;
 import net.sevenstars.middleearth.features.artisan.recipe.ArtisanRecipe;
 import net.sevenstars.middleearth.recipe.RecipesME;
@@ -41,7 +39,9 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     private final ScreenHandlerContext context;
     private final Property selectedRecipe;
     private final World world;
+    // Server only
     private List<RecipeEntry<ArtisanRecipe>> availableRecipes;
+    // Client only
     private List<ItemStack> outputs;
     // Goes up with every new list, so a click on an older one can be told apart
     private int outputsVersion;
@@ -97,7 +97,7 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
             public void onTakeItem(PlayerEntity player, ItemStack itemStack) {
                 itemStack.onCraftByPlayer(player, itemStack.getCount());
                 ArtisanTableScreenHandler.this.output.unlockLastRecipe(player, this.getInputStacks());
-                player.addExperience(getExperience(world));
+                player.addExperience(ArtisanTableScreenHandler.this.xp);
                 ArtisanTableScreenHandler.this.xp = 0;
 
                 for(int y = 0; y < 3; y++) {
@@ -142,6 +142,10 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         return this.outputs;
     }
 
+    public int getOutputsVersion() {
+        return this.outputsVersion;
+    }
+
     // Only the server knows the recipes, it sends the whole list after every change of the input
     public void setAvailableOutputs(List<ItemStack> outputs, int version) {
         this.outputs = outputs;
@@ -151,19 +155,8 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     }
 
     // Client side, the server answers with the result
-    public boolean selectRecipe(int index) {
-        if (index < 0 || index >= this.outputs.size()) return false;
-        // The server doesn't send an unchanged result again, so a second click must not clear it here
-        if (index != this.selectedRecipe.get()) {
-            this.selectedRecipe.set(index);
-            this.outputSlot.setStackNoCallbacks(ItemStack.EMPTY);
-        }
-        ClientPlayNetworking.send(new ArtisanIndexPacket(index, this.outputsVersion, this.syncId));
-        return true;
-    }
-
-    private int getExperience(World world) {
-        return ArtisanTableScreenHandler.this.xp;
+    public void selectRecipe(int index) {
+        this.selectedRecipe.set(index);
     }
 
     public boolean canUse(PlayerEntity player) {

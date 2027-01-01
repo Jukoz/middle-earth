@@ -61,7 +61,6 @@ public class WargEntity extends AbstractBeastEntity {
     private static final double PASSENGER_SADDLE_Y_OFFSET = 0.12;
     private static final double PASSENGER_SADDLE_BACKWARD_OFFSET = 0.18;
     public int idleAnimationTimeout = this.random.nextInt(600) + 1700;
-    private boolean hasCharged;
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntitiesME.WARG.getDimensions().scaled(1.0f);
 
     public WargEntity(EntityType<? extends WargEntity> entityType, World world) {
@@ -143,22 +142,8 @@ public class WargEntity extends AbstractBeastEntity {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-
-        if(this.isCharging()) {
-            if(!chargeAnimationState.isRunning()) {
-                this.chargeAnimationState.start(this.age);
-            }
-
-            if(this.chargeTicks >= 10 && this.isOnGround()) {
-                this.setCharging(false);
-            }
-        }
-        // A charge can also end in the air or in water
-        if(!this.isCharging()) {
-            this.hasCharged = false;
-        }
+    protected boolean chargeEndsOnLanding() {
+        return true;
     }
 
     @Override
@@ -351,8 +336,7 @@ public class WargEntity extends AbstractBeastEntity {
 
     @Override
     public void chargeAttack() {
-        if(!this.hasCharged) {
-            this.hasCharged = true;
+        if(this.chargeTicks == 0) {
             if(!this.isTame() && !this.getEntityWorld().isClient()) {
                 if(targetDir == Vec3d.ZERO && this.getTarget() != null) {
                     targetDir = new Vec3d( this.getTarget().getBlockPos().getX() - this.getBlockPos().getX(),

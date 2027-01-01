@@ -97,7 +97,7 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
             return;
         }
 
-        List<RecipeEntry<AnvilShapingRecipe>> match = findRecipes(world, input);
+        List<RecipeEntry<AnvilShapingRecipe>> match = AnvilShapingRecipe.findAll(world, input);
         if (match.isEmpty() || !canShape(input)) {
             world.playSound(null, pos, SoundEvents.BLOCK_DECORATED_POT_INSERT_FAIL, SoundCategory.BLOCKS, 1.0f, 1.0f);
             return;
@@ -141,10 +141,6 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
         if (input.getDamage() == 0) finishShaping(world, recipe, input);
     }
 
-    private static List<RecipeEntry<AnvilShapingRecipe>> findRecipes(ServerWorld world, ItemStack input) {
-        return world.getRecipeManager().getAllMatches(AnvilShapingRecipe.Type.INSTANCE, new SingleStackRecipeInput(input), world).toList();
-    }
-
     protected boolean canShape(ItemStack input) {
         return true;
     }
@@ -184,12 +180,12 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenH
         update();
     }
 
-    public static void tick(ServerWorld world, BlockPos blockPos, BlockState blockState, ShapingAnvilBlockEntity entity) {
-        ItemStack input = entity.getStack(0);
-        List<RecipeEntry<AnvilShapingRecipe>> match = input.isEmpty() ? List.of() : findRecipes(world, input);
+    public void tick(ServerWorld world) {
+        ItemStack input = getStack(0);
+        List<RecipeEntry<AnvilShapingRecipe>> match = input.isEmpty() ? List.of() : AnvilShapingRecipe.findAll(world, input);
         // An empty anvil keeps the last choice
-        if (!match.isEmpty()) entity.outputIndex = Math.min(entity.outputIndex, match.size() - 1);
-        entity.update();
+        if (!match.isEmpty()) outputIndex = Math.min(outputIndex, match.size() - 1);
+        update();
     }
 
     @Override

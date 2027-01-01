@@ -31,7 +31,6 @@ public class SearchBarWidget extends CustomWidget {
     public ButtonWidget searchBarToggleButton;
     private boolean searchResultToggle;
     private boolean searchBarToggle;
-    private int currentSearchInputIndex;
     private String searchBarInput = "";
     public ButtonWidget screenClick;
     List<SearchBarResult> allPossibleResults;
@@ -327,10 +326,10 @@ public class SearchBarWidget extends CustomWidget {
                     toggleSearch(true);
                     return true;
                 case 259:
-                    erase(1);
+                    eraseLast();
                     return true;
                 case 261:
-                    this.erase();
+                    this.write("");
                     return true;
                 default:
                     if (keyInput.isCopy()) {
@@ -364,19 +363,13 @@ public class SearchBarWidget extends CustomWidget {
             newText = textRenderer.trimToWidth(newText, maximumShownLength);
         }
         searchBarInput = newText;
-        currentSearchInputIndex++;
         currentOffsetIndex = 0;
     }
 
-    private void erase(int amount) {
+    private void eraseLast() {
         if(!searchBarInput.isEmpty()){
-            write(searchBarInput.substring(0, Util.moveCursor(searchBarInput, searchBarInput.length(), -amount)));
+            write(searchBarInput.substring(0, Util.moveCursor(searchBarInput, searchBarInput.length(), -1)));
         }
-    }
-
-    private void erase() {
-        if(!searchBarInput.isEmpty())
-            write("");
     }
 
     public boolean searchIsToggled() {

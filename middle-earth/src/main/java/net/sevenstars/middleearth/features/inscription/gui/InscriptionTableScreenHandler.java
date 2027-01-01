@@ -34,6 +34,7 @@ import net.sevenstars.middleearth.features.inscription.network.InscriptionEnchan
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.sound.SoundsME;
 import net.sevenstars.middleearth.utils.ItemTagsME;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -48,7 +49,8 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
     private final ScreenHandlerContext context;
     private final World world;
     // Server only
-    private InscriptionPhrase match;
+    @Nullable
+    private InscriptionOffer offer;
     public final Inventory input;
 
     public PlayerEntity player;
@@ -165,22 +167,24 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
     private void refreshEnchantment(){
         if (this.world.isClient()) return;
 
-        this.match = findMatch();
+        this.offer = findOffer();
 
         List<InscriptionWord> words = this.getWords();
         Set<InscriptionWord> usableWords = findUsableWords(words);
         words.sort(Comparator.comparing(word -> !usableWords.contains(word)));
 
         ServerPlayNetworking.send((ServerPlayerEntity) player, new InscriptionEnchantInfoPacket(
-                Optional.ofNullable(this.match).map(phrase -> new InscriptionOffer(enchantmentOf(phrase), currentLevel(phrase) + 1, costOf(phrase))),
-                words, usableWords.size()));
+                Optional.ofNullable(this.offer), words, usableWords.size()));
     }
 
-    private InscriptionPhrase findMatch() {
+    @Nullable
+    private InscriptionOffer findOffer() {
         return this.streamPhrases()
                 .filter(phrase -> phrase.words().equals(this.selectedWords))
                 .filter(this::canInscribe)
-                .findFirst().orElse(null);
+                .findFirst()
+                .map(phrase -> new InscriptionOffer(enchantmentOf(phrase), currentLevel(phrase) + 1, costOf(phrase)))
+                .orElse(null);
     }
 
     private Set<InscriptionWord> findUsableWords(List<InscriptionWord> words) {
@@ -244,19 +248,19 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         return true;
     }
 
-    public void enchantItem(RegistryEntry<Enchantment> expected, int expectedLevel){
-        if (this.match == null || !this.hasAll() || !expected.matchesKey(this.match.enchantment()) || currentLevel(this.match) + 1 != expectedLevel) return;
-        int cost = costOf(this.match);
-        if (!player.isInCreativeMode() && player.experienceLevel < cost) return;
+    // Emptying a slot below changes this.offer, so only the accepted one is read
+    public void enchantItem(InscriptionOffer accepted){
+        if (!accepted.equals(this.offer)) return;
+        if (!player.isInCreativeMode() && player.experienceLevel < accepted.levelCost()) return;
 
         ItemStack stackCatalyst = this.input.getStack(0);
         ItemStack stackChisel = this.input.getStack(1);
         ItemStack stack = this.input.getStack(2);
 
         if (!player.isInCreativeMode()) {
-            player.addExperienceLevels(-cost);
+            player.addExperienceLevels(-accepted.levelCost());
         }
-        stack.addEnchantment(expected, expectedLevel);
+        stack.addEnchantment(accepted.enchantment(), accepted.level());
         world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_ENCHANT, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.1F + 0.9F);
 
         if(stackCatalyst.get(DataComponentTypes.MAX_DAMAGE) == null){

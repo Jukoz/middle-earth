@@ -34,7 +34,6 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -418,13 +417,13 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         entity.boostTime = Math.max(0, entity.boostTime - 1);
 
         if (!entity.alloying) dropExtraItems(entity);
-        boolean ready = entity.alloying ? hasAlloyingRecipe(entity, world) : hasHeatingRecipe(entity);
-        // hasFuel burns an item, so it goes last
-        if (ready && entity.hasFuel(entity)) {
+        AlloyingRecipe recipe = entity.alloying ? findAlloyingRecipe(entity, world) : null;
+        boolean ready = entity.alloying ? recipe != null : hasHeatingRecipe(entity);
+        if (ready && entity.burnFuel()) {
             entity.progress += (entity.alloying ? 1 : 2) * (entity.boostTime > 0 ? 8 : 1);
             if (entity.progress >= MAX_PROGRESS) {
                 if (entity.alloying) {
-                    craftItem(entity, world);
+                    craftItem(entity, world, recipe);
                 } else {
                     for (int i = 1; i <= 4; i++) {
                         entity.getStack(i).set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
@@ -445,48 +444,31 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         world.setBlockState(blockPos.up(), blockStateUp, Block.NOTIFY_ALL);
     }
 
-    private static void craftItem(ForgeBlockEntity entity, ServerWorld world) {
-        SimpleInventory inventory1 = new SimpleInventory(entity.size());
-        List<ItemStack> inputs = new ArrayList<>();
-        for (int i = 0; i < entity.size(); i++) {
-            inventory1.setStack(i, entity.getStack(i));
-            if(i != FUEL_SLOT && i != OUTPUT_SLOT) inputs.add(entity.getStack(i));
-        }
-
-        RecipeEntry<? extends AlloyingRecipe> match = entity.matchGetter.getFirstMatch(
-                new MultipleStackRecipeInput(inputs), world).orElse(null);
-
-        if(match == null) throw new RuntimeException("Somehow... you crafted an item without recipe?!");
-
-        ExperienceOrbEntity.spawn(world, entity.getPos().toCenterPos().add(0, 1, 0), match.value().getXp());
+    private static void craftItem(ForgeBlockEntity entity, ServerWorld world, AlloyingRecipe recipe) {
+        ExperienceOrbEntity.spawn(world, entity.getPos().toCenterPos().add(0, 1, 0), recipe.getXp());
 
         for (int i = 1; i <= 4; i++) {
             entity.removeStack(i, 1);
         }
-        entity.storage = entity.storage + match.value().amount;
-        entity.currentMetal = MetalTypes.fromValue(match.value().output);
+        entity.storage = entity.storage + recipe.amount;
+        entity.currentMetal = MetalTypes.fromValue(recipe.output);
         entity.update();
     }
 
-    private static boolean hasAlloyingRecipe(ForgeBlockEntity entity, ServerWorld world) {
-        SimpleInventory inventory1 = new SimpleInventory(entity.size());
+    @Nullable
+    private static AlloyingRecipe findAlloyingRecipe(ForgeBlockEntity entity, ServerWorld world) {
         List<ItemStack> inputs = new ArrayList<>();
         for (int i = 0; i < entity.size(); i++) {
-            inventory1.setStack(i, entity.getStack(i));
             if(i != FUEL_SLOT && i != OUTPUT_SLOT) inputs.add(entity.getStack(i));
         }
-        if(inputs.isEmpty()) return false;
 
         RecipeEntry<? extends AlloyingRecipe> match = entity.matchGetter.getFirstMatch(
                 new MultipleStackRecipeInput(inputs), world).orElse(null);
 
-        if(match == null) return false;
-
-        return canInsertLiquid(entity.storage, entity.currentMetal, match);
+        return match != null && canInsertLiquid(entity.storage, entity.currentMetal, match.value()) ? match.value() : null;
     }
 
     private static void dropExtraItems(ForgeBlockEntity entity) {
-    {
         if(entity.getWorld() == null) return;
         for (int i = 0; i < entity.size(); i++)
             if (i != FUEL_SLOT) {
@@ -516,7 +498,6 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
                     }
                 }
             }
-        }
     }
 
     private static boolean hasHeatingRecipe(ForgeBlockEntity entity) {
@@ -542,36 +523,25 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         else return hasColdItem;
     }
 
-    private boolean hasFuel(ForgeBlockEntity entity) {
-
-        SimpleInventory inventory1 = new SimpleInventory(entity.size());
-        for (int i = 0; i < entity.size(); i++) {
-            inventory1.setStack(i, entity.getStack(i));
-        }
-
-        ItemStack fuelStack = inventory1.getStack(FUEL_SLOT);
+    private boolean burnFuel() {
         if(this.fuelTime > 0) return true;
-        else {
-            if(isFuel(fuelStack)) {
-                getFuel(entity, fuelStack);
-                return true;
-            } else return false;
-        }
-    }
 
-    private void getFuel(ForgeBlockEntity entity, ItemStack fuelStack) {
+        ItemStack fuelStack = getStack(FUEL_SLOT);
+        if(!isFuel(fuelStack)) return false;
+
         fuelTime = Math.round((float) this.world.getFuelRegistry().getFuelTicks(fuelStack) / 16);
         maxFuelTime = fuelTime;
         if(fuelStack.isOf(Items.LAVA_BUCKET)) {
-            entity.removeStack(FUEL_SLOT);
-            entity.setStack(FUEL_SLOT, Items.BUCKET.getDefaultStack());
+            setStack(FUEL_SLOT, Items.BUCKET.getDefaultStack());
+        } else {
+            fuelStack.decrement(1);
         }
-        else entity.getStack(FUEL_SLOT).decrement(1);
+        return true;
     }
 
-    private static boolean canInsertLiquid(int storage, MetalTypes currentMetal, RecipeEntry<? extends AlloyingRecipe> match) {
-        MetalTypes metal = MetalTypes.fromValue(match.value().output);
-        if((storage + match.value().amount) <= MAX_STORAGE){
+    private static boolean canInsertLiquid(int storage, MetalTypes currentMetal, AlloyingRecipe recipe) {
+        MetalTypes metal = MetalTypes.fromValue(recipe.output);
+        if((storage + recipe.amount) <= MAX_STORAGE){
             if(metal == currentMetal){
                 return true;
             } else return currentMetal == MetalTypes.EMPTY;

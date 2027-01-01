@@ -16,7 +16,7 @@ import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandTarget;
 import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.utils.ColorsME;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 
 public class CommandDimensionTeleport {
     private static final String TP = "tp";
@@ -35,8 +35,8 @@ public class CommandDimensionTeleport {
 
         ServerPlayerEntity targettedPlayer = target.player();
 
-        DimensionRegistryME.teleportPlayerToMe(targettedPlayer, coordinates.toCenterPos());
-        DimensionRegistryME.setRespawnPoint(targettedPlayer, coordinates);
+        PlayerTravel.teleportPlayerToMe(targettedPlayer, coordinates.toCenterPos());
+        PlayerTravel.setRespawnPoint(targettedPlayer, coordinates);
         MutableText sourceText = Text.translatable("commands.teleport.success.location.single", targettedPlayer.getName(), coordinates.getX(), coordinates.getY(), coordinates.getZ());
         context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
         return 1;

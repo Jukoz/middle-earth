@@ -8,7 +8,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -24,7 +23,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.event.GameEvent;
 
 public class CandleHeapBlock extends Block {
@@ -63,23 +61,16 @@ public class CandleHeapBlock extends Block {
             } else {
                 ItemStack itemStack = player.getMainHandStack();
                 if (state.get(LIT) && player.getMainHandStack().isEmpty()) {
-                    setLit(world, state, pos, false);
+                    world.setBlockState(pos, state.with(LIT, false), Block.NOTIFY_ALL);
                     world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, 1.0F);
                     serverWorld.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20, 0.25, 0.1, 0.25, 0.005);
                     world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
-                } else if (!state.get(LIT) && (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH))) {
-                    setLit(world, state, pos, true);
+                } else {
+                    AbstractLightableBlock.tryLight(world, state, pos, itemStack);
                 }
             }
         }
         return ActionResult.SUCCESS;
-    }
-
-    protected static void setLit(WorldAccess world, BlockState state, BlockPos pos, boolean lit) {
-        world.setBlockState(pos, state.with(LIT, lit), 2 | 3);
-        if(lit){
-            world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.5F, 1.0F);
-        }
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

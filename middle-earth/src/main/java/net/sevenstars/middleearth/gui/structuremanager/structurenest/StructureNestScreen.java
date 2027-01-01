@@ -92,15 +92,13 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
 
     private void updateNestList(int difference) {
         if(this.manager == null || this.manager.getNpcSpawnNest().isEmpty()){
-            nestCycledSelection.enableArrows(false);
-            nestCycledSelection.setText(null);
+            nestCycledSelection.show(null, false);
             return;
         }
 
         var nests = manager.getNpcSpawnNest();
         if(nests == null){
-            nestCycledSelection.enableArrows(false);
-            nestCycledSelection.setText(null);
+            nestCycledSelection.show(null, false);
             return;
         }
 
@@ -122,8 +120,7 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
 
         this.handler.selectNestId(client.player, this.nest.getId());
 
-        this.nestCycledSelection.enableArrows(nests.size() > 1);
-        this.nestCycledSelection.setText(Text.of(this.nest.getId().toTranslationKey()).copy());
+        this.nestCycledSelection.show(Text.translatable(this.nest.getId().toTranslationKey("structure_nest")), nests.size() > 1);
     }
 
     @Override

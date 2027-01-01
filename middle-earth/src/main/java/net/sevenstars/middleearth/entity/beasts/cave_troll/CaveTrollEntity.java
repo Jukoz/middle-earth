@@ -190,8 +190,6 @@ public class CaveTrollEntity extends AbstractTrollEntity {
         if(rand < 0.15 || (rand < 0.3 && this.getTameness() <= 0) || player.isInCreativeMode()) { // Tame success, chance is twice as high if the troll is feral
             this.tameBeast(player);
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-
-            this.resetCharge();
         }
         else if(rand > 0.7) { // Tame failure (wake up, become enraged)
             this.enragedTime = this.age;

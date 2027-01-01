@@ -6,7 +6,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.WallTorchBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundCategory;
@@ -22,6 +21,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.event.GameEvent;
+import net.sevenstars.middleearth.block.special.AbstractLightableBlock;
 import org.jetbrains.annotations.Nullable;
 
 public class MEWallTorchBlock extends WallTorchBlock {
@@ -42,23 +42,16 @@ public class MEWallTorchBlock extends WallTorchBlock {
                 ItemStack itemStack = player.getMainHandStack();
                 if (state.get(LIT) && itemStack.isIn(ItemTags.SHOVELS)) {
                     extinguish(null, state, world, pos);
-                } else if (!state.get(LIT) && (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH))) {
-                    setLit(world, state, pos, true);
+                } else {
+                    AbstractLightableBlock.tryLight(world, state, pos, itemStack);
                 }
             }
         }
         return ActionResult.SUCCESS;
     }
 
-    protected static void setLit(WorldAccess world, BlockState state, BlockPos pos, boolean lit) {
-        world.setBlockState(pos, state.with(LIT, lit), 2 | 3);
-        if(lit){
-            world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.5F, 1.0F);
-        }
-    }
-
     protected static void extinguish(@Nullable PlayerEntity player, BlockState state, WorldAccess world, BlockPos pos) {
-        setLit(world, state, pos, false);
+        world.setBlockState(pos, state.with(LIT, false), Block.NOTIFY_ALL);
 
         world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.5F, 1.0F);
         world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);

@@ -368,7 +368,7 @@ public class OnboardingFactionScreen extends Screen {
             return;
         }
         drawButton(context, BUTTON_UI_IDENTIFIER, confirm, 156, 55);
-        // At 0 it's waiting for the server
+        // At 0 it's waiting for the server, or there is no spawn to pick
         if(controller.getCurrentDelay() > 0){
             Text delayText = Text.literal(String.valueOf(controller.getCurrentDelay()));
             context.drawText(textRenderer, delayText,

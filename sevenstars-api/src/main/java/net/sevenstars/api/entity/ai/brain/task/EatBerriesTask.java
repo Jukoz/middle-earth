@@ -41,8 +41,12 @@ public class EatBerriesTask extends MultiTickTask<LivingEntity> {
     }
 
     private static boolean isFacingRipeBush(ServerWorld world, LivingEntity entity) {
+        return isRipeBush(world.getBlockState(facedPos(entity)));
+    }
+
+    private static BlockPos facedPos(LivingEntity entity) {
         Vec3d rotationVector = entity.getRotationVector().normalize();
-        return isRipeBush(world.getBlockState(entity.getBlockPos().add((int)Math.round(rotationVector.getX()), 0, (int)Math.round(rotationVector.getZ()))));
+        return entity.getBlockPos().add((int)Math.round(rotationVector.getX()), 0, (int)Math.round(rotationVector.getZ()));
     }
 
     // Only when standing still, so it doesn't snap around while walking
@@ -53,14 +57,13 @@ public class EatBerriesTask extends MultiTickTask<LivingEntity> {
         return Direction.Type.HORIZONTAL.stream().filter(side -> isRipeBush(world.getBlockState(entity.getBlockPos().offset(side)))).findFirst();
     }
 
-    static boolean isRipeBush(BlockState state) {
+    public static boolean isRipeBush(BlockState state) {
         return state.isOf(Blocks.SWEET_BERRY_BUSH) && state.get(SweetBerryBushBlock.AGE) >= 2;
     }
 
     @Override
     protected void keepRunning(ServerWorld world, LivingEntity entity, long time) {
-        Vec3d rotationVector = entity.getRotationVector().normalize();
-        BlockPos pos = entity.getBlockPos().add((int)Math.round(rotationVector.getX()), 0, (int)Math.round(rotationVector.getZ()));
+        BlockPos pos = facedPos(entity);
 
         BlockStateParticleEffect particles = new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(pos));
         world.spawnParticles(particles, (entity.getX() + pos.getX()) / 2, entity.getY() + 0.5, (entity.getZ() + pos.getZ()) / 2, 10, 0.1, 0.4, 0.1, 1);
@@ -92,8 +95,7 @@ public class EatBerriesTask extends MultiTickTask<LivingEntity> {
         }
         world.playSound(entity, entity.getBlockPos(), SoundEvents.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, SoundCategory.BLOCKS, 1.0f, 1.0f);
 
-        Vec3d rotationVector = entity.getRotationVector().normalize();
-        BlockPos pos = entity.getBlockPos().add((int)Math.round(rotationVector.getX()), 0, (int)Math.round(rotationVector.getZ()));
+        BlockPos pos = facedPos(entity);
 
         if(isRipeBush(world.getBlockState(pos)) && world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
             world.setBlockState(pos, world.getBlockState(pos).with(SweetBerryBushBlock.AGE, 1));

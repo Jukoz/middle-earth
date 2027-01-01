@@ -21,6 +21,7 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.StartInMiddleEarth;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -65,7 +66,7 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
     // Vanilla checks a forced point for room, not for ground
     @ModifyReturnValue(method = "getRespawnTarget", at = @At(value = "RETURN", ordinal = 0))
     private TeleportTarget keepRespawnOnGround(TeleportTarget target) {
-        if(!DimensionRegistryME.hasForcedRespawnIn((ServerPlayerEntity)(Object)this, DimensionRegistryME.ME_WORLD_KEY))
+        if(!PlayerTravel.hasForcedRespawnIn((ServerPlayerEntity)(Object)this, DimensionRegistryME.ME_WORLD_KEY))
             return target;
         BlockPos pos = BlockPos.ofFloored(target.position());
         BlockPos landing = DimensionRegistryME.findReturnPos(target.world(), pos);

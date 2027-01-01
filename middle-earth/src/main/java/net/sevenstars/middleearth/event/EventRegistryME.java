@@ -27,7 +27,6 @@ import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.sevenstars.middleearth.item.utils.ArtefactDurability;
 import net.sevenstars.middleearth.item.utils.TwoHandedItems;
-import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.statusEffects.RestrainedSync;
@@ -59,11 +58,6 @@ public class EventRegistryME {
         // Before any world exists, so the first chunks already use the right seed
         ServerLifecycleEvents.SERVER_STARTING.register(server ->
                 MiddleEarthHeightMap.setSeed(server.getSaveProperties().getGeneratorOptions().getSeed()));
-
-        ServerLifecycleEvents.SERVER_STARTED.register(server ->
-                server.getRegistryManager().getOrThrow(DynamicRegistriesME.INSCRIPTION).stream()
-                        .filter(phrase -> server.getRegistryManager().getOptionalEntry(phrase.enchantment()).isEmpty())
-                        .forEach(phrase -> MiddleEarth.LOGGER.logWarn("Inscription for unknown enchantment " + phrase.enchantment().getValue())));
 
         ServerPlayConnectionEvents.JOIN.register((serverPlayNetworkHandler, packetSender, minecraftServer) -> {
             ServerPlayerEntity player = serverPlayNetworkHandler.getPlayer();

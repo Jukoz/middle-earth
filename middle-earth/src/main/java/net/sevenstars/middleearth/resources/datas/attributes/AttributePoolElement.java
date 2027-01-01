@@ -16,7 +16,7 @@ public class AttributePoolElement {
     private Identifier identifier;
     private double min;
     private double max;
-    private List<AttributeModifierElement> modifiers;
+    private final List<AttributeModifierElement> modifiers = new ArrayList<>();
 
     public static AttributePoolElement create(RegistryEntry<EntityAttribute> attributeEntry, double defineValue){
         return new AttributePoolElement()
@@ -48,7 +48,6 @@ public class AttributePoolElement {
     }
 
     private void withModifiers(NbtList modifierList) {
-        this.modifiers = new ArrayList<>();
         modifierList.forEach(modifierNbt -> {
             modifiers.add(new AttributeModifierElement(modifierNbt.asCompound().get()));
         });
@@ -65,7 +64,7 @@ public class AttributePoolElement {
             nbtCompound.putDouble("max", this.max);
         }
 
-        if(this.modifiers != null && !this.modifiers.isEmpty()){
+        if(!this.modifiers.isEmpty()){
             NbtList modifiersList = new NbtList();
             for(AttributeModifierElement modifier : this.modifiers){
                 modifiersList.add(modifier.toNbt());
@@ -96,9 +95,6 @@ public class AttributePoolElement {
     }
 
     public AttributePoolElement withModifier(Identifier identifier, double value, EntityAttributeModifier.Operation operation) {
-        if(modifiers == null)
-            modifiers = new ArrayList<>();
-
         modifiers.add(new AttributeModifierElement(identifier, value, operation));
         return this;
     }
@@ -112,8 +108,6 @@ public class AttributePoolElement {
     }
 
     public List<AttributeModifierElement> getModifiers() {
-        if(modifiers == null)
-            return new ArrayList<>();
         return modifiers;
     }
 

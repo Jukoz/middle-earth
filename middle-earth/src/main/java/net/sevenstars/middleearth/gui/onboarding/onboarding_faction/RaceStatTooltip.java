@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.gui.onboarding.onboarding_faction;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.player.PlayerEntity;
@@ -44,7 +43,7 @@ public class RaceStatTooltip {
         var registry = player.getEntityWorld().getRegistryManager().getOrThrow(RegistryKeys.ATTRIBUTE);
         List<AttributePoolElement> nextBoundAttributes = race.getBaseAttributePool().getPool();
         for (AttributePoolElement currentEntityAttribute : AttributePoolElement.listFromPlayer(player)){
-            hasAttribute = addAttributeLine(player, registry, currentEntityAttribute, nextBoundAttributes, detailed) || hasAttribute;
+            hasAttribute = addAttributeLine(registry, currentEntityAttribute, nextBoundAttributes, detailed) || hasAttribute;
         }
         if(!hasAttribute){
             addNoAttributeChanges();
@@ -65,7 +64,7 @@ public class RaceStatTooltip {
         tooltipText.add(Text.translatable(MiddleEarth.id("race_stats.no_attribute_change").toTranslationKey("tooltip")).formatted(Formatting.DARK_GRAY));
     }
 
-    private static boolean addAttributeLine(LivingEntity entity, Registry<EntityAttribute> registry, AttributePoolElement currentEntityAttribute, List<AttributePoolElement> nextBoundAttributes, boolean detailed) {
+    private static boolean addAttributeLine(Registry<EntityAttribute> registry, AttributePoolElement currentEntityAttribute, List<AttributePoolElement> nextBoundAttributes, boolean detailed) {
         Identifier attributeId = currentEntityAttribute.getIdentifier();
         RegistryEntry<EntityAttribute> attributeEntry = registry.getEntry(attributeId).get();
         boolean buffIsReversed = attributeEntry.isIn(TagKey.of(RegistryKeys.ATTRIBUTE, MiddleEarth.id("is_buff_reversed")));
@@ -73,7 +72,7 @@ public class RaceStatTooltip {
         AttributePoolElement nextAttribute = nextBoundAttributes.stream().filter(attribute -> attributeId.equals(attribute.getIdentifier())).findFirst().orElse(null);
 
         double currentValue = round(currentEntityAttribute.getValue());
-        double defaultValue = round(DefaultAttributeRegistry.get((EntityType<? extends LivingEntity>) entity.getType()).getBaseValue(attributeEntry));
+        double defaultValue = round(DefaultAttributeRegistry.get(EntityType.PLAYER).getBaseValue(attributeEntry));
 
         double expectedNextValue = nextAttribute == null ? defaultValue : nextAttribute.getValue();
 

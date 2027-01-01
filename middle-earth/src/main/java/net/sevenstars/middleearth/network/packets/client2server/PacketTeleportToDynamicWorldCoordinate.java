@@ -5,6 +5,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -44,6 +45,6 @@ public record PacketTeleportToDynamicWorldCoordinate(double xCoordinate, double 
         if(!middleEarth.isAir(landing) || !middleEarth.getFluidState(landing.down()).isIn(FluidTags.WATER)) {
             landing = DimensionRegistryME.findFreeSpawnPos(middleEarth, landing);
         }
-        DimensionRegistryME.teleportPlayerToMe(context.player(), landing.toBottomCenterPos());
+        PlayerTravel.teleportPlayerToMe(context.player(), landing.toBottomCenterPos());
     }
 }

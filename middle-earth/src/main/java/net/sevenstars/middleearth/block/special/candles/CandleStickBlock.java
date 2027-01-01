@@ -77,7 +77,7 @@ public class CandleStickBlock extends AbstractLightableBlock {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient() && player.getAbilities().allowModifyWorld) {
+        if (!world.isClient() && player.canModifyBlocks()) {
             if(player.isInCreativeMode() && player.getMainHandStack().isEmpty()){
                 world.setBlockState(pos, state.cycle(LIT));
                 return ActionResult.SUCCESS;

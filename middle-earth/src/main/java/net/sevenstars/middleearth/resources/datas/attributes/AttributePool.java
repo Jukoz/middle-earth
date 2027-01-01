@@ -60,7 +60,7 @@ public class AttributePool {
                     attributeInstance.clearModifiers();
                     attributeInstance.setBaseValue(element.getValue());
                     for(AttributeModifierElement modifier : element.getModifiers()){
-                        attributeInstance.addPersistentModifier(new EntityAttributeModifier(modifier.getIdentifier(), modifier.getValue(), modifier.getOperation()));
+                        attributeInstance.addPersistentModifier(modifier.getEntityAttributeModifier());
                     }
                     couldResolveOneAttribute = true;
                 }
@@ -96,14 +96,13 @@ public class AttributePool {
         return Registries.ATTRIBUTE.getEntry(element.getIdentifier()).map(entity::getAttributeInstance).orElse(null);
     }
 
-    public static boolean reverse(LivingEntity entity){
+    public static void reverse(LivingEntity entity){
         resetBaseValues(entity);
         for (var attribute : Registries.ATTRIBUTE.streamEntries().toList()) {
             var attributeInstance = entity.getAttributeInstance(attribute);
             if (attributeInstance != null)
                 attributeInstance.clearModifiers();
         }
-        return true;
     }
 
     public static void resetBaseValues(LivingEntity entity){

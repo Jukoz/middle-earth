@@ -43,7 +43,7 @@ public class SnailBrain {
     private static void addIdleActivities(Brain<SnailEntity> brain) {
         brain.setTaskList(Activity.IDLE, ImmutableList.of(
                 Pair.of(0, new RandomTask(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryModuleState.VALUE_ABSENT, MemoryModuleType.LONG_JUMP_COOLING_DOWN, MemoryModuleState.VALUE_ABSENT), ImmutableList.of(
-                        Pair.of(MoveTowardsBlockTask.create(1.0F, BlockTags.CROPS), 5),
+                        Pair.of(MoveTowardsBlockTask.create(1.0F, state -> state.isIn(BlockTags.CROPS)), 5),
                         Pair.of(new EatCropTask(), 5),
                         Pair.of(StrollTask.create(1.0F), 1),
                         Pair.of(new WaitTask(60, 100), 1)

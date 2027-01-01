@@ -22,6 +22,7 @@ import net.sevenstars.middleearth.network.packets.server2client.PacketForceOnboa
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 
 import java.util.Optional;
 
@@ -70,7 +71,7 @@ public class StartInMiddleEarth {
         server.send(new ServerTask(server.getTicks(), () -> {
             if(player.isDisconnected() || player.isDead() || !mustPick(player)) return;
             if(!DimensionRegistryME.isInLimbo(player.getEntityWorld())) {
-                PlayerDataService.saveOrigin(player);
+                PlayerTravel.saveOrigin(player);
                 player.teleportTo(new TeleportTarget(server.getWorld(DimensionRegistryME.LIMBO_WORLD_KEY), DimensionRegistryME.LIMBO_POS, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
             }
             PacketForceOnboardingScreen.send(player);
@@ -81,8 +82,8 @@ public class StartInMiddleEarth {
     private static void releaseFromLimbo(MinecraftServer server) {
         for(ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             if(!DimensionRegistryME.isInLimbo(player.getEntityWorld()) || mustPick(player)) continue;
-            if(FactionUtil.teleportToFactionSpawn(player) == null)
-                DimensionRegistryME.teleportPlayerToOverworld(player);
+            if(!FactionUtil.teleportToFactionSpawn(player))
+                PlayerTravel.teleportPlayerToOverworld(player);
         }
     }
 }

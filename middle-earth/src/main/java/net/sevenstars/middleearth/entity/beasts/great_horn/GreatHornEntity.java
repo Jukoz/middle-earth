@@ -74,7 +74,6 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     public final AnimationState bowAnimationState = new AnimationState();
     public final AnimationState attackAnimationState = new AnimationState();
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntitiesME.GREAT_HORN.getDimensions().scaled(0.5f);
-    protected int attackAnimationCooldown = 0;
     protected int bowAnimationTimeout = 0;
 
     public GreatHornEntity(EntityType<? extends AbstractBeastEntity> entityType, World world) {
@@ -298,7 +297,6 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
 
     private void hornAttack(ServerWorld world, float strength) {
         dataTracker.set(ATTACK, HORNS_ATTACK_COOLDOWN);
-        attackAnimationCooldown = HORNS_ATTACK_COOLDOWN;
         List<Entity> entities = world.getOtherEntities(this, this.getBoundingBox().expand(2.5,2,2.5));
 
         for(Entity entity : entities) {
@@ -331,14 +329,13 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     }
 
     @Override
+    protected boolean chargeEndsOnLanding() {
+        return true;
+    }
+
+    @Override
     public void tick() {
         super.tick();
-
-        if(this.isCharging()) {
-            if(this.chargeTicks >= 10 && this.isOnGround()) {
-                this.setCharging(false);
-            }
-        }
 
         if(bowAnimationTimeout > 0) {
             bowAnimationTimeout = Math.max(bowAnimationTimeout - 1, 0);
@@ -346,9 +343,9 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
                 dataTracker.set(BOW, -1);
             }
         }
-        if(attackAnimationCooldown > 0) {
-            attackAnimationCooldown = Math.max(attackAnimationCooldown - 1, 0);
-            dataTracker.set(ATTACK, attackAnimationCooldown);
+        int attack = this.dataTracker.get(ATTACK);
+        if(attack > 0 && !this.getEntityWorld().isClient()) {
+            this.dataTracker.set(ATTACK, attack - 1);
         }
         if (this.getEntityWorld().isClient() && bowAnimationState.isRunning()) {
             if(random.nextInt(2) == 0) {

@@ -26,7 +26,7 @@ public class PacketTeleportToCurrentSpawn implements CustomPayload {
 
     public void process(ServerPlayNetworking.Context context) {
         ServerPlayerEntity player = context.player();
-        if(!StarlightPhialItem.canTravelFrom(player, World.OVERWORLD) || FactionUtil.teleportToFactionSpawn(player) == null)
+        if(!StarlightPhialItem.canTravelFrom(player, World.OVERWORLD) || !FactionUtil.teleportToFactionSpawn(player))
             StarlightPhialItem.refuseTravel(player);
     }
 }

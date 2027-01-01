@@ -10,7 +10,6 @@ import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.utils.ColorsME;
@@ -51,12 +50,38 @@ public class CommandUtils {
     }
 
     // For a named player the key gets ".player" and their name comes first
-    public static Text message(ColorsME color, CommandTarget target, String key, Object... args) {
-        String fullKey = "command.%s.%s".formatted(MiddleEarth.MOD_ID, key);
-        MutableText text = target.named()
-                ? Text.translatable(fullKey + ".player", ArrayUtils.addFirst(args, target.player().getName()))
-                : Text.translatable(fullKey, args);
-        return text.withColor(color.color);
+    private static Text message(ColorsME color, CommandTarget target, String key, Object... args) {
+        return target.named()
+                ? message(color, key + ".player", ArrayUtils.addFirst(args, target.player().getName()))
+                : message(color, key, args);
+    }
+
+    private static Text message(ColorsME color, String key, Object... args) {
+        return Text.translatable("command.%s.%s".formatted(MiddleEarth.MOD_ID, key), args).withColor(color.color);
+    }
+
+    public static int sendSuccess(ServerCommandSource source, CommandTarget target, String key, Object... args) {
+        source.sendMessage(message(ColorsME.SUCCESS, target, key, args));
+        return 1;
+    }
+
+    // A named player hears about it too
+    public static int sendChanged(ServerCommandSource source, CommandTarget target, String key, Object... args) {
+        sendSuccess(source, target, key, args);
+        if(target.named())
+            target.player().sendMessage(message(ColorsME.SUCCESS, key, args));
+        return 1;
+    }
+
+    public static int sendWarning(ServerCommandSource source, CommandTarget target, String key, Object... args) {
+        source.sendMessage(message(ColorsME.WARNING, target, key, args));
+        return 0;
+    }
+
+    // For warnings that aren't about a player
+    public static int sendWarning(ServerCommandSource source, String key, Object... args) {
+        source.sendMessage(message(ColorsME.WARNING, key, args));
+        return 0;
     }
 
     // side is client or server, each has its own config
@@ -90,8 +115,7 @@ public class CommandUtils {
         return (context, target) -> {
             if(!target.player().isDead())
                 return action.run(context, target);
-            context.getSource().sendMessage(message(ColorsME.WARNING, target, "teleport.dead"));
-            return 0;
+            return sendWarning(context.getSource(), target, "teleport.dead");
         };
     }
 

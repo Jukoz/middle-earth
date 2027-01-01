@@ -7,19 +7,15 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProperties;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.chunkgen.MiddleEarthChunkGenerator;
 
 public class DimensionRegistryME {
@@ -96,22 +92,6 @@ public class DimensionRegistryME {
         return state.getBlock().canMobSpawnInside(state) && state.getFluidState().isEmpty();
     }
 
-    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates){
-        PlayerDataService.saveOrigin(player);
-        ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
-        player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
-    }
-
-    public static void setRespawnPoint(ServerPlayerEntity player, BlockPos pos) {
-        player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, pos, 0, 0), true), true);
-    }
-
-    // Beds and anchors are not forced, vanilla's /spawnpoint is
-    public static boolean hasForcedRespawnIn(ServerPlayerEntity player, RegistryKey<World> world) {
-        ServerPlayerEntity.Respawn respawn = player.getRespawn();
-        return respawn != null && respawn.forced() && respawn.respawnData().getDimension().equals(world);
-    }
-
     public static boolean isInMiddleEarth(World world){
         return world.getRegistryKey().getValue().equals(ME_DIMENSION_ID);
     }
@@ -122,13 +102,5 @@ public class DimensionRegistryME {
 
     public static boolean isInOverworld(World world){
         return world.getRegistryKey().getValue().equals(OW_DIMENSION_ID);
-    }
-
-    public static void teleportPlayerToOverworld(ServerPlayerEntity player) {
-        ServerWorld overworld = player.getEntityWorld().getServer().getOverworld();
-        BlockPos landing = findReturnPos(overworld, PlayerDataService.getOriginOrDefault(player));
-        // On top of a carpet, or a fence or wall that reaches into this block
-        double height = Math.max(0, overworld.getDismountHeight(landing));
-        player.teleportTo(new TeleportTarget(overworld, Vec3d.ofCenter(landing, height), Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
     }
 }

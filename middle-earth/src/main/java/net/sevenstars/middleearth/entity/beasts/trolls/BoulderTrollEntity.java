@@ -239,7 +239,6 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         if(player.isCreative()) {
             tameBeast(player);
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-            this.resetCharge();
         }
         else if(this.getBondingTimeout() <= 0) {
             if(random.nextFloat() <= 0.4f) {
@@ -247,7 +246,6 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
                 if(bondingTries == 3) {
                     tameBeast(player);
                     this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-                    this.resetCharge();
                 }
             }
             player.getMainHandStack().decrement(1);

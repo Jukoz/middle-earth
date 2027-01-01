@@ -10,6 +10,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
+import net.sevenstars.middleearth.features.artisan.network.ArtisanIndexPacket;
 import net.sevenstars.middleearth.features.artisan.network.ArtisanTableTabPacket;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -22,14 +23,12 @@ import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -56,7 +55,6 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     private ArmorStandEntity armorStand;
     private final List<ArtisanTableTab> categories = new ArrayList<>();
     private final HashMap<Integer, List<ArtisanTableTab>> tabs = new HashMap<>();
-    @Nullable
     private ArtisanTableTab selectedCategory;
     private ArtisanTableTab selectedTab;
 
@@ -146,15 +144,8 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
             this.armorStand.equipStack(equipmentSlot, ItemStack.EMPTY);
         }
         if (!stack.isEmpty()) {
-            ItemStack itemStack = stack.copy();
-            Item item = stack.getItem();
-            if (itemStack.getComponents().contains(DataComponentTypes.EQUIPPABLE)) {
-                EquippableComponent equippableComponent = (EquippableComponent)stack.get(DataComponentTypes.EQUIPPABLE);
-                EquipmentSlot equipmentSlot = equippableComponent != null ? equippableComponent.slot() : EquipmentSlot.OFFHAND;
-                this.armorStand.equipStack(equipmentSlot, stack.copy());
-            } else {
-                this.armorStand.equipStack(EquipmentSlot.OFFHAND, itemStack);
-            }
+            EquippableComponent equippable = stack.get(DataComponentTypes.EQUIPPABLE);
+            this.armorStand.equipStack(equippable != null ? equippable.slot() : EquipmentSlot.OFFHAND, stack.copy());
         }
     }
 
@@ -311,7 +302,11 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
                 int m = l - this.scrollOffset;
                 double d = mouseX - (double)(i + m % 4 * 16);
                 double e = mouseY - (double)(j + m / 4 * 18);
-                if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && this.handler.selectRecipe(l)) {
+                if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && l < this.handler.getAvailableOutputs().size()) {
+                    if (l != this.handler.getSelectedRecipe()) {
+                        this.handler.selectRecipe(l);
+                        ClientPlayNetworking.send(new ArtisanIndexPacket(l, this.handler.getOutputsVersion(), this.handler.syncId));
+                    }
                     MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                     return true;
                 }

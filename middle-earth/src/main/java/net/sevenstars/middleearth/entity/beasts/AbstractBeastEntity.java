@@ -97,8 +97,8 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (!this.firstUpdate && CHARGING.equals(data)) {
-            this.chargeTimeout = this.chargeTimeout == 0 ? maxChargeCooldown() : this.chargeTimeout;
+        if (!this.firstUpdate && CHARGING.equals(data) && this.isCharging() && this.chargeTimeout == 0) {
+            this.chargeTimeout = maxChargeCooldown();
         }
         super.onTrackedDataSet(data);
     }
@@ -202,10 +202,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
      * @return isValidTarget
      */
     public boolean isValidTarget(Entity entity) {
-        return entity instanceof LivingEntity livingEntity &&                           // Entity is LivingEntity
-                !this.getPassengerList().contains(livingEntity) &&                      // Is not a passenger
-                !(this.getOwner() != null && this.getOwner().equals(livingEntity)) &&   // Is not its owner
-                !(livingEntity instanceof PlayerEntity player && player.isCreative());  // Is not a creative player
+        return entity instanceof LivingEntity && this.canHit(entity) && !(entity instanceof PlayerEntity player && player.isCreative());
     }
 
     protected boolean canHit(Entity entity) {
@@ -382,7 +379,6 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
     // region Move Set and Behavior
 
     protected void resetCharge() {
-        // Before the timeout, as ending a charge at 0 would start the cooldown again
         this.setCharging(false);
         this.chargeTicks = 0;
         this.chargeTimeout = 0;
@@ -448,8 +444,6 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         if(random.nextDouble() <= 0.1d || player.isInCreativeMode()) {
             this.tameBeast(player);
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-
-            this.resetCharge();
         }
         else {
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
@@ -459,6 +453,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
     public void tameBeast(LivingEntity livingEntity) {
         this.setOwner(livingEntity);
         this.setTame(true);
+        this.resetCharge();
         // Herd members get a target without running the revenge goal
         this.setTarget(null);
         if(livingEntity instanceof ServerPlayerEntity player)
@@ -620,23 +615,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
             this.getLookControl().lookAt(this.getTarget());
         }
 
-        if(this.isCharging()) {
-            chargeAttack();
-            if(!chargeAnimationState.isRunning()) {
-                this.chargeAnimationState.start(this.age);
-            }
-        }
-        if(this.chargeTicks >= chargeDuration() || !isCharging()) {
-            this.setCharging(false);
-            this.targetDir = Vec3d.ZERO;
-        }
-        if(this.isCharging()) {
-            ++this.chargeTicks;
-        }
-        else {
-            this.chargeTicks = 0;
-            this.chargeAnimationState.stop();
-        }
+        this.tickCharge();
         if(chargeTimeout > 0) {
             --this.chargeTimeout;
         }
@@ -654,6 +633,27 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         if(this.getEntityWorld() instanceof ServerWorld world) {
             this.tickTameness(world);
         }
+    }
+
+    private void tickCharge() {
+        if(this.isCharging()) {
+            this.chargeAttack();
+            this.chargeAnimationState.startIfNotRunning(this.age);
+            ++this.chargeTicks;
+            boolean landed = this.chargeEndsOnLanding() && this.chargeTicks >= 10 && this.isOnGround();
+            if(landed || this.chargeTicks > this.chargeDuration()) {
+                this.setCharging(false);
+            }
+        }
+        if(!this.isCharging()) {
+            this.chargeTicks = 0;
+            this.targetDir = Vec3d.ZERO;
+            this.chargeAnimationState.stop();
+        }
+    }
+
+    protected boolean chargeEndsOnLanding() {
+        return false;
     }
 
     // Tameness always decreases shortly after noon

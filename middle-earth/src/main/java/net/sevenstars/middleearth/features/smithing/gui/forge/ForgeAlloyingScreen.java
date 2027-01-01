@@ -131,7 +131,8 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         // A lone nugget is picked for them
         if(!hasChoice || output != null && output.compareTo(maxOutput) > 0) output = maxOutput;
 
-        extractButton.active = output != null;
+        // Netherite has no nugget
+        extractButton.active = output != null && (output != ForgeOutput.NUGGET || handler.getCurrentMetal().getNugget() != null);
 
         this.leftExtractCycleButton.visible = hasChoice;
         this.rightExtractCycleButton.visible = hasChoice;

@@ -17,14 +17,13 @@ import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.utils.ColorsME;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.PLAYER;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
-import static net.sevenstars.middleearth.commands.CommandUtils.message;
 import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
+import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
 
 public class CommandInformation {
     private static final String INFO_BASE_COMMAND = "info";
@@ -47,13 +46,13 @@ public class CommandInformation {
         if(race != null)
             source.sendMessage(info("race", race.getFullName()));
         else if(target.named())
-            source.sendMessage(Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), player.getName()).withColor(ColorsME.WARNING.color));
+            sendWarning(source, target, "race.get.fail");
 
         Faction faction = PlayerDataService.getPlayerFaction(player);
         if(faction != null)
             source.sendMessage(info("faction", faction.getFullName()));
         else if(target.named())
-            source.sendMessage(message(ColorsME.WARNING, target, "get.faction.no_faction"));
+            sendWarning(source, target, "get.faction.no_faction");
 
         if(target.named())
             return 1;
