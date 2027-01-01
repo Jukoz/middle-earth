@@ -13,8 +13,6 @@ import net.sevenstars.middleearth.features.cooking.CookingBlocks;
 
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
 
-import net.sevenstars.middleearth.features.smithing.datagen.HotMetalsModel;
-
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.block.Block;
@@ -39,9 +37,6 @@ import net.sevenstars.middleearth.features.building.sets.builders.SimpleBlockSet
 import net.sevenstars.middleearth.features.building.sets.builders.StoneBlockSetBuilder;
 import net.sevenstars.middleearth.features.building.sets.builders.WoodBlockSetBuilder;
 import net.sevenstars.middleearth.datageneration.content.models.*;
-import net.sevenstars.middleearth.common.metal.MetalTypes;
-import net.sevenstars.middleearth.features.smithing.datagen.AlloyRecipeJsonBuilder;
-import net.sevenstars.middleearth.features.smithing.datagen.AnvilShapingRecipeJsonBuilder;
 import net.sevenstars.middleearth.item.*;
 import net.sevenstars.middleearth.recipe.*;
 import net.sevenstars.middleearth.utils.ItemTagsME;
@@ -50,8 +45,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class RecipeProvider extends FabricRecipeProvider {
-
-    private static final int INGOT_LIQUID_VALUE = 144;
 
     public RecipeProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
         super(output, registriesFuture);
@@ -1082,92 +1075,6 @@ public class RecipeProvider extends FabricRecipeProvider {
                 ComplexRecipeJsonBuilder.create(MountArmorAddonRemovalRecipe::new).offerTo(exporter, "custom_mount_armor_addon_removal");
                 ComplexRecipeJsonBuilder.create(MountArmorSideSkullAddonRecipe::new).offerTo(exporter, "custom_mount_armor_side_skull_addon");
                 ComplexRecipeJsonBuilder.create(MountArmorTopSkullAddonRecipe::new).offerTo(exporter, "custom_mount_armor_top_skull_addon");
-
-                //region Alloying
-                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, MetalTypes.BRONZE, INGOT_LIQUID_VALUE * 4,  4)
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "tin")))
-                        .criterion(hasItem(Items.COPPER_INGOT),
-                                conditionsFromItem(Items.COPPER_INGOT))
-                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "bronze" + "_from_alloying")));
-
-                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, MetalTypes.CRUDE, INGOT_LIQUID_VALUE * 3, 3)
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "copper")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "tin")))
-                        .input(ResourceItemsME.ASH)
-                        .criterion(hasItem(Items.COPPER_INGOT),
-                                conditionsFromItem(Items.COPPER_INGOT))
-                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "crude" + "_from_alloying")));
-
-                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, MetalTypes.STEEL, INGOT_LIQUID_VALUE * 3, 3)
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(Items.COAL)
-                        .criterion(hasItem(Items.IRON_INGOT),
-                                conditionsFromItem(Items.IRON_INGOT))
-                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "steel" + "_from_alloying_tags")));
-
-                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, MetalTypes.KHAZAD_STEEL, INGOT_LIQUID_VALUE * 3, 3)
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "lead")))
-                        .input(Items.COAL)
-                        .criterion(hasItem(Items.IRON_INGOT),
-                                conditionsFromItem(Items.IRON_INGOT))
-                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "khazad_steel" + "_from_alloying_tags")));
-
-                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, MetalTypes.EDHEL_STEEL, INGOT_LIQUID_VALUE * 3, 3)
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(ResourceItemsME.SILVER_NUGGET)
-                        .criterion(hasItem(Items.IRON_INGOT),
-                                conditionsFromItem(Items.IRON_INGOT))
-                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "edhel_steel" + "_from_alloying_tags")));
-
-                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, MetalTypes.BURZUM_STEEL, INGOT_LIQUID_VALUE * 3, 3)
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "iron")))
-                        .input(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "lead")))
-                        .input(ResourceItemsME.ASH)
-                        .criterion(hasItem(Items.IRON_INGOT),
-                                conditionsFromItem(Items.IRON_INGOT))
-                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "burzum_steel" + "_from_alloying_tags")));
-
-                AlloyRecipeJsonBuilder.createAlloyRecipe(itemLookup, RecipeCategory.MISC, MetalTypes.CHICKEN_NUGGY, INGOT_LIQUID_VALUE, 1)
-                        .input(Items.CHICKEN)
-                        .input(Items.WHEAT)
-                        .input(Items.EGG)
-                        .input(FarmingItems.GARLIC)
-                        .criterion(hasItem(ResourceItemsME.PTEROSAUR_NUGGET),
-                                conditionsFromItem(ResourceItemsME.PTEROSAUR_NUGGET))
-                        .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, "chicken_nugget" + "_from_alloying")));
-
-
-                HotMetalsModel.nuggets.forEach(nugget -> {
-                    //createMeltRecipe(exporter, nugget, Registries.ITEM.getId(nugget).getPath().replace("_nugget", ""), INGOT_LIQUID_VALUE / 9);
-                });
-                HotMetalsModel.shapesTag.forEach(shape -> {
-                    createAnvilShapingRecipeTag(exporter, shape.tagKey(), shape.output(), shape.amount());
-                });
-                HotMetalsModel.shapesItem.forEach(shape -> {
-                    createAnvilShapingRecipeItem(exporter, shape.item(), shape.output(), shape.amount());
-                });
-
-                for (MetalTypes metal : List.of(MetalTypes.COPPER, MetalTypes.TIN, MetalTypes.LEAD, MetalTypes.SILVER,
-                        MetalTypes.IRON, MetalTypes.GOLD, MetalTypes.MITHRIL)) {
-                    TagKey<Item> tag = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id(metal.asString()));
-                    createMeltRecipes(exporter, metal, Ingredient.ofTag(this.itemLookup.getOrThrow(tag)), metal.asString(), SmithingItems.FORGE);
-                }
-                for (MetalTypes metal : List.of(MetalTypes.BRONZE, MetalTypes.CRUDE, MetalTypes.STEEL, MetalTypes.KHAZAD_STEEL,
-                        MetalTypes.EDHEL_STEEL, MetalTypes.BURZUM_STEEL, MetalTypes.NETHERITE)) {
-                    Item ingot = metal.getIngot();
-                    createMeltRecipes(exporter, metal, Ingredient.ofItems(ingot), Registries.ITEM.getId(ingot).getPath(), ingot);
-                }
 
                 createAnvilRecipe(exporter, BlockRegistryME.STEEL_BLOCK.asItem(), ResourceItemsME.STEEL_INGOT, SmithingItems.TREATED_ANVIL);
                 createAnvilRecipe(exporter, BlockRegistryME.KHAZAD_STEEL_BLOCK.asItem(), ResourceItemsME.KHAZAD_STEEL_INGOT, SmithingItems.DWARVEN_TREATED_ANVIL);
@@ -2371,8 +2278,8 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .pattern("N")
                         .pattern("I")
                         .pattern("N")
-                        .input('N', TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "steel_ingots")))
-                        .input('I', TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "steel_nuggets")))
+                        .input('N', TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "steel_nuggets")))
+                        .input('I', TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "steel_ingots")))
                         .criterion(hasItem(ResourceItemsME.STEEL_INGOT),
                                 conditionsFromItem(ResourceItemsME.STEEL_INGOT))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, Registries.ITEM.getId(Items.IRON_CHAIN).getPath() + "_alt")));
@@ -3291,31 +3198,6 @@ public class RecipeProvider extends FabricRecipeProvider {
                         .criterion(hasItem(input),
                                 conditionsFromItem(input))
                         .offerTo(exporter, String.valueOf(Identifier.of(MiddleEarth.MOD_ID, Registries.ITEM.getId(output).getPath() + "_from_smelting")));
-            }
-
-            private void createMeltRecipes(RecipeExporter exporter, MetalTypes metal, Ingredient input, String inputName, Item unlockItem) {
-                for (int ingots = 1; ingots <= 4; ingots++) {
-                    AlloyRecipeJsonBuilder.createAlloyRecipe(this.itemLookup, RecipeCategory.MISC, metal, INGOT_LIQUID_VALUE * ingots, 0)
-                            .input(input, ingots)
-                            .criterion(hasItem(unlockItem), conditionsFromItem(unlockItem))
-                            .offerTo(exporter, MiddleEarth.id(metal.asString() + "_from_melting_" + ingots + "_" + inputName).toString());
-                }
-            }
-
-            private void createAnvilShapingRecipeTag(RecipeExporter exporter, TagKey input, Item output, int amount) {
-                AnvilShapingRecipeJsonBuilder.createAnvilShapingRecipe(this.itemLookup, RecipeCategory.MISC, output, amount)
-                        .input(input)
-                        .criterion(hasItem(Items.COPPER_INGOT),
-                                conditionsFromItem(Items.COPPER_INGOT))
-                        .offerTo(exporter);
-            }
-
-            private void createAnvilShapingRecipeItem(RecipeExporter exporter, Item input, Item output, int amount) {
-                AnvilShapingRecipeJsonBuilder.createAnvilShapingRecipe(this.itemLookup, RecipeCategory.MISC, output, amount)
-                        .input(input)
-                        .criterion(hasItem(Items.COPPER_INGOT),
-                                conditionsFromItem(Items.COPPER_INGOT))
-                        .offerTo(exporter);
             }
 
             private void createAnvilRecipe(RecipeExporter exporter, Item inputBlock, Item inputIngot, Item output) {

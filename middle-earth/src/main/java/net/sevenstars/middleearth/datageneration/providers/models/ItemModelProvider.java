@@ -68,6 +68,10 @@ public class ItemModelProvider extends FabricModelProvider {
     public void generateBlockStateModels(BlockStateModelGenerator blockStateModelGenerator) {
     }
 
+    // Where big items show their icon
+    private static final List<ItemDisplayContext> INVENTORY_CONTEXTS = List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND,
+            ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF);
+
     private static final List<ItemModelGenerator.TrimMaterial> TRIM_MATERIALS = List.of(
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.QUARTZ, ArmorTrimMaterials.QUARTZ),
             new ItemModelGenerator.TrimMaterial(ArmorTrimAssets.IRON, ArmorTrimMaterials.IRON),
@@ -238,9 +242,9 @@ public class ItemModelProvider extends FabricModelProvider {
             ItemModel.Unbaked unbakedHandBlocking = ItemModels.basic(CustomItemModels.BIG_WEAPON_BLOCKING.upload(ModelIds.getItemSubModelId(item, "_blocking"), TextureMap.layer0(TextureMap.getId(item)), itemModelGenerator.modelCollector));
             itemModelGenerator.output.accept(longswordWeaponItem, ItemModels.condition(new UsingItemProperty(),
                     ItemModels.select(new DisplayContextProperty(), unbakedHandBlocking,
-                            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory)),
+                            ItemModels.switchCase(INVENTORY_CONTEXTS, unbakedInventory)),
                     ItemModels.select(new DisplayContextProperty(), unbakedHand,
-                            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory))));
+                            ItemModels.switchCase(INVENTORY_CONTEXTS, unbakedInventory))));
         } else {
             itemModelGenerator.output.accept(item, createModelWithInHandVariant(unbakedInventory, unbakedHand));
         }
@@ -266,7 +270,7 @@ public class ItemModelProvider extends FabricModelProvider {
 
         itemModelGenerator.output.accept(item, ItemModels.select(new DisplayContextProperty(),
                 ItemModels.condition(ItemModels.usingItemProperty(), unbakedSmokingHand, unbakedHand),
-                ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory)));
+                ItemModels.switchCase(INVENTORY_CONTEXTS, unbakedInventory)));
     }
 
     public final void registerArtefact(ItemModelGenerator itemModelGenerator, Item item, Boolean dualModel) {
@@ -276,8 +280,8 @@ public class ItemModelProvider extends FabricModelProvider {
             ItemModel.Unbaked unbakedHandStrike = ItemModels.basic(CustomItemModels.DAGGER_STRIKE.upload(ModelIds.getItemSubModelId(item, "_strike"),
                     TextureMap.layer0(TextureMap.getId(item)), itemModelGenerator.modelCollector));
 
-            itemModelGenerator.output.accept(item, ItemModels.condition(new SneakAttackProperty(), unbakedHandStrike,
-                    ItemModels.condition(new BrokenProperty(), unbakedBroken, unbakedHand)));
+            itemModelGenerator.output.accept(item, ItemModels.condition(new BrokenProperty(), unbakedBroken,
+                    ItemModels.condition(new SneakAttackProperty(), unbakedHandStrike, unbakedHand)));
         } else if (dualModel) {
             ItemModel.Unbaked unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, CustomItemModels.BIG_WEAPON));
             ItemModel.Unbaked unbakedInventory = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_inventory", Models.GENERATED));
@@ -290,9 +294,9 @@ public class ItemModelProvider extends FabricModelProvider {
 
             itemModelGenerator.output.accept(item, ItemModels.condition(new BrokenProperty(),
                     ItemModels.select(new DisplayContextProperty(), ItemModels.condition(new UsingItemProperty(), unbakedBrokenHandBlocking, unbakedBrokenHand),
-                            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedBrokenInventory)),
+                            ItemModels.switchCase(INVENTORY_CONTEXTS, unbakedBrokenInventory)),
                     ItemModels.select(new DisplayContextProperty(), ItemModels.condition(new UsingItemProperty(), unbakedHandBlocking, unbakedHand),
-                            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbakedInventory))));
+                            ItemModels.switchCase(INVENTORY_CONTEXTS, unbakedInventory))));
         } else {
             ItemModel.Unbaked unbaked = ItemModels.basic(itemModelGenerator.upload(item, Models.HANDHELD));
             ItemModel.Unbaked unbakedBroken = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_broken", Models.HANDHELD));
@@ -307,8 +311,7 @@ public class ItemModelProvider extends FabricModelProvider {
         ItemModel.Unbaked unbakedInventory = ItemModels.basic(itemModelGenerator.registerSubModel(item, "_inventory", Models.GENERATED));
 
         itemModelGenerator.output.accept(item, ItemModels.select(new DisplayContextProperty(), unbakedHand,
-                ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND,
-                        ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), unbakedInventory)),
+                ItemModels.switchCase(INVENTORY_CONTEXTS, unbakedInventory)),
                 new ItemAsset.Properties(true, false, 1.95f));
     }
 
@@ -334,7 +337,7 @@ public class ItemModelProvider extends FabricModelProvider {
                 ItemModels.rangeDispatch(
                         new UseDurationProperty(false), 0.05F, unbakedHand2,
                         ItemModels.rangeDispatchEntry(unbakedHand3, 0.65F),
-                        ItemModels.rangeDispatchEntry(unbakedHand4, 0.9F)), unbakedHand), ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), ItemModels.condition(ItemModels.usingItemProperty(),
+                        ItemModels.rangeDispatchEntry(unbakedHand4, 0.9F)), unbakedHand), ItemModels.switchCase(INVENTORY_CONTEXTS, ItemModels.condition(ItemModels.usingItemProperty(),
                 ItemModels.rangeDispatch(
                         new UseDurationProperty(false), 0.05F, unbakedIventory2,
                         ItemModels.rangeDispatchEntry(unbakedIventory3, 0.65F),

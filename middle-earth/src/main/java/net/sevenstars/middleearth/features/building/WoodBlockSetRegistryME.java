@@ -258,8 +258,7 @@ public class WoodBlockSetRegistryME {
             .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
             .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
             .addToSet(WoodBlockTypes.LEAVES)
-            .leavesFactory(settings -> new BerryHollyLeavesBlock(0.01F, settings))
-            .leavesColor(MapColor.YELLOW));
+            .leavesFactory(settings -> new BerryHollyLeavesBlock(0.01F, settings)));
 
     public static WoodBlockSetBuilder MALLORN_SET = registerWoodSet(new WoodBlockSetBuilder("mallorn",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.WHITE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.MALLORN_SAPLING)

@@ -1419,7 +1419,7 @@ public class ArtisanTableHandheldRecipeProvider extends ArtisanTableRecipeProvid
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of("planks")))
                         .input(ResourceItemsME.CRUDE_NUGGET)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(crudeShieldBorder.getItem()), crudeShieldBorder.getComponentChanges()))
-                        .input(ResourceItemsME.CRUDE_INGOT)
+                        .input(ResourceItemsME.CRUDE_NUGGET)
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of("planks")))
                         .criterion(hasItem(ResourceItemsME.SHIELD_BORDER),
                                 conditionsFromItem(ResourceItemsME.SHIELD_BORDER))
@@ -1445,7 +1445,7 @@ public class ArtisanTableHandheldRecipeProvider extends ArtisanTableRecipeProvid
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of("planks")))
                         .input(ResourceItemsME.CRUDE_NUGGET)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(crudeShieldBorder.getItem()), crudeShieldBorder.getComponentChanges()))
-                        .input(ResourceItemsME.CRUDE_INGOT)
+                        .input(ResourceItemsME.CRUDE_NUGGET)
                         .input(TagKey.of(RegistryKeys.ITEM, Identifier.of("planks")))
                         .criterion(hasItem(ResourceItemsME.SHIELD_BORDER),
                                 conditionsFromItem(ResourceItemsME.SHIELD_BORDER))
@@ -1859,7 +1859,7 @@ public class ArtisanTableHandheldRecipeProvider extends ArtisanTableRecipeProvid
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
                     .criterion(hasItem(pickaxeHead.getItem()),
                             conditionsFromItem(pickaxeHead.getItem(), itemLookup))
-                    .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + rodMetal.get().getName() + "_artisan");
+                    .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + rodMetal.get().asString() + "_artisan");
         } else {
             ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "pickaxe", dispositionType, xp)
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(pickaxeHead.getItem()), pickaxeHead.getComponentChanges()))
@@ -1888,7 +1888,7 @@ public class ArtisanTableHandheldRecipeProvider extends ArtisanTableRecipeProvid
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
                         .criterion(hasItem(axeHead.getItem()),
                                 conditionsFromItem(axeHead.getItem(), itemLookup))
-                        .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + rodMetal.get().getName() + "_artisan");
+                        .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + rodMetal.get().asString() + "_artisan");
             } else {
                 ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "axe", dispositionType, xp)
                         .componentInput(new ComponentsIngredient(Ingredient.ofItems(axeHead.getItem()), axeHead.getComponentChanges()))
@@ -1922,7 +1922,7 @@ public class ArtisanTableHandheldRecipeProvider extends ArtisanTableRecipeProvid
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
                     .criterion(hasItem(shovelHead.getItem()),
                             conditionsFromItem(shovelHead.getItem(), itemLookup))
-                    .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + rodMetal.get().getName() + "_artisan");
+                    .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + rodMetal.get().asString() + "_artisan");
         } else {
             ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "shovel", dispositionType, xp)
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(shovelHead.getItem()), shovelHead.getComponentChanges()))
@@ -1947,7 +1947,7 @@ public class ArtisanTableHandheldRecipeProvider extends ArtisanTableRecipeProvid
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(rod.getItem()), rod.getComponentChanges()))
                     .criterion(hasItem(hoeHead.getItem()),
                             conditionsFromItem(hoeHead.getItem(), itemLookup))
-                    .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + rodMetal.get().getName() + "_artisan");
+                    .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + rodMetal.get().asString() + "_artisan");
         } else {
             ArtisanTableRecipeJsonBuilder.createArtisanRecipe(itemLookup, RecipeCategory.COMBAT, output, "hoe", dispositionType, xp)
                     .componentInput(new ComponentsIngredient(Ingredient.ofItems(hoeHead.getItem()), hoeHead.getComponentChanges()))
@@ -1969,7 +1969,7 @@ public class ArtisanTableHandheldRecipeProvider extends ArtisanTableRecipeProvid
                 .input(Items.STICK)
                 .criterion(hasItem(shortBlade.getItem()),
                         conditionsFromItem(shortBlade.getItem(), itemLookup))
-                    .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + metal.getName() + "_artisan");
+                    .offerTo(exporter, Registries.ITEM.getId(output.getItem()).getPath() + "_" + metal.asString() + "_artisan");
     }
 
     public AdvancementCriterion<InventoryChangedCriterion.Conditions> conditionsFromItem(ItemConvertible item, RegistryEntryLookup<Item> itemLookup) {

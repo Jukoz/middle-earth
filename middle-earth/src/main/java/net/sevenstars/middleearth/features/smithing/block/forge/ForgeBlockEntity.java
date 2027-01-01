@@ -36,7 +36,6 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -200,7 +199,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         view.putInt(ID + ".max-fuel-time", this.maxFuelTime);
         view.putInt(ID + ".mode", this.alloying ? 1 : 0);
         view.putInt(ID + ".storage", this.storage);
-        view.putString(ID + ".current-metal", this.currentMetal.getName());
+        view.putString(ID + ".current-metal", this.currentMetal.asString());
     }
 
     @Override
@@ -214,7 +213,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         this.maxFuelTime = view.getInt(ID + ".max-fuel-time", 0);
         this.alloying = view.getInt(ID + ".mode", 0) == 1;
         this.storage = view.getInt(ID + ".storage", 0);
-        this.currentMetal = MetalTypes.fromValue(view.getString(ID + ".current-metal", MetalTypes.EMPTY.getName()).toLowerCase(Locale.ROOT));
+        this.currentMetal = MetalTypes.fromValue(view.getString(ID + ".current-metal", MetalTypes.EMPTY.asString()));
         if (this.currentMetal == MetalTypes.EMPTY) this.storage = 0;
     }
 
@@ -223,8 +222,8 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
         super.onBlockReplaced(pos, oldState);
         if (this.world == null || oldState.get(ForgeBlock.PART) != ForgePart.BOTTOM || this.currentMetal == MetalTypes.EMPTY) return;
 
-        dropMetal(pos, ForgeOutput.INGOT, this.storage / 144);
-        dropMetal(pos, ForgeOutput.NUGGET, this.storage % 144 / 16);
+        dropMetal(pos, ForgeOutput.INGOT, this.storage / ForgeOutput.INGOT.getCost());
+        dropMetal(pos, ForgeOutput.NUGGET, this.storage % ForgeOutput.INGOT.getCost() / ForgeOutput.NUGGET.getCost());
     }
 
     private void dropMetal(BlockPos pos, ForgeOutput output, int count) {
@@ -318,6 +317,10 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
 
     @Override
     public void setStack(int slot, ItemStack stack) {
+        // A new ingredient starts over, like in a furnace
+        if (slot > FUEL_SLOT && slot < OUTPUT_SLOT && !stack.isEmpty() && !ItemStack.areItemsAndComponentsEqual(getStack(slot), stack)) {
+            progress = 0;
+        }
         this.inventory.set(slot, stack);
         if (stack.getCount() > getMaxCountPerStack()) {
             stack.setCount(getMaxCountPerStack());
@@ -366,7 +369,9 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
 
         result.setCount(slot.getCount() + 1);
         storage -= output.getCost();
-        if (storage == 0) {
+        // Recipes from datapacks can leave less than any output costs
+        if (storage < (currentMetal.getNugget() == null ? ForgeOutput.INGOT : ForgeOutput.NUGGET).getCost()) {
+            storage = 0;
             currentMetal = MetalTypes.EMPTY;
         }
         setStack(OUTPUT_SLOT, result);
@@ -425,7 +430,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
                 if (entity.alloying) {
                     craftItem(entity, world, recipe);
                 } else {
-                    for (int i = 1; i <= 4; i++) {
+                    for (int i = FUEL_SLOT + 1; i < OUTPUT_SLOT; i++) {
                         entity.getStack(i).set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
                     }
                 }
@@ -447,7 +452,7 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
     private static void craftItem(ForgeBlockEntity entity, ServerWorld world, AlloyingRecipe recipe) {
         ExperienceOrbEntity.spawn(world, entity.getPos().toCenterPos().add(0, 1, 0), recipe.getXp());
 
-        for (int i = 1; i <= 4; i++) {
+        for (int i = FUEL_SLOT + 1; i < OUTPUT_SLOT; i++) {
             entity.removeStack(i, 1);
         }
         entity.storage = entity.storage + recipe.amount;
@@ -459,8 +464,8 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
     @Nullable
     private static AlloyingRecipe findAlloyingRecipe(ForgeBlockEntity entity, ServerWorld world) {
         List<ItemStack> inputs = new ArrayList<>();
-        for (int i = 0; i < entity.size(); i++) {
-            if(i != FUEL_SLOT && i != OUTPUT_SLOT) inputs.add(entity.getStack(i));
+        for (int i = FUEL_SLOT + 1; i < OUTPUT_SLOT; i++) {
+            inputs.add(entity.getStack(i));
         }
 
         return entity.matchGetter.getFirstMatch(new MultipleStackRecipeInput(inputs), world)
@@ -532,11 +537,9 @@ public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerF
 
         fuelTime = Math.round((float) this.world.getFuelRegistry().getFuelTicks(fuelStack) / 16);
         maxFuelTime = fuelTime;
-        if(fuelStack.isOf(Items.LAVA_BUCKET)) {
-            setStack(FUEL_SLOT, Items.BUCKET.getDefaultStack());
-        } else {
-            fuelStack.decrement(1);
-        }
+        ItemStack remainder = fuelStack.getRecipeRemainder();
+        fuelStack.decrement(1);
+        if(fuelStack.isEmpty()) setStack(FUEL_SLOT, remainder);
         return true;
     }
 

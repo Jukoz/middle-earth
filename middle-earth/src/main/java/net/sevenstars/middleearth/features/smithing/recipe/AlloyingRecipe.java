@@ -14,9 +14,10 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.book.CraftingRecipeCategory;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
@@ -38,12 +39,6 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
         this.xp = xp;
     }
 
-    public DefaultedList<Ingredient> getIngredients() {
-        DefaultedList<Ingredient> defaultedList = DefaultedList.of();
-        defaultedList.addAll(this.inputs);
-        return defaultedList;
-    }
-
     public String getGroup() {
         return this.group;
     }
@@ -53,30 +48,26 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
         return true;
     }
 
-    public CraftingRecipeCategory getCategory() {
-        return this.category;
-    }
-
     @Override
     public boolean matches(MultipleStackRecipeInput input, World world) {
         if(world.isClient()) return false;
-        int i = 0;
-        for (int j = 0; j < input.size(); j++) {
-            ItemStack itemStack = input.getStackInSlot(j);
-            if (itemStack.isEmpty()) continue;
-            i++;
+        // Empty slots don't matter, the order does
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getStackInSlot(i);
+            if (!stack.isEmpty()) stacks.add(stack);
         }
-        if(i != this.inputs.size()) return false;
+        if(stacks.size() != this.inputs.size()) return false;
 
-        for (int j = 0; j < inputs.size(); j++) {
-            if(!inputs.get(j).test(input.getStackInSlot(j))) return false;
+        for (int i = 0; i < inputs.size(); i++) {
+            if(!inputs.get(i).test(stacks.get(i))) return false;
         }
         return true;
     }
 
     @Override
     public ItemStack craft(MultipleStackRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     public int getXp() {
@@ -125,7 +116,7 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
                     CraftingRecipeCategory.CODEC.fieldOf("category").orElse(CraftingRecipeCategory.MISC).forGetter(recipe -> recipe.category),
                     MetalTypes.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
                     Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.inputs),
-                    Codec.INT.fieldOf("amount").forGetter(recipe -> recipe.amount),
+                    Codecs.POSITIVE_INT.fieldOf("amount").forGetter(recipe -> recipe.amount),
                     Codec.INT.fieldOf("xp").forGetter(recipe -> recipe.xp)
                     ).apply(instance, AlloyingRecipe::new));
 

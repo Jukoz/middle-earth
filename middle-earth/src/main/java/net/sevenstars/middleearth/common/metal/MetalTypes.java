@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.common.metal;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -16,8 +15,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Locale;
 
 public enum MetalTypes implements StringIdentifiable {
     EMPTY(-1, "empty", null, null, false, 0),
@@ -46,14 +43,17 @@ public enum MetalTypes implements StringIdentifiable {
     ;
 
     // EMPTY is not a metal, so it is refused
-    public static final Codec<MetalTypes> CODEC = Codec.STRING
-            .xmap(name -> fromValue(name.toLowerCase(Locale.ROOT)), MetalTypes::asString)
-            .validate(metal -> metal == EMPTY ? DataResult.error(() -> "Not a metal") : DataResult.success(metal));
-    public static final PacketCodec<ByteBuf, MetalTypes> PACKET_CODEC = PacketCodecs.codec(CODEC);
+    public static final Codec<MetalTypes> CODEC = Codec.stringResolver(
+            metal -> metal == EMPTY ? null : metal.asString(),
+            name -> {
+                MetalTypes metal = fromValue(name);
+                return metal == EMPTY ? null : metal;
+            });
+    public static final PacketCodec<ByteBuf, MetalTypes> PACKET_CODEC = PacketCodecs.indexed(MetalTypes::getValue, MetalTypes::getId);
 
     public static MetalTypes fromValue(String name) {
         for (MetalTypes metal : MetalTypes.values()) {
-            if (metal.name.equals(name)) return metal;
+            if (metal.name.equalsIgnoreCase(name)) return metal;
         }
         MiddleEarth.LOGGER.logWarn("Unknown metal: " + name);
         return EMPTY;
@@ -77,10 +77,6 @@ public enum MetalTypes implements StringIdentifiable {
 
     public RegistryKey<ArmorTrimMaterial> getTrimMaterial() {
         return RegistryKey.of(RegistryKeys.TRIM_MATERIAL, vanilla ? Identifier.ofVanilla(name) : MiddleEarth.id(name));
-    }
-
-    public String getName() {
-        return name;
     }
 
     public int getColor() {

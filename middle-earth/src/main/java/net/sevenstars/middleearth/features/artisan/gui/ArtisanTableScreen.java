@@ -209,11 +209,11 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
         }
 
         for (ArtisanTableTab category : this.categories) {
-            if (category.isClickOnTab(x, y + 3, mouseX, mouseY)) continue;
+            if (!category.isClickOnTab(x, y + 3, mouseX, mouseY)) continue;
             context.drawTooltip(this.textRenderer, category.getTitle(), mouseX, mouseY);
         }
         for (ArtisanTableTab tab : this.tabs.get(selectedCategory.getIndex())) {
-            if (tab.isClickOnTab(x + 3, y, mouseX, mouseY)) continue;
+            if (!tab.isClickOnTab(x + 3, y, mouseX, mouseY)) continue;
             context.drawTooltip(this.textRenderer, tab.getTitle(), mouseX, mouseY);
         }
         drawMouseoverTooltip(context, mouseX, mouseY);
@@ -277,6 +277,14 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
 
     }
 
+    // Without this a held stack is thrown when clicking a tab
+    @Override
+    protected boolean isClickOutsideBounds(double mouseX, double mouseY, int left, int top) {
+        return super.isClickOutsideBounds(mouseX, mouseY, left, top)
+                && this.categories.stream().noneMatch(category -> category.isClickOnTab(x, y + 3, mouseX, mouseY))
+                && this.tabs.get(selectedCategory.getIndex()).stream().noneMatch(tab -> tab.isClickOnTab(x + 3, y, mouseX, mouseY));
+    }
+
     public boolean mouseClicked(Click click, boolean doubled) {
         double mouseX = click.x();
         double mouseY = click.y();
@@ -284,7 +292,7 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
         this.mouseClicked = false;
         if (button == 0) {
             for (ArtisanTableTab category : this.categories) {
-                if (category.isClickOnTab(x, y, mouseX, mouseY)) continue;
+                if (!category.isClickOnTab(x, y + 3, mouseX, mouseY)) continue;
                 this.selectedCategory = category;
                 selectedTab = tabs.get(selectedCategory.getIndex()).getFirst();
                 MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -292,7 +300,7 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
                 break;
             }
             for (ArtisanTableTab tab : tabs.get(selectedCategory.getIndex())) {
-                if (tab.isClickOnTab(x, y, mouseX, mouseY)) continue;
+                if (!tab.isClickOnTab(x + 3, y, mouseX, mouseY)) continue;
                 this.selectedTab = tab;
                 MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 changeTab();

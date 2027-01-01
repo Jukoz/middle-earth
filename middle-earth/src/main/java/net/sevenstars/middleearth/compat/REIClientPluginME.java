@@ -24,7 +24,8 @@ public class REIClientPluginME implements REIClientPlugin {
     public void registerCategories(CategoryRegistry registry) {
         registry.add(new ArtisanTableCategory());
         registry.add(new AlloyingCategory());
-        registry.addWorkstations(REICommonPluginME.ARTISAN_TABLE_CATEGORY, EntryStacks.of(ArtisanBlocks.ARTISAN_TABLE));
+        registry.addWorkstations(REICommonPluginME.ARTISAN_TABLE_CATEGORY, EntryStacks.of(ArtisanBlocks.ARTISAN_TABLE),
+                EntryStacks.of(ArtisanBlocks.ORCISH_ARTISAN_TABLE));
         registry.addWorkstations(REICommonPluginME.FORGE_CATEGORY, EntryStacks.of(SmithingBlocks.FORGE));
     }
 

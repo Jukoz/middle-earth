@@ -503,7 +503,7 @@ public class NatureBlockRegistryME {
 
     public static final Block DRY_PINE_LEAVES = registerBlock("dry_pine_leaves",
             (settings) -> new TintedParticleLeavesBlock(0.01F, settings), AbstractBlock.Settings.copy(Blocks.OAK_LEAVES)
-                    .strength(LEAVES_STRENGTH).mapColor(MapColor.PALE_GREEN).sounds(BlockSoundGroup.GRASS).burnable(), true);
+                    .strength(LEAVES_STRENGTH).mapColor(MapColor.TERRACOTTA_BROWN).sounds(BlockSoundGroup.GRASS).burnable(), true);
     public static final Block PINE_BRANCHES = registerBlock("pine_branches",
             Block::new, AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).sounds(BlockSoundGroup.GRASS).burnable(), true);
 

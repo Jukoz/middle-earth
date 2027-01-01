@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.registry.RegistryBuilder;
 import net.minecraft.registry.RegistryKeys;
 import net.sevenstars.middleearth.datageneration.content.EnchantmentFiles;
+import net.sevenstars.middleearth.features.smithing.datagen.SmithingRecipeProvider;
 import net.sevenstars.middleearth.datageneration.providers.BlockLootTableProvider;
 import net.sevenstars.middleearth.datageneration.providers.DataWorldGenerator;
 import net.sevenstars.middleearth.datageneration.providers.BetterCombatProvider;
@@ -67,6 +68,7 @@ public class DataGeneration implements DataGeneratorEntrypoint {
         pack.addProvider(ArtisanTableHandheldRecipeProvider::new);
         pack.addProvider(ArtisanTableArmorRecipeProvider::new);
         pack.addProvider(ArtisanTableGenericArmorRecipeProvider::new);
+        pack.addProvider(SmithingRecipeProvider::new);
         pack.addProvider(DataWorldGenerator::new);
         pack.addProvider(LanguageProvider::new);
         pack.addProvider(BetterCombatProvider::new);

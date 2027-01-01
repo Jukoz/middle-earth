@@ -177,6 +177,7 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "celerity.desc"), "Increases attack speed.");
             put(of(LangCategory.ENCHANTMENT, "first_strike.desc"), "Deals more damage to targets that are almost at full health.");
             put(of(LangCategory.ENCHANTMENT, "grounded.desc"), "Reduces the knockback you take.");
+            put(of(LangCategory.ENCHANTMENT, "harvest.desc"), "Right-click a ripe crop to harvest it and the ones around it. Sneak to harvest only one.");
             put(of(LangCategory.ENCHANTMENT, "hewing.desc"), "Mines the blocks around the one you break. Sneak to mine only one.");
             put(of(LangCategory.ENCHANTMENT, "high_step.desc"), "Lets you walk up full blocks.");
             put(of(LangCategory.ENCHANTMENT, "miner_reach.desc"), "Lets you reach blocks that are further away.");
@@ -185,6 +186,7 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "stalwart.desc"), "Adds extra armor.");
             put(of(LangCategory.ENCHANTMENT, "tree_feller.desc"), "Cuts down the logs above the one you chop. Sneak to chop only one.");
             put(of(LangCategory.ENCHANTMENT, "vantage.desc"), "Lets you hit targets that are further away.");
+            put(of(LangCategory.ENCHANTMENT, "yavanna_touch.desc"), "Right-click a ripe crop to harvest and replant it. Sometimes gives experience.");
 
             put(of(LangCategory.BLOCK, "potted_beech_sapling"), "Potted Beech Sapling");
             put(of(LangCategory.BLOCK, "potted_chestnut_sapling"), "Potted Chestnut Sapling");

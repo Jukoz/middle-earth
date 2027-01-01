@@ -11,6 +11,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.world.World;
 
 import java.util.List;
@@ -102,7 +103,7 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
             this.codec = RecordCodecBuilder.mapCodec((instance) -> instance.group(
                     Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.input),
                     ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
-                    CODEC.INT.fieldOf("amount").forGetter(recipe -> recipe.amount)
+                    Codecs.NON_NEGATIVE_INT.fieldOf("amount").forGetter(recipe -> recipe.amount)
             ).apply(instance, AnvilShapingRecipe::new));
 
             this.packetCodec = PacketCodec.tuple(

@@ -81,7 +81,7 @@ public class ArtisanTableTab {
     }
 
     public boolean isClickOnTab(int screenX, int screenY, double mouseX, double mouseY) {
-        return !this.type.isClickOnTab(screenX, screenY, this.index, mouseX, mouseY);
+        return this.type.isClickOnTab(screenX, screenY, this.index, mouseX, mouseY);
     }
 
     public void move(double offsetX, double offsetY) {

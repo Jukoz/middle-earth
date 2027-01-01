@@ -16,7 +16,6 @@ import net.sevenstars.middleearth.compat.REICommonPluginME;
 import net.sevenstars.middleearth.features.smithing.recipe.AlloyingRecipe;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class AlloyingDisplay extends BasicDisplay {
@@ -47,12 +46,7 @@ public class AlloyingDisplay extends BasicDisplay {
     }
 
     public AlloyingDisplay(AlloyingRecipe recipe) {
-        this(getInputs(recipe), recipe.output, recipe.amount);
-    }
-
-    public static List<EntryIngredient> getInputs(AlloyingRecipe recipe) {
-        List<EntryIngredient> inputs = new ArrayList<>(EntryIngredients.ofIngredients(recipe.getIngredients()));
-        return inputs;
+        this(EntryIngredients.ofIngredients(recipe.inputs), recipe.output, recipe.amount);
     }
 
     public MetalTypes getOutput() {

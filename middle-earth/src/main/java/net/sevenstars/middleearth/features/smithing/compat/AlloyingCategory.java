@@ -17,6 +17,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.compat.REICommonPluginME;
+import net.sevenstars.middleearth.features.smithing.block.forge.ForgeOutput;
 import net.sevenstars.middleearth.features.smithing.gui.forge.ForgeAlloyingScreen;
 
 import java.util.LinkedList;
@@ -60,7 +61,7 @@ public class AlloyingCategory implements DisplayCategory<AlloyingDisplay> {
         }
 
         widgets.add(Widgets.createTexturedWidget(TEXTURE,startPoint.x + 66, startPoint.y + 44, 218, 14, 20, 15));
-        int storedLiquid = (int) (Math.min(1.0f, (float)display.amount / 576) * ForgeAlloyingScreen.LIQUID_HEIGHT);
+        int storedLiquid = (int) (Math.min(1.0f, (float)display.amount / (4 * ForgeOutput.INGOT.getCost())) * ForgeAlloyingScreen.LIQUID_HEIGHT);
         widgets.add(Widgets.createTexturedWidget(TEXTURE,startPoint.x + 106, startPoint.y + 75 - storedLiquid, 211, 76 - storedLiquid, 20, storedLiquid));
 
         widgets.add(Widgets.createLabel(new Point(startPoint.x + 77, startPoint.y + 5),

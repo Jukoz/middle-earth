@@ -15,6 +15,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
+import net.minecraft.registry.Registries;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.block.registration.OreStoneSetRegistryME;
@@ -24,6 +25,7 @@ import net.sevenstars.middleearth.datageneration.content.models.SimpleDyeableIte
 import net.sevenstars.middleearth.datageneration.content.tags.*;
 import net.sevenstars.middleearth.item.*;
 import net.sevenstars.middleearth.utils.ItemTagsME;
+import net.sevenstars.middleearth.datageneration.content.loot_tables.CropDrops;
 import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 
 import java.util.ArrayList;
@@ -411,19 +413,26 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
     // Farmer's Delight and others look for these
     private void addTagsForOtherMods(TagKey<Item> daggers) {
         TagKey<Item> knives = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "tools/knife"));
-        TagKey<Item> tomato_crops = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "crops/tomato"));
-        TagKey<Item> onion_crops = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "crops/onion"));
 
         valueLookupBuilder(knives).addTag(daggers);
         valueLookupBuilder(ConventionalItemTags.TOOLS).addTag(knives);
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("farmersdelight", "tools/knives"))).addTag(daggers);
-        valueLookupBuilder(tomato_crops).add(FoodItemsME.TOMATO);
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "foods/tomato"))).add(FoodItemsME.TOMATO);
-        valueLookupBuilder(onion_crops).add(FarmingItems.ONION);
-        valueLookupBuilder(ConventionalItemTags.CROPS).addTag(tomato_crops).addTag(onion_crops);
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "foods/onion"))).add(FarmingItems.ONION);
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "foods/leafy_green"))).add(FoodItemsME.LETTUCE);
         valueLookupBuilder(ConventionalItemTags.VEGETABLE_FOODS).add(FoodItemsME.TOMATO, FarmingItems.ONION, FoodItemsME.LETTUCE,
                 FarmingItems.LEEK, FarmingItems.GARLIC, FoodItemsME.CUCUMBER, FoodItemsME.BELL_PEPPER);
+
+        CropDrops.crops.forEach(crop -> {
+            String name = Registries.ITEM.getId(crop.fruit).getPath();
+            TagKey<Item> crops = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "crops/" + name));
+            valueLookupBuilder(crops).add(crop.fruit);
+            valueLookupBuilder(ConventionalItemTags.CROPS).addTag(crops);
+            // Garlic, leek and onion are planted themselves
+            if (crop.seeds == crop.fruit) return;
+            TagKey<Item> seeds = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "seeds/" + name));
+            valueLookupBuilder(seeds).add(crop.seeds);
+            valueLookupBuilder(ConventionalItemTags.SEEDS).addTag(seeds);
+        });
     }
 }
