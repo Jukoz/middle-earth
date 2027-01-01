@@ -4,7 +4,6 @@ import net.sevenstars.middleearth.features.artisan.ArtisanBlocks;
 import net.sevenstars.middleearth.features.artisan.ArtisanScreenHandlers;
 
 import com.google.common.collect.Lists;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.screen.*;
@@ -12,7 +11,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.sevenstars.middleearth.common.recipe.MultipleStackRecipeInput;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.ArtisanDataComponent;
-import net.sevenstars.middleearth.features.artisan.network.ArtisanIndexPacket;
 import net.sevenstars.middleearth.features.artisan.network.ArtisanRecipePacket;
 import net.sevenstars.middleearth.features.artisan.recipe.ArtisanRecipe;
 import net.sevenstars.middleearth.recipe.RecipesME;
@@ -147,12 +145,6 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         this.contentsChangedListener.run();
     }
 
-    public void setSelectedRecipe(int index) {
-        selectedRecipe.set(index);
-        ArtisanIndexPacket anvilIndexPacket = new ArtisanIndexPacket(index, this.syncId);
-        ClientPlayNetworking.send(anvilIndexPacket);
-    }
-
     private int getExperience(World world) {
         return ArtisanTableScreenHandler.this.xp;
     }
@@ -162,20 +154,14 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     }
 
     public boolean onButtonClick(PlayerEntity player, int id) {
-        // The server doesn't send an unchanged result again, so a second click must not clear it here
-        if (this.isInBounds(id) && id != this.selectedRecipe.get()) {
-            this.selectedRecipe.set(id);
-            this.populateResult(player);
-        }
+        if (!this.isInBounds(id)) return false;
+        this.selectedRecipe.set(id);
+        if (!this.world.isClient()) this.populateResult(player);
         return true;
     }
 
     private boolean isInBounds(int id) {
-        if(this.playerEntity.getEntityWorld().isClient()) {
-            return id >= 0 && id < this.outputs.size();
-        } else {
-            return id >= 0 && id < this.availableRecipes.size();
-        }
+        return id >= 0 && id < this.outputs.size();
     }
 
     public void onContentChanged(Inventory inventory) {
@@ -187,27 +173,18 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         this.updateInput();
     }
 
-    public void updateIndex(int index){
-        this.selectedRecipe.set(index);
-        this.populateResult(this.playerEntity);
-    }
-
-    public void changeTab(String shapeId) {
+    public void changeTab(ArtisanTableInputsShape inputsShape) {
         this.dropInventory(this.playerEntity, this.input);
         this.outputSlot.setStack(ItemStack.EMPTY);
         // Dropping the input doesn't mark it dirty, its recipes would stay craftable
         this.input.markDirty();
 
-        ArtisanTableInputsShape inputsShape = ArtisanTableInputsShape.getShape(shapeId);
-        if(inputsShape == null) return;
         this.inputsShape = inputsShape;
         for(int y = 0; y < 3; y++) {
             for(int x = 0; x < 3; x++) {
                 ArtisanTableSlot slot = inputSlots[y][x];
                 InputType inputType = this.inputsShape.getInputType(x,y);
-                if(inputType == null) continue;
-                else if(inputType == InputType.NONE) slot.setEnabled(false);
-                else slot.setEnabled(true);
+                slot.setEnabled(inputType != InputType.NONE);
                 slot.setInputType(inputType);
             }
         }
@@ -216,7 +193,6 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     private void updateInput() {
         if(this.inputsShape == null) return;
         String currentCategory = this.inputsShape.getId();
-        if(currentCategory == null) return;
 
         List<ItemStack> inputs = new ArrayList<>();
         for (int i = 0; i < this.input.size(); i++) {
@@ -228,7 +204,7 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         this.selectedRecipe.set(-1);
         this.outputSlot.setStackNoCallbacks(ItemStack.EMPTY);
         if (this.playerEntity instanceof ServerPlayerEntity serverPlayer) {
-            DispositionType playerDisposition = PlayerDataService.getPlayerDisposition(serverPlayer, this.world);
+            DispositionType playerDisposition = PlayerDataService.getPlayerDisposition(serverPlayer);
             ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
             this.availableRecipes = serverRecipeManager.getAllMatches(RecipesME.ARTISAN_TABLE_SUPPLIER.get(), new MultipleStackRecipeInput(inputs), this.world)
                     .filter(recipe -> {
@@ -236,7 +212,8 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
                         DispositionType disposition = DispositionType.valueOf(recipe.value().disposition.toUpperCase(Locale.ROOT));
                         return disposition == DispositionType.NEUTRAL || disposition == playerDisposition || serverPlayer.isCreative();
                     }).toList();
-            ServerPlayNetworking.send(serverPlayer, new ArtisanRecipePacket(this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList()));
+            this.outputs = this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList();
+            ServerPlayNetworking.send(serverPlayer, new ArtisanRecipePacket(this.outputs));
         }
     }
 

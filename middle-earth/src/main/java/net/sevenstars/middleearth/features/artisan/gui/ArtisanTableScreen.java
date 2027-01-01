@@ -337,7 +337,7 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
                 double e = mouseY - (double)(j + m / 4 * 18);
                 if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && (this.handler).onButtonClick(this.client.player, l)) {
                     MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                    this.handler.setSelectedRecipe(l);
+                    this.client.interactionManager.clickButton(this.handler.syncId, l);
                     return true;
                 }
             }
@@ -394,8 +394,9 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     }
     
     private void changeTab() {
-        handler.changeTab(selectedTab.getInputShape().getId());
-        ClientPlayNetworking.send(new ArtisanTableTabPacket(selectedTab.getInputShape().getId(), handler.syncId));
+        ArtisanTableInputsShape shape = selectedTab.getInputShape();
+        handler.changeTab(shape);
+        ClientPlayNetworking.send(new ArtisanTableTabPacket(shape.getId(), handler.syncId));
     }
 
     private static Text getTabTranslation(String tab) {

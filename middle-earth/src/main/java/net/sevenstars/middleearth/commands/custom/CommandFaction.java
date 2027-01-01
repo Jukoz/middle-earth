@@ -97,7 +97,7 @@ public class CommandFaction {
     }
 
     private static int getFaction(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        Faction faction = PlayerDataService.getPlayerFaction(target.player(), target.player().getEntityWorld());
+        Faction faction = PlayerDataService.getPlayerFaction(target.player());
         if(faction == null) {
             context.getSource().sendMessage(message(ColorsME.WARNING, target, "get.faction.no_faction"));
             return 0;

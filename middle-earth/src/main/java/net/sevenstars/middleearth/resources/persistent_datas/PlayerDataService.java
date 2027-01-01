@@ -4,7 +4,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.StateSaverAndLoader;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
@@ -23,91 +22,85 @@ public class PlayerDataService {
         return StateSaverAndLoader.getPlayerState(player);
     }
 
-    public static void clearPlayerData(PlayerEntity player){
+    public static void clearPlayerData(ServerPlayerEntity player){
         PlayerData data = getPlayerData(player);
         data.assignNewRace(null);
         data.assignNewFactionInformation(null, null);
         data.assignNewOrigin(null);
     }
     // Not every faction has a spawn, playerPassedOnboarding wants both
-    public static boolean hasFaction(PlayerEntity player){
-        PlayerData playerData = getPlayerData(player);
-        return playerData != null && playerData.getFaction() != null;
+    public static boolean hasFaction(ServerPlayerEntity player){
+        return getPlayerData(player).getFaction() != null;
     }
-    public static boolean playerPassedOnboarding(PlayerEntity player){
+    public static boolean playerPassedOnboarding(ServerPlayerEntity player){
         PlayerData playerData = getPlayerData(player);
-        if(playerData == null) return false;
         return !(playerData.getFaction() == null || playerData.getSpawn() == null);
     }
-    public static Faction getPlayerFaction(PlayerEntity player, World world){
+    public static Faction getPlayerFaction(PlayerEntity player){
         PlayerData playerData = getPlayerData(player);
-        if(playerData == null) return null;
         Identifier factionId = playerData.getFaction();
         if(factionId == null) return null;
         try{
-            return FactionLookup.getFactionById(world, factionId);
+            return FactionLookup.getFactionById(player.getEntityWorld(), factionId);
         } catch (FactionIdentifierException exception){
             return null;
         }
     }
-    public static boolean setNewFactionInformation(PlayerEntity player, World world, Identifier factionId, @Nullable Identifier spawnId){
-        PlayerData playerData = getPlayerData(player);
-        playerData.assignNewFactionInformation(factionId, spawnId);
-        return true;
+    public static void setNewFactionInformation(ServerPlayerEntity player, Identifier factionId, @Nullable Identifier spawnId){
+        getPlayerData(player).assignNewFactionInformation(factionId, spawnId);
     }
-    public static DispositionType getPlayerDisposition(PlayerEntity player, World world){
-        Faction faction = getPlayerFaction(player, world);
+    public static DispositionType getPlayerDisposition(PlayerEntity player){
+        Faction faction = getPlayerFaction(player);
         if(faction == null) return DispositionType.NEUTRAL;
         return faction.getDisposition();
     }
-    public static Race getPlayerRace(PlayerEntity player, World world){
+    public static Race getPlayerRace(PlayerEntity player){
         PlayerData playerData = getPlayerData(player);
-        if(playerData == null) return null;
         Identifier raceId = playerData.getRace();
         if(raceId == null) return null;
         try{
-            return RaceLookup.getRace(world, raceId);
+            return RaceLookup.getRace(player.getEntityWorld(), raceId);
         } catch (Exception exception){
             return null;
         }
     }
-    public static void setRace(PlayerEntity player, @Nullable Identifier raceId){
+    public static void setRace(ServerPlayerEntity player, @Nullable Identifier raceId){
         getPlayerData(player).assignNewRace(raceId);
     }
     @Nullable
-    public static SpawnData getPlayerSpawnData(PlayerEntity player, World world){
-        if(getPlayerFaction(player, world) == null) return null;
+    public static SpawnData getPlayerSpawnData(ServerPlayerEntity player){
+        if(getPlayerFaction(player) == null) return null;
         // Looked up in all factions, one without spawns keeps the spawn of an earlier faction
-        return FactionLookup.findSpawn(world, getPlayerData(player).getSpawn());
+        return FactionLookup.findSpawn(player.getEntityWorld(), getPlayerData(player).getSpawn());
     }
-    public static boolean setSpawn(ServerPlayerEntity player, World world, Identifier spawnId) {
-        Faction faction = getPlayerFaction(player, world);
+    public static boolean setSpawn(ServerPlayerEntity player, Identifier spawnId) {
+        Faction faction = getPlayerFaction(player);
         if(faction == null) return false;
-        if(FactionLookup.getSpawns(world, faction).stream().anyMatch(spawn -> spawn.getIdentifier().equals(spawnId))){
+        if(FactionLookup.getSpawns(player.getEntityWorld(), faction).stream().anyMatch(spawn -> spawn.getIdentifier().equals(spawnId))){
             PlayerData data = getPlayerData(player);
             data.assignNewFactionInformation(faction.getId(), spawnId);
 
             if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld())){
-                BlockPos spawnPos = getPlayerSpawnData(player, world).getBlockPos();
+                BlockPos spawnPos = getPlayerSpawnData(player).getBlockPos();
                 DimensionRegistryME.setRespawnPoint(player, DimensionRegistryME.findFreeSpawnPos(player.getEntityWorld(), spawnPos));
             }
             return true;
         }
         return false;
     }
-    public static boolean resetSpawn(ServerPlayerEntity player, World world) {
-        Faction faction = getPlayerFaction(player, world);
+    public static boolean resetSpawn(ServerPlayerEntity player) {
+        Faction faction = getPlayerFaction(player);
         if(faction == null) return false;
-        List<SpawnData> spawns = FactionLookup.getSpawns(world, faction);
+        List<SpawnData> spawns = FactionLookup.getSpawns(player.getEntityWorld(), faction);
         if(spawns.isEmpty()) return false;
-        return setSpawn(player, world, spawns.getFirst().getIdentifier());
+        return setSpawn(player, spawns.getFirst().getIdentifier());
     }
     // Null when none was stored
     @Nullable
-    public static BlockPos getOrigin(PlayerEntity player){
+    public static BlockPos getOrigin(ServerPlayerEntity player){
         return getPlayerData(player).getOriginPos();
     }
-    public static BlockPos getOriginOrDefault(PlayerEntity player){
+    public static BlockPos getOriginOrDefault(ServerPlayerEntity player){
         BlockPos origin = getOrigin(player);
         return origin != null ? origin : getDefaultOrigin(player);
     }
@@ -124,7 +117,7 @@ public class PlayerDataService {
         setOverworldOrigin(player, newOrigin);
         return newOrigin;
     }
-    private static BlockPos getDefaultOrigin(PlayerEntity player){
+    private static BlockPos getDefaultOrigin(ServerPlayerEntity player){
         return player.getEntityWorld().getServer().getOverworld().getSpawnPoint().getPos();
     }
 }

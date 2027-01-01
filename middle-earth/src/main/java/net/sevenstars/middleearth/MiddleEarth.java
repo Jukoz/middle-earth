@@ -25,7 +25,6 @@ import net.sevenstars.middleearth.gui.ScreenHandlerRegistryME;
 import net.sevenstars.middleearth.item.*;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.sevenstars.middleearth.network.ServerNetworkHandlerME;
-import net.sevenstars.api.network.connections.ConnectionToClient;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.recipe.RecipeSerializerRegistryME;
 import net.sevenstars.middleearth.recipe.RecipesME;
@@ -66,7 +65,7 @@ public class MiddleEarth implements ModInitializer {
 		LOGGER.logInfoMsg("");
 		LOGGER.logInfoMsg("================ MiddleEarth ================");
 
-		ServerNetworkHandlerME.register(new ConnectionToClient());
+		ServerNetworkHandlerME.register();
 		EventRegistryME.register();
 		BiomeEventDataLookup.register();
 		StartInMiddleEarth.register();

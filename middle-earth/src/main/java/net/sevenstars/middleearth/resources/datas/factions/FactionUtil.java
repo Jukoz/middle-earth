@@ -49,13 +49,13 @@ public class FactionUtil {
         if(spawnId != null && FactionLookup.getSpawns(player.getEntityWorld(), faction).stream().noneMatch(spawn -> spawn.getIdentifier().equals(spawnId)))
             throw new SpawnIdentifierException();
 
-        Faction previousFaction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+        Faction previousFaction = PlayerDataService.getPlayerFaction(player);
 
         // [REPLACE] Skipped if they had no faction
         sendOnLeaveCommand(player, previousFaction);
 
         // [JOIN] Add new affiliation data
-        PlayerDataService.setNewFactionInformation(player, player.getEntityWorld(), faction.getId(),
+        PlayerDataService.setNewFactionInformation(player, faction.getId(),
                 spawnId != null ? spawnId : getDefaultSpawnId(player, faction));
         revokeReset(player);
         // So the join commands don't run in limbo
@@ -68,10 +68,10 @@ public class FactionUtil {
 
     // For the faction they are already in
     public static void changeSpawn(ServerPlayerEntity player, @Nullable Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
-        SpawnData current = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        SpawnData current = PlayerDataService.getPlayerSpawnData(player);
         if(spawnId == null || current != null && spawnId.equals(current.getIdentifier()))
             throw new IdenticalFactionException();
-        if(!PlayerDataService.setSpawn(player, player.getEntityWorld(), spawnId))
+        if(!PlayerDataService.setSpawn(player, spawnId))
             throw new SpawnIdentifierException();
     }
 
@@ -83,16 +83,16 @@ public class FactionUtil {
 
     // False when their stored spawn is gone, they can then join the same faction again
     public static boolean isInFaction(ServerPlayerEntity player, Faction faction) {
-        Faction current = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+        Faction current = PlayerDataService.getPlayerFaction(player);
         return current != null && current.getId().equals(faction.getId())
-                && (FactionLookup.getSpawns(player.getEntityWorld(), faction).isEmpty() || PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld()) != null);
+                && (FactionLookup.getSpawns(player.getEntityWorld(), faction).isEmpty() || PlayerDataService.getPlayerSpawnData(player) != null);
     }
 
     @Nullable
     private static Identifier getDefaultSpawnId(ServerPlayerEntity player, Faction faction) {
         List<SpawnData> spawns = FactionLookup.getSpawns(player.getEntityWorld(), faction);
         // Brigands and wild goblins have no spawn at all, the player keeps the one they had
-        SpawnData spawn = spawns.isEmpty() ? PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld()) : spawns.getFirst();
+        SpawnData spawn = spawns.isEmpty() ? PlayerDataService.getPlayerSpawnData(player) : spawns.getFirst();
         return spawn == null ? null : spawn.getIdentifier();
     }
 
@@ -121,7 +121,7 @@ public class FactionUtil {
     }
 
     public static void clearFaction(ServerPlayerEntity player) throws NoFactionException {
-        Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+        Faction faction = PlayerDataService.getPlayerFaction(player);
         if(faction == null)
             throw new NoFactionException();
         PlayerDataService.clearPlayerData(player);
@@ -133,7 +133,7 @@ public class FactionUtil {
     // Returns where the player landed, or null if they have no faction spawn
     @Nullable
     public static BlockPos teleportToFactionSpawn(ServerPlayerEntity player) {
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player);
         return spawn == null ? null : DimensionRegistryME.teleportToSpawn(player, spawn.getBlockPos());
     }
 

@@ -6,7 +6,7 @@ import net.minecraft.world.Difficulty;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
-import net.sevenstars.middleearth.utils.PlayerUtil;
+import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 
 public class TargetPlayerDiplomacyGoal extends ActiveTargetGoal<PlayerEntity> {
     NpcEntity mob;
@@ -25,7 +25,7 @@ public class TargetPlayerDiplomacyGoal extends ActiveTargetGoal<PlayerEntity> {
                     Faction currentFaction = FactionLookup.getFactionById(mob.getEntityWorld(), mob.getFactionIdentifier());
                     if(currentFaction == null)
                         return true;
-                    Faction playerFaction = PlayerUtil.fetchFaction(playerEntity);
+                    Faction playerFaction = PlayerDataService.getPlayerFaction(playerEntity);
                     if(playerFaction != null && !currentFaction.isHostileToward(playerFaction.getId())) return false;
                 } catch (Exception e) {
                     e.printStackTrace();

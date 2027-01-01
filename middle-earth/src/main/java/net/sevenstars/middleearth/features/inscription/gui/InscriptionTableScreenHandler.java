@@ -43,6 +43,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 public class InscriptionTableScreenHandler extends ScreenHandler {
+    public static final int CONFIRM_BUTTON_ID = 0;
+
     private final ScreenHandlerContext context;
     private final World world;
     // Server only
@@ -151,9 +153,10 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         return this.hasAll() ? InscriptionWordBank.wordsFor(this.input.getStack(0).getItem()) : new ArrayList<>();
     }
 
-    public void updateWords(boolean add, InscriptionWord word){
-        if (add){
-            if (this.selectedWords.size() >= InscriptionPhrase.MAX_WORDS || !this.getWords().contains(word)) return;
+    private void toggleWord(InscriptionWord word){
+        if (!this.selectedWords.remove(word)){
+            if (!this.getWords().contains(word)) return;
+            if (this.selectedWords.size() == InscriptionPhrase.MAX_WORDS) this.selectedWords.removeLast();
 
             if (this.selectedWords.isEmpty()){
                 world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_FIRST, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
@@ -163,8 +166,6 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
                 world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_HIT_THIRD, SoundCategory.BLOCKS, 1.0F, 0.95F + world.random.nextFloat() * 0.1F);
             }
             this.selectedWords.add(word);
-        } else {
-            this.selectedWords.remove(word);
         }
         refreshEnchantment();
     }
@@ -240,7 +241,24 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         return phrase.steps().get(currentLevel(phrase)).levelCost() + others;
     }
 
-    public void enchantItem(){
+    @Override
+    public boolean onButtonClick(PlayerEntity player, int id) {
+        if (id == CONFIRM_BUTTON_ID) {
+            this.enchantItem();
+            return true;
+        }
+        InscriptionWord[] words = InscriptionWord.values();
+        if (id < 1 || id > words.length) return false;
+        this.toggleWord(words[id - 1]);
+        return true;
+    }
+
+    // 0 is confirm, the words come after it
+    public static int wordButtonId(InscriptionWord word) {
+        return word.ordinal() + 1;
+    }
+
+    private void enchantItem(){
         int cost = this.levelCost.get();
         if (this.match == null || !this.hasAll()) return;
         if (!player.isInCreativeMode() && player.experienceLevel < cost) return;
