@@ -8,8 +8,8 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.config.ClientConfigME;
-import net.sevenstars.middleearth.config.ServerConfigME;
 
 public record PacketConfigAction(boolean reset) implements CustomPayload {
     public static final Id<PacketConfigAction> ID = new Id<>(MiddleEarth.id("packet_config_action"));
@@ -25,10 +25,7 @@ public record PacketConfigAction(boolean reset) implements CustomPayload {
 
     @Environment(EnvType.CLIENT)
     public void process(ClientPlayNetworking.Context context) {
-        if (reset) {
-            ClientConfigME.reset();
-        } else {
-            context.player().sendMessage(ServerConfigME.getReloadResult("CLIENT", ClientConfigME.reload()), false);
-        }
+        boolean succeeded = reset ? ClientConfigME.reset() : ClientConfigME.reload();
+        context.player().sendMessage(CommandUtils.configResult("client", reset, succeeded), false);
     }
 }

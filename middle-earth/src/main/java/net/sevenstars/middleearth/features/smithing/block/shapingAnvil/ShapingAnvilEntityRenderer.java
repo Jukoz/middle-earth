@@ -45,7 +45,7 @@ public class ShapingAnvilEntityRenderer implements BlockEntityRenderer<ShapingAn
     public void updateRenderState(ShapingAnvilBlockEntity entity, State state, float tickProgress, Vec3d cameraPos,
                                   ModelCommandRenderer.@Nullable CrumblingOverlayCommand crumblingOverlay) {
         BlockEntityRenderer.super.updateRenderState(entity, state, tickProgress, cameraPos, crumblingOverlay);
-        ItemStack stack = entity.getRenderStack(entity);
+        ItemStack stack = entity.getStack(0);
         state.facing = entity.getCachedState().get(ShapingAnvilBlock.FACING);
         state.blockItem = stack.getItem() instanceof BlockItem;
         this.itemModelManager.clearAndUpdate(state.item, stack, ItemDisplayContext.FIXED, entity.getWorld(), null, 1);

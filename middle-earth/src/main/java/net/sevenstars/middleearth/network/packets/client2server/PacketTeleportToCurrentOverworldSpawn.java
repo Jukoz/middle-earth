@@ -5,9 +5,11 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.item.items.StarlightPhialItem;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
 public class PacketTeleportToCurrentOverworldSpawn implements CustomPayload {
@@ -24,9 +26,12 @@ public class PacketTeleportToCurrentOverworldSpawn implements CustomPayload {
     }
 
     public void process(ServerPlayNetworking.Context context) {
-        if(ServerConfigME.ENABLE_RETURN_TO_OVERWORLD && DimensionRegistryME.isInMiddleEarth(context.player().getEntityWorld())){
-            DimensionRegistryME.teleportPlayerToOverworld(context.player());
-            StarlightPhialItem.consumeHeld(context.player());
+        ServerPlayerEntity player = context.player();
+        if(ServerConfigME.ENABLE_RETURN_TO_OVERWORLD && StarlightPhialItem.canTravelFrom(player, DimensionRegistryME.ME_WORLD_KEY)){
+            PlayerTravel.teleportPlayerToOverworld(player);
+            StarlightPhialItem.consumeHeld(player);
+        } else {
+            StarlightPhialItem.refuseTravel(player);
         }
     }
 }

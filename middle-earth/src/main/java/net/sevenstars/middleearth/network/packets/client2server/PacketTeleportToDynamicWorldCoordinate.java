@@ -5,6 +5,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -14,6 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 
 public record PacketTeleportToDynamicWorldCoordinate(double xCoordinate, double zCoordinate) implements CustomPayload {
     public static final Id<PacketTeleportToDynamicWorldCoordinate> ID = new Id<>(Identifier.of(MiddleEarth.MOD_ID, "packet_teleport_dynamic_world_coordinate"));
@@ -29,7 +31,10 @@ public record PacketTeleportToDynamicWorldCoordinate(double xCoordinate, double 
     }
 
     public void process(ServerPlayNetworking.Context context) {
-        if(!PermissionsME.checkMapTeleport(context.player()))
+        if(context.player().isDead() || !PermissionsME.checkMapTeleport(context.player()))
+            return;
+        // NaN counts as 0 in a block position
+        if(Double.isNaN(xCoordinate) || Double.isNaN(zCoordinate) || !World.isValid(BlockPos.ofFloored(xCoordinate, 0, zCoordinate)))
             return;
         ServerWorld middleEarth = context.player().getEntityWorld().getServer().getWorld(DimensionRegistryME.ME_WORLD_KEY);
         int x = MathHelper.floor(xCoordinate);
@@ -40,6 +45,6 @@ public record PacketTeleportToDynamicWorldCoordinate(double xCoordinate, double 
         if(!middleEarth.isAir(landing) || !middleEarth.getFluidState(landing.down()).isIn(FluidTags.WATER)) {
             landing = DimensionRegistryME.findFreeSpawnPos(middleEarth, landing);
         }
-        DimensionRegistryME.teleportPlayerToMe(context.player(), landing.toBottomCenterPos());
+        PlayerTravel.teleportPlayerToMe(context.player(), landing.toBottomCenterPos());
     }
 }

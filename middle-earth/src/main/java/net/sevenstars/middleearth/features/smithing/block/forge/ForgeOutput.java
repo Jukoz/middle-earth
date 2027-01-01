@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.smithing.block.forge;
 import org.jetbrains.annotations.Nullable;
 
 public enum ForgeOutput {
+    // Cheapest first, the forge screen relies on it
     NUGGET(16),
     INGOT(144),
     ROD(288),
@@ -19,7 +20,7 @@ public enum ForgeOutput {
         return cost;
     }
 
-    // Starts at 1, the forge screen uses 0 for "nothing chosen"
+    // Starts at 1, 0 is the mode switch button
     public int getId() {
         return ordinal() + 1;
     }

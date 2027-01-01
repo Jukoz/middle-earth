@@ -33,15 +33,18 @@ import net.minecraft.world.World;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 public class ArtisanTableScreenHandler extends ScreenHandler {
     private final ScreenHandlerContext context;
     private final Property selectedRecipe;
     private final World world;
+    // Server only
     private List<RecipeEntry<ArtisanRecipe>> availableRecipes;
+    // Client only
     private List<ItemStack> outputs;
+    // Goes up with every new list, so a click on an older one can be told apart
+    private int outputsVersion;
     long lastTakeTime;
     private ArtisanTableSlot[][] inputSlots;
     final Slot outputSlot;
@@ -94,7 +97,7 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
             public void onTakeItem(PlayerEntity player, ItemStack itemStack) {
                 itemStack.onCraftByPlayer(player, itemStack.getCount());
                 ArtisanTableScreenHandler.this.output.unlockLastRecipe(player, this.getInputStacks());
-                player.addExperience(getExperience(world));
+                player.addExperience(ArtisanTableScreenHandler.this.xp);
                 ArtisanTableScreenHandler.this.xp = 0;
 
                 for(int y = 0; y < 3; y++) {
@@ -139,29 +142,29 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         return this.outputs;
     }
 
+    public int getOutputsVersion() {
+        return this.outputsVersion;
+    }
+
     // Only the server knows the recipes, it sends the whole list after every change of the input
-    public void setAvailableOutputs(List<ItemStack> outputs) {
+    public void setAvailableOutputs(List<ItemStack> outputs, int version) {
         this.outputs = outputs;
+        this.outputsVersion = version;
+        this.selectedRecipe.set(-1);
         this.contentsChangedListener.run();
     }
 
-    private int getExperience(World world) {
-        return ArtisanTableScreenHandler.this.xp;
+    // Client side, the server answers with the result
+    public void selectRecipe(int index) {
+        this.selectedRecipe.set(index);
     }
 
     public boolean canUse(PlayerEntity player) {
         return canUse(this.context, player, ArtisanBlocks.ARTISAN_TABLE) || canUse(this.context, player, ArtisanBlocks.ORCISH_ARTISAN_TABLE);
     }
 
-    public boolean onButtonClick(PlayerEntity player, int id) {
-        if (!this.isInBounds(id)) return false;
-        this.selectedRecipe.set(id);
-        if (!this.world.isClient()) this.populateResult(player);
-        return true;
-    }
-
     private boolean isInBounds(int id) {
-        return id >= 0 && id < this.outputs.size();
+        return id >= 0 && id < this.availableRecipes.size();
     }
 
     public void onContentChanged(Inventory inventory) {
@@ -171,6 +174,12 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
             return;
         }
         this.updateInput();
+    }
+
+    public void updateIndex(int index, int version){
+        if (version != this.outputsVersion || !this.isInBounds(index)) return;
+        this.selectedRecipe.set(index);
+        this.populateResult(this.playerEntity);
     }
 
     public void changeTab(ArtisanTableInputsShape inputsShape) {
@@ -209,16 +218,16 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
             this.availableRecipes = serverRecipeManager.getAllMatches(RecipesME.ARTISAN_TABLE_SUPPLIER.get(), new MultipleStackRecipeInput(inputs), this.world)
                     .filter(recipe -> {
                         if (!recipe.value().category.equals(currentCategory)) return false;
-                        DispositionType disposition = DispositionType.valueOf(recipe.value().disposition.toUpperCase(Locale.ROOT));
+                        DispositionType disposition = recipe.value().disposition;
                         return disposition == DispositionType.NEUTRAL || disposition == playerDisposition || serverPlayer.isCreative();
                     }).toList();
-            this.outputs = this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList();
-            ServerPlayNetworking.send(serverPlayer, new ArtisanRecipePacket(this.outputs));
+            this.outputsVersion++;
+            ServerPlayNetworking.send(serverPlayer, new ArtisanRecipePacket(this.availableRecipes.stream().map(recipe -> recipe.value().getOutput()).toList(), this.outputsVersion));
         }
     }
 
     void populateResult(PlayerEntity player) {
-        if (!this.availableRecipes.isEmpty() && this.isInBounds(this.selectedRecipe.get())) {
+        if (this.isInBounds(this.selectedRecipe.get())) {
             List<ItemStack> inputs = new ArrayList<>();
             for (int i = 0; i < this.input.size(); i++) {
                 inputs.add(this.input.getStack(i));

@@ -65,7 +65,7 @@ public class StructureManagerScreen extends HandledScreen<StructureManagerScreen
             results.add(new SearchBarResult(Text.translatable(identifier.toTranslationKey("structure_manager_data")), identifier, SearchBarResultType.NORMAL, button -> selectIdentifier(identifier)));
         }
 
-        this.searchBarWidget = new SearchBarWidget(9, results, x -> updateScreenInformation(), 170);
+        this.searchBarWidget = new SearchBarWidget(9, results, 170);
         addDrawableChild(this.searchBarWidget.getSearchBarToggleButton());
         this.searchBarWidget.getAllButtons().forEach(this::addDrawableChild);
         addDrawableChild(this.searchBarWidget.getScreenClickButton());
@@ -231,9 +231,7 @@ public class StructureManagerScreen extends HandledScreen<StructureManagerScreen
 
     @Override
     public boolean charTyped(CharInput input) {
-        char chr = (char) input.codepoint();
-        int modifiers = input.modifiers();
-        this.searchBarWidget.charTyped(chr, modifiers);
+        this.searchBarWidget.charTyped(input);
         return super.charTyped(input);
     }
 
@@ -252,9 +250,5 @@ public class StructureManagerScreen extends HandledScreen<StructureManagerScreen
 
     private void toggleEnable() {
         this.handler.toggleToActivate();
-    }
-
-    private void updateScreenInformation() {
-
     }
 }

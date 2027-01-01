@@ -1,0 +1,7 @@
+{
+  "values": [
+    { "id": "minecraft:bane_of_arthropods", "required": false },
+    { "id": "minecraft:swift_sneak", "required": false },
+    "middle-earth:stealthy_trail"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "values": [
+    { "id": "minecraft:swift_sneak", "required": false },
+    "middle-earth:stealthy_trail",
+    "middle-earth:first_strike",
+    "middle-earth:beheading"
+  ]
+}

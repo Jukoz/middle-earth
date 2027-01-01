@@ -14,9 +14,9 @@ import java.util.*;
 
 public class AttributePoolElement {
     private Identifier identifier;
-    private Double value;
-    private Double valueMax;
-    private List<AttributeModifierElement> modifiers;
+    private double min;
+    private double max;
+    private final List<AttributeModifierElement> modifiers = new ArrayList<>();
 
     public static AttributePoolElement create(RegistryEntry<EntityAttribute> attributeEntry, double defineValue){
         return new AttributePoolElement()
@@ -37,6 +37,8 @@ public class AttributePoolElement {
             newElement.withDefineValue(nbtCompound.getDouble("value").get());
         else if(nbtCompound.contains("min") && nbtCompound.contains("max"))
             newElement.withMinMaxValue(nbtCompound.getDouble("min").get(), nbtCompound.getDouble("max").get());
+        else
+            throw new IllegalArgumentException("Attribute %s needs a value, or a min and max".formatted(newElement.identifier));
 
         if(nbtCompound.contains("modifiers")){
             newElement.withModifiers(nbtCompound.getList("modifiers").get());
@@ -46,7 +48,6 @@ public class AttributePoolElement {
     }
 
     private void withModifiers(NbtList modifierList) {
-        this.modifiers = new ArrayList<>();
         modifierList.forEach(modifierNbt -> {
             modifiers.add(new AttributeModifierElement(modifierNbt.asCompound().get()));
         });
@@ -56,14 +57,14 @@ public class AttributePoolElement {
         var nbtCompound = new NbtCompound();
 
         nbtCompound.putString("id", this.identifier.toString());
-        if(this.valueMax == null)
-            nbtCompound.putDouble("value", this.value);
+        if(this.min == this.max)
+            nbtCompound.putDouble("value", this.min);
         else{
-            nbtCompound.putDouble("min", this.value);
-            nbtCompound.putDouble("max", this.valueMax);
+            nbtCompound.putDouble("min", this.min);
+            nbtCompound.putDouble("max", this.max);
         }
 
-        if(this.modifiers != null && !this.modifiers.isEmpty()){
+        if(!this.modifiers.isEmpty()){
             NbtList modifiersList = new NbtList();
             for(AttributeModifierElement modifier : this.modifiers){
                 modifiersList.add(modifier.toNbt());
@@ -78,14 +79,13 @@ public class AttributePoolElement {
         return this;
     }
 
-    public AttributePoolElement withDefineValue(Double newDefineValue) {
-        this.value = newDefineValue;
-        return this;
+    public AttributePoolElement withDefineValue(double newDefineValue) {
+        return withMinMaxValue(newDefineValue, newDefineValue);
     }
 
-    public AttributePoolElement withMinMaxValue(Double newMinValue, Double newMaxValue) {
-        this.value = newMinValue;
-        this.valueMax = newMaxValue;
+    public AttributePoolElement withMinMaxValue(double newMinValue, double newMaxValue) {
+        this.min = newMinValue;
+        this.max = newMaxValue;
         return this;
     }
 
@@ -95,9 +95,6 @@ public class AttributePoolElement {
     }
 
     public AttributePoolElement withModifier(Identifier identifier, double value, EntityAttributeModifier.Operation operation) {
-        if(modifiers == null)
-            modifiers = new ArrayList<>();
-
         modifiers.add(new AttributeModifierElement(identifier, value, operation));
         return this;
     }
@@ -107,20 +104,10 @@ public class AttributePoolElement {
     }
 
     public double getValue(){
-        if(this.valueMax == null){
-            return this.value;
-        }
-        Random random = new Random();
-        return random.nextDouble(value, valueMax);
-    }
-
-    public boolean hasModifiers(){
-        return this.modifiers != null && !this.modifiers.isEmpty();
+        return this.min == this.max ? this.min : new Random().nextDouble(this.min, this.max);
     }
 
     public List<AttributeModifierElement> getModifiers() {
-        if(modifiers == null)
-            return new ArrayList<>();
         return modifiers;
     }
 

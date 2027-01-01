@@ -84,55 +84,51 @@ public class PlateBlock extends BlockWithEntity {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        ActionResult result = onEat(world, pos, player);
-        if(result == ActionResult.PASS || result == ActionResult.FAIL) {
-            if(world instanceof ServerWorld serverWorld) {
-                boolean hasUtensils = state.get(UTENSILS);
-                serverWorld.setBlockState(pos, state.with(UTENSILS, !hasUtensils), 2);
-            }
-        }
+        ActionResult result = usePlate(world, pos, player);
+        if(result.isAccepted()) return result;
 
+        if(world instanceof ServerWorld serverWorld) {
+            serverWorld.setBlockState(pos, state.cycle(UTENSILS), Block.NOTIFY_LISTENERS);
+        } else if(player.getMainHandStack().isEmpty()) {
+            return ActionResult.CONSUME;
+        }
         return result;
     }
 
-    protected static ActionResult onEat(World world, BlockPos pos, PlayerEntity player) {
-        if (world.isClient()) {
-            if (tryEat(world, pos, player).isAccepted()) {
-                return ActionResult.SUCCESS;
-            }
-            if (player.getStackInHand(Hand.MAIN_HAND).isEmpty()) {
-                return ActionResult.CONSUME;
-            }
-        }
-        return tryEat(world, pos, player);
-    }
-
-    protected static ActionResult tryEat(World world, BlockPos pos, PlayerEntity player) {
-        if (!player.canConsume(false)) {
-            return ActionResult.PASS;
-        }
-
+    protected static ActionResult usePlate(World world, BlockPos pos, PlayerEntity player) {
         PlateBlockEntity plateBlockEntity = (PlateBlockEntity) world.getBlockEntity(pos);
         if(plateBlockEntity == null) return ActionResult.FAIL;
 
         ItemStack food = plateBlockEntity.getStack();
-        if(food == null || food.isEmpty()) {
+        if(food.isEmpty()) {
             return ActionResult.PASS;
         }
 
         FoodComponent foodComponent = food.get(DataComponentTypes.FOOD);
-        ConsumableComponent consumableComponent = food.get(DataComponentTypes.CONSUMABLE);
-        if(foodComponent != null && consumableComponent != null) {
-            // Taken off the plate first, eating can move the player or break the plate
-            ItemStack rest = food.copyWithCount(food.getCount() - 1);
-            plateBlockEntity.setStack(rest);
+        // Such as the bowl left by a stew
+        if(foodComponent == null || !food.contains(DataComponentTypes.CONSUMABLE)) {
+            plateBlockEntity.setStack(ItemStack.EMPTY);
+            if(!world.isClient()) player.getInventory().offerOrDrop(food);
+            return ActionResult.SUCCESS;
+        }
 
-            ItemStack remainderItem = eat(food, foodComponent, world, player);
-            if(rest.isEmpty() && !plateBlockEntity.isRemoved()) {
-                plateBlockEntity.setStack(remainderItem);
-            } else if(!world.isClient()) {
-                player.getInventory().offerOrDrop(remainderItem);
-            }
+        return tryEat(plateBlockEntity, food, foodComponent, world, player);
+    }
+
+    private static ActionResult tryEat(PlateBlockEntity plateBlockEntity, ItemStack food, FoodComponent foodComponent, World world, PlayerEntity player) {
+        if (!player.canConsume(false)) {
+            return ActionResult.PASS;
+        }
+
+        // Taken off the plate first, eating can move the player or break the plate
+        ItemStack rest = food.copyWithCount(food.getCount() - 1);
+        plateBlockEntity.setStack(rest);
+
+        ItemStack remainderItem = eat(food, foodComponent, world, player);
+        if(rest.isEmpty() && !plateBlockEntity.isRemoved()) {
+            plateBlockEntity.setStack(remainderItem);
+        } else if(!world.isClient()) {
+            player.getInventory().offerOrDrop(remainderItem);
         }
 
         return ActionResult.SUCCESS;
@@ -162,14 +158,12 @@ public class PlateBlock extends BlockWithEntity {
             BlockEntity blockEntity = player.getEntityWorld().getBlockEntity(pos);
             if(blockEntity instanceof PlateBlockEntity plateBlockEntity) {
                 ItemStack plateStack = plateBlockEntity.getStack();
-                if(plateStack == null || plateStack.isEmpty()) {
+                if(plateStack.isEmpty()) {
                     ItemStack insertedStack = stack.copy();
                     insertedStack.setCount(1);
                     plateBlockEntity.setStack(insertedStack);
                     stack.decrementUnlessCreative(1, player);
                     return ActionResult.SUCCESS;
-                } else if (world.isClient()) {
-                    return onEat(world, pos, player);
                 }
             } else {
                 return ActionResult.FAIL;
@@ -192,19 +186,8 @@ public class PlateBlock extends BlockWithEntity {
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction[] var3 = ctx.getPlacementDirections();
-        int var4 = var3.length;
-
-        for(int var5 = 0; var5 < var4; ++var5) {
-            Direction direction = var3[var5];
-            if (direction.getAxis() == Direction.Axis.Y) {
-                BlockState blockState = this.getDefaultState().with(Properties.HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(UTENSILS, false);
-                if (blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos())) {
-                    return blockState;
-                }
-            }
-        }
-        return null;
+        BlockState blockState = this.getDefaultState().with(Properties.HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(UTENSILS, false);
+        return blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos()) ? blockState : null;
     }
 
     @Nullable

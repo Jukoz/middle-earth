@@ -21,6 +21,7 @@ import net.sevenstars.middleearth.entity.beasts.BeastEntityRenderState;
 @Environment(EnvType.CLIENT)
 public class CaveTrollEntityRenderState extends BeastEntityRenderState {
     public final ItemRenderState handItemState = new ItemRenderState();
+    public boolean hasChest;
     public boolean hasBanner;
     public boolean fadeBanner;
     public DyeColor bannerColor = DyeColor.WHITE;

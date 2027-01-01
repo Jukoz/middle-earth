@@ -1,5 +1,6 @@
 package net.sevenstars.middleearth.utils;
 
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -13,6 +14,11 @@ public class ItemUtil {
 
     public static Identifier getIdentifier(Item item){
         return Registries.ITEM.getId(item);
+    }
+
+    public static boolean hasRoomForOne(Inventory inventory, ItemStack stack) {
+        return inventory.containsAny(other -> other.isEmpty()
+                || ItemStack.areItemsAndComponentsEqual(stack, other) && other.getCount() < inventory.getMaxCount(other));
     }
 
     public static boolean isBannedGoldenFood(ItemStack stack, World world) {

@@ -12,10 +12,7 @@ import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 public class PlayerDataService {
     private static PlayerData getPlayerData(PlayerEntity player){
@@ -26,15 +23,13 @@ public class PlayerDataService {
         PlayerData data = getPlayerData(player);
         data.assignNewRace(null);
         data.assignNewFactionInformation(null, null);
-        data.assignNewOrigin(null);
     }
-    // Not every faction has a spawn, playerPassedOnboarding wants both
+    // Not every faction has a spawn, playerPassedOnboarding wants both. A data pack can remove either
     public static boolean hasFaction(ServerPlayerEntity player){
-        return getPlayerData(player).getFaction() != null;
+        return getPlayerFaction(player) != null;
     }
     public static boolean playerPassedOnboarding(ServerPlayerEntity player){
-        PlayerData playerData = getPlayerData(player);
-        return !(playerData.getFaction() == null || playerData.getSpawn() == null);
+        return getPlayerSpawnData(player) != null;
     }
     public static Faction getPlayerFaction(PlayerEntity player){
         PlayerData playerData = getPlayerData(player);
@@ -73,51 +68,12 @@ public class PlayerDataService {
         // Looked up in all factions, one without spawns keeps the spawn of an earlier faction
         return FactionLookup.findSpawn(player.getEntityWorld(), getPlayerData(player).getSpawn());
     }
-    public static boolean setSpawn(ServerPlayerEntity player, Identifier spawnId) {
-        Faction faction = getPlayerFaction(player);
-        if(faction == null) return false;
-        if(FactionLookup.getSpawns(player.getEntityWorld(), faction).stream().anyMatch(spawn -> spawn.getIdentifier().equals(spawnId))){
-            PlayerData data = getPlayerData(player);
-            data.assignNewFactionInformation(faction.getId(), spawnId);
-
-            if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld())){
-                BlockPos spawnPos = getPlayerSpawnData(player).getBlockPos();
-                DimensionRegistryME.setRespawnPoint(player, DimensionRegistryME.findFreeSpawnPos(player.getEntityWorld(), spawnPos));
-            }
-            return true;
-        }
-        return false;
-    }
-    public static boolean resetSpawn(ServerPlayerEntity player) {
-        Faction faction = getPlayerFaction(player);
-        if(faction == null) return false;
-        List<SpawnData> spawns = FactionLookup.getSpawns(player.getEntityWorld(), faction);
-        if(spawns.isEmpty()) return false;
-        return setSpawn(player, spawns.getFirst().getIdentifier());
-    }
     // Null when none was stored
     @Nullable
     public static BlockPos getOrigin(ServerPlayerEntity player){
         return getPlayerData(player).getOriginPos();
     }
-    public static BlockPos getOriginOrDefault(ServerPlayerEntity player){
-        BlockPos origin = getOrigin(player);
-        return origin != null ? origin : getDefaultOrigin(player);
-    }
-    // Where returning to the overworld takes them
-    public static void saveOrigin(ServerPlayerEntity player) {
-        if(DimensionRegistryME.isInOverworld(player.getEntityWorld()))
-            setOverworldOrigin(player, player.getBlockPos());
-    }
     public static void setOverworldOrigin(ServerPlayerEntity player, BlockPos pos) {
         getPlayerData(player).assignNewOrigin(pos);
-    }
-    public static BlockPos resetOrigin(ServerPlayerEntity player) {
-        BlockPos newOrigin = getDefaultOrigin(player);
-        setOverworldOrigin(player, newOrigin);
-        return newOrigin;
-    }
-    private static BlockPos getDefaultOrigin(ServerPlayerEntity player){
-        return player.getEntityWorld().getServer().getOverworld().getSpawnPoint().getPos();
     }
 }

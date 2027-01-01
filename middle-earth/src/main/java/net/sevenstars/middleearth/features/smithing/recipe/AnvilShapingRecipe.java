@@ -13,6 +13,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
 import java.util.List;
@@ -30,6 +31,11 @@ public class AnvilShapingRecipe implements Recipe<SingleStackRecipeInput> {
         this.output = output;
         this.input = input;
         this.amount = amount;
+    }
+
+    // Its order is what the anvil's chosen index counts in
+    public static List<RecipeEntry<AnvilShapingRecipe>> findAll(ServerWorld world, ItemStack input) {
+        return world.getRecipeManager().getAllMatches(Type.INSTANCE, new SingleStackRecipeInput(input), world).toList();
     }
 
     public ItemStack createIcon() {

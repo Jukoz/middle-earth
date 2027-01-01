@@ -34,7 +34,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.TrackedDataHandlerRegistryME;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
@@ -75,7 +74,6 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     public final AnimationState bowAnimationState = new AnimationState();
     public final AnimationState attackAnimationState = new AnimationState();
     private static final EntityDimensions BABY_BASE_DIMENSIONS = EntitiesME.GREAT_HORN.getDimensions().scaled(0.5f);
-    protected int attackAnimationCooldown = 0;
     protected int bowAnimationTimeout = 0;
 
     public GreatHornEntity(EntityType<? extends AbstractBeastEntity> entityType, World world) {
@@ -207,11 +205,6 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     }
 
     @Override
-    public boolean canCarryChest() {
-        return false;
-    }
-
-    @Override
     protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
         float f = this.limbAnimator.getAnimationProgress() / 20;
         float g = this.limbAnimator.getAnimationProgress() * (MathHelper.PI / 180) * 18; // TODO : Fix,was using limbAnimator.getPos()
@@ -286,43 +279,38 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     }
 
     @Override
-    public void startJumping(int height) {
-        if(this.hasControllingPassenger()) {
-            this.jumping = true;
-            this.playJumpSound();
-            float jumpPercentage = (float)height/100;
-            if(!this.getControllingPassenger().isSprinting()) {
-                this.setChargeTimeout(HORNS_ATTACK_COOLDOWN);
-                dataTracker.set(ATTACK, HORNS_ATTACK_COOLDOWN);
-                attackAnimationCooldown = HORNS_ATTACK_COOLDOWN;
-                List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(2.5,2,2.5));
-
-                for(Entity entity : entities) {
-                    if(!this.getPassengerList().contains(entity)) {
-                        if(!this.getEntityWorld().isClient()) {
-                            entity.damage((ServerWorld) this.getEntityWorld(), entity.getDamageSources().mobAttack(this), jumpPercentage * getAttackDamage());
-                        }
-                        double dx = entity.getX() - this.getX();
-                        double dz = entity.getZ() - this.getZ();
-
-                        Vec3d velocity = new Vec3d(dx, 1.25f + getRandom().nextFloat() * 0.5f, dz).normalize().multiply(jumpPercentage);
-                        entity.addVelocity(velocity);
-
-                        this.setCharging(false);
-                    }
-                }
-            } else {
+    protected void riderJump(int height) {
+        if(this.getControllingPassenger().isSprinting()) {
+            // The rider's client only leaps from the ground
+            if(this.isOnGround() && this.tryStartRiderJump(this.maxChargeCooldown())) {
+                this.jumping = true;
+                this.playJumpSound();
                 this.playSound(SoundsME.GREAT_HORN_CALL, 1.0f, 1.0f);
             }
         }
-        else {
-            super.startJumping(height);
+        else if(this.getEntityWorld() instanceof ServerWorld world && this.tryStartRiderJump(HORNS_ATTACK_COOLDOWN)) {
+            this.jumping = true;
+            this.playJumpSound();
+            this.hornAttack(world, height / 100f);
         }
     }
 
-    @Override
-    public boolean canUseSlot(EquipmentSlot slot) {
-        return true;
+    private void hornAttack(ServerWorld world, float strength) {
+        dataTracker.set(ATTACK, HORNS_ATTACK_COOLDOWN);
+        List<Entity> entities = world.getOtherEntities(this, this.getBoundingBox().expand(2.5,2,2.5));
+
+        for(Entity entity : entities) {
+            if(this.canHit(entity)) {
+                entity.damage(world, entity.getDamageSources().mobAttack(this), strength * getAttackDamage());
+                double dx = entity.getX() - this.getX();
+                double dz = entity.getZ() - this.getZ();
+
+                Vec3d velocity = new Vec3d(dx, 1.25f + getRandom().nextFloat() * 0.5f, dz).normalize().multiply(strength);
+                entity.addVelocity(velocity);
+
+                this.setCharging(false);
+            }
+        }
     }
 
     @Override
@@ -341,15 +329,13 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
     }
 
     @Override
+    protected boolean chargeEndsOnLanding() {
+        return true;
+    }
+
+    @Override
     public void tick() {
         super.tick();
-
-        if(this.isCharging()) {
-            if(this.chargeTimeout <= maxChargeCooldown() - 10 && this.isOnGround()) {
-                this.setCharging(false);
-                this.setHasCharged(false);
-            }
-        }
 
         if(bowAnimationTimeout > 0) {
             bowAnimationTimeout = Math.max(bowAnimationTimeout - 1, 0);
@@ -357,9 +343,9 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
                 dataTracker.set(BOW, -1);
             }
         }
-        if(attackAnimationCooldown > 0) {
-            attackAnimationCooldown = Math.max(attackAnimationCooldown - 1, 0);
-            dataTracker.set(ATTACK, attackAnimationCooldown);
+        int attack = this.dataTracker.get(ATTACK);
+        if(attack > 0 && !this.getEntityWorld().isClient()) {
+            this.dataTracker.set(ATTACK, attack - 1);
         }
         if (this.getEntityWorld().isClient() && bowAnimationState.isRunning()) {
             if(random.nextInt(2) == 0) {
@@ -555,10 +541,5 @@ public class GreatHornEntity extends AbstractBeastEntity implements Evader {
 
     public static boolean canSpawn(EntityType<GreatHornEntity> type, ServerWorldAccess serverWorldAccess, SpawnReason spawnReason, BlockPos blockPos, Random random) {
         return SpawnUtil.canSpawn(blockPos, serverWorldAccess, spawnReason);
-    }
-
-    @Override
-    public boolean canSpawn(WorldAccess world, SpawnReason spawnReason) {
-        return true;
     }
 }

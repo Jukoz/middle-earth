@@ -166,11 +166,7 @@
           "functions": [
             {
               "function": "minecraft:enchant_randomly",
-              "options": [
-                "minecraft:bane_of_arthropods",
-                "minecraft:swift_sneak",
-                "middle-earth:stealthy_trail"
-              ]
+              "options": "#middle-earth:burrow_treasure_common"
             }
           ],
           "name": "minecraft:book",

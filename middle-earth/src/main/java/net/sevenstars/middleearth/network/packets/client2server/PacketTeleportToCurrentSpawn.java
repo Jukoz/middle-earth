@@ -4,8 +4,11 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.item.items.StarlightPhialItem;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 
 
@@ -22,6 +25,8 @@ public class PacketTeleportToCurrentSpawn implements CustomPayload {
     }
 
     public void process(ServerPlayNetworking.Context context) {
-        FactionUtil.teleportToFactionSpawn(context.player());
+        ServerPlayerEntity player = context.player();
+        if(!StarlightPhialItem.canTravelFrom(player, World.OVERWORLD) || !FactionUtil.teleportToFactionSpawn(player))
+            StarlightPhialItem.refuseTravel(player);
     }
 }

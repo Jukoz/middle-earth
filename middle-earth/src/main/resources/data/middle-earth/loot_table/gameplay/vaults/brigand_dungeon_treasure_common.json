@@ -165,12 +165,7 @@
           "functions": [
             {
               "function": "minecraft:enchant_randomly",
-              "options": [
-                "minecraft:swift_sneak",
-                "middle-earth:stealthy_trail",
-                "middle-earth:first_strike",
-                "middle-earth:beheading"
-              ]
+              "options": "#middle-earth:brigand_treasure_common"
             }
           ],
           "name": "minecraft:book",

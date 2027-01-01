@@ -17,7 +17,6 @@ import net.minecraft.client.util.Window;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.DyeColor;
@@ -110,7 +109,7 @@ public class OnboardingFactionScreen extends Screen {
         }
     }
 
-    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".onboarding_faction_screen");
+    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".faction_selection_screen");
 
 
     // Public fields
@@ -146,9 +145,9 @@ public class OnboardingFactionScreen extends Screen {
         // Runs again on every resize, these three hold what the player did so far
         if(elements == null){
             elements = new OnboardingFactionScreenElements();
-            elements.searchBarWidget = new SearchBarWidget(9, controller.getAllSearchBarResults(), x -> controller.updateScreenInformation(), CycledSelectionWidget.TOTAL_WIDTH);
+            elements.searchBarWidget = new SearchBarWidget(9, controller.getAllSearchBarResults(), CycledSelectionWidget.TOTAL_WIDTH);
             elements.npcPreviewWidget = new PlayableNpcPreviewWidget();
-            elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount(), this.controller::setSpawnPoint);
+            elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount(), this.controller::selectSpawnPoint);
         }
 
         elements.bannerField = this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.STANDING_BANNER_FLAG).getChild("flag");
@@ -163,7 +162,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.dispositionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateDisposition(-1),
                 x -> this.controller.updateDisposition(1),
-                null,
                 CycledSelectionButtonType.GOLD);
         elements.dispositionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -171,7 +169,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.factionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateFaction(-1),
                 x -> this.controller.updateFaction(1),
-                null,
                 CycledSelectionButtonType.SILVER);
         elements.factionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -179,7 +176,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.subfactionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateSubfaction(-1),
                 x -> this.controller.updateSubfaction(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.subfactionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -206,7 +202,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.raceSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateRace(-1),
                 x -> this.controller.updateRace(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.raceSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -214,7 +209,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.spawnPointSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateSpawnPoint(-1),
                 x -> this.controller.updateSpawnPoint(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.spawnPointSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -228,11 +222,7 @@ public class OnboardingFactionScreen extends Screen {
                 x -> controller.confirmSelection()).size(BUTTON_WIDTH, BUTTON_HEIGHT).build();
         addDrawableChild(elements.spawnConfirmButton);
 
-        elements.factionName = ((MutableText)Text.of("N/A")).formatted(Formatting.BOLD).formatted(Formatting.DARK_GRAY);
-        elements.subfactionName = Text.of("N/A");
-        elements.raceList.setText(List.of(Text.of("N/A")));
         elements.descriptionTextBlock = new TextBlockWidget(0,0, elements.informationPanel.width - 9,textRenderer.fontHeight * 10);
-        elements.descriptionTextBlock.setText(List.of(Text.of("N/A")));
 
         Arrays.stream(this.elements.mapWidget.getButtons()).forEach(this::addDrawableChild);
     }
@@ -378,7 +368,7 @@ public class OnboardingFactionScreen extends Screen {
             return;
         }
         drawButton(context, BUTTON_UI_IDENTIFIER, confirm, 156, 55);
-        // At 0 it's waiting for the server
+        // At 0 it's waiting for the server, or there is no spawn to pick
         if(controller.getCurrentDelay() > 0){
             Text delayText = Text.literal(String.valueOf(controller.getCurrentDelay()));
             context.drawText(textRenderer, delayText,
@@ -395,12 +385,19 @@ public class OnboardingFactionScreen extends Screen {
 
         int y = panel.startY + elements.searchBarWidget.drawSearchBarCentered(context, centerX, panel.startY, textRenderer);
         elements.searchBarWidget.setEndY(bottomY);
-        if(elements.searchBarWidget.searchIsToggled()) {
+
+        // The search results cover the rest of the column
+        boolean covered = elements.searchBarWidget.searchIsToggled();
+        List<CycledSelectionWidget> selectors = List.of(elements.dispositionSelectionWidget, elements.factionSelectionWidget, elements.subfactionSelectionWidget);
+        selectors.forEach(selector -> selector.getButtons().forEach(button -> button.visible = !covered));
+        elements.npcPreviewWidget.getButtons().forEach(button -> button.visible = !covered);
+        elements.npcRandomizerButton.visible = !covered;
+        if(covered) {
             elements.searchBarWidget.drawSearchResultsCentered(context, centerX, y - 20);
             return;
         }
 
-        for(CycledSelectionWidget widget : List.of(elements.dispositionSelectionWidget, elements.factionSelectionWidget, elements.subfactionSelectionWidget)) {
+        for(CycledSelectionWidget widget : selectors) {
             widget.drawAnchored(context, rightX, y, false, textRenderer);
             y += CycledSelectionWidget.TOTAL_HEIGHT + 2;
         }
@@ -509,9 +506,7 @@ public class OnboardingFactionScreen extends Screen {
 
     @Override
     public boolean charTyped(CharInput input) {
-        char chr = (char) input.codepoint();
-        int modifiers = input.modifiers();
-        this.elements.searchBarWidget.charTyped(chr, modifiers);
+        this.elements.searchBarWidget.charTyped(input);
         return super.charTyped(input);
     }
 

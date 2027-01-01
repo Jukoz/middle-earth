@@ -1,6 +1,6 @@
 {
   "values": [
     "#middle-earth:on_random_loot",
-    "minecraft:bane_of_arthropods"
+    { "id": "minecraft:bane_of_arthropods", "required": false }
   ]
 }

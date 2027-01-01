@@ -26,16 +26,13 @@ public class ToggleableFireBlockEntity extends BlockEntity {
         }
         if (random.nextFloat() < 0.11f) {
             for (i = 0; i < random.nextInt(2) + 2; ++i) {
-                spawnSmokeParticle(world, pos, false);
+                spawnSmokeParticle(world, pos);
             }
         }
     }
 
-    public static void spawnSmokeParticle(World world, BlockPos pos, boolean lotsOfSmoke) {
+    private static void spawnSmokeParticle(World world, BlockPos pos) {
         Random random = world.getRandom();
         world.addImportantParticleClient(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, (double)pos.getX() + 0.5 + random.nextDouble() / 3.0 * (double)(random.nextBoolean() ? 1 : -1), (double)pos.getY() + 0.5 + random.nextDouble() + random.nextDouble(), (double)pos.getZ() + 0.5 + random.nextDouble() / 3.0 * (double)(random.nextBoolean() ? 1 : -1), 0.0, 0.07, 0.0);
-        if (lotsOfSmoke) {
-            world.addParticleClient(ParticleTypes.SMOKE, (double)pos.getX() + 0.5 + random.nextDouble() / 4.0 * (double)(random.nextBoolean() ? 1 : -1), (double)pos.getY() + 1.0, (double)pos.getZ() + 0.5 + random.nextDouble() / 4.0 * (double)(random.nextBoolean() ? 1 : -1), 0.0, 0.005, 0.0);
-        }
     }
 }

@@ -28,10 +28,10 @@ import net.minecraft.component.type.ProvidesTrimMaterialComponent;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -796,9 +796,6 @@ public class RegistriesME {
         CauldronBehavior.WATER_CAULDRON_BEHAVIOR.map().put(EquipmentItemsME.BROADHOOF_GOAT_PADDED_ARMOR, CLEAN_EQUIPMENT);
         CauldronBehavior.WATER_CAULDRON_BEHAVIOR.map().put(EquipmentItemsME.BROADHOOF_GOAT_ORNAMENTED_PADDED_ARMOR, CLEAN_EQUIPMENT);
 
-        CauldronBehavior.WATER_CAULDRON_BEHAVIOR.map().put(EquipmentItemsME.WARG_LEATHER_ARMOR, CLEAN_EQUIPMENT);
-        CauldronBehavior.WATER_CAULDRON_BEHAVIOR.map().put(EquipmentItemsME.WARG_REINFORCED_LEATHER_ARMOR, CLEAN_EQUIPMENT);
-
         CauldronBehavior.WATER_CAULDRON_BEHAVIOR.map().put(EquipmentItemsME.GREAT_HORN_LIGHT_ARMOR, CLEAN_EQUIPMENT);
         CauldronBehavior.WATER_CAULDRON_BEHAVIOR.map().put(EquipmentItemsME.GREAT_HORN_LIGHT_GRAY_ARMOR, CLEAN_EQUIPMENT);
         CauldronBehavior.WATER_CAULDRON_BEHAVIOR.map().put(EquipmentItemsME.GREAT_HORN_LIGHT_GREEN_ARMOR, CLEAN_EQUIPMENT);
@@ -809,8 +806,7 @@ public class RegistriesME {
     //This not good but will do for now until more cases appear
     public static final CauldronBehavior CLEAN_ITEM = (state, world, pos, player, hand, stack) -> {
         if (!world.isClient()) {
-            player.giveItemStack(new ItemStack(Items.BONE));
-            stack.decrement(1);
+            player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(Items.BONE)));
         }
 
         //TODO Make sure this works well on server/client, ActionResult.SERVER_SUCCESS if not
@@ -829,8 +825,7 @@ public class RegistriesME {
             ItemStack originalStack = stack.copy();
             originalStack.setCount(1);
             originalStack.remove(DataComponentTypesME.TEMPERATURE_DATA);
-            stack.decrement(1);
-            player.getInventory().offerOrDrop(originalStack);
+            player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, originalStack));
 
             LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
 
@@ -859,9 +854,7 @@ public class RegistriesME {
     };
 
     public static final CauldronBehavior CLEAN_EQUIPMENT = (state, world, pos, player, hand, stack) -> {
-        if (!stack.isIn(ItemTags.DYEABLE)) {
-            return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
-        } else if (!stack.contains(DataComponentTypes.DYED_COLOR)) {
+        if (!stack.contains(DataComponentTypes.DYED_COLOR)) {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         } else {
             if (!world.isClient()) {

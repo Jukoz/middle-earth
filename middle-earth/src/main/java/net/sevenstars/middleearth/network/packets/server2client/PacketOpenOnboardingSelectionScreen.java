@@ -14,16 +14,16 @@ import net.sevenstars.middleearth.gui.onboarding.OnboardingSelectionScreen;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.utils.PlayerUtil;
 
-public record PacketOpenOnboardingSelectionScreen(float delay, boolean canChangeFaction) implements CustomPayload {
+public record PacketOpenOnboardingSelectionScreen(float delay, boolean canChooseFaction) implements CustomPayload {
     public static final Id<PacketOpenOnboardingSelectionScreen> ID = new Id<>(MiddleEarth.id("packet_open_onboarding_selection_screen"));
     public static final PacketCodec<RegistryByteBuf, PacketOpenOnboardingSelectionScreen> CODEC = PacketCodec.tuple(
             PacketCodecs.FLOAT, PacketOpenOnboardingSelectionScreen::delay,
-            PacketCodecs.BOOLEAN, PacketOpenOnboardingSelectionScreen::canChangeFaction,
+            PacketCodecs.BOOLEAN, PacketOpenOnboardingSelectionScreen::canChooseFaction,
             PacketOpenOnboardingSelectionScreen::new
     );
 
     public static void send(ServerPlayerEntity player) {
-        ServerPlayNetworking.send(player, new PacketOpenOnboardingSelectionScreen(PlayerUtil.getTeleportDelay(player), FactionUtil.canReset(player)));
+        ServerPlayNetworking.send(player, new PacketOpenOnboardingSelectionScreen(PlayerUtil.getTeleportDelay(player), FactionUtil.canChooseFaction(player)));
     }
 
     @Override
@@ -33,6 +33,6 @@ public record PacketOpenOnboardingSelectionScreen(float delay, boolean canChange
 
     @Environment(EnvType.CLIENT)
     public void process(ClientPlayNetworking.Context context) {
-        context.client().setScreen(new OnboardingSelectionScreen(delay, canChangeFaction));
+        context.client().setScreen(new OnboardingSelectionScreen(delay, canChooseFaction));
     }
 }

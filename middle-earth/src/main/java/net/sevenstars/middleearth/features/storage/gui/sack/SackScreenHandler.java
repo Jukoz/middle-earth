@@ -39,6 +39,10 @@ public class SackScreenHandler extends ScreenHandler {
 		}
 	}
 
+	public Inventory getInventory() {
+		return this.inventory;
+	}
+
 	public boolean canUse(PlayerEntity player) {
 		return this.inventory.canPlayerUse(player);
 	}

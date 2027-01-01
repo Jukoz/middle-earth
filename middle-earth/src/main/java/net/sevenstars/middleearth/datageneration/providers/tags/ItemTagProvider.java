@@ -218,9 +218,6 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         dyeable.add(EquipmentItemsME.BROADHOOF_GOAT_PADDED_ARMOR);
         dyeable.add(EquipmentItemsME.BROADHOOF_GOAT_ORNAMENTED_PADDED_ARMOR);
 
-        dyeable.add(EquipmentItemsME.WARG_LEATHER_ARMOR);
-        dyeable.add(EquipmentItemsME.WARG_REINFORCED_LEATHER_ARMOR);
-
         dyeable.add(EquipmentItemsME.GREAT_HORN_LIGHT_ARMOR);
         dyeable.add(EquipmentItemsME.GREAT_HORN_LIGHT_GRAY_ARMOR);
         dyeable.add(EquipmentItemsME.GREAT_HORN_LIGHT_GREEN_ARMOR);
@@ -326,7 +323,9 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
             }
         }
 
-        SimpleDyeableItemModel.items.forEach(dyeable::add);
+        // Warg armor has a tinted icon, but no texture that shows a dye on the warg
+        List<Item> wargArmors = List.of(EquipmentItemsME.WARG_LEATHER_ARMOR, EquipmentItemsME.WARG_REINFORCED_LEATHER_ARMOR, EquipmentItemsME.WARG_MORDOR_MAIL_ARMOR);
+        SimpleDyeableItemModel.items.stream().filter(item -> !wargArmors.contains(item)).forEach(dyeable::add);
 
         WoodenSlabs.woodenSlabs.forEach(block -> {
             valueLookupBuilder(wooden_slabs).add(block.asItem());

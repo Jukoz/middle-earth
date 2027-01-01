@@ -4,7 +4,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceLookup;
 import net.minecraft.server.command.ServerCommandSource;
@@ -17,16 +16,10 @@ import java.util.concurrent.CompletableFuture;
 public class AllRaceSuggestionProvider implements SuggestionProvider<ServerCommandSource> {
     @Override
     public CompletableFuture<Suggestions> getSuggestions(CommandContext<ServerCommandSource> context, SuggestionsBuilder builder) {
-        try {
-            List<Identifier> candidates = null;
-            candidates = getAllRaces(context);
-            return SuggestionUtil.getCorrespondingIdentifiers(candidates, builder);
-        } catch (FactionIdentifierException e) {
-            throw new RuntimeException(e);
-        }
+        return SuggestionUtil.getCorrespondingIdentifiers(getAllRaces(context), builder);
     }
 
-    private static List<Identifier> getAllRaces(CommandContext<ServerCommandSource> context) throws FactionIdentifierException {
+    private static List<Identifier> getAllRaces(CommandContext<ServerCommandSource> context) {
         List<Race> races = RaceLookup.getAllRaces(context.getSource().getWorld());
         List<Identifier> candidates = new ArrayList<>();
 

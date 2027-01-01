@@ -13,11 +13,12 @@ import net.sevenstars.middleearth.features.artisan.gui.ArtisanTableScreenHandler
 
 import java.util.List;
 
-public record ArtisanRecipePacket(List<ItemStack> outputs) implements CustomPayload {
+public record ArtisanRecipePacket(List<ItemStack> outputs, int version) implements CustomPayload {
     public static final Id<ArtisanRecipePacket> ID = new Id<>(MiddleEarth.id("artisan_recipe_packet"));
 
     public static final PacketCodec<RegistryByteBuf, ArtisanRecipePacket> CODEC = PacketCodec.tuple(
             ItemStack.PACKET_CODEC.collect(PacketCodecs.toList()), ArtisanRecipePacket::outputs,
+            PacketCodecs.INTEGER, ArtisanRecipePacket::version,
             ArtisanRecipePacket::new
     );
 
@@ -29,7 +30,7 @@ public record ArtisanRecipePacket(List<ItemStack> outputs) implements CustomPayl
     @Environment(EnvType.CLIENT)
     public void process(ClientPlayNetworking.Context context) {
         if (context.player().currentScreenHandler instanceof ArtisanTableScreenHandler screenHandler) {
-            screenHandler.setAvailableOutputs(this.outputs);
+            screenHandler.setAvailableOutputs(this.outputs, this.version);
         }
     }
 }

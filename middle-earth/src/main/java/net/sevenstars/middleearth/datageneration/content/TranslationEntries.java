@@ -444,9 +444,6 @@ public class TranslationEntries {
             put(of(LangCategory.TOOLTIP, "forge_output_mode3"), "2 Ingots");
             put(of(LangCategory.TOOLTIP, "forge_output_mode5"), "3 Ingots");
 
-            put(of(LangCategory.TOOLTIP, "anvil_hammer"), "Left click the anvil with a");
-            put(of(LangCategory.TOOLTIP, "anvil_hammer_2"), "Smithing Hammer to shape the metal.");
-
             put(of(LangCategory.TOOLTIP, "forge_mode_switch_alloying"), "Click to switch to Heating Mode");
             put(of(LangCategory.TOOLTIP, "forge_mode_switch_heating"), "Click to switch to Alloying Mode");
             put(of(LangCategory.TOOLTIP, "ingots_number"), "Ingots");
@@ -620,21 +617,25 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.error"), "You couldn't be teleported to <%s>");
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.success.player"), "%s got teleported to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.error.player"), "%s couldn't be teleported to <%s>");
+            put(of(LangCategory.COMMAND, "teleport.dead"), "You can't be teleported while dead");
+            put(of(LangCategory.COMMAND, "teleport.dead.player"), "%s can't be teleported while dead");
 
             put(of(LangCategory.COMMAND, "race.set.success"), "Your race is set to %s");
             put(of(LangCategory.COMMAND, "race.set.fail"), "Failed to set race to %s");
-            put(of(LangCategory.COMMAND, "race.set.target.success"), "%s race is set to %s");
-            put(of(LangCategory.COMMAND, "race.set.target.fail"), "Failed to set race to %s");
+            put(of(LangCategory.COMMAND, "race.set.success.player"), "%s race is set to %s");
 
             put(of(LangCategory.COMMAND, "race.get.success"), "Your race is %s");
             put(of(LangCategory.COMMAND, "race.get.fail"), "You don't have a race");
-            put(of(LangCategory.COMMAND, "race.get.target.success"), "%s race is %s");
-            put(of(LangCategory.COMMAND, "race.get.target.fail"), "%s don't have a race");
+            put(of(LangCategory.COMMAND, "race.get.success.player"), "%s race is %s");
+            put(of(LangCategory.COMMAND, "race.get.fail.player"), "%s don't have a race");
 
             put(of(LangCategory.COMMAND, "race.reset.success"), "Your race is reset");
-            put(of(LangCategory.COMMAND, "race.reset.fail"), "Failed to reset your race");
-            put(of(LangCategory.COMMAND, "race.reset.target.success"), "%s race is reset");
-            put(of(LangCategory.COMMAND, "race.reset.target.fail"), "Failed to reset race for %s");
+            put(of(LangCategory.COMMAND, "race.reset.success.player"), "%s race is reset");
+
+            put(of(LangCategory.COMMAND, "info.race"), "Race : %s");
+            put(of(LangCategory.COMMAND, "info.faction"), "Faction : %s");
+            put(of(LangCategory.COMMAND, "info.spawn"), "Middle-earth Spawn : %s");
+            put(of(LangCategory.COMMAND, "info.origin"), "Origin : %s %s, %s, %s");
 
             put(of(LangCategory.COMMAND, "back_attachment.success"), "Back Attachment successfully applied, ");
             put(of(LangCategory.COMMAND, "back_attachment.fail"), "Failed to apply Back Attachment.");
@@ -648,18 +649,15 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "back_attachment.wrong_item"), "Wrong Item type. Take a Middle-earth Mod chestplate in your main hand to apply a Back Attachment.");
             put(of(LangCategory.COMMAND, "helmet_attachment.wrong_item"), "Wrong Item type. Take a Middle-earth Mod helmet in your main hand to apply a Helmet Attachment.");
 
-            put(of(LangCategory.COMMAND, "config.reload.success"), "Reloaded Middle-earth %s config.");
-            put(of(LangCategory.COMMAND, "config.reload.fail"), "Couldn't read all of the Middle-earth %s config. The log says what is wrong.");
-            put(of(LangCategory.COMMAND, "config.reload.no_permission"), "Reloading Middle-earth SERVER config requires OP.");
-            put(of(LangCategory.COMMAND, "config.reset.success.both"), "Reset Middle-earth CLIENT and SERVER configs.");
-            put(of(LangCategory.COMMAND, "config.reset.success.server"), "Reset Middle-earth SERVER config.");
-            put(of(LangCategory.COMMAND, "config.reset.success.client"), "Reset Middle-earth CLIENT config (server config requires OP).");
-            put(of(LangCategory.COMMAND, "config.reset.no_permission"), "Resetting Middle-earth SERVER config requires OP.");
-
-            put(of(LangCategory.COMMAND, "info.race"), "Race : %s");
-            put(of(LangCategory.COMMAND, "info.faction"), "Faction : %s");
-            put(of(LangCategory.COMMAND, "info.spawn"), "Middle-earth Spawn : %s");
-            put(of(LangCategory.COMMAND, "info.origin"), "Origin : %s %s, %s, %s");
+            put(of(LangCategory.COMMAND, "config.server.reload.success"), "Reloaded Middle-earth SERVER config.");
+            put(of(LangCategory.COMMAND, "config.server.reload.fail"), "Couldn't read all of the Middle-earth SERVER config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.server.reset.success"), "Reset Middle-earth SERVER config.");
+            put(of(LangCategory.COMMAND, "config.server.reset.fail"), "Couldn't reset the Middle-earth SERVER config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.client.reload.success"), "Reloaded Middle-earth CLIENT config.");
+            put(of(LangCategory.COMMAND, "config.client.reload.fail"), "Couldn't read all of the Middle-earth CLIENT config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.client.reset.success"), "Reset Middle-earth CLIENT config.");
+            put(of(LangCategory.COMMAND, "config.client.reset.fail"), "Couldn't reset the Middle-earth CLIENT config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.needs_op"), "The Middle-earth SERVER config requires OP.");
 
             put(of(LangCategory.COMMAND, "locate_biome.not_in_middle_earth"), "This only works in Middle-earth.");
             put(of(LangCategory.COMMAND, "locate_biome.not_on_map"), "%s is not on the Middle-earth map (it comes from height, water or caves). Use /locate biome instead.");
@@ -674,6 +672,9 @@ public class TranslationEntries {
 
             put(of(LangCategory.EVENT, "join.faction.title"), "Allegiance sworn");
             put(of(LangCategory.EVENT, "leave.faction.title"), "Allegiance forsaken");
+            put(of(LangCategory.EVENT, "onboarding.refused.not_allowed"), "You can't choose a faction right now.");
+            put(of(LangCategory.EVENT, "onboarding.refused.unavailable"), "That faction, spawn or race isn't available.");
+            put(of(LangCategory.EVENT, "phial.refused.travel"), "You can't travel with a starlight phial right now.");
 
             put(of(LangCategory.EXCEPTION, "no_faction.target"), "%s has no faction");
             put(of(LangCategory.EXCEPTION, "no_faction.source"), "You have no faction");
@@ -719,6 +720,15 @@ public class TranslationEntries {
             put(of(LangCategory.SCREEN, "button.zoom_out"), "Zoom Out");
             put(of(LangCategory.SCREEN, "button.zoom_in"), "Zoom In");
             put(of(LangCategory.SCREEN, "button.confirm"), "Confirm");
+            put(of(LangCategory.SCREEN, "button.extract_metal"), "Extract Metal");
+            put(of(LangCategory.SCREEN, "button.switch_mode"), "Switch Mode");
+            put(of(LangCategory.SCREEN, "button.previous_cast"), "Previous Cast");
+            put(of(LangCategory.SCREEN, "button.next_cast"), "Next Cast");
+            put(of(LangCategory.SCREEN, "button.previous_option"), "Previous Option, now %s");
+            put(of(LangCategory.SCREEN, "button.next_option"), "Next Option, now %s");
+            put(of(LangCategory.SCREEN, "button.turn_left"), "Turn Left");
+            put(of(LangCategory.SCREEN, "button.turn_right"), "Turn Right");
+            put(of(LangCategory.SCREEN, "button.reset_view"), "Reset View");
             put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction: ");
             put(of(LangCategory.SCREEN, "information.races"), "Race");
             put(of(LangCategory.SCREEN, "information.races.many"), "Races");
@@ -840,9 +850,9 @@ public class TranslationEntries {
             put(of(LangCategory.WIDGET, "marker.margin_front"), "   ");
             put(of(LangCategory.WIDGET, "marker.more"), "More ...");
 
+            put(of(LangCategory.UI, "search.close"), "Close Search");
             put(of(LangCategory.UI, "search.label"), "Search...");
             put(of(LangCategory.UI, "search.toggle_button"), "Search Bar Toggle");
-            put(of(LangCategory.UI, "search.screen_click_button"), "Screen Click Button");
 
             put(of(LangCategory.UI, "selection.none"), "None");
 

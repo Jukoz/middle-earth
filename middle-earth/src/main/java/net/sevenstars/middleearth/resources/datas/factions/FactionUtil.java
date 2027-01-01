@@ -5,6 +5,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.config.ServerConfigME;
@@ -15,18 +16,19 @@ import net.sevenstars.middleearth.features.titles.TitleDivider;
 import net.sevenstars.middleearth.features.titles.TitleMessage;
 import net.sevenstars.middleearth.features.titles.TitleTheme;
 import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
+import net.sevenstars.middleearth.item.items.StarlightPhialItem;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
+import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.server.world.ServerWorld;
 
 public class FactionUtil {
     // Players an operator opened the faction screen for, each may choose once more while resets are off
@@ -40,29 +42,61 @@ public class FactionUtil {
         allowedResets.remove(player.getUuid());
     }
 
-    public static boolean canReset(ServerPlayerEntity player) {
-        return ServerConfigME.ENABLE_FACTION_RESET || allowedResets.contains(player.getUuid());
+    public static boolean canChooseFaction(ServerPlayerEntity player) {
+        if(player.isDead()) return false;
+        return !PlayerDataService.playerPassedOnboarding(player) || allowedResets.contains(player.getUuid())
+                || ServerConfigME.ENABLE_FACTION_RESET && StarlightPhialItem.canTravelFrom(player, World.OVERWORLD);
     }
 
     public static void joinFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) throws SpawnIdentifierException {
         // Without a spawn id, a faction that has no spawns can still be joined
-        if(spawnId != null && FactionLookup.getSpawns(player.getEntityWorld(), faction).stream().noneMatch(spawn -> spawn.getIdentifier().equals(spawnId)))
+        SpawnData factionSpawn = spawnId == null ? getFirstSpawn(player, faction) : findSpawn(player, faction, spawnId);
+        if(spawnId != null && factionSpawn == null)
             throw new SpawnIdentifierException();
+        // Brigands and wild goblins have no spawn at all, the player keeps the one they had
+        SpawnData spawn = factionSpawn != null ? factionSpawn : PlayerDataService.getPlayerSpawnData(player);
 
-        Faction previousFaction = PlayerDataService.getPlayerFaction(player);
-
-        // [REPLACE] Skipped if they had no faction
-        sendOnLeaveCommand(player, previousFaction);
-
-        // [JOIN] Add new affiliation data
-        PlayerDataService.setNewFactionInformation(player, faction.getId(),
-                spawnId != null ? spawnId : getDefaultSpawnId(player, faction));
         revokeReset(player);
         // So the join commands don't run in limbo
-        if(DimensionRegistryME.isInLimbo(player.getEntityWorld()))
-            teleportToFactionSpawn(player);
-        sendOnJoinCommand(player, faction);
+        if(spawn != null && DimensionRegistryME.isInLimbo(player.getEntityWorld()))
+            teleportToSpawn(player, spawn.getBlockPos());
+        else if(factionSpawn != null)
+            followFactionSpawn(player, factionSpawn);
+        switchFaction(player, faction, spawn == null ? null : spawn.getIdentifier());
+    }
 
+    // From the faction screen, which has checked that they may choose this
+    public static void chooseFaction(ServerPlayerEntity player, Faction faction, SpawnData spawn, @Nullable Race race) {
+        boolean sameFaction = isInFaction(player, faction);
+        boolean unchanged = sameFaction && spawn.equals(PlayerDataService.getPlayerSpawnData(player))
+                && (race == null || race.equals(PlayerDataService.getPlayerRace(player)));
+
+        // Before joining, so the faction's join commands run in Middle-earth
+        teleportToSpawn(player, spawn.getBlockPos());
+        revokeReset(player);
+        // Same as Continue, no healing and the phial is kept
+        if(unchanged) return;
+
+        if(race != null)
+            RaceUtil.updateRace(player, race);
+        if(sameFaction)
+            PlayerDataService.setNewFactionInformation(player, faction.getId(), spawn.getIdentifier());
+        else
+            switchFaction(player, faction, spawn.getIdentifier());
+        StarlightPhialItem.consumeHeld(player);
+    }
+
+    // Stores the faction, with the join and leave commands and the title
+    private static void switchFaction(ServerPlayerEntity player, Faction faction, @Nullable Identifier spawnId) {
+        Faction previous = PlayerDataService.getPlayerFaction(player);
+        PlayerDataService.setNewFactionInformation(player, faction.getId(), spawnId);
+        // After the change, or it overwrites what a leave command sets
+        if(previous != null)
+            previous.getLeaveCommands().ifPresent(commands -> CommandUtils.sendAllCommands(player, commands));
+        // A leave command can move them on to another faction. Not caught from /faction join, which queues them
+        Faction current = PlayerDataService.getPlayerFaction(player);
+        if(current == null || !current.getId().equals(faction.getId())) return;
+        faction.getJoinCommands().ifPresent(commands -> CommandUtils.sendAllCommands(player, commands));
         sendTitle(player, faction, "event.%s.join.faction.title");
     }
 
@@ -71,7 +105,7 @@ public class FactionUtil {
         SpawnData current = PlayerDataService.getPlayerSpawnData(player);
         if(spawnId == null || current != null && spawnId.equals(current.getIdentifier()))
             throw new IdenticalFactionException();
-        if(!PlayerDataService.setSpawn(player, spawnId))
+        if(!setSpawn(player, spawnId))
             throw new SpawnIdentifierException();
     }
 
@@ -89,35 +123,39 @@ public class FactionUtil {
     }
 
     @Nullable
-    private static Identifier getDefaultSpawnId(ServerPlayerEntity player, Faction faction) {
+    private static SpawnData getFirstSpawn(ServerPlayerEntity player, Faction faction) {
         List<SpawnData> spawns = FactionLookup.getSpawns(player.getEntityWorld(), faction);
-        // Brigands and wild goblins have no spawn at all, the player keeps the one they had
-        SpawnData spawn = spawns.isEmpty() ? PlayerDataService.getPlayerSpawnData(player) : spawns.getFirst();
-        return spawn == null ? null : spawn.getIdentifier();
+        return spawns.isEmpty() ? null : spawns.getFirst();
     }
 
-    private static void sendOnJoinCommand(ServerPlayerEntity player, Faction faction) {
-        if(player == null || faction == null) return;
-
-        Optional<List<String>> joinCommand = faction.getJoinCommands();
-        if(joinCommand.isEmpty()) return;
-
-        List<String> commands = joinCommand.orElse(null);
-
-        if(commands.isEmpty()) return;
-        CommandUtils.sendAllCommands(player, commands);
+    @Nullable
+    private static SpawnData findSpawn(ServerPlayerEntity player, Faction faction, Identifier spawnId) {
+        return FactionLookup.getSpawns(player.getEntityWorld(), faction).stream()
+                .filter(spawn -> spawn.getIdentifier().equals(spawnId))
+                .findFirst().orElse(null);
     }
 
-    private static void sendOnLeaveCommand(ServerPlayerEntity player, Faction previousFaction) {
-        if(player == null || previousFaction == null) return;
+    public static boolean setSpawn(ServerPlayerEntity player, Identifier spawnId) {
+        Faction faction = PlayerDataService.getPlayerFaction(player);
+        if(faction == null) return false;
+        SpawnData spawn = findSpawn(player, faction, spawnId);
+        if(spawn == null) return false;
+        assignSpawn(player, faction, spawn);
+        return true;
+    }
 
-        Optional<List<String>> leaveCommand = previousFaction.getLeaveCommands();
-        if(leaveCommand.isEmpty()) return;
+    public static boolean resetSpawn(ServerPlayerEntity player) {
+        Faction faction = PlayerDataService.getPlayerFaction(player);
+        if(faction == null) return false;
+        SpawnData spawn = getFirstSpawn(player, faction);
+        if(spawn == null) return false;
+        assignSpawn(player, faction, spawn);
+        return true;
+    }
 
-        List<String> commands = leaveCommand.orElse(null);
-
-        if(commands.isEmpty()) return;
-        CommandUtils.sendAllCommands(player, commands);
+    private static void assignSpawn(ServerPlayerEntity player, Faction faction, SpawnData spawn) {
+        PlayerDataService.setNewFactionInformation(player, faction.getId(), spawn.getIdentifier());
+        followFactionSpawn(player, spawn);
     }
 
     public static void clearFaction(ServerPlayerEntity player) throws NoFactionException {
@@ -126,15 +164,44 @@ public class FactionUtil {
             throw new NoFactionException();
         PlayerDataService.clearPlayerData(player);
         RaceUtil.reset(player);
-        sendOnLeaveCommand(player, faction);
+        if(ServerConfigME.ENABLE_SPAWN_OVERRIDE && PlayerTravel.hasForcedRespawnIn(player, DimensionRegistryME.ME_WORLD_KEY))
+            player.setSpawnPoint(null, false);
+        faction.getLeaveCommands().ifPresent(commands -> CommandUtils.sendAllCommands(player, commands));
         sendTitle(player, faction, "event.%s.leave.faction.title");
     }
 
-    // Returns where the player landed, or null if they have no faction spawn
-    @Nullable
-    public static BlockPos teleportToFactionSpawn(ServerPlayerEntity player) {
+    // False if they have no faction spawn
+    public static boolean teleportToFactionSpawn(ServerPlayerEntity player) {
         SpawnData spawn = PlayerDataService.getPlayerSpawnData(player);
-        return spawn == null ? null : DimensionRegistryME.teleportToSpawn(player, spawn.getBlockPos());
+        if(spawn == null) return false;
+        teleportToSpawn(player, spawn.getBlockPos());
+        return true;
+    }
+
+    // Returns where the player landed
+    public static BlockPos teleportToSpawn(ServerPlayerEntity player, BlockPos spawnPos) {
+        BlockPos landing = storeRespawnLanding(player, spawnPos);
+        PlayerTravel.teleportPlayerToMe(player, landing.toBottomCenterPos());
+        return landing;
+    }
+
+    // For a new faction or spawn, a bed is only replaced while they are in Middle-earth
+    private static void followFactionSpawn(ServerPlayerEntity player, SpawnData spawn) {
+        if(!ServerConfigME.ENABLE_SPAWN_OVERRIDE) return;
+        if(DimensionRegistryME.isInMiddleEarth(player.getEntityWorld()) || PlayerTravel.hasForcedRespawnIn(player, DimensionRegistryME.ME_WORLD_KEY))
+            PlayerTravel.setRespawnPoint(player, findLanding(player, spawn.getBlockPos()));
+    }
+
+    // Returns the landing even when the config keeps it from being stored
+    public static BlockPos storeRespawnLanding(ServerPlayerEntity player, BlockPos spawnPos) {
+        BlockPos landing = findLanding(player, spawnPos);
+        if(ServerConfigME.ENABLE_SPAWN_OVERRIDE)
+            PlayerTravel.setRespawnPoint(player, landing);
+        return landing;
+    }
+
+    private static BlockPos findLanding(ServerPlayerEntity player, BlockPos spawnPos) {
+        return DimensionRegistryME.findFreeSpawnPos(player.getEntityWorld().getServer().getWorld(DimensionRegistryME.ME_WORLD_KEY), spawnPos);
     }
 
     // Returns where the player landed, or null for an unknown spawn
@@ -143,9 +210,8 @@ public class FactionUtil {
         SpawnData spawn = FactionLookup.findSpawn(target.getEntityWorld(), spawnId);
         if(spawn == null)
             return null;
-        ServerWorld middleEarth = target.getEntityWorld().getServer().getWorld(DimensionRegistryME.ME_WORLD_KEY);
-        BlockPos landing = DimensionRegistryME.findFreeSpawnPos(middleEarth, spawn.getBlockPos());
-        DimensionRegistryME.teleportPlayerToMe(target, landing.toBottomCenterPos());
+        BlockPos landing = findLanding(target, spawn.getBlockPos());
+        PlayerTravel.teleportPlayerToMe(target, landing.toBottomCenterPos());
         return landing;
     }
 }

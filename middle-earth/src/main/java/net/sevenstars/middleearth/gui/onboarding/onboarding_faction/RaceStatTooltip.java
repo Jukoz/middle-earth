@@ -2,11 +2,13 @@ package net.sevenstars.middleearth.gui.onboarding.onboarding_faction;
 
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -14,7 +16,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributeModifierElement;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePool;
 import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
 import net.sevenstars.middleearth.resources.datas.races.Race;
 
@@ -42,7 +43,7 @@ public class RaceStatTooltip {
         var registry = player.getEntityWorld().getRegistryManager().getOrThrow(RegistryKeys.ATTRIBUTE);
         List<AttributePoolElement> nextBoundAttributes = race.getBaseAttributePool().getPool();
         for (AttributePoolElement currentEntityAttribute : AttributePoolElement.listFromPlayer(player)){
-            hasAttribute = addAttributeLine(player, registry, currentEntityAttribute, nextBoundAttributes, detailed) || hasAttribute;
+            hasAttribute = addAttributeLine(registry, currentEntityAttribute, nextBoundAttributes, detailed) || hasAttribute;
         }
         if(!hasAttribute){
             addNoAttributeChanges();
@@ -63,14 +64,15 @@ public class RaceStatTooltip {
         tooltipText.add(Text.translatable(MiddleEarth.id("race_stats.no_attribute_change").toTranslationKey("tooltip")).formatted(Formatting.DARK_GRAY));
     }
 
-    private static boolean addAttributeLine(LivingEntity entity, Registry<EntityAttribute> registry, AttributePoolElement currentEntityAttribute, List<AttributePoolElement> nextBoundAttributes, boolean detailed) {
+    private static boolean addAttributeLine(Registry<EntityAttribute> registry, AttributePoolElement currentEntityAttribute, List<AttributePoolElement> nextBoundAttributes, boolean detailed) {
         Identifier attributeId = currentEntityAttribute.getIdentifier();
-        boolean buffIsReversed = registry.getEntry(attributeId).get().isIn(TagKey.of(RegistryKeys.ATTRIBUTE, MiddleEarth.id("is_buff_reversed")));
+        RegistryEntry<EntityAttribute> attributeEntry = registry.getEntry(attributeId).get();
+        boolean buffIsReversed = attributeEntry.isIn(TagKey.of(RegistryKeys.ATTRIBUTE, MiddleEarth.id("is_buff_reversed")));
 
         AttributePoolElement nextAttribute = nextBoundAttributes.stream().filter(attribute -> attributeId.equals(attribute.getIdentifier())).findFirst().orElse(null);
 
         double currentValue = round(currentEntityAttribute.getValue());
-        double defaultValue = round(AttributePool.getDefaultAttributeValue(attributeId, entity));
+        double defaultValue = round(DefaultAttributeRegistry.get(EntityType.PLAYER).getBaseValue(attributeEntry));
 
         double expectedNextValue = nextAttribute == null ? defaultValue : nextAttribute.getValue();
 

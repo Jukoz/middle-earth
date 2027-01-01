@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.inscription.gui;
 
 import net.sevenstars.middleearth.features.inscription.InscriptionBlocks;
+import net.sevenstars.middleearth.features.inscription.InscriptionOffer;
 import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
 import net.sevenstars.middleearth.features.inscription.InscriptionScreenHandlers;
 import net.sevenstars.middleearth.features.inscription.InscriptionWord;
@@ -33,6 +34,7 @@ import net.sevenstars.middleearth.features.inscription.network.InscriptionEnchan
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.sound.SoundsME;
 import net.sevenstars.middleearth.utils.ItemTagsME;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -43,18 +45,17 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 public class InscriptionTableScreenHandler extends ScreenHandler {
-    public static final int CONFIRM_BUTTON_ID = 0;
 
     private final ScreenHandlerContext context;
     private final World world;
     // Server only
-    private InscriptionPhrase match;
+    @Nullable
+    private InscriptionOffer offer;
     public final Inventory input;
 
     public PlayerEntity player;
 
     public final List<InscriptionWord> selectedWords = new ArrayList<>();
-    private final Property levelCost;
 
     private static final Identifier EMPTY_SLOT_CHISEL_TEXTURE = MiddleEarth.id("container/slot/chisel");
 
@@ -114,15 +115,8 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         this.context = context;
         this.world = playerInventory.player.getEntityWorld();
 
-        this.levelCost = Property.create();
-        this.addProperty(this.levelCost);
-
         addPlayerInventory(playerInventory);
         addPlayerHotbar(playerInventory);
-    }
-
-    public int getLevelCost() {
-        return this.levelCost.get();
     }
 
     public int getPlayerLevels(){
@@ -173,31 +167,31 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
     private void refreshEnchantment(){
         if (this.world.isClient()) return;
 
-        this.match = findMatch();
-        this.levelCost.set(this.match == null ? 0 : costOf(this.match));
+        this.offer = findOffer();
 
         List<InscriptionWord> words = this.getWords();
         Set<InscriptionWord> usableWords = findUsableWords(words);
         words.sort(Comparator.comparing(word -> !usableWords.contains(word)));
 
         ServerPlayNetworking.send((ServerPlayerEntity) player, new InscriptionEnchantInfoPacket(
-                Optional.ofNullable(this.match).map(InscriptionPhrase::enchantment),
-                this.match == null ? 0 : currentLevel(this.match) + 1,
-                words, usableWords.size()));
+                Optional.ofNullable(this.offer), words, usableWords.size()));
     }
 
-    private InscriptionPhrase findMatch() {
+    @Nullable
+    private InscriptionOffer findOffer() {
         return this.streamPhrases()
                 .filter(phrase -> phrase.words().equals(this.selectedWords))
                 .filter(this::canInscribe)
-                .findFirst().orElse(null);
+                .findFirst()
+                .map(phrase -> new InscriptionOffer(enchantmentOf(phrase), currentLevel(phrase) + 1, costOf(phrase)))
+                .orElse(null);
     }
 
     private Set<InscriptionWord> findUsableWords(List<InscriptionWord> words) {
         Set<InscriptionWord> usableWords = new HashSet<>(this.selectedWords);
         this.streamPhrases()
                 .filter(phrase -> words.containsAll(phrase.words()))
-                .filter(phrase -> isAcceptableItem(phrase.enchantment(), input.getStack(2)))
+                .filter(phrase -> isAcceptableItem(enchantmentOf(phrase), input.getStack(2)))
                 .filter(phrase -> this.selectedWords.isEmpty() || phrase.words().getFirst().equals(this.selectedWords.getFirst()))
                 .forEach(phrase -> usableWords.addAll(phrase.words()));
         return usableWords;
@@ -211,7 +205,12 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
     }
 
     private Stream<InscriptionPhrase> streamPhrases() {
-        return this.world.getRegistryManager().getOrThrow(DynamicRegistriesME.INSCRIPTION).stream();
+        return this.world.getRegistryManager().getOrThrow(DynamicRegistriesME.INSCRIPTION).stream()
+                .filter(phrase -> this.world.getRegistryManager().getOptionalEntry(phrase.enchantment()).isPresent());
+    }
+
+    private RegistryEntry<Enchantment> enchantmentOf(InscriptionPhrase phrase) {
+        return this.world.getRegistryManager().getEntryOrThrow(phrase.enchantment());
     }
 
     private static boolean isAcceptableItem(RegistryEntry<Enchantment> enchant, ItemStack stack) {
@@ -226,51 +225,42 @@ public class InscriptionTableScreenHandler extends ScreenHandler {
         ItemStack stack = this.input.getStack(2);
         int level = currentLevel(phrase);
         if (level >= phrase.steps().size() || !this.input.getStack(1).isIn(phrase.steps().get(level).chisel())) return false;
-        return level > 0 || (isAcceptableItem(phrase.enchantment(), stack)
-                && EnchantmentHelper.isCompatible(stack.getEnchantments().getEnchantments(), phrase.enchantment()));
+        return level > 0 || (isAcceptableItem(enchantmentOf(phrase), stack)
+                && EnchantmentHelper.isCompatible(stack.getEnchantments().getEnchantments(), enchantmentOf(phrase)));
     }
 
     private int currentLevel(InscriptionPhrase phrase) {
-        return this.input.getStack(2).getEnchantments().getLevel(phrase.enchantment());
+        return this.input.getStack(2).getEnchantments().getLevel(enchantmentOf(phrase));
     }
 
     // Each other enchantment on the item costs one more level
     private int costOf(InscriptionPhrase phrase) {
         int others = (int) this.input.getStack(2).getEnchantments().getEnchantments().stream()
-                .filter(enchantment -> !enchantment.equals(phrase.enchantment())).count();
+                .filter(enchantment -> !enchantment.matchesKey(phrase.enchantment())).count();
         return phrase.steps().get(currentLevel(phrase)).levelCost() + others;
     }
 
     @Override
     public boolean onButtonClick(PlayerEntity player, int id) {
-        if (id == CONFIRM_BUTTON_ID) {
-            this.enchantItem();
-            return true;
-        }
         InscriptionWord[] words = InscriptionWord.values();
-        if (id < 1 || id > words.length) return false;
-        this.toggleWord(words[id - 1]);
+        if (id < 0 || id >= words.length) return false;
+        this.toggleWord(words[id]);
         return true;
     }
 
-    // 0 is confirm, the words come after it
-    public static int wordButtonId(InscriptionWord word) {
-        return word.ordinal() + 1;
-    }
-
-    private void enchantItem(){
-        int cost = this.levelCost.get();
-        if (this.match == null || !this.hasAll()) return;
-        if (!player.isInCreativeMode() && player.experienceLevel < cost) return;
+    // Emptying a slot below changes this.offer, so only the accepted one is read
+    public void enchantItem(InscriptionOffer accepted){
+        if (!accepted.equals(this.offer)) return;
+        if (!player.isInCreativeMode() && player.experienceLevel < accepted.levelCost()) return;
 
         ItemStack stackCatalyst = this.input.getStack(0);
         ItemStack stackChisel = this.input.getStack(1);
         ItemStack stack = this.input.getStack(2);
 
         if (!player.isInCreativeMode()) {
-            player.addExperienceLevels(-cost);
+            player.addExperienceLevels(-accepted.levelCost());
         }
-        stack.addEnchantment(this.match.enchantment(), currentLevel(this.match) + 1);
+        stack.addEnchantment(accepted.enchantment(), accepted.level());
         world.playSound(null, this.player.getBlockPos(), SoundsME.CHISEL_ENCHANT, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.1F + 0.9F);
 
         if(stackCatalyst.get(DataComponentTypes.MAX_DAMAGE) == null){
