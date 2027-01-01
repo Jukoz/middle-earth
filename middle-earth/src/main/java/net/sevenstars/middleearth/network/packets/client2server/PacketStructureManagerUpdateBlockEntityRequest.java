@@ -1,17 +1,16 @@
 package net.sevenstars.middleearth.network.packets.client2server;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlockEntity;
-import net.sevenstars.api.network.contexts.ServerPacketContext;
-import net.sevenstars.api.network.packets.ClientToServerPacket;
 
-public class PacketStructureManagerUpdateBlockEntityRequest extends ClientToServerPacket<PacketStructureManagerUpdateBlockEntityRequest>
+public class PacketStructureManagerUpdateBlockEntityRequest implements CustomPayload
 {
     public static final Id<PacketStructureManagerUpdateBlockEntityRequest> ID = new Id<>(Identifier.of(MiddleEarth.MOD_ID, "structure_manager_update_block_entity_request"));
 
@@ -39,20 +38,11 @@ public class PacketStructureManagerUpdateBlockEntityRequest extends ClientToServ
         return ID;
     }
 
-    @Override
-    public PacketCodec<RegistryByteBuf, PacketStructureManagerUpdateBlockEntityRequest> streamCodec() {
-        return CODEC;
-    }
-
-    @Override
-    public void process(ServerPacketContext context) {
-        MinecraftServer server = context.player().getEntityWorld().getServer();
-        server.execute(() -> {
-            if(!context.player().isCreativeLevelTwoOp())
-                return;
-            if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
-                blockEntity.updateData(structureManagerId, isActive, toInitialize);
-            }
-        });
+    public void process(ServerPlayNetworking.Context context) {
+        if(!context.player().isCreativeLevelTwoOp())
+            return;
+        if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
+            blockEntity.updateData(structureManagerId, isActive, toInitialize);
+        }
     }
 }

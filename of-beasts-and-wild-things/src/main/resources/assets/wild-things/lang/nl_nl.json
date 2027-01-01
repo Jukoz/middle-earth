@@ -1,0 +1,13 @@
+{
+  "entity.wild-things.deer": "Hert",
+  "entity.wild-things.pheasant": "Fazant",
+  "entity.wild-things.snail": "Slak",
+  "entity.wild-things.swan": "Zwaan",
+  "item.wild-things.cooked_swan": "Gebraden Zwaan",
+  "item.wild-things.deer_spawn_egg": "Hert Spawnei",
+  "item.wild-things.pheasant_spawn_egg": "Fazant Spawnei",
+  "item.wild-things.raw_swan": "Rauwe Zwaan",
+  "item.wild-things.snail_spawn_egg": "Slak Spawnei",
+  "item.wild-things.swan_feather": "Zwanenveer",
+  "item.wild-things.swan_spawn_egg": "Zwaan Spawnei"
+}

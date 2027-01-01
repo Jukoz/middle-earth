@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 public class RaceUtil {
     private static final String RESET_CLEARED_RACE = MiddleEarth.MOD_ID + ".reset_cleared_race";
 
-    public static void updateRace(PlayerEntity player, @Nullable Race race){
+    public static void updateRace(ServerPlayerEntity player, @Nullable Race race){
         reset(player);
         PlayerDataService.setRace(player, race == null ? null : race.getId());
         if(race != null)
@@ -25,7 +25,7 @@ public class RaceUtil {
 
 
     public static RaceType getRaceType(PlayerEntity player){
-        Race race = PlayerDataService.getPlayerRace(player, player.getEntityWorld());
+        Race race = PlayerDataService.getPlayerRace(player);
         if(race != null)
             return race.getRaceType();
         else
@@ -37,7 +37,7 @@ public class RaceUtil {
             return;
         reset(player);
         // Null when the race's datapack is missing, keep the stored id for when it returns
-        Race race = PlayerDataService.getPlayerRace(player, player.getEntityWorld());
+        Race race = PlayerDataService.getPlayerRace(player);
         if(race != null)
             applyAttributes(player, race);
         else // No way to tell which attributes it had changed

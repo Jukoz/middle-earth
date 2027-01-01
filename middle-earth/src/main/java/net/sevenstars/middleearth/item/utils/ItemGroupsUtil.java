@@ -30,12 +30,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 
 public class ItemGroupsUtil {
     private static final Comparator<RegistryEntry<NpcType>> NPC_DATA_COMPARATOR = Comparator.comparing(RegistryEntry::value, Comparator.comparing(NpcType::getId));
 
-    public static void addNpcEggs(ItemGroup.Entries entries, RegistryWrapper.Impl<NpcType> registryWrapper, Predicate<RegistryEntry<NpcType>> filter, RegistryWrapper.WrapperLookup lookup, ItemGroup.StackVisibility stackVisibility) {
+    public static void addNpcEggs(ItemGroup.Entries entries, RegistryWrapper.WrapperLookup lookup) {
         Identifier randomSpawnEggId = MiddleEarth.id("npc_random_spawn_egg");
 
         ItemStack randomNpcSpawnEgg = new ItemStack(EggItemsME.NPC_SPAWN_EGG);
@@ -64,10 +63,8 @@ public class ItemGroupsUtil {
 
         entries.add(randomNpcSpawnEgg);
 
-        registryWrapper.streamEntries().filter(filter).sorted(NPC_DATA_COMPARATOR).forEach(reference -> {
-            ItemStack spawnEgg = NpcSpawnEggHelper.getSpawnEgg(reference.value(), lookup);
-            entries.add(spawnEgg, stackVisibility);
-        });
+        lookup.getOrThrow(DynamicRegistriesME.NPC_TYPE).streamEntries().sorted(NPC_DATA_COMPARATOR).forEach(reference ->
+                entries.add(NpcSpawnEggHelper.getSpawnEgg(reference.value(), lookup)));
     }
 
     private static ItemStack addTrim(Item partItem, RegistryWrapper.WrapperLookup wrapper, RegistryKey<ArmorTrimMaterial> reference) {

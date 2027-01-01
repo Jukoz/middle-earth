@@ -369,8 +369,9 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     }
     
     private void changeTab() {
-        handler.changeTab(selectedTab.getInputShape().getId());
-        ClientPlayNetworking.send(new ArtisanTableTabPacket(selectedTab.getInputShape().getId(), handler.syncId));
+        ArtisanTableInputsShape shape = selectedTab.getInputShape();
+        handler.changeTab(shape);
+        ClientPlayNetworking.send(new ArtisanTableTabPacket(shape.getId(), handler.syncId));
     }
 
     private static Text getTabTranslation(String tab) {

@@ -11,13 +11,11 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResult;
 import net.sevenstars.middleearth.gui.utils.widgets.searchbar.SearchBarResultType;
 import net.sevenstars.middleearth.network.packets.client2server.PacketConfirmOnboarding;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.FactionType;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
@@ -26,7 +24,6 @@ import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.datas.npc_types.NpcType;
 import net.sevenstars.middleearth.resources.datas.races.Race;
-import net.sevenstars.middleearth.resources.datas.races.RaceStatTooltip;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
@@ -37,9 +34,8 @@ import java.util.*;
 public class OnboardingFactionScreenController {
     private static OnboardingFactionScreenController limboController;
 
-    World world;
+    private final ClientWorld world = MinecraftClient.getInstance().world;
     OnboardingFactionScreen screen;
-    OnboardingFactionScreenService service;
     private float currentDelay;
     // Only in limbo, elsewhere the screen closes on confirm
     private boolean confirmSent;
@@ -54,14 +50,10 @@ public class OnboardingFactionScreenController {
     private SpawnData selectedSpawn;
     private Race selectedRace;
     private List<SearchBarResult> searchBarResults;
-    private List<AttributePoolElement> playerAttributes;
 
-    public OnboardingFactionScreenController(World world, float delay, List<AttributePoolElement> playerAttributes) {
+    public OnboardingFactionScreenController(float delay) {
         screen = new OnboardingFactionScreen(this);
-        this.world = world;
         this.currentDelay = delay;
-        this.service = new OnboardingFactionScreenService(world);
-        this.playerAttributes = playerAttributes;
         setupInitialDatas();
     }
 
@@ -106,15 +98,14 @@ public class OnboardingFactionScreenController {
 
     private void setupInitialDatas() {
         factions = new EnumMap<>(DispositionType.class);
+        List<Faction> joinable = FactionLookup.getAllJoinableFaction(world);
         for(DispositionType dispositionType : DispositionType.values()){
-            var unfilteredFactions = service.getFactionsByDisposition(dispositionType);
-            List<Faction> filteredFactions = new ArrayList<>();
-            for(Faction faction : unfilteredFactions){
-                if(faction.isJoinable() && faction.getFactionType() == FactionType.FACTION)
-                    filteredFactions.add(faction);
-            }
-            if(!filteredFactions.isEmpty())
-                factions.put(dispositionType, filteredFactions);
+            List<Faction> found = joinable.stream()
+                    .filter(faction -> faction.getDisposition() == dispositionType && faction.getFactionType() == FactionType.FACTION)
+                    .sorted(Comparator.comparingInt(Faction::getFactionSelectionOrderIndex))
+                    .toList();
+            if(!found.isEmpty())
+                factions.put(dispositionType, found);
         }
 
         this.searchBarResults = fetchAllPossibleSearchBarResults();
@@ -278,11 +269,7 @@ public class OnboardingFactionScreenController {
         var idList = getCurrentFaction().getAllNpcDatas().values().stream().flatMap(List::stream).toList();
 
         // filter list by race
-        var optionalNpcRegistry = world.getRegistryManager().getOptional(DynamicRegistriesME.NPC_TYPE);
-        if(optionalNpcRegistry.isEmpty())
-            return;
-
-        var npcRegistry = optionalNpcRegistry.get();
+        var npcRegistry = world.getRegistryManager().getOrThrow(DynamicRegistriesME.NPC_TYPE);
 
         var filteredList = new ArrayList<Identifier>();
         for(Identifier idToFilter : idList){
@@ -294,8 +281,7 @@ public class OnboardingFactionScreenController {
             return;
 
         Identifier id = filteredList.get((new Random()).nextInt(filteredList.size()));
-        if(world instanceof ClientWorld clientWorld)
-            this.screen.elements.npcPreviewWidget.updateEntity(id, selectedRace, clientWorld, false);
+        this.screen.elements.npcPreviewWidget.updateEntity(id, selectedRace, world, false);
     }
 
     private boolean filterNpc(Registry<NpcType> registry, Identifier elementToFilter){
@@ -399,14 +385,6 @@ public class OnboardingFactionScreenController {
         return maxMarkerCount[0];
     }
 
-    public int getAllJoinableFactionAmount() {
-        int count = 0;
-        for(List<Faction> factions : this.factions.values()){
-            count += factions.size();
-        }
-        return count;
-    }
-
     private List<SearchBarResult> fetchAllPossibleSearchBarResults() {
         var newList = new ArrayList<SearchBarResult>();
 
@@ -481,7 +459,7 @@ public class OnboardingFactionScreenController {
     public void drawRaceTooltip(AbstractClientPlayerEntity player, DrawContext context, TextRenderer textRenderer, int x, int y) {
         if(selectedRace == null)
             return;
-        RaceStatTooltip.draw(selectedRace, player, context, textRenderer, x, y, playerAttributes, shouldBeDetailed);
+        RaceStatTooltip.draw(selectedRace, player, context, textRenderer, x, y, shouldBeDetailed);
     }
 
     public void modifyStateDetailed(boolean b) {

@@ -78,7 +78,7 @@ public class CommandSpawn {
     }
 
     static int sendSpawnSet(ServerCommandSource source, CommandTarget target) {
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player(), target.player().getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player());
         return sendSpawnChanged(source, target, "set.spawn.middle_earth.success", spawn.getFullName(), spawn.getBlockPos());
     }
 
@@ -99,7 +99,7 @@ public class CommandSpawn {
     }
 
     private static int getMiddleEarthSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player(), target.player().getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(target.player());
         if(spawn == null)
             return sendWarning(context.getSource(), target, "get.spawn.middle_earth.no_spawn");
         BlockPos pos = spawn.getBlockPos();
@@ -143,7 +143,7 @@ public class CommandSpawn {
             return sendWarning(context.getSource(), target, "reset.spawn.middle_earth.no_faction");
         if(!FactionUtil.resetSpawn(player))
             return sendWarning(context.getSource(), target, "reset.spawn.middle_earth.no_spawn");
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player);
         return sendSpawnChanged(context.getSource(), target, "reset.spawn.middle_earth.success", spawn.getFullName(), spawn.getBlockPos());
     }
     // endregion
@@ -151,7 +151,7 @@ public class CommandSpawn {
     // region Teleports
     private static int teleportToFactionSpawn(CommandContext<ServerCommandSource> context, CommandTarget target) {
         ServerPlayerEntity player = target.player();
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player);
         if(spawn == null)
             return sendWarning(context.getSource(), target, "teleport.spawn.middle_earth.no_spawn");
         BlockPos landing = FactionUtil.teleportToSpawn(player, spawn.getBlockPos());

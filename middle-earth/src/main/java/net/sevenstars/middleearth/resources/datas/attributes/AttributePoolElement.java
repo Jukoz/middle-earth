@@ -9,7 +9,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
-import net.sevenstars.middleearth.MiddleEarth;
 
 import java.util.*;
 
@@ -118,38 +117,18 @@ public class AttributePoolElement {
         return modifiers;
     }
 
-    public static NbtCompound createAttributeNbtListFromPlayer(PlayerEntity player) {
-        NbtList attributeList = new NbtList();
-        var registry = player.getEntityWorld().getRegistryManager().getOptional(RegistryKeys.ATTRIBUTE).get();
-        Collection<EntityAttributeInstance> attributes = new ArrayList<>();
-        var entries = registry.getIndexedEntries();
-        for(var entry : entries){
+    public static List<AttributePoolElement> listFromPlayer(PlayerEntity player) {
+        List<AttributePoolElement> attributes = new ArrayList<>();
+        for(var entry : player.getEntityWorld().getRegistryManager().getOrThrow(RegistryKeys.ATTRIBUTE).getIndexedEntries()){
             EntityAttributeInstance instance = player.getAttributeInstance(entry);
             if(instance == null)
                 continue;
-            attributes.add(instance);
+
+            AttributePoolElement element = create(entry, instance.getBaseValue());
+            for(var modifier : instance.getModifiers())
+                element.withModifier(modifier.id(), modifier.value(), modifier.operation());
+            attributes.add(element);
         }
-        attributes.forEach(attribute -> {
-            AttributePoolElement attributePoolElement = new AttributePoolElement();
-            attributePoolElement.withIdentifier(MiddleEarth.ofId(attribute.getAttribute().getIdAsString()));
-            attributePoolElement.withDefineValue(attribute.getBaseValue());
-            for(var modifier : attribute.getModifiers())
-                attributePoolElement.withModifier(modifier.id(), modifier.value(), modifier.operation());
-            attributeList.add(attributePoolElement.createNbt());
-        });
-        NbtCompound compound = new NbtCompound();
-        compound.put("attributes", attributeList);
-        return compound;
-    }
-
-    public static List<AttributePoolElement> obtainAttributeList(NbtCompound nbtCompound) {
-        List<AttributePoolElement> attributePoolElementList = new ArrayList<>();
-
-        NbtList nbtList = nbtCompound.getListOrEmpty("attributes");
-
-        nbtList.forEach(attribute -> {
-            attributePoolElementList.add(AttributePoolElement.createFromNbt(attribute.asCompound().get()));
-        });
-        return attributePoolElementList;
+        return attributes;
     }
 }

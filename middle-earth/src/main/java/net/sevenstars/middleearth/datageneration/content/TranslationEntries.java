@@ -638,7 +638,7 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "info.race"), "Race : %s");
             put(of(LangCategory.COMMAND, "info.faction"), "Faction : %s");
             put(of(LangCategory.COMMAND, "info.spawn"), "Middle-earth Spawn : %s");
-            put(of(LangCategory.COMMAND, "info.origin"), "Origin : %s %s");
+            put(of(LangCategory.COMMAND, "info.origin"), "Origin : %s %s, %s, %s");
 
             put(of(LangCategory.COMMAND, "back_attachment.success"), "Back Attachment successfully applied, ");
             put(of(LangCategory.COMMAND, "back_attachment.fail"), "Failed to apply Back Attachment.");

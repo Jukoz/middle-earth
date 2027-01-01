@@ -9,14 +9,10 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
@@ -34,7 +30,7 @@ import net.sevenstars.middleearth.item.utils.TwoHandedItems;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
-import net.sevenstars.middleearth.statusEffects.StatusEffectRegistryME;
+import net.sevenstars.middleearth.statusEffects.RestrainedSync;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
 
 public class EventRegistryME {
@@ -96,15 +92,7 @@ public class EventRegistryME {
                 RaceUtil.applyRace(player);
         });
 
-        // LivingEntityMixin only tells the players who are near when the effect starts
-        EntityTrackingEvents.START_TRACKING.register((entity, player) -> {
-            if(entity instanceof LivingEntity livingEntity) {
-                StatusEffectInstance restrained = livingEntity.getStatusEffect(StatusEffectRegistryME.RESTRAINED);
-                if(restrained != null) {
-                    player.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(entity.getId(), restrained, false));
-                }
-            }
-        });
+        RestrainedSync.register();
 
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register(Beheading::afterKill);
         // Tree Feller first, Hewing can break the log that leads to the rest of the tree

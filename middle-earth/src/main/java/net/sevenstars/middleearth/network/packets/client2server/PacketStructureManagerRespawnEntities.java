@@ -1,16 +1,15 @@
 package net.sevenstars.middleearth.network.packets.client2server;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.special.structureManager.StructureManagerBlockEntity;
-import net.sevenstars.api.network.contexts.ServerPacketContext;
-import net.sevenstars.api.network.packets.ClientToServerPacket;
 
-public class PacketStructureManagerRespawnEntities extends ClientToServerPacket<PacketStructureManagerRespawnEntities> {
+public class PacketStructureManagerRespawnEntities implements CustomPayload {
     public static final Id<PacketStructureManagerRespawnEntities> ID = new Id<>(Identifier.of(MiddleEarth.MOD_ID, "structure_manager_respawn_entities"));
 
     public static final PacketCodec<RegistryByteBuf, PacketStructureManagerRespawnEntities> CODEC = PacketCodec.tuple(
@@ -29,20 +28,11 @@ public class PacketStructureManagerRespawnEntities extends ClientToServerPacket<
         return ID;
     }
 
-    @Override
-    public PacketCodec<RegistryByteBuf, PacketStructureManagerRespawnEntities> streamCodec() {
-        return CODEC;
-    }
-
-    @Override
-    public void process(ServerPacketContext context) {
-        MinecraftServer server = context.player().getEntityWorld().getServer();
-        server.execute(() -> {
-            if(!context.player().isCreativeLevelTwoOp())
-                return;
-            if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
-                blockEntity.respawnAllEntities();
-            }
-        });
+    public void process(ServerPlayNetworking.Context context) {
+        if(!context.player().isCreativeLevelTwoOp())
+            return;
+        if(context.player().getEntityWorld().getBlockEntity(pos) instanceof StructureManagerBlockEntity blockEntity){
+            blockEntity.respawnAllEntities();
+        }
     }
 }

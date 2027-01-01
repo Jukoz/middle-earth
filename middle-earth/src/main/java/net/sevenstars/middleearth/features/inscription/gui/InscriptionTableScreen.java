@@ -26,10 +26,8 @@ import net.minecraft.util.math.MathHelper;
 import net.sevenstars.api.enums.LangCategory;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.features.inscription.InscriptionOffer;
-import net.sevenstars.middleearth.features.inscription.InscriptionPhrase;
 import net.sevenstars.middleearth.features.inscription.InscriptionWord;
 import net.sevenstars.middleearth.features.inscription.network.InscriptionConfirmationPacket;
-import net.sevenstars.middleearth.features.inscription.network.InscriptionWordUpdatePacket;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -94,11 +92,6 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         }
     }
 
-    private void updateWord(boolean add, InscriptionWord word) {
-        this.handler.updateWords(add, word);
-        ClientPlayNetworking.send(new InscriptionWordUpdatePacket(add, word));
-    }
-
     private static MutableText inscriptionText(String key, Object... args) {
         return Text.translatable(MiddleEarth.rawTranslationKey(LangCategory.INSCRIPTION, MiddleEarth.id(key)), args);
     }
@@ -117,17 +110,10 @@ public class InscriptionTableScreen extends HandledScreen<InscriptionTableScreen
         for(int l = 0; l < 11; ++l) {
             this.words[l] = this.addDrawableChild(new WidgetInscriptionButtonPage(i + 5, k, l, button -> {
                 if (button instanceof WidgetInscriptionButtonPage wordButton) {
-                    InscriptionWord word = wordButton.word;
                     if (button.isSelected() && !wordButton.unusable){
-                        List<InscriptionWord> selectedWords = this.handler.selectedWords;
-                        if (selectedWords.contains(word)){
-                            updateWord(false, word);
-                        } else {
-                            if (selectedWords.size() == InscriptionPhrase.MAX_WORDS){
-                                updateWord(false, selectedWords.getLast());
-                            }
-                            updateWord(true, word);
-                        }
+                        int id = wordButton.word.ordinal();
+                        this.handler.onButtonClick(this.client.player, id);
+                        this.client.interactionManager.clickButton(this.handler.syncId, id);
                     }
                     this.enchantText = AWAITING_RUNES;
                 }

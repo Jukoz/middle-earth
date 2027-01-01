@@ -21,7 +21,6 @@
     "CraftingMixin",
     "CropBlockMixin",
     "EnderPearlEntityMixin",
-    "EntityDataSaverMixin",
     "FarmlandBlockMixin",
     "FarmlandPlantMixin",
     "FilledMapItemMixin",

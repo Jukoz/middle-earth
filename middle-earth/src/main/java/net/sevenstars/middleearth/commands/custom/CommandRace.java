@@ -46,7 +46,7 @@ public class CommandRace {
     }
 
     private static int getRace(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        Race race = PlayerDataService.getPlayerRace(target.player(), target.player().getEntityWorld());
+        Race race = PlayerDataService.getPlayerRace(target.player());
         if(race == null) {
             MutableText error = target.named()
                     ? Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), target.player().getName())

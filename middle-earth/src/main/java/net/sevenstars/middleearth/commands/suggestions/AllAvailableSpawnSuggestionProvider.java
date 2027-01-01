@@ -42,7 +42,7 @@ public class AllAvailableSpawnSuggestionProvider implements SuggestionProvider<S
                     ? EntityArgumentType.getPlayer(context, CommandUtils.PLAYER)
                     : context.getSource().getPlayer(); // Null for command blocks
             if(player != null)
-                faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+                faction = PlayerDataService.getPlayerFaction(player);
         }
 
         if(faction != null) {

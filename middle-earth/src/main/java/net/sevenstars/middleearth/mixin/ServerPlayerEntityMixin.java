@@ -19,8 +19,6 @@ import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.resources.datas.factions.FactionUtil;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
-import net.sevenstars.middleearth.utils.IEntityDataSaver;
-import net.sevenstars.middleearth.utils.PlayerMovementData;
 import net.sevenstars.middleearth.world.StartInMiddleEarth;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import org.jetbrains.annotations.Nullable;
@@ -56,7 +54,7 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
         if(!diedInMiddleEarth && !(alive && StartInMiddleEarth.isEnabled(this.server))) return;
 
         ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
-        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player, this.getEntityWorld());
+        SpawnData spawn = PlayerDataService.getPlayerSpawnData(player);
         if(spawn == null) return;
 
         ServerWorld middleEarth = this.server.getWorld(DimensionRegistryME.ME_WORLD_KEY);
@@ -88,11 +86,6 @@ public class ServerPlayerEntityMixin extends PlayerEntity {
     private void freezeInLimbo(CallbackInfo ci) {
         if(DimensionRegistryME.isInLimbo(this.getEntityWorld()))
             ci.cancel();
-    }
-
-    @Inject(method = "tick", at = @At("HEAD"))
-    public void tick(CallbackInfo ci) {
-        PlayerMovementData.addAFKTime((IEntityDataSaver) this,1);
     }
 
     // While steering a cave troll the troll does the hitting

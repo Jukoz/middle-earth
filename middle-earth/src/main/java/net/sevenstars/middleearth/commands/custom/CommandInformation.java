@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.commands.custom;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
@@ -44,33 +43,32 @@ public class CommandInformation {
         ServerCommandSource source = context.getSource();
         ServerPlayerEntity player = target.player();
 
-        Race race = PlayerDataService.getPlayerRace(player, player.getEntityWorld());
+        Race race = PlayerDataService.getPlayerRace(player);
         if(race != null)
-            source.sendMessage(Text.translatable("command.%s.info.race".formatted(MiddleEarth.MOD_ID), race.getFullName()));
+            source.sendMessage(info("race", race.getFullName()));
         else if(target.named())
             source.sendMessage(Text.translatable("command.%s.race.get.target.fail".formatted(MiddleEarth.MOD_ID), player.getName()).withColor(ColorsME.WARNING.color));
 
-        Faction faction = PlayerDataService.getPlayerFaction(player, player.getEntityWorld());
+        Faction faction = PlayerDataService.getPlayerFaction(player);
         if(faction != null)
-            source.sendMessage(Text.translatable("command.%s.info.faction".formatted(MiddleEarth.MOD_ID), faction.getFullName()));
+            source.sendMessage(info("faction", faction.getFullName()));
         else if(target.named())
             source.sendMessage(message(ColorsME.WARNING, target, "get.faction.no_faction"));
 
         if(target.named())
             return 1;
 
-        SpawnData spawnData = PlayerDataService.getPlayerSpawnData(player, player.getEntityWorld());
+        SpawnData spawnData = PlayerDataService.getPlayerSpawnData(player);
         if(spawnData != null)
-            source.sendMessage(Text.translatable("command.%s.info.spawn".formatted(MiddleEarth.MOD_ID), spawnData.getFullName()));
+            source.sendMessage(info("spawn", spawnData.getFullName()));
 
         BlockPos origin = PlayerDataService.getOrigin(player);
-        if(origin != null) {
-            source.sendMessage(Text.translatable("command.%s.info.origin".formatted(MiddleEarth.MOD_ID),
-                    Text.translatable("flat_world_preset.minecraft.overworld"), origin.toShortString()));
-        }
+        if(origin != null)
+            source.sendMessage(info("origin", Text.translatable("flat_world_preset.minecraft.overworld"), origin.getX(), origin.getY(), origin.getZ()));
         return 1;
     }
 
-    public static void register(CommandDispatcher<FabricClientCommandSource> fabricClientCommandSourceCommandDispatcher, CommandRegistryAccess commandRegistryAccess) {
+    private static Text info(String key, Object... args) {
+        return Text.translatable("command.%s.info.%s".formatted(MiddleEarth.MOD_ID, key), args);
     }
 }

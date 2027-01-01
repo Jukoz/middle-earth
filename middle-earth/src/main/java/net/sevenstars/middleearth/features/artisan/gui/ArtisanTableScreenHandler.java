@@ -189,22 +189,18 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         this.populateResult(this.playerEntity);
     }
 
-    public void changeTab(String shapeId) {
+    public void changeTab(ArtisanTableInputsShape inputsShape) {
         this.dropInventory(this.playerEntity, this.input);
         this.outputSlot.setStack(ItemStack.EMPTY);
         // Dropping the input doesn't mark it dirty, its recipes would stay craftable
         this.input.markDirty();
 
-        ArtisanTableInputsShape inputsShape = ArtisanTableInputsShape.getShape(shapeId);
-        if(inputsShape == null) return;
         this.inputsShape = inputsShape;
         for(int y = 0; y < 3; y++) {
             for(int x = 0; x < 3; x++) {
                 ArtisanTableSlot slot = inputSlots[y][x];
                 InputType inputType = this.inputsShape.getInputType(x,y);
-                if(inputType == null) continue;
-                else if(inputType == InputType.NONE) slot.setEnabled(false);
-                else slot.setEnabled(true);
+                slot.setEnabled(inputType != InputType.NONE);
                 slot.setInputType(inputType);
             }
         }
@@ -213,7 +209,6 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
     private void updateInput() {
         if(this.inputsShape == null) return;
         String currentCategory = this.inputsShape.getId();
-        if(currentCategory == null) return;
 
         List<ItemStack> inputs = new ArrayList<>();
         for (int i = 0; i < this.input.size(); i++) {
@@ -225,7 +220,7 @@ public class ArtisanTableScreenHandler extends ScreenHandler {
         this.selectedRecipe.set(-1);
         this.outputSlot.setStackNoCallbacks(ItemStack.EMPTY);
         if (this.playerEntity instanceof ServerPlayerEntity serverPlayer) {
-            DispositionType playerDisposition = PlayerDataService.getPlayerDisposition(serverPlayer, this.world);
+            DispositionType playerDisposition = PlayerDataService.getPlayerDisposition(serverPlayer);
             ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
             this.availableRecipes = serverRecipeManager.getAllMatches(RecipesME.ARTISAN_TABLE_SUPPLIER.get(), new MultipleStackRecipeInput(inputs), this.world)
                     .filter(recipe -> {

@@ -16,10 +16,8 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.middleearth.network.packets.client2server.PacketTeleportToCurrentSpawn;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
 
 import java.awt.event.KeyEvent;
-import java.util.List;
 
 @Environment(EnvType.CLIENT)
 public class OnboardingSelectionScreen extends Screen {
@@ -35,12 +33,9 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
     private ClientPlayerEntity player;
     float currentDelay;
 
-    List<AttributePoolElement> playerAttributes;
-
-    public OnboardingSelectionScreen(float delay, boolean canChooseFaction, List<AttributePoolElement> playerAttributes) {
+    public OnboardingSelectionScreen(float delay, boolean canChooseFaction) {
         super(ONBOARDING_SELECTION_TITLE);
         this.canChooseFaction = canChooseFaction;
-        this.playerAttributes = playerAttributes;
         focusEnabled = false;
         currentDelay = delay;
     }
@@ -57,7 +52,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
 
         if(canChooseFaction){
             ButtonWidget.PressAction resetCharacterAction = button -> {
-                var controller = new OnboardingFactionScreenController(this.player.getEntityWorld(), currentDelay, playerAttributes);
+                var controller = new OnboardingFactionScreenController(currentDelay);
                 controller.open();
             };
             resetCharacterButton = ButtonWidget.builder(Text.translatable("ui.%s.reset_character".formatted(MiddleEarth.MOD_ID)), resetCharacterAction).build();
