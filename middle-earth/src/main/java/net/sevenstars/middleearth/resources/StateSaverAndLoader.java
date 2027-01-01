@@ -23,7 +23,7 @@ import java.util.UUID;
 public class StateSaverAndLoader extends PersistentState {
     private static final PersistentStateType<StateSaverAndLoader> TYPE;
 
-    private HashMap<UUID, PlayerData> players;
+    private final HashMap<UUID, PlayerData> players;
 
     public StateSaverAndLoader() {
         this.players = new HashMap<>();
@@ -47,12 +47,6 @@ public class StateSaverAndLoader extends PersistentState {
         }
     }
 
-    public static StateSaverAndLoader createNew() {
-        StateSaverAndLoader state = new StateSaverAndLoader();
-        state.players = new HashMap<>();
-        return state;
-    }
-
     private NbtCompound getPlayerDataNbt() {
         NbtCompound nbt = new NbtCompound();
         NbtList list = new NbtList();
@@ -73,16 +67,12 @@ public class StateSaverAndLoader extends PersistentState {
         return state;
     }
     public static PlayerData getPlayerState(PlayerEntity player) {
-        if(player == null) return null;
-        StateSaverAndLoader serverState = getServerState((MinecraftServer) player.getEntityWorld().getServer());
-        UUID playerUUID = player.getUuid();
-        serverState.players.computeIfAbsent(playerUUID, k -> new PlayerData());
-        return serverState.players.get(playerUUID);
+        return getServerState(player.getEntityWorld().getServer()).players.computeIfAbsent(player.getUuid(), k -> new PlayerData());
     }
 
 
     static {
-        TYPE = new PersistentStateType<>("middle_earth_player_datas", StateSaverAndLoader::createNew, CODEC, (DataFixTypes) null);
+        TYPE = new PersistentStateType<>("middle_earth_player_datas", StateSaverAndLoader::new, CODEC, (DataFixTypes) null);
     }
 }
 

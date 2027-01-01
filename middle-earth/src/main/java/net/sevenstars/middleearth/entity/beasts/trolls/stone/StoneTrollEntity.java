@@ -20,7 +20,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.sevenstars.middleearth.entity.EntitiesME;
 import net.sevenstars.middleearth.entity.beasts.trolls.BoulderTrollEntity;
 import net.sevenstars.middleearth.entity.goals.BeastTargetPlayerGoal;
@@ -75,6 +74,12 @@ public class StoneTrollEntity extends BoulderTrollEntity {
     }
     public int getPetrifying() {
         return this.dataTracker.get(PETRIFYING);
+    }
+
+    // The arms are back at rest, just before the animation loops
+    @Override
+    protected int throwDuration() {
+        return 45;
     }
 
     protected boolean isAffectedByDaylight() {
@@ -137,10 +142,5 @@ public class StoneTrollEntity extends BoulderTrollEntity {
 
     public static boolean canSpawn(EntityType<StoneTrollEntity> type, ServerWorldAccess serverWorldAccess, SpawnReason spawnReason, BlockPos blockPos, Random random) {
         return SpawnUtil.canSpawn(blockPos, serverWorldAccess, spawnReason);
-    }
-
-    @Override
-    public boolean canSpawn(WorldAccess world, SpawnReason spawnReason) {
-        return true;
     }
 }

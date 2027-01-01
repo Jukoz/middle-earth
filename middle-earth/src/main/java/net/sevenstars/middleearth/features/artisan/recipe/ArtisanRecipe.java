@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.artisan.recipe;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.component.ComponentType;
@@ -8,6 +9,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.recipe.*;
 import net.minecraft.recipe.book.RecipeBookCategory;
 import net.sevenstars.middleearth.common.recipe.MultipleStackRecipeInput;
+import net.sevenstars.middleearth.features.artisan.gui.ArtisanTableInputsShape;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
 import net.sevenstars.middleearth.item.items.armor.CustomChestplateItem;
@@ -25,6 +27,9 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class ArtisanRecipe implements Recipe<MultipleStackRecipeInput> {
+    private static final Codec<String> CATEGORY_CODEC = Codec.STRING.validate(id -> ArtisanTableInputsShape.getShape(id) == null
+            ? DataResult.error(() -> "Unknown artisan table category: " + id) : DataResult.success(id));
+
     public final String category;
     public final ItemStack output;
     public final DispositionType disposition;
@@ -169,7 +174,7 @@ public class ArtisanRecipe implements Recipe<MultipleStackRecipeInput> {
 
         protected Serializer() {
             this.codec = RecordCodecBuilder.mapCodec((instance) -> instance.group(
-                    Codec.STRING.fieldOf("category").forGetter(recipe -> recipe.category),
+                    CATEGORY_CODEC.fieldOf("category").forGetter(recipe -> recipe.category),
                     ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
                     Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.inputs),
                     DispositionType.CODEC.fieldOf("disposition").forGetter(recipe -> recipe.disposition),

@@ -26,6 +26,10 @@ import net.sevenstars.middleearth.sound.SoundsME;
 import java.util.List;
 
 public abstract class BoulderTrollEntity extends AbstractTrollEntity {
+    private static final int THROW_COOLDOWN = 200;
+    // Ticks into the throw animation where the arms swing
+    private static final int THROW_RELEASE_TICK = 37;
+
     private int throwCooldown = 100;
     public final AnimationState throwingAnimationState = new AnimationState();
 
@@ -63,20 +67,12 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         this.goalSelector.add(7, new LookAroundGoal(this));
         this.targetSelector.add(1, new BeastTrackOwnerAttackerGoal((AbstractBeastEntity) this));
         this.targetSelector.add(2, new BeastAttackWithOwnerGoal((AbstractBeastEntity)this));
-        this.targetSelector.add(3, new BeastRevengeGoal(this, new Class[0]));
+        this.targetSelector.add(3, new BeastRevengeGoal(this));
     }
 
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(THROWING, false);
-    }
-
-    @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        if(!this.firstUpdate && THROWING.equals(data)) {
-            this.throwCooldown = this.throwCooldown == 0 ? 200 : this.throwCooldown;
-        }
-        super.onTrackedDataSet(data);
     }
 
     @Override
@@ -117,14 +113,11 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         if(throwCooldown == 0 && this.getTarget() != null && !isSmashing()) {
             if(this.squaredDistanceTo(this.getTarget()) >= 25 && !this.hasPassengers() && canThrow()) {
                 this.setThrowing(true);
-                throwCooldown = 200;
+                throwCooldown = THROW_COOLDOWN;
             }
         }
-        if(this.isThrowing() && canThrow()) {
-            this.setVelocity(Vec3d.ZERO);
-            if(throwCooldown <= 180) {
-                throwAttack();
-            }
+        if(this.isThrowing() && !this.getEntityWorld().isClient()) {
+            tickThrow();
         }
         if(throwCooldown > 0) {
             --this.throwCooldown;
@@ -136,6 +129,24 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
             }
         }
     }
+
+    private void tickThrow() {
+        int throwTicks = THROW_COOLDOWN - this.throwCooldown;
+        boolean holdingBoulder = throwTicks <= THROW_RELEASE_TICK;
+        if(!canThrow() || throwTicks >= throwDuration() || holdingBoulder && this.getTarget() == null) {
+            this.setThrowing(false);
+            return;
+        }
+        if(holdingBoulder) {
+            this.setVelocity(Vec3d.ZERO);
+        }
+        if(throwTicks == THROW_RELEASE_TICK) {
+            throwAttack(this.getTarget());
+        }
+    }
+
+    // Ticks until the throw ends
+    protected abstract int throwDuration();
 
     // Trolls would otherwise walk on the horse hooves they inherit
     @Override
@@ -194,7 +205,7 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
     }
 
     public boolean canThrow() {
-        return !this.isSitting();
+        return this.isAlive() && !this.isSitting();
     }
 
     @Override
@@ -202,7 +213,7 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         return super.canCharge() && !this.isThrowing();
     }
 
-    public void setThrowing(boolean throwing) {
+    private void setThrowing(boolean throwing) {
         this.dataTracker.set(THROWING, throwing);
     }
 
@@ -228,7 +239,6 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         if(player.isCreative()) {
             tameBeast(player);
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-            this.setChargeTimeout(0);
         }
         else if(this.getBondingTimeout() <= 0) {
             if(random.nextFloat() <= 0.4f) {
@@ -236,7 +246,6 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
                 if(bondingTries == 3) {
                     tameBeast(player);
                     this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-                    this.setChargeTimeout(0);
                 }
             }
             player.getMainHandStack().decrement(1);
@@ -245,25 +254,19 @@ public abstract class BoulderTrollEntity extends AbstractTrollEntity {
         }
     }
 
-    public void throwAttack() {
-        if(this.getEntityWorld().isClient()) {
-            return;
-        }
-        this.setThrowing(false);
+    private void throwAttack(LivingEntity target) {
+        Vec3d rotationVec = this.getRotationVec(1.0f);
+        BoulderEntity boulder = new BoulderEntity(EntitiesME.BOULDER, this.getEntityWorld());
+        boulder.setOwner(this);
+        boulder.setPosition(this.getX() + rotationVec.x * 2.0f, this.getBodyY(0.75f), this.getZ() + rotationVec.z * 2.0f);
+        double x = target.getX() - boulder.getX();
+        double y = target.getBodyY(0.3333333333333333) - boulder.getY();
+        double z = target.getZ() - boulder.getZ();
 
-        Entity target = this.getTarget();
-        if(target != null) {
-            Vec3d rotationVec = this.getRotationVec(1.0f);
-            BoulderEntity boulder = new BoulderEntity(EntitiesME.BOULDER, this.getEntityWorld());
-            boulder.setOwner(this);
-            boulder.setPosition(this.getX() + rotationVec.x * 2.0f, this.getBodyY(0.75f), this.getZ() + rotationVec.z * 2.0f);
-            double x = target.getX() - boulder.getX();
-            double y = target.getBodyY(0.3333333333333333) - boulder.getY();
-            double z = target.getZ() - boulder.getZ();
-
-            // Lift for the boulder's drop: half its gravity (0.03) at launch speed 1, plus a little for drag
-            boulder.setVelocity(x, y + (x * x + z * z) * 0.017d, z, 1.0f, 8 - this.getEntityWorld().getDifficulty().getId() * 4);
-            this.getEntityWorld().spawnEntity(boulder);
-        }
+        // Lift for the boulder's gravity (0.03) and drag (0.99) at launch speed 1.3, fitted up to the follow range
+        double squaredDistance = x * x + z * z;
+        double lift = squaredDistance * (0.0102 + 0.0000018 * squaredDistance);
+        boulder.setVelocity(x, y + lift, z, 1.3f, 6 - this.getEntityWorld().getDifficulty().getId() * 2);
+        this.getEntityWorld().spawnEntity(boulder);
     }
 }

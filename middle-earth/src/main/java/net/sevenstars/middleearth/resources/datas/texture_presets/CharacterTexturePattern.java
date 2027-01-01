@@ -12,14 +12,13 @@ import net.sevenstars.middleearth.registries.DynamicRegistriesME;
 import net.sevenstars.middleearth.resources.datas.common.CharacterPatternTypes;
 
 import java.util.Locale;
-import java.util.Optional;
 
 public class CharacterTexturePattern {
 
     public static final Codec<CharacterTexturePattern> CODEC = RecordCodecBuilder.create((instance) -> instance.group(
             Identifier.CODEC.fieldOf("asset_id").forGetter(CharacterTexturePattern::getIdentifier),
             Codec.STRING.fieldOf("category").forGetter(CharacterTexturePattern::getCategoryString),
-            Codec.BOOL.optionalFieldOf("has_addon").forGetter(CharacterTexturePattern::hasAddonOptional))
+            Codec.BOOL.optionalFieldOf("has_addon", false).forGetter(CharacterTexturePattern::hasAddonRawValue))
             .apply(instance, CharacterTexturePattern::new));
 
     public static final PacketCodec<RegistryByteBuf, CharacterTexturePattern> PACKET_CODEC;
@@ -28,28 +27,18 @@ public class CharacterTexturePattern {
 
     private final Identifier assetId;
     private final CharacterPatternTypes patternType;
+    private final boolean hasAddon;
 
-    private Boolean hasAddon;
-    public CharacterTexturePattern(Identifier assetId, String type, Optional<Boolean> hasAddon){
-        this.assetId = assetId;
-        this.patternType = CharacterPatternTypes.valueOf(type);
-        this.hasAddon = hasAddon.orElse(false);
+    public CharacterTexturePattern(Identifier assetId, String type, boolean hasAddon){
+        this(assetId, CharacterPatternTypes.valueOf(type.toUpperCase(Locale.ROOT)), hasAddon);
     }
 
-    public CharacterTexturePattern(Identifier assetId, String type, Boolean hasAddon){
-        this.assetId = assetId;
-        this.patternType = CharacterPatternTypes.valueOf(type.toUpperCase(Locale.ROOT));
-        this.hasAddon = hasAddon;
-    }
-
-    public CharacterTexturePattern(Identifier id, CharacterPatternTypes type, Boolean hasAddon){
-        this(id, type);
-        this.hasAddon = hasAddon;
-    }
-    public CharacterTexturePattern(Identifier id, CharacterPatternTypes type){
+    public CharacterTexturePattern(Identifier id, CharacterPatternTypes type, boolean hasAddon){
         this.assetId = id;
         this.patternType = type;
+        this.hasAddon = hasAddon;
     }
+
     public Identifier getIdentifier() {
         return assetId;
     }
@@ -62,12 +51,7 @@ public class CharacterTexturePattern {
         return this.patternType.name().toUpperCase(Locale.ROOT);
     }
 
-    private Optional<Boolean> hasAddonOptional() {
-        if(hasAddon == null || !hasAddon)
-            return Optional.empty();
-        return Optional.of(true);
-    }
-    public Boolean hasAddonRawValue() {
+    public boolean hasAddonRawValue() {
         return hasAddon;
     }
 

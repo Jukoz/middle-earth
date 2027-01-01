@@ -3,6 +3,8 @@ package net.sevenstars.middleearth.enchantments;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ToolComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -24,15 +26,23 @@ public class BlockBreaking {
             ItemStack stack = player.getMainHandStack();
             float hardness = mined.getBlock().getHardness();
             for (BlockPos pos : positions) {
+                // The mined block only drops after this, so it needs the last use
+                if (wouldBreak(stack)) {
+                    return;
+                }
                 breakAndDamage(serverPlayer, pos, stack, hardness);
             }
         }
     }
 
+    private static boolean wouldBreak(ItemStack stack) {
+        ToolComponent tool = stack.get(DataComponentTypes.TOOL);
+        return tool != null && stack.isDamageable() && stack.getMaxDamage() - stack.getDamage() <= tool.damagePerBlock();
+    }
+
     private static void breakAndDamage(ServerPlayerEntity player, BlockPos pos, ItemStack stack, float hardness) {
         ServerWorld world = player.getEntityWorld();
         BlockState state = world.getBlockState(pos);
-        // The tool is checked for every block, it can break partway through
         if (state.isAir() || !stack.isSuitableFor(state) || state.getBlock().getHardness() > hardness) {
             return;
         }

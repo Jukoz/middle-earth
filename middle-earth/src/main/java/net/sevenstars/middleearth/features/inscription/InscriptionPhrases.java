@@ -70,8 +70,9 @@ public class InscriptionPhrases {
             throw new IllegalStateException("No gem offers all the words of " + enchantment.getValue() + ": " + words);
         }
         RegistryEntryLookup<Item> items = context.getRegistryLookup(RegistryKeys.ITEM);
+        // Looked up so datagen fails on an enchantment that isn't registered
         context.register(DynamicRegistriesME.of(DynamicRegistriesME.INSCRIPTION, MiddleEarth.id(enchantment.getValue().getPath())),
-                new InscriptionPhrase(context.getRegistryLookup(RegistryKeys.ENCHANTMENT).getOrThrow(enchantment), words,
+                new InscriptionPhrase(context.getRegistryLookup(RegistryKeys.ENCHANTMENT).getOrThrow(enchantment).registryKey(), words,
                         Stream.of(steps).map(step -> new InscriptionPhrase.Step(items.getOrThrow(step.chisel), step.levelCost)).toList()));
     }
 

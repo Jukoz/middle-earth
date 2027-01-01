@@ -33,7 +33,7 @@ public class TorchOfOrthancBlock extends TorchBlock {
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if(world.isClient()){
             return ActionResult.SUCCESS;
-        } else {
+        } else if (player.canModifyBlocks()) {
             if(player.getMainHandStack().isOf(Items.FLINT_AND_STEEL) && !state.get(LIT)){
                 world.playSound(null, pos, SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.BLOCKS, 1.0F, 1.5F);
                 world.setBlockState(pos, state.cycle(LIT));

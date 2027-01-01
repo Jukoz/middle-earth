@@ -2,7 +2,6 @@ package net.sevenstars.middleearth.entity.beasts.cave_troll;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.brain.Brain;
@@ -20,11 +19,6 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContextParameters;
-import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.loot.context.LootWorldContext;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -54,7 +48,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.WorldAccess;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
 import net.sevenstars.middleearth.entity.beasts.trolls.AbstractTrollEntity;
@@ -69,13 +62,12 @@ import java.util.List;
 
 // TODO Add sounds
 public class CaveTrollEntity extends AbstractTrollEntity {
-    public LootTable scavengeLootTable;
-    public LootWorldContext lootWorldContext;
     private float enragedTime; // Used in server-side only
     private boolean riderJumpHeld; // Used in server-side only
     private static final byte SKIP_TO_DOWNSWING_STATUS = 100;
     private static final Identifier RIDER_REACH_ID = MiddleEarth.id("cave_troll_rider_reach");
     private static final double RIDER_REACH_BONUS = 3.0;
+    private static final int SEATS = 3;
     private static final int RIDDEN_ABILITY_COOLDOWN = 120;
 
     // Ground covered per footfall, in blocks.
@@ -100,22 +92,6 @@ public class CaveTrollEntity extends AbstractTrollEntity {
 
     public CaveTrollEntity(EntityType<? extends CaveTrollEntity> entityType, World world) {
         super(entityType, world);
-        if(scavengeLootTable == null && !world.isClient()) {
-            if(world instanceof ServerWorld serverWorld) {
-
-                LootTable lootTable = serverWorld.getServer().getReloadableRegistries().getLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(MiddleEarth.MOD_ID, "gameplay/cave_troll_scavenging")));
-
-                if(lootTable != null) {
-                    scavengeLootTable = lootTable;
-
-                    lootWorldContext = new LootWorldContext.Builder(serverWorld)
-                            .add(LootContextParameters.THIS_ENTITY, this)
-                            .add(LootContextParameters.ORIGIN, this.getEntityPos())
-                            .build(LootContextTypes.CHEST);
-                }
-
-            }
-        }
     }
 
     public static DefaultAttributeContainer.Builder setAttributes() {
@@ -124,7 +100,6 @@ public class CaveTrollEntity extends AbstractTrollEntity {
                 .add(EntityAttributes.MAX_HEALTH, 160.0)
                 .add(EntityAttributes.ARMOR, 10.0)
                 .add(EntityAttributes.KNOCKBACK_RESISTANCE, 0.8)
-                .add(EntityAttributes.FOLLOW_RANGE, 28.0)
                 .add(EntityAttributes.ATTACK_DAMAGE, 10.0)
                 .add(EntityAttributes.STEP_HEIGHT, 1.25)
                 .add(EntityAttributes.FOLLOW_RANGE, 15.0);
@@ -215,8 +190,6 @@ public class CaveTrollEntity extends AbstractTrollEntity {
         if(rand < 0.15 || (rand < 0.3 && this.getTameness() <= 0) || player.isInCreativeMode()) { // Tame success, chance is twice as high if the troll is feral
             this.tameBeast(player);
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-
-            this.chargeTimeout = 0;
         }
         else if(rand > 0.7) { // Tame failure (wake up, become enraged)
             this.enragedTime = this.age;
@@ -258,6 +231,11 @@ public class CaveTrollEntity extends AbstractTrollEntity {
         }
 
         return itemStack.isEmpty() ? ActionResult.PASS : super.interactMob(player, hand);
+    }
+
+    @Override
+    public boolean canAddChest() {
+        return !this.hasChest() && getPassengerList().size() < SEATS;
     }
 
     // Gear from a player always drops on death
@@ -352,17 +330,8 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     }
 
     @Override
-    public void tameBeast(PlayerEntity player) {
-        if (player instanceof ServerPlayerEntity) {
-            this.tameBeast((LivingEntity) player);
-            Criteria.TAME_ANIMAL.trigger((ServerPlayerEntity)player, this);
-        }
-    }
-
-    @Override
     public void tameBeast(LivingEntity livingEntity) {
         if(!this.getEntityWorld().isClient()) {
-            this.setTame(true);
             this.setTameness(75);
             this.stopSleeping();
             this.getBrain().remember(MemoryModulesME.TAME, true);
@@ -370,7 +339,8 @@ public class CaveTrollEntity extends AbstractTrollEntity {
             this.getBrain().forget(MemoryModulesME.FOOD_EATEN_COUNT);
             this.getBrain().forget(MemoryModuleType.NEAREST_ATTACKABLE);
             this.getBrain().forget(MemoryModuleType.ATTACK_TARGET);
-            this.setOwner(livingEntity);
+            this.getBrain().forget(MemoryModuleType.HURT_BY_ENTITY);
+            super.tameBeast(livingEntity);
         }
 
     }
@@ -404,11 +374,13 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     }
 
     @Override
-    protected boolean canAddPassenger(Entity passenger) {   // Allow 3 people to ride the troll
+    protected boolean canAddPassenger(Entity passenger) {
         if(this.isSitting()) {
             return false;
         }
-        return this.hasSaddleEquipped() ? getPassengerList().size() < 3 : getPassengerList().isEmpty();
+        // A chest takes the last seat
+        int saddleSeats = this.hasChest() ? SEATS - 1 : SEATS;
+        return getPassengerList().size() < (this.hasSaddleEquipped() ? saddleSeats : 1);
     }
 
     @Override
@@ -425,6 +397,10 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
+        // A charge ends with its rider
+        if(!this.hasControllingPassenger()) {
+            this.setCharging(false);
+        }
         if(passenger instanceof PlayerEntity player) {
             EntityAttributeInstance reach = player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
             if(reach != null) {
@@ -466,77 +442,60 @@ public class CaveTrollEntity extends AbstractTrollEntity {
         // frequency is calculated by dividing the speed of the animation by the duration of the animation.
         float frequency = sprinting ? (RUN_ANIMATION_SPEED / RUN_LOOP_SECONDS) : (WALK_ANIMATION_SPEED / WALK_LOOP_SECONDS);
 
+        double y;
+        double side; // side-to-side movement
+        double front = sprinting ? 0.35 : 0; // front-back movement
+        float smashSwing; // How far the smash throws the passenger forward
+
         if(passenger.equals(this.getControllingPassenger()) || !saddled) { // Passenger 1 - Controlling ============================================================================
-            double y = sprinting ?
+            y = sprinting ?
                     -MathHelper.cos(2 * frequency * animationProgress) * 0.06 * animationSpeed + 0.1 : // height when sprinting
                     MathHelper.sin(2 * frequency * animationProgress) * 0.02; // height when walking
 
-            double side = sprinting ?
+            side = sprinting ?
                     MathHelper.sin(frequency * animationProgress - (4f/15f)*MathHelper.PI) * 0.225 : // side-to-side movement when sprinting
                     MathHelper.sin(frequency * animationProgress) * 0.04; // side-to-side movement when walking
 
-            double front = sprinting ?
-                    0.35 : // front-back movement when sprinting
-                    0; // front-back movement when walking
+            smashSwing = 2f;
 
             if(!saddled) {
                 y -= 0.32;
                 front += 0.5;
             }
-
-            if(this.getEntityWorld().isClient() && this.smashingAnimationState.isRunning()) {
-                float time = (this.smashingAnimationState.getTimeInMilliseconds(this.age) / 2000.0F) * 2 * MathHelper.PI; // Goes from 0 to 2Pi over the duration of the animation
-                if(this.smashingAnimationState.getTimeInMilliseconds(this.age) < 1000) {
-                    front -= MathHelper.sin(time) * 0.3;
-                }
-                else {
-                    front -= MathHelper.sin(time) * 2f;
-                    y += MathHelper.sin(time) * 0.3f;
-                }
-
-            }
-
-            double x = MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * side - MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * front;
-            double z = MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * side + MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * front;
-
-            return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(x, y, z);
         }
         else { // Passenger 2 or 3 - Side ==============================================================================
-            double y = sprinting ?
+            y = sprinting ?
                     -MathHelper.cos(frequency * animationProgress) * 0.06 * animationSpeed : // height when sprinting
                     MathHelper.sin(frequency * animationProgress) * 0.02; // height when walking
 
-            double side = sprinting ?
+            side = sprinting ?
                     MathHelper.sin(frequency * animationProgress - (4f/15f)*MathHelper.PI) * 0.15 : // side-to-side movement when sprinting
                     MathHelper.sin(frequency * animationProgress) * 0.04; // side-to-side movement when walking
 
-            double front = sprinting ?
-                    0.35 : // front-back movement when sprinting
-                    0; // front-back movement when walking
-
-            if(passengerList.size() >= 3 && passenger.equals(passengerList.get(2))) {   // The left passenger (2) moves inverted to the right one (1)
+            if(passengerList.indexOf(passenger) == SEATS - 1) {   // The left passenger (2) moves inverted to the right one (1)
                 y = -y;
             }
 
             y = sprinting ? y + 0.15 : y; // Add offset if sprinting
+            smashSwing = 1.8f;
+        }
 
-            if(this.getEntityWorld().isClient() && this.smashingAnimationState.isRunning()) {
-                float time = (this.smashingAnimationState.getTimeInMilliseconds(this.age) / 2000.0F) * 2 * MathHelper.PI; // Goes from 0 to 2Pi over the duration of the animation
-                if(this.smashingAnimationState.getTimeInMilliseconds(this.age) < 1000) {
-                    front -= MathHelper.sin(time) * 0.3;
-                }
-                else {
-                    front -= MathHelper.sin(time) * 1.8f;
-                    y += MathHelper.sin(time) * 0.3f;
-                }
-
+        if(this.getEntityWorld().isClient() && this.smashingAnimationState.isRunning()) {
+            float time = (this.smashingAnimationState.getTimeInMilliseconds(this.age) / 2000.0F) * 2 * MathHelper.PI; // Goes from 0 to 2Pi over the duration of the animation
+            if(this.smashingAnimationState.getTimeInMilliseconds(this.age) < 1000) {
+                front -= MathHelper.sin(time) * 0.3;
+            }
+            else {
+                front -= MathHelper.sin(time) * smashSwing;
+                y += MathHelper.sin(time) * 0.3f;
             }
 
-            double x = MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * side - MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * front;
-            double z = MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * side + MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * front;
-
-            return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(x, y, z);
         }
+
+        double x = MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * side - MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * front;
+        double z = MathHelper.sin((float)Math.toRadians(this.getBodyYaw())) * side + MathHelper.cos((float)Math.toRadians(this.getBodyYaw())) * front;
+
+        return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor).add(x, y, z);
     }
 
     @Override
@@ -624,22 +583,15 @@ public class CaveTrollEntity extends AbstractTrollEntity {
     }
 
     @Override
-    public void startJumping(int height) {
-        if(this.hasControllingPassenger() && !this.getControllingPassenger().isSprinting()) {
-            if(!this.isSitting()) {
-                this.playJumpSound();
-                this.startSmash(height);
+    protected void riderJump(int height) {
+        if(this.tryStartRiderJump(this.maxChargeCooldown())) {
+            if(this.getControllingPassenger().isSprinting()) {
+                this.setCharging(true);
             }
             else {
-                this.setSitting(false);
+                this.playJumpSound();
             }
-        }
-        else {
-            boolean wasSitting = this.isSitting();
-            super.startJumping(height);
-            if(this.hasControllingPassenger() && !wasSitting) {
-                this.startSmash(height);
-            }
+            this.startSmash(height);
         }
     }
 
@@ -810,10 +762,5 @@ public class CaveTrollEntity extends AbstractTrollEntity {
 
     public static boolean canSpawn(EntityType<CaveTrollEntity> type, ServerWorldAccess serverWorldAccess, SpawnReason spawnReason, BlockPos blockPos, Random random) {
         return SpawnUtil.canSpawn(blockPos, serverWorldAccess, spawnReason);
-    }
-
-    @Override
-    public boolean canSpawn(WorldAccess world, SpawnReason spawnReason) {
-        return true;
     }
 }

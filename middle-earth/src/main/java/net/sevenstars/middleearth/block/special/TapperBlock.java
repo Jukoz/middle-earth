@@ -30,6 +30,7 @@ import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
 import net.sevenstars.middleearth.item.FoodItemsME;
+import org.jetbrains.annotations.Nullable;
 
 public class TapperBlock extends HorizontalFacingBlock {
     public static final int FULL_TAP_LEVEL = 5;
@@ -56,12 +57,21 @@ public class TapperBlock extends HorizontalFacingBlock {
 
     @Override
     protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
-        return null;
+        return createCodec(TapperBlock::new);
     }
 
+    @Nullable
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+        for (Direction direction : ctx.getPlacementDirections()) {
+            if (direction.getAxis().isHorizontal()) {
+                BlockState blockState = this.getDefaultState().with(FACING, direction.getOpposite());
+                if (blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos())) {
+                    return blockState;
+                }
+            }
+        }
+        return null;
     }
 
     protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {

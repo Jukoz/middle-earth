@@ -1,0 +1,13 @@
+{
+  "entity.wild-things.deer": "Ciervo",
+  "entity.wild-things.pheasant": "Faisán",
+  "entity.wild-things.snail": "Caracol",
+  "entity.wild-things.swan": "Cisne",
+  "item.wild-things.cooked_swan": "Cisne asado",
+  "item.wild-things.deer_spawn_egg": "Generar ciervo",
+  "item.wild-things.pheasant_spawn_egg": "Generar faisán",
+  "item.wild-things.raw_swan": "Cisne crudo",
+  "item.wild-things.snail_spawn_egg": "Generar caracol",
+  "item.wild-things.swan_feather": "Pluma de cisne",
+  "item.wild-things.swan_spawn_egg": "Generar cisne"
+}

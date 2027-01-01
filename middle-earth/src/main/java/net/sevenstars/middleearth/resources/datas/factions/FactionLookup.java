@@ -4,16 +4,12 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
-import net.sevenstars.middleearth.resources.datas.common.DispositionType;
-import net.sevenstars.middleearth.resources.datas.common.FactionType;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
 public class FactionLookup {
     public static List<Faction> getAllFactions(World world) {
@@ -45,17 +41,6 @@ public class FactionLookup {
                 .map(faction -> faction.getSpawnData().findSpawn(spawnId))
                 .filter(Objects::nonNull)
                 .findFirst().orElse(null);
-    }
-
-    public static HashMap<Identifier, Faction> getFactionsByDisposition(World world, DispositionType dispositionType){
-        Stream<Faction> factions = getAllJoinableFaction(world).stream();
-        HashMap<Identifier, Faction> foundFactions = new HashMap<>();
-
-        for(Faction faction : factions.filter(x -> x.getDisposition() == dispositionType).toList()){
-            if(faction.getFactionType() == FactionType.FACTION)
-                foundFactions.put(faction.getId(), faction);
-        }
-        return foundFactions;
     }
 
     public static List<Faction> getAllJoinableFaction(World world) {

@@ -1,19 +1,19 @@
 package net.sevenstars.middleearth.world.biomes.surface;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.sevenstars.middleearth.utils.noises.BlendedNoise;
 import net.sevenstars.middleearth.utils.noises.SimplexNoise;
 import net.sevenstars.middleearth.world.biomes.BiomeKeyRegistryME;
 import net.sevenstars.middleearth.world.biomes.caves.CaveType;
 import net.sevenstars.middleearth.world.biomes.caves.CaveBiomesME;
-import net.sevenstars.middleearth.world.chunkgen.MiddleEarthChunkGenerator;
 import net.sevenstars.middleearth.world.chunkgen.ProceduralStructures;
 import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.world.features.underground.CavesPlacedFeatureRegistryME;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapRuntime;
+import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.biome.Biome;
@@ -21,28 +21,21 @@ import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 
 public class BiomeSourceME extends BiomeSource {
 
-    public static final MapCodec<BiomeSourceME> CODEC = RecordCodecBuilder.mapCodec((instance) -> instance.group(
-            Codec.list(Biome.REGISTRY_CODEC).fieldOf("biomes").forGetter((biomeSource) -> biomeSource.biomes)).apply(instance, BiomeSourceME::new));
+    public static final MapCodec<BiomeSourceME> CODEC = RecordCodecBuilder.mapCodec((instance) ->
+            instance.group(RegistryOps.getEntryLookupCodec(RegistryKeys.BIOME))
+                    .apply(instance, instance.stable(BiomeSourceME::new)));
 
-    private final List<RegistryEntry<Biome>> biomes;
+    private final RegistryEntryLookup<Biome> biomeRegistry;
     private static final int CAVE_NOISE = 360;
     private static final int CAVE_OFFSET = 7220;
-    public static final int SUB_BIOME_NOISE = 256;
-    public static final int SUB_BIOME_OFFSET = 8240;
     private MiddleEarthMapRuntime middleEarthMapRuntime;
-    private final Map<RegistryKey<Biome>, RegistryEntry<Biome>> entriesByKey = new HashMap<>();
-    public BiomeSourceME(List<RegistryEntry<Biome>> biomes) {
-        this.biomes = biomes;
-        for (RegistryEntry<Biome> entry : biomes) {
-            entry.getKey().ifPresent(key -> entriesByKey.putIfAbsent(key, entry));
-        }
+
+    public BiomeSourceME(RegistryEntryLookup<Biome> biomeRegistry) {
+        this.biomeRegistry = biomeRegistry;
         middleEarthMapRuntime = MiddleEarthMapRuntime.getInstance();
     }
 
@@ -53,39 +46,22 @@ public class BiomeSourceME extends BiomeSource {
 
     @Override
     protected Stream<RegistryEntry<Biome>> biomeStream() {
-        return biomes.stream();
+        return BiomeKeyRegistryME.all().stream().map(biomeRegistry::getOrThrow);
     }
 
     private RegistryKey<Biome> getCaveBiome(int x, int z, BiomeData surfaceBiome) {
-        x += MiddleEarthHeightMap.getNoiseSeed();
-        z += MiddleEarthHeightMap.getNoiseSeed();
-        float temperature = (float) SimplexNoise.noise((double) x / CAVE_NOISE,  (double) z / CAVE_NOISE);
-        float humidity = (float) SimplexNoise.noise((double) (x + CAVE_OFFSET) / CAVE_NOISE, (double)(z + CAVE_OFFSET) / CAVE_NOISE);
+        double noiseX = MiddleEarthHeightMap.toNoise(x);
+        double noiseZ = MiddleEarthHeightMap.toNoise(z);
+        float temperature = (float) SimplexNoise.noise(noiseX / CAVE_NOISE, noiseZ / CAVE_NOISE);
+        float humidity = (float) SimplexNoise.noise((noiseX + CAVE_OFFSET) / CAVE_NOISE, (noiseZ + CAVE_OFFSET) / CAVE_NOISE);
         return CaveBiomesME.getBiome(new Vec2f(temperature, humidity), surfaceBiome);
-    }
-
-    public static double getSubBiomeNoise(int x, int z, float frequency) {
-        x += MiddleEarthHeightMap.getNoiseSeed();
-        z += MiddleEarthHeightMap.getNoiseSeed();
-        float noiseFrequency = (SUB_BIOME_NOISE * frequency);
-        double perlin = 1 * BlendedNoise.noise((double) x / noiseFrequency, (double) z / noiseFrequency);
-        perlin += 0.5f * BlendedNoise.noise((double) x * 2 / noiseFrequency, (double) z * 2 / noiseFrequency);
-        perlin = perlin / (1 + 0.5f); // 2 octaves
-        return perlin;
-    }
-
-    public static float getHillHeight(int x, int z, RegistryKey<Biome> mapBiomeKey, int sink) {
-        SubBiome subBiome = SubBiomes.getSubBiome(mapBiomeKey);
-        if(subBiome == null) return 0;
-        double perlin = getSubBiomeNoise(x, z, subBiome.getFrequency());
-        return Math.max(subBiome.getAdditionalHeight((float) perlin) - sink, 0) * MiddleEarthMapRuntime.getInstance().getEdge(x, z);
     }
 
     private RegistryKey<Biome> getSubBiome(int x, int z, BiomeData surfaceBiome) {
         SubBiome subBiome = SubBiomes.getSubBiome(surfaceBiome.getBiomeRegistryKey());
         if(subBiome != null) {
-            double perlin = getSubBiomeNoise(x, z, subBiome.getFrequency());
-            SubBiome.SubBiomeData biomeData = SubBiomes.subBiomesMap.get(surfaceBiome.getBiomeRegistryKey()).getBiomeAtNoise((float) perlin);
+            double perlin = subBiome.getNoise(x, z);
+            SubBiome.SubBiomeData biomeData = subBiome.getBiomeAtNoise((float) perlin);
             if (biomeData != null) return biomeData.biome;
         }
         return surfaceBiome.getBiomeRegistryKey();
@@ -98,10 +74,6 @@ public class BiomeSourceME extends BiomeSource {
         int k = BiomeCoords.toBlock(z);
 
         Column column = getColumn(i, k);
-        if (column.mapBiome == null) {
-            return biomes.get(0);
-        }
-
         RegistryKey<Biome> processedBiome;
         if (column.misties && j <= CavesPlacedFeatureRegistryME.MAX_MITHRIL_HEIGHT) {
             processedBiome = BiomeKeyRegistryME.MITHRIL_CAVE;
@@ -111,7 +83,7 @@ public class BiomeSourceME extends BiomeSource {
         } else {
             processedBiome = column.surfaceBiome;
         }
-        return toEntry(processedBiome);
+        return biomeRegistry.getOrThrow(processedBiome);
     }
 
     // Everything here only depends on x and z, and the game asks for every 4 blocks of height in a column
@@ -149,24 +121,23 @@ public class BiomeSourceME extends BiomeSource {
     private void fillColumn(Column column, int i, int k) {
         MapBasedCustomBiome biomeHeightData = middleEarthMapRuntime.getBiome(i, k);
         column.mapBiome = biomeHeightData;
-        if (biomeHeightData == null) return;
 
         BiomeData biome = biomeHeightData.getBiome();
         column.misties = biome.getCaveType() == CaveType.MISTIES;
 
-        float height = MiddleEarthChunkGenerator.DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(i, k);
+        float height = MiddleEarthHeightMap.DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(i, k);
         column.caveBelow = height - 16;
 
         if(!MapBasedBiomePool.waterBiomes.contains(biome.getBiomeRegistryKey())) {
             // The terrain sinks its hills by 1, so this can be up to a block higher
-            height += getHillHeight(i, k, biomeHeightData.getBiomeKey(), 0);
+            height += MiddleEarthHeightMap.getHillHeight(i, k, biomeHeightData.getBiomeKey(), 0);
             RegistryKey<Biome> biomeRegistryKey = biome.getBiomeRegistryKey();
-            if(biomeRegistryKey == MapBasedBiomePool.deadMarshes.getBiomeKey() || biomeRegistryKey == MapBasedBiomePool.deadMarshesWater.getBiomeKey()) {
-                height = MiddleEarthChunkGenerator.DIRT_HEIGHT + MiddleEarthChunkGenerator.getMarshesHeight(i, k, height);
+            if(biomeRegistryKey == BiomeKeyRegistryME.DEAD_MARSHES) {
+                height = MiddleEarthHeightMap.DIRT_HEIGHT + MiddleEarthHeightMap.getMarshesHeight(i, k);
                 column.marshCaveBelow = height - 20;
-                if(height < MiddleEarthChunkGenerator.WATER_HEIGHT) column.surfaceBiome = MapBasedBiomePool.deadMarshesWater.getBiomeKey();
+                if(height < MiddleEarthHeightMap.WATER_HEIGHT) column.surfaceBiome = MapBasedBiomePool.deadMarshesWater.getBiomeKey();
                 else column.surfaceBiome = MapBasedBiomePool.deadMarshes.getBiomeKey();
-            } else if(height <= biomeHeightData.getWaterHeight() + 1.25f) { // TODO : This is really rough, need to be more dynamic
+            } else if(height <= MiddleEarthHeightMap.WATER_HEIGHT + 1.25f) { // TODO : This is really rough, need to be more dynamic
                 if(MapBasedBiomePool.coastalBiomes.contains(biomeRegistryKey)){
                     column.surfaceBiome = MapBasedBiomePool.oceanCoast.getBiomeKey();
                 } else if(MapBasedBiomePool.wastePondBiomes.contains(biomeRegistryKey)) {
@@ -190,13 +161,5 @@ public class BiomeSourceME extends BiomeSource {
                 column.surfaceBiome = getSubBiome(i, k, biome);
             }
         } else column.surfaceBiome = biome.getBiomeRegistryKey();
-    }
-
-    private RegistryEntry<Biome> toEntry(RegistryKey<Biome> key) {
-        RegistryEntry<Biome> entry = entriesByKey.get(key);
-        if (entry != null) return entry;
-        return biomes.stream().filter(
-                        b -> b.getKey().get().toString().equalsIgnoreCase(key.toString()))
-                .findFirst().get();
     }
 }

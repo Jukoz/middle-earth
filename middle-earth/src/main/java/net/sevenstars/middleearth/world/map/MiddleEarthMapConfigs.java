@@ -21,6 +21,8 @@ public class MiddleEarthMapConfigs {
     public static final int REGION_SIZE = 3000;
     public static final int PIXEL_WEIGHT = 4;
     public static final int FULL_MAP_SIZE = (int) (REGION_SIZE * Math.pow(2, MAP_ITERATION) * PIXEL_WEIGHT);
+    // Blocks per pixel of the initial map
+    public static final int MAP_SCALE = FULL_MAP_SIZE / REGION_SIZE;
 
     public static final String MOD_DATA_ROOT = "data/";
     public static final String MOD_DATA_MOD_ROOT = "data/me/";

@@ -1,13 +1,16 @@
 package net.sevenstars.middleearth.world.map;
 
-import net.sevenstars.middleearth.utils.resources.FileUtils;
 import net.sevenstars.middleearth.world.biomes.surface.MapBasedBiomePool;
 import net.sevenstars.middleearth.world.biomes.surface.MapBasedCustomBiome;
 import org.joml.Vector2i;
 
+import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 public class MiddleEarthMapRegion {
     public final static int CALC_REGION_SIZE = MiddleEarthMapConfigs.REGION_SIZE * MiddleEarthMapConfigs.PIXEL_WEIGHT;
@@ -19,29 +22,31 @@ public class MiddleEarthMapRegion {
         this.coordinate = coordinate;
         String biomePath = MiddleEarthMapConfigs.BIOME_PATH.formatted(MiddleEarthMapConfigs.MAP_ITERATION) + MiddleEarthMapConfigs.IMAGE_NAME.formatted(coordinate.x,coordinate.y);
         String heightPath = MiddleEarthMapConfigs.HEIGHT_PATH + MiddleEarthMapConfigs.IMAGE_NAME.formatted(coordinate.x, coordinate.y);
-        biomeImage = FileUtils.getInstance().getRunImage(biomePath);
-        heightImage = FileUtils.getInstance().getRunImage(heightPath);
+        biomeImage = loadImage(biomePath);
+        heightImage = loadImage(heightPath);
 
         //MiddleEarth.LOGGER.sendChat(biomePath);
         //MiddleEarth.LOGGER.sendChat(heightPath);
     }
 
-    public MapBasedCustomBiome getBiome(Vector2i imageCoordinates){
+    // Throws, or the region would be saved as ocean
+    private static BufferedImage loadImage(String path) {
+        BufferedImage image;
         try {
-            if(biomeImage != null){
-                return MapBasedBiomePool.getBiomeByColor(biomeImage.getRGB(imageCoordinates.x, imageCoordinates.y));
-            }
-        } catch (Exception exception){
-            return MapBasedBiomePool.defaultBiome;
+            image = ImageIO.read(new File(path));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Couldn't read the map image %s".formatted(path), e);
         }
-        return MapBasedBiomePool.defaultBiome;
+        if(image == null) throw new IllegalStateException("The map image %s is not a readable image".formatted(path));
+        return image;
+    }
+
+    public MapBasedCustomBiome getBiome(Vector2i imageCoordinates){
+        return MapBasedBiomePool.getBiomeByColor(biomeImage.getRGB(imageCoordinates.x, imageCoordinates.y));
     }
 
     public Color getHeightColor(Vector2i imageCoordinates) {
-        if(heightImage != null){
-            return new Color(heightImage.getRGB(imageCoordinates.x, imageCoordinates.y));
-        }
-        return new Color(Math.abs(MapBasedBiomePool.defaultBiome.getHeight()), 1, 0);
+        return new Color(heightImage.getRGB(imageCoordinates.x, imageCoordinates.y));
     }
 
     public boolean isInRange(Vector2i playerCoord) {

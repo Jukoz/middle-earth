@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.features.smithing.gui.forge;
 
 import net.sevenstars.middleearth.features.smithing.SmithingScreenHandlers;
 
+import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.features.smithing.block.forge.ForgeBlockEntity;
 import net.sevenstars.middleearth.features.smithing.block.forge.ForgeOutput;
 import net.minecraft.entity.player.PlayerEntity;
@@ -14,6 +15,7 @@ import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public class ForgeAlloyingScreenHandler extends ScreenHandler {
     // The other button ids are the ForgeOutput ids
@@ -24,7 +26,7 @@ public class ForgeAlloyingScreenHandler extends ScreenHandler {
     protected final World world;
 
     public ForgeAlloyingScreenHandler(int syncId, PlayerInventory playerInventory) {
-        this(syncId, playerInventory, new SimpleInventory(6), new ArrayPropertyDelegate(6));
+        this(syncId, playerInventory, new SimpleInventory(6), new ArrayPropertyDelegate(ForgeBlockEntity.PROPERTY_COUNT));
     }
 
     public ForgeAlloyingScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate delegate) {
@@ -91,49 +93,49 @@ public class ForgeAlloyingScreenHandler extends ScreenHandler {
     }
 
     public boolean isCooking() {
-        return propertyDelegate.get(1) > 0;
+        return propertyDelegate.get(ForgeBlockEntity.FUEL_TIME_PROPERTY) > 0;
     }
 
     public boolean heatingMode() {
-        return propertyDelegate.get(3) == 0;
+        return propertyDelegate.get(ForgeBlockEntity.ALLOYING_PROPERTY) == 0;
     }
 
     public float getScaledCooking() {
-        int cooking = this.propertyDelegate.get(1);
-        int maxCooking = this.propertyDelegate.get(2);
+        int cooking = this.propertyDelegate.get(ForgeBlockEntity.FUEL_TIME_PROPERTY);
+        int maxCooking = this.propertyDelegate.get(ForgeBlockEntity.MAX_FUEL_TIME_PROPERTY);
         if(maxCooking == 0) maxCooking = 200;
 
         return (float) cooking / maxCooking;
     }
 
     public float getScaledStoredLiquid() {
-        int storedLiquid = this.propertyDelegate.get(4);
-        return (float) storedLiquid / ForgeBlockEntity.MAX_STORAGE;
+        return (float) this.getStoredLiquid() / ForgeBlockEntity.MAX_STORAGE;
     }
 
     public int getStoredLiquid() {
-        return this.propertyDelegate.get(4);
+        return this.propertyDelegate.get(ForgeBlockEntity.STORAGE_PROPERTY);
     }
 
-    public int getCurrentMetal() {
-        return this.propertyDelegate.get(5);
+    public MetalTypes getCurrentMetal() {
+        return MetalTypes.getValue(this.propertyDelegate.get(ForgeBlockEntity.METAL_PROPERTY));
     }
 
-    public int checkMaxOutput(){
-        int liquid = propertyDelegate.get(4);
-        int maxOutput = 0;
+    @Nullable
+    public ForgeOutput getMaxOutput() {
+        int liquid = this.getStoredLiquid();
+        ForgeOutput maxOutput = null;
         for (ForgeOutput output : ForgeOutput.values()) {
-            if (liquid >= output.getCost()) maxOutput = output.getId();
+            if (liquid >= output.getCost()) maxOutput = output;
         }
         return maxOutput;
     }
 
     public boolean isCrafting() {
-        return propertyDelegate.get(0) > 0;
+        return propertyDelegate.get(ForgeBlockEntity.PROGRESS_PROPERTY) > 0;
     }
 
     public float getScaledProgress() {
-        int progress = this.propertyDelegate.get(0);
+        int progress = this.propertyDelegate.get(ForgeBlockEntity.PROGRESS_PROPERTY);
 
         return (float) progress / ForgeBlockEntity.MAX_PROGRESS;
     }

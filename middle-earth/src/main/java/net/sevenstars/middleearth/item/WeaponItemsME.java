@@ -8,6 +8,7 @@ import net.minecraft.item.ToolMaterial;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Rarity;
+import net.minecraft.util.Unit;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
@@ -16,7 +17,6 @@ import net.sevenstars.middleearth.datageneration.content.tags.Bows;
 import net.sevenstars.middleearth.datageneration.content.tags.Crossbows;
 import net.sevenstars.middleearth.item.dataComponents.FactionDataComponent;
 import net.sevenstars.middleearth.item.items.HeldBannerItem;
-import net.sevenstars.middleearth.item.items.shields.ArtefactCustomShieldItem;
 import net.sevenstars.middleearth.item.items.shields.CustomBannerShieldItem;
 import net.sevenstars.middleearth.item.items.shields.CustomShieldItem;
 import net.sevenstars.middleearth.item.items.shields.CustomSiegeShieldItem;
@@ -1046,81 +1046,82 @@ public class WeaponItemsME {
 
     //region ARTEFACTS
     public static final Item DAGAMARTH = registerArtefact("dagamarth",
-            (settings) -> new ArtefactCustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("dagamarth")), true);
     public static final Item HERUGRIM = registerArtefact("herugrim",
-            (settings) -> new ArtefactCustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("herugrim")), true);
     public static final Item NAZGUL_SWORD = registerArtefact("nazgul_sword",
-            (settings) -> new ArtefactCustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("nazgul_sword")), true);
 
     public static final Item HAMMER_OF_HELM_HAMMERHAND = registerArtefact("hammer_of_helm_hammerhand",
-            (settings) -> new ArtefactCustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("hammer_of_helm_hammerhand")), true);
     public static final Item MACE_OF_SAURON = registerArtefact("mace_of_sauron",
-            (settings) -> new ArtefactCustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("mace_of_sauron")), true);
 
     public static final Item ANGUIREL = registerArtefact("anguirel",
-            (settings) -> new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("anguirel")), true);
     public static final Item GLAMDRING = registerArtefact("glamdring",
-            (settings) ->  new ArtefactCustomGlowingLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) ->  new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("glamdring")), true);
     public static final Item LONG_FORGOTTEN_LONGSWORD = registerArtefact("long_forgotten_longsword",
-            (settings) ->  new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) ->  new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("long_forgotten_longsword")), true);
     public static final Item LONGSWORD_OF_ELDER_KINGS = registerArtefact("longsword_of_elder_kings",
-            (settings) -> new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("longsword_of_elder_kings")), true);
     public static final Item NARSIL = registerArtefact("narsil",
-            (settings) -> new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("narsil")), true);
     public static final Item NOLDORIN_LONGSWORD = registerArtefact("noldorin_longsword",
-            (settings) ->  new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) ->  new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("noldorin_longsword")), true);
     public static final Item ORCRIST = registerArtefact("orcrist",
-            (settings) -> new ArtefactCustomGlowingLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("orcrist")), true);
 
     public static final Item BARROW_BLADE = registerArtefact("barrow_blade",
-            (settings) -> new ArtefactCustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("barrow_blade")), false);
     public static final Item MORGUL_KNIFE = registerArtefact("morgul_knife",
             (settings) -> new MorgulKnifeItem(ToolMaterialsME.MORGUL_KNIFE, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("morgul_knife")), false);
     public static final Item STING = registerArtefact("sting",
-            (settings) -> new ArtefactCustomGlowingDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("sting")), false);
 
     public static final Item AEGLOS = registerItemWithSpearModel("aeglos",
-            (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("aeglos")));
+            new Item.Settings().component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("aeglos"))
+                    .component(DataComponentTypesME.SURVIVES_BREAKING, Unit.INSTANCE));
 
     public static final Item GUARDIAN_OF_THE_GREENWOOD_STAFF = registerStaff("guardian_of_the_greenwood_staff",
-            (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
             new Item.Settings().rarity(Rarity.EPIC));
     public static final Item KEEPER_OF_ORTHANC_STAFF = registerStaff("keeper_of_orthanc_staff",
-            (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
             new Item.Settings().rarity(Rarity.EPIC));
     public static final Item WANDERER_STAFF = registerStaff("wanderer_staff",
-            (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
             new Item.Settings().rarity(Rarity.EPIC));
 
     public static final Item ANORTHANN = registerShield("anorthann",
-            (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("anorthann")));
     public static final Item CUTHANN = registerShield("cuthann",
-            (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("cuthann")));
     public static final Item SHIELD_OF_DURINS_GUARD = registerShield("shield_of_durins_guard",
-            (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("shield_of_durins_guard")));
     public static final Item SHIELD_OF_THE_KING_UNDER_THE_MOUNTAIN = registerShield("shield_of_the_king_under_the_mountain",
-            (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("shield_of_the_king_under_the_mountain")));
     //endregion
 
@@ -1187,7 +1188,8 @@ public class WeaponItemsME {
     }
 
     private static Item registerArtefact(String name, Function<Item.Settings, Item> factory, Item.Settings settings, boolean isDualModel) {
-        Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name)));
+        Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name))
+                .component(DataComponentTypesME.SURVIVES_BREAKING, Unit.INSTANCE));
         ItemGroupsME.WEAPONS_CONTENTS.add(item.getDefaultStack());
         SimpleArtefactModels.artefacts.add(new SimpleArtefactModels.Artefact(item, isDualModel));
         return registerItem(item, name);

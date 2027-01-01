@@ -33,7 +33,8 @@ public class BoulderEntityRenderer extends EntityRenderer<BoulderEntity, Falling
     public void updateRenderState(BoulderEntity boulder, FallingBlockEntityRenderState state, float tickProgress) {
         super.updateRenderState(boulder, state, tickProgress);
         BlockPos pos = BlockPos.ofFloored(boulder.getX(), boulder.getBoundingBox().maxY, boulder.getZ());
-        state.movingBlockRenderState.fallingBlockPos = pos;
+        // Fixed, as the texture's random rotation depends on it
+        state.movingBlockRenderState.fallingBlockPos = BlockPos.ORIGIN;
         state.movingBlockRenderState.entityBlockPos = pos;
         state.movingBlockRenderState.blockState = Blocks.STONE.getDefaultState();
         state.movingBlockRenderState.biome = boulder.getEntityWorld().getBiome(pos);

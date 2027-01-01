@@ -63,8 +63,6 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         DynamicRegistries.registerSynced(RACE, Race.CODEC);
         DynamicRegistries.registerSynced(NPC_TYPE, NpcType.CODEC);
         DynamicRegistries.registerSynced(FACTION, Faction.CODEC);
-        DynamicRegistries.registerSynced(BIOME_EVENT, BiomeEventData.CODEC);
-        DynamicRegistries.registerSynced(STRUCTURE_EVENT, BiomeEventData.CODEC);
         DynamicRegistries.registerSynced(STRUCTURE_MANAGER_DATA, StructureManagerData.CODEC);
         DynamicRegistries.registerSynced(TEXTURE_PRESETS, TexturePresetDataPool.CODEC);
 
@@ -80,6 +78,8 @@ public class DynamicRegistriesME extends DynamicRegistriesAPI {
         DynamicRegistries.registerSynced(GREAT_HORN_VARIANTS, GreatHornVariant.CODEC);
 
         // Only the server reads these
+        DynamicRegistries.register(BIOME_EVENT, BiomeEventData.CODEC);
+        DynamicRegistries.register(STRUCTURE_EVENT, BiomeEventData.CODEC);
         DynamicRegistries.register(INSCRIPTION, InscriptionPhrase.CODEC);
     }
 

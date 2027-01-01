@@ -1,28 +1,22 @@
 package net.sevenstars.middleearth.world.dimension;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProperties;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
-import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.world.chunkgen.MiddleEarthChunkGenerator;
-import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
-import net.sevenstars.middleearth.world.map.MiddleEarthMapConfigs;
-import org.joml.Vector3i;
 
 public class DimensionRegistryME {
     private static final int SPAWN_SEARCH_RADIUS = 32;
@@ -53,16 +47,14 @@ public class DimensionRegistryME {
         MiddleEarth.LOGGER.logDebugMsg("Registering ModDimensions for " + MiddleEarth.MOD_ID);
     }
 
-    public static Vector3i getDimensionHeight(int x, int z) {
-        MiddleEarthHeightMap.getHeight(x, z);
-        int height = (int) (1 + MiddleEarthChunkGenerator.DIRT_HEIGHT + MiddleEarthHeightMap.getHeight(x, z));
-        return new Vector3i(x, height, z);
-    }
-
-    // Hills, trees and structures can cover the computed spot, then the nearest free ground is used
+    // Trees and structures can cover the computed spot or dig out the ground below it, then the nearest free ground is used
     public static BlockPos findFreeSpawnPos(ServerWorld world, BlockPos pos) {
-        if(isFree(world, pos))
-            return pos;
+        BlockPos landing = pos;
+        while(landing.getY() > world.getBottomY() && canStandIn(world, landing) && canStandIn(world, landing.down())) {
+            landing = landing.down();
+        }
+        if(isFree(world, landing))
+            return landing;
         for(BlockPos column : BlockPos.iterateOutwards(pos, SPAWN_SEARCH_RADIUS, 0, SPAWN_SEARCH_RADIUS)) {
             BlockPos top = getTopPosition(world, column);
             if(isFree(world, top))
@@ -78,32 +70,26 @@ public class DimensionRegistryME {
 
     private static boolean isFree(ServerWorld world, BlockPos pos) {
         BlockState ground = world.getBlockState(pos.down());
+        return isSafe(world, pos) && !ground.isIn(BlockTags.LOGS) && !ground.isOf(Blocks.MAGMA_BLOCK);
+    }
+
+    private static boolean isSafe(ServerWorld world, BlockPos pos) {
+        BlockState ground = world.getBlockState(pos.down());
         return canStandIn(world, pos) && canStandIn(world, pos.up())
-                && ground.getFluidState().isEmpty() && !ground.isIn(BlockTags.LOGS);
+                && ground.blocksMovement() && ground.getFluidState().isEmpty();
+    }
+
+    // A log floor is fine to come back to, and one up is for those who left from a slab or path
+    public static BlockPos findReturnPos(ServerWorld world, BlockPos origin) {
+        if(isSafe(world, origin))
+            return origin;
+        return isSafe(world, origin.up()) ? origin.up() : findFreeSpawnPos(world, origin);
     }
 
     // Vanilla's test for a forced respawn point, which lets water plants through
     private static boolean canStandIn(ServerWorld world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
         return state.getBlock().canMobSpawnInside(state) && state.getFluidState().isEmpty();
-    }
-
-    // Returns where the player landed, which is also their new respawn point
-    public static BlockPos teleportToSpawn(ServerPlayerEntity player, BlockPos spawnPos) {
-        PlayerDataService.saveOrigin(player);
-        BlockPos landing = findFreeSpawnPos(player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY), spawnPos);
-        teleportPlayerToMe(player, landing.toBottomCenterPos());
-        setRespawnPoint(player, landing);
-        return landing;
-    }
-
-    public static void teleportPlayerToMe(ServerPlayerEntity player, Vec3d coordinates){
-        ServerWorld middleEarth = player.getEntityWorld().getServer().getWorld(ME_WORLD_KEY);
-        player.teleportTo(new TeleportTarget(middleEarth, coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
-    }
-
-    public static void setRespawnPoint(ServerPlayerEntity player, BlockPos pos) {
-        player.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(ME_WORLD_KEY, pos, 0, 0), true), true);
     }
 
     public static boolean isInMiddleEarth(World world){
@@ -116,23 +102,5 @@ public class DimensionRegistryME {
 
     public static boolean isInOverworld(World world){
         return world.getRegistryKey().getValue().equals(OW_DIMENSION_ID);
-    }
-
-    public static void teleportPlayerToOverworld(ServerPlayerEntity player) {
-        Vec3d coordinates = PlayerDataService.getOriginOrDefault(player).toBottomCenterPos();
-        player.teleportTo(new TeleportTarget(player.getEntityWorld().getServer().getOverworld(), coordinates, Vec3d.ZERO, 0, 0, TeleportTarget.NO_OP));
-    }
-
-    /**
-     * For future usage only, not necessary for now
-     * @return world coordinate for current map coordinate selected based on map iteration/pixel weight
-     */
-    public static Vector3i getSpawnCoordinate(){
-        Vector3i spawnCoordinate = new Vector3i(939, 90, 915);;
-        double worldIteration = Math.pow(2, MiddleEarthMapConfigs.MAP_ITERATION);
-        int x = (int)((spawnCoordinate.x * worldIteration));
-        int z = (int)((spawnCoordinate.z * worldIteration));
-
-        return new Vector3i(x, spawnCoordinate.y, z);
     }
 }

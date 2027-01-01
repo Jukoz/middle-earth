@@ -290,7 +290,7 @@ public class SpawnOfShelobEntity extends HostileEntity implements Pouncer, Shiel
             ItemStack itemStack = new ItemStack(Items.COBWEB);
             ProjectileEntity.spawn(
                     new WebbedEntity(serverWorld, this, WEB_PROJECTILE_DAMAGE * pullProgress), serverWorld, itemStack,
-                    entity -> entity.setVelocity(dX, e + g - entity.getY(), dZ, 1.6F, 8 - this.getEntityWorld().getDifficulty().getId() * 4)
+                    entity -> entity.setVelocity(dX, e + g - entity.getY(), dZ, 1.6F, 6 - this.getEntityWorld().getDifficulty().getId() * 2)
             );
         }
 

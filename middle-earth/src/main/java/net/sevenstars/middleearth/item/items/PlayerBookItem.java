@@ -9,9 +9,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.gui.map.MapScreenController;
 import net.sevenstars.middleearth.gui.playerbook.PlayerBookScreen;
-import net.sevenstars.middleearth.gui.return_confirmation.ReturnConfirmationScreen;
 
 public class PlayerBookItem extends Item {
     public PlayerBookItem(Settings settings) {

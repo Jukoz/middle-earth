@@ -3,7 +3,7 @@
   "biomes": "#middle-earth:has_structure/lothlorien_biomes",
   "step": "surface_structures",
   "spawn_overrides": {},
-  "terrain_adaptation": "beard_thin",
+  "terrain_adaptation": "none",
   "start_pool": "middle-earth:lothlorien/tree_talan",
   "size": 4,
   "start_height": {

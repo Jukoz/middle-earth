@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.sevenstars.middleearth.utils.resources.FileUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import org.joml.Vector2d;
 import org.joml.Vector2i;
 
 import java.awt.image.BufferedImage;
@@ -49,10 +48,6 @@ public class MiddleEarthMapUtils {
         MinecraftServer server = this.server;
         if(server == null) return 1;
         return server.getTicks();
-    }
-
-    public Vector2d getWorldCoordinateFromInitialMap(double x, double z){
-        return new Vector2d( (x * ratioX),  (z * ratioZ));
     }
 
     public Vector2i getRegionByWorldCoordinate(int x, int z){

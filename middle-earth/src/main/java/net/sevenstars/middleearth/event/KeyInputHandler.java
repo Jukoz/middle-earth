@@ -29,10 +29,8 @@ public class KeyInputHandler {
             while(hoodStateToggleKey.wasPressed())
                 tapped = true;
             // Holding the key down repeats its presses
-            if(tapped && !hoodKeyHeld) {
-                assert client.player != null;
-                ClientPlayNetworking.send(new HoodStateTogglePacket());
-            }
+            if(tapped && !hoodKeyHeld && client.player != null)
+                ClientPlayNetworking.send(HoodStateTogglePacket.INSTANCE);
             hoodKeyHeld = hoodStateToggleKey.isPressed();
         });
     }

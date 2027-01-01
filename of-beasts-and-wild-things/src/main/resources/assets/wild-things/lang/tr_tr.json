@@ -1,0 +1,10 @@
+{
+  "entity.wild-things.deer": "Geyik",
+  "entity.wild-things.pheasant": "Sülün",
+  "entity.wild-things.snail": "Salyangoz",
+  "entity.wild-things.swan": "Kuğu",
+  "item.wild-things.cooked_swan": "Pişmiş Kuğu",
+  "item.wild-things.raw_swan": "Çiğ Kuğu",
+  "item.wild-things.swan_feather": "Kuğ Tüyü",
+  "item.wild-things.swan_spawn_egg": "Kuğu Çağırma Yumurtası"
+}

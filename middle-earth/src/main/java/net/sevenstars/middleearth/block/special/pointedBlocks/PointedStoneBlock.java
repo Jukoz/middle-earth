@@ -77,7 +77,7 @@ public class PointedStoneBlock extends PointedDripstoneBlock {
             if (!(f > 0.12F)) {
                 getFluid(world, pos, state)
                         .filter(fluid -> f < 0.02F || isFluidLiquid(fluid.fluid))
-                        .ifPresent(fluid -> createParticle(world, pos, state, fluid.fluid));
+                        .ifPresent(fluid -> createParticle(world, pos, fluid.fluid));
             }
         }
     }
@@ -120,11 +120,11 @@ public class PointedStoneBlock extends PointedDripstoneBlock {
             world.setBlockState(dripping.pos, clay);
             Block.pushEntitiesUpBeforeBlockChange(dripping.sourceState, clay, world, dripping.pos);
             world.emitGameEvent(GameEvent.BLOCK_CHANGE, dripping.pos, GameEvent.Emitter.of(clay));
-            world.syncWorldEvent(1504, tipPos, 0);
+            createParticle(world, tipPos, fluid);
         } else {
             BlockPos cauldronPos = getCauldronPos(world, tipPos, fluid);
             if (cauldronPos != null) {
-                world.syncWorldEvent(1504, tipPos, 0);
+                createParticle(world, tipPos, fluid);
                 int delay = 50 + tipPos.getY() - cauldronPos.getY();
                 world.scheduleBlockTick(cauldronPos, world.getBlockState(cauldronPos).getBlock(), delay);
             }
@@ -239,13 +239,18 @@ public class PointedStoneBlock extends PointedDripstoneBlock {
         place(world, blockPos, Direction.UP, Thickness.TIP_MERGE);
     }
 
-    private void createParticle(World world, BlockPos pos, BlockState state, Fluid fluid) {
-        Vec3d vec3d = state.getModelOffset(pos);
+    private void createParticle(World world, BlockPos pos, Fluid fluid) {
+        Vec3d vec3d = world.getBlockState(pos).getModelOffset(pos);
         double e = pos.getX() + 0.5 + vec3d.x;
         double f = pos.getY() + DOWN_TIP_Y - 0.0625;
         double g = pos.getZ() + 0.5 + vec3d.z;
         ParticleEffect particleEffect = getParticleEffect(world, fluid, pos);
-        world.addParticleClient(particleEffect, e, f, g, 0.0, 0.0, 0.0);
+        // World event 1504 only works for dripstone
+        if (world instanceof ServerWorld serverWorld) {
+            serverWorld.spawnParticles(particleEffect, e, f, g, 1, 0.0, 0.0, 0.0, 0.0);
+        } else {
+            world.addParticleClient(particleEffect, e, f, g, 0.0, 0.0, 0.0);
+        }
     }
 
     private static ParticleEffect getParticleEffect(World world, Fluid fluid, BlockPos pos) {

@@ -8,12 +8,14 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 
@@ -108,21 +110,15 @@ public enum MetalTypes implements StringIdentifiable {
                 return e;
             }
         }
-        return null;
+        return EMPTY;
     }
 
-    public static MetalTypes getMetalByIngot(Item ingot) {
+    @Nullable
+    public static MetalTypes fromIngotOrNugget(ItemStack stack) {
         for(MetalTypes e: MetalTypes.values()) {
-            if(e.getIngot() == ingot) {
-                return e;
-            }
-        }
-        return null;
-    }
-
-    public static MetalTypes getMetalByNugget(Item nugget) {
-        for(MetalTypes e: MetalTypes.values()) {
-            if(e.getNugget() == nugget) {
+            // Has no trim material
+            if(e == CHICKEN_NUGGY) continue;
+            if(e.ingot == stack.getItem() || e.nugget == stack.getItem()) {
                 return e;
             }
         }

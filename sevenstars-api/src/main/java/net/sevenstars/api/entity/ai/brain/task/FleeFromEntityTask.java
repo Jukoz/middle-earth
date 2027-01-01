@@ -22,12 +22,14 @@ import java.util.List;
 import java.util.Map;
 
 public class FleeFromEntityTask<E extends PathAwareEntity> extends MultiTickTask<E> {
+    private static final int MAX_RUN_TIME = 120;
+
     private ImmutableList<Class<? extends Entity>> entities;
     private int distance;
     private float speed;
 
     public FleeFromEntityTask(ImmutableList<Class<? extends Entity>> entities, int distance, float speed) {
-        super(Map.of(), 100, 120);
+        super(Map.of(), 100, MAX_RUN_TIME);
 
         this.entities = entities;
         this.distance = distance;
@@ -45,7 +47,8 @@ public class FleeFromEntityTask<E extends PathAwareEntity> extends MultiTickTask
     }
 
     protected void run(ServerWorld serverWorld, E pathAwareEntity, long l) {
-        pathAwareEntity.getBrain().remember(MemoryModuleType.IS_PANICKING, true);
+        // Expires, as nothing clears it after loading an animal saved mid-flight
+        pathAwareEntity.getBrain().remember(MemoryModuleType.IS_PANICKING, true, MAX_RUN_TIME + 1);
         pathAwareEntity.getBrain().forget(MemoryModuleType.WALK_TARGET);
         pathAwareEntity.setPose(EntityPose.SHOOTING);
     }

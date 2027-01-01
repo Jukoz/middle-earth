@@ -107,7 +107,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         this.goalSelector.add(6, new TemptGoal(this, 1.0, (stack) -> {return stack.isIn(ItemTags.COW_FOOD);}, false));
         this.goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0f));
         this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(1, new BeastRevengeGoal(this, new Class[0]).setGroupRevenge());
+        this.targetSelector.add(1, new BeastRevengeGoal(this).setGroupRevenge());
     }
 
     @Override
@@ -142,7 +142,6 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         this.dataTracker.set(LEFT_HORN, view.getBoolean("HasLeftHorn", true));
         this.dataTracker.set(RIGHT_HORN, view.getBoolean("HasRightHorn", true));
         this.dataTracker.set(BRUSHED_BEARD, view.getBoolean("HasBrushedBeard", false));
-        this.dataTracker.set(MOUNTABLE, ServerConfigME.ENABLE_MOUNT_BROADHOOF_GOAT);
     }
 
     protected static float getChildHealthBonus(IntUnaryOperator randomIntGetter) {
@@ -251,6 +250,7 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
             BroadhoofGoatHorns broadhoofHorns = i < 2 ? this.getHorns() : (i < 4 ? broadhoofEntity.getHorns() : Util.getRandom(BroadhoofGoatHorns.values(), this.random));
 
             broadhoofEntity2.setGoatVariant(goatColor, goatPattern, broadhoofHorns);
+            broadhoofEntity2.setHair(this.random.nextBoolean());
             this.setChildAttributes(entity, broadhoofEntity2);
         }
         return broadhoofEntity2;
@@ -310,15 +310,15 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
                         this.getTarget().getBlockPos().getZ() - this.getBlockPos().getZ());
             }
             this.setYaw((float) Math.toDegrees(Math.atan2(-targetDir.x, targetDir.z)));
-            this.setVelocity(targetDir.multiply(1,0,1).normalize().multiply(1.0d - ((double)MathHelper.abs(this.chargeTimeout - (maxChargeCooldown() - chargeDuration()) - (chargeDuration() * 0.2f)) / chargeDuration())).add(0, this.getVelocity().y, 0));
+            this.setVelocity(targetDir.multiply(1,0,1).normalize().multiply(this.chargeSpeed()).add(0, this.getVelocity().y, 0));
         }
         else if (this.getEntityWorld().isClient()) {
-            this.setVelocity(this.getRotationVector().multiply(1,0,1).normalize().multiply(1.0d - ((double)MathHelper.abs(this.chargeTimeout - (maxChargeCooldown() - chargeDuration()) - (chargeDuration() * 0.2f)) / chargeDuration())).add(0, this.getVelocity().y, 0));
+            this.setVelocity(this.getRotationVector().multiply(1,0,1).normalize().multiply(this.chargeSpeed()).add(0, this.getVelocity().y, 0));
         }
 
         for(Entity entity : entities) {
-            if(entity != this.getOwner() && entity != this && !this.getPassengerList().contains(entity) && !this.getEntityWorld().isClient()) {
-                entity.damage((ServerWorld) this.getEntityWorld(), entity.getDamageSources().mobAttack(this), getAttackDamage());
+            if(this.getEntityWorld() instanceof ServerWorld world && this.canHit(entity)) {
+                entity.damage(world, entity.getDamageSources().mobAttack(this), getAttackDamage());
 
                 Vec3d velocity = this.getVelocity();
                 velocity = velocity.multiply(1.0, 0.0, 1.0);
@@ -337,6 +337,11 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         }
         this.getEntityWorld().addParticleClient(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 0, 0, 0);
         this.chargeAnimationState.startIfNotRunning(this.age);
+    }
+
+    // Fastest at four fifths of the charge
+    private double chargeSpeed() {
+        return 1.0d - (double)MathHelper.abs(chargeDuration() * 0.8f - this.chargeTicks) / chargeDuration();
     }
 
     @Override
@@ -360,18 +365,13 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
     }
 
     @Override
-    public void startJumping(int height) {
-        if(this.hasControllingPassenger() && !this.getControllingPassenger().isSprinting()) {
-            if(!this.isSitting()) {
-                this.jumping = true;
-                this.playJumpSound();
-            }
-            else {
-                this.setSitting(false);
-            }
+    protected void riderJump(int height) {
+        if(this.getControllingPassenger().isSprinting()) {
+            super.riderJump(height);
         }
         else {
-            super.startJumping(height);
+            this.jumping = true;
+            this.playJumpSound();
         }
     }
 
@@ -388,6 +388,11 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
+
+        // Every tick, so kids and a config reload are covered too
+        if(!this.isClientWorld()) {
+            this.dataTracker.set(MOUNTABLE, ServerConfigME.ENABLE_MOUNT_BROADHOOF_GOAT);
+        }
 
         if(this.isSitting()) {
             this.getNavigation().stop();
@@ -491,10 +496,6 @@ public class BroadhoofGoatEntity extends AbstractBeastEntity {
         this.setGoatVariant(color, pattern, horns);
 
         this.setHair(this.random.nextBoolean());
-
-        if(!this.getEntityWorld().isClient()) {
-            this.dataTracker.set(MOUNTABLE, ServerConfigME.ENABLE_MOUNT_BROADHOOF_GOAT);
-        }
 
         return super.initialize(world, difficulty, spawnReason, entityData);
     }

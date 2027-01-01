@@ -10,8 +10,6 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.chunk.Chunk;
 
 public class ProceduralStructures {
-    public static final int mapMultiplier = (int) Math.pow(2, MiddleEarthMapConfigs.MAP_ITERATION + MiddleEarthMapConfigs.PIXEL_WEIGHT - 2);
-
     public static void generateStructures(MapBasedCustomBiome biome, Chunk chunk, int x, int y, int z) {
         if(biome.getBiomeKey() == BiomeKeyRegistryME.NAN_CURUNIR || biome.getBiomeKey() == BiomeKeyRegistryME.ISENGARD  || biome.getBiomeKey() == BiomeKeyRegistryME.ISENGARD_HILL) {
             generateIsengard(chunk, x, y, z);
@@ -19,13 +17,13 @@ public class ProceduralStructures {
     }
 
     // region Isengard
-    public static final Vec2f centerOrthanc = new Vec2f(1402, 1464).multiply(mapMultiplier);
+    public static final Vec2f centerOrthanc = new Vec2f(1402, 1464).multiply(MiddleEarthMapConfigs.MAP_SCALE);
     private static final float radiusOrthanc = 12.12f;
     private static final float topRadiusOrthanc = 4.63f;
     private static final int bottomOrthanc = 72;
     private static final int topOrthanc = 224;
 
-    public static final float isengardRingRadius = 6.7f * mapMultiplier;
+    public static final float isengardRingRadius = 6.7f * MiddleEarthMapConfigs.MAP_SCALE;
     public static final float isengardRingThickness = 6;
     public static final float isengardRingHillThickness = 9;
     private static final float isengardWallsHeight = 12;
@@ -82,18 +80,6 @@ public class ProceduralStructures {
         Vec2f coordinates = new Vec2f(x, z);
         float distance = (float) Math.sqrt(centerOrthanc.distanceSquared(coordinates));
         return distance <= isengardRingRadius - isengardRingThickness;
-    }
-
-    public static float addRingHillsIsengard(int x, int z) {
-        Vec2f coordinates = new Vec2f(x, z);
-        float distance = (float) Math.sqrt(centerOrthanc.distanceSquared(coordinates));
-        if(distance < isengardRingRadius + isengardRingThickness + isengardRingHillThickness) { // Around Walls
-            if (distance > isengardRingRadius - isengardRingThickness - isengardRingHillThickness) {
-                float percentage = (isengardRingRadius - distance) / (isengardRingThickness + isengardRingHillThickness);
-                return (float) Math.pow(percentage, 0.7f);
-            }
-        }
-        return 0;
     }
     // endregion
 }

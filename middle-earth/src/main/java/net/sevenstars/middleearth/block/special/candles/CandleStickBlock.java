@@ -12,7 +12,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
-import net.minecraft.state.property.Properties;
 import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -51,19 +50,13 @@ public class CandleStickBlock extends AbstractLightableBlock {
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction[] var3 = ctx.getPlacementDirections();
-        int var4 = var3.length;
-
-        for(int var5 = 0; var5 < var4; ++var5) {
-            Direction direction = var3[var5];
-            if (direction.getAxis() == Direction.Axis.Y) {
-                BlockState blockState = this.getDefaultState().with(Properties.HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-                if(ctx.getSide() != Direction.UP) {
-                    blockState = blockState.with(ATTACHED, true);
-                }
-                if (blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos())) {
-                    return blockState;
-                }
+        for (Direction direction : ctx.getPlacementDirections()) {
+            if (direction == Direction.UP) continue;
+            boolean attached = direction != Direction.DOWN;
+            Direction facing = attached ? direction : ctx.getHorizontalPlayerFacing();
+            BlockState blockState = this.getDefaultState().with(HORIZONTAL_FACING, facing.getOpposite()).with(ATTACHED, attached);
+            if (blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos())) {
+                return blockState;
             }
         }
         return null;
@@ -84,7 +77,7 @@ public class CandleStickBlock extends AbstractLightableBlock {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient() && player.getAbilities().allowModifyWorld) {
+        if (!world.isClient() && player.canModifyBlocks()) {
             if(player.isInCreativeMode() && player.getMainHandStack().isEmpty()){
                 world.setBlockState(pos, state.cycle(LIT));
                 return ActionResult.SUCCESS;
@@ -97,7 +90,7 @@ public class CandleStickBlock extends AbstractLightableBlock {
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getMainHandStack();
-        if(itemStack.getItem() == this.asItem() && state.get(CANDLES) < 4) {
+        if(itemStack.getItem() == this.asItem() && state.get(CANDLES) < 4 && player.canModifyBlocks()) {
             stack.decrementUnlessCreative(1, player);
             world.setBlockState(pos, state.cycle(CANDLES));
             return ActionResult.CONSUME;
@@ -131,7 +124,7 @@ public class CandleStickBlock extends AbstractLightableBlock {
     }
 
     protected Direction attachedDirection(BlockState state) {
-        return state.get(ATTACHED) ? Direction.DOWN : Direction.UP;
+        return state.get(ATTACHED) ? state.get(HORIZONTAL_FACING) : Direction.UP;
     }
 
     @Override

@@ -66,7 +66,7 @@ public class ForgeBlock extends BlockWithEntity implements BlockEntityProvider {
         World world = ctx.getWorld();
         Direction direction = ctx.getHorizontalPlayerFacing().getOpposite();
 
-        return world.getBlockState(pos).canReplace(ctx) && world.getWorldBorder().contains(pos) ? (BlockState)this.getDefaultState().with(FACING, direction).with(PART, ForgePart.BOTTOM) : null;
+        return ctx.getBlockPos().getY() < world.getTopYInclusive() && world.getBlockState(pos).canReplace(ctx) && world.getWorldBorder().contains(pos) ? (BlockState)this.getDefaultState().with(FACING, direction).with(PART, ForgePart.BOTTOM) : null;
     }
 
     public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
