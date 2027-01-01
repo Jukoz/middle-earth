@@ -1,0 +1,13 @@
+{
+  "entity.wild-things.deer": "Олень",
+  "entity.wild-things.pheasant": "Фазан",
+  "entity.wild-things.snail": "Улитка",
+  "entity.wild-things.swan": "Лебедь",
+  "item.wild-things.cooked_swan": "Приготовленный лебедь",
+  "item.wild-things.deer_spawn_egg": "Яйцо призыва оленя",
+  "item.wild-things.pheasant_spawn_egg": "Яйцо призыва фазана",
+  "item.wild-things.raw_swan": "Сырой лебедь",
+  "item.wild-things.snail_spawn_egg": "Яйцо призыва улитки",
+  "item.wild-things.swan_feather": "Лебединое перо",
+  "item.wild-things.swan_spawn_egg": "Яйцо призыва лебедя"
+}
