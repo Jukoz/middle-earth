@@ -154,5 +154,10 @@
     "sounds": [
       "middle-earth:cave_troll/troll_slam"
     ]
+  },
+  "region_entered": {
+    "sounds": [
+      "middle-earth:region/region_entered"
+    ]
   }
 }

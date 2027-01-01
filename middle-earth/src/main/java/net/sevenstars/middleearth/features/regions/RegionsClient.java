@@ -10,6 +10,7 @@ import net.sevenstars.middleearth.features.titles.TitleDivider;
 import net.sevenstars.middleearth.features.titles.TitleMessage;
 import net.sevenstars.middleearth.features.titles.TitleMessagesClient;
 import net.sevenstars.middleearth.features.titles.TitleTheme;
+import net.sevenstars.middleearth.sound.SoundsME;
 import org.jetbrains.annotations.Nullable;
 
 public class RegionsClient implements ClientFeature {
@@ -56,6 +57,6 @@ public class RegionsClient implements ClientFeature {
         current = region;
         if(ClientConfigME.ENABLE_REGION_TITLES)
             TitleMessagesClient.show(new TitleMessage(Text.translatable(region.nameKey()), Text.translatable(region.subtitleKey()),
-                    TitleDivider.CLASSIC, TitleTheme.of(region.disposition())));
+                    TitleDivider.CLASSIC, TitleTheme.of(region.disposition())), SoundsME.REGION_ENTERED);
     }
 }
