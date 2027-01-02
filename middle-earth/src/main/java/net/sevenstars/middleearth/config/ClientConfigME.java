@@ -12,7 +12,7 @@ public class ClientConfigME {
 
     /**Should you see the map overlay button in the middle-earth map gui**/
     public static boolean ENABLE_MAP_OVERLAY;
-    /**Should a title show the name of the region you enter**/
+    /**Should a title show the name of the region you enter, with a sound**/
     public static boolean ENABLE_REGION_TITLES;
     /**Should you see the experimental npc visuals, or use the simplified version**/
     public static boolean ENABLE_SIMPLIFIED_CHARACTER_RENDERING;

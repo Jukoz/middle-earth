@@ -36,6 +36,8 @@ public class SoundsME {
     public static SoundEvent CAVE_TROLL_STEP = registerSoundEvent("cave_troll_step");
     public static SoundEvent TROLL_SLAM = registerSoundEvent("troll_slam");
 
+    public static SoundEvent REGION_ENTERED = registerSoundEvent("region_entered");
+
     private static SoundEvent registerSoundEvent(String name) {
         Identifier id = Identifier.of(MiddleEarth.MOD_ID, name);
         return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));

@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
 import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
@@ -26,6 +27,13 @@ public class TitleMessagesClient implements ClientFeature {
     // Plays after any title already showing or queued
     public static void show(TitleMessage message) {
         QUEUED.add(message);
+    }
+
+    // Whether it is showing or still queued
+    public static void remove(TitleMessage message) {
+        QUEUED.remove(message);
+        if(message.equals(shown))
+            shown = null;
     }
 
     @Override
@@ -50,6 +58,8 @@ public class TitleMessagesClient implements ClientFeature {
         if(shown == null && client.currentScreen == null && !QUEUED.isEmpty()) {
             shown = QUEUED.poll();
             age = 0;
+            // UI sounds would play on while the game is paused
+            client.getSoundManager().play(PositionedSoundInstance.ambient(shown.sound()));
         }
     }
 
