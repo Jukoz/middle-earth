@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.mixin;
 
 import net.sevenstars.middleearth.MiddleEarth;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.RepairItemRecipe;
 import net.minecraft.registry.RegistryKeys;
@@ -21,11 +20,9 @@ public class RepairItemRecipeMixin {
                 && first.getCount() == 1
                 && second.getCount() == 1
 
-                && first.contains(DataComponentTypes.MAX_DAMAGE)
-                && second.contains(DataComponentTypes.MAX_DAMAGE)
-
-                && first.contains(DataComponentTypes.DAMAGE)
-                && second.contains(DataComponentTypes.DAMAGE)
+                // Vanilla would merge unbreakable tools too, and waste one
+                && first.isDamageable()
+                && second.isDamageable()
 
                 && !first.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "anvil_items")))
                 && !second.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "anvil_items")))
