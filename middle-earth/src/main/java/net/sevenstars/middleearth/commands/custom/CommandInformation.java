@@ -37,21 +37,20 @@ public class CommandInformation {
         Race race = PlayerDataService.getPlayerRace(player);
         if(race != null)
             source.sendMessage(info("race", race.getFullName()));
-        else if(target.named())
+        else
             sendWarning(source, target, "race.get.fail");
 
         Faction faction = PlayerDataService.getPlayerFaction(player);
         if(faction != null)
             source.sendMessage(info("faction", faction.getFullName()));
-        else if(target.named())
+        else
             sendWarning(source, target, "get.faction.no_faction");
-
-        if(target.named())
-            return 1;
 
         SpawnData spawnData = PlayerDataService.getPlayerSpawnData(player);
         if(spawnData != null)
             source.sendMessage(info("spawn", spawnData.getFullName()));
+        else
+            sendWarning(source, target, "get.spawn.middle_earth.no_spawn");
 
         BlockPos origin = PlayerDataService.getOrigin(player);
         if(origin != null)
