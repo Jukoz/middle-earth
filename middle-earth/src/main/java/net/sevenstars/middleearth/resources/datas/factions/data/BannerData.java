@@ -98,7 +98,7 @@ public class BannerData {
     public List<BannerPatternWithColor> getBannerPatternsWithColors(World world){
         List<BannerPatternWithColor> patterns = new ArrayList<>();
         for(int i = 0; i < bannerPatternWithColors.size(); i++){
-            BannerPattern pattern = world.getRegistryManager().getOptional(RegistryKeys.BANNER_PATTERN).get().get(bannerPatternWithColors.get(i).id);
+            BannerPattern pattern = world.getRegistryManager().getOrThrow(RegistryKeys.BANNER_PATTERN).get(bannerPatternWithColors.get(i).id);
             if(pattern == null){
                 continue;
             }

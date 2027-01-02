@@ -2,9 +2,7 @@ package net.sevenstars.middleearth.commands.custom;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.PosArgument;
 import net.minecraft.command.argument.Vec3ArgumentType;
 import net.minecraft.server.command.CommandManager;
@@ -13,10 +11,11 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.sevenstars.middleearth.commands.CommandTarget;
 import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 
 public class CommandDimensionTeleport {
     private static final String TP = "tp";
@@ -24,17 +23,17 @@ public class CommandDimensionTeleport {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // No -others node, this always names a player
         CommandUtils.afterPlayer(dispatcher, TP, CommandManager.argument(LOCATION, Vec3ArgumentType.vec3())
-                .executes(CommandDimensionTeleport::run), PermissionsME.command(TP, LOCATION));
+                .executes(CommandUtils.forPlayer(CommandUtils.ifAlive(CommandDimensionTeleport::run))), PermissionsME.command(TP, LOCATION));
     }
 
-    public static int run(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+    public static int run(CommandContext<ServerCommandSource> context, CommandTarget target) {
         PosArgument posArgument = Vec3ArgumentType.getPosArgument(context, LOCATION);
         BlockPos coordinates = posArgument.toAbsoluteBlockPos(context.getSource());
 
-        ServerPlayerEntity targettedPlayer = EntityArgumentType.getPlayer(context, CommandUtils.PLAYER);
+        ServerPlayerEntity targettedPlayer = target.player();
 
-        DimensionRegistryME.teleportPlayerToMe(targettedPlayer, coordinates.toCenterPos());
-        DimensionRegistryME.setRespawnPoint(targettedPlayer, coordinates);
+        PlayerTravel.teleportPlayerToMe(targettedPlayer, coordinates.toCenterPos());
+        PlayerTravel.setRespawnPoint(targettedPlayer, coordinates);
         MutableText sourceText = Text.translatable("commands.teleport.success.location.single", targettedPlayer.getName(), coordinates.getX(), coordinates.getY(), coordinates.getZ());
         context.getSource().sendMessage(sourceText.withColor(ColorsME.SUCCESS.color));
         return 1;

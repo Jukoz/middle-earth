@@ -65,13 +65,13 @@ public class PlayableNpcPreviewWidget extends CustomWidget {
             setCurrentButton(false);
         };
 
-        leftButton = ButtonWidget.builder(Text.of("left_button"), leftButtonAction).build();
+        leftButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.turn_left"), leftButtonAction).build();
         leftButton.setDimensions(14, 9);
 
-        resetButton = ButtonWidget.builder(Text.of("reset_button"), resetButtonAction).build();
+        resetButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.reset_view"), resetButtonAction).build();
         resetButton.setDimensions(6,6);
 
-        rightButton = ButtonWidget.builder(Text.of("right_button"), rightButtonAction).build();
+        rightButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.turn_right"), rightButtonAction).build();
         rightButton.setDimensions(14, 9);
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.entity.EntityCollisionHandler;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
@@ -24,7 +25,6 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
-import net.sevenstars.middleearth.entity.EntitiesME;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -49,6 +49,9 @@ public class ShelobiteLarvaEggHangingBlock extends AbstractShelobiteLarvaEgg {
     protected boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
         if (Objects.requireNonNull(state.get(BLOCK_HALF)) == BlockHalf.BOTTOM) {
             return isHalf(world.getBlockState(pos.up()), BlockHalf.TOP);
+        }
+        if (world.isOutOfHeightLimit(pos.down())) {
+            return false;
         }
         BlockState below = world.getBlockState(pos.down());
         return Block.sideCoversSmallSquare(world, pos.up(), Direction.DOWN) && !world.isWater(pos) && (below.isAir() || isHalf(below, BlockHalf.BOTTOM));
@@ -104,7 +107,7 @@ public class ShelobiteLarvaEggHangingBlock extends AbstractShelobiteLarvaEgg {
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         super.onEntityCollision(state, world, pos, entity, handler, bl);
-        if (entity.getType() != EntitiesME.SHELOBITE_SCUTTLER && state.get(BLOCK_HALF) == BlockHalf.BOTTOM){
+        if (!entity.getType().isIn(EntityTypeTags.ARTHROPOD) && state.get(BLOCK_HALF) == BlockHalf.BOTTOM){
             breakEgg(world, pos, state);
         }
     }

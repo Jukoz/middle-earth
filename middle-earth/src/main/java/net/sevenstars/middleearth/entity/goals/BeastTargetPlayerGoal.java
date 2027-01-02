@@ -22,6 +22,6 @@ public class BeastTargetPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
         if(mob.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL || mob.isTame() || player == mob.getOwner()) {
             return false;
         }
-        return PlayerDataService.getPlayerDisposition(player, player.getEntityWorld()) != mob.getDisposition();
+        return PlayerDataService.getPlayerDisposition(player) != mob.getDisposition();
     }
 }

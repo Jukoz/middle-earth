@@ -1,0 +1,7 @@
+{
+  "values": [
+    { "id": "minecraft:unbreaking", "required": false },
+    { "id": "minecraft:lure", "required": false },
+    { "id": "minecraft:luck_of_the_sea", "required": false }
+  ]
+}

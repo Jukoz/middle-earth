@@ -33,7 +33,13 @@ public abstract class AbstractLightableBlock extends Block {
             world.setBlockState(pos, state.with(LIT, false), Block.NOTIFY_ALL);
             world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.5F, 1.0F);
             world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
-        } else if (!state.get(LIT) && (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH))) {
+        } else {
+            tryLight(world, state, pos, itemStack);
+        }
+    }
+
+    public static void tryLight(World world, BlockState state, BlockPos pos, ItemStack tool) {
+        if (!state.get(LIT) && (tool.isOf(Items.FLINT_AND_STEEL) || tool.isOf(Items.TORCH))) {
             world.setBlockState(pos, state.with(LIT, true), Block.NOTIFY_ALL);
             world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.5F, 1.0F);
         }

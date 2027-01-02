@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.cooking.block.plate;
 
 import net.sevenstars.middleearth.features.cooking.CookingBlockEntities;
+import net.sevenstars.middleearth.utils.ItemUtil;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.block.Block;
@@ -136,7 +137,7 @@ public class PlateBlockEntity extends BlockEntity implements SingleStackInventor
 
     @Override
     public boolean canTransferTo(Inventory hopperInventory, int slot, ItemStack stack) {
-        return hopperInventory.containsAny(ItemStack::isEmpty);
+        return ItemUtil.hasRoomForOne(hopperInventory, stack);
     }
 
     public void generateItem(ServerWorld world) {

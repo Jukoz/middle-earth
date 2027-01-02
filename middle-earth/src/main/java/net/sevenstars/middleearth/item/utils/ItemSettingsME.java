@@ -51,6 +51,12 @@ public interface ItemSettingsME {
                 .add(EntityAttributes.ENTITY_INTERACTION_RANGE, new EntityAttributeModifier(ENTITY_INTERACTION_RANGE_MODIFIER_ID, (double)attackRange, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND).build();
     }
 
+    static AttributeModifiersComponent createAttackSpeedModifiers(double attackSpeed) {
+        return AttributeModifiersComponent.builder()
+                .add(EntityAttributes.ATTACK_SPEED, new EntityAttributeModifier(Item.BASE_ATTACK_SPEED_MODIFIER_ID, attackSpeed, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND)
+                .build();
+    }
+
     static Item.Settings horseArmor(ArmorMaterial material) {
         return new Item.Settings().horseArmor(material).maxCount(1);
     }

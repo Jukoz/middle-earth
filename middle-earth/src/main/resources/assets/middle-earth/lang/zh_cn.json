@@ -15276,8 +15276,6 @@
   "tooltip.middle-earth.forge_output_mode5": "3 金属锭",
   "tooltip.middle-earth.forge_output_mode_await": "选择一种铸件",
 
-  "tooltip.middle-earth.anvil_hammer": "主手持锻造锤",
-  "tooltip.middle-earth.anvil_hammer_2": "左键击打铁砧为金属塑形",
   "tooltip.middle-earth.forge_mode_switch_alloying": "点击以切换至加热模式",
   "tooltip.middle-earth.forge_mode_switch_heating": "点击以切换至冶金模式",
   "tooltip.middle-earth.ingots_number": "金属锭",
@@ -15441,7 +15439,6 @@
   "ui.middle-earth.structure_manager.button_spawn_all": "全部生成",
   "ui.middle-earth.search.label": "搜索……",
   "ui.middle-earth.search.toggle_button": "开关搜索栏",
-  "ui.middle-earth.search.screen_click_button": "点击屏幕按钮",
 
   "__COMMENT__": "杂项组件 - widget",
   "widget.middle-earth.spawn_tooltip_title": "重生点",

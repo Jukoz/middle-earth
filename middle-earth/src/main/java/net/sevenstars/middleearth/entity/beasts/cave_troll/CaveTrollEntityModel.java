@@ -21,6 +21,7 @@ public class CaveTrollEntityModel extends EntityModel<CaveTrollEntityRenderState
     private final ModelPart rightArm;
     private final ModelPart leftArm;
     private final ModelPart upperBody;
+    private final ModelPart bodyNoLimbs;
     private final ModelPart rootChild;
     private final ModelPart chain;
 
@@ -31,7 +32,8 @@ public class CaveTrollEntityModel extends EntityModel<CaveTrollEntityRenderState
         upperBody = rootChild.getChild("body_no_legs");
         rightArm = upperBody.getChild("ArmRight");
         leftArm = upperBody.getChild("ArmLeft");
-        chain = upperBody.getChild("body_no_limbs").getChild("Head").getChild("chain");
+        bodyNoLimbs = upperBody.getChild("body_no_limbs");
+        chain = bodyNoLimbs.getChild("Head").getChild("chain");
 
         walkingAnimation = CaveTrollAnimations.PASSIVE_WALK.createAnimation(root);
         chaseAnimation = CaveTrollAnimations.RUN.createAnimation(root);
@@ -177,9 +179,18 @@ public class CaveTrollEntityModel extends EntityModel<CaveTrollEntityRenderState
     }
 
     public void setArmAngle(MatrixStack matrices) {
+        this.applyUpperBodyTransform(matrices);
+        this.rightArm.applyTransform(matrices);
+    }
+
+    public void applyBodyTransform(MatrixStack matrices) {
+        this.applyUpperBodyTransform(matrices);
+        this.bodyNoLimbs.applyTransform(matrices);
+    }
+
+    private void applyUpperBodyTransform(MatrixStack matrices) {
         this.getRootPart().applyTransform(matrices);
         this.rootChild.applyTransform(matrices);
         this.upperBody.applyTransform(matrices);
-        this.rightArm.applyTransform(matrices);
     }
 }

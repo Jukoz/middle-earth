@@ -47,7 +47,7 @@ public class CommandRace {
     }
 
     private static int getRace(CommandContext<ServerCommandSource> context, CommandTarget target) {
-        Race race = PlayerDataService.getPlayerRace(target.player(), target.player().getEntityWorld());
+        Race race = PlayerDataService.getPlayerRace(target.player());
         if(race == null)
             return sendWarning(context.getSource(), target, "race.get.fail");
         return sendSuccess(context.getSource(), target, "race.get.success", coloredName(race));

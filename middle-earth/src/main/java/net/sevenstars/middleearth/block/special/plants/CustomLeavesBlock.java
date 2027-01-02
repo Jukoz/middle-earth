@@ -24,6 +24,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 import net.sevenstars.middleearth.block.registration.NatureBlockRegistryME;
 import net.sevenstars.middleearth.features.building.WoodBlockSetRegistryME;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -43,47 +44,70 @@ public class CustomLeavesBlock extends TintedParticleLeavesBlock {
         world.setBlockState(pos, updateDistanceFromLogs(state, world, pos), Block.NOTIFY_ALL);
     }
 
-    // Tree generation only links leaves through their six faces, so fronds that touch diagonally start out
-    // marked as cut off. Check the 26 neighbours before letting such a leaf decay.
+    @Override
+    protected boolean hasRandomTicks(BlockState state) {
+        return !state.get(PERSISTENT);
+    }
+
+    // Tree generation and block updates only go through the six faces, so the stored distance of leaves that
+    // touch diagonally can be wrong either way
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (!state.get(PERSISTENT) && state.get(DISTANCE) == 7) {
-            int distance = findDistanceFromLogs(world, pos);
-            if (distance < 7) {
-                world.setBlockState(pos, state.with(DISTANCE, distance), Block.NOTIFY_ALL);
-                return;
-            }
+        if (leadsToLog(state, world, pos)) return;
+
+        BlockState updated = state.with(DISTANCE, findDistanceFromLogs(world, pos));
+        if (shouldDecay(updated)) {
+            super.randomTick(updated, world, pos, random);
+        } else {
+            world.setBlockState(pos, updated, Block.NOTIFY_ALL);
         }
-        super.randomTick(state, world, pos, random);
+    }
+
+    // Follows the stored distances down to a log, much cheaper than the full search
+    private static boolean leadsToLog(BlockState state, ServerWorld world, BlockPos start) {
+        if (state.get(DISTANCE) == MAX_DISTANCE) return false;
+
+        BlockPos pos = start;
+        for (int distance = state.get(DISTANCE) - 1; distance >= 0; distance--) {
+            pos = findNeighborAtDistance(world, pos, distance);
+            if (pos == null) return false;
+        }
+        return true;
+    }
+
+    private static Iterable<BlockPos> neighbors(BlockPos pos) {
+        return BlockPos.iterate(pos.add(-1, -1, -1), pos.add(1, 1, 1));
+    }
+
+    @Nullable
+    private static BlockPos findNeighborAtDistance(ServerWorld world, BlockPos pos, int distance) {
+        for (BlockPos neighbor : neighbors(pos)) {
+            if (getDistanceFromLog(world.getBlockState(neighbor)) == distance) return neighbor.toImmutable();
+        }
+        return null;
     }
 
     private static int findDistanceFromLogs(ServerWorld world, BlockPos start) {
         Set<BlockPos> visited = new HashSet<>();
         List<BlockPos> frontier = List.of(start);
         visited.add(start);
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-        for (int distance = 1; distance < 7 && !frontier.isEmpty(); distance++) {
+        for (int distance = 1; distance < MAX_DISTANCE && !frontier.isEmpty(); distance++) {
             List<BlockPos> next = new ArrayList<>();
             for (BlockPos pos : frontier) {
-                for (int x = -1; x <= 1; x++) {
-                    for (int y = -1; y <= 1; y++) {
-                        for (int z = -1; z <= 1; z++) {
-                            mutable.set(pos, x, y, z);
-                            if (visited.contains(mutable)) continue;
-                            BlockState neighbor = world.getBlockState(mutable);
-                            if (neighbor.isIn(BlockTags.LOGS)) return distance;
-                            if (neighbor.getBlock() instanceof LeavesBlock) {
-                                BlockPos immutable = mutable.toImmutable();
-                                visited.add(immutable);
-                                next.add(immutable);
-                            }
-                        }
+                for (BlockPos neighbor : neighbors(pos)) {
+                    if (visited.contains(neighbor)) continue;
+                    BlockState neighborState = world.getBlockState(neighbor);
+                    if (neighborState.isIn(BlockTags.LOGS)) return distance;
+                    if (neighborState.getBlock() instanceof LeavesBlock) {
+                        BlockPos immutable = neighbor.toImmutable();
+                        visited.add(immutable);
+                        next.add(immutable);
                     }
                 }
             }
             frontier = next;
         }
-        return 7;
+        return MAX_DISTANCE;
     }
 
     @Override
@@ -99,24 +123,18 @@ public class CustomLeavesBlock extends TintedParticleLeavesBlock {
     }
 
     private static BlockState updateDistanceFromLogs(BlockState state, WorldAccess world, BlockPos pos) {
-        int i = 7;
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-        for(int x = -1; x <= 1; x++) {
-            for(int y = -1; y <= 1; y++) {
-                for(int z = -1; z <= 1; z++) {
-                    if(x == 0 && y == 0 && z == 0) continue;
-                    mutable.set(pos, x, y, z);
-                    i = Math.min(i, getDistanceFromLog(world.getBlockState(mutable)) + 1);
-                    if (i == 1) break;
-                }
-            }
+        int i = MAX_DISTANCE;
+        for (BlockPos neighbor : neighbors(pos)) {
+            if (neighbor.equals(pos)) continue;
+            i = Math.min(i, getDistanceFromLog(world.getBlockState(neighbor)) + 1);
+            if (i == 1) break;
         }
 
         return state.with(DISTANCE, i);
     }
 
     private static int getDistanceFromLog(BlockState state) {
-        return LeavesBlock.getOptionalDistanceFromLog(state).orElse(7);
+        return LeavesBlock.getOptionalDistanceFromLog(state).orElse(MAX_DISTANCE);
     }
 
     @Override

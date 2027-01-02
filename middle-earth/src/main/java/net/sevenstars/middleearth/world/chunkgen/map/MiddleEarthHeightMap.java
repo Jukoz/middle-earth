@@ -53,31 +53,32 @@ public class MiddleEarthHeightMap {
         return noiseSeed;
     }
 
+    // An int sum would wrap at large seeds
+    public static double toNoise(int coordinate) {
+        return (double) coordinate + noiseSeed;
+    }
+
     private static float getImageHeight(int xWorld, int zWorld) {
         Color color = MAP_RUNTIME.getHeight(xWorld, zWorld);
+        float blue = color.getBlue();
+        float height = color.getRed();
 
-        if(color != null) {
-            float blue = color.getBlue();
-            float height = color.getRed();
-
-            if(blue > 0) { // Water carver
-                float percentage = (WATER_MAX - blue) / WATER_MAX;
-                percentage = Math.max(0, Math.min(1, percentage));
-                height *= percentage;
-                height -= blue * WATER_MULTIPLIER;
-            }
-            return height;
+        if(blue > 0) { // Water carver
+            float percentage = (WATER_MAX - blue) / WATER_MAX;
+            percentage = Math.max(0, Math.min(1, percentage));
+            height *= percentage;
+            height -= blue * WATER_MULTIPLIER;
         }
-        return MapBasedBiomePool.defaultBiome.getHeight() * 2.0f;
+        return height;
     }
 
     public static double getPerlinHeight(int x, int z) {
-        x += getNoiseSeed();
-        z += getNoiseSeed();
-        double perlin = 1 * BlendedNoise.noise((double) x / PERLIN_STRETCH_X,(double) z / PERLIN_STRETCH_Y);
-        perlin += 0.5f * BlendedNoise.noise((double) x * 2 / PERLIN_STRETCH_X,(double) z * 2 / PERLIN_STRETCH_Y);
-        perlin += 0.25f * BlendedNoise.noise((double) x * 4 / PERLIN_STRETCH_X,(double) z * 4 / PERLIN_STRETCH_Y);
-        perlin += 0.125f * BlendedNoise.noise((double) x * 8 / PERLIN_STRETCH_X,(double) z * 8 / PERLIN_STRETCH_Y);
+        double noiseX = toNoise(x);
+        double noiseZ = toNoise(z);
+        double perlin = 1 * BlendedNoise.noise(noiseX / PERLIN_STRETCH_X, noiseZ / PERLIN_STRETCH_Y);
+        perlin += 0.5f * BlendedNoise.noise(noiseX * 2 / PERLIN_STRETCH_X, noiseZ * 2 / PERLIN_STRETCH_Y);
+        perlin += 0.25f * BlendedNoise.noise(noiseX * 4 / PERLIN_STRETCH_X, noiseZ * 4 / PERLIN_STRETCH_Y);
+        perlin += 0.125f * BlendedNoise.noise(noiseX * 8 / PERLIN_STRETCH_X, noiseZ * 8 / PERLIN_STRETCH_Y);
 
         perlin = perlin / (1 + 0.5f + 0.25f + 0.125f);
         perlin *= PERLIN_HEIGHT_RANGE;

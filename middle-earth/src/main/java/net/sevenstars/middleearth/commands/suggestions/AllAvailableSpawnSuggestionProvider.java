@@ -1,74 +1,54 @@
 package net.sevenstars.middleearth.commands.suggestions;
 
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
+import net.sevenstars.middleearth.commands.CommandUtils;
+import net.sevenstars.middleearth.commands.custom.CommandFaction;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.resources.datas.factions.Faction;
 import net.sevenstars.middleearth.resources.datas.factions.FactionLookup;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
-import net.sevenstars.middleearth.resources.datas.factions.data.SpawnDataHandler;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class AllAvailableSpawnSuggestionProvider implements SuggestionProvider<ServerCommandSource> {
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<ServerCommandSource> context, SuggestionsBuilder builder) {
-        try {
-            List<Identifier> candidates = null;
-            candidates = getAllSpawns(context);
-            return SuggestionUtil.getCorrespondingIdentifiers(candidates, builder);
-        } catch (FactionIdentifierException e) {
-            throw new RuntimeException(e);
-        }
+    public CompletableFuture<Suggestions> getSuggestions(CommandContext<ServerCommandSource> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+        return SuggestionUtil.getCorrespondingIdentifiers(getAllSpawns(context), builder);
     }
 
-    private static List<Identifier> getAllSpawns(CommandContext<ServerCommandSource> context) throws FactionIdentifierException {
-        ServerPlayerEntity targettedPlayer = null; // Null for command blocks
-        try {
-            targettedPlayer = EntityArgumentType.getPlayer(context, "player");  // Targeted player when the argument is there
-        } catch (Exception e){ // There is no player argument in the command
-            if(context.getSource().isExecutedByPlayer()){
-                targettedPlayer = context.getSource().getPlayer(); // Source player when no player argument
+    private static List<Identifier> getAllSpawns(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        Faction faction = null;
+        if(CommandUtils.hasArgument(context, CommandFaction.FACTION_ID)) {
+            try {
+                faction = FactionLookup.getFactionById(context.getSource().getWorld(), IdentifierArgumentType.getIdentifier(context, CommandFaction.FACTION_ID));
+            } catch (FactionIdentifierException e) {
+                return List.of();
             }
+        } else {
+            ServerPlayerEntity player = CommandUtils.hasArgument(context, CommandUtils.PLAYER)
+                    ? EntityArgumentType.getPlayer(context, CommandUtils.PLAYER)
+                    : context.getSource().getPlayer(); // Null for command blocks
+            if(player != null)
+                faction = PlayerDataService.getPlayerFaction(player);
         }
 
-        Faction currentSelectedFaction = null; // Null by default
-        try {
-            Identifier factionId = context.getArgument("faction_id", Identifier.class);
-            currentSelectedFaction = FactionLookup.getFactionById(context.getSource().getWorld(), factionId);
-
-        } catch (Exception e){ // There is no player argument in the command
-            if(targettedPlayer != null){
-                currentSelectedFaction = PlayerDataService.getPlayerFaction(targettedPlayer, targettedPlayer.getEntityWorld());
-            }
-        }
-        List<Identifier> candidates = new ArrayList<>();
-
-        if(currentSelectedFaction != null) {
-            List<SpawnData> spawns = FactionLookup.getSpawns(context.getSource().getWorld(), currentSelectedFaction);
-            if(!spawns.isEmpty()){
-                spawns.forEach(spawn -> candidates.add(spawn.getIdentifier()));
-                return candidates;
-            }
+        if(faction != null) {
+            return FactionLookup.getSpawns(context.getSource().getWorld(), faction).stream()
+                    .map(SpawnData::getIdentifier).toList();
         }
 
         // Return all faction spawns
-        List<Faction> allFactions = FactionLookup.getAllJoinableFaction(context.getSource().getWorld());
-        for(Faction faction : allFactions){
-            SpawnDataHandler spawnDataHandler = faction.getSpawnData();
-            if(spawnDataHandler != null){
-                candidates.addAll(spawnDataHandler.getAllSpawnIdentifiers());
-            }
-        }
-        return candidates;
+        return SuggestionUtil.getSpawnIds(FactionLookup.getAllJoinableFaction(context.getSource().getWorld()));
     }
 }

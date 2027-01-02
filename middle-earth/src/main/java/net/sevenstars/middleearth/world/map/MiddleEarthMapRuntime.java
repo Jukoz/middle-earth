@@ -111,8 +111,6 @@ public class MiddleEarthMapRuntime {
         if(!middleEarthMapUtils.isWorldCoordinateInBorder(posX, posZ)) return MapBasedBiomePool.defaultBiome;
 
         MiddleEarthMapRegion region = getRegionToUse(middleEarthMapUtils.getRegionByWorldCoordinate(posX, posZ));
-        if(region == null) return MapBasedBiomePool.defaultBiome;
-
         return region.getBiome(getImageCoordinates(posX, posZ));
     }
 
@@ -123,8 +121,6 @@ public class MiddleEarthMapRuntime {
         }
 
         MiddleEarthMapRegion region = getRegionToUse(middleEarthMapUtils.getRegionByWorldCoordinate(posX, posZ));
-        if(region == null) return OUT_OF_BORDER_COLOR;
-
         Vector2i coords = getImageCoordinates(posX, posZ);
         return region.getHeightColor(coords);
     }

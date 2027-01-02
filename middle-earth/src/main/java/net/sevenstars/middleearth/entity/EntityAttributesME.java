@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.entity;
 
 import net.minecraft.entity.attribute.ClampedEntityAttribute;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -21,6 +22,8 @@ public class EntityAttributesME {
     }
 
     public static void register() {
+        // The race tooltip reads it on the client
+        EntityAttributes.ATTACK_DAMAGE.value().setTracked(true);
         MiddleEarth.LOGGER.logDebugMsg("Registering Mod attributes");
     }
 

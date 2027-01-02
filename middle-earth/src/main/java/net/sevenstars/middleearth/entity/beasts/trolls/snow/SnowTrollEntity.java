@@ -13,6 +13,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import net.sevenstars.middleearth.entity.goals.BeastActiveTargetGoal;
+import net.sevenstars.middleearth.entity.goals.BeastRevengeGoal;
 import net.sevenstars.middleearth.entity.goals.ChargeAttackGoal;
 import net.sevenstars.middleearth.entity.goals.TrollSmashGoal;
 import net.sevenstars.middleearth.entity.goals.TargetPlayerGoal;
@@ -44,11 +45,16 @@ public class SnowTrollEntity extends BoulderTrollEntity {
         this.goalSelector.add(4, new WanderAroundFarGoal(this, 1.0));
         this.goalSelector.add(5, new LookAtEntityGoal(this, PlayerEntity.class, 6.0f));
         this.goalSelector.add(6, new LookAroundGoal(this));
-        this.targetSelector.add(1, new RevengeGoal(this, new Class[0]));
+        this.targetSelector.add(1, new BeastRevengeGoal(this));
         this.targetSelector.add(2, new TargetPlayerGoal(this));
         this.targetSelector.add(4, new BeastActiveTargetGoal<>(this, NpcEntity.class, true));
         this.targetSelector.add(5, new BeastActiveTargetGoal<>(this, AnimalEntity.class, true,
                 (target, world) -> !(target instanceof AbstractBeastEntity beast && beast.getDisposition() == this.getDisposition())));
+    }
+
+    @Override
+    protected int throwDuration() {
+        return 70;
     }
 
     @Override

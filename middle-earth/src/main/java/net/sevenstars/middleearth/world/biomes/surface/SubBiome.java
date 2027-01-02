@@ -61,11 +61,11 @@ public class SubBiome {
     }
 
     public double getNoise(int x, int z) {
-        x += MiddleEarthHeightMap.getNoiseSeed();
-        z += MiddleEarthHeightMap.getNoiseSeed();
+        double noiseX = MiddleEarthHeightMap.toNoise(x);
+        double noiseZ = MiddleEarthHeightMap.toNoise(z);
         float stretch = NOISE_STRETCH * frequency;
-        double perlin = 1 * BlendedNoise.noise((double) x / stretch, (double) z / stretch);
-        perlin += 0.5f * BlendedNoise.noise((double) x * 2 / stretch, (double) z * 2 / stretch);
+        double perlin = 1 * BlendedNoise.noise(noiseX / stretch, noiseZ / stretch);
+        perlin += 0.5f * BlendedNoise.noise(noiseX * 2 / stretch, noiseZ * 2 / stretch);
         perlin = perlin / (1 + 0.5f); // 2 octaves
         return perlin;
     }

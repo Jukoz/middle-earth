@@ -87,11 +87,6 @@ public class WargEntity extends AbstractBeastEntity {
     }
 
     @Override
-    public boolean canUseSlot(EquipmentSlot slot) {
-        return true;
-    }
-
-    @Override
     protected void initGoals() {
         this.goalSelector.add(1, new SwimGoal(this));
         this.goalSelector.add(3, new MeleeAttackGoal(this, 2, false));
@@ -101,7 +96,7 @@ public class WargEntity extends AbstractBeastEntity {
         this.goalSelector.add(7, new WanderAroundFarGoal(this, 0.5));
         this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 6.0f));
         this.goalSelector.add(9, new LookAroundGoal(this));
-        this.targetSelector.add(3, new BeastRevengeGoal(this, new Class[0]).setGroupRevenge());
+        this.targetSelector.add(3, new BeastRevengeGoal(this).setGroupRevenge());
         this.targetSelector.add(4, new BeastTargetPlayerGoal(this));
         this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, BroadhoofGoatEntity.class, true));
         this.targetSelector.add(10, new BeastActiveTargetGoal<>(this, GreatHornEntity.class, true));
@@ -147,19 +142,8 @@ public class WargEntity extends AbstractBeastEntity {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-
-        if(this.isCharging()) {
-            if(!chargeAnimationState.isRunning()) {
-                this.chargeAnimationState.start(this.age);
-            }
-
-            if(this.chargeTimeout <= maxChargeCooldown() - 10 && this.isOnGround()) {
-                this.setCharging(false);
-                this.setHasCharged(false);
-            }
-        }
+    protected boolean chargeEndsOnLanding() {
+        return true;
     }
 
     @Override
@@ -352,8 +336,7 @@ public class WargEntity extends AbstractBeastEntity {
 
     @Override
     public void chargeAttack() {
-        if(!this.hasCharged()) {
-            this.setHasCharged(true);
+        if(this.chargeTicks == 0) {
             if(!this.isTame() && !this.getEntityWorld().isClient()) {
                 if(targetDir == Vec3d.ZERO && this.getTarget() != null) {
                     targetDir = new Vec3d( this.getTarget().getBlockPos().getX() - this.getBlockPos().getX(),
@@ -363,7 +346,6 @@ public class WargEntity extends AbstractBeastEntity {
                 this.setVelocity(targetDir.multiply(1,0,1).normalize().add(0,0.6,0).multiply(0.7f));
             }
             else if (this.getEntityWorld().isClient()) {
-                this.setHasCharged(true);
                 this.setVelocity(this.getRotationVector().multiply(1,0,1).normalize().add(0,0.35,0).multiply(1.3f));
             }
         }
@@ -373,9 +355,8 @@ public class WargEntity extends AbstractBeastEntity {
 
         List<Entity> entities = this.getEntityWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2f, 0.0, 0.2f));
 
-        Entity owner = this.getOwner();
         for(Entity entity : entities) {
-            if((owner == null || entity.getUuid() != owner.getUuid()) && entity != this && !this.getPassengerList().contains(entity) && !((entity instanceof WargEntity) && !this.isTame())) {
+            if(this.canHit(entity)) {
                 if(getEntityWorld() instanceof ServerWorld serverWorld)
                     entity.damage(serverWorld, entity.getDamageSources().mobAttack(this), this.getAttackDamage());
 
@@ -388,9 +369,14 @@ public class WargEntity extends AbstractBeastEntity {
                 }
 
                 this.setCharging(false);
-                this.setHasCharged(false);
             }
         }
+    }
+
+    // Wild wargs do not hit each other
+    @Override
+    protected boolean canHit(Entity entity) {
+        return super.canHit(entity) && (this.isTame() || !(entity instanceof WargEntity));
     }
 
     @Override
@@ -422,14 +408,6 @@ public class WargEntity extends AbstractBeastEntity {
         return stack.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "warg_armor")));
     }
 
-    public boolean hasCharged() {
-        return hasCharged;
-    }
-
-    public void setHasCharged(boolean hasCharged) {
-        this.hasCharged = hasCharged;
-    }
-
     @Override
     public boolean isBondingItem(ItemStack itemStack) {
         return itemStack.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "warg_food")));
@@ -443,11 +421,6 @@ public class WargEntity extends AbstractBeastEntity {
     @Override
     public int maxChargeCooldown() {
         return 200;
-    }
-
-    @Override
-    public boolean canCarryChest() {
-        return false;
     }
 
     /* VARIANTS */

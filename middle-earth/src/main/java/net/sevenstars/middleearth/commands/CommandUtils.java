@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.commands;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -18,6 +19,7 @@ import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
@@ -25,15 +27,24 @@ import static net.minecraft.server.command.CommandManager.literal;
 public class CommandUtils {
     public static final String COMMAND_PLAYER_REPLACEMENT = "<p>";
     public static final String PLAYER = "player";
+    private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
 
     public static void sendAllCommands(ServerPlayerEntity player, List<String> commands){
         CommandManager commandManager =  player.getEntityWorld().getServer().getCommandManager();
         ServerCommandSource commandSource = player.getEntityWorld().getServer().getCommandSource();
 
+        String target = toArgument(player.getName().getString());
         for(String com : commands) {
-            com = com.replace(COMMAND_PLAYER_REPLACEMENT, player.getName().getString());
+            com = com.replace(COMMAND_PLAYER_REPLACEMENT, target);
             commandManager.parseAndExecute(commandSource, com);
         }
+    }
+
+    // Offline mode allows names like @a. Arguments for players refuse a UUID, so those names go in a selector
+    private static String toArgument(String name) {
+        if(PLAIN_NAME.matcher(name).matches())
+            return name;
+        return "@a[name=%s,limit=1]".formatted(StringArgumentType.escapeIfRequired(name));
     }
 
     // For a named player the key gets ".player" and their name comes first
@@ -71,6 +82,19 @@ public class CommandUtils {
         return 0;
     }
 
+    // side is client or server, each has its own config
+    public static Text configResult(String side, boolean reset, boolean succeeded) {
+        String key = "command.%s.config.%s.%s".formatted(MiddleEarth.MOD_ID, side, reset ? "reset" : "reload");
+        if (succeeded) {
+            return Text.translatable(key + ".success");
+        }
+        return Text.translatable(key + ".fail").withColor(ColorsME.ALERT.color);
+    }
+
+    public static boolean hasArgument(CommandContext<ServerCommandSource> context, String name) {
+        return context.getNodes().stream().anyMatch(node -> node.getNode().getName().equals(name));
+    }
+
     public interface PlayerAction {
         int run(CommandContext<ServerCommandSource> context, CommandTarget target) throws CommandSyntaxException;
     }
@@ -78,10 +102,18 @@ public class CommandUtils {
     // Runs for the PLAYER argument if the command has one, otherwise for whoever ran it
     public static Command<ServerCommandSource> forPlayer(PlayerAction action) {
         return context -> {
-            if(context.getNodes().stream().anyMatch(node -> node.getNode().getName().equals(PLAYER)))
+            if(hasArgument(context, PLAYER))
                 return action.run(context, new CommandTarget(EntityArgumentType.getPlayer(context, PLAYER), true));
-            ServerPlayerEntity player = context.getSource().getPlayer();
-            return player == null ? 0 : action.run(context, new CommandTarget(player, false));
+            return action.run(context, new CommandTarget(context.getSource().getPlayerOrThrow(), false));
+        };
+    }
+
+    // A teleport doesn't take anyone off the death screen
+    public static PlayerAction ifAlive(PlayerAction action) {
+        return (context, target) -> {
+            if(!target.player().isDead())
+                return action.run(context, target);
+            return sendWarning(context.getSource(), target, "teleport.dead");
         };
     }
 

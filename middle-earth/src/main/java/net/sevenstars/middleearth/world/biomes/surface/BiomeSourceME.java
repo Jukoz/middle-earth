@@ -50,10 +50,10 @@ public class BiomeSourceME extends BiomeSource {
     }
 
     private RegistryKey<Biome> getCaveBiome(int x, int z, BiomeData surfaceBiome) {
-        x += MiddleEarthHeightMap.getNoiseSeed();
-        z += MiddleEarthHeightMap.getNoiseSeed();
-        float temperature = (float) SimplexNoise.noise((double) x / CAVE_NOISE,  (double) z / CAVE_NOISE);
-        float humidity = (float) SimplexNoise.noise((double) (x + CAVE_OFFSET) / CAVE_NOISE, (double)(z + CAVE_OFFSET) / CAVE_NOISE);
+        double noiseX = MiddleEarthHeightMap.toNoise(x);
+        double noiseZ = MiddleEarthHeightMap.toNoise(z);
+        float temperature = (float) SimplexNoise.noise(noiseX / CAVE_NOISE, noiseZ / CAVE_NOISE);
+        float humidity = (float) SimplexNoise.noise((noiseX + CAVE_OFFSET) / CAVE_NOISE, (noiseZ + CAVE_OFFSET) / CAVE_NOISE);
         return CaveBiomesME.getBiome(new Vec2f(temperature, humidity), surfaceBiome);
     }
 

@@ -1,6 +1,7 @@
 package net.sevenstars.middleearth.features.titles;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
+import net.sevenstars.middleearth.features.titles.network.TitleMessagePacket;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -31,6 +33,7 @@ public class TitleMessagesClient implements ClientFeature {
         ClientTickEvents.END_CLIENT_TICK.register(TitleMessagesClient::tick);
         SpecialGuiElementRegistry.register(context -> new TitleElementRenderer(context.vertexConsumers()));
         HudElementRegistry.attachElementBefore(VanillaHudElements.TITLE_AND_SUBTITLE, MiddleEarth.id("title_message"), TitleMessagesClient::render);
+        ClientPlayNetworking.registerGlobalReceiver(TitleMessagePacket.ID, TitleMessagePacket::process);
     }
 
     private static void tick(MinecraftClient client) {

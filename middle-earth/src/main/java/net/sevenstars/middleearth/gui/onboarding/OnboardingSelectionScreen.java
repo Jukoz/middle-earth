@@ -16,10 +16,8 @@ import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.middleearth.network.packets.client2server.PacketTeleportToCurrentSpawn;
-import net.sevenstars.middleearth.resources.datas.attributes.AttributePoolElement;
 
 import java.awt.event.KeyEvent;
-import java.util.List;
 
 @Environment(EnvType.CLIENT)
 public class OnboardingSelectionScreen extends Screen {
@@ -31,16 +29,13 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
 
     private int mouseX;
     private int mouseY;
-    private final boolean canResetCharacter;
+    private final boolean canChooseFaction;
     private ClientPlayerEntity player;
     float currentDelay;
 
-    List<AttributePoolElement> playerAttributes;
-
-    public OnboardingSelectionScreen(float delay, boolean canResetCharacter, List<AttributePoolElement> playerAttributes) {
+    public OnboardingSelectionScreen(float delay, boolean canChooseFaction) {
         super(ONBOARDING_SELECTION_TITLE);
-        this.canResetCharacter = canResetCharacter;
-        this.playerAttributes = playerAttributes;
+        this.canChooseFaction = canChooseFaction;
         focusEnabled = false;
         currentDelay = delay;
     }
@@ -50,17 +45,17 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
         ButtonWidget.PressAction continueAsFaction = button -> {
             teleportPlayerToMiddleEarth();
         };
-        continueAsCharacterButton = ButtonWidget.builder(Text.of("continue_character"), continueAsFaction).build();
+        continueAsCharacterButton = ButtonWidget.builder(Text.translatable("ui.%s.continue_character".formatted(MiddleEarth.MOD_ID)), continueAsFaction).build();
         addDrawableChild(continueAsCharacterButton);
         if(currentDelay > 0)
             continueAsCharacterButton.active = false;
 
-        if(canResetCharacter){
+        if(canChooseFaction){
             ButtonWidget.PressAction resetCharacterAction = button -> {
-                var controller = new OnboardingFactionScreenController(this.player.getEntityWorld(), currentDelay, playerAttributes);
+                var controller = new OnboardingFactionScreenController(currentDelay);
                 controller.open();
             };
-            resetCharacterButton = ButtonWidget.builder(Text.of("reset_character"), resetCharacterAction).build();
+            resetCharacterButton = ButtonWidget.builder(Text.translatable("ui.%s.reset_character".formatted(MiddleEarth.MOD_ID)), resetCharacterAction).build();
             addDrawableChild(resetCharacterButton);
         }
     }
@@ -108,7 +103,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
                     startX, startY, 0, continueAsCharacterButton.isFocused() || isMouseOver(startX, panelSizeX, startY, panelSizeY) ? 19 : 0,
                     panelSizeX, panelSizeY, 256, 256);
 
-            Text continueText = Text.translatable("ui.%s.continue_character".formatted(MiddleEarth.MOD_ID));
+            Text continueText = continueAsCharacterButton.getMessage();
             context.drawText(textRenderer, continueText,
                     startX + (int)((panelSizeX - textRenderer.getWidth(continueText)) / 2f),
                     startY + (int) ((panelSizeY / 2f) - (textRenderer.fontHeight / 2f)) + 1,
@@ -130,7 +125,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
                     startY + 5, Colors.LIGHT_RED, true);
         }
 
-        if(canResetCharacter) {
+        if(canChooseFaction) {
 
             startY += panelSizeY + margin;
 
@@ -138,7 +133,7 @@ private static final Text ONBOARDING_SELECTION_TITLE = Text.translatable("ui.%s.
                     startX, startY,0, resetCharacterButton.isFocused() || isMouseOver(startX, panelSizeX, startY, panelSizeY) ? 19 : 0,
                     panelSizeX, panelSizeY, 256, 256);
 
-            Text resetText = Text.translatable("ui.%s.reset_character".formatted(MiddleEarth.MOD_ID));
+            Text resetText = resetCharacterButton.getMessage();
             context.drawText(textRenderer, resetText,
                     startX + (int) ((panelSizeX - textRenderer.getWidth(resetText)) / 2f),
                     startY + (int) ((panelSizeY / 2f) - (textRenderer.fontHeight / 2f)) + 1,

@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.gui.utils.widgets.map;
 
 import net.minecraft.client.gl.RenderPipelines;
 import net.sevenstars.middleearth.MiddleEarth;
+import net.sevenstars.middleearth.config.ClientConfigME;
 import net.sevenstars.middleearth.gui.utils.widgets.CustomWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.UiDirections;
 import net.sevenstars.middleearth.world.biomes.surface.MapBasedBiomePool;
@@ -130,7 +131,7 @@ public class MapWidget extends CustomWidget {
           computeForcedMovement();
         }
         drawMapTexture(context, startX, startY);
-        if(isOverlayEnabled){
+        if(isOverlayEnabled && ClientConfigME.ENABLE_MAP_OVERLAY){
             drawOverlayMapTexture(context, startX, startY);
         }
     }

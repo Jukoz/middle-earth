@@ -64,13 +64,18 @@ public class CaveTrollEatFoodTask extends MultiTickTask<CaveTrollEntity> {
 
     @Override
     protected void finishRunning(ServerWorld world, CaveTrollEntity entity, long time) {
+        entity.setSitting(false);
+        // Interrupted
+        if(!this.isTimeLimitExceeded(time)) {
+            return;
+        }
+
         Optional<Integer> foodCount = entity.getBrain().getOptionalRegisteredMemory(MemoryModulesME.FOOD_EATEN_COUNT);
         foodCount.ifPresentOrElse(
                 count -> entity.getBrain().remember(MemoryModulesME.FOOD_EATEN_COUNT, count + 1), // If present
                 () -> entity.getBrain().remember(MemoryModulesME.FOOD_EATEN_COUNT, 1)); // If absent
 
         entity.getBrain().remember(MemoryModulesAPI.ACTION_TIMEOUT, 200);
-        entity.setSitting(false);
 
         entity.getMainHandStack().decrement(1);
     }
