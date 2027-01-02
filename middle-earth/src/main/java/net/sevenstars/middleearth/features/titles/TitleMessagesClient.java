@@ -8,7 +8,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.sound.SoundEvent;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.common.feature.ClientFeature;
 import org.jetbrains.annotations.Nullable;
@@ -18,19 +17,14 @@ import java.util.Queue;
 
 public class TitleMessagesClient implements ClientFeature {
     // Static so any client code can show a title without holding the feature
-    private static final Queue<QueuedTitle> QUEUED = new ArrayDeque<>();
+    private static final Queue<TitleMessage> QUEUED = new ArrayDeque<>();
     @Nullable
     private static TitleMessage shown;
     private static int age;
 
     // Plays after any title already showing or queued
     public static void show(TitleMessage message) {
-        show(message, null);
-    }
-
-    // The sound starts with the title, not when it is queued
-    public static void show(TitleMessage message, @Nullable SoundEvent sound) {
-        QUEUED.add(new QueuedTitle(message, sound));
+        QUEUED.add(message);
     }
 
     @Override
@@ -52,12 +46,10 @@ public class TitleMessagesClient implements ClientFeature {
             shown = null;
         // Not over menus or the loading screen
         if(shown == null && client.currentScreen == null && !QUEUED.isEmpty()) {
-            QueuedTitle next = QUEUED.poll();
-            shown = next.message();
+            shown = QUEUED.poll();
             age = 0;
             // UI sounds would play on while the game is paused
-            if(next.sound() != null)
-                client.getSoundManager().play(PositionedSoundInstance.ambient(next.sound()));
+            client.getSoundManager().play(PositionedSoundInstance.ambient(shown.sound()));
         }
     }
 
@@ -65,6 +57,4 @@ public class TitleMessagesClient implements ClientFeature {
         if(shown != null)
             TitleMessageRenderer.render(context, shown, age + tickCounter.getTickProgress(true));
     }
-
-    private record QueuedTitle(TitleMessage message, @Nullable SoundEvent sound) {}
 }

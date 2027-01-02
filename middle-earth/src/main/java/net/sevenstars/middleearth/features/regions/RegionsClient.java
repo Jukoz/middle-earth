@@ -57,6 +57,6 @@ public class RegionsClient implements ClientFeature {
         current = region;
         if(ClientConfigME.ENABLE_REGION_TITLES)
             TitleMessagesClient.show(new TitleMessage(Text.translatable(region.nameKey()), Text.translatable(region.subtitleKey()),
-                    TitleDivider.CLASSIC, TitleTheme.of(region.disposition())), SoundsME.REGION_ENTERED);
+                    TitleDivider.CLASSIC, TitleTheme.of(region.disposition()), SoundsME.REGION_ENTERED));
     }
 }

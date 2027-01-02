@@ -2,6 +2,7 @@ package net.sevenstars.middleearth.resources.datas.factions;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -51,7 +52,7 @@ public class FactionUtil {
     private static void sendTitle(ServerPlayerEntity player, Faction faction, String subtitleKey) {
         ServerPlayNetworking.send(player, new TitleMessagePacket(new TitleMessage(faction.getFullName(),
                 Text.translatable(subtitleKey.formatted(MiddleEarth.MOD_ID)),
-                TitleDivider.LOOP, TitleTheme.of(faction.getDisposition()))));
+                TitleDivider.LOOP, TitleTheme.of(faction.getDisposition()), SoundEvents.INTENTIONALLY_EMPTY)));
     }
 
     private static boolean assertUpdateFactionValues(ServerPlayerEntity player, Faction faction, Identifier spawnId) throws IdenticalFactionException, SpawnIdentifierException {
