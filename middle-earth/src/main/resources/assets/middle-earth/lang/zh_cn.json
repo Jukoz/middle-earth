@@ -15012,6 +15012,7 @@
   "sounds.middle-earth.cave_troll_idle": "洞穴食人妖：咕哝",
   "sounds.middle-earth.cave_troll_roar": "洞穴食人妖：咆哮",
   "sounds.middle-earth.cave_troll_step": "洞穴食人妖：行走",
+  "sounds.middle-earth.troll_slam": "食人妖：猛击",
 
   "__COMMENT__": "出生点 - spawn",
   "spawn.middle-earth.coordinates_base.dynamic": "[x,z] ",
