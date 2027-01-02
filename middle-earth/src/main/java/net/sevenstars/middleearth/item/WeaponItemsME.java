@@ -46,6 +46,7 @@ public class WeaponItemsME {
 
     public static List<Item> spears = new ArrayList<>();
     public static List<Item> shields = new ArrayList<>();
+    public static List<Item> staffs = new ArrayList<>();
 
     //region GENERIC
     public static final Item WOODEN_DAGGER = registerItemWithModel("wooden_dagger",
@@ -518,7 +519,7 @@ public class WeaponItemsME {
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)));
 
     public static final Item WOODLAND_REALM_BUCKLER_SHIELD = registerShield("woodland_realm_buckler_shield",
-            (settings) -> new CustomShieldItem(ShieldTypesME.LIGHT_SHIELD, settings), new Item.Settings()
+            (settings) -> new CustomShieldItem(ShieldTypesME.MEDIUM_SHIELD, settings), new Item.Settings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)));
     public static final Item WOODLAND_REALM_SCOUT_SHIELD = registerShield("woodland_realm_scout_shield",
             (settings) -> new CustomShieldItem(ShieldTypesME.MEDIUM_SHIELD, settings), new Item.Settings()
@@ -1142,7 +1143,7 @@ public class WeaponItemsME {
 
     private static Item registerStaff(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
         Item item = registerItemWithModel(name, factory, settings, true);
-        SimpleBigItemModel.staffs.add(item);
+        staffs.add(item);
         return item;
     }
 

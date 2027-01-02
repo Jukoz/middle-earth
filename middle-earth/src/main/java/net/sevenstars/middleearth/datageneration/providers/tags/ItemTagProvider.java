@@ -1,9 +1,11 @@
 package net.sevenstars.middleearth.datageneration.providers.tags;
 
+import net.sevenstars.middleearth.features.farming.FarmingItems;
 import net.sevenstars.middleearth.features.smithing.SmithingItems;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ShieldItem;
@@ -13,6 +15,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
+import net.minecraft.registry.Registries;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.DecorativeBlockRegistryME;
 import net.sevenstars.middleearth.block.registration.OreStoneSetRegistryME;
@@ -22,6 +25,7 @@ import net.sevenstars.middleearth.datageneration.content.models.SimpleDyeableIte
 import net.sevenstars.middleearth.datageneration.content.tags.*;
 import net.sevenstars.middleearth.item.*;
 import net.sevenstars.middleearth.utils.ItemTagsME;
+import net.sevenstars.middleearth.datageneration.content.loot_tables.CropDrops;
 import net.sevenstars.of_beasts_and_wild_things.item.ItemsWT;
 
 import java.util.ArrayList;
@@ -83,6 +87,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
         TagKey<Item> mod_stripped_logs = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("mod_stripped_logs"));
         TagKey<Item> stripped_logs = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "stripped_logs"));
+        TagKey<Item> daggers = TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("daggers"));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("mod_planks"))).add(Planks.getItemPlanksWithoutVanilla().toArray(new Item[0]));
 
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("planks"))).add(Planks.getItemPlanks().toArray(new Item[0]));
@@ -91,7 +96,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("leaves"))).add(LeavesSets.getItemLeaves().toArray(new Item[0]));
 
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("axes"))).add(WeaponEnchants.axes.toArray(new Item[0]));
-        valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("daggers"))).add(WeaponEnchants.daggers.toArray(new Item[0]));
+        valueLookupBuilder(daggers).add(WeaponEnchants.daggers.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("swords"))).add(WeaponEnchants.swords.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, MiddleEarth.id("spears"))).add(WeaponItemsME.spears.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("spears"))).add(WeaponItemsME.spears.toArray(new Item[0]));
@@ -178,6 +183,8 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
             }
         }
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, MiddleEarth.idFilePath( "enchantable", "medium_foot"))).add(mediumBoots);
+
+        addTagsForOtherMods(daggers);
 
         warg_food.add(Items.RABBIT);
         warg_food.add(Items.CHICKEN);
@@ -401,5 +408,31 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         });
         valueLookupBuilder(stone_crafting_materials).add(Blocks.BLACKSTONE.asItem());
         valueLookupBuilder(stone_tool_materials).add(Blocks.BLACKSTONE.asItem());
+    }
+
+    // Farmer's Delight and others look for these
+    private void addTagsForOtherMods(TagKey<Item> daggers) {
+        TagKey<Item> knives = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "tools/knife"));
+
+        valueLookupBuilder(knives).addTag(daggers);
+        valueLookupBuilder(ConventionalItemTags.TOOLS).addTag(knives);
+        valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("farmersdelight", "tools/knives"))).addTag(daggers);
+        valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "foods/tomato"))).add(FoodItemsME.TOMATO);
+        valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "foods/onion"))).add(FarmingItems.ONION);
+        valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "foods/leafy_green"))).add(FoodItemsME.LETTUCE);
+        valueLookupBuilder(ConventionalItemTags.VEGETABLE_FOODS).add(FoodItemsME.TOMATO, FarmingItems.ONION, FoodItemsME.LETTUCE,
+                FarmingItems.LEEK, FarmingItems.GARLIC, FoodItemsME.CUCUMBER, FoodItemsME.BELL_PEPPER);
+
+        CropDrops.crops.forEach(crop -> {
+            String name = Registries.ITEM.getId(crop.fruit).getPath();
+            TagKey<Item> crops = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "crops/" + name));
+            valueLookupBuilder(crops).add(crop.fruit);
+            valueLookupBuilder(ConventionalItemTags.CROPS).addTag(crops);
+            // Garlic, leek and onion are planted themselves
+            if (crop.seeds == crop.fruit) return;
+            TagKey<Item> seeds = TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "seeds/" + name));
+            valueLookupBuilder(seeds).add(crop.seeds);
+            valueLookupBuilder(ConventionalItemTags.SEEDS).addTag(seeds);
+        });
     }
 }

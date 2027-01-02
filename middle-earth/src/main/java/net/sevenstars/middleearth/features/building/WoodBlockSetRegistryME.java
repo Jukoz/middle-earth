@@ -7,7 +7,6 @@ import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
-import net.minecraft.block.TintedParticleLeavesBlock;
 import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.BlockSoundGroup;
@@ -22,7 +21,6 @@ import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 
 import static net.sevenstars.middleearth.features.building.sets.BlockSetRegistration.getVanillaOrCreateNew;
 
@@ -188,8 +186,7 @@ public class WoodBlockSetRegistryME {
             .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
             .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
             .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
-            .addToSet(WoodBlockTypes.LEAVES)
-            .leavesColor(MapColor.DARK_GREEN));
+            .addToSet(WoodBlockTypes.LEAVES));
 
     public static WoodBlockSetBuilder DEADWOOD_SET = registerWoodSet(new WoodBlockSetBuilder("deadwood",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.LIGHT_GRAY, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, null)
@@ -260,7 +257,8 @@ public class WoodBlockSetRegistryME {
             .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
             .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
             .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
-            .addToSet(WoodBlockTypes.LEAVES));
+            .addToSet(WoodBlockTypes.LEAVES)
+            .leavesFactory(settings -> new BerryHollyLeavesBlock(0.01F, settings)));
 
     public static WoodBlockSetBuilder MALLORN_SET = registerWoodSet(new WoodBlockSetBuilder("mallorn",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.WHITE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.MALLORN_SAPLING)
@@ -271,7 +269,9 @@ public class WoodBlockSetRegistryME {
             .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
             .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
             .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
-            .addToSet(WoodBlockTypes.LEAVES));
+            .addToSet(WoodBlockTypes.LEAVES)
+            .leavesFactory(settings -> new CustomLeavesBlock(0.01F, settings, false))
+            .leavesColor(MapColor.YELLOW));
 
     public static WoodBlockSetBuilder MAPLE_SET = registerWoodSet(new WoodBlockSetBuilder("maple",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.MAPLE_SAPLING)
@@ -304,8 +304,7 @@ public class WoodBlockSetRegistryME {
             .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
             .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
             .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
-            .addToSet(WoodBlockTypes.LEAVES)
-            .leavesColor(MapColor.DARK_GREEN));
+            .addToSet(WoodBlockTypes.LEAVES));
 
     public static WoodBlockSetBuilder PALM_SET = registerWoodSet(new WoodBlockSetBuilder("palm",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.DIRT_BROWN, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.PALM_SAPLING)
@@ -316,7 +315,9 @@ public class WoodBlockSetRegistryME {
             .addToSet(WoodBlockTypes.FURNITURE_BLOCKS)
             .addToSet(WoodBlockTypes.ROOFING_BLOCKS)
             .addToSet(WoodBlockTypes.SHINGLE_BLOCKS)
-            .addToSet(WoodBlockTypes.LEAVES));
+            .addToSet(WoodBlockTypes.LEAVES)
+            // Palm fronds only touch the crown and each other diagonally
+            .leavesFactory(settings -> new CustomLeavesBlock(0.01F, settings, true)));
 
     public static WoodBlockSetBuilder WHITE_PALM_SET = registerWoodSet(new WoodBlockSetBuilder("white_palm",
             WOOD_STRENGTH, WOOD_BLAST_RESISTANCE, MapColor.OFF_WHITE, NoteBlockInstrument.BASS, BlockSoundGroup.WOOD, NatureBlockRegistryME.WHITE_PALM_SAPLING)
@@ -466,16 +467,8 @@ public class WoodBlockSetRegistryME {
                     if (burns) BlockSetRegistration.registerBurnableWood(set.shinglesBlocks);
                 }
                 case LEAVES -> {
-                    Function<AbstractBlock.Settings, Block> factory = switch (set.setName) {
-                        case "mallorn" -> settings -> new CustomLeavesBlock(0.01F, settings, false);
-                        case "holly" -> settings -> new BerryHollyLeavesBlock(0.01F, settings);
-                        // Palm fronds only touch the crown and each other diagonally
-                        case "palm", "white_palm" -> settings -> new CustomLeavesBlock(0.01F, settings, true);
-                        default -> settings -> new TintedParticleLeavesBlock(0.01F, settings);
-                    };
-                    MapColor leavesColor = set.setName.equals("mallorn") || set.setName.equals("holly") ? MapColor.YELLOW : set.leavesMapColor;
-                    set.leaves = getVanillaOrCreateNew(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), factory,
-                            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).mapColor(leavesColor).sounds(BlockSoundGroup.GRASS).burnable(), item_group);
+                    set.leaves = getVanillaOrCreateNew(woodStoneTypes.getPrefix() + set.setName + woodStoneTypes.getSuffix(), set.leavesFactory,
+                            AbstractBlock.Settings.copy(Blocks.OAK_LEAVES).strength(LEAVES_STRENGTH).mapColor(set.leavesMapColor).sounds(BlockSoundGroup.GRASS).burnable(), item_group);
                 }
             }
         });

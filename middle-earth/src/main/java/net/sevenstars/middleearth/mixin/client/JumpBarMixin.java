@@ -12,6 +12,7 @@ import net.minecraft.util.math.MathHelper;
 import net.sevenstars.middleearth.entity.beasts.AbstractBeastEntity;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,10 +29,14 @@ public abstract class JumpBarMixin {
     private static final Identifier COOLDOWN = Identifier.ofVanilla("hud/jump_bar_cooldown");
 
     @Shadow @Final private MinecraftClient client;
-    @Shadow @Final private JumpingMount jumpingMount;
+    @Shadow @Final @Mutable private JumpingMount jumpingMount;
 
     @Inject(method = "renderBar", at = @At("HEAD"), cancellable = true)
     private void renderBeastCooldown(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        // The bar is not rebuilt when switching straight to another mount
+        JumpingMount current = this.client.player.getJumpingMount();
+        if(current != null) this.jumpingMount = current;
+
         if(!(this.jumpingMount instanceof AbstractBeastEntity beast) || beast.getJumpCooldown() <= 0) {
             return;
         }

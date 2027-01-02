@@ -93,7 +93,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         });
 
         for (MetalTypes metalTypes : MetalTypes.values()){
-            createTranslation(translationBuilder, "tooltip", "liquid_" + metalTypes.getName());
+            createTranslation(translationBuilder, "tooltip", "liquid_" + metalTypes.asString());
         }
 
         for (BackAttachmentsME cape : BackAttachmentsME.values()){
@@ -214,7 +214,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(baseTranslationKey + ".gray", "Gray " + generateName(suffix));
         translationBuilder.add(baseTranslationKey + ".green", "Green " + generateName(suffix));
         translationBuilder.add(baseTranslationKey + ".light_blue", "Light Blue " + generateName(suffix));
-        translationBuilder.add(baseTranslationKey + ".light_gray", "light Gray " + generateName(suffix));
+        translationBuilder.add(baseTranslationKey + ".light_gray", "Light Gray " + generateName(suffix));
         translationBuilder.add(baseTranslationKey + ".lime", "Lime " + generateName(suffix));
         translationBuilder.add(baseTranslationKey + ".magenta", "Magenta " + generateName(suffix));
         translationBuilder.add(baseTranslationKey + ".orange", "Orange " + generateName(suffix));
@@ -222,7 +222,7 @@ public class LanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(baseTranslationKey + ".purple", "Purple " + generateName(suffix));
         translationBuilder.add(baseTranslationKey + ".red", "Red " + generateName(suffix));
         translationBuilder.add(baseTranslationKey + ".white", "White " + generateName(suffix));
-        translationBuilder.add(baseTranslationKey + ".yellow", "yellow " + generateName(suffix));
+        translationBuilder.add(baseTranslationKey + ".yellow", "Yellow " + generateName(suffix));
     }
 
     public String generateName(String registryName) {

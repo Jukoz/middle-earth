@@ -1,7 +1,9 @@
 package net.sevenstars.middleearth.features.building.sets.builders;
 
+import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
+import net.minecraft.block.TintedParticleLeavesBlock;
 import net.minecraft.block.enums.NoteBlockInstrument;
 import net.minecraft.sound.BlockSoundGroup;
 import net.sevenstars.middleearth.features.building.sets.BlockRecordTypes;
@@ -9,6 +11,7 @@ import net.sevenstars.middleearth.features.building.sets.WoodBlockTypes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public class WoodBlockSetBuilder {
     public boolean vanilla = false;
@@ -29,6 +32,7 @@ public class WoodBlockSetBuilder {
     public BlockRecordTypes.RegularSet shinglesBlocks;
 
     public Block leaves;
+    public Function<AbstractBlock.Settings, Block> leavesFactory = settings -> new TintedParticleLeavesBlock(0.01F, settings);
     public boolean grayscaleLeaves = false;
     public Block sapling;
 
@@ -36,7 +40,7 @@ public class WoodBlockSetBuilder {
     public float hardness;
     public float blastResistance;
     public MapColor mapColor;
-    public MapColor leavesMapColor;
+    public MapColor leavesMapColor = MapColor.DARK_GREEN;
     public NoteBlockInstrument instrument;
     public BlockSoundGroup soundGroup;
 
@@ -65,6 +69,11 @@ public class WoodBlockSetBuilder {
 
     public WoodBlockSetBuilder grayscaleLeaves() {
         this.grayscaleLeaves = true;
+        return this;
+    }
+
+    public WoodBlockSetBuilder leavesFactory(Function<AbstractBlock.Settings, Block> leavesFactory) {
+        this.leavesFactory = leavesFactory;
         return this;
     }
 

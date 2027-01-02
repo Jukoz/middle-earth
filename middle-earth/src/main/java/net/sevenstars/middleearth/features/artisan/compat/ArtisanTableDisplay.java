@@ -23,8 +23,8 @@ import net.sevenstars.middleearth.features.artisan.recipe.ArtisanRecipe;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 public class ArtisanTableDisplay extends BasicDisplay {
     protected String category;
@@ -55,23 +55,19 @@ public class ArtisanTableDisplay extends BasicDisplay {
         this(getInputs(recipe), getOutputs(recipe), recipe.category);
     }
 
-    public static List<EntryIngredient> getInputs(ArtisanRecipe recipe) {
+    private static List<EntryIngredient> getInputs(ArtisanRecipe recipe) {
         List<EntryIngredient> inputs = new ArrayList<>(EntryIngredients.ofIngredients(recipe.getIngredients()));
         int index = 0;
         for(Ingredient ingredient : recipe.getIngredients()) {
             if(index > inputs.size() || index > recipe.inputs.size()) break;
-            ComponentsIngredient customIngredient = (ComponentsIngredient) ingredient.getCustomIngredient();
-            if(customIngredient != null) {
-                ComponentsIngredientMixin ingredientComponentsAccessor = (ComponentsIngredientMixin) customIngredient;
-                ComponentChanges changedComponents = ingredientComponentsAccessor.getComponentChanges();
-                if(changedComponents != null && changedComponents.get(DataComponentTypes.TRIM).isPresent()) {
-                    ArmorTrim trim = changedComponents.get(DataComponentTypes.TRIM).get();
-                    if(trim.pattern().matchesId(MiddleEarth.id("smithing_part"))) {
-                        ItemStack stackComponentsSmithing = new ItemStack(customIngredient.getMatchingItems().toList().getFirst());
-                        stackComponentsSmithing.set(DataComponentTypes.TRIM, trim);
-                        EntryIngredient entryIngredient = EntryIngredients.of(stackComponentsSmithing);
-                        inputs.set(index, entryIngredient);
-                    }
+            if(ingredient.getCustomIngredient() instanceof ComponentsIngredient customIngredient) {
+                ComponentChanges changedComponents = ((ComponentsIngredientMixin) customIngredient).getComponentChanges();
+                // Null when the ingredient doesn't mention a trim
+                Optional<? extends ArmorTrim> trim = changedComponents.get(DataComponentTypes.TRIM);
+                if(trim != null && trim.isPresent() && trim.get().pattern().matchesId(MiddleEarth.id("smithing_part"))) {
+                    ItemStack stackComponentsSmithing = new ItemStack(customIngredient.getMatchingItems().toList().getFirst());
+                    stackComponentsSmithing.set(DataComponentTypes.TRIM, trim.get());
+                    inputs.set(index, EntryIngredients.of(stackComponentsSmithing));
                 }
             }
             index++;
@@ -81,13 +77,6 @@ public class ArtisanTableDisplay extends BasicDisplay {
 
     private static List<EntryIngredient> getOutputs(ArtisanRecipe recipe) {
         return List.of(EntryIngredients.of(recipe.getOutput()));
-    }
-
-    public static ArtisanTableDisplay of(ArtisanRecipe recipe) {
-        List<EntryIngredient> inputs = EntryIngredients.ofIngredients(recipe.getIngredients());
-        List<EntryIngredient> outputs = Collections.singletonList(EntryIngredients.of(recipe.getOutput()));
-
-        return new ArtisanTableDisplay(inputs, outputs, recipe.category);
     }
 
     public String getCategory() {

@@ -1,7 +1,6 @@
 package net.sevenstars.middleearth.features.smithing.recipe;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
@@ -15,14 +14,14 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.book.CraftingRecipeCategory;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
-    public final String output;
+    public final MetalTypes output;
     public final int amount;
     public final List<Ingredient> inputs;
     private final CraftingRecipeCategory category;
@@ -31,19 +30,13 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
 
     private IngredientPlacement ingredientPlacement;
 
-    public AlloyingRecipe(String group, CraftingRecipeCategory category, String output, List<Ingredient> recipeItems, int amount, int xp) {
+    public AlloyingRecipe(String group, CraftingRecipeCategory category, MetalTypes output, List<Ingredient> recipeItems, int amount, int xp) {
         this.output = output;
         this.group = group;
         this.inputs = recipeItems;
         this.amount = amount;
         this.category = category;
         this.xp = xp;
-    }
-
-    public DefaultedList<Ingredient> getIngredients() {
-        DefaultedList<Ingredient> defaultedList = DefaultedList.of();
-        defaultedList.addAll(this.inputs);
-        return defaultedList;
     }
 
     public String getGroup() {
@@ -55,42 +48,26 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
         return true;
     }
 
-    public CraftingRecipeCategory getCategory() {
-        return this.category;
-    }
-
     @Override
     public boolean matches(MultipleStackRecipeInput input, World world) {
         if(world.isClient()) return false;
-        int i = 0;
-        for (int j = 0; j < input.size(); j++) {
-            ItemStack itemStack = input.getStackInSlot(j);
-            if (itemStack.isEmpty()) continue;
-            i++;
+        // Empty slots don't matter, the order does
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getStackInSlot(i);
+            if (!stack.isEmpty()) stacks.add(stack);
         }
-        if(i != this.inputs.size()) return false;
+        if(stacks.size() != this.inputs.size()) return false;
 
-        for (int j = 0; j < inputs.size(); j++) {
-            if(!inputs.get(j).test(input.getStackInSlot(j))) return false;
+        for (int i = 0; i < inputs.size(); i++) {
+            if(!inputs.get(i).test(stacks.get(i))) return false;
         }
         return true;
     }
 
     @Override
     public ItemStack craft(MultipleStackRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
-        return null;
-    }
-
-    public String craftAlloy(MultipleStackRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
-        return output;
-    }
-
-    public String getAlloyResult() {
-        return output;
-    }
-
-    public int getAmount() {
-        return amount;
+        return ItemStack.EMPTY;
     }
 
     public int getXp() {
@@ -137,19 +114,20 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
             this.codec = RecordCodecBuilder.mapCodec((instance) -> instance.group(
                     Codec.STRING.optionalFieldOf("group", "").forGetter(recipe -> recipe.group),
                     CraftingRecipeCategory.CODEC.fieldOf("category").orElse(CraftingRecipeCategory.MISC).forGetter(recipe -> recipe.category),
-                    Codec.STRING.flatXmap(Serializer::checkMetal, Serializer::checkMetal).fieldOf("output").forGetter(recipe -> recipe.output),
+                    MetalTypes.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
                     Ingredient.CODEC.listOf().fieldOf("ingredients").forGetter(recipe -> recipe.inputs),
-                    Codec.INT.fieldOf("amount").forGetter(recipe -> recipe.amount),
+                    Codecs.POSITIVE_INT.fieldOf("amount").forGetter(recipe -> recipe.amount),
                     Codec.INT.fieldOf("xp").forGetter(recipe -> recipe.xp)
                     ).apply(instance, AlloyingRecipe::new));
 
-            this.packetCodec = PacketCodec.ofStatic(Serializer::write, Serializer::read);
-        }
-
-        private static DataResult<String> checkMetal(String output) {
-            if(MetalTypes.fromValue(output.toLowerCase(Locale.ROOT)) == MetalTypes.EMPTY)
-                return DataResult.error(() -> "Unknown metal: " + output);
-            return DataResult.success(output.toLowerCase(Locale.ROOT));
+            this.packetCodec = PacketCodec.tuple(
+                    PacketCodecs.STRING, recipe -> recipe.group,
+                    CraftingRecipeCategory.PACKET_CODEC, recipe -> recipe.category,
+                    MetalTypes.PACKET_CODEC, recipe -> recipe.output,
+                    Ingredient.PACKET_CODEC.collect(PacketCodecs.toList()), recipe -> recipe.inputs,
+                    PacketCodecs.INTEGER, recipe -> recipe.amount,
+                    PacketCodecs.VAR_INT, recipe -> recipe.xp,
+                    AlloyingRecipe::new);
         }
 
         @Override
@@ -160,30 +138,6 @@ public class AlloyingRecipe implements Recipe<MultipleStackRecipeInput> {
         @Override
         public PacketCodec<RegistryByteBuf, AlloyingRecipe> packetCodec() {
             return this.packetCodec;
-        }
-
-        private static AlloyingRecipe read(RegistryByteBuf buf) {
-            String string = buf.readString();
-            CraftingRecipeCategory craftingRecipeCategory = (CraftingRecipeCategory)buf.readEnumConstant(CraftingRecipeCategory.class);
-            String output = PacketCodecs.STRING.decode(buf);
-            int amount = PacketCodecs.INTEGER.decode(buf);
-            int i = buf.readVarInt();
-            DefaultedList<Ingredient> defaultedList = DefaultedList.ofSize(i);
-            defaultedList.replaceAll(empty -> Ingredient.PACKET_CODEC.decode(buf));
-            int xp = buf.readVarInt();
-            return new AlloyingRecipe(string, craftingRecipeCategory, output, defaultedList, amount, xp);
-        }
-
-        private static void write(RegistryByteBuf buf, AlloyingRecipe recipe) {
-            buf.writeString(recipe.group);
-            buf.writeEnumConstant(recipe.category);
-            PacketCodecs.STRING.encode(buf, recipe.output);
-            PacketCodecs.INTEGER.encode(buf, recipe.amount);
-            buf.writeVarInt(recipe.inputs.size());
-            for (Ingredient ingredient : recipe.inputs) {
-                Ingredient.PACKET_CODEC.encode(buf, ingredient);
-            }
-            buf.writeVarInt(recipe.xp);
         }
     }
 }

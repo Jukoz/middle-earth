@@ -11,9 +11,6 @@ public class SimpleBigItemModel {
         }
     };
 
-    // Also in items
-    public static List<Item> staffs = new ArrayList<>();
-
     public static List<Item> bigBows = new ArrayList<>() {
         {
         }

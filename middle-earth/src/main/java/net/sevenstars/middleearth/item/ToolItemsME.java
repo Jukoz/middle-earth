@@ -56,7 +56,7 @@ public class ToolItemsME {
     public static final Item CRUDE_PICKAXE = registerItemHandheld("crude_pickaxe",
             Item::new, new Item.Settings().pickaxe(ToolMaterialsME.CRUDE, 0.5f, -2.8f));
     public static final Item CRUDE_AXE = registerItemDualModel("crude_axe",
-            (settings) -> new AxeItem(ToolMaterialsME.CRUDE, 6.0f, -3.0f, settings), new Item.Settings());
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.CRUDE, settings), new Item.Settings());
     public static final Item CRUDE_SHOVEL = registerItemHandheld("crude_shovel",
             (settings) -> new ShovelItem(ToolMaterialsME.CRUDE, 1.5f, -3.0f, settings), new Item.Settings());
     public static final Item CRUDE_HOE = registerItemHandheld("crude_hoe",
@@ -83,7 +83,7 @@ public class ToolItemsME {
     public static final Item EDHEL_STEEL_PICKAXE = registerItemHandheld("edhel_steel_pickaxe",
             Item::new, new Item.Settings().pickaxe(ToolMaterialsME.EDHEL_STEEL, 1.0f, -2.8f));
     public static final Item EDHEL_STEEL_AXE = registerItemDualModel("edhel_steel_axe",
-            (settings) -> new AxeItem(ToolMaterialsME.EDHEL_STEEL, 6.0f, -3.0f, settings), new Item.Settings());
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.EDHEL_STEEL, settings), new Item.Settings());
     public static final Item EDHEL_STEEL_SHOVEL = registerItemHandheld("edhel_steel_shovel",
             (settings) -> new ShovelItem(ToolMaterialsME.EDHEL_STEEL, 1.5f, -3.0f, settings), new Item.Settings());
     public static final Item EDHEL_STEEL_HOE = registerItemHandheld("edhel_steel_hoe",
@@ -92,7 +92,7 @@ public class ToolItemsME {
     public static final Item KHAZAD_STEEL_PICKAXE = registerItemHandheld("khazad_steel_pickaxe",
             Item::new, new Item.Settings().pickaxe(ToolMaterialsME.KHAZAD_STEEL, 1.0f, -2.8f));
     public static final Item KHAZAD_STEEL_AXE = registerItemHandheld("khazad_steel_axe",
-            (settings) -> new AxeItem(ToolMaterialsME.KHAZAD_STEEL, 6.0f, -3.0f, settings), new Item.Settings());
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new Item.Settings());
     public static final Item KHAZAD_STEEL_SHOVEL = registerItemHandheld("khazad_steel_shovel",
             (settings) -> new ShovelItem(ToolMaterialsME.KHAZAD_STEEL, 1.5f, -3.0f, settings), new Item.Settings());
     public static final Item KHAZAD_STEEL_HOE = registerItemHandheld("khazad_steel_hoe",

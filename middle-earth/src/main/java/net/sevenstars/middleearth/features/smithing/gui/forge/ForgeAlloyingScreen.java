@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.features.smithing.gui.forge;
 import com.google.common.collect.Lists;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.tooltip.Tooltip;
@@ -40,7 +41,7 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
     private static final Identifier HEATING_SWITCH_BUTTON_FOCUSED = MiddleEarth.id("heating_mode_highlighted");
     private static final ButtonTextures HEATING_SWITCH_BUTTON_TEXTURES = new ButtonTextures(HEATING_SWITCH_BUTTON, HEATING_SWITCH_BUTTON_FOCUSED);
 
-    private static final int PROGRESS_ARROW_SIZE = 27;
+    public static final ScreenRect PROGRESS_ARROW = new ScreenRect(90, 16, 7, 27);
     private static final int COOKING_FIRE_SIZE = 14;
     public static final int LIQUID_HEIGHT = 26;
 
@@ -185,7 +186,7 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
         }
 
         if(handler.isCrafting()) {
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 90, y + 16, 212, 83, 7, (int) (handler.getScaledProgress() * PROGRESS_ARROW_SIZE), TEXTURE_SIZE, TEXTURE_SIZE);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, x + PROGRESS_ARROW.getLeft(), y + PROGRESS_ARROW.getTop(), 212, 83, PROGRESS_ARROW.width(), (int) (handler.getScaledProgress() * PROGRESS_ARROW.height()), TEXTURE_SIZE, TEXTURE_SIZE);
         }
     }
 
@@ -203,8 +204,8 @@ public class ForgeAlloyingScreen extends HandledScreen<ForgeAlloyingScreenHandle
             if(metal != MetalTypes.EMPTY){
                 context.drawOrderedTooltip(this.client.textRenderer, Lists.transform(
                         List.of(Text.translatable("tooltip." + MiddleEarth.MOD_ID +".liquid_" + metal.asString().toLowerCase()).withColor(metal.getColor()),
-                                Text.literal(handler.getStoredLiquid() / 144  + " ").append(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".ingots_number")),
-                                Text.literal(handler.getStoredLiquid() % 144 / 16  + " ").append(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".nuggets_number"))
+                                Text.literal(handler.getStoredLiquid() / ForgeOutput.INGOT.getCost()  + " ").append(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".ingots_number")),
+                                Text.literal(handler.getStoredLiquid() % ForgeOutput.INGOT.getCost() / ForgeOutput.NUGGET.getCost()  + " ").append(Text.translatable("tooltip." + MiddleEarth.MOD_ID + ".nuggets_number"))
                         ), Text::asOrderedText), mouseX, mouseY);
             }
         }

@@ -1,5 +1,9 @@
 package net.sevenstars.middleearth.common.metal;
 
+import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.ResourceItemsME;
 import net.minecraft.item.Item;
@@ -38,9 +42,18 @@ public enum MetalTypes implements StringIdentifiable {
     CHICKEN_NUGGY(14, "chicken_nugget", ResourceItemsME.THERAPOD_NUGGET, ResourceItemsME.PTEROSAUR_NUGGET, false, 11242339),
     ;
 
+    // EMPTY is not a metal, so it is refused
+    public static final Codec<MetalTypes> CODEC = Codec.stringResolver(
+            metal -> metal == EMPTY ? null : metal.asString(),
+            name -> {
+                MetalTypes metal = fromValue(name);
+                return metal == EMPTY ? null : metal;
+            });
+    public static final PacketCodec<ByteBuf, MetalTypes> PACKET_CODEC = PacketCodecs.indexed(MetalTypes::getValue, MetalTypes::getId);
+
     public static MetalTypes fromValue(String name) {
         for (MetalTypes metal : MetalTypes.values()) {
-            if (metal.name.equals(name)) return metal;
+            if (metal.name.equalsIgnoreCase(name)) return metal;
         }
         MiddleEarth.LOGGER.logWarn("Unknown metal: " + name);
         return EMPTY;
@@ -64,10 +77,6 @@ public enum MetalTypes implements StringIdentifiable {
 
     public RegistryKey<ArmorTrimMaterial> getTrimMaterial() {
         return RegistryKey.of(RegistryKeys.TRIM_MATERIAL, vanilla ? Identifier.ofVanilla(name) : MiddleEarth.id(name));
-    }
-
-    public String getName() {
-        return name;
     }
 
     public int getColor() {
