@@ -19,6 +19,7 @@ public class EnchantmentsME {
     public static final RegistryKey<Enchantment> BANE_OF_GIANTS = of("bane_of_giants");
     public static final RegistryKey<Enchantment> BEHEADING = of("beheading");
     public static final RegistryKey<Enchantment> CELERITY = of("celerity");
+    public static final RegistryKey<Enchantment> CHISELING = of("chiseling");
     public static final RegistryKey<Enchantment> FIRST_STRIKE = of("first_strike");
     public static final RegistryKey<Enchantment> GALADRIEL_GIFT = of("galadriel_gift");
     public static final RegistryKey<Enchantment> GOOD_TILLED_EARTH = of("good_tilled_earth");

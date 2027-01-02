@@ -49,6 +49,7 @@ public class InscriptionPhrases {
         register(context, EnchantmentsME.AULE_BLESSING, List.of(GIFTED, CORE), early(4), mid(6), mid(8));
         register(context, EnchantmentsME.BANE_OF_GIANTS, List.of(GIANT, BANE, CUTTER), early(3), early(5), mid(7), mid(9), late(11));
         register(context, EnchantmentsME.CELERITY, List.of(SWIFT, EDGE), mid(7));
+        register(context, EnchantmentsME.CHISELING, List.of(CAREFUL, CUTTER), early(3));
         register(context, EnchantmentsME.GROUNDED, List.of(STURDY, EDGE, WARDED), early(5), mid(7), mid(9), late(11));
         register(context, EnchantmentsME.HEWING, List.of(BROAD, COLLECTOR), early(5), mid(7), late(9));
         register(context, EnchantmentsME.TREE_FELLER, List.of(BROAD, CUTTER), early(5), mid(7), late(9));
