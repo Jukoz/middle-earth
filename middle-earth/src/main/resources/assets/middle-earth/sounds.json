@@ -157,7 +157,10 @@
   },
   "region_entered": {
     "sounds": [
-      "middle-earth:region/region_entered"
+      {
+        "name": "middle-earth:region/region_entered",
+        "preload": true
+      }
     ]
   }
 }

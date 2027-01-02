@@ -29,6 +29,13 @@ public class TitleMessagesClient implements ClientFeature {
         QUEUED.add(message);
     }
 
+    // Whether it is showing or still queued
+    public static void remove(TitleMessage message) {
+        QUEUED.remove(message);
+        if(message.equals(shown))
+            shown = null;
+    }
+
     @Override
     public void registerClient() {
         ClientTickEvents.END_CLIENT_TICK.register(TitleMessagesClient::tick);

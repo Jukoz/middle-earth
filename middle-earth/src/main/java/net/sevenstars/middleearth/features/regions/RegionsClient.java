@@ -23,6 +23,8 @@ public class RegionsClient implements ClientFeature {
     private Region current, latest;
     // Ticks since entering the latest region
     private int settling;
+    @Nullable
+    private TitleMessage title;
 
     @Override
     public void registerClient() {
@@ -34,6 +36,8 @@ public class RegionsClient implements ClientFeature {
         if(client.world != world) {
             world = client.world;
             current = latest = null;
+            if(title != null)
+                TitleMessagesClient.remove(title);
         }
         if(world == null || client.player == null || !client.player.isAlive() || client.isPaused())
             return;
@@ -55,8 +59,10 @@ public class RegionsClient implements ClientFeature {
             return;
 
         current = region;
-        if(ClientConfigME.ENABLE_REGION_TITLES)
-            TitleMessagesClient.show(new TitleMessage(Text.translatable(region.nameKey()), Text.translatable(region.subtitleKey()),
-                    TitleDivider.CLASSIC, TitleTheme.of(region.disposition()), SoundsME.REGION_ENTERED));
+        if(ClientConfigME.ENABLE_REGION_TITLES) {
+            title = new TitleMessage(Text.translatable(region.nameKey()), Text.translatable(region.subtitleKey()),
+                    TitleDivider.CLASSIC, TitleTheme.of(region.disposition()), SoundsME.REGION_ENTERED);
+            TitleMessagesClient.show(title);
+        }
     }
 }

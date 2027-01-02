@@ -8,7 +8,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 
-// The sound starts with the title, not when it is queued
 public record TitleMessage(Text title, Text subtitle, TitleDivider divider, TitleTheme theme, SoundEvent sound) {
     public static final PacketCodec<RegistryByteBuf, TitleMessage> PACKET_CODEC = PacketCodec.tuple(
             TextCodecs.REGISTRY_PACKET_CODEC, TitleMessage::title,
