@@ -1,55 +1,129 @@
 package net.sevenstars.middleearth.commands;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.utils.ColorsME;
 import org.apache.commons.lang3.ArrayUtils;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 public class CommandUtils {
     public static final String COMMAND_PLAYER_REPLACEMENT = "<p>";
+    public static final String PLAYER = "player";
+    private static final Pattern PLAIN_NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
 
     public static void sendAllCommands(ServerPlayerEntity player, List<String> commands){
         CommandManager commandManager =  player.getEntityWorld().getServer().getCommandManager();
         ServerCommandSource commandSource = player.getEntityWorld().getServer().getCommandSource();
 
+        String target = toArgument(player.getName().getString());
         for(String com : commands) {
-            com = com.replace(COMMAND_PLAYER_REPLACEMENT, player.getName().getString());
+            com = com.replace(COMMAND_PLAYER_REPLACEMENT, target);
             commandManager.parseAndExecute(commandSource, com);
         }
     }
 
-    // Without a named player it's about whoever ran it. With one, the key gets ".player" and the name comes first
-    public static Text message(ColorsME color, String action, @Nullable ServerPlayerEntity named, String key, Object... args) {
-        String prefix = "command.%s.%s.".formatted(MiddleEarth.MOD_ID, action);
-        MutableText text = named == null
-                ? Text.translatable(prefix + key, args)
-                : Text.translatable(prefix + "player." + key, ArrayUtils.addFirst(args, named.getName()));
-        return text.withColor(color.color);
+    // Offline mode allows names like @a. Arguments for players refuse a UUID, so those names go in a selector
+    private static String toArgument(String name) {
+        if(PLAIN_NAME.matcher(name).matches())
+            return name;
+        return "@a[name=%s,limit=1]".formatted(StringArgumentType.escapeIfRequired(name));
     }
 
-    public static void simpleCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> executes, String player, LiteralArgumentBuilder<ServerCommandSource> executes2) {
-        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(baseCommand)
-                        .then(executes)));
+    // The root stays open for the config command, so every other command under it needs this
+    public static LiteralArgumentBuilder<ServerCommandSource> opLiteral(String name) {
+        return literal(name).requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK));
+    }
 
+    // For a named player the key gets ".player" and their name comes first
+    private static Text message(ColorsME color, CommandTarget target, String key, Object... args) {
+        return target.named()
+                ? message(color, key + ".player", ArrayUtils.addFirst(args, target.player().getName()))
+                : message(color, key, args);
+    }
+
+    private static Text message(ColorsME color, String key, Object... args) {
+        return Text.translatable("command.%s.%s".formatted(MiddleEarth.MOD_ID, key), args).withColor(color.color);
+    }
+
+    public static int sendSuccess(ServerCommandSource source, CommandTarget target, String key, Object... args) {
+        source.sendMessage(message(ColorsME.SUCCESS, target, key, args));
+        return 1;
+    }
+
+    // A named player hears about it too
+    public static int sendChanged(ServerCommandSource source, CommandTarget target, String key, Object... args) {
+        sendSuccess(source, target, key, args);
+        if(target.named())
+            target.player().sendMessage(message(ColorsME.SUCCESS, key, args));
+        return 1;
+    }
+
+    public static int sendWarning(ServerCommandSource source, CommandTarget target, String key, Object... args) {
+        source.sendMessage(message(ColorsME.WARNING, target, key, args));
+        return 0;
+    }
+
+    // For warnings that aren't about a player
+    public static int sendWarning(ServerCommandSource source, String key, Object... args) {
+        source.sendMessage(message(ColorsME.WARNING, key, args));
+        return 0;
+    }
+
+    // side is client or server, each has its own config
+    public static Text configResult(String side, boolean reset, boolean succeeded) {
+        String key = "command.%s.config.%s.%s".formatted(MiddleEarth.MOD_ID, side, reset ? "reset" : "reload");
+        if (succeeded) {
+            return Text.translatable(key + ".success");
+        }
+        return Text.translatable(key + ".fail").withColor(ColorsME.ALERT.color);
+    }
+
+    public static boolean hasArgument(CommandContext<ServerCommandSource> context, String name) {
+        return context.getNodes().stream().anyMatch(node -> node.getNode().getName().equals(name));
+    }
+
+    public interface PlayerAction {
+        int run(CommandContext<ServerCommandSource> context, CommandTarget target) throws CommandSyntaxException;
+    }
+
+    // Runs for the PLAYER argument if the command has one, otherwise for whoever ran it
+    public static Command<ServerCommandSource> forPlayer(PlayerAction action) {
+        return context -> {
+            if(hasArgument(context, PLAYER))
+                return action.run(context, new CommandTarget(EntityArgumentType.getPlayer(context, PLAYER), true));
+            return action.run(context, new CommandTarget(context.getSource().getPlayerOrThrow(), false));
+        };
+    }
+
+    // A teleport doesn't take anyone off the death screen
+    public static PlayerAction ifAlive(PlayerAction action) {
+        return (context, target) -> {
+            if(!target.player().isDead())
+                return action.run(context, target);
+            return sendWarning(context.getSource(), target, "teleport.dead");
+        };
+    }
+
+    // The same tree directly under the command and after a player, executed through forPlayer
+    public static void playerCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK)) // Require OP
-                .then(literal(baseCommand)
-                    .then(argument(player, EntityArgumentType.player())
-                            .then(executes2))));
+                .then(opLiteral(baseCommand)
+                        .then(tree)
+                        .then(argument(PLAYER, EntityArgumentType.player()).then(tree))));
     }
 }

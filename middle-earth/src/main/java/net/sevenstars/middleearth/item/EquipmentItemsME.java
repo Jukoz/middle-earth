@@ -21,7 +21,6 @@ import net.sevenstars.middleearth.item.dataComponents.CooldownDataComponent;
 import net.sevenstars.middleearth.item.dataComponents.FactionDataComponent;
 import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
 import net.sevenstars.middleearth.item.items.armor.*;
-import net.sevenstars.middleearth.item.items.armor.artefact.CustomArtefactHelmetItem;
 import net.sevenstars.middleearth.item.items.weapons.utils.ArtefactUtils;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.sevenstars.middleearth.item.utils.ItemSettingsME;
@@ -35,8 +34,10 @@ import net.sevenstars.middleearth.resources.datas.factions.Faction;
 
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -53,6 +54,8 @@ public class EquipmentItemsME {
 
     public static List<Item> backAttachments = new ArrayList<>();
     public static List<Item> helmetAttachments = new ArrayList<>();
+
+    public static final Set<Item> dyedWithOverlay = new HashSet<>();
 
     private static final int CLOTH_GREY = 0x524F47;
     private static final int ORCISH_LEATHER = 0x4A3C34;
@@ -73,34 +76,34 @@ public class EquipmentItemsME {
 
     //region GENERIC
     //Hoods
-    public static final Item HOOD = registerDyeableHelmetAttachment("hood",
+    public static final Item HOOD = registerHelmetAttachment("hood",
             ArmorMaterialsME.FABRIC_T0, HelmetAttachmentsME.HOOD, dyed(CLOTH_GREY));
-    public static final Item TALL_HOOD = registerDyeableHelmetAttachment("tall_hood",
+    public static final Item TALL_HOOD = registerHelmetAttachment("tall_hood",
             ArmorMaterialsME.FABRIC_T0, HelmetAttachmentsME.TALL_HOOD, dyed(CLOTH_GREY));
 
-    public static final Item BLACK_FUR_HOOD = registerDyeableHelmetAttachment("black_fur_hood",
+    public static final Item BLACK_FUR_HOOD = registerHelmetAttachment("black_fur_hood",
             ArmorMaterialsME.FUR_T0, HelmetAttachmentsME.BLACK_FUR_HOOD, dyed(CLOTH_GREY));
-    public static final Item BROWN_FUR_HOOD = registerDyeableHelmetAttachment("brown_fur_hood",
+    public static final Item BROWN_FUR_HOOD = registerHelmetAttachment("brown_fur_hood",
             ArmorMaterialsME.FUR_T0, HelmetAttachmentsME.BROWN_FUR_HOOD, dyed(CLOTH_GREY));
-    public static final Item GRAY_FUR_HOOD = registerDyeableHelmetAttachment("gray_fur_hood",
+    public static final Item GRAY_FUR_HOOD = registerHelmetAttachment("gray_fur_hood",
             ArmorMaterialsME.FUR_T0, HelmetAttachmentsME.GRAY_FUR_HOOD, dyed(CLOTH_GREY));
-    public static final Item TAN_FUR_HOOD = registerDyeableHelmetAttachment("tan_fur_hood",
+    public static final Item TAN_FUR_HOOD = registerHelmetAttachment("tan_fur_hood",
             ArmorMaterialsME.FUR_T0, HelmetAttachmentsME.TAN_FUR_HOOD, dyed(CLOTH_GREY));
-    public static final Item WHITE_FUR_HOOD = registerDyeableHelmetAttachment("white_fur_hood",
+    public static final Item WHITE_FUR_HOOD = registerHelmetAttachment("white_fur_hood",
             ArmorMaterialsME.FUR_T0, HelmetAttachmentsME.WHITE_FUR_HOOD, dyed(CLOTH_GREY));
 
     //capes
-    public static final Item CAPE = registerDyeableBackAttachment("cape",
+    public static final Item CAPE = registerBackAttachment("cape",
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.CAPE, dyed(CLOTH_GREY));
-    public static final Item SHOULDER_CAPE_LEFT = registerDyeableBackAttachment("shoulder_cape_left",
+    public static final Item SHOULDER_CAPE_LEFT = registerBackAttachment("shoulder_cape_left",
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.SHOULDER_CAPE_LEFT, dyed(CLOTH_GREY));
-    public static final Item SHOULDER_CAPE_RIGHT = registerDyeableBackAttachment("shoulder_cape_right",
+    public static final Item SHOULDER_CAPE_RIGHT = registerBackAttachment("shoulder_cape_right",
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.SHOULDER_CAPE_RIGHT, dyed(CLOTH_GREY));
-    public static final Item SURCOAT = registerDyeableBackAttachment("surcoat",
+    public static final Item SURCOAT = registerBackAttachment("surcoat",
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.SURCOAT, dyed(CLOTH_GREY));
-    public static final Item CLOAK = registerDyeableBackAttachment("cloak",
+    public static final Item CLOAK = registerBackAttachment("cloak",
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.CLOAK, dyed(CLOTH_GREY));
-    public static final Item WANDERER_ROBES = registerDyeableBackAttachment("wanderer_robes",
+    public static final Item WANDERER_ROBES = registerBackAttachment("wanderer_robes",
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.WANDERER_ROBES, dyed(CLOTH_GREY));
 
     public static final Item LEAF_CAPE = registerBackAttachment("leaf_cape",
@@ -115,15 +118,15 @@ public class EquipmentItemsME {
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.AUTUMN_LEAF_CAPE, new Item.Settings());
 
 
-    public static final Item BLACK_FUR_CLOAK = registerDyeableBackAttachment("black_fur_cloak",
+    public static final Item BLACK_FUR_CLOAK = registerBackAttachment("black_fur_cloak",
             ArmorMaterialsME.FUR_T0, BackAttachmentsME.BLACK_FUR_CLOAK, dyed(CLOTH_GREY));
-    public static final Item BROWN_FUR_CLOAK = registerDyeableBackAttachment("brown_fur_cloak",
+    public static final Item BROWN_FUR_CLOAK = registerBackAttachment("brown_fur_cloak",
             ArmorMaterialsME.FUR_T0, BackAttachmentsME.BROWN_FUR_CLOAK, dyed(CLOTH_GREY));
-    public static final Item GRAY_FUR_CLOAK = registerDyeableBackAttachment("gray_fur_cloak",
+    public static final Item GRAY_FUR_CLOAK = registerBackAttachment("gray_fur_cloak",
             ArmorMaterialsME.FUR_T0, BackAttachmentsME.GRAY_FUR_CLOAK, dyed(CLOTH_GREY));
-    public static final Item TAN_FUR_CLOAK = registerDyeableBackAttachment("tan_fur_cloak",
+    public static final Item TAN_FUR_CLOAK = registerBackAttachment("tan_fur_cloak",
             ArmorMaterialsME.FUR_T0, BackAttachmentsME.TAN_FUR_CLOAK, dyed(CLOTH_GREY));
-    public static final Item WHITE_FUR_CLOAK = registerDyeableBackAttachment("white_fur_cloak",
+    public static final Item WHITE_FUR_CLOAK = registerBackAttachment("white_fur_cloak",
             ArmorMaterialsME.FUR_T0, BackAttachmentsME.WHITE_FUR_CLOAK, dyed(CLOTH_GREY));
 
     public static final Item BLACK_FUR = registerBackAttachment("black_fur",
@@ -153,7 +156,7 @@ public class EquipmentItemsME {
     public static final Item WOVEN_HAT = registerCustomModelArmorPiece("woven_hat",
             CustomHelmetItem::new, ArmorMaterialsME.WOOL_T1, new Item.Settings());
 
-    public static final Item BYCOCKET = registerDyeableArmorPiece("bycocket",
+    public static final Item BYCOCKET = registerWholeDyeableArmorPiece("bycocket",
             CustomHelmetItem::new, ArmorMaterialsME.WOOL_T1, dyed(LEATHER_BROWN));
 
     public static final Item BEEKEEPER_MASK = registerDyeableArmorPiece("beekeeper_mask",
@@ -174,10 +177,10 @@ public class EquipmentItemsME {
     public static final Item WORK_SHOES = registerArmorPiece("work_shoes",
             CustomBootsItem::new, ArmorMaterialsME.FABRIC_T1, new Item.Settings());
 
-    public static final Item LEATHER_SKULLCAP = registerDyeableArmorPiece("leather_skullcap",
+    public static final Item LEATHER_SKULLCAP = registerWholeDyeableArmorPiece("leather_skullcap",
             CustomHelmetItem::new, ArmorMaterialsME.LEATHER_T2, dyed(LEATHER_BROWN));
 
-    public static final Item GAMBESON_CAP = registerDyeableArmorPiece("gambeson_cap",
+    public static final Item GAMBESON_CAP = registerWholeDyeableArmorPiece("gambeson_cap",
             CustomHelmetItem::new, ArmorMaterialsME.LEATHER_T2, dyed(GAMBESON_CREAM));
     public static final Item GAMBESON_COWL = registerDyeableArmorPiece("gambeson_cowl",
             CustomHelmetItem::new, ArmorMaterialsME.LEATHER_T2, dyed(GAMBESON_CREAM));
@@ -191,7 +194,7 @@ public class EquipmentItemsME {
     public static final Item GAMBESON = registerDyeableArmorPiece("gambeson",
             CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(GAMBESON_CREAM));
 
-    public static final Item LEATHER_VEST = registerDyeableArmorPiece("leather_vest",
+    public static final Item LEATHER_VEST = registerWholeDyeableArmorPiece("leather_vest",
             CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(LEATHER_BROWN));
 
     public static final Item LEATHER_SCALE_VEST = registerDyeableArmorPiece("leather_scale_vest",
@@ -309,7 +312,7 @@ public class EquipmentItemsME {
             CustomBootsItem::new, ArmorMaterialsME.STEEL_T5, faction(FactionRegistry.GONDOR));
 
     public static final Item GONDORIAN_CITADEL_GUARD_HOOD = registerHelmetAttachment("gondorian_citadel_guard_hood",
-            (settings) -> new HelmetAttachmentItem(settings, ArmorMaterialsME.FABRIC_T0), new Item.Settings()
+            HelmetAttachmentsME.GONDORIAN_CITADEL_GUARD_HOOD, (settings) -> new HelmetAttachmentItem(settings, ArmorMaterialsME.FABRIC_T0), new Item.Settings()
                     .component(DataComponentTypesME.HELMET_ATTACHMENT_DATA, HelmetAttachmentDataComponent.newHelmetAttachmentwithState(true, HelmetAttachmentsME.GONDORIAN_CITADEL_GUARD_HOOD))
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)));
 
@@ -707,8 +710,8 @@ public class EquipmentItemsME {
     public static final Item ELVEN_SILVER_GORGET_MAIL_HAUBERK = registerArmorPiece("elven_silver_gorget_mail_hauberk",
             CustomChestplateItem::new, ArmorMaterialsME.IRON_T3, new Item.Settings());
 
-    public static final Item MANTLE_OF_YAVANNA = registerDyeableBackAttachment("mantle_of_yavanna",
-            (settings) -> new MantleOfYavannaItem(settings, ArmorMaterialsME.FABRIC_T0), new Item.Settings().rarity(Rarity.EPIC)
+    public static final Item MANTLE_OF_YAVANNA = registerBackAttachment("mantle_of_yavanna",
+            BackAttachmentsME.MANTLE_OF_YAVANNA, (settings) -> new MantleOfYavannaItem(settings, ArmorMaterialsME.FABRIC_T0), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypesME.BACK_ATTACHMENT_DATA, BackAttachmentDataComponent.newBackAttachment(BackAttachmentsME.MANTLE_OF_YAVANNA))
                     .component(DataComponentTypes.DYED_COLOR, new DyedColorComponent(0x375729)));
     public static final Item GREAT_HORN_LIGHT_ARMOR = registerDyeableArmorPiece("great_horn_light_armor",
@@ -819,13 +822,13 @@ public class EquipmentItemsME {
 
     //region WOODLAND_REALM
     public static final Item WOODLAND_REALM_ARMING_COAT = registerDyeableArmorPiece("woodland_realm_arming_coat",
-            CustomChestplateItem::new, ArmorMaterialsME.FABRIC_T1, dyed(WOODLAND_GREEN));
+            CustomChestplateItem::new, ArmorMaterialsME.FABRIC_T1, dyed(WOODLAND_GREEN, FactionRegistry.WOODLAND_REALM));
     public static final Item WOODLAND_REALM_LEATHER_ARMING_COAT = registerDyeableArmorPiece("woodland_realm_leather_arming_coat",
-            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN));
+            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN, FactionRegistry.WOODLAND_REALM));
     public static final Item WOODLAND_REALM_LEATHER_BRONZED_ARMING_COAT = registerDyeableArmorPiece("woodland_realm_leather_bronzed_arming_coat",
-            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN));
+            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN, FactionRegistry.WOODLAND_REALM));
     public static final Item WOODLAND_REALM_LEATHER_SILVER_ARMING_COAT = registerDyeableArmorPiece("woodland_realm_leather_silver_arming_coat",
-            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN));
+            CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T2, dyed(WOODLAND_GREEN, FactionRegistry.WOODLAND_REALM));
 
     public static final Item WOODLAND_REALM_BRONZE_TRIMMED_RANGER_HELMET = registerCustomModelArmorPiece("woodland_realm_bronze_trimmed_ranger_helmet",
             CustomHelmetItem::new, ArmorMaterialsME.LEATHER_T2, faction(FactionRegistry.WOODLAND_REALM));
@@ -938,10 +941,10 @@ public class EquipmentItemsME {
     //region ORCS
 
     //region GENERIC
-    public static final Item ORCISH_LEATHER_STRAP = registerDyeableArmorPiece("orcish_leather_strap",
+    public static final Item ORCISH_LEATHER_STRAP = registerWholeDyeableArmorPiece("orcish_leather_strap",
             CustomChestplateItem::new, ArmorMaterialsME.LEATHER_T1, dyed(ORCISH_LEATHER));
 
-    public static final Item ORCISH_SANDALS = registerDyeableArmorPiece("orcish_sandals",
+    public static final Item ORCISH_SANDALS = registerWholeDyeableArmorPiece("orcish_sandals",
             CustomBootsItem::new, ArmorMaterialsME.FABRIC_T1, dyed(ORCISH_LEATHER));
 
     public static final Item RUSTED_ORCISH_MAIL_COIF = registerArmorPiece("rusted_orcish_mail_coif",
@@ -1017,7 +1020,7 @@ public class EquipmentItemsME {
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.ORCISH_CAPE, new Item.Settings());
     public static final Item ORCISH_LONG_CAPE = registerBackAttachment("orcish_long_cape",
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.ORCISH_LONG_CAPE, new Item.Settings());
-    public static final Item ORCISH_SHOULDERS = registerDyeableBackAttachment("orcish_shoulders",
+    public static final Item ORCISH_SHOULDERS = registerBackAttachment("orcish_shoulders",
             ArmorMaterialsME.FABRIC_T0, BackAttachmentsME.ORCISH_SHOULDERS, dyed(MORDOR_RED));
 
     public static final Item ORCISH_BLACK_FUR_SURCOAT_WITH_BONE = registerBackAttachment("orcish_black_fur_surcoat_with_bone",
@@ -1518,7 +1521,7 @@ public class EquipmentItemsME {
     //endregion
 
     public static final Item HELMET_OF_HELM_HAMMERHAND = registerCustomModelArmorPiece("helmet_of_helm_hammerhand",
-            (settings) -> new CustomArtefactHelmetItem(ArmorMaterialsME.STEEL_T5, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomHelmetItem(ArmorMaterialsME.STEEL_T5, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN))
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("helmet_of_helm_hammerhand")));
 
@@ -1543,22 +1546,12 @@ public class EquipmentItemsME {
     }
 
     private static Item registerHelmetAttachment(String name, ExtendedArmorMaterial material, HelmetAttachmentsME attachment, Item.Settings settings) {
-        return registerHelmetAttachment(name, itemSettings -> new HelmetAttachmentItem(itemSettings, material),
-                settings.component(DataComponentTypesME.HELMET_ATTACHMENT_DATA, HelmetAttachmentDataComponent.newHelmetAttachment(attachment)));
-    }
-
-    private static Item registerDyeableHelmetAttachment(String name, ExtendedArmorMaterial material, HelmetAttachmentsME attachment, Item.Settings settings) {
-        return registerDyeableHelmetAttachment(name, itemSettings -> new HelmetAttachmentItem(itemSettings, material),
+        return registerHelmetAttachment(name, attachment, itemSettings -> new HelmetAttachmentItem(itemSettings, material),
                 settings.component(DataComponentTypesME.HELMET_ATTACHMENT_DATA, HelmetAttachmentDataComponent.newHelmetAttachment(attachment)));
     }
 
     private static Item registerBackAttachment(String name, ExtendedArmorMaterial material, BackAttachmentsME attachment, Item.Settings settings) {
-        return registerBackAttachment(name, itemSettings -> new BackAttachmentItem(itemSettings, material),
-                settings.component(DataComponentTypesME.BACK_ATTACHMENT_DATA, BackAttachmentDataComponent.newBackAttachment(attachment)));
-    }
-
-    private static Item registerDyeableBackAttachment(String name, ExtendedArmorMaterial material, BackAttachmentsME attachment, Item.Settings settings) {
-        return registerDyeableBackAttachment(name, itemSettings -> new BackAttachmentItem(itemSettings, material),
+        return registerBackAttachment(name, attachment, itemSettings -> new BackAttachmentItem(itemSettings, material),
                 settings.component(DataComponentTypesME.BACK_ATTACHMENT_DATA, BackAttachmentDataComponent.newBackAttachment(attachment)));
     }
 
@@ -1570,6 +1563,10 @@ public class EquipmentItemsME {
         return registerDyeableArmorPiece(name, itemSettings -> factory.apply(material, itemSettings), settings);
     }
 
+    private static Item registerWholeDyeableArmorPiece(String name, BiFunction<ExtendedArmorMaterial, Item.Settings, Item> factory, ExtendedArmorMaterial material, Item.Settings settings) {
+        return registerWholeDyeableArmorPiece(name, itemSettings -> factory.apply(material, itemSettings), settings);
+    }
+
     private static Item registerCustomModelArmorPiece(String name, BiFunction<ExtendedArmorMaterial, Item.Settings, Item> factory, ExtendedArmorMaterial material, Item.Settings settings) {
         return registerCustomModelArmorPiece(name, itemSettings -> factory.apply(material, itemSettings), settings);
     }
@@ -1578,20 +1575,12 @@ public class EquipmentItemsME {
         return registerDyeableCustomModelArmorPiece(name, itemSettings -> factory.apply(material, itemSettings), settings);
     }
 
-    private static Item registerHelmetAttachment(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
-        return register(name, factory, settings, false, helmetAttachments);
+    private static Item registerHelmetAttachment(String name, HelmetAttachmentsME attachment, Function<Item.Settings, Item> factory, Item.Settings settings) {
+        return register(name, factory, settings, attachment.getDye().isDyeable(), helmetAttachments);
     }
 
-    private static Item registerDyeableHelmetAttachment(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
-        return register(name, factory, settings, true, helmetAttachments);
-    }
-
-    private static Item registerBackAttachment(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
-        return register(name, factory, settings, false, backAttachments);
-    }
-
-    private static Item registerDyeableBackAttachment(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
-        return register(name, factory, settings, true, backAttachments);
+    private static Item registerBackAttachment(String name, BackAttachmentsME attachment, Function<Item.Settings, Item> factory, Item.Settings settings) {
+        return register(name, factory, settings, attachment.getDye().isDyeable(), backAttachments);
     }
 
     private static Item registerGeneratedItem(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
@@ -1599,6 +1588,13 @@ public class EquipmentItemsME {
     }
 
     private static Item registerDyeableArmorPiece(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
+        Item item = registerWholeDyeableArmorPiece(name, factory, settings);
+        dyedWithOverlay.add(item);
+        return item;
+    }
+
+    // For pieces with no undyed _overlay texture
+    private static Item registerWholeDyeableArmorPiece(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
         Item item = register(name, factory, settings, true, null);
         List<Item> pieces = armorPieceList(item);
         if (pieces != null) pieces.add(item);
@@ -1619,7 +1615,9 @@ public class EquipmentItemsME {
     }
 
     private static Item registerDyeableCustomModelArmorPiece(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
-        return register(name, factory, settings, true, null);
+        Item item = register(name, factory, settings, true, null);
+        dyedWithOverlay.add(item);
+        return item;
     }
 
     private static Item register(String name, Function<Item.Settings, Item> factory, Item.Settings settings, boolean dyeable, List<Item> list) {

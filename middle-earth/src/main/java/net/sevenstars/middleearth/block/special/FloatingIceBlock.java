@@ -7,7 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCollisionHandler;
-import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ServerWorld;
@@ -36,7 +36,7 @@ public class FloatingIceBlock extends Block {
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler, boolean bl) {
         super.onEntityCollision(state, world, pos, entity, handler, bl);
-        if (world instanceof ServerWorld && entity instanceof BoatEntity) {
+        if (world instanceof ServerWorld && entity instanceof AbstractBoatEntity) {
             world.breakBlock(new BlockPos(pos), true, entity);
         }
     }

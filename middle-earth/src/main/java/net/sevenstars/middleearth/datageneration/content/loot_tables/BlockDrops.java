@@ -211,6 +211,8 @@ public class BlockDrops {
             add(NatureBlockRegistryME.NIPHREDIL);
             add(NatureBlockRegistryME.SIMBELMYNE);
             add(NatureBlockRegistryME.YELLOW_FLOWER);
+            add(NatureBlockRegistryME.BLUE_GENTIAN);
+            add(NatureBlockRegistryME.NOBLEWHITE);
 
             add(NatureBlockRegistryME.LIGHT_BLUE_FLOWERS);
             add(NatureBlockRegistryME.MAGENTA_FLOWERS);
@@ -236,6 +238,8 @@ public class BlockDrops {
             add(NatureBlockRegistryME.DUCKWEED);
 
             add(NatureBlockRegistryME.FLOATING_ICE);
+            add(NatureBlockRegistryME.SHORT_ICICLES);
+            add(NatureBlockRegistryME.DROOPING_ICICLES);
 
             add(DecorativeBlockRegistryME.ROPE_LADDER);
 

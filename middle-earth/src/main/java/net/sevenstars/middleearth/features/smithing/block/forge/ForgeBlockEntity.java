@@ -7,13 +7,9 @@ import net.sevenstars.middleearth.features.smithing.SmithingRecipes;
 import net.sevenstars.middleearth.common.metal.MetalTypes;
 import net.sevenstars.middleearth.common.recipe.MultipleStackRecipeInput;
 
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.component.type.ConsumableComponents;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.item.equipment.trim.ArmorTrim;
-import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
-import net.minecraft.item.equipment.trim.ArmorTrimPattern;
 import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
@@ -24,6 +20,7 @@ import net.sevenstars.middleearth.features.smithing.datagen.HotMetalsModel;
 import net.sevenstars.middleearth.features.smithing.gui.forge.ForgeAlloyingScreenHandler;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
+import net.sevenstars.middleearth.item.utils.SmithingTrimPatternsME;
 import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.sevenstars.middleearth.features.smithing.recipe.AlloyingRecipe;
 import net.minecraft.block.AbstractFurnaceBlock;
@@ -37,7 +34,6 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -46,33 +42,37 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<Object>, SidedInventory {
+public class ForgeBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, SidedInventory {
     private static final String ID = "forge";
     public static final int MAX_PROGRESS = 1200;
     public static final int MAX_STORAGE = 2304;
     public static final int MAX_BOOST_TIME = 10;
     public static final int FUEL_SLOT = 0;
     public static final int OUTPUT_SLOT = 5;
+    public static final int PROGRESS_PROPERTY = 0;
+    public static final int FUEL_TIME_PROPERTY = 1;
+    public static final int MAX_FUEL_TIME_PROPERTY = 2;
+    public static final int ALLOYING_PROPERTY = 3;
+    public static final int STORAGE_PROPERTY = 4;
+    public static final int METAL_PROPERTY = 5;
+    public static final int PROPERTY_COUNT = 6;
     private final DefaultedList<ItemStack> inventory =
             DefaultedList.ofSize(6, ItemStack.EMPTY);
     protected final PropertyDelegate propertyDelegate;
@@ -80,7 +80,7 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
     private int boostTime = 0;
     private int fuelTime = 0;
     private int maxFuelTime = 0;
-    private int mode = 0;
+    private boolean alloying = false;
     private int storage = 0;
 
     private final ServerRecipeManager.MatchGetter<MultipleStackRecipeInput, ? extends AlloyingRecipe> matchGetter;
@@ -97,12 +97,12 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
             @Override
             public int get(int index) {
                 return switch (index) {
-                    case 0 -> ForgeBlockEntity.this.progress;
-                    case 1 -> ForgeBlockEntity.this.fuelTime;
-                    case 2 -> ForgeBlockEntity.this.maxFuelTime;
-                    case 3 -> ForgeBlockEntity.this.mode;
-                    case 4 -> ForgeBlockEntity.this.storage;
-                    case 5 -> ForgeBlockEntity.this.currentMetal.getId();
+                    case PROGRESS_PROPERTY -> ForgeBlockEntity.this.progress;
+                    case FUEL_TIME_PROPERTY -> ForgeBlockEntity.this.fuelTime;
+                    case MAX_FUEL_TIME_PROPERTY -> ForgeBlockEntity.this.maxFuelTime;
+                    case ALLOYING_PROPERTY -> ForgeBlockEntity.this.alloying ? 1 : 0;
+                    case STORAGE_PROPERTY -> ForgeBlockEntity.this.storage;
+                    case METAL_PROPERTY -> ForgeBlockEntity.this.currentMetal.getId();
                     default -> throw new IllegalStateException("Unexpected value: " + index);
                 };
             }
@@ -110,17 +110,17 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
             @Override
             public void set(int index, int value) {
                 switch (index) {
-                    case 0 -> ForgeBlockEntity.this.progress = value;
-                    case 1 -> ForgeBlockEntity.this.fuelTime = value;
-                    case 2 -> ForgeBlockEntity.this.maxFuelTime = value;
-                    case 3 -> ForgeBlockEntity.this.mode = value;
-                    case 4 -> ForgeBlockEntity.this.storage = value;
+                    case PROGRESS_PROPERTY -> ForgeBlockEntity.this.progress = value;
+                    case FUEL_TIME_PROPERTY -> ForgeBlockEntity.this.fuelTime = value;
+                    case MAX_FUEL_TIME_PROPERTY -> ForgeBlockEntity.this.maxFuelTime = value;
+                    case ALLOYING_PROPERTY -> ForgeBlockEntity.this.alloying = value == 1;
+                    case STORAGE_PROPERTY -> ForgeBlockEntity.this.storage = value;
                 }
             }
 
             @Override
             public int size() {
-                return 6;
+                return PROPERTY_COUNT;
             }
         };
 
@@ -138,14 +138,6 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
     @Override
     public Text getDisplayName() {
         return Text.translatable("screen." + MiddleEarth.MOD_ID + "." + ID);
-    }
-
-    public int getStorage() {
-        return storage;
-    }
-
-    public MetalTypes getCurrentMetal() {
-        return currentMetal;
     }
 
     @Nullable
@@ -206,7 +198,7 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
         view.putInt(ID + ".boost-time", this.boostTime);
         view.putInt(ID + ".fuel-time", this.fuelTime);
         view.putInt(ID + ".max-fuel-time", this.maxFuelTime);
-        view.putInt(ID + ".mode", this.mode);
+        view.putInt(ID + ".mode", this.alloying ? 1 : 0);
         view.putInt(ID + ".storage", this.storage);
         view.putString(ID + ".current-metal", this.currentMetal.getName());
     }
@@ -220,9 +212,26 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
         this.boostTime = view.getInt(ID + ".boost-time", 0);
         this.fuelTime = view.getInt(ID + ".fuel-time", 0);
         this.maxFuelTime = view.getInt(ID + ".max-fuel-time", 0);
-        this.mode = view.getInt(ID + ".mode", 0);
+        this.alloying = view.getInt(ID + ".mode", 0) == 1;
         this.storage = view.getInt(ID + ".storage", 0);
-        this.currentMetal = MetalTypes.fromValue(view.getString(ID + ".current-metal", "bronze").toLowerCase());
+        this.currentMetal = MetalTypes.fromValue(view.getString(ID + ".current-metal", "empty").toLowerCase(Locale.ROOT));
+        if (this.currentMetal == MetalTypes.EMPTY) this.storage = 0;
+    }
+
+    @Override
+    public void onBlockReplaced(BlockPos pos, BlockState oldState) {
+        super.onBlockReplaced(pos, oldState);
+        if (this.world == null || oldState.get(ForgeBlock.PART) != ForgePart.BOTTOM || this.currentMetal == MetalTypes.EMPTY) return;
+
+        dropMetal(pos, ForgeOutput.INGOT, this.storage / 144);
+        dropMetal(pos, ForgeOutput.NUGGET, this.storage % 144 / 16);
+    }
+
+    private void dropMetal(BlockPos pos, ForgeOutput output, int count) {
+        ItemStack stack = createOutput(output);
+        if (count <= 0 || stack.isEmpty()) return;
+        stack.setCount(count);
+        ItemScatterer.spawn(this.world, pos.getX(), pos.getY(), pos.getZ(), stack);
     }
 
     public void update() {
@@ -258,7 +267,8 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
     public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
         if (this.world.getBlockState(this.pos).get(ForgeBlock.PART) == ForgePart.TOP) return false;
 
-        if (mode == 0 && dir != null) return false;
+        if (!alloying && dir != null) return false;
+        if (slot == OUTPUT_SLOT) return false;
 
         if (slot == FUEL_SLOT) {
             return isFuel(stack);
@@ -329,141 +339,67 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
         update();
     }
 
-    public static void switchMode(Vec3d coords, ServerPlayerEntity player){
-        BlockPos pos = new BlockPos((int) coords.getX(), (int) coords.getY(), (int) coords.getZ());
-        Optional<ForgeBlockEntity> forgeBlockEntity = player.getEntityWorld().getBlockEntity(pos, SmithingBlockEntities.FORGE);
-
-        if(forgeBlockEntity.isPresent()){
-            ForgeBlockEntity entity = forgeBlockEntity.get();
-            if (entity.mode == 1){
-                entity.mode = 0;
-            } else if (entity.mode == 0) {
-                entity.mode = 1;
-            }
-        }
+    public void switchMode() {
+        alloying = !alloying;
+        // Heating progresses twice as fast
+        progress = 0;
+        update();
     }
 
-    public static void outputItemStack(int amount, Vec3d coords, ServerPlayerEntity player, int mode){
-        BlockPos pos = new BlockPos((int) coords.getX(), (int) coords.getY(), (int) coords.getZ());
-
-        Optional<ForgeBlockEntity> forgeBlockEntity = player.getEntityWorld().getBlockEntity(pos, SmithingBlockEntities.FORGE);
-
-        ItemStack itemstack = ItemStack.EMPTY;
-        if(forgeBlockEntity.isPresent()){
-            ForgeBlockEntity entity = forgeBlockEntity.get();
-
-            if (entity.getStack(OUTPUT_SLOT).getMaxCount() <= entity.getStack(OUTPUT_SLOT).getCount()) return;
-            // A late extract packet can arrive after the forge has emptied
-            if (entity.currentMetal == MetalTypes.EMPTY) {
-                playFailedExtractSound(entity.getWorld(), pos);
-                return;
-            }
-
-            RegistryWrapper.Impl<ArmorTrimMaterial>  armorTrimMaterialRegistry = entity.getWorld().getRegistryManager().getOrThrow(RegistryKeys.TRIM_MATERIAL);
-            RegistryWrapper.Impl<ArmorTrimPattern>  armorTrimPatternRegistry = entity.getWorld().getRegistryManager().getOrThrow(RegistryKeys.TRIM_PATTERN);
-
-            switch (amount){
-                case 16 -> {
-                    if(entity.currentMetal.getIngot().equals(ResourceItemsME.THERAPOD_NUGGET)) {
-                        itemstack = new ItemStack(ResourceItemsME.PTEROSAUR_NUGGET);
-                        FoodComponent foodComponent = new FoodComponent(1, 0.5f, false);
-                        itemstack.set(DataComponentTypes.FOOD, foodComponent);
-                        itemstack.set(DataComponentTypes.CONSUMABLE, ConsumableComponents.FOOD);
-                        itemstack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
-                    } else if (entity.currentMetal.getNugget() != null){
-                        itemstack = new ItemStack(entity.currentMetal.getNugget());
-                        itemstack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
-                    }
-                }
-                case 144 -> {
-                    if(entity.currentMetal.getIngot().equals(ResourceItemsME.THERAPOD_NUGGET)) {
-                        itemstack = new ItemStack(ResourceItemsME.THERAPOD_NUGGET);
-                        FoodComponent foodComponent = new FoodComponent(7, 0.8f, false);
-                        itemstack.set(DataComponentTypes.FOOD, foodComponent);
-                        itemstack.set(DataComponentTypes.CONSUMABLE, ConsumableComponents.FOOD);
-                    } else {
-                        itemstack = new ItemStack(entity.currentMetal.getIngot());
-                    }
-                    itemstack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
-                }
-                case 288 -> {
-                    itemstack = new ItemStack(ResourceItemsME.ROD);
-                    if(mode == 4) itemstack = new ItemStack(ResourceItemsME.ARMOR_PLATE);
-
-                    if(entity.currentMetal.getIngot().equals(ResourceItemsME.THERAPOD_NUGGET)) {
-                        if(mode == 4) itemstack = new ItemStack(ResourceItemsME.THYREOPHORAN_NUGGET);
-                        else itemstack = new ItemStack(ResourceItemsME.CERATOPSIAN_NUGGET);
-                        FoodComponent foodComponent = new FoodComponent(10, 0.8f, false);
-                        itemstack.set(DataComponentTypes.FOOD, foodComponent);
-                        itemstack.set(DataComponentTypes.CONSUMABLE, ConsumableComponents.FOOD);
-                    }
-                    else if(entity.currentMetal.isVanilla()) {
-                        itemstack.set(DataComponentTypes.TRIM, new ArmorTrim(
-                                armorTrimMaterialRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of(entity.currentMetal.getName()))),
-                                armorTrimPatternRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_PATTERN, Identifier.of(MiddleEarth.MOD_ID, "smithing_part")))));
-                    } else {
-                        itemstack.set(DataComponentTypes.TRIM, new ArmorTrim(
-                                armorTrimMaterialRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of(MiddleEarth.MOD_ID, entity.currentMetal.getName()))),
-                                armorTrimPatternRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_PATTERN, Identifier.of(MiddleEarth.MOD_ID, "smithing_part")))));
-
-                    }itemstack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
-                }
-                case 432 -> {
-                    itemstack = new ItemStack(ResourceItemsME.LARGE_ROD);
-                    if(entity.currentMetal.getIngot().equals(ResourceItemsME.THERAPOD_NUGGET)) {
-                        itemstack = new ItemStack(ResourceItemsME.SAUROPOD_NUGGET);
-                        FoodComponent foodComponent = new FoodComponent(14, 0.85f, false);
-                        itemstack.set(DataComponentTypes.FOOD, foodComponent);
-                        itemstack.set(DataComponentTypes.CONSUMABLE, ConsumableComponents.FOOD);
-                    } else if (entity.currentMetal.isVanilla()){
-                        itemstack.set(DataComponentTypes.TRIM, new ArmorTrim(
-                                armorTrimMaterialRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of(entity.currentMetal.getName()))),
-                                armorTrimPatternRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_PATTERN, Identifier.of(MiddleEarth.MOD_ID, "smithing_part")))));
-
-                    } else {
-                        itemstack.set(DataComponentTypes.TRIM, new ArmorTrim(
-                                armorTrimMaterialRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of(MiddleEarth.MOD_ID, entity.currentMetal.getName()))),
-                                armorTrimPatternRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_PATTERN, Identifier.of(MiddleEarth.MOD_ID, "smithing_part")))));
-
-                    }
-                    itemstack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
-                }
-            }
-
-            if (entity.getStack(OUTPUT_SLOT).isOf(itemstack.getItem()) && !itemstack.isEmpty()){
-                if (Objects.equals(entity.getStack(OUTPUT_SLOT).get(DataComponentTypes.TRIM), itemstack.get(DataComponentTypes.TRIM))) {
-                    if (amount <= entity.storage && amount > 0) {
-                        itemstack.setCount(entity.getStack(OUTPUT_SLOT).getCount() + 1);
-                        entity.storage = entity.storage - amount;
-                        if (entity.storage == 0) {
-                            entity.currentMetal = MetalTypes.EMPTY;
-                        }
-                        entity.setStack(OUTPUT_SLOT, itemstack);
-                        playExtractSound(entity.getWorld(), pos);
-                        entity.update();
-                    } else {
-                        playFailedExtractSound(entity.getWorld(), pos);
-                    }
-                }else {
-                    playFailedExtractSound(entity.getWorld(), pos);
-                }
-            } else if(entity.getStack(OUTPUT_SLOT).isEmpty() && !itemstack.isEmpty()){
-                if (amount <= entity.storage && amount > 0) {
-                    itemstack.setCount(entity.getStack(OUTPUT_SLOT).getCount() + 1);
-                    entity.storage = entity.storage - amount;
-                    if (entity.storage == 0) {
-                        entity.currentMetal = MetalTypes.EMPTY;
-                    }
-                    entity.setStack(OUTPUT_SLOT, itemstack);
-                    playExtractSound(entity.getWorld(), pos);
-                    entity.update();
-                } else {
-                    playFailedExtractSound(entity.getWorld(), pos);
-                }
-            } else {
-                playFailedExtractSound(entity.getWorld(), pos);
-            }
+    public void outputItemStack(ForgeOutput output) {
+        ItemStack slot = getStack(OUTPUT_SLOT);
+        if (slot.getMaxCount() <= slot.getCount()) return;
+        // A late extract click can arrive after the forge has emptied
+        if (currentMetal == MetalTypes.EMPTY) {
+            playFailedExtractSound(world, pos);
+            return;
         }
+
+        ItemStack result = createOutput(output);
+        // Only the trim has to match, temperatures may differ
+        boolean fits = slot.isEmpty() || (slot.isOf(result.getItem())
+                && Objects.equals(slot.get(DataComponentTypes.TRIM), result.get(DataComponentTypes.TRIM)));
+        if (result.isEmpty() || !fits || output.getCost() > storage) {
+            playFailedExtractSound(world, pos);
+            return;
+        }
+
+        result.setCount(slot.getCount() + 1);
+        storage -= output.getCost();
+        if (storage == 0) {
+            currentMetal = MetalTypes.EMPTY;
+        }
+        setStack(OUTPUT_SLOT, result);
+        playExtractSound(world, pos);
+        update();
+    }
+
+    private ItemStack createOutput(ForgeOutput output) {
+        boolean chicken = currentMetal == MetalTypes.CHICKEN_NUGGY;
+        Item item = switch (output) {
+            case NUGGET -> currentMetal.getNugget();
+            case INGOT -> currentMetal.getIngot();
+            case ROD -> chicken ? ResourceItemsME.CERATOPSIAN_NUGGET : ResourceItemsME.ROD;
+            case ARMOR_PLATE -> chicken ? ResourceItemsME.THYREOPHORAN_NUGGET : ResourceItemsME.ARMOR_PLATE;
+            case LARGE_ROD -> chicken ? ResourceItemsME.SAUROPOD_NUGGET : ResourceItemsME.LARGE_ROD;
+        };
+        // Netherite has no nugget
+        if (item == null) return ItemStack.EMPTY;
+
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
+        if (chicken) {
+            stack.set(DataComponentTypes.FOOD, switch (output) {
+                case NUGGET -> new FoodComponent(1, 0.5f, false);
+                case INGOT -> new FoodComponent(7, 0.8f, false);
+                case ROD, ARMOR_PLATE -> new FoodComponent(10, 0.8f, false);
+                case LARGE_ROD -> new FoodComponent(14, 0.85f, false);
+            });
+            stack.set(DataComponentTypes.CONSUMABLE, ConsumableComponents.FOOD);
+        } else if (output != ForgeOutput.NUGGET && output != ForgeOutput.INGOT) {
+            stack.set(DataComponentTypes.TRIM, SmithingTrimPatternsME.smithingPart(world.getRegistryManager(), currentMetal.getTrimMaterial()));
+        }
+        return stack;
     }
 
     private static void playExtractSound(World world, BlockPos pos){
@@ -480,53 +416,26 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
         entity.fuelTime = Math.max(0, entity.fuelTime - 1);
         entity.boostTime = Math.max(0, entity.boostTime - 1);
 
-        boolean progress = false;
-
+        if (!entity.alloying) dropExtraItems(entity);
+        AlloyingRecipe recipe = entity.alloying ? findAlloyingRecipe(entity, world) : null;
+        boolean ready = entity.alloying ? recipe != null : hasHeatingRecipe(entity);
+        if (ready && entity.burnFuel()) {
+            entity.progress += (entity.alloying ? 1 : 2) * (entity.boostTime > 0 ? 8 : 1);
+            if (entity.progress >= MAX_PROGRESS) {
+                if (entity.alloying) {
+                    craftItem(entity, world, recipe);
+                } else {
+                    for (int i = 1; i <= 4; i++) {
+                        entity.getStack(i).set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
+                    }
+                }
+                entity.progress = 0;
+            }
+        } else {
+            entity.progress = Math.max(entity.progress - 2, 0);
+        }
         entity.update();
 
-        if(entity.mode == 1) { // Alloying mode
-            if(hasAlloyingRecipe(entity, world)) {
-                if(entity.hasFuel(entity)) {
-                    int progressValue = 1;
-                    if(entity.boostTime > 0) {
-                        progressValue = 8;
-                    }
-                    entity.progress += progressValue;
-                    progress = true;
-                    entity.update();
-                    if(entity.progress >= MAX_PROGRESS) {
-                        craftItem(entity, world);
-                        entity.progress = 0;
-                        entity.update();
-                    }
-                }
-            }
-        } else { // Heating mode
-            dropExtraItems(entity);
-            if(hasHeatingRecipe(entity)) {
-                if(entity.hasFuel(entity)) {
-                    int progressValue = 2;
-                    if(entity.boostTime > 0) {
-                        progressValue = 16;
-                    }
-                    entity.progress += progressValue;
-                    progress = true;
-                    entity.update();
-                    if(entity.progress >= MAX_PROGRESS) {
-                        for (int i = 1; i <= 4; i++) {
-                            entity.getStack(i).set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(100));
-                        }
-                        entity.progress = 0;
-                        entity.update();
-                    }
-                }
-            }
-        }
-
-        if (!progress){
-            entity.progress = Math.max(entity.progress - 2, 0);
-            entity.update();
-        }
         boolean isCooking = entity.fuelTime > 0;
 
         blockState = blockState.with(AbstractFurnaceBlock.LIT, isCooking);
@@ -535,50 +444,31 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
         world.setBlockState(blockPos.up(), blockStateUp, Block.NOTIFY_ALL);
     }
 
-    private static void craftItem(ForgeBlockEntity entity, ServerWorld world) {
-        SimpleInventory inventory1 = new SimpleInventory(entity.size());
-        List<ItemStack> inputs = new ArrayList<>();
-        for (int i = 0; i < entity.size(); i++) {
-            inventory1.setStack(i, entity.getStack(i));
-            if(i != FUEL_SLOT && i != OUTPUT_SLOT) inputs.add(entity.getStack(i));
+    private static void craftItem(ForgeBlockEntity entity, ServerWorld world, AlloyingRecipe recipe) {
+        ExperienceOrbEntity.spawn(world, entity.getPos().toCenterPos().add(0, 1, 0), recipe.getXp());
+
+        for (int i = 1; i <= 4; i++) {
+            entity.removeStack(i, 1);
         }
-
-        RecipeEntry<? extends AlloyingRecipe> match = entity.matchGetter.getFirstMatch(
-                new MultipleStackRecipeInput(inputs), world).orElse(null);
-
-        if(match == null) throw new RuntimeException("Somehow... you crafted an item without recipe?!");
-
-        ExperienceOrbEntity.spawn(world, entity.getPos().toCenterPos().add(0, 1, 0), match.value().getXp());
-
-        if(hasAlloyingRecipe(entity, world)) {
-            for (int i = 1; i <= 4; i++) {
-                entity.removeStack(i, 1);
-            }
-            entity.storage = entity.storage + match.value().amount;
-            entity.currentMetal = MetalTypes.fromValue(match.value().output.toLowerCase());
-            entity.update();
-        }
+        entity.storage = entity.storage + recipe.amount;
+        entity.currentMetal = MetalTypes.fromValue(recipe.output);
+        entity.update();
     }
 
-    private static boolean hasAlloyingRecipe(ForgeBlockEntity entity, ServerWorld world) {
-        SimpleInventory inventory1 = new SimpleInventory(entity.size());
+    @Nullable
+    private static AlloyingRecipe findAlloyingRecipe(ForgeBlockEntity entity, ServerWorld world) {
         List<ItemStack> inputs = new ArrayList<>();
         for (int i = 0; i < entity.size(); i++) {
-            inventory1.setStack(i, entity.getStack(i));
             if(i != FUEL_SLOT && i != OUTPUT_SLOT) inputs.add(entity.getStack(i));
         }
-        if(inputs.isEmpty()) return false;
 
         RecipeEntry<? extends AlloyingRecipe> match = entity.matchGetter.getFirstMatch(
                 new MultipleStackRecipeInput(inputs), world).orElse(null);
 
-        if(match == null) return false;
-
-        return canInsertLiquid(entity.storage, entity.currentMetal, match);
+        return match != null && canInsertLiquid(entity.storage, entity.currentMetal, match.value()) ? match.value() : null;
     }
 
     private static void dropExtraItems(ForgeBlockEntity entity) {
-    {
         if(entity.getWorld() == null) return;
         for (int i = 0; i < entity.size(); i++)
             if (i != FUEL_SLOT) {
@@ -608,7 +498,6 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
                     }
                 }
             }
-        }
     }
 
     private static boolean hasHeatingRecipe(ForgeBlockEntity entity) {
@@ -634,47 +523,30 @@ public class ForgeBlockEntity extends BlockEntity implements ExtendedScreenHandl
         else return hasColdItem;
     }
 
-    private boolean hasFuel(ForgeBlockEntity entity) {
-
-        SimpleInventory inventory1 = new SimpleInventory(entity.size());
-        for (int i = 0; i < entity.size(); i++) {
-            inventory1.setStack(i, entity.getStack(i));
-        }
-
-        ItemStack fuelStack = inventory1.getStack(FUEL_SLOT);
+    private boolean burnFuel() {
         if(this.fuelTime > 0) return true;
-        else {
-            if(isFuel(fuelStack)) {
-                getFuel(entity, fuelStack);
-                return true;
-            } else return false;
-        }
-    }
 
-    private void getFuel(ForgeBlockEntity entity, ItemStack fuelStack) {
+        ItemStack fuelStack = getStack(FUEL_SLOT);
+        if(!isFuel(fuelStack)) return false;
+
         fuelTime = Math.round((float) this.world.getFuelRegistry().getFuelTicks(fuelStack) / 16);
         maxFuelTime = fuelTime;
         if(fuelStack.isOf(Items.LAVA_BUCKET)) {
-            entity.removeStack(FUEL_SLOT);
-            entity.setStack(FUEL_SLOT, Items.BUCKET.getDefaultStack());
+            setStack(FUEL_SLOT, Items.BUCKET.getDefaultStack());
+        } else {
+            fuelStack.decrement(1);
         }
-        else entity.getStack(FUEL_SLOT).decrement(1);
+        return true;
     }
 
-    private static boolean canInsertLiquid(int storage, MetalTypes currentMetal, RecipeEntry<? extends AlloyingRecipe> match) {
-        var value = match.value().output.toLowerCase();
-        MetalTypes metal = MetalTypes.fromValue(value);
-        if((storage + match.value().amount) <= MAX_STORAGE){
+    private static boolean canInsertLiquid(int storage, MetalTypes currentMetal, AlloyingRecipe recipe) {
+        MetalTypes metal = MetalTypes.fromValue(recipe.output);
+        if((storage + recipe.amount) <= MAX_STORAGE){
             if(metal == currentMetal){
                 return true;
             } else return currentMetal == MetalTypes.EMPTY;
         } else {
             return false;
         }
-    }
-
-    @Override
-    public Object getScreenOpeningData(ServerPlayerEntity player) {
-        return pos;
     }
 }

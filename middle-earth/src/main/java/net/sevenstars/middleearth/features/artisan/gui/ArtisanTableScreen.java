@@ -6,11 +6,11 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
-import net.minecraft.inventory.CraftingResultInventory;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.item.EquipmentItemsME;
 import net.sevenstars.middleearth.item.ToolItemsME;
 import net.sevenstars.middleearth.item.WeaponItemsME;
+import net.sevenstars.middleearth.features.artisan.network.ArtisanIndexPacket;
 import net.sevenstars.middleearth.features.artisan.network.ArtisanTableTabPacket;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -23,16 +23,12 @@ import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.ScreenHandlerListener;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -41,7 +37,7 @@ import java.util.HashMap;
 import java.util.List;
 
 @Environment(value= EnvType.CLIENT)
-public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler> implements ScreenHandlerListener {
+public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler> {
     private static final Identifier TEXTURE = Identifier.of(MiddleEarth.MOD_ID, "textures/gui/artisan_table.png");
     public static final int SLOT_SCALE = 18;
     public static final int SLOT_OFFSET_X = 12;
@@ -59,7 +55,6 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     private ArmorStandEntity armorStand;
     private final List<ArtisanTableTab> categories = new ArrayList<>();
     private final HashMap<Integer, List<ArtisanTableTab>> tabs = new HashMap<>();
-    @Nullable
     private ArtisanTableTab selectedCategory;
     private ArtisanTableTab selectedTab;
 
@@ -121,30 +116,17 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
         titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
         titleY -= 1;
 
-        (this.handler).addListener(this);
-        changeTab();
-
-        this.armorStand = new ArmorStandEntity(this.client.world, 0.0, 0.0, 0.0);
-        this.armorStand.setHideBasePlate(true);
-        this.armorStand.setShowArms(true);
-        this.armorStand.bodyYaw = 210.0f;
-        this.armorStand.setPitch(25.0f);
-        this.armorStand.headYaw = this.armorStand.getYaw();
-        this.armorStand.lastHeadYaw = this.armorStand.getYaw();
-        this.equipArmorStand((this.handler).getSlot(9).getStack());
-    }
-
-
-    @Override
-    public void onSlotUpdate(ScreenHandler handler, int slotId, ItemStack stack) {
-        if (slotId == 9) {
-            this.equipArmorStand(stack);
+        // Resizing the window runs this again
+        if (this.armorStand == null) {
+            changeTab();
+            this.armorStand = new ArmorStandEntity(this.client.world, 0.0, 0.0, 0.0);
+            this.armorStand.setHideBasePlate(true);
+            this.armorStand.setShowArms(true);
+            this.armorStand.bodyYaw = 210.0f;
+            this.armorStand.setPitch(25.0f);
+            this.armorStand.headYaw = this.armorStand.getYaw();
+            this.armorStand.lastHeadYaw = this.armorStand.getYaw();
         }
-    }
-
-    @Override
-    public void onPropertyUpdate(ScreenHandler handler, int property, int value) {
-
     }
 
     private boolean canCraft() {
@@ -154,29 +136,16 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     @Override
     protected void handledScreenTick() {
         super.handledScreenTick();
-        CraftingResultInventory resultInventory = this.handler.output;
-        if(resultInventory != null && resultInventory.getStack(0) != ItemStack.EMPTY) {
-            equipArmorStand(resultInventory.getStack(0));
-        }
+        equipArmorStand(this.handler.output.getStack(0));
     }
 
     public void equipArmorStand(ItemStack stack) {
-        if (this.armorStand == null) {
-            return;
-        }
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             this.armorStand.equipStack(equipmentSlot, ItemStack.EMPTY);
         }
         if (!stack.isEmpty()) {
-            ItemStack itemStack = stack.copy();
-            Item item = stack.getItem();
-            if (itemStack.getComponents().contains(DataComponentTypes.EQUIPPABLE)) {
-                EquippableComponent equippableComponent = (EquippableComponent)stack.get(DataComponentTypes.EQUIPPABLE);
-                EquipmentSlot equipmentSlot = equippableComponent != null ? equippableComponent.slot() : EquipmentSlot.OFFHAND;
-                this.armorStand.equipStack(equipmentSlot, stack.copy());
-            } else {
-                this.armorStand.equipStack(EquipmentSlot.OFFHAND, itemStack);
-            }
+            EquippableComponent equippable = stack.get(DataComponentTypes.EQUIPPABLE);
+            this.armorStand.equipStack(equippable != null ? equippable.slot() : EquipmentSlot.OFFHAND, stack.copy());
         }
     }
 
@@ -222,8 +191,6 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-
         super.render(context, mouseX, mouseY, delta);
 
         for (ArtisanTableTab category : this.categories) {
@@ -335,16 +302,19 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
                 int m = l - this.scrollOffset;
                 double d = mouseX - (double)(i + m % 4 * 16);
                 double e = mouseY - (double)(j + m / 4 * 18);
-                if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && (this.handler).onButtonClick(this.client.player, l)) {
+                if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && l < this.handler.getAvailableOutputs().size()) {
+                    if (l != this.handler.getSelectedRecipe()) {
+                        this.handler.selectRecipe(l);
+                        ClientPlayNetworking.send(new ArtisanIndexPacket(l, this.handler.getOutputsVersion(), this.handler.syncId));
+                    }
                     MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                    this.handler.setSelectedRecipe(l);
                     return true;
                 }
             }
 
-            i = this.x + 119;
-            j = this.y + 9;
-            if (mouseX >= (double)i && mouseX < (double)(i + 12) && mouseY >= (double)j && mouseY < (double)(j + 54)) {
+            i = this.x + 143;
+            j = this.y + 15;
+            if (mouseX >= (double)i && mouseX < (double)(i + 12) && mouseY >= (double)j && mouseY < (double)(j + 56)) {
                 this.mouseClicked = true;
             }
         }
@@ -387,15 +357,16 @@ public class ArtisanTableScreen extends HandledScreen<ArtisanTableScreenHandler>
     }
 
     private void onInventoryChange() {
-        if (!canCraft()) {
+        if (!shouldScroll()) {
             this.scrollAmount = 0.0F;
             this.scrollOffset = 0;
         }
     }
     
     private void changeTab() {
-        handler.changeTab(selectedTab.getInputShape().getId());
-        ClientPlayNetworking.send(new ArtisanTableTabPacket(selectedTab.getInputShape().getId(), handler.syncId));
+        ArtisanTableInputsShape shape = selectedTab.getInputShape();
+        handler.changeTab(shape);
+        ClientPlayNetworking.send(new ArtisanTableTabPacket(shape.getId(), handler.syncId));
     }
 
     private static Text getTabTranslation(String tab) {

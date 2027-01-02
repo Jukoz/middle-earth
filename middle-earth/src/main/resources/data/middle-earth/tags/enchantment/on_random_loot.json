@@ -1,0 +1,25 @@
+{
+  "values": [
+    { "id": "minecraft:fire_protection", "required": false },
+    { "id": "minecraft:feather_falling", "required": false },
+    { "id": "minecraft:blast_protection", "required": false },
+    { "id": "minecraft:projectile_protection", "required": false },
+    { "id": "minecraft:thorns", "required": false },
+    { "id": "minecraft:depth_strider", "required": false },
+    { "id": "minecraft:knockback", "required": false },
+    { "id": "minecraft:looting", "required": false },
+    { "id": "minecraft:sweeping_edge", "required": false },
+    { "id": "minecraft:efficiency", "required": false },
+    { "id": "minecraft:silk_touch", "required": false },
+    { "id": "minecraft:unbreaking", "required": false },
+    { "id": "minecraft:fortune", "required": false },
+    { "id": "minecraft:punch", "required": false },
+    { "id": "minecraft:luck_of_the_sea", "required": false },
+    { "id": "minecraft:lure", "required": false },
+    { "id": "minecraft:quick_charge", "required": false },
+    { "id": "minecraft:piercing", "required": false },
+    "#middle-earth:common",
+    { "id": "minecraft:binding_curse", "required": false },
+    { "id": "minecraft:vanishing_curse", "required": false }
+  ]
+}

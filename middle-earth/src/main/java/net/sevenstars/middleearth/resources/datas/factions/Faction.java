@@ -49,7 +49,7 @@ public class Faction {
             Codec.STRING.fieldOf("id").forGetter(Faction::getIdValue),
             Codec.INT.fieldOf("faction_selection_order_index").forGetter(Faction::getFactionSelectionOrderIndex),
             Codec.BOOL.fieldOf("joinable").forGetter(Faction::getJoinable),
-            Codec.STRING.fieldOf("disposition").forGetter(Faction::getDispositionString),
+            DispositionType.CODEC.fieldOf("disposition").forGetter(Faction::getDisposition),
             Codec.STRING.fieldOf("faction_type").forGetter(Faction::getFactionTypeString),
             Identifier.CODEC.optionalFieldOf("parent_faction").forGetter(Faction::getParentFactionIdentifier),
             Codec.list(Identifier.CODEC).optionalFieldOf("subfaction").forGetter(Faction::getSubfactionIds),
@@ -84,7 +84,7 @@ public class Faction {
     private List<Text> descriptions = null;
     private Text raceList = null;
 
-    public Faction(String id, Integer factionSelectionOrderIndex, Boolean joinable, String disposition, String factionType,
+    public Faction(String id, Integer factionSelectionOrderIndex, Boolean joinable, DispositionType disposition, String factionType,
                    Optional<Identifier> parentFaction, Optional<List<Identifier>> newSubFactions, Optional<NbtCompound> npcs,
                    Optional<NbtCompound> bannerDataNbt, Optional<NbtCompound> spawnsNbt, Optional<List<String>> joinCommands, Optional<List<String>> leaveCommands, List<InitialDiplomacy> initialDiplomaciesNbt) {
         this.id = MiddleEarth.ofId(id);
@@ -93,9 +93,9 @@ public class Faction {
 
         this.translatableKey = "faction.".concat(this.id.toTranslationKey());
         this.joinable = joinable;
-        this.dispositionType = DispositionType.valueOf(disposition.toUpperCase());
+        this.dispositionType = disposition;
 
-        this.factionType = FactionType.valueOf(factionType.toUpperCase());
+        this.factionType = FactionType.valueOf(factionType.toUpperCase(Locale.ROOT));
         this.parentFactionId = parentFaction.orElse(null);
 
         this.initialDiplomacies = initialDiplomaciesNbt;
@@ -110,7 +110,7 @@ public class Faction {
             NbtList list = npcs.get().getList("ranks").get();
             for(int i = 0; i < list.size(); i++){
                 NbtCompound rankCompound = list.getCompound(i).get();
-                String rankName = rankCompound.getString("rank").get().toUpperCase();
+                String rankName = rankCompound.getString("rank").get().toUpperCase(Locale.ROOT);
                 try{
                     NpcRank rank = NpcRank.valueOf(rankName);
                     NbtList npcDataList = rankCompound.getList("pool").get();
@@ -193,7 +193,7 @@ public class Faction {
         if(this.id.toString().contains("dorwinion")){
             throw new RuntimeException("There is no dorwinion in Middle-earth");
         }
-        if(this.id.toString().toLowerCase().contains("dorw")){
+        if(this.id.toString().toLowerCase(Locale.ROOT).contains("dorw")){
             throw new RuntimeException("Do not even try... We are watching you");
         }
 
@@ -283,7 +283,7 @@ public class Faction {
         NbtList ranks = new NbtList();
         for(NpcRank rank : this.npcDatasByRank.keySet()){
             NbtCompound rankNbt = new NbtCompound();
-            rankNbt.putString("rank", rank.toString().toUpperCase());
+            rankNbt.putString("rank", rank.toString().toUpperCase(Locale.ROOT));
             NbtList identifiers = new NbtList();
             for(Identifier npcDataIdentifier : this.npcDatasByRank.get(rank).stream().toList()) {
                 identifiers.add(NbtString.of(npcDataIdentifier.toString()));
@@ -377,9 +377,6 @@ public class Faction {
     public DispositionType getDisposition(){
         return dispositionType;
     }
-    public String getDispositionString(){
-        return dispositionType.name();
-    }
     public String getFactionTypeString(){
         return factionType.name();
     }
@@ -469,7 +466,7 @@ public class Faction {
     }
 
     public int getSpawnAmount(){
-        if(spawnDataHandler == null || spawnDataHandler.getSpawnList() == null)
+        if(spawnDataHandler == null)
             return 0;
         return spawnDataHandler.getSpawnList().size();
     }
@@ -478,17 +475,6 @@ public class Faction {
         if(bannerData == null)
             return null;
         return bannerData.getBannerPatternComponents(bannerPatternLookup);
-    }
-
-    public Identifier getRandomNpcDataIdentifier() {
-        List<Identifier> allNpcIds = new ArrayList<>();
-        for (List<Identifier> npcIds : this.npcDatasByRank.values())
-            allNpcIds.addAll(npcIds);
-        if(allNpcIds.size() == 0)
-            return null;
-
-        Random random = new Random();
-        return allNpcIds.get(random.nextInt(allNpcIds.size()));
     }
 
     public boolean isHostileToward(Identifier playerFaction) {

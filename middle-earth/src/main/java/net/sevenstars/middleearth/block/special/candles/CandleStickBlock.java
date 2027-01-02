@@ -3,23 +3,15 @@ package net.sevenstars.middleearth.block.special.candles;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.block.*;
-import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
-import net.minecraft.state.property.Properties;
 import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -29,24 +21,20 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
+import net.sevenstars.middleearth.block.special.AbstractLightableBlock;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.function.ToIntFunction;
 
-public class CandleStickBlock extends Block {
+public class CandleStickBlock extends AbstractLightableBlock {
     public static final EnumProperty<Direction> HORIZONTAL_FACING = HorizontalFacingBlock.FACING;
     public static final IntProperty CANDLES = IntProperty.of("candles", 1, 4);
     public static final BooleanProperty ATTACHED;
-    public static final BooleanProperty LIT;
     private static final Int2ObjectMap CANDLES_TO_PARTICLE_OFFSETS;
     private static final Int2ObjectMap WALL_CANDLES_TO_PARTICLE_OFFSETS;
 
-    public static final ToIntFunction<BlockState> STATE_TO_LUMINANCE;
     private static final VoxelShape SHAPE;
 
     public CandleStickBlock(Settings settings) {
@@ -62,19 +50,13 @@ public class CandleStickBlock extends Block {
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction[] var3 = ctx.getPlacementDirections();
-        int var4 = var3.length;
-
-        for(int var5 = 0; var5 < var4; ++var5) {
-            Direction direction = var3[var5];
-            if (direction.getAxis() == Direction.Axis.Y) {
-                BlockState blockState = this.getDefaultState().with(Properties.HORIZONTAL_FACING, ctx.getHorizontalPlayerFacing().getOpposite());
-                if(ctx.getSide() != Direction.UP) {
-                    blockState = blockState.with(ATTACHED, true);
-                }
-                if (blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos())) {
-                    return blockState;
-                }
+        for (Direction direction : ctx.getPlacementDirections()) {
+            if (direction == Direction.UP) continue;
+            boolean attached = direction != Direction.DOWN;
+            Direction facing = attached ? direction : ctx.getHorizontalPlayerFacing();
+            BlockState blockState = this.getDefaultState().with(HORIZONTAL_FACING, facing.getOpposite()).with(ATTACHED, attached);
+            if (blockState.canPlaceAt(ctx.getWorld(), ctx.getBlockPos())) {
+                return blockState;
             }
         }
         return null;
@@ -94,23 +76,13 @@ public class CandleStickBlock extends Block {
     }
 
     @Override
-    protected boolean canPathfindThrough(BlockState state, NavigationType type) {
-        return false;
-    }
-
-    @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient() && player.getAbilities().allowModifyWorld) {
-            ItemStack itemStack = player.getMainHandStack();
-            if(player.isInCreativeMode() && itemStack.isEmpty()){
+        if (!world.isClient() && player.canModifyBlocks()) {
+            if(player.isInCreativeMode() && player.getMainHandStack().isEmpty()){
                 world.setBlockState(pos, state.cycle(LIT));
                 return ActionResult.SUCCESS;
             }
-            if (state.get(LIT) && itemStack.isIn(ItemTags.SHOVELS)) {
-                extinguish(null, state, world, pos);
-            } else if (!state.get(LIT) && (itemStack.isOf(Items.FLINT_AND_STEEL) || itemStack.isOf(Items.TORCH))) {
-                setLit(world, state, pos, true);
-            }
+            toggleWithTool(state, world, pos, player);
         }
         return ActionResult.SUCCESS;
     }
@@ -118,7 +90,7 @@ public class CandleStickBlock extends Block {
     @Override
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getMainHandStack();
-        if(itemStack.getItem() == this.asItem() && state.get(CANDLES) < 4) {
+        if(itemStack.getItem() == this.asItem() && state.get(CANDLES) < 4 && player.canModifyBlocks()) {
             stack.decrementUnlessCreative(1, player);
             world.setBlockState(pos, state.cycle(CANDLES));
             return ActionResult.CONSUME;
@@ -136,41 +108,9 @@ public class CandleStickBlock extends Block {
         }
     }
 
-    private static void spawnCandleParticles(World world, Vec3d vec3d, Random random) {
-        float f = random.nextFloat();
-        if (f < 0.3F) {
-            world.addParticleClient(ParticleTypes.SMOKE, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
-            if (f < 0.17F) {
-                world.playSoundClient(vec3d.x + 0.5, vec3d.y + 0.5, vec3d.z + 0.5, SoundEvents.BLOCK_CANDLE_AMBIENT, SoundCategory.BLOCKS, 1.0F + random.nextFloat(), random.nextFloat() * 0.7F + 0.3F, false);
-            }
-        }
-
-        world.addParticleClient(ParticleTypes.SMALL_FLAME, vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
-    }
-
-    protected static void setLit(WorldAccess world, BlockState state, BlockPos pos, boolean lit) {
-        world.setBlockState(pos, state.with(LIT, lit), 2 | 3);
-        if(lit){
-            world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.5F, 1.0F);
-        }
-    }
-
-    protected static void extinguish(@Nullable PlayerEntity player, BlockState state, WorldAccess world, BlockPos pos) {
-        setLit(world, state, pos, false);
-
-        world.playSound(null, pos, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.5F, 1.0F);
-        world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-    }
-
     @Override
     public FluidState getFluidState(BlockState state) {
         return Fluids.EMPTY.getDefaultState();
-    }
-
-    public void onProjectileHit(World world, BlockState state, BlockHitResult hit, ProjectileEntity projectile) {
-        if (!world.isClient() && projectile.isOnFire() && !state.get(LIT)) {
-            world.setBlockState(hit.getBlockPos(), state.with(LIT, true), STATE_TO_LUMINANCE.applyAsInt(state));
-        }
     }
 
     protected Iterable<Vec3d> getParticleOffsets(BlockState state) {
@@ -184,7 +124,7 @@ public class CandleStickBlock extends Block {
     }
 
     protected Direction attachedDirection(BlockState state) {
-        return state.get(ATTACHED) ? Direction.DOWN : Direction.UP;
+        return state.get(ATTACHED) ? state.get(HORIZONTAL_FACING) : Direction.UP;
     }
 
     @Override
@@ -210,8 +150,6 @@ public class CandleStickBlock extends Block {
 
     static {
         ATTACHED = BooleanProperty.of("attached");
-        LIT = Properties.LIT;
-        STATE_TO_LUMINANCE = (state) -> state.get(LIT) ? (int)(state.get(CANDLES) * 3.5f) : 0;
         CANDLES_TO_PARTICLE_OFFSETS = Util.make(new Int2ObjectOpenHashMap(4), (int2ObjectOpenHashMap) -> {
             int2ObjectOpenHashMap.put(1, List.of((new Vec3d(8.0, 17.0, 8.0)).multiply(0.0625)));
             int2ObjectOpenHashMap.put(2, List.of((new Vec3d(5.0, 17.0, 8.0)).multiply(0.0625), (new Vec3d(11.0, 17.0, 8.0)).multiply(0.0625)));

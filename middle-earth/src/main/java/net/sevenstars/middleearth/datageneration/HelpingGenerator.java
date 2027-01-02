@@ -8,8 +8,10 @@ import net.minecraft.block.*;
 import net.minecraft.registry.Registries;
 import net.sevenstars.middleearth.block.registration.*;
 import net.sevenstars.middleearth.block.special.*;
+import net.sevenstars.middleearth.features.building.block.verticalSlabs.TransparentVerticalSlab;
 import net.sevenstars.middleearth.features.building.block.verticalSlabs.VerticalSlabBlock;
 import net.sevenstars.middleearth.features.building.sets.BlockRecordTypes;
+import net.sevenstars.middleearth.features.building.sets.BlockSetModel;
 import net.sevenstars.middleearth.features.building.sets.StoneBlockTypes;
 import net.sevenstars.middleearth.features.building.sets.builders.GenericBlockSetBuilder;
 import net.sevenstars.middleearth.features.building.sets.builders.SimpleBlockSetBuilder;
@@ -35,8 +37,9 @@ public class HelpingGenerator {
                         MineablePickaxe.baseStoneOverworld.add(set.baseBlocks.base());
                     }
                     case COBBLED_BLOCKS,COBBLESTONE_BLOCKS,PILLAR_BASE_BLOCKS -> {
-                        regularBlocks(set.cobblestoneBlocks, MiningTool.PICKAXE);
-                        if(set.hasMossy) regularBlocks(set.mossyCobblestoneBlocks, MiningTool.PICKAXE);
+                        BlockSetModel model = stoneBlockTypes == StoneBlockTypes.PILLAR_BASE_BLOCKS ? BlockSetModel.COLUMN : BlockSetModel.PLAIN;
+                        regularBlocks(set.cobblestoneBlocks, MiningTool.PICKAXE, model);
+                        if(set.hasMossy) regularBlocks(set.mossyCobblestoneBlocks, MiningTool.PICKAXE, model);
                     }
                     case BRICK_BLOCKS, POLISHED_BRICK_BLOCKS -> {
                         regularBlocks(set.brickBlocks, MiningTool.PICKAXE);
@@ -96,14 +99,17 @@ public class HelpingGenerator {
             set.existingList.forEach(woodBlockTypes -> {
                 switch (woodBlockTypes){
                     case LOG_BLOCKS -> {
-                        woodBlocks(set.logBlocks);
+                        woodBlocks(set.logBlocks, BlockSetModel.WOOD);
+                        burningLogs(set.logBlocks);
                         if (!set.vanilla) NaturalLogs.logs.add(set.logBlocks.log());
                     }
-                    case NETHER_STEM_BLOCKS -> woodBlocks(set.logBlocks);
+                    case NETHER_STEM_BLOCKS -> woodBlocks(set.logBlocks, BlockSetModel.WOOD);
                     case MUSHROOM_STEM_BLOCKS -> mushroomStemBlocks(set.mushroomStemBlocks);
-                    case STRIPPED_LOG_BLOCKS, STRIPPED_STEM_BLOCKS -> {
-                        woodBlocks(set.strippedLogBlocks);
+                    case STRIPPED_LOG_BLOCKS -> {
+                        woodBlocks(set.strippedLogBlocks, BlockSetModel.STRIPPED_WOOD);
+                        burningLogs(set.strippedLogBlocks);
                     }
+                    case STRIPPED_STEM_BLOCKS -> woodBlocks(set.strippedLogBlocks, BlockSetModel.STRIPPED_WOOD);
                     case PLANK_BLOCKS -> plankBlocks(set.planksBlocks, set.vanilla);
                     case SHINGLE_BLOCKS -> {
                         Shingles.shingles.add(set.shinglesBlocks.base());
@@ -114,7 +120,7 @@ public class HelpingGenerator {
                     case REDSTONE_BLOCKS -> woodRedstoneBlocks(set.redstoneBlocks, set.planksBlocks.base());
                     case LEAVES -> {
                         if (!Objects.equals(Registries.BLOCK.getId(set.leaves).getNamespace(), "minecraft")){
-                            if (set.setName.contains("beech")){
+                            if (set.grayscaleLeaves){
                                 LeavesSets.grayscaleLeaves.add(set.leaves);
                             } else {
                                 LeavesSets.leaves.add(set.leaves);
@@ -126,7 +132,7 @@ public class HelpingGenerator {
         }
 
         for (GenericBlockSetBuilder set : GenericBlockSetRegistryME.genericSetsList) {
-            regularBlocks(set.blockSet, BlockSetTools.of(set));
+            regularBlocks(set.blockSet, BlockSetTools.of(set), set.model);
         }
         for (SimpleBlockSetBuilder set : GenericBlockSetRegistryME.simpleSetsList) {
             regularBlocks(set.blockSet, BlockSetTools.of(set));
@@ -237,7 +243,7 @@ public class HelpingGenerator {
         }
     }
 
-    public static void addBlocksToLists(Block block, Block base, Block origin, MiningTool tool){
+    public static void addBlocksToLists(Block block, Block base, Block origin, MiningTool tool, BlockSetModel model){
         switch(tool) {
             case AXE -> MineableAxe.blocks.add(block);
             case PICKAXE -> MineablePickaxe.blocks.add(block);
@@ -248,49 +254,42 @@ public class HelpingGenerator {
 
         BlockDrops.blocks.add(block);
 
-        String blockName = block.getName().toString();
-        String baseName = base.getName().toString();
-
         if (!(Objects.equals(Registries.BLOCK.getId(block).getNamespace(), "minecraft"))){
-            final boolean isPillar = blockName.contains("carved_window")
-                    || blockName.contains("chiseled")
-                    || blockName.contains("drystone")
-                    || blockName.contains("pillar");
-            final boolean woodModel = (blockName.contains("_wood") && !(blockName.contains("gilded") || blockName.contains("beam"))) || blockName.contains("hyphae");
             switch (block){
                 case PillarBlock pillarBlock -> {
-                    if (woodModel){
+                    if (model.isLog() && block == base){
                         SimpleBlockModel.woodBlocks.add(pillarBlock);
                     } else {
                         SimplePillarModel.blocks.add(new SimplePillarModel.Pillar(pillarBlock));
                     }
                 }
                 case SlabBlock slabBlock -> {
-                    if (blockName.contains("stripped")){
+                    if (model == BlockSetModel.STRIPPED_WOOD){
                         SimpleSlabModel.strippedSlabs.add(new SimpleSlabModel.Slab(base, origin));
-                    } else if (woodModel){
+                    } else if (model == BlockSetModel.WOOD){
                         SimpleSlabModel.woodSlabs.add(new SimpleSlabModel.Slab(base, origin));
                     } else{
                         SimpleSlabModel.slabs.add(new SimpleSlabModel.Slab(base, slabBlock));
                     }
                 }
+                case TransparentVerticalSlab windowSlab -> SimplePillarModel.carvedWindows.add(new SimplePillarModel.CarvedWindow(base, windowSlab, origin));
                 case VerticalSlabBlock verticalSlabBlock -> {
-                    if (isPillar) {
+                    if (model == BlockSetModel.COLUMN) {
                         SimpleVerticalSlabModel.columnVerticalSlabs.add(new SimpleVerticalSlabModel.VerticalSlab(base, origin, verticalSlabBlock));
-                    }else if (blockName.contains("stripped")){
+                    }else if (model == BlockSetModel.STRIPPED_WOOD){
                         SimpleVerticalSlabModel.strippedVerticalSlabs.add(new SimpleVerticalSlabModel.VerticalSlab(base, origin, verticalSlabBlock));
-                    } else if (woodModel){
+                    } else if (model == BlockSetModel.WOOD){
                         SimpleVerticalSlabModel.woodVerticalSlabs.add(new SimpleVerticalSlabModel.VerticalSlab(base, origin, verticalSlabBlock));
-                    } else if (baseName.contains("planks")){
+                    } else if (model == BlockSetModel.PLANKS){
                         SimpleVerticalSlabModel.plansVerticalSlabs.add(new SimpleVerticalSlabModel.VerticalSlab(base, origin, verticalSlabBlock));
                     } else{
                         SimpleVerticalSlabModel.verticalSlabs.add(new SimpleVerticalSlabModel.VerticalSlab(base, origin, verticalSlabBlock));
                     }
                 }
                 case StairsBlock stairsBlock -> {
-                    if (blockName.contains("stripped")){
+                    if (model == BlockSetModel.STRIPPED_WOOD){
                         SimpleStairModel.strippedStairs.add(new SimpleStairModel.Stair(base, stairsBlock));
-                    } else if (woodModel){
+                    } else if (model == BlockSetModel.WOOD){
                         SimpleStairModel.woodStairs.add(new SimpleStairModel.Stair(base, stairsBlock));
                     } else{
                         SimpleStairModel.stairs.add(new SimpleStairModel.Stair(base, stairsBlock));
@@ -299,9 +298,9 @@ public class HelpingGenerator {
                 case WallBlock wallBlock -> {
                     Walls.walls.add(wallBlock);
                     if (tool != MiningTool.PICKAXE) NotMineableWithPickaxe.walls.add(wallBlock);
-                    if (isPillar){
+                    if (model == BlockSetModel.COLUMN){
                         SimpleWallModel.columnWalls.add(new SimpleWallModel.Wall(base, wallBlock));
-                    } else if (blockName.contains("stripped")){
+                    } else if (model == BlockSetModel.STRIPPED_WOOD){
                         SimpleWallModel.strippedWalls.add(new SimpleWallModel.Wall(base, wallBlock));
                     } else  {
                         SimpleWallModel.blocks.add(new SimpleWallModel.Wall(base, wallBlock));
@@ -309,7 +308,7 @@ public class HelpingGenerator {
                 }
                 case FenceBlock fenceBlock -> {
                     Fences.fences.add(fenceBlock);
-                    if (blockName.contains("stripped")){
+                    if (model == BlockSetModel.STRIPPED_WOOD){
                         SimpleFenceModel.strippedFences.add(new SimpleFenceModel.Fence(base, fenceBlock));
                     } else {
                         SimpleFenceModel.blocks.add(new SimpleFenceModel.Fence(base, fenceBlock));
@@ -325,14 +324,13 @@ public class HelpingGenerator {
                     SimplePressurePlateModel.pressurePlates.add(new SimplePressurePlateModel.PressurePlate(base, pressurePlateBlock));
                 }
                 case ButtonBlock buttonBlock -> {
-                    // Wooden buttons are named "<wood>_button", so the "_wood" name check above misses them; use the tool instead
                     if(tool == MiningTool.AXE) Buttons.woodButtons.add(buttonBlock);
                     else Buttons.stoneButtons.add(buttonBlock);
                     SimpleButtonModel.buttons.add(new SimpleButtonModel.Button(base, buttonBlock));
                 }
                 case TrapdoorBlock trapdoorBlock -> {
                     Trapdoors.trapdoors.add(trapdoorBlock);
-                    if (baseName.contains("planks")){
+                    if (model == BlockSetModel.PLANKS){
                         SimpleTrapDoorModel.trapdoors.add(new SimpleTrapDoorModel.Trapdoor(base, trapdoorBlock, true));
                     } else {
                         SimpleTrapDoorModel.trapdoors.add(new SimpleTrapDoorModel.Trapdoor(base, trapdoorBlock, false));
@@ -352,9 +350,8 @@ public class HelpingGenerator {
                 case ThickLadderBlock ladderBlock -> SimpleLadderModel.ladders.add(new SimpleLadderModel.Ladder(base, ladderBlock));
                 case RocksBlock rocksBlock -> SimpleRocksModel.rocks.add(new SimpleRocksModel.Rocks(base, rocksBlock));
                 case Block block1 -> {
-                    if (blockName.contains("carved_window")){
-                        SimplePillarModel.carvedWindows.add(new SimplePillarModel.StonePillar(block1, origin));
-                    } else {
+                    // windows are added together with their vertical slab
+                    if (model != BlockSetModel.WINDOW){
                         SimpleBlockModel.blocks.add(block1);
                     }
                 }
@@ -363,27 +360,31 @@ public class HelpingGenerator {
     }
 
     public static void regularBlocks(BlockRecordTypes.RegularSet set, MiningTool tool) {
-        BlockRecordTypes.RegularSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.slab(), tool));
+        regularBlocks(set, tool, BlockSetModel.PLAIN);
+    }
+
+    public static void regularBlocks(BlockRecordTypes.RegularSet set, MiningTool tool, BlockSetModel model) {
+        BlockRecordTypes.RegularSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.slab(), tool, model));
     }
 
     public static void regularBlocks(BlockRecordTypes.SimpleBlocks set, MiningTool tool) {
-        BlockRecordTypes.SimpleBlocks.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.slab(), tool));
+        BlockRecordTypes.SimpleBlocks.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.slab(), tool, BlockSetModel.PLAIN));
     }
 
     public static void pillarBlocks(BlockRecordTypes.PillarSet set, Block origin, MiningTool tool) {
-        BlockRecordTypes.PillarSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.verticalSlab(), tool));
+        BlockRecordTypes.PillarSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.verticalSlab(), tool, BlockSetModel.COLUMN));
     }
 
     public static void carvedWindowBlocks(BlockRecordTypes.CarvedWindow set, Block origin) {
-        BlockRecordTypes.CarvedWindow.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.block(), origin, MiningTool.PICKAXE));
+        BlockRecordTypes.CarvedWindow.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.block(), origin, MiningTool.PICKAXE, BlockSetModel.WINDOW));
     }
 
     public static void mainStoneBlocks(BlockRecordTypes.BaseStoneSet set){
-        BlockRecordTypes.BaseStoneSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.slab(), MiningTool.PICKAXE));
+        BlockRecordTypes.BaseStoneSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.slab(), MiningTool.PICKAXE, BlockSetModel.PLAIN));
     }
 
     public static void plankBlocks(BlockRecordTypes.PlanksSet set, boolean vanilla) {
-        BlockRecordTypes.PlanksSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.slab(), MiningTool.AXE));
+        BlockRecordTypes.PlanksSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.base(), set.slab(), MiningTool.AXE, BlockSetModel.PLANKS));
         WoodenVerticalSlabs.woodenVericalSlabs.add(set.verticalSlab());
         Planks.planks.add(set.base());
         if(!vanilla) Planks.moddedPlanks.add(set.base());
@@ -391,22 +392,27 @@ public class HelpingGenerator {
         if(!vanilla) WoodenVariants.stairs.add(set.stairs());
     }
 
-    public static void woodBlocks(BlockRecordTypes.WoodSet set) {
-        BlockRecordTypes.WoodSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.wood(), set.slab(), MiningTool.AXE));
+    public static void woodBlocks(BlockRecordTypes.WoodSet set, BlockSetModel model) {
+        BlockRecordTypes.WoodSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.wood(), set.slab(), MiningTool.AXE, model));
         Logs.logs.add(set.log());
         Logs.logs.add(set.wood());
     }
 
+    private static void burningLogs(BlockRecordTypes.WoodSet set) {
+        LogsThatBurn.logsThatBurn.add(set.log());
+        LogsThatBurn.logsThatBurn.add(set.wood());
+    }
+
     public static void mushroomStemBlocks(BlockRecordTypes.MushroomStemSet set) {
-        BlockRecordTypes.MushroomStemSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.stem(), set.slab(), MiningTool.AXE));
+        BlockRecordTypes.MushroomStemSet.getAllBlocks(set).forEach(block -> addBlocksToLists(block, set.stem(), set.slab(), MiningTool.AXE, BlockSetModel.PLAIN));
     }
 
     public static void furnitureBlocks(BlockRecordTypes.WoodFurnitureBlocks set, Block base) {
-        BlockRecordTypes.WoodFurnitureBlocks.getAllBlocks(set).forEach(block -> addBlocksToLists(block, base, null, MiningTool.AXE));
+        BlockRecordTypes.WoodFurnitureBlocks.getAllBlocks(set).forEach(block -> addBlocksToLists(block, base, null, MiningTool.AXE, BlockSetModel.PLANKS));
     }
 
     public static void woodRedstoneBlocks(BlockRecordTypes.WoodRedstoneBlocks set, Block base) {
-        BlockRecordTypes.WoodRedstoneBlocks.getAllBlocks(set).forEach(block -> addBlocksToLists(block, base, null, MiningTool.AXE));
+        BlockRecordTypes.WoodRedstoneBlocks.getAllBlocks(set).forEach(block -> addBlocksToLists(block, base, null, MiningTool.AXE, BlockSetModel.PLANKS));
         if (!Objects.equals(Registries.BLOCK.getId(set.door()).getNamespace(), "minecraft")) {
             WoodenVariants.doors.add(set.door());
             WoodenVariants.trapdoors.add(set.trapdoor());

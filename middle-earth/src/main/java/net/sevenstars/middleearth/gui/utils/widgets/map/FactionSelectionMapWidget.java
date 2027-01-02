@@ -1,30 +1,35 @@
 package net.sevenstars.middleearth.gui.utils.widgets.map;
 
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.gui.onboarding.onboarding_faction.OnboardingFactionScreenController;
 import net.sevenstars.middleearth.gui.utils.widgets.map.types.MapMarkerType;
 import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
+import org.joml.Vector3i;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 public class FactionSelectionMapWidget extends MapWidget {
     MapMarkerWidget[] spawnMapMarkers;
     List<SpawnData> spawns = new ArrayList<>();
-    public FactionSelectionMapWidget(int mapWidth, int mapHeight, int maxMarkerAmount) {
+    private final IntConsumer onSpawnSelected;
+
+    public FactionSelectionMapWidget(int mapWidth, int mapHeight, int maxMarkerAmount, IntConsumer onSpawnSelected) {
         super(mapWidth, mapHeight);
+        this.onSpawnSelected = onSpawnSelected;
         spawnMapMarkers = new MapMarkerWidget[maxMarkerAmount];
         for(int i = 0; i< maxMarkerAmount; i++){
             int finalIndex = i;
-            spawnMapMarkers[i] = new MapMarkerWidget("SpawnButton_" + i, x -> selectSpawn(finalIndex),
+            spawnMapMarkers[i] = new MapMarkerWidget(x -> selectSpawn(finalIndex),
                     new Rectangle2D.Double(0, 0, uiWidth, uiHeight - 11));
             spawnMapMarkers[i].setType(MapMarkerType.DYNAMIC_SPAWN);
         }
@@ -44,9 +49,7 @@ public class FactionSelectionMapWidget extends MapWidget {
 
     public void selectSpawn(int index){
         addCooldown();
-        if(OnboardingFactionScreenController.getInstance() != null)
-            OnboardingFactionScreenController.getInstance().assignNewSpawnIndex(index);
-        updateSelectedSpawn(index);
+        onSpawnSelected.accept(index);
     }
 
     public void updateSelectedSpawn(int index){
@@ -62,32 +65,34 @@ public class FactionSelectionMapWidget extends MapWidget {
     @Override
     protected void draw(DrawContext context, int startX, int startY) {
         super.draw(context, startX, startY);
-        if(spawns == null || spawns.isEmpty()) return;
+        // Markers left over from a faction with more spawns would still take clicks
+        for(int i = spawns.size(); i < spawnMapMarkers.length; i++){
+            spawnMapMarkers[i].activateButton(false);
+        }
+        if(spawns.isEmpty()) return;
 
         HashMap<Integer, List<Vector2i>> uniqueIndexes = new HashMap<>();
         for(int i = 0; i < spawns.size() && i < this.spawnMapMarkers.length; i++){
             SpawnData spawnData = spawns.get(i);
             Vector2d coordinates = new Vector2d(spawnData.getCoordinates().getX(), spawnData.getCoordinates().getZ());
             MapMarkerWidget mapMarker = this.spawnMapMarkers[i];
+            Vector3i worldCoordinates = spawnData.getWorldCoordinates();
+            MutableText label;
+            MutableText values;
             if(spawnData.isDynamic()){
                 mapMarker.setType(MapMarkerType.DYNAMIC_SPAWN);
                 mapMarker.computeFromMapPosition(this, coordinates);
-                mapMarker.setContent(
-                        List.of(
-                                Text.translatable("spawn." + spawnData.getIdentifier().toTranslationKey()).formatted(Formatting.GOLD),
-                                Text.translatable("widget.%s.marker.margin_front".formatted(MiddleEarth.MOD_ID)).append(Text.translatable("spawn.%s.coordinates_base.dynamic".formatted(MiddleEarth.MOD_ID)).formatted(Formatting.GRAY)
-                                        .append(Text.translatable("spawn.%s.coordinates_base_values.dynamic".formatted(MiddleEarth.MOD_ID), spawnData.getWorldCoordinates().x, spawnData.getWorldCoordinates().z).formatted(Formatting.WHITE)))
-                        ));
+                label = Text.translatable("spawn.%s.coordinates_base.dynamic".formatted(MiddleEarth.MOD_ID));
+                values = Text.translatable("spawn.%s.coordinates_base_values.dynamic".formatted(MiddleEarth.MOD_ID), worldCoordinates.x, worldCoordinates.z);
             } else {
                 mapMarker.setType(MapMarkerType.CUSTOM_SPAWN);
                 mapMarker.computeFromWorldPosition(this, coordinates);
-                mapMarker.setContent(
-                        List.of(
-                                Text.translatable("spawn." + spawnData.getIdentifier().toTranslationKey()).formatted(Formatting.GOLD),
-                                Text.translatable("widget.%s.marker.margin_front".formatted(MiddleEarth.MOD_ID)).append(Text.translatable("spawn.%s.coordinates_base.custom".formatted(MiddleEarth.MOD_ID)).formatted(Formatting.GRAY)
-                                        .append(Text.translatable("spawn.%s.coordinates_base_values.custom".formatted(MiddleEarth.MOD_ID), spawnData.getWorldCoordinates().x, spawnData.getWorldCoordinates().y, spawnData.getWorldCoordinates().z).formatted(Formatting.WHITE)))
-                        ));
+                label = Text.translatable("spawn.%s.coordinates_base.custom".formatted(MiddleEarth.MOD_ID));
+                values = Text.translatable("spawn.%s.coordinates_base_values.custom".formatted(MiddleEarth.MOD_ID), worldCoordinates.x, worldCoordinates.y, worldCoordinates.z);
             }
+            mapMarker.setContent(spawnData.getFullName().formatted(Formatting.GOLD),
+                    Text.translatable("widget.%s.marker.margin_front".formatted(MiddleEarth.MOD_ID))
+                            .append(label.formatted(Formatting.GRAY).append(values.formatted(Formatting.WHITE))));
 
             mapMarker.clearChild();
             Vector2i currentCenterCoordinate = mapMarker.getCenterCoordinates();

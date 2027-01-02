@@ -33,7 +33,7 @@ public class ServerConfigME {
     public static int SHARPNESS_MAX_LEVEL;
     /** Amount of levels that a power enchant can have in Middle-earth**/
     public static int POWER_MAX_LEVEL;
-    /** Global Mob Cap**/
+    /** Amount of monsters of one type that can spawn around each player in Middle-earth**/
     public static int GLOBAL_MOB_CAP;
 
     public static void registerConfigs() {
@@ -127,26 +127,24 @@ public class ServerConfigME {
         SHARPNESS_MAX_LEVEL = CONFIG.getOrDefault("sharpnessMaxLevel", 3);
         POWER_MAX_LEVEL = CONFIG.getOrDefault("powerMaxLevel", 3);
 
-        MiddleEarth.LOGGER.logDebugMsg("All server configs (" + configs.getConfigsList().size() + ") have been set properly");
+        MiddleEarth.LOGGER.logDebugMsg("All server configs (" + configs.getEntries().size() + ") have been set properly");
     }
 
     /**
      * /middle_earth config reload
      */
-    public static void reload() {
-        if (CONFIG != null) {
-            CONFIG.reload();
-            assignServerConfigs();
-        }
+    public static boolean reload() {
+        CONFIG.reload();
+        assignServerConfigs();
+        return !CONFIG.isBroken();
     }
 
     /**
      * /middle_earth config reset
      */
-    public static void reset() {
-        if (CONFIG != null) {
-            CONFIG.delete();
-        }
-        registerConfigs();
+    public static boolean reset() {
+        boolean reset = CONFIG.reset();
+        assignServerConfigs();
+        return reset;
     }
 }

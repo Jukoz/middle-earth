@@ -5,6 +5,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
 import net.sevenstars.middleearth.MiddleEarth;
 
+import java.util.Locale;
+
 public class AttributeModifierElement {
     private EntityAttributeModifier modifier;
 
@@ -12,7 +14,7 @@ public class AttributeModifierElement {
         this.modifier = new EntityAttributeModifier(
                 MiddleEarth.ofId(modifierNbt.getString("id").get()),
                 modifierNbt.getDouble("value").get(),
-                EntityAttributeModifier.Operation.valueOf(modifierNbt.getString("operation").get())
+                EntityAttributeModifier.Operation.valueOf(modifierNbt.getString("operation").get().toUpperCase(Locale.ROOT))
         );
     }
 

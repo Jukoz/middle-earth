@@ -24,7 +24,6 @@ public class MiddleEarthMapGeneration {
 
     private FileUtils fileUtils;
     private static final int WATER_BUFFER = 16;
-    private static final float WATER_HEIGHT_MULTIPLIER = 1.0f;
     private static BufferedImage baseHeightImage;
     private static BufferedImage edgeHeightImage;
 
@@ -160,10 +159,6 @@ public class MiddleEarthMapGeneration {
     private BufferedImage getInitialImage(){
         MiddleEarth.LOGGER.logInfoMsg("Validating ORIGINAL image existence;");
         BufferedImage initialImage = fileUtils.getResourceImage(MiddleEarthMapConfigs.INITIAL_IMAGE);
-        if(initialImage == null){
-            MiddleEarth.LOGGER.logError("Initial map image couldn't be found!");
-            return null;
-        }
         MiddleEarth.LOGGER.logInfoMsg("Validating ORIGINAL image size;");
         if(initialImage.getWidth() % MiddleEarthMapConfigs.REGION_SIZE != 0 || initialImage.getHeight() % MiddleEarthMapConfigs.REGION_SIZE != 0){
             MiddleEarth.LOGGER.logError("Initial map image has the wrong size!");
@@ -346,25 +341,19 @@ public class MiddleEarthMapGeneration {
                 try {
                     MapBasedCustomBiome biome = MapBasedBiomePool.getBiomeByColor(biomeImage.getRGB(x, z));
                     int height = biome.getHeight();
-                    if(height > 255){
-                        height = 255;
-                    }
-
-                    int waterHeightDifference = biome.getWaterHeight() - MapBasedCustomBiome.DEFAULT_WATER_HEIGHT;
                     int water = 0;
-                    int waterHeight = height - waterHeightDifference;
-                    if(waterHeight < 0) {
-                        water = (int) Math.abs((waterHeight * WATER_HEIGHT_MULTIPLIER) - WATER_BUFFER);
-                        height = Math.max(0, height);
+                    if(height < 0) {
+                        water = WATER_BUFFER - height;
+                        height = 0;
                     }
 
                     short noiseModifier = (short) (biome.getBiomeData().noiseModifier * 127);
 
                     Color heightModifier = (hasBaseImage)
                             ? getBaseImageHeightModifier(x, z, imageX, imageZ, brushSize)
-                            : new Color(Math.abs(height), noiseModifier, 0);
+                            : new Color(height, noiseModifier, 0);
 
-                    int red = (int)Math.round((biome.getBiomeData().heightModifier * ((double)Math.abs(height)) + (1 - biome.getBiomeData().heightModifier) * (double)heightModifier.getRed()));
+                    int red = (int)Math.round((biome.getBiomeData().heightModifier * (double)height + (1 - biome.getBiomeData().heightModifier) * (double)heightModifier.getRed()));
 
                     int green = (int)((noiseModifier + heightModifier.getGreen()) / 2f);
 

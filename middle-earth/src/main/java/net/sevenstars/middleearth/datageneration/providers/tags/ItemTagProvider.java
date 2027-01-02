@@ -88,7 +88,6 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("planks"))).add(Planks.getItemPlanks().toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("wooden_slabs"))).add(Planks.getItemPlanksSlabs().toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("logs"))).add(Logs.getItemLogs().toArray(new Item[0]));
-        valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("logs_that_burn"))).add(Logs.getItemLogs().toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("leaves"))).add(LeavesSets.getItemLeaves().toArray(new Item[0]));
 
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("axes"))).add(WeaponEnchants.axes.toArray(new Item[0]));
@@ -104,6 +103,9 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/melee_weapon"))).add(WeaponEnchants.sharpWeapons.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/sweeping"))).add(WeaponEnchants.sharpWeapons.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/sharp_weapon"))).add(WeaponEnchants.sharpWeapons.toArray(new Item[0]));
+        // Not melee_weapon, that would add Fire Aspect, Looting and Knockback
+        // celerity.json lists the contents of sharp_weapon itself to leave these out
+        valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/sharp_weapon"))).add(WeaponEnchants.daggers.toArray(new Item[0]));
 
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("minecraft", "enchantable/bow"))).add(Bows.bows.toArray(new Item[0]));
         valueLookupBuilder(TagKey.of(RegistryKeys.ITEM, Identifier.of("c", "tools/ranged_weapon"))).add(Bows.bows.toArray(new Item[0]));
@@ -207,7 +209,7 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
         bones.add(ResourceItemsME.DIRTY_BONE);
         bones.add(ResourceItemsME.FANG);
 
-        feathers.add(ResourceItemsME.SWAN_FEATHER);
+        feathers.add(ItemsWT.SWAN_FEATHER);
         feathers.add(Items.FEATHER);
 
         EquipmentItemsME.helmetAttachments.forEach(cloaks::add);
@@ -215,9 +217,6 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
         dyeable.add(EquipmentItemsME.BROADHOOF_GOAT_PADDED_ARMOR);
         dyeable.add(EquipmentItemsME.BROADHOOF_GOAT_ORNAMENTED_PADDED_ARMOR);
-
-        dyeable.add(EquipmentItemsME.WARG_LEATHER_ARMOR);
-        dyeable.add(EquipmentItemsME.WARG_REINFORCED_LEATHER_ARMOR);
 
         dyeable.add(EquipmentItemsME.GREAT_HORN_LIGHT_ARMOR);
         dyeable.add(EquipmentItemsME.GREAT_HORN_LIGHT_GRAY_ARMOR);
@@ -324,7 +323,9 @@ public class ItemTagProvider extends FabricTagProvider.ItemTagProvider {
             }
         }
 
-        SimpleDyeableItemModel.items.forEach(dyeable::add);
+        // Warg armor has a tinted icon, but no texture that shows a dye on the warg
+        List<Item> wargArmors = List.of(EquipmentItemsME.WARG_LEATHER_ARMOR, EquipmentItemsME.WARG_REINFORCED_LEATHER_ARMOR, EquipmentItemsME.WARG_MORDOR_MAIL_ARMOR);
+        SimpleDyeableItemModel.items.stream().filter(item -> !wargArmors.contains(item)).forEach(dyeable::add);
 
         WoodenSlabs.woodenSlabs.forEach(block -> {
             valueLookupBuilder(wooden_slabs).add(block.asItem());

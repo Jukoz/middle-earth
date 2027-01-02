@@ -7,9 +7,15 @@ import net.minecraft.entity.AnimationState;
 
 @Environment(EnvType.CLIENT)
 public class TrollEntityRenderState extends LivingEntityRenderState {
-    public AnimationState attackAnimationState = new AnimationState();
-    public AnimationState chargeAnimationState = new AnimationState();
-    public AnimationState throwingAnimationState = new AnimationState();
+    public final AnimationState attackAnimationState = new AnimationState();
+    public final AnimationState chargeAnimationState = new AnimationState();
+    public final AnimationState throwingAnimationState = new AnimationState();
+    public final AnimationState smashingAnimationState = new AnimationState();
 
-
+    public void copyAnimationStates(BoulderTrollEntity troll) {
+        this.attackAnimationState.copyFrom(troll.attackAnimationState);
+        this.chargeAnimationState.copyFrom(troll.chargeAnimationState);
+        this.throwingAnimationState.copyFrom(troll.throwingAnimationState);
+        this.smashingAnimationState.copyFrom(troll.smashingAnimationState);
+    }
 }

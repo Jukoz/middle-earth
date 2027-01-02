@@ -25,9 +25,9 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -60,6 +60,10 @@ public class CandleLayeredCakeBlock extends AbstractCandleBlock {
         }
     }
 
+    public CandleBlock getCandle() {
+        return this.candle;
+    }
+
     protected Iterable<Vec3d> getParticleOffsets(BlockState state) {
         return PARTICLE_OFFSETS;
     }
@@ -70,10 +74,7 @@ public class CandleLayeredCakeBlock extends AbstractCandleBlock {
 
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (stack.isOf(Items.FLINT_AND_STEEL) || stack.isOf(Items.FIRE_CHARGE)) {
-            if(canBeLit(state)) {
-                setLit(world, state, pos, true);
-                return ActionResult.CONSUME;
-            }
+            // The item lights every block in the candle_cakes tag itself
             return ActionResult.PASS;
         } else {
             if (isHittingCandle(hit) && stack.isEmpty() && (Boolean)state.get(LIT)) {
@@ -83,10 +84,6 @@ public class CandleLayeredCakeBlock extends AbstractCandleBlock {
                 return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
             }
         }
-    }
-
-    private static void setLit(WorldAccess world, BlockState state, BlockPos pos, boolean lit) {
-        world.setBlockState(pos, state.with(LIT, lit), 11);
     }
 
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
@@ -118,8 +115,9 @@ public class CandleLayeredCakeBlock extends AbstractCandleBlock {
         return world.getBlockState(pos.down()).isSolid();
     }
 
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        return CakeBlock.DEFAULT_COMPARATOR_OUTPUT;
+    @Override
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
+        return LayeredCakeBlock.DEFAULT_COMPARATOR_OUTPUT;
     }
 
     protected boolean hasComparatorOutput(BlockState state) {
@@ -130,12 +128,11 @@ public class CandleLayeredCakeBlock extends AbstractCandleBlock {
         return false;
     }
 
+    // Null for candles added by other mods
+    @Nullable
     public static BlockState getCandleCakeFromCandle(CandleBlock candle) {
-        return ((CandleLayeredCakeBlock)CANDLES_TO_CANDLE_CAKES.get(candle)).getDefaultState();
-    }
-
-    public static boolean canBeLit(BlockState state) {
-        return state.contains(LIT) && !(Boolean)state.get(LIT);
+        CandleLayeredCakeBlock candleCake = CANDLES_TO_CANDLE_CAKES.get(candle);
+        return candleCake == null ? null : candleCake.getDefaultState();
     }
 
     static {

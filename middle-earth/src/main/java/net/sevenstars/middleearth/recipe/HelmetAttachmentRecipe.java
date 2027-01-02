@@ -1,11 +1,9 @@
 package net.sevenstars.middleearth.recipe;
 
-import net.minecraft.component.DataComponentTypes;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.dataComponents.HelmetAttachmentDataComponent;
 import net.sevenstars.middleearth.item.items.armor.CustomHelmetItem;
 import net.sevenstars.middleearth.item.items.armor.HelmetAttachmentItem;
-import net.sevenstars.middleearth.item.utils.armor.helmetAttachments.HelmetAttachmentsStatesME;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.SpecialCraftingRecipe;
@@ -40,6 +38,9 @@ public class HelmetAttachmentRecipe extends SpecialCraftingRecipe {
                     if (!(itemStack2.getItem() instanceof HelmetAttachmentItem)) {
                         return false;
                     }
+                    if (!itemStackHood.isEmpty()) {
+                        return false;
+                    }
                     itemStackHood = itemStack2;
                 }
             }
@@ -60,7 +61,7 @@ public class HelmetAttachmentRecipe extends SpecialCraftingRecipe {
                         return ItemStack.EMPTY;
                     }
 
-                    itemStack = itemStack2.copy();
+                    itemStack = itemStack2.copyWithCount(1);
                 } else {
                     if (!(itemStack2.getItem() instanceof HelmetAttachmentItem)) {
                         return ItemStack.EMPTY;
@@ -71,17 +72,8 @@ public class HelmetAttachmentRecipe extends SpecialCraftingRecipe {
         }
 
         if (!itemStack.isEmpty()) {
-            int color;
-            if (hood.get(DataComponentTypes.DYED_COLOR) != null){
-                color = hood.get(DataComponentTypes.DYED_COLOR).rgb();
-            } else {
-                color = 0;
-            }
-            if (hood.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA).helmetAttachment().getConstantState() == HelmetAttachmentsStatesME.DOWN){
-                return HelmetAttachmentDataComponent.setHelmetAttachmentWithcolor(itemStack, true, hood.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA).helmetAttachment(), color);
-            } else {
-                return HelmetAttachmentDataComponent.setHelmetAttachmentWithcolor(itemStack, false, hood.get(DataComponentTypesME.HELMET_ATTACHMENT_DATA).helmetAttachment(), color);
-            }
+            itemStack.set(DataComponentTypesME.HELMET_ATTACHMENT_DATA, HelmetAttachmentDataComponent.of(hood));
+            return itemStack;
         } else {
             return ItemStack.EMPTY;
         }

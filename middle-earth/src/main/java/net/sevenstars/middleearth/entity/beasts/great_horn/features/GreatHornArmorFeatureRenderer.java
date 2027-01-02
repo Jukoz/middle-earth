@@ -17,7 +17,7 @@ import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.entity.EntityModelLayersME;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornEntityRenderState;
 import net.sevenstars.middleearth.entity.beasts.great_horn.GreatHornModel;
-import net.sevenstars.middleearth.item.utils.armor.DyeablePiecesME;
+import net.sevenstars.middleearth.item.EquipmentItemsME;
 
 public class GreatHornArmorFeatureRenderer extends FeatureRenderer<GreatHornEntityRenderState, GreatHornModel> {
     private final GreatHornArmorModel model;
@@ -38,7 +38,7 @@ public class GreatHornArmorFeatureRenderer extends FeatureRenderer<GreatHornEnti
             if(itemStack.isIn(ItemTags.DYEABLE)){
                 int color = DyedColorComponent.getColor(itemStack, DyedColorComponent.DEFAULT_COLOR);
                 RenderUtil.renderArmorTexture(model, state, matrices, queue, Identifier.of(MiddleEarth.MOD_ID, path), itemStack.hasGlint(), light, color, 0);
-                if(DyeablePiecesME.dyeablePieces.getOrDefault(itemStack.getItem(), false)) {
+                if(EquipmentItemsME.dyedWithOverlay.contains(itemStack.getItem())) {
                     RenderUtil.renderArmorTexture(model, state, matrices, queue,
                             Identifier.of(MiddleEarth.MOD_ID, path.replaceAll(".png", "_overlay.png")), itemStack.hasGlint(), light, -1, 1);
                 }

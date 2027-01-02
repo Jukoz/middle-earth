@@ -36,6 +36,9 @@ public class DefendHomeTask {
         if(entity.isBaby()) {
             return null;
         }
+        if(entity instanceof AnimalEntity animal && animal.isInLove()) { // Don't trigger if entity is distracted
+            return null;
+        }
 
         Optional<GlobalPos> optionalHome = entity.getBrain().getOptionalMemory(MemoryModuleType.HOME);
         Optional<List<PlayerEntity>> optionalPlayers = entity.getBrain().getOptionalMemory(MemoryModuleType.NEAREST_PLAYERS);
@@ -44,14 +47,10 @@ public class DefendHomeTask {
             if(optionalPlayers != null && optionalPlayers.isPresent()) {
                 for(PlayerEntity player : optionalPlayers.get()) {
                     if(world.isNight() && player.isSneaking()) { // Don't trigger if player is sneaking
-                        return null;
+                        continue;
                     }
 
-                    if(entity instanceof AnimalEntity && ((AnimalEntity)entity).isInLove()) { // Don't trigger if entity is distracted
-                        return null;
-                    }
-
-                    if(player.getEntityPos().squaredDistanceTo(optionalHome.get().pos().toCenterPos()) < (radius*radius) && !player.isInCreativeMode()) {
+                    if(player.getEntityPos().squaredDistanceTo(optionalHome.get().pos().toCenterPos()) < (radius*radius) && !player.isInCreativeMode() && entity.canTarget(player)) {
                         return player;
                     }
                 }

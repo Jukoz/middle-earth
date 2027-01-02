@@ -1,13 +1,7 @@
 package net.sevenstars.middleearth.entity.spider.scuttler;
 
-import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.*;
-import net.minecraft.entity.ai.brain.Brain;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.ai.brain.sensor.Sensor;
-import net.minecraft.entity.ai.brain.sensor.SensorType;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.SpiderNavigation;
@@ -63,35 +57,8 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
     public static final int LEAPING_TIME_TRANSITION = 8;
     public static final float MOVEMENT_SPEED = 1.15f;
     private static final TrackedData<Byte> SPIDER_FLAGS;
-    private static final TrackedData<Integer> BITE_FLAG;
     private static final TrackedData<Integer> POUNCE_FLAG;
     private static final TrackedData<RegistryEntry<SpiderVariant>> VARIANT;
-
-    // region Brain
-    protected static final ImmutableList<SensorType<? extends Sensor<? super ShelobiteScuttlerEntity>>> SENSOR_TYPES = ImmutableList.of(
-            SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY
-    );
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_MODULE_TYPES = ImmutableList.of(
-            MemoryModuleType.LOOK_TARGET,
-            MemoryModuleType.MOBS,
-            MemoryModuleType.VISIBLE_MOBS,
-            MemoryModuleType.NEAREST_VISIBLE_PLAYER,
-            MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER,
-            MemoryModuleType.HURT_BY,
-            MemoryModuleType.HURT_BY_ENTITY,
-            MemoryModuleType.WALK_TARGET,
-            MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-            MemoryModuleType.ATTACK_TARGET,
-            MemoryModuleType.ATTACK_COOLING_DOWN,
-            MemoryModuleType.INTERACTION_TARGET,
-            MemoryModuleType.PATH,
-            MemoryModuleType.ANGRY_AT,
-            MemoryModuleType.NEAREST_VISIBLE_NEMESIS,
-            MemoryModuleType.HOME,
-            MemoryModuleType.LONG_JUMP_COOLING_DOWN,
-            MemoryModuleType.LONG_JUMP_MID_JUMP
-    );
-    // endregion
 
     public final AnimationState idleAnimation = new AnimationState();
     public final AnimationState walkingAnimation = new AnimationState();
@@ -100,7 +67,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
 
     private int climbingTicks = 0;
     private int leapingTicks = 0;
-    private int biteAnimationCooldown = 0;
 
     public ShelobiteScuttlerEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
@@ -129,11 +95,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
-    @Override
-    public boolean isPersistent() {
-        return false;
-    }
-
     public static boolean canSpawn(EntityType<NpcEntity> type, WorldAccess worldAccess, SpawnReason spawnReason, BlockPos pos, Random random) {
         BlockPos below = pos.down();
         boolean isOnSolidGround = worldAccess.getBlockState(below).isSolidBlock(worldAccess, below);
@@ -145,16 +106,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
             return isOnSolidGround && isNotOnTopOfLogs && canSpawn;
         }
         return isOnSolidGround && isNotOnTopOfLogs;
-    }
-
-    @Override
-    protected Brain.Profile<ShelobiteScuttlerEntity> createBrainProfile() {
-        return Brain.createProfile(MEMORY_MODULE_TYPES, SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> deserializeBrain(Dynamic<?> dynamic) {
-        return ShelobiteScuttlerBrain.create(this, this.createBrainProfile().deserialize(dynamic));
     }
 
     protected void initGoals() {
@@ -185,14 +136,8 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
         RegistryEntry<SpiderVariant> spiderVariantRegistryEntry = Variants.getOrDefaultOrThrow(this.getRegistryManager(), SpiderVariantRegistry.DEFAULT);
         builder.add(VARIANT, spiderVariantRegistryEntry);
         builder.add(SPIDER_FLAGS, (byte)0);
-        builder.add(BITE_FLAG, 0);
         builder.add(POUNCE_FLAG, 0);
     }
-
-    //@Override
-    //public Brain<MirkwoodSpiderEntity> getBrain() {
-    //    return (Brain<MirkwoodSpiderEntity>) super.getBrain();
-    //}
 
     protected void setupAnimationStates() {
         if (!this.idleAnimation.isRunning()) {
@@ -202,7 +147,10 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
             this.walkingAnimation.start(this.age);
         }
 
-        setTrackerState(BITE_FLAG, biteAnimation);
+        // The bite doesn't end in the rest pose
+        if(this.biteAnimation.getTimeInMilliseconds(this.age) >= 2000) {
+            this.biteAnimation.stop();
+        }
         setTrackerState(POUNCE_FLAG, pounceAnimation);
     }
 
@@ -218,9 +166,17 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
 
     @Override
     public boolean tryAttack(ServerWorld world, Entity target) {
-        this.dataTracker.set(BITE_FLAG, 1);
-        if(biteAnimationCooldown == 0) biteAnimationCooldown = 40;
+        world.sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
         return super.tryAttack(world, target);
+    }
+
+    @Override
+    public void handleStatus(byte status) {
+        if(status == EntityStatuses.PLAY_ATTACK_SOUND) {
+            this.biteAnimation.start(this.age);
+        } else {
+            super.handleStatus(status);
+        }
     }
 
     @Override
@@ -247,26 +203,11 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
     public void tick() {
         super.tick();
         if (!this.getEntityWorld().isClient()) {
-            if(biteAnimationCooldown <= 1) {
-                this.dataTracker.set(BITE_FLAG, -1);
-            }
-            biteAnimationCooldown = Math.max(biteAnimationCooldown - 1, 0);
             this.setClimbingWall(this.horizontalCollision);
         } else {
             setupAnimationStates();
         }
 
-    }
-
-    @Override
-    protected void mobTick(ServerWorld world) {
-        super.mobTick(world);
-        //Profiler profiler = Profilers.get();
-        //profiler.push("shelobiteScuttlerBrain");
-        //this.getBrain().tick(world, this);
-        //profiler.pop();
-        //ShelobiteScuttlerBrain.updateActivities(this);
-        //ShelobiteScuttlerBrain.playSoundRandomly(this);
     }
 
     @Override
@@ -374,7 +315,6 @@ public class ShelobiteScuttlerEntity extends HostileEntity implements Pouncer {
 
     static {
         SPIDER_FLAGS = DataTracker.registerData(ShelobiteScuttlerEntity.class, TrackedDataHandlerRegistry.BYTE);
-        BITE_FLAG = DataTracker.registerData(ShelobiteScuttlerEntity.class, TrackedDataHandlerRegistry.INTEGER);
         POUNCE_FLAG = DataTracker.registerData(ShelobiteScuttlerEntity.class, TrackedDataHandlerRegistry.INTEGER);
         VARIANT = DataTracker.registerData(ShelobiteScuttlerEntity.class, TrackedDataHandlerRegistryME.SPIDER_VARIANT);
     }

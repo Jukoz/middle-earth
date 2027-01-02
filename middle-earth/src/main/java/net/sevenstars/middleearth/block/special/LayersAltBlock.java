@@ -27,18 +27,9 @@ public class LayersAltBlock extends SnowBlock implements Waterloggable {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos());
         if (blockState.isOf(this)) {
             int i = (Integer)blockState.get(LAYERS);
-            if (blockState.get(WATERLOGGED)){
-                return (BlockState)blockState.with(LAYERS, Math.min(8, i + 1)).with(WATERLOGGED, true);
-            } else {
-                return (BlockState)blockState.with(LAYERS, Math.min(8, i + 1));
-            }
+            return blockState.with(LAYERS, Math.min(8, i + 1));
         } else {
-            if(blockState.isOf(Blocks.WATER)){
-                return super.getPlacementState(ctx).with(WATERLOGGED, true);
-            } else {
-                return super.getPlacementState(ctx);
-
-            }
+            return super.getPlacementState(ctx).with(WATERLOGGED, blockState.getFluidState().getFluid() == Fluids.WATER);
         }
     }
 

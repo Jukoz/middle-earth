@@ -34,19 +34,10 @@ public class LayersBlock extends SnowBlock implements Waterloggable {
             if(i == 7){
                 return fullBlock.getDefaultState();
             } else {
-                if (blockState.get(WATERLOGGED)){
-                    return (BlockState)blockState.with(LAYERS, Math.min(8, i + 1)).with(WATERLOGGED, true);
-                } else {
-                    return (BlockState)blockState.with(LAYERS, Math.min(8, i + 1));
-                }
+                return blockState.with(LAYERS, Math.min(8, i + 1));
             }
         } else {
-            if(blockState.isOf(Blocks.WATER)){
-                return super.getPlacementState(ctx).with(WATERLOGGED, true);
-            } else {
-                return super.getPlacementState(ctx);
-
-            }
+            return super.getPlacementState(ctx).with(WATERLOGGED, blockState.getFluidState().getFluid() == Fluids.WATER);
         }
     }
 

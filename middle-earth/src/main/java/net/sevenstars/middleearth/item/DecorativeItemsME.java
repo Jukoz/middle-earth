@@ -173,10 +173,6 @@ public class DecorativeItemsME {
     public static final Item WATERING_CAN = registerItem("watering_can",
             (settings) -> new WateringCanItem(DecorativeBlockRegistryME.WATERING_CAN, settings), new Item.Settings());
 
-    /*public static final Item CERAMIC_CROCKPOT = registerItem("ceramic_crockpot",
-            (settings) -> new BlockItem(ModDecorativeBlocks.CERAMIC_CROCKPOT, settings), new Item.Settings());
-    public static final Item CROCKPOT = registerItem("crockpot",
-            (settings) -> new BlockItem(ModDecorativeBlocks.CROCKPOT, settings), new Item.Settings());*/
     public static final Item TAPPER = registerItem("tapper",
             (settings) -> new BlockItem(DecorativeBlockRegistryME.TAPPER, settings), new Item.Settings());
 

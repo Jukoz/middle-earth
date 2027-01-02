@@ -8,17 +8,22 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.task.MultiTickTask;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.loot.LootTable;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.rule.GameRules;
+import net.sevenstars.of_beasts_and_wild_things.OfBeastsAndWildThings;
 import net.sevenstars.of_beasts_and_wild_things.entity.pheasant.PheasantEntity;
 
 public class DigInDirtTask extends MultiTickTask<PheasantEntity> {
+    private static final RegistryKey<LootTable> DIGGING_LOOT = RegistryKey.of(RegistryKeys.LOOT_TABLE, OfBeastsAndWildThings.id("gameplay/pheasant_digging"));
+
     public DigInDirtTask() {
         super(ImmutableMap.of(
                 MemoryModuleType.WALK_TARGET, MemoryModuleState.VALUE_ABSENT,
@@ -48,40 +53,28 @@ public class DigInDirtTask extends MultiTickTask<PheasantEntity> {
 
     @Override
     protected void finishRunning(ServerWorld world, PheasantEntity entity, long time) {
+        // Fleeing sets its own pose
+        if(entity.isInPose(EntityPose.DIGGING)) {
+            entity.setPose(EntityPose.STANDING);
+        }
+        // Interrupted
+        if(!this.isTimeLimitExceeded(time)) {
+            return;
+        }
         world.playSound(entity, entity.getBlockPos(), SoundEvents.BLOCK_ROOTED_DIRT_BREAK, SoundCategory.BLOCKS, 1.0f, 1.0f);
-        entity.setPose(EntityPose.STANDING);
 
-        if(world.getBlockState(entity.getBlockPos().down()).isOf(Blocks.ROOTED_DIRT)) {
-            ItemStack itemStack;
-            double d = entity.getRandom().nextDouble();
-            if(d <= 0.5) {
-                itemStack = new ItemStack(Items.STICK);
-            } else if(d <= 0.65) {
-                itemStack = new ItemStack(Items.WHEAT_SEEDS);
-            } else if(d <= 0.8) {
-                itemStack = new ItemStack(Items.BEETROOT_SEEDS);
-            } else if(d <= 0.9) {
-                itemStack = new ItemStack(Items.PUMPKIN_SEEDS);
-            } else {
-                itemStack = new ItemStack(Items.MELON_SEEDS);
-            }
-
-            world.spawnEntity(new ItemEntity(world, entity.getX() + entity.getRotationVector().getX() * 0.3F, entity.getY(), entity.getZ() + entity.getRotationVector().getZ() * 0.3F, itemStack));
-        }
-
-        // Change Dirt
         if(world.getGameRules().getValue(GameRules.DO_MOB_GRIEFING)) {
-            if(world.getBlockState(entity.getBlockPos().down()).isOf(Blocks.ROOTED_DIRT)) {
-                world.setBlockState(entity.getBlockPos().down(), Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
-            }
-            if(world.getBlockState(entity.getBlockPos().down()).isOf(Blocks.COARSE_DIRT)) {
-                world.setBlockState(entity.getBlockPos().down(), Blocks.ROOTED_DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
+            BlockPos ground = entity.getBlockPos().down();
+            if(world.getBlockState(ground).isOf(Blocks.ROOTED_DIRT)) {
+                entity.forEachGiftedItem(world, DIGGING_LOOT, (lootWorld, stack) -> lootWorld.spawnEntity(
+                        new ItemEntity(lootWorld, entity.getX() + entity.getRotationVector().getX() * 0.3F, entity.getY(), entity.getZ() + entity.getRotationVector().getZ() * 0.3F, stack)));
+                world.setBlockState(ground, Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
+            } else if(world.getBlockState(ground).isOf(Blocks.COARSE_DIRT)) {
+                world.setBlockState(ground, Blocks.ROOTED_DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
             }
         }
 
-
-
-            // Set cooldown to 3000t = 2min30s
+        // Set cooldown to 3000t = 2min30s
         entity.getBrain().remember(MemoryModuleType.LONG_JUMP_COOLING_DOWN, 3000);
     }
 }

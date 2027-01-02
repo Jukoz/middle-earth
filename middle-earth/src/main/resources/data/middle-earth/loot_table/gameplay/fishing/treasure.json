@@ -31,11 +31,7 @@
           "functions": [
             {
               "function": "minecraft:enchant_randomly",
-              "options": [
-                "minecraft:unbreaking",
-                "minecraft:lure",
-                "minecraft:luck_of_the_sea"
-              ]
+              "options": "#middle-earth:fishing_treasure"
             }
           ],
           "name": "minecraft:book"

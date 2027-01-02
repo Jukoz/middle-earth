@@ -13,10 +13,10 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.util.Window;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.DyeColor;
@@ -42,6 +42,15 @@ public class OnboardingFactionScreen extends Screen {
     private static final Identifier MAP_UI_IDENTIFIER = Identifier.of(MiddleEarth.MOD_ID,"textures/gui/faction_selection_map.png");
     private static final Identifier BUTTON_UI_IDENTIFIER = Identifier.of(MiddleEarth.MOD_ID,"textures/gui/faction_selection_buttons.png");
     private static final int TEXT_COLOR = Color.BLACK.getRGB();
+    private static final int BUTTON_WIDTH = 52;
+    private static final int BUTTON_HEIGHT = 18;
+    private static final int PANEL_WIDTH = 169;
+    private static final int PANEL_HEIGHT = 207;
+    private static final int PANEL_GAP = 3;
+    // From the panel's right edge to the banner's left
+    private static final int BANNER_INSET = 48;
+    // Information panel with a column on each side
+    private static final int LAYOUT_WIDTH = PANEL_WIDTH + 2 * (PANEL_GAP + CycledSelectionWidget.TOTAL_WIDTH);
 
     public class OnboardingFactionScreenElements {
         //region [Event Senders]
@@ -62,14 +71,14 @@ public class OnboardingFactionScreen extends Screen {
         //endregion
         //region [Text and Displays]
         public DrawablePanel informationPanel =
-                new DrawablePanel(169, 207, 0, 0, Identifier.of(MiddleEarth.MOD_ID,"textures/gui/faction_selection.png"));
+                new DrawablePanel(PANEL_WIDTH, PANEL_HEIGHT, 0, 0, Identifier.of(MiddleEarth.MOD_ID,"textures/gui/faction_selection.png"));
         public DrawablePanel mapPanel =
                 new DrawablePanel(124, 124, 0, 0, MAP_UI_IDENTIFIER);
 
         public ModelPart bannerField;
         public Text factionName;
         public Text subfactionName;
-        public TextBlockWidget raceList = new TextBlockWidget(0,0, informationPanel.width - 10, 30);
+        public TextBlockWidget raceList = new TextBlockWidget(0,0, informationPanel.width - BANNER_INSET - 8, 30);
         public TextBlockWidget descriptionTextBlock;
         public List<BannerData.BannerPatternWithColor> bannerComponents;
         public DyeColor bannerColor;
@@ -100,7 +109,7 @@ public class OnboardingFactionScreen extends Screen {
         }
     }
 
-    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".onboarding_faction_screen");
+    private static final Text TITLE = Text.translatable("screen." + MiddleEarth.MOD_ID + ".faction_selection_screen");
 
 
     // Public fields
@@ -123,7 +132,6 @@ public class OnboardingFactionScreen extends Screen {
     @Override
     public void close() {
         if(controller.isMandatory()){
-            controller.reopenWhenNoScreen();
             this.client.setScreen(new GameMenuScreen(true));
             return;
         }
@@ -133,23 +141,27 @@ public class OnboardingFactionScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        elements = new OnboardingFactionScreenElements();
+        shrinkToFit();
+        // Runs again on every resize, these three hold what the player did so far
+        if(elements == null){
+            elements = new OnboardingFactionScreenElements();
+            elements.searchBarWidget = new SearchBarWidget(9, controller.getAllSearchBarResults(), CycledSelectionWidget.TOTAL_WIDTH);
+            elements.npcPreviewWidget = new PlayableNpcPreviewWidget();
+            elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount(), this.controller::selectSpawnPoint);
+        }
 
         elements.bannerField = this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.STANDING_BANNER_FLAG).getChild("flag");
 
-        elements.searchBarWidget = new SearchBarWidget(9, controller.getAllSearchBarResults(), x -> controller.updateScreenInformation(), CycledSelectionWidget.TOTAL_WIDTH);
         addDrawableChild(elements.searchBarWidget.getSearchBarToggleButton());
         elements.searchBarWidget.getAllButtons().forEach(this::addDrawableChild);
         addDrawableChild(elements.searchBarWidget.getScreenClickButton());
 
-        elements.npcPreviewWidget = new PlayableNpcPreviewWidget();
         elements.npcPreviewWidget.getButtons().forEach(this::addDrawableChild);
 
         // Disposition
         elements.dispositionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateDisposition(-1),
                 x -> this.controller.updateDisposition(1),
-                null,
                 CycledSelectionButtonType.GOLD);
         elements.dispositionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -157,7 +169,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.factionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateFaction(-1),
                 x -> this.controller.updateFaction(1),
-                null,
                 CycledSelectionButtonType.SILVER);
         elements.factionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -165,13 +176,12 @@ public class OnboardingFactionScreen extends Screen {
         elements.subfactionSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateSubfaction(-1),
                 x -> this.controller.updateSubfaction(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.subfactionSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
         // PlayerFactionPayload Randomizer
         elements.npcRandomizerButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.faction_randomizer"),
-                x -> this.controller.randomizeNpc()).build();
+                x -> this.controller.randomizeNpc()).size(BUTTON_WIDTH, BUTTON_HEIGHT).build();
         addDrawableChild(elements.npcRandomizerButton);
 
         // Map Widget
@@ -192,7 +202,6 @@ public class OnboardingFactionScreen extends Screen {
         elements.raceSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateRace(-1),
                 x -> this.controller.updateRace(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.raceSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
@@ -200,28 +209,39 @@ public class OnboardingFactionScreen extends Screen {
         elements.spawnPointSelectionWidget = new CycledSelectionWidget(
                 x -> this.controller.updateSpawnPoint(-1),
                 x -> this.controller.updateSpawnPoint(1),
-                null,
                 CycledSelectionButtonType.NORMAL);
         elements.spawnPointSelectionWidget.getButtons().forEach(this::addDrawableChild);
 
 
         // Random spawn selection
         elements.fullRandomizerButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.full_randomizer"),
-                x -> controller.randomizeAll()).build();
+                x -> controller.randomizeAll()).size(BUTTON_WIDTH, BUTTON_HEIGHT).build();
         addDrawableChild(elements.fullRandomizerButton);
 
         elements.spawnConfirmButton = ButtonWidget.builder(Text.translatable("screen." + MiddleEarth.MOD_ID + ".button.confirm"),
-                x -> controller.confirmSelection()).build();
+                x -> controller.confirmSelection()).size(BUTTON_WIDTH, BUTTON_HEIGHT).build();
         addDrawableChild(elements.spawnConfirmButton);
 
-        elements.factionName = ((MutableText)Text.of("N/A")).formatted(Formatting.BOLD).formatted(Formatting.DARK_GRAY);
-        elements.subfactionName = Text.of("N/A");
-        elements.raceList.setText(List.of(Text.of("N/A")));
         elements.descriptionTextBlock = new TextBlockWidget(0,0, elements.informationPanel.width - 9,textRenderer.fontHeight * 10);
-        elements.descriptionTextBlock.setText(List.of(Text.of("N/A")));
 
-        this.elements.mapWidget = new FactionSelectionMapWidget(114, 114, this.controller.getMaxSpawnAmount());
         Arrays.stream(this.elements.mapWidget.getButtons()).forEach(this::addDrawableChild);
+    }
+
+    // Lowers the GUI scale while open if the columns would be cut off
+    private void shrinkToFit() {
+        Window window = client.getWindow();
+        int fitting = Math.max(1, Math.min(window.getFramebufferWidth() / LAYOUT_WIDTH, window.getFramebufferHeight() / PANEL_HEIGHT));
+        if(fitting >= window.getScaleFactor()) return;
+        window.setScaleFactor(fitting);
+        width = window.getScaledWidth();
+        height = window.getScaledHeight();
+    }
+
+    @Override
+    public void removed() {
+        Window window = client.getWindow();
+        window.setScaleFactor(window.calculateScaleFactor(client.options.getGuiScale().getValue(), client.forcesUnicodeFont()));
+        super.removed();
     }
 
     //region [GUI Render]
@@ -229,7 +249,9 @@ public class OnboardingFactionScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         CustomWidget.updateMouse(mouseX, mouseY);
 
-        this.renderDisplays(context, mouseX, mouseY, delta);
+        renderInformation(context);
+        renderMapColumn(context, mouseX, mouseY);
+        renderFactionColumn(context, mouseX, mouseY);
     }
 
     @Override
@@ -247,15 +269,13 @@ public class OnboardingFactionScreen extends Screen {
         // Nothing
 
         // Display right panel
-        int rightPanelStartX = this.elements.informationPanel.startX + this.elements.informationPanel.width + 5;
+        int rightPanelStartX = this.elements.informationPanel.startX + this.elements.informationPanel.width + PANEL_GAP;
         int rightPanelStartY = this.elements.informationPanel.startY;
 
         this.elements.mapPanel.draw(context, rightPanelStartX, rightPanelStartY);
     }
 
-    private void renderDisplays(DrawContext context, int mouseX, int mouseY, float delta) {
-        //DiffuseLighting.disableGuiDepthLighting();
-
+    private void renderInformation(DrawContext context) {
         int startX = elements.informationPanel.startX + 5;
         int startY = elements.informationPanel.startY + 5;
 
@@ -302,127 +322,107 @@ public class OnboardingFactionScreen extends Screen {
 
         // Banner
         if(elements.bannerComponents != null && !elements.bannerComponents.isEmpty()) {
-            var bannerPatternRegistry = this.client.world.getRegistryManager().getOptional(RegistryKeys.BANNER_PATTERN);
+            var bannerPatternRegistry = this.client.world.getRegistryManager().getOrThrow(RegistryKeys.BANNER_PATTERN);
             BannerPatternsComponent.Builder bannerBuilder = new BannerPatternsComponent.Builder();
             for(BannerData.BannerPatternWithColor entry : elements.bannerComponents){
                 if(entry == null) continue;
-                RegistryEntry<BannerPattern> pattern = bannerPatternRegistry.get().getEntry(entry.pattern);
+                RegistryEntry<BannerPattern> pattern = bannerPatternRegistry.getEntry(entry.pattern);
                 bannerBuilder.add(pattern, entry.color);
             }
-            int bannerX = elements.informationPanel.startX + elements.informationPanel.width - 48;
+            int bannerX = elements.informationPanel.startX + elements.informationPanel.width - BANNER_INSET;
             int bannerY = elements.informationPanel.startY + 8;
             context.state.addSpecialElement(new BannerResultWithScaleGuiElementRenderState(this.elements.bannerField, DyeColor.GRAY, bannerBuilder.build(), bannerX, 0, bannerX + 40, bannerY + 80, 32f, context.scissorStack.peekLast()));
         }
+    }
 
-        // Right panel
-        startX = this.elements.mapPanel.startX;
-        startY = this.elements.mapPanel.startY;
+    private void renderMapColumn(DrawContext context, int mouseX, int mouseY) {
+        DrawablePanel panel = elements.mapPanel;
+        elements.mapWidget.drawAnchored(context, panel.startX + 5, panel.startY + 5, true);
 
-        this.elements.mapWidget.drawAnchored(context,startX + 5, startY + 5, true);
+        int mapButtonY = panel.startY + panel.height - 16;
+        int zoomInX = panel.startX + panel.width - 16;
+        elements.mapFocusButton.setPosition(panel.startX + 6, mapButtonY);
+        drawMapButton(context, elements.mapFocusButton, 235, elements.mapWidget.isForcingTargetMovement, mouseX, mouseY);
+        elements.mapZoomInButton.setPosition(zoomInX, mapButtonY);
+        drawMapButton(context, elements.mapZoomInButton, 224, !elements.mapWidget.canZoomIn(), mouseX, mouseY);
+        elements.mapZoomOutButton.setPosition(zoomInX - 12, mapButtonY);
+        drawMapButton(context, elements.mapZoomOutButton, 213, !elements.mapWidget.canZoomOut(), mouseX, mouseY);
 
-        startX = this.elements.mapPanel.startX + 6;
-        startY = this.elements.mapPanel.startY + this.elements.mapPanel.height - 16;
+        int spawnY = panel.startY + panel.height + 4;
+        elements.spawnPointSelectionWidget.drawAnchored(context, panel.startX, spawnY, true, textRenderer);
 
-        this.elements.mapFocusButton.setPosition(startX, startY);
-
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, MAP_UI_IDENTIFIER,
-                startX, startY, 235, (this.elements.mapWidget.isForcingTargetMovement) ? 20 : elements.mapFocusButton.isFocused() || elements.mapFocusButton.isMouseOver(mouseX, mouseY) ? 10 : 0,
-                elements.mapFocusButton.getWidth(), elements.mapFocusButton.getHeight(), 256, 256);
-
-        startX = this.elements.mapPanel.startX + this.elements.mapPanel.width - 16;
-
-        this.elements.mapZoomInButton.setPosition(startX, startY);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, MAP_UI_IDENTIFIER,
-                startX, startY, 224, !this.elements.mapWidget.canZoomIn() ? 20 : elements.mapZoomInButton.isFocused() || elements.mapZoomInButton.isMouseOver(mouseX, mouseY) ? 10 : 0,
-                elements.mapZoomInButton.getWidth(), elements.mapZoomInButton.getHeight(), 256, 256);
-
-        startX -= 12;
-
-        this.elements.mapZoomOutButton.setPosition(startX, startY);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, MAP_UI_IDENTIFIER,
-                startX, startY, 213, !this.elements.mapWidget.canZoomOut() ? 20 : elements.mapZoomOutButton.isFocused() || elements.mapZoomOutButton.isMouseOver(mouseX, mouseY) ? 10 : 0,
-                elements.mapZoomOutButton.getWidth(), elements.mapZoomOutButton.getHeight(), 256, 256);
-
-        startY = this.elements.mapPanel.startY + this.elements.mapPanel.height + 4;
-        startX = this.elements.mapPanel.startX;
-
-        elements.spawnPointSelectionWidget.drawAnchored(context, startX,  startY,true, textRenderer);
-
-        startY += elements.spawnPointSelectionWidget.TOTAL_HEIGHT + 4;
-
-        elements.raceSelectionWidget.drawAnchored(context, startX,  startY,true, textRenderer);
-        if(isMouseOver(startX, CycledSelectionWidget.TOTAL_WIDTH, startY, CycledSelectionWidget.TOTAL_HEIGHT)){
+        int raceY = spawnY + CycledSelectionWidget.TOTAL_HEIGHT + 4;
+        elements.raceSelectionWidget.drawAnchored(context, panel.startX, raceY, true, textRenderer);
+        if(isMouseOver(panel.startX, CycledSelectionWidget.TOTAL_WIDTH, raceY, CycledSelectionWidget.TOTAL_HEIGHT)){
             controller.drawRaceTooltip(client.player, context, textRenderer, mouseX, mouseY);
         }
 
-        startX = this.elements.mapPanel.startX + 4;
-        startY = this.elements.informationPanel.startY + this.elements.informationPanel.height - elements.fullRandomizerButton.getHeight();
+        int bottomY = elements.informationPanel.startY + elements.informationPanel.height - BUTTON_HEIGHT;
+        elements.fullRandomizerButton.setPosition(panel.startX + 4, bottomY);
+        drawWideButton(context, elements.fullRandomizerButton, 111, mouseX, mouseY);
 
-        this.elements.fullRandomizerButton.setPosition(startX, startY);
-        this.elements.fullRandomizerButton.setDimensions(52, 18);
-
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
-                this.elements.fullRandomizerButton.getX(), this.elements.fullRandomizerButton.getY(), 103, this.elements.fullRandomizerButton.isFocused() || this.elements.fullRandomizerButton.isMouseOver(mouseX, mouseY) ? 129 : 111,
-                this.elements.fullRandomizerButton.getWidth(), this.elements.fullRandomizerButton.getHeight(), 256, 256);
-
-
-        startX = this.elements.mapPanel.startX + this.elements.mapPanel.width - this.elements.spawnConfirmButton.getWidth() - 4;
-
-        this.elements.spawnConfirmButton.setPosition(startX, startY);
-        this.elements.spawnConfirmButton.setDimensions(52, 18);
-
-        if(elements.spawnConfirmButton.active){
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
-                    this.elements.spawnConfirmButton.getX(), this.elements.spawnConfirmButton.getY(), 103, this.elements.spawnConfirmButton.isFocused() || this.elements.spawnConfirmButton.isMouseOver(mouseX, mouseY) ? 37 : 19,
-                    this.elements.spawnConfirmButton.getWidth(), this.elements.spawnConfirmButton.getHeight(), 256, 256);
-        } else {
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
-                    this.elements.spawnConfirmButton.getX(), this.elements.spawnConfirmButton.getY(), 156, 55,
-                    this.elements.spawnConfirmButton.getWidth(), this.elements.spawnConfirmButton.getHeight(), 256, 256);
-
+        ButtonWidget confirm = elements.spawnConfirmButton;
+        confirm.setPosition(panel.startX + panel.width - BUTTON_WIDTH - 4, bottomY);
+        if(confirm.active){
+            drawWideButton(context, confirm, 19, mouseX, mouseY);
+            return;
+        }
+        drawButton(context, BUTTON_UI_IDENTIFIER, confirm, 156, 55);
+        // At 0 it's waiting for the server, or there is no spawn to pick
+        if(controller.getCurrentDelay() > 0){
             Text delayText = Text.literal(String.valueOf(controller.getCurrentDelay()));
             context.drawText(textRenderer, delayText,
-                    this.elements.spawnConfirmButton.getX() + (52 / 2) - (textRenderer.getWidth(delayText) / 2),
-                    this.elements.spawnConfirmButton.getY() + 5, Colors.LIGHT_RED, true);
+                    confirm.getX() + (BUTTON_WIDTH / 2) - (textRenderer.getWidth(delayText) / 2),
+                    confirm.getY() + 5, Colors.LIGHT_RED, true);
         }
+    }
 
-        // Left panel
-        startX = this.elements.informationPanel.startX - 6;
-        startY = this.elements.informationPanel.startY;
+    private void renderFactionColumn(DrawContext context, int mouseX, int mouseY) {
+        DrawablePanel panel = elements.informationPanel;
+        int rightX = panel.startX - PANEL_GAP;
+        int centerX = rightX - CycledSelectionWidget.TOTAL_WIDTH / 2;
+        int bottomY = panel.startY + panel.height;
 
-        int endY = (int) ((context.getScaledWindowHeight() / 2f) - (this.elements.informationPanel.height / 2f)) + this.elements.informationPanel.height;
+        int y = panel.startY + elements.searchBarWidget.drawSearchBarCentered(context, centerX, panel.startY, textRenderer);
+        elements.searchBarWidget.setEndY(bottomY);
 
-        // Search Bar Widget
-        startY += elements.searchBarWidget.drawSearchBarCentered(context, startX - (CycledSelectionWidget.TOTAL_WIDTH / 2), startY, textRenderer);
-        elements.searchBarWidget.setEndY(elements.informationPanel.startY + elements.informationPanel.height);
-
-        if(this.elements.searchBarWidget.searchIsToggled()) {
-            this.elements.searchBarWidget.drawSearchResultsCentered(context, startX - (CycledSelectionWidget.TOTAL_WIDTH / 2), startY - 20);
+        // The search results cover the rest of the column
+        boolean covered = elements.searchBarWidget.searchIsToggled();
+        List<CycledSelectionWidget> selectors = List.of(elements.dispositionSelectionWidget, elements.factionSelectionWidget, elements.subfactionSelectionWidget);
+        selectors.forEach(selector -> selector.getButtons().forEach(button -> button.visible = !covered));
+        elements.npcPreviewWidget.getButtons().forEach(button -> button.visible = !covered);
+        elements.npcRandomizerButton.visible = !covered;
+        if(covered) {
+            elements.searchBarWidget.drawSearchResultsCentered(context, centerX, y - 20);
             return;
         }
 
-        this.elements.dispositionSelectionWidget.drawAnchored(context, startX, startY, false, textRenderer);
+        for(CycledSelectionWidget widget : selectors) {
+            widget.drawAnchored(context, rightX, y, false, textRenderer);
+            y += CycledSelectionWidget.TOTAL_HEIGHT + 2;
+        }
 
-        startY += this.elements.dispositionSelectionWidget.TOTAL_HEIGHT + 2;
+        int randomizerY = bottomY - CycledSelectionWidget.TOTAL_HEIGHT;
+        elements.npcRandomizerButton.setPosition(centerX - BUTTON_WIDTH / 2, randomizerY);
+        drawWideButton(context, elements.npcRandomizerButton, 74, mouseX, mouseY);
+        elements.npcPreviewWidget.drawCenteredAnchoredBottom(context, centerX, randomizerY - 6);
+    }
 
-        this.elements.factionSelectionWidget.drawAnchored(context, startX, startY, false, textRenderer);
-        startY += this.elements.factionSelectionWidget.TOTAL_HEIGHT + 2;
+    private static void drawMapButton(DrawContext context, ButtonWidget button, int u, boolean pressed, int mouseX, int mouseY) {
+        drawButton(context, MAP_UI_IDENTIFIER, button, u, pressed ? 20 : isHighlighted(button, mouseX, mouseY) ? 10 : 0);
+    }
 
-        this.elements.subfactionSelectionWidget.drawAnchored(context, startX, startY, false, textRenderer);
-        startY += this.elements.subfactionSelectionWidget.TOTAL_HEIGHT + 2;
+    // The highlighted texture is right below the normal one
+    private static void drawWideButton(DrawContext context, ButtonWidget button, int v, int mouseX, int mouseY) {
+        drawButton(context, BUTTON_UI_IDENTIFIER, button, 103, isHighlighted(button, mouseX, mouseY) ? v + 18 : v);
+    }
 
-        startX -= this.elements.subfactionSelectionWidget.TOTAL_WIDTH / 2;
-        startY = this.elements.informationPanel.startY + this.elements.informationPanel.height - CycledSelectionWidget.TOTAL_HEIGHT;
+    private static void drawButton(DrawContext context, Identifier texture, ButtonWidget button, int u, int v) {
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, texture, button.getX(), button.getY(), u, v, button.getWidth(), button.getHeight(), 256, 256);
+    }
 
-        this.elements.npcRandomizerButton.setDimensions(52, 18);
-        this.elements.npcRandomizerButton.setPosition(startX - (this.elements.npcRandomizerButton.getWidth() / 2), startY);
-
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BUTTON_UI_IDENTIFIER,
-                this.elements.npcRandomizerButton.getX(), this.elements.npcRandomizerButton.getY(), 103, this.elements.npcRandomizerButton.isFocused() || this.elements.npcRandomizerButton.isMouseOver(mouseX, mouseY) ? 92 : 74,
-                this.elements.npcRandomizerButton.getWidth(), this.elements.npcRandomizerButton.getHeight(), 256, 256);
-
-
-        this.elements.npcPreviewWidget.drawCenteredAnchoredBottom(context, startX, startY - 6);
+    private static boolean isHighlighted(ButtonWidget button, int mouseX, int mouseY) {
+        return button.isFocused() || button.isMouseOver(mouseX, mouseY);
     }
     //endregion
 
@@ -442,8 +442,11 @@ public class OnboardingFactionScreen extends Screen {
 
     @Override
     public void resize(int width, int height) {
+        boolean searchBarFocused = elements.searchBarWidget.getSearchBarToggleButton().isFocused();
         super.resize(width, height);
-        controller.screenResize();
+        if(searchBarFocused)
+            setFocused(elements.searchBarWidget.getSearchBarToggleButton());
+        controller.updateWidgets();
     }
 
     @Override
@@ -503,9 +506,7 @@ public class OnboardingFactionScreen extends Screen {
 
     @Override
     public boolean charTyped(CharInput input) {
-        char chr = (char) input.codepoint();
-        int modifiers = input.modifiers();
-        this.elements.searchBarWidget.charTyped(chr, modifiers);
+        this.elements.searchBarWidget.charTyped(input);
         return super.charTyped(input);
     }
 

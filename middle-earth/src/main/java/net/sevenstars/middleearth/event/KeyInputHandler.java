@@ -21,22 +21,17 @@ public class KeyInputHandler {
     // Used in MapScreen
     public static KeyBinding mapTeleportKey;
     public static KeyBinding mapFullscreenToggle;
+    private static boolean hoodKeyHeld;
 
     public static void registerKeyInputs(){
-        var ref = new Object() {
-            int counter = 0;
-        };
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if(hoodStateToggleKey.isPressed()) {
-                if (ref.counter == 0) {
-                    ref.counter = 1;
-                    assert client.player != null;
-                    ClientPlayNetworking.send(new HoodStateTogglePacket());
-                }
-            } else {
-                ref.counter = 0;
-            }
+            boolean tapped = false;
+            while(hoodStateToggleKey.wasPressed())
+                tapped = true;
+            // Holding the key down repeats its presses
+            if(tapped && !hoodKeyHeld && client.player != null)
+                ClientPlayNetworking.send(HoodStateTogglePacket.INSTANCE);
+            hoodKeyHeld = hoodStateToggleKey.isPressed();
         });
     }
 

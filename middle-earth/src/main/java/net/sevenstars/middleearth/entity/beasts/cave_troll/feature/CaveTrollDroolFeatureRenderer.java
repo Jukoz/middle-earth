@@ -19,7 +19,7 @@ public class CaveTrollDroolFeatureRenderer extends FeatureRenderer<CaveTrollEnti
 
     @Override
     public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, CaveTrollEntityRenderState state, float limbAngle, float limbDistance) {
-        if(state.tameness < 50 && state.isTame) {
+        if(state.tameness < 50 && state.isTame && !state.invisible) {
             RenderUtil.renderCutoutTexture(this.getContextModel(), state, matrices, queue, TEXTURE, light, OverlayTexture.DEFAULT_UV);
         }
     }

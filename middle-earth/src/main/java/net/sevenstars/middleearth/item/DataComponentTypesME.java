@@ -9,6 +9,7 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Unit;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
 
 import java.util.function.UnaryOperator;
@@ -39,7 +40,7 @@ public class DataComponentTypesME {
     });
 
     public static final ComponentType<SneakAttackDataComponent> SNEAK_ATTACK_DATA = register("sneak_attack", (builder) -> {
-        return builder.codec(SneakAttackDataComponent.CODEC).packetCodec(SneakAttackDataComponent.PACKET_CODEC);
+        return builder.codec(SneakAttackDataComponent.CODEC).packetCodec(SneakAttackDataComponent.PACKET_CODEC).skipsHandAnimation();
     });
 
     public static final ComponentType<FactionDataComponent> FACTION_DATA = register("faction", (builder) -> {
@@ -77,6 +78,11 @@ public class DataComponentTypesME {
     public static final ComponentType<BroadhoofGoatColor> GOAT_VARIANT = register(
             "broadhoof_goat/variant", builder -> builder.codec(BroadhoofGoatColor.CODEC).packetCodec(BroadhoofGoatColor.PACKET_CODEC)
     );
+
+    // Kept at its last point of durability instead of being destroyed
+    public static final ComponentType<Unit> SURVIVES_BREAKING = register("survives_breaking", (builder) -> {
+        return builder.codec(Unit.CODEC).packetCodec(Unit.PACKET_CODEC);
+    });
 
     private static <T> ComponentType<T> register(String id, UnaryOperator<ComponentType.Builder<T>> builderOperator) {
         RegistryAliasesME.aliases.add(new RegistryAliasesME.Alias(Registries.DATA_COMPONENT_TYPE, id));

@@ -2,23 +2,19 @@ package net.sevenstars.middleearth.features.storage.block.sack;
 
 import net.sevenstars.middleearth.features.storage.StorageBlockEntities;
 
-import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.entity.ViewerCountManager;
 import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
@@ -55,12 +51,8 @@ public class SackBlockEntity extends LootableContainerBlockEntity implements Sid
             }
 
             public boolean isPlayerViewing(PlayerEntity player) {
-                if (player.currentScreenHandler instanceof GenericContainerScreenHandler) {
-                    Inventory inventory = ((GenericContainerScreenHandler)player.currentScreenHandler).getInventory();
-                    return inventory == SackBlockEntity.this;
-                } else {
-                    return false;
-                }
+                return player.currentScreenHandler instanceof SackScreenHandler sackScreenHandler
+                        && sackScreenHandler.getInventory() == SackBlockEntity.this;
             }
         };
     }
@@ -73,11 +65,6 @@ public class SackBlockEntity extends LootableContainerBlockEntity implements Sid
     @Override
     protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
         return new SackScreenHandler(syncId, playerInventory, this);
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return Text.translatable(MiddleEarth.id("sack").toTranslationKey("screen"));
     }
 
     @Override
@@ -157,7 +144,7 @@ public class SackBlockEntity extends LootableContainerBlockEntity implements Sid
     }
 
     public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
-        return !(Block.getBlockFromItem(stack.getItem()) instanceof ShulkerBoxBlock);
+        return stack.getItem().canBeNested();
     }
 
     public boolean canExtract(int slot, ItemStack stack, Direction dir) {
@@ -165,6 +152,6 @@ public class SackBlockEntity extends LootableContainerBlockEntity implements Sid
     }
 
     void setOpen(BlockState state, boolean open) {
-        this.world.setBlockState(this.getPos(), (BlockState)state.with(BarrelBlock.OPEN, open), Block.NOTIFY_ALL);
+        this.world.setBlockState(this.getPos(), state.with(SackBlock.OPEN, open), Block.NOTIFY_ALL);
     }
 }

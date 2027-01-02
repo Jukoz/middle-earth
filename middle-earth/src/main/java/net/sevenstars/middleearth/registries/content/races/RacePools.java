@@ -156,13 +156,13 @@ public class RacePools {
                         .addElement(AttributePoolElement.create(EntityAttributes.ENTITY_INTERACTION_RANGE, 2.5))
                         .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.105))
                         .addElement(AttributePoolElement.create(EntityAttributes.MINING_EFFICIENCY, 0.2))
-                        .addElement(AttributePoolElement.create(EntityAttributesME.CLIMBING_STRENGTH, 100)),
+                        .addElement(AttributePoolElement.create(EntityAttributesME.CLIMBING_STRENGTH, 50)),
                 new HashMap<>(){{
                     put(EntityCategories.SHARED, new AttributePool()
                             .addElement(AttributePoolElement.create(EntityAttributes.ATTACK_DAMAGE, 0.9))
                             .addElement(AttributePoolElement.create(EntityAttributes.ENTITY_INTERACTION_RANGE, 1.5))
                             .addElement(AttributePoolElement.create(EntityAttributes.MOVEMENT_SPEED, 0.315))
-                            .addElement(AttributePoolElement.create(EntityAttributesME.CLIMBING_STRENGTH, 80)));
+                            .addElement(AttributePoolElement.create(EntityAttributesME.CLIMBING_STRENGTH, 40)));
                     put(EntityCategories.MALE, new AttributePool()
                             .addElement(AttributePoolElement.create(EntityAttributes.SCALE, 0.72, 0.76))
                             .addElement(AttributePoolElement.create(EntityAttributesME.WIDTH_SCALE, 0.96, 1.02)));

@@ -8,9 +8,12 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
+import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.network.packets.server2client.PacketConfigAction;
+import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
 
 import static net.minecraft.server.command.CommandManager.literal;
 
@@ -25,7 +28,7 @@ public class CommandConfig {
                 literal(CommandRegistryME.BASE_COMMAND)
                         .then(literal(CONFIG_BASE_COMMAND)
                                 .then(literal(RELOAD)
-                                        .executes(CommandConfig::reloadConfig)
+                                        .executes(context -> run(context, false))
                                 )
                         )
         );
@@ -34,59 +37,29 @@ public class CommandConfig {
                 literal(CommandRegistryME.BASE_COMMAND)
                         .then(literal(CONFIG_BASE_COMMAND)
                                 .then(literal(RESET)
-                                        .executes(CommandConfig::resetConfig)
+                                        .executes(context -> run(context, true))
                                 )
                         )
         );
     }
 
-    private static int reloadConfig(CommandContext<ServerCommandSource> context) {
+    private static int run(CommandContext<ServerCommandSource> context, boolean reset) {
         ServerCommandSource source = context.getSource();
         ServerPlayerEntity player = source.getPlayer();
-        boolean isOp = CommandManager.GAMEMASTERS_CHECK.allows(source.getPermissions());
 
+        // The client tells the player itself how its own config went
         if (player != null) {
-            ServerPlayNetworking.send(player, new PacketConfigAction(false));
+            ServerPlayNetworking.send(player, new PacketConfigAction(reset));
         }
 
-        if (isOp) {
-            ServerConfigME.reload();
-            if (player != null) {
-                source.sendMessage(Text.literal("Reloaded Middle-earth CLIENT and SERVER configs."));
-            } else {
-                source.sendMessage(Text.literal("Reloaded Middle-earth SERVER config."));
-            }
-        } else if (player != null) {
-            source.sendMessage(Text.literal("Reloaded Middle-earth CLIENT config (server config requires OP)."));
-        } else {
-            source.sendMessage(Text.literal("Reloading Middle-earth SERVER config requires OP."));
-            return 0;
+        if (CommandManager.GAMEMASTERS_CHECK.allows(source.getPermissions())) {
+            boolean succeeded = reset ? ServerConfigME.reset() : ServerConfigME.reload();
+            // Whether a race counts outside Middle-earth may have changed
+            source.getServer().getPlayerManager().getPlayerList().forEach(RaceUtil::applyRace);
+            source.sendMessage(CommandUtils.configResult("server", reset, succeeded));
+            return succeeded ? 1 : 0;
         }
-        return 1;
-    }
-
-    private static int resetConfig(CommandContext<ServerCommandSource> context) {
-        ServerCommandSource source = context.getSource();
-        ServerPlayerEntity player = source.getPlayer();
-        boolean isOp = CommandManager.GAMEMASTERS_CHECK.allows(source.getPermissions());
-
-        if (player != null) {
-            ServerPlayNetworking.send(player, new PacketConfigAction(true));
-        }
-
-        if (isOp) {
-            ServerConfigME.reset();
-            if (player != null) {
-                source.sendMessage(Text.literal("Reset Middle-earth CLIENT and SERVER configs."));
-            } else {
-                source.sendMessage(Text.literal("Reset Middle-earth SERVER config."));
-            }
-        } else if (player != null) {
-            source.sendMessage(Text.literal("Reset Middle-earth CLIENT config (server config requires OP)."));
-        } else {
-            source.sendMessage(Text.literal("Resetting Middle-earth SERVER config requires OP."));
-            return 0;
-        }
-        return 1;
+        source.sendMessage(Text.translatable("command.%s.config.needs_op".formatted(MiddleEarth.MOD_ID)));
+        return player != null ? 1 : 0;
     }
 }

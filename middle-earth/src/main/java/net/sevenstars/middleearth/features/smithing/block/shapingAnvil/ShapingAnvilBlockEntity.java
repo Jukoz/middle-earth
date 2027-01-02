@@ -2,15 +2,7 @@ package net.sevenstars.middleearth.features.smithing.block.shapingAnvil;
 
 import net.sevenstars.middleearth.features.smithing.SmithingBlockEntities;
 
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.item.equipment.trim.ArmorTrim;
-import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
-import net.minecraft.item.equipment.trim.ArmorTrimPattern;
-import net.minecraft.recipe.ServerRecipeManager;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -19,6 +11,7 @@ import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.features.smithing.gui.shapinganvil.ShapingAnvilScreenHandler;
 import net.sevenstars.middleearth.item.DataComponentTypesME;
 import net.sevenstars.middleearth.item.ResourceItemsME;
+import net.sevenstars.middleearth.item.utils.SmithingTrimPatternsME;
 import net.sevenstars.middleearth.features.smithing.item.TemperatureDataComponent;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
 import net.sevenstars.middleearth.features.smithing.recipe.AnvilShapingRecipe;
@@ -32,8 +25,9 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.equipment.trim.ArmorTrim;
+import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -41,31 +35,26 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.TagKey;
+import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class ShapingAnvilBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<Object>, SidedInventory {
+public class ShapingAnvilBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, SidedInventory {
     private static final String ID = "shaping_anvil";
 
-    public int outputIndex = 0;
-    public int maxOutputIndex = 0;
+    private int outputIndex = 0;
 
     public final DefaultedList<ItemStack> inventory =
             DefaultedList.ofSize(1, ItemStack.EMPTY);
@@ -75,30 +64,7 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements ExtendedScre
     //TODO make work in creative somehow
 
     public ShapingAnvilBlockEntity(BlockPos pos, BlockState state) {
-        super(SmithingBlockEntities.TREATED_ANVIL, pos, state);
-
-        this.propertyDelegate = new PropertyDelegate() {
-            @Override
-            public int get(int index) {
-                return switch (index) {
-                    case 0 -> ShapingAnvilBlockEntity.this.outputIndex;
-                    case 1 -> ShapingAnvilBlockEntity.this.maxOutputIndex;
-                    default -> throw new IllegalStateException("Unexpected value: " + index);
-                };
-            }
-            @Override
-            public void set(int index, int value) {
-                switch (index) {
-                    case 0 -> ShapingAnvilBlockEntity.this.outputIndex = value;
-                    case 1 -> ShapingAnvilBlockEntity.this.maxOutputIndex = value;
-                }
-            }
-
-            @Override
-            public int size() {
-                return 2;
-            }
-        };
+        this(SmithingBlockEntities.TREATED_ANVIL, pos, state);
     }
 
     public ShapingAnvilBlockEntity(BlockEntityType type, BlockPos pos, BlockState state) {
@@ -109,172 +75,117 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements ExtendedScre
             public int get(int index) {
                 return switch (index) {
                     case 0 -> ShapingAnvilBlockEntity.this.outputIndex;
-                    case 1 -> ShapingAnvilBlockEntity.this.maxOutputIndex;
                     default -> throw new IllegalStateException("Unexpected value: " + index);
                 };
             }
             @Override
             public void set(int index, int value) {
-                switch (index) {
-                    case 0 -> ShapingAnvilBlockEntity.this.outputIndex = value;
-                    case 1 -> ShapingAnvilBlockEntity.this.maxOutputIndex = value;
-                }
+                if (index == 0) ShapingAnvilBlockEntity.this.outputIndex = value;
             }
 
             @Override
             public int size() {
-                return 2;
+                return 1;
             }
         };
     }
 
-    public static void updateIndex(int index, Vec3d coords, ServerPlayerEntity player){
-        BlockPos pos = new BlockPos((int) coords.getX(), (int) coords.getY(), (int) coords.getZ());
-        BlockEntity shapingAnvilBlockEntity = player.getEntityWorld().getBlockEntity(pos);
-
-        if(shapingAnvilBlockEntity instanceof ShapingAnvilBlockEntity entity){
-            if(index >= 0) {
-                entity.outputIndex = index;
-                entity.update();
-            }
+    public void bonk(ServerWorld world, ItemStack tool) {
+        ItemStack input = getStack(0);
+        if (input.isEmpty()) {
+            strike(world, 1.0f, 2);
+            return;
         }
-    }
 
-    public ItemStack getRenderStack(ShapingAnvilBlockEntity entity) {
-        return entity.getStack(0);
-    }
+        List<RecipeEntry<AnvilShapingRecipe>> match = AnvilShapingRecipe.findAll(world, input);
+        if (match.isEmpty() || !canShape(input)) {
+            world.playSound(null, pos, SoundEvents.BLOCK_DECORATED_POT_INSERT_FAIL, SoundCategory.BLOCKS, 1.0f, 1.0f);
+            return;
+        }
 
-    public void bonk(ShapingAnvilBlockEntity entity, ServerWorld world, ItemStack tool){
-        ItemStack input = entity.getStack(0);
+        // Only tick keeps the index within the current recipes
+        AnvilShapingRecipe recipe = match.get(MathHelper.clamp(outputIndex, 0, match.size() - 1)).value();
+        int temperature = 0;
+        if(input.get(DataComponentTypesME.TEMPERATURE_DATA) != null) {
+            temperature = input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature();
+        }
+        strike(world, 1.0f - (float) temperature / 1000, Math.max(temperature / 10, 3));
 
-        ServerRecipeManager serverRecipeManager = (ServerRecipeManager)entity.getWorld().getRecipeManager();
-        List<RecipeEntry<AnvilShapingRecipe>> match = serverRecipeManager.getAllMatches(AnvilShapingRecipe.Type.INSTANCE, new SingleStackRecipeInput(input), entity.getWorld()).toList();
-
-        if (!match.isEmpty() && hasShapingRecipe(entity)){
-            int temperature = 0;
-            if(input.get(DataComponentTypesME.TEMPERATURE_DATA) != null) {
-                temperature = input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature();
-            }
-            entity.getWorld().playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 1.5f, 1.0f - (float) temperature / 1000);
-
-            int minRandProgress = 7;
-            int maxRandProgress = 14;
-            if(temperature <= 0) {
-                minRandProgress = maxRandProgress = 1;
-            } else {
-                RegistryEntry<Enchantment> enchantmentRegistryEntry = world.getRegistryManager()
-                        .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.AULE_BLESSING).orElseThrow();
-                boolean hasEnchant = tool.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
-                if (hasEnchant) {
-                    int level = EnchantmentHelper.getLevel(enchantmentRegistryEntry, tool);
-                    minRandProgress = 7 + level;
-                    maxRandProgress = 14 + (2 * level);
-                }
-            }
-
-            if (input.getMaxDamage() == 0 && input.getDamage() == 0){
-                input.set(DataComponentTypes.MAX_DAMAGE, match.get(entity.outputIndex).value().getAmount());
-                input.setDamage(match.get(entity.outputIndex).value().getAmount() - (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress));
-            } else{
-                input.setDamage(input.getDamage() - (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress));
-            }
-
-            World serverWorld = this.getWorld();
-            if (serverWorld instanceof ServerWorld) {
-                ((ServerWorld)serverWorld).spawnParticles(ParticleTypeRegistryME.ANVIL_SPARK_PARTICLE, pos.getX()+ 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f, Math.max(temperature / 10, 3), 0.0, 0.0, 0.0, 0.0);
-            }
-
-            int minRandTemperature = 10;
-            int maxRandTemperature = 18;
-            int value = (int) (Math.random() * (maxRandTemperature - minRandTemperature) + minRandTemperature);
-
-            if ((input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature() - value) <= 0){
-                input.remove(DataComponentTypesME.TEMPERATURE_DATA);
-            } else {
-                input.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature() - value));
-            }
-            RegistryWrapper.Impl<ArmorTrimMaterial>  armorTrimMaterialRegistry = entity.getWorld().getRegistryManager().getOrThrow(RegistryKeys.TRIM_MATERIAL);
-            RegistryWrapper.Impl<ArmorTrimPattern>  armorTrimPatternRegistry = entity.getWorld().getRegistryManager().getOrThrow(RegistryKeys.TRIM_PATTERN);
-
-
-            if (input.getDamage() == 0){
-                int xp = 2;
-                if(input.getItem() == ResourceItemsME.ROD || input.getItem() == ResourceItemsME.ARMOR_PLATE) xp = 4;
-                if(input.getItem() == ResourceItemsME.LARGE_ROD) xp = 7;
-                ExperienceOrbEntity.spawn(world, entity.getPos().toCenterPos().add(0, 1, 0), xp);
-
-                ItemStack output = match.get(entity.outputIndex).value().craft(new SingleStackRecipeInput(input), entity.world.getRegistryManager());
-
-                if(input.get(DataComponentTypes.TRIM) != null){
-                    output.set(DataComponentTypes.TRIM, input.get(DataComponentTypes.TRIM));
-                } else{
-                    MetalTypes metal = MetalTypes.EMPTY;
-                    if(input.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "ingot_shaping")))) {
-                        metal = MetalTypes.getMetalByIngot(input.getItem());
-                    }else if(input.isIn(TagKey.of(RegistryKeys.ITEM, Identifier.of(MiddleEarth.MOD_ID, "nugget_shaping")))) {
-                        metal = MetalTypes.getMetalByNugget(input.getItem());
-                    }
-                    if (metal.isVanilla()){
-                        output.set(DataComponentTypes.TRIM, new ArmorTrim(
-                                armorTrimMaterialRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of(metal.getName()))),
-                                armorTrimPatternRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_PATTERN, Identifier.of(MiddleEarth.MOD_ID,"smithing_part")))));
-                    } else {
-                        output.set(DataComponentTypes.TRIM, new ArmorTrim(
-                                armorTrimMaterialRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_MATERIAL, Identifier.of(MiddleEarth.MOD_ID, metal.getName()))),
-                                armorTrimPatternRegistry.getOrThrow(RegistryKey.of(RegistryKeys.TRIM_PATTERN, Identifier.of(MiddleEarth.MOD_ID, "smithing_part")))));
-                    }
-                }
-                if (input.get(DataComponentTypesME.TEMPERATURE_DATA) != null){
-                    output.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature()));
-                }
-                entity.getWorld().playSound(null, pos, SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 1.0f, 1.0f);
-                entity.setStack(0, output);
-                entity.update();
-            }
+        int minRandProgress = 7;
+        int maxRandProgress = 14;
+        if(temperature <= 0) {
+            minRandProgress = maxRandProgress = 1;
         } else {
-            World serverWorld = this.getWorld();
-            if (serverWorld instanceof ServerWorld) {
-                ((ServerWorld)serverWorld).spawnParticles(ParticleTypeRegistryME.ANVIL_SPARK_PARTICLE, pos.getX()+ 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f, 2, 0.0, 0.0, 0.0, 0.0);
-            }
-            entity.getWorld().playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 1.5f, 1.0f);
+            int level = EnchantmentsME.getLevel(world, EnchantmentsME.AULE_BLESSING, tool);
+            minRandProgress += level;
+            maxRandProgress += 2 * level;
         }
-    }
 
-    public static void tick(World world, BlockPos blockPos, BlockState blockState, ShapingAnvilBlockEntity entity) {
-        ItemStack input = entity.getStack(0);
-        if (!input.isEmpty()){
-            ServerRecipeManager serverRecipeManager = (ServerRecipeManager)entity.getWorld().getRecipeManager();
-            List<RecipeEntry<AnvilShapingRecipe>> match = serverRecipeManager.getAllMatches(AnvilShapingRecipe.Type.INSTANCE, new SingleStackRecipeInput(input), entity.getWorld()).toList();
-            if(!match.isEmpty()){
-                entity.maxOutputIndex = match.size() - 1;
-                if (entity.outputIndex > entity.maxOutputIndex){
-                    entity.outputIndex = entity.maxOutputIndex;
-                }
-                entity.update();
-            } else {
-                entity.maxOutputIndex = 0;
-                entity.update();
-            }
+        int progress = (int) (Math.random() * (maxRandProgress - minRandProgress) + minRandProgress);
+        if (input.getMaxDamage() == 0 && input.getDamage() == 0){
+            input.set(DataComponentTypes.MAX_DAMAGE, recipe.getAmount());
+            input.setDamage(recipe.getAmount());
+        }
+        input.setDamage(input.getDamage() - progress);
+
+        int minRandTemperature = 10;
+        int maxRandTemperature = 18;
+        int value = (int) (Math.random() * (maxRandTemperature - minRandTemperature) + minRandTemperature);
+
+        if (temperature - value <= 0){
+            input.remove(DataComponentTypesME.TEMPERATURE_DATA);
         } else {
-            entity.maxOutputIndex = 0;
-            entity.update();
+            input.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(temperature - value));
         }
+
+        if (input.getDamage() == 0) finishShaping(world, recipe, input);
     }
 
-    private static boolean hasShapingRecipe(ShapingAnvilBlockEntity entity) {
-        SimpleInventory inventory1 = new SimpleInventory(entity.size());
-        ItemStack input;
+    protected boolean canShape(ItemStack input) {
+        return true;
+    }
 
-        inventory1.setStack(0, entity.getStack(0));
-        input = entity.getStack(0);
+    // Null for parts without a trim, from /give for example
+    @Nullable
+    protected static RegistryKey<ArmorTrimMaterial> getMaterial(ItemStack input) {
+        ArmorTrim trim = input.get(DataComponentTypes.TRIM);
+        if (trim != null) return trim.material().getKey().orElse(null);
 
-        if(input.isEmpty()) return false;
+        MetalTypes metal = MetalTypes.fromIngotOrNugget(input);
+        return metal == null ? null : metal.getTrimMaterial();
+    }
 
-        SingleStackRecipeInput inputStack = new SingleStackRecipeInput(input);
-        ServerRecipeManager serverRecipeManager = (ServerRecipeManager)entity.getWorld().getRecipeManager();
-        List<RecipeEntry<AnvilShapingRecipe>> match = serverRecipeManager.getAllMatches(AnvilShapingRecipe.Type.INSTANCE, inputStack, entity.getWorld()).toList();
+    private void strike(ServerWorld world, float pitch, int sparks) {
+        world.playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 1.5f, pitch);
+        world.spawnParticles(ParticleTypeRegistryME.ANVIL_SPARK_PARTICLE, pos.getX() + 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f, sparks, 0.0, 0.0, 0.0, 0.0);
+    }
 
-        return match.getFirst().value().getOutput() != null;
+    private void finishShaping(ServerWorld world, AnvilShapingRecipe recipe, ItemStack input) {
+        int xp = 2;
+        if(input.getItem() == ResourceItemsME.ROD || input.getItem() == ResourceItemsME.ARMOR_PLATE) xp = 4;
+        if(input.getItem() == ResourceItemsME.LARGE_ROD) xp = 7;
+        ExperienceOrbEntity.spawn(world, pos.toCenterPos().add(0, 1, 0), xp);
+
+        ItemStack output = recipe.craft(new SingleStackRecipeInput(input), world.getRegistryManager());
+
+        RegistryKey<ArmorTrimMaterial> material = getMaterial(input);
+        if(material != null) {
+            output.set(DataComponentTypes.TRIM, SmithingTrimPatternsME.smithingPart(world.getRegistryManager(), material));
+        }
+        if (input.get(DataComponentTypesME.TEMPERATURE_DATA) != null){
+            output.set(DataComponentTypesME.TEMPERATURE_DATA, new TemperatureDataComponent(input.get(DataComponentTypesME.TEMPERATURE_DATA).temperature()));
+        }
+        world.playSound(null, pos, SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 1.0f, 1.0f);
+        setStack(0, output);
+        update();
+    }
+
+    public void tick(ServerWorld world) {
+        ItemStack input = getStack(0);
+        List<RecipeEntry<AnvilShapingRecipe>> match = input.isEmpty() ? List.of() : AnvilShapingRecipe.findAll(world, input);
+        // An empty anvil keeps the last choice
+        if (!match.isEmpty()) outputIndex = Math.min(outputIndex, match.size() - 1);
+        update();
     }
 
     @Override
@@ -282,7 +193,6 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements ExtendedScre
         super.writeData(view);
         Inventories.writeData(view, this.inventory, true);
         view.putInt("current-index", this.outputIndex);
-        view.putInt("current-max-index", this.maxOutputIndex);
     }
 
     @Override
@@ -291,7 +201,6 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements ExtendedScre
         this.inventory.clear();
         Inventories.readData(view, this.inventory);
         this.outputIndex = view.getInt("current-index", 0);
-        this.maxOutputIndex = view.getInt("current-max-index", 0);
     }
 
     @Override
@@ -392,10 +301,5 @@ public class ShapingAnvilBlockEntity extends BlockEntity implements ExtendedScre
     @Override
     public void clear() {
         inventory.clear();
-    }
-
-    @Override
-    public Object getScreenOpeningData(ServerPlayerEntity player) {
-        return pos;
     }
 }

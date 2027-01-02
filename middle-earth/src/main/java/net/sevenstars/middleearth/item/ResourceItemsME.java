@@ -17,13 +17,16 @@ import net.sevenstars.middleearth.item.items.weapons.ranged.PebbleItem;
 import net.sevenstars.middleearth.item.items.weapons.ranged.PineconeItem;
 import net.sevenstars.middleearth.item.utils.BannerPatternTagsME;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
+import net.sevenstars.middleearth.item.utils.SmithingTrimMaterialsME;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.type.ConsumableComponents;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.item.*;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.sevenstars.middleearth.registries.RegistryAliasesME;
@@ -57,58 +60,58 @@ public class ResourceItemsME {
     public static final Item RAW_TIN = registerItem("raw_tin",
             Item::new, new Item.Settings());
     public static final Item TIN_INGOT = registerItem("tin_ingot",
-            Item::new, new Item.Settings());
+            Item::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.TIN));
     public static final Item TIN_NUGGET = registerItem("tin_nugget",
             Item::new, new Item.Settings());
 
     public static final Item RAW_LEAD = registerItem("raw_lead",
             Item::new, new Item.Settings());
     public static final Item LEAD_INGOT = registerItem("lead_ingot",
-            Item::new, new Item.Settings());
+            Item::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.LEAD));
     public static final Item LEAD_NUGGET = registerItem("lead_nugget",
             Item::new, new Item.Settings());
 
     public static final Item RAW_SILVER = registerItem("raw_silver",
             Item::new, new Item.Settings());
     public static final Item SILVER_INGOT = registerItem("silver_ingot",
-            Item::new, new Item.Settings());
+            Item::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.SILVER));
     public static final Item SILVER_NUGGET = registerItem("silver_nugget",
             Item::new, new Item.Settings());
 
     public static final Item BRONZE_INGOT = registerItem("bronze_ingot",
-            Item::new, new Item.Settings());
+            Item::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.BRONZE));
     public static final Item BRONZE_NUGGET = registerItem("bronze_nugget",
             Item::new, new Item.Settings());
 
     public static final Item CRUDE_INGOT = registerItem("crude_ingot",
-            Item::new, new Item.Settings());
+            Item::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.CRUDE));
     public static final Item CRUDE_NUGGET = registerItem("crude_nugget",
             Item::new, new Item.Settings());
 
     public static final Item BURZUM_STEEL_INGOT = registerItem("burzum_steel_ingot",
-            SmithingMaterialItem::new, new Item.Settings());
+            SmithingMaterialItem::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.BURZUM_STEEL));
     public static final Item BURZUM_STEEL_NUGGET = registerItem("burzum_steel_nugget",
             Item::new, new Item.Settings());
 
     public static final Item STEEL_INGOT = registerItem("steel_ingot",
-            SmithingMaterialItem::new, new Item.Settings());
+            SmithingMaterialItem::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.STEEL));
     public static final Item STEEL_NUGGET = registerItem("steel_nugget",
             Item::new, new Item.Settings());
 
     public static final Item EDHEL_STEEL_INGOT = registerItem("edhel_steel_ingot",
-            SmithingMaterialItem::new, new Item.Settings());
+            SmithingMaterialItem::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.EDHEL_STEEL));
     public static final Item EDHEL_STEEL_NUGGET = registerItem("edhel_steel_nugget",
             Item::new, new Item.Settings());
 
     public static final Item KHAZAD_STEEL_INGOT = registerItem("khazad_steel_ingot",
-            SmithingMaterialItem::new, new Item.Settings());
+            SmithingMaterialItem::new, new Item.Settings().trimMaterial(SmithingTrimMaterialsME.KHAZAD_STEEL));
     public static final Item KHAZAD_STEEL_NUGGET = registerItem("khazad_steel_nugget",
             Item::new, new Item.Settings());
 
     public static final Item RAW_MITHRIL = registerItem("raw_mithril",
             Item::new, new Item.Settings().fireproof());
     public static final Item MITHRIL_INGOT = registerItem("mithril_ingot",
-            Item::new, new Item.Settings().fireproof());
+            Item::new, new Item.Settings().fireproof().trimMaterial(SmithingTrimMaterialsME.MITHRIL));
     public static final Item MITHRIL_NUGGET = registerItem("mithril_nugget",
             Item::new, new Item.Settings().fireproof());
 
@@ -147,12 +150,11 @@ public class ResourceItemsME {
             Item::new, new Item.Settings());
     public static final Block REEDS = BlockRegistryME.registerBlock("reeds",
             (settings) -> new CustomWaterloggableTallPlantBlock(settings, false), AbstractBlock.Settings.copy(Blocks.TALL_GRASS).breakInstantly(), false, ItemGroupsME.RESOURCES_CONTENTS);
-    public static final Item SWAN_FEATHER = registerItem("swan_feather",
-            Item::new, new Item.Settings());
 
     public static final Item GLOWWORM_BOTTLE = registerItem("glowworm_bottle",
             GlowwormBottle::new, new Item.Settings().maxCount(1)
-                    .food(new FoodComponent.Builder().nutrition(2).saturationModifier(0.3f).alwaysEdible().build()).recipeRemainder(Items.GLASS_BOTTLE));
+                    .food(new FoodComponent.Builder().nutrition(2).saturationModifier(0.3f).alwaysEdible().build(),
+                            ConsumableComponents.drink().consumeSeconds(2.5F).sound(SoundEvents.ITEM_HONEY_BOTTLE_DRINK).build()).recipeRemainder(Items.GLASS_BOTTLE));
 
     public static final Item COPPER_COIN = registerItem("copper_coin", Item::new, new Item.Settings());
     public static final Item SILVER_COIN = registerItem("silver_coin", Item::new, new Item.Settings());

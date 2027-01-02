@@ -1,31 +1,22 @@
 package net.sevenstars.middleearth.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.component.type.AttackRangeComponent;
-import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.sevenstars.middleearth.enchantments.EnchantmentsME;
 import net.sevenstars.middleearth.item.items.weapons.CustomDaggerWeaponItem;
-import net.sevenstars.middleearth.utils.IEntityDataSaver;
-import net.sevenstars.middleearth.utils.PlayerMovementData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.player.ItemCooldownManager;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.CaveTrollEntity;
 import net.sevenstars.middleearth.entity.beasts.cave_troll.RiderSwing;
 import net.sevenstars.middleearth.entity.EntityAttributesME;
 import net.sevenstars.middleearth.utils.PlayerUtil;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -34,17 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntity.class)
 public abstract class PlayerEntityMixin extends LivingEntity {
-
-    @Shadow public abstract ItemCooldownManager getItemCooldownManager();
-
-    @Shadow public abstract PlayerInventory getInventory();
-
-    @Shadow protected float damageTiltYaw;
-    int climbDistance = 0;
-    //TODO Shield stuff broken, most likely because of new data comps
-    //@Shadow protected abstract void takeShieldHit(LivingEntity attacker);
-
-    //@Shadow public abstract boolean canUseSlot(EquipmentSlot slot);
+    @Unique private int climbTicks;
 
     protected PlayerEntityMixin(EntityType<? extends LivingEntity> entityType, World world) {
         super(entityType, world);
@@ -55,16 +36,10 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     public float attack(float damage, Entity target) {
         float newDamage = damage;
         ItemStack mainStack = getMainHandStack();
-        RegistryEntry<Enchantment> enchantmentRegistryEntry = getEntityWorld().getRegistryManager()
-                .getOrThrow(RegistryKeys.ENCHANTMENT).getOptional(EnchantmentsME.FIRST_STRIKE).orElseThrow();
-        boolean hasEnchant = mainStack.getEnchantments().getEnchantments().contains(enchantmentRegistryEntry);
-        if(hasEnchant) {
-            if(target instanceof LivingEntity livingEntity) {
-                float healthRatio = livingEntity.getHealth() / livingEntity.getMaxHealth();
-                if(healthRatio > 0.9f) {
-                    newDamage *= 1.5f;
-                }
-            }
+        if(EnchantmentsME.getLevel(getEntityWorld(), EnchantmentsME.FIRST_STRIKE, mainStack) > 0
+                && target instanceof LivingEntity livingEntity
+                && livingEntity.getHealth() / livingEntity.getMaxHealth() > 0.9f) {
+            newDamage *= 1.5f;
         }
         if(mainStack.getItem() instanceof CustomDaggerWeaponItem) { // TODO config
             if(CustomDaggerWeaponItem.canBackStab(target, this)) {
@@ -75,23 +50,6 @@ public abstract class PlayerEntityMixin extends LivingEntity {
             }
         }
         return newDamage;
-    }
-
-    @Inject(method = "tick", at = @At("HEAD"))
-    public void tick(CallbackInfo ci) {
-        PlayerMovementData.addAFKTime((IEntityDataSaver) this,1);
-    }
-
-    @Inject(method = "travel", at = @At("HEAD"))
-    public void travel(CallbackInfo ci, @Local Vec3d movementInput) {
-        if(movementInput.length() > 0.01f) {
-            PlayerMovementData.resetAFK((IEntityDataSaver) this);
-        }
-    }
-
-    @Inject(method = "resetTicksSinceLastAttack", at = @At("HEAD"))
-    public void resetTicksSinceLastAttack(CallbackInfo ci) {
-        PlayerMovementData.resetAFK((IEntityDataSaver) this);
     }
 
     // While steering a cave troll the troll does the hitting
@@ -126,23 +84,30 @@ public abstract class PlayerEntityMixin extends LivingEntity {
     @Inject(method = "createPlayerAttributes", require = 1, allow = 1, at = @At("RETURN"))
     private static void createPlayerAttributesInject(final CallbackInfoReturnable<DefaultAttributeContainer.Builder> info){
         info.getReturnValue().add(EntityAttributesME.POWDERED_SNOW_IMMUNITY);
-        info.getReturnValue().add(EntityAttributesME.DELVERS_FEAR_STRENGTH);
         info.getReturnValue().add(EntityAttributesME.CLIMBING_STRENGTH);
-        info.getReturnValue().add(EntityAttributesME.DETECTION_RANGE);
-
     }
 
     @Inject(method = "isClimbing", at = @At("HEAD"), cancellable = true)
     private void isClimbingInject(CallbackInfoReturnable<Boolean> cir) {
-        if ((LivingEntity)this instanceof PlayerEntity entity){
-            if(!entity.isTouchingWater() && !entity.isOnGround() && PlayerUtil.isAgainstWall(entity)){
-                climbDistance += 1;
-                if(climbDistance < entity.getAttributeValue(EntityAttributesME.CLIMBING_STRENGTH)){
-                    cir.setReturnValue(true);
-                }
-            } else if(entity.isOnGround()){
-                climbDistance = 0;
-            }
+        PlayerEntity player = (PlayerEntity)(Object)this;
+        if(climbTicks < player.getAttributeValue(EntityAttributesME.CLIMBING_STRENGTH) && isOnClimbableWall(player)) {
+            cir.setReturnValue(true);
         }
+    }
+
+    // Not in isClimbing, which runs several times a tick
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void countClimbTicks(CallbackInfo ci) {
+        PlayerEntity player = (PlayerEntity)(Object)this;
+        if(player.isOnGround() || player.isTouchingWater()) {
+            climbTicks = 0;
+        } else if(isOnClimbableWall(player)) {
+            climbTicks++;
+        }
+    }
+
+    @Unique
+    private static boolean isOnClimbableWall(PlayerEntity player) {
+        return !player.getAbilities().flying && !player.isTouchingWater() && !player.isOnGround() && PlayerUtil.isAgainstWall(player);
     }
 }

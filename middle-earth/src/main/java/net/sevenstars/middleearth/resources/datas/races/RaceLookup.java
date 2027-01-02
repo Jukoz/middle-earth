@@ -19,7 +19,7 @@ public class RaceLookup {
         List<Race> list = new ArrayList<>();
         for(Identifier id : ids){
             Race race = registry.get(id);
-            if(!list.contains(race))
+            if(race != null && !list.contains(race))
                 list.add(race);
         }
         return list;

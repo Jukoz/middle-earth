@@ -358,6 +358,10 @@ public class ArmorModelsME {
             this.models = models;
         }
 
+        public static CustomBackAttachmentPairedModels of(BackAttachmentsME attachment) {
+            return valueOf(attachment.name());
+        }
+
         public BackAttachmentModelsME getModel() {
             return models;
         }
@@ -393,6 +397,10 @@ public class ArmorModelsME {
         CustomHelmetAttachmentPairedModels(HelmetAttachmentsME helmetAttachment, HelmetAttachmentModelsME models){
             this.helmetAttachment = helmetAttachment;
             this.models = models;
+        }
+
+        public static CustomHelmetAttachmentPairedModels of(HelmetAttachmentsME attachment) {
+            return valueOf(attachment.name());
         }
 
         public HelmetAttachmentModelsME getModel() {

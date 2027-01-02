@@ -2,12 +2,14 @@ package net.sevenstars.middleearth.gui.map;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -19,12 +21,15 @@ import net.sevenstars.middleearth.gui.utils.widgets.CustomWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.backgrounds.BackgroundContainerWidget;
 import net.sevenstars.middleearth.gui.utils.widgets.backgrounds.types.BackgroundContainerTypes;
 import net.sevenstars.middleearth.gui.utils.widgets.map.FullscreenToggeableMapWidget;
+import net.sevenstars.middleearth.network.packets.client2server.PacketTeleportToDynamicWorldCoordinate;
 import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.biomes.surface.MapBasedCustomBiome;
+import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapConfigs;
 import org.joml.Vector2d;
 import org.joml.Vector2i;
 
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,14 +58,16 @@ public class MapScreen extends Screen {
     public ButtonWidget zoomOutButton;
     public ButtonWidget recenterButton;
     private int mouseX, mouseY;
-    public MapScreenController controller = null;
-    public boolean isFullscreen = false;
-    public boolean playerIsInDimension = false;
-    public BlockPos playerBlockPos = null;
-    public boolean hasTeleportPermission = false;
+    private boolean isFullscreen = false;
+    private final boolean playerIsInDimension;
+    private final BlockPos playerBlockPos;
+    private final boolean hasTeleportPermission;
 
-    public MapScreen() {
+    public MapScreen(PlayerEntity player, boolean canTeleport) {
         super(MAP_TITLE_TEXT);
+        playerIsInDimension = DimensionRegistryME.isInMiddleEarth(player.getEntityWorld());
+        playerBlockPos = player.getBlockPos();
+        hasTeleportPermission = canTeleport;
         backgroundContainerWidget = new BackgroundContainerWidget(BackgroundContainerTypes.FULLSCREEN_MAP);
     }
 
@@ -241,7 +248,7 @@ public class MapScreen extends Screen {
         int y = zoomInButton.getY() - NORMAL_BUTTON_SIZE.y;
         recenterButton.setPosition(x, y);
         context.drawTexture(RenderPipelines.GUI_TEXTURED, MAP_UI_TEXTURE,
-                x,x, y, 52, recenterButtonUvY,
+                x, y, 52, recenterButtonUvY,
                 NORMAL_BUTTON_SIZE.x, NORMAL_BUTTON_SIZE.y, 256, 256);
     }
 
@@ -287,15 +294,38 @@ public class MapScreen extends Screen {
         }
     }
 
+    private void teleportToCursor(double mouseX, double mouseY) {
+        if(!hasTeleportPermission) return;
+        Vector2d mapRatio = mapWidget.getCurrentMapRatio(mouseX, mouseY);
+        if(mapRatio != null){
+            double x = mapRatio.x * MiddleEarthMapConfigs.FULL_MAP_SIZE;
+            double z = mapRatio.y * MiddleEarthMapConfigs.FULL_MAP_SIZE;
+
+            ClientPlayNetworking.send(new PacketTeleportToDynamicWorldCoordinate(x, z));
+            close();
+        }
+    }
+
     @Override
     public boolean keyPressed(KeyInput input) {
-        controller.keyPressed(input, mouseX, mouseY);
+        if(KeyInputHandler.mapTeleportKey.matchesKey(input)){
+            teleportToCursor(mouseX, mouseY);
+        } else {
+            if(KeyInputHandler.mapFullscreenToggle.matchesKey(input))
+                isFullscreen = !isFullscreen;
+            if(input.key() == KeyEvent.VK_CODE_INPUT && !CustomWidget.getFocusEnabled())
+                CustomWidget.enableFocus(true);
+        }
         return super.keyPressed(input);
     }
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        controller.mouseClicked(click);
+        mapWidget.mouseClicked(click.x(), click.y(), click.button());
+        if(KeyInputHandler.mapTeleportKey.matchesMouse(click))
+            teleportToCursor(click.x(), click.y());
+        else if(KeyInputHandler.mapFullscreenToggle.matchesMouse(click))
+            isFullscreen = !isFullscreen;
         return super.mouseClicked(click, doubled);
     }
 

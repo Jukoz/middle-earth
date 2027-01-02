@@ -17,7 +17,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.gen.feature.FeatureConfig;
-import net.sevenstars.middleearth.world.features.columns.CaveColumnFeatureConfig;
 
 import java.util.List;
 

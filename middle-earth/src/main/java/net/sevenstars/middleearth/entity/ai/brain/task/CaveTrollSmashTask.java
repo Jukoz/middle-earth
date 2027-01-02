@@ -16,13 +16,13 @@ public class CaveTrollSmashTask extends MultiTickTask<CaveTrollEntity> {
                         MemoryModuleState.VALUE_PRESENT,
                         MemoryModulesME.SMASH_COOLDOWN,
                         MemoryModuleState.VALUE_ABSENT
-                ),30
+                ), CaveTrollEntity.WIND_UP_TICKS
         );
     }
 
     @Override
     protected boolean shouldRun(ServerWorld world, CaveTrollEntity entity) {
-        return entity.getTarget() != null && entity.squaredDistanceTo(entity.getTarget()) < 16;
+        return entity.canSmash();
     }
 
     @Override
@@ -32,13 +32,12 @@ public class CaveTrollSmashTask extends MultiTickTask<CaveTrollEntity> {
 
     @Override
     protected void run(ServerWorld world, CaveTrollEntity entity, long time) {
-        entity.setSmashing(true);
+        entity.startSmash();
         entity.getBrain().forget(MemoryModuleType.WALK_TARGET);
     }
 
     @Override
     protected void finishRunning(ServerWorld world, CaveTrollEntity entity, long time) {
-        entity.smashAttack(entity.getRandom().nextBetween(75, 125));
-        entity.getBrain().remember(MemoryModulesME.SMASH_COOLDOWN, 200);
+        entity.getBrain().remember(MemoryModulesME.SMASH_COOLDOWN, CaveTrollEntity.SMASH_COOLDOWN);
     }
 }

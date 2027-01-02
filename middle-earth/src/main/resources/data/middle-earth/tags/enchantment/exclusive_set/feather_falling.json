@@ -1,6 +1,6 @@
 {
   "values": [
-    "minecraft:feather_falling",
+    { "id": "minecraft:feather_falling", "required": false },
     "middle-earth:high_step"
   ]
 }

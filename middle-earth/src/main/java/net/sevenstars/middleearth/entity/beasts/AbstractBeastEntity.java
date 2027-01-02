@@ -28,14 +28,18 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.rule.GameRules;
 import net.sevenstars.middleearth.entity.ai.brain.MemoryModulesME;
 import net.sevenstars.middleearth.entity.npcs.NpcEntity;
 import net.sevenstars.middleearth.resources.datas.common.DispositionType;
 import net.sevenstars.middleearth.resources.datas.common.RaceType;
+import net.sevenstars.middleearth.utils.PlayerUtil;
 
 import java.util.List;
 
@@ -58,9 +62,13 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     protected int idleAnimationTimeout = 1000;
     protected int attackTicksLeft = 0;
-    protected boolean hasCharged = false;
 
     protected int chargeTimeout; // ticking cooldown of the charge attack
+    protected int chargeTicks; // how long the current charge has lasted
+
+    // Lag can bring a rider's next jump a little early
+    private static final int RIDER_JUMP_SLACK = 10;
+    private long riderJumpReadyTime; // Used in server-side only, in ms
 
     public static final int ATTACK_COOLDOWN = 10;
     public static final float RESISTANCE = 0.15f;
@@ -89,8 +97,8 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (!this.firstUpdate && CHARGING.equals(data)) {
-            this.chargeTimeout = this.chargeTimeout == 0 ? maxChargeCooldown() : this.chargeTimeout;
+        if (!this.firstUpdate && CHARGING.equals(data) && this.isCharging() && this.chargeTimeout == 0) {
+            this.chargeTimeout = maxChargeCooldown();
         }
         super.onTrackedDataSet(data);
     }
@@ -150,7 +158,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         return true;
     }
 
-    public boolean canCarryChest() {
+    public boolean canAddChest() {
         return false;
     }
 
@@ -168,7 +176,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     @Override
     public boolean isPersistent() {
-        return isTame() || getTameness() <= 0;
+        return super.isPersistent() || isTame() || getTameness() <= 0;
     }
 
     public void resetTameness(){
@@ -177,6 +185,11 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     protected boolean isClientWorld() {
         return this.getEntityWorld().isClient();
+    }
+
+    // Only the server knows the race. Answer a refused click with CONSUME, or vanilla still puts the saddle on
+    protected boolean refusesRace(PlayerEntity player) {
+        return !this.isClientWorld() && !player.isCreative() && !PlayerUtil.isOfRace(player, this.getCompatibleRaces());
     }
 
     public boolean isOwner(LivingEntity entity) {
@@ -189,10 +202,22 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
      * @return isValidTarget
      */
     public boolean isValidTarget(Entity entity) {
-        return entity instanceof LivingEntity livingEntity &&                           // Entity is LivingEntity
-                !this.getPassengerList().contains(livingEntity) &&                      // Is not a passenger
-                !(this.getOwner() != null && this.getOwner().equals(livingEntity)) &&   // Is not its owner
-                !(livingEntity instanceof PlayerEntity player && player.isCreative());  // Is not a creative player
+        return entity instanceof LivingEntity && this.canHit(entity) && !(entity instanceof PlayerEntity player && player.isCreative());
+    }
+
+    protected boolean canHit(Entity entity) {
+        return entity.isAttackable() && entity != this.getOwner() && !this.getPassengerList().contains(entity);
+    }
+
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        return !this.isOwner(target) && super.canTarget(target);
+    }
+
+    // The mod's spawn rules decide, vanilla wants animals on grass or in light
+    @Override
+    public boolean canSpawn(WorldAccess world, SpawnReason spawnReason) {
+        return true;
     }
 
     @Override
@@ -237,6 +262,10 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         this.dataTracker.set(CHARGING, charging);
     }
 
+    public void startCharge() {
+        this.setCharging(true);
+    }
+
     public boolean isSitting() {
         return this.dataTracker.get(SITTING);
     }
@@ -256,14 +285,6 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
     // endregion
 
     // region Non-tracked Getters and Setters
-    public boolean hasCharged() {
-        return hasCharged;
-    }
-
-    public void setHasCharged(boolean hasCharged) {
-        this.hasCharged = hasCharged;
-    }
-
     public int getChargeTimeout() {
         return this.chargeTimeout;
     }
@@ -322,23 +343,18 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
             @Override
             public boolean set(ItemStack stack) {
-                if (stack.isEmpty()) {
-                    if (AbstractBeastEntity.this.hasChest()) {
-                        AbstractBeastEntity.this.setHasChest(false);
-                        AbstractBeastEntity.this.onChestedStatusChanged();
-                    }
-
-                    return true;
-                } else if (stack.isOf(Items.CHEST)) {
-                    if (!AbstractBeastEntity.this.hasChest()) {
-                        AbstractBeastEntity.this.setHasChest(true);
-                        AbstractBeastEntity.this.onChestedStatusChanged();
-                    }
-
-                    return true;
-                } else {
+                boolean chest = stack.isOf(Items.CHEST);
+                if (!chest && !stack.isEmpty()) {
                     return false;
                 }
+                if (chest != AbstractBeastEntity.this.hasChest()) {
+                    if (chest && !AbstractBeastEntity.this.canAddChest()) {
+                        return false;
+                    }
+                    AbstractBeastEntity.this.setHasChest(chest);
+                    AbstractBeastEntity.this.onChestedStatusChanged();
+                }
+                return true;
             }
         } : super.getStackReference(mappedIndex);
     }
@@ -361,6 +377,12 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
     // endregion
 
     // region Move Set and Behavior
+
+    protected void resetCharge() {
+        this.setCharging(false);
+        this.chargeTicks = 0;
+        this.chargeTimeout = 0;
+    }
 
     public void breakFree() {
         this.setTame(false);
@@ -390,38 +412,79 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
     @Override
     public void startJumping(int height) {
-        if(!this.isSitting()) {
+        if(this.isSitting()) {
+            this.setSitting(false);
+        }
+        else {
+            this.riderJump(Math.min(height, 100));
+        }
+    }
+
+    // Server only, the rider's client runs jump() instead
+    protected void riderJump(int height) {
+        if(this.tryStartRiderJump(this.maxChargeCooldown())) {
             this.playSound(SoundEvents.ENTITY_CAMEL_DASH, 1.0f, 1.0f);
             this.setCharging(true);
         }
-        else {
-            this.setSitting(false);
+    }
+
+    // The rider's client waits for the cooldown itself, a modified one may not
+    // Real time, as a slow server does not slow the client
+    protected boolean tryStartRiderJump(int cooldown) {
+        long now = Util.getMeasuringTimeMs();
+        if(now < this.riderJumpReadyTime) {
+            return false;
         }
+        this.riderJumpReadyTime = now + (cooldown - RIDER_JUMP_SLACK) * 50L;
+        this.chargeTimeout = cooldown;
+        return true;
     }
 
     public void tryBonding(PlayerEntity player) {
         if(random.nextDouble() <= 0.1d || player.isInCreativeMode()) {
             this.tameBeast(player);
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-
-            this.chargeTimeout = 0;
         }
         else {
             this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
         }
     }
 
-    public void tameBeast(PlayerEntity player) {
-        if (player instanceof ServerPlayerEntity) {
-            this.setOwner(player);
-            this.setTame(true);
-            Criteria.TAME_ANIMAL.trigger((ServerPlayerEntity)player, this);
-        }
-    }
-
     public void tameBeast(LivingEntity livingEntity) {
         this.setOwner(livingEntity);
         this.setTame(true);
+        this.resetCharge();
+        // Herd members get a target without running the revenge goal
+        this.setTarget(null);
+        if(livingEntity instanceof ServerPlayerEntity player)
+            Criteria.TAME_ANIMAL.trigger(player, this);
+    }
+
+    // Heals or breeds. PASS if there was nothing to feed
+    protected ActionResult tryFeed(PlayerEntity player, Hand hand, ItemStack itemStack) {
+        if(!this.isBreedingItem(itemStack)) {
+            return ActionResult.PASS;
+        }
+
+        boolean hurt = this.getHealth() < this.getMaxHealth();
+        if(this.isClientWorld()) {
+            // Only the server knows the race, so it does the feeding and swings the arm
+            return hurt || !this.isBaby() ? ActionResult.SUCCESS_SERVER : ActionResult.PASS;
+        }
+
+        if(hurt) {
+            FoodComponent foodComponent = itemStack.get(DataComponentTypes.FOOD);
+            float f = foodComponent != null ? (float)foodComponent.nutrition() : 1.0f;
+            itemStack.decrementUnlessCreative(1, player);
+            this.heal(2.0f * f);
+            return ActionResult.SUCCESS_SERVER;
+        }
+        if(this.getBreedingAge() == 0 && this.canEat()) {
+            this.eat(player, hand, itemStack);
+            this.lovePlayer(player);
+            return ActionResult.SUCCESS_SERVER;
+        }
+        return ActionResult.PASS;
     }
 
     @Override
@@ -433,10 +496,15 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
                 this.tryBonding(player);
                 this.eat(player, hand, itemStack);
             }
-            return ActionResult.SUCCESS;
+            return ActionResult.SUCCESS_SERVER;
         }
 
         if(this.isTame()) {
+            // Only the server knows the race and owner, so it also swings the arm
+            if(this.isClientWorld() && (isFoodItem(itemStack) || isCommandItem(itemStack))) {
+                return ActionResult.SUCCESS_SERVER;
+            }
+
             if(isFoodItem(itemStack) && getOwner() == player) {
                 int tamenessIncrease;
 
@@ -455,22 +523,35 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
 
                 this.eat(player, hand, itemStack);
                 playSound(SoundEvents.ENTITY_HORSE_EAT);
-                return ActionResult.SUCCESS;
+                return ActionResult.SUCCESS_SERVER;
             }
 
             if(isCommandItem(itemStack) && player == getOwner()) {
                 this.setSitting(!isSitting());
-                return ActionResult.SUCCESS;
+                return ActionResult.SUCCESS_SERVER;
             }
 
-            if (!this.hasChest() && itemStack.isOf(Items.CHEST) && canCarryChest()) {
-                this.addChest(player, itemStack);
-                return ActionResult.SUCCESS;
+            if (itemStack.isOf(Items.CHEST) && canAddChest()) {
+                if(!this.isClientWorld()) {
+                    this.addChest(player, itemStack);
+                }
+                return ActionResult.SUCCESS_SERVER;
             }
 
-            if(!(isCommandItem(itemStack) || isBreedingItem(itemStack) || itemStack.isOf(Items.CHEST)) && this.isMountable()) {
-                super.interactMob(player, hand);
+            // Vanilla reports success for any item, which would keep unrelated ones from being used
+            boolean canWear = this.canEquip(itemStack, EquipmentSlot.BODY) && !this.isWearingBodyArmor();
+            boolean mountsOrOpensInventory = player.getMainHandStack().isEmpty() || player.shouldCancelInteraction();
+            if((canWear || mountsOrOpensInventory) && !(isCommandItem(itemStack) || isBreedingItem(itemStack) || itemStack.isOf(Items.CHEST)) && this.isMountable()) {
+                ActionResult result = super.interactMob(player, hand);
+                return result == ActionResult.SUCCESS ? ActionResult.SUCCESS_SERVER : result;
             }
+        }
+
+        if(this.canEquip(itemStack, EquipmentSlot.SADDLE) && !this.hasStackEquipped(EquipmentSlot.SADDLE)) {
+            if(!this.isClientWorld()) {
+                itemStack.useOnEntity(player, this, hand);
+            }
+            return ActionResult.SUCCESS_SERVER;
         }
 
         return ActionResult.FAIL;
@@ -481,6 +562,14 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         return ActionResult.PASS;
     }
 
+    // The server may still refuse the player's race, so the client must not take the armor from the hand
+    @Override
+    public void equipHorseArmor(PlayerEntity player, ItemStack stack) {
+        if(!this.isClientWorld()) {
+            super.equipHorseArmor(player, stack);
+        }
+    }
+
     @Override
     protected void putPlayerOnBack(PlayerEntity player) {
         ItemStack item = player.getStackInHand(Hand.MAIN_HAND);
@@ -489,22 +578,16 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
         }
     }
 
-    public boolean damage(DamageSource source, float amount) {
+    @Override
+    public boolean damage(ServerWorld world, DamageSource source, float amount) {
         if(!source.equals(getDamageSources().drown()) && !source.equals(getDamageSources().lava())
                 && !source.equals(getDamageSources().cramming()) && !source.equals(getDamageSources().magic())) {
             amount *= (1 - RESISTANCE);
         }
-        return !this.getEntityWorld().isClient() && super.damage((ServerWorld) this.getEntityWorld(), source, amount);
+        return super.damage(world, source, amount);
     }
 
     public void chargeAttack() {
-    }
-
-    public void setChargeVelocity(Vec3d direction) {
-        this.setVelocity(direction
-                .getHorizontal().normalize() // Remove the y-axis and normalize the vector
-                .multiply(1.0d - ((double)(this.chargeTimeout - (maxChargeCooldown() - chargeDuration())) / chargeDuration())) // Progressively get faster during charge (linear)
-                .add(0, this.getVelocity().y, 0)); // Add y-Velocity to make beast fall and climb steps
     }
 
     @Override
@@ -532,19 +615,7 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
             this.getLookControl().lookAt(this.getTarget());
         }
 
-        if(this.isCharging()) {
-            chargeAttack();
-            if(!chargeAnimationState.isRunning()) {
-                this.chargeAnimationState.start(this.age);
-            }
-        }
-        if(this.chargeTimeout <= (maxChargeCooldown() - chargeDuration()) || !isCharging()) {
-            this.setCharging(false);
-            this.targetDir = Vec3d.ZERO;
-        }
-        if(!this.isCharging()) {
-            this.chargeAnimationState.stop();
-        }
+        this.tickCharge();
         if(chargeTimeout > 0) {
             --this.chargeTimeout;
         }
@@ -559,21 +630,54 @@ public abstract class AbstractBeastEntity extends AbstractHorseEntity {
             setupAnimationStates();
         }
 
-        if (!this.isClientWorld() && isTame() && this.getOwner() != null) {
-            if(this.getEntityWorld().getTimeOfDay() == 6500) { // Tameness always decreases shortly after noon
-                List<? extends PlayerEntity> players = this.getEntityWorld().getPlayers();
-                if(this.getOwner() != null && players.contains(this.getOwner())) { // Check if owner is online
-                    // Get amount of other beasts using the Tameness mechanic in a 25 block radius. The tameness decreases exponentially faster for each of them.
-                    int affectingBeasts = this.getEntityWorld().getEntitiesByClass(AbstractBeastEntity.class, this.getBoundingBox().expand(25), (entity) -> usesTameness() && getOwner() == this.getOwner()).size();
+        if(this.getEntityWorld() instanceof ServerWorld world) {
+            this.tickTameness(world);
+        }
+    }
 
-                    // The number of entities includes itself, therefore the smallest value to decrease is at 10
-                    this.setTameness(this.getTameness() - (int)(5 * Math.pow(2, affectingBeasts)));
-
-                    if(this.getTameness() <= 0) { // Tameness is 0, break free
-                        this.breakFree();
-                    }
-                }
+    private void tickCharge() {
+        if(this.isCharging()) {
+            this.chargeAttack();
+            this.chargeAnimationState.startIfNotRunning(this.age);
+            ++this.chargeTicks;
+            boolean landed = this.chargeEndsOnLanding() && this.chargeTicks >= 10 && this.isOnGround();
+            if(landed || this.chargeTicks > this.chargeDuration()) {
+                this.setCharging(false);
             }
+        }
+        if(!this.isCharging()) {
+            this.chargeTicks = 0;
+            this.targetDir = Vec3d.ZERO;
+            this.chargeAnimationState.stop();
+        }
+    }
+
+    protected boolean chargeEndsOnLanding() {
+        return false;
+    }
+
+    // Tameness always decreases shortly after noon
+    private void tickTameness(ServerWorld world) {
+        if(!this.usesTameness() || !this.isTame() || world.getTimeOfDay() % 24000 != 6500) {
+            return;
+        }
+        // With a stopped clock it would decrease every tick
+        if(!world.getGameRules().getValue(GameRules.ADVANCE_TIME)) {
+            return;
+        }
+        PlayerEntity owner = this.getOwner();
+        if(owner == null || !world.getPlayers().contains(owner)) {
+            return;
+        }
+
+        // Get amount of other beasts using the Tameness mechanic in a 25 block radius. The tameness decreases exponentially faster for each of them.
+        int affectingBeasts = world.getEntitiesByClass(AbstractBeastEntity.class, this.getBoundingBox().expand(25), (entity) -> entity.usesTameness() && entity.getOwner() == owner).size();
+
+        // The number of entities includes itself, therefore the smallest value to decrease is at 10
+        this.setTameness(this.getTameness() - (int)(5 * Math.pow(2, affectingBeasts)));
+
+        if(this.getTameness() <= 0) { // Tameness is 0, break free
+            this.breakFree();
         }
     }
 

@@ -27,9 +27,6 @@ public class TranslationEntries {
     public static List<EntityType<?>> entityEntries = new ArrayList<>() {
     };
 
-    public static List<String> biomeEntries = new ArrayList<>() {
-    };
-
     public static List<String> bannerPatternEntries = new ArrayList<>() {
     };
     public static List<String> raceEntries = new ArrayList<>() {
@@ -41,10 +38,6 @@ public class TranslationEntries {
     public static List<StructureManagerData> structureManagerEntries = new ArrayList<>() {
     };
     public static List<String> spawnEntries = new ArrayList<>() {
-    };
-
-    public static List<String> inscriptionEntries = new ArrayList<>() {
-
     };
 
     public static Map<String, String> manualEntries = new HashMap<>() {
@@ -154,7 +147,6 @@ public class TranslationEntries {
             put(of(LangCategory.ADVANCEMENTS, "smithing.hot_ones.description"), "Eat a spicy chicken nugget");
 
             put(of(LangCategory.EFFECT, "hallucination"), "Hallucination");
-            put(of(LangCategory.EFFECT, "enshrouded"), "Enshrouded");
             put(of(LangCategory.EFFECT, "restrained"), "Restrained");
 
             put(of(LangCategory.ENCHANTMENT, "ailment_protection"), "Ailment Protection");
@@ -163,7 +155,10 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "beheading"), "Beheading");
             put(of(LangCategory.ENCHANTMENT, "celerity"), "Celerity");
             put(of(LangCategory.ENCHANTMENT, "first_strike"), "First Strike");
+            put(of(LangCategory.ENCHANTMENT, "galadriel_gift"), "Galadriel's Gift");
+            put(of(LangCategory.ENCHANTMENT, "good_tilled_earth"), "Good Tilled Earth");
             put(of(LangCategory.ENCHANTMENT, "grounded"), "Grounded");
+            put(of(LangCategory.ENCHANTMENT, "harvest"), "Harvest");
             put(of(LangCategory.ENCHANTMENT, "hewing"), "Hewing");
             put(of(LangCategory.ENCHANTMENT, "high_step"), "High Step");
             put(of(LangCategory.ENCHANTMENT, "miner_reach"), "Miner Reach");
@@ -172,6 +167,7 @@ public class TranslationEntries {
             put(of(LangCategory.ENCHANTMENT, "stalwart"), "Stalwart");
             put(of(LangCategory.ENCHANTMENT, "tree_feller"), "Tree Feller");
             put(of(LangCategory.ENCHANTMENT, "vantage"), "Vantage");
+            put(of(LangCategory.ENCHANTMENT, "yavanna_touch"), "Yavanna's Touch");
 
             put(of(LangCategory.BLOCK, "potted_beech_sapling"), "Potted Beech Sapling");
             put(of(LangCategory.BLOCK, "potted_chestnut_sapling"), "Potted Chestnut Sapling");
@@ -448,9 +444,6 @@ public class TranslationEntries {
             put(of(LangCategory.TOOLTIP, "forge_output_mode3"), "2 Ingots");
             put(of(LangCategory.TOOLTIP, "forge_output_mode5"), "3 Ingots");
 
-            put(of(LangCategory.TOOLTIP, "anvil_hammer"), "Left click the anvil with a");
-            put(of(LangCategory.TOOLTIP, "anvil_hammer_2"), "Smithing Hammer to shape the metal.");
-
             put(of(LangCategory.TOOLTIP, "forge_mode_switch_alloying"), "Click to switch to Heating Mode");
             put(of(LangCategory.TOOLTIP, "forge_mode_switch_heating"), "Click to switch to Alloying Mode");
             put(of(LangCategory.TOOLTIP, "ingots_number"), "Ingots");
@@ -565,13 +558,13 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "fail"), "Command couldn't be sent properly");
 
             put(of(LangCategory.COMMAND, "faction.banner.success"), "Successfully fetched the <%s> banner");
-            put(of(LangCategory.COMMAND, "faction.banner.fail_error"), "Couldn't find the faction <%s>");
-            put(of(LangCategory.COMMAND, "faction.banner.fail_id"), "An error occured while fetching the banner for <%s>");
+            put(of(LangCategory.COMMAND, "faction.banner.fail_error"), "An error occured while fetching the banner for <%s>");
+            put(of(LangCategory.COMMAND, "faction.banner.fail_id"), "Couldn't find the faction <%s>");
 
             put(of(LangCategory.COMMAND, "join.faction.join.success"), "%s successfully joined the %s Faction");
 
             put(of(LangCategory.COMMAND, "clear.faction.success"), "Successfully cleared your faction data");
-            put(of(LangCategory.COMMAND, "clear.player.faction.success"), "Successfully cleared %s faction data");
+            put(of(LangCategory.COMMAND, "clear.faction.success.player"), "Successfully cleared %s faction data");
 
             put(of(LangCategory.COMMAND, "open_target.onboarding.success"), "Successfully opened the onboarding screen for %s.");
             put(of(LangCategory.COMMAND, "open_target.onboarding.error"), "Impossible to open the onboarding screen for %s, their faction is already chosen.");
@@ -582,65 +575,67 @@ public class TranslationEntries {
 
             put(of(LangCategory.COMMAND, "get.faction.success"), "Your initial faction is %s");
             put(of(LangCategory.COMMAND, "get.faction.no_faction"), "You have no initial faction");
-            put(of(LangCategory.COMMAND, "get.player.faction.success"), "%s initial faction is %s");
-            put(of(LangCategory.COMMAND, "get.player.faction.no_faction"), "%s has no initial faction");
+            put(of(LangCategory.COMMAND, "get.faction.success.player"), "%s initial faction is %s");
+            put(of(LangCategory.COMMAND, "get.faction.no_faction.player"), "%s has no initial faction");
 
             put(of(LangCategory.COMMAND, "get.spawn.overworld.success"), "Your overworld spawn is [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.spawn.overworld.no_spawn"), "You have no overworld spawn assigned, default is at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.player.spawn.overworld.success"), "%s overworld spawn is [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.player.spawn.overworld.no_spawn"), "%s has no overworld spawn assigned, default is at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "get.spawn.overworld.success.player"), "%s overworld spawn is [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "get.spawn.middle_earth.success"), "Your Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "get.spawn.middle_earth.no_spawn"), "No Middle-earth spawn assigned");
-            put(of(LangCategory.COMMAND, "get.player.spawn.middle_earth.success"), "%s Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "get.player.spawn.middle_earth.no_spawn"), "%s has no Middle-earth spawn assigned");
+            put(of(LangCategory.COMMAND, "get.spawn.middle_earth.success.player"), "%s Middle-earth spawn is <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "get.spawn.middle_earth.no_spawn.player"), "%s has no Middle-earth spawn assigned");
 
             put(of(LangCategory.COMMAND, "set.spawn.overworld.success"), "Your new Overworld return spawn is at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "set.player.spawn.overworld.success"), "%s new Overworld return spawn is at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "set.spawn.overworld.success.player"), "%s new Overworld return spawn is at [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "set.spawn.middle_earth.success"), "Your Middle-earth spawn has been set to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "set.spawn.middle_earth.no_faction"), "You cannot assign yourself a Middle-earth spawn without having joined an initial faction");
             put(of(LangCategory.COMMAND, "set.spawn.middle_earth.no_spawn_found"), "Couldn't find the spawn <%s>");
-            put(of(LangCategory.COMMAND, "set.player.spawn.middle_earth.success"), "%s Middle-earth spawn has been set to <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "set.player.spawn.middle_earth.no_faction"), "You cannot assign a Middle-earth spawn to %s when they have not joined an initial faction");
+            put(of(LangCategory.COMMAND, "set.spawn.middle_earth.success.player"), "%s Middle-earth spawn has been set to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "set.spawn.middle_earth.no_faction.player"), "You cannot assign a Middle-earth spawn to %s when they have not joined an initial faction");
 
             put(of(LangCategory.COMMAND, "reset.spawn.overworld.success"), "Your Overworld return spawn is reset to [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "reset.player.spawn.overworld.success"), "%s Overworld return spawn is reset to [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "reset.spawn.overworld.success.player"), "%s Overworld return spawn is reset to [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.success"), "Your Middle-earth spawn has been reset to <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_faction"), "You cannot reset your Middle-earth spawn when you have not joined an initial faction");
-            put(of(LangCategory.COMMAND, "reset.player.spawn.middle_earth.success"), "%s Middle-earth spawn has been reset to <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "reset.player.spawn.middle_earth.no_faction"), "You cannot reset the Middle-earth spawn of %s when they have not joined an initial faction");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_faction"), "You have no Middle-earth spawn to reset");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_spawn"), "Your faction has no spawn of its own, so yours stays as it is");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.success.player"), "%s Middle-earth spawn has been reset to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_faction.player"), "%s has no Middle-earth spawn to reset");
+            put(of(LangCategory.COMMAND, "reset.spawn.middle_earth.no_spawn.player"), "The faction of %s has no spawn of its own, so theirs stays as it is");
 
             put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.success"), "You got teleported to your Middle-earth spawn <%s>");
             put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.no_spawn"), "You have no Middle-earth spawn assigned");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.middle_earth.success"), "%s got teleported to their Middle-earth spawn <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.middle_earth.no_spawn"), "%s has no Middle-earth spawn assigned");
+            put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.success.player"), "%s got teleported to their Middle-earth spawn <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "teleport.spawn.middle_earth.no_spawn.player"), "%s has no Middle-earth spawn assigned");
 
             put(of(LangCategory.COMMAND, "teleport.spawn.overworld.success"), "You got teleported to your Overworld return spawn");
-            put(of(LangCategory.COMMAND, "teleport.spawn.overworld.error"), "There was an error while teleporting you to the Overworld return spawn");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.overworld.success"), "%s got teleported to their Overworld return spawn at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "teleport.player.spawn.overworld.error"), "There was an error while teleporting %s to their Overworld return spawn");
+            put(of(LangCategory.COMMAND, "teleport.spawn.overworld.success.player"), "%s got teleported to their Overworld return spawn at [%s, %s, %s](xyz)");
 
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.success"), "You got teleported to <%s> at [%s, %s, %s](xyz)");
             put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.error"), "You couldn't be teleported to <%s>");
-            put(of(LangCategory.COMMAND, "teleport.player.to.spawn.middle_earth.success"), "%s got teleported to <%s> at [%s, %s, %s](xyz)");
-            put(of(LangCategory.COMMAND, "teleport.player.to.spawn.middle_earth.error"), "%s couldn't be teleported to <%s>");
+            put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.success.player"), "%s got teleported to <%s> at [%s, %s, %s](xyz)");
+            put(of(LangCategory.COMMAND, "teleport.to.spawn.middle_earth.error.player"), "%s couldn't be teleported to <%s>");
+            put(of(LangCategory.COMMAND, "teleport.dead"), "You can't be teleported while dead");
+            put(of(LangCategory.COMMAND, "teleport.dead.player"), "%s can't be teleported while dead");
 
             put(of(LangCategory.COMMAND, "race.set.success"), "Your race is set to %s");
             put(of(LangCategory.COMMAND, "race.set.fail"), "Failed to set race to %s");
-            put(of(LangCategory.COMMAND, "race.set.target.success"), "%s race is set to %s");
-            put(of(LangCategory.COMMAND, "race.set.target.fail"), "Failed to set race to %s");
+            put(of(LangCategory.COMMAND, "race.set.success.player"), "%s race is set to %s");
 
             put(of(LangCategory.COMMAND, "race.get.success"), "Your race is %s");
             put(of(LangCategory.COMMAND, "race.get.fail"), "You don't have a race");
-            put(of(LangCategory.COMMAND, "race.get.target.success"), "%s race is %s");
-            put(of(LangCategory.COMMAND, "race.get.target.fail"), "%s don't have a race");
+            put(of(LangCategory.COMMAND, "race.get.success.player"), "%s race is %s");
+            put(of(LangCategory.COMMAND, "race.get.fail.player"), "%s don't have a race");
 
             put(of(LangCategory.COMMAND, "race.reset.success"), "Your race is reset");
-            put(of(LangCategory.COMMAND, "race.reset.fail"), "Failed to reset your race");
-            put(of(LangCategory.COMMAND, "race.reset.target.success"), "%s race is reset");
-            put(of(LangCategory.COMMAND, "race.reset.target.fail"), "Failed to reset race for %s");
+            put(of(LangCategory.COMMAND, "race.reset.success.player"), "%s race is reset");
+
+            put(of(LangCategory.COMMAND, "info.race"), "Race : %s");
+            put(of(LangCategory.COMMAND, "info.faction"), "Faction : %s");
+            put(of(LangCategory.COMMAND, "info.spawn"), "Middle-earth Spawn : %s");
+            put(of(LangCategory.COMMAND, "info.origin"), "Origin : %s %s, %s, %s");
 
             put(of(LangCategory.COMMAND, "back_attachment.success"), "Back Attachment successfully applied, ");
             put(of(LangCategory.COMMAND, "back_attachment.fail"), "Failed to apply Back Attachment.");
@@ -653,6 +648,16 @@ public class TranslationEntries {
 
             put(of(LangCategory.COMMAND, "back_attachment.wrong_item"), "Wrong Item type. Take a Middle-earth Mod chestplate in your main hand to apply a Back Attachment.");
             put(of(LangCategory.COMMAND, "helmet_attachment.wrong_item"), "Wrong Item type. Take a Middle-earth Mod helmet in your main hand to apply a Helmet Attachment.");
+
+            put(of(LangCategory.COMMAND, "config.server.reload.success"), "Reloaded Middle-earth SERVER config.");
+            put(of(LangCategory.COMMAND, "config.server.reload.fail"), "Couldn't read all of the Middle-earth SERVER config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.server.reset.success"), "Reset Middle-earth SERVER config.");
+            put(of(LangCategory.COMMAND, "config.server.reset.fail"), "Couldn't reset the Middle-earth SERVER config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.client.reload.success"), "Reloaded Middle-earth CLIENT config.");
+            put(of(LangCategory.COMMAND, "config.client.reload.fail"), "Couldn't read all of the Middle-earth CLIENT config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.client.reset.success"), "Reset Middle-earth CLIENT config.");
+            put(of(LangCategory.COMMAND, "config.client.reset.fail"), "Couldn't reset the Middle-earth CLIENT config. The log says what is wrong.");
+            put(of(LangCategory.COMMAND, "config.needs_op"), "The Middle-earth SERVER config requires OP.");
 
             put(of(LangCategory.COMMAND, "locate_biome.not_in_middle_earth"), "This only works in Middle-earth.");
             put(of(LangCategory.COMMAND, "locate_biome.not_on_map"), "%s is not on the Middle-earth map (it comes from height, water or caves). Use /locate biome instead.");
@@ -667,10 +672,14 @@ public class TranslationEntries {
 
             put(of(LangCategory.EVENT, "join.faction.title"), "Allegiance sworn");
             put(of(LangCategory.EVENT, "leave.faction.title"), "Allegiance forsaken");
+            put(of(LangCategory.EVENT, "onboarding.refused.not_allowed"), "You can't choose a faction right now.");
+            put(of(LangCategory.EVENT, "onboarding.refused.unavailable"), "That faction, spawn or race isn't available.");
+            put(of(LangCategory.EVENT, "phial.refused.travel"), "You can't travel with a starlight phial right now.");
 
             put(of(LangCategory.EXCEPTION, "no_faction.target"), "%s has no faction");
             put(of(LangCategory.EXCEPTION, "no_faction.source"), "You have no faction");
             put(of(LangCategory.EXCEPTION, "faction_identifier"), "%s is not a valid faction identifier");
+            put(of(LangCategory.EXCEPTION, "race_identifier"), "%s is not a valid race identifier");
             put(of(LangCategory.EXCEPTION, "spawn_identifier"), "%s is not a valid spawn identifier");
             put(of(LangCategory.EXCEPTION, "identical_faction.target"), "%s already joined %s");
             put(of(LangCategory.EXCEPTION, "identical_faction.source"), "You already joined %s");
@@ -701,15 +710,26 @@ public class TranslationEntries {
             put(of(LangCategory.UI, "structure_manager.label_enable_status"), "Enabled : %s");
             put(of(LangCategory.UI, "structure_manager.button_kill_all"), "Kill All");
             put(of(LangCategory.UI, "structure_manager.button_spawn_all"), "Spawn All");
+            put(of(LangCategory.UI, "structure_manager.button_show_all"), "Show all");
+            put(of(LangCategory.UI, "structure_manager.button_respawn_all"), "Respawn all");
 
             put(of(LangCategory.SCREEN, "faction_selection_screen"), "Faction Selection");
             put(of(LangCategory.SCREEN, "button.faction_randomizer"), "Randomize Faction");
             put(of(LangCategory.SCREEN, "button.full_randomizer"), "Fully Randomize");
             put(of(LangCategory.SCREEN, "button.focus_current"), "Focus Toggle");
-            put(of(LangCategory.SCREEN, "button.zoom_out"), "Zoom In");
-            put(of(LangCategory.SCREEN, "button.zoom_in"), "Zoom Out");
+            put(of(LangCategory.SCREEN, "button.zoom_out"), "Zoom Out");
+            put(of(LangCategory.SCREEN, "button.zoom_in"), "Zoom In");
             put(of(LangCategory.SCREEN, "button.confirm"), "Confirm");
-            put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction , ");
+            put(of(LangCategory.SCREEN, "button.extract_metal"), "Extract Metal");
+            put(of(LangCategory.SCREEN, "button.switch_mode"), "Switch Mode");
+            put(of(LangCategory.SCREEN, "button.previous_cast"), "Previous Cast");
+            put(of(LangCategory.SCREEN, "button.next_cast"), "Next Cast");
+            put(of(LangCategory.SCREEN, "button.previous_option"), "Previous Option, now %s");
+            put(of(LangCategory.SCREEN, "button.next_option"), "Next Option, now %s");
+            put(of(LangCategory.SCREEN, "button.turn_left"), "Turn Left");
+            put(of(LangCategory.SCREEN, "button.turn_right"), "Turn Right");
+            put(of(LangCategory.SCREEN, "button.reset_view"), "Reset View");
+            put(of(LangCategory.SCREEN, "information.subfaction"), "Subfaction: ");
             put(of(LangCategory.SCREEN, "information.races"), "Race");
             put(of(LangCategory.SCREEN, "information.races.many"), "Races");
             put(of(LangCategory.SCREEN, "information.description"), "Description");
@@ -830,9 +850,9 @@ public class TranslationEntries {
             put(of(LangCategory.WIDGET, "marker.margin_front"), "   ");
             put(of(LangCategory.WIDGET, "marker.more"), "More ...");
 
+            put(of(LangCategory.UI, "search.close"), "Close Search");
             put(of(LangCategory.UI, "search.label"), "Search...");
             put(of(LangCategory.UI, "search.toggle_button"), "Search Bar Toggle");
-            put(of(LangCategory.UI, "search.screen_click_button"), "Screen Click Button");
 
             put(of(LangCategory.UI, "selection.none"), "None");
 
@@ -931,7 +951,7 @@ public class TranslationEntries {
             put(of(LangCategory.CONFIG, "server.description.world.line_1"), "Should players respawn at their selected spawn location in Middle-earth if they die without having a bed assigned?");
             put(of(LangCategory.CONFIG, "server.description.world.line_2"), "Should players be able to return to the overworld by reusing the starlight phial?");
             put(of(LangCategory.CONFIG, "server.description.world.line_3"), "Should procedural structures (such as Orthanc) generate in Middle-earth?");
-            put(of(LangCategory.CONFIG, "server.description.world.line_4"), "Maximum amount of non-persistent entity per type in Middle-earth");
+            put(of(LangCategory.CONFIG, "server.description.world.line_4"), "Maximum amount of non-persistent monsters per type around each player in Middle-earth");
             put(of(LangCategory.CONFIG, "server.comment.player"), "PlayerFactionData configurations");
             put(of(LangCategory.CONFIG, "server.description.player.line_1"), "Should players be allowed to change factions when they use the starlight phial?");
             put(of(LangCategory.CONFIG, "server.description.player.line_2"), "Should players keep their race when returning to the Overworld");

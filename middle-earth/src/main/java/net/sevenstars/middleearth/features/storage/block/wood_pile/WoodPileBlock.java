@@ -3,9 +3,10 @@ package net.sevenstars.middleearth.features.storage.block.wood_pile;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.server.world.ServerWorld;
@@ -72,7 +73,7 @@ public class WoodPileBlock  extends BlockWithEntity implements BlockEntityProvid
             if (player.isInCreativeMode() && player.isSneaking()) {
                 world.setBlockState(pos, state.cycle(STAGE));
             } else {
-                if (addStackRightClick(world, pos, player, Hand.MAIN_HAND)) {
+                if (!addHeldLogs(world, pos, player)) {
                     NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
                     if (screenHandlerFactory != null) {
                         player.openHandledScreen(screenHandlerFactory);
@@ -83,20 +84,15 @@ public class WoodPileBlock  extends BlockWithEntity implements BlockEntityProvid
         return ActionResult.SUCCESS;
     }
 
-    public boolean addStackRightClick(World world, BlockPos pos, PlayerEntity player, Hand hand){
-        Inventory blockEntity = (Inventory) world.getBlockEntity(pos);
+    private static boolean addHeldLogs(World world, BlockPos pos, PlayerEntity player) {
+        ItemStack held = player.getMainHandStack();
+        if (!held.isIn(ItemTags.LOGS)) return false;
+        if (!(world.getBlockEntity(pos) instanceof WoodPileBlockEntity woodPile) || !woodPile.checkUnlocked(player)) return false;
 
-        if (!player.getStackInHand(hand).isEmpty() && player.getStackInHand(hand).isIn(ItemTags.LOGS)) {
-            for(int i = 0;i <= 8; i++){
-                if (blockEntity.getStack(i).isEmpty()) {
-                    blockEntity.setStack(i, player.getStackInHand(hand).copy());
-                    player.getStackInHand(hand).setCount(0);
-                }
-            }
-        } else {
-            return true;
-        }
-        return false;
+        ItemStack rest = HopperBlockEntity.transfer(null, woodPile, held.copy(), null);
+        int added = held.getCount() - rest.getCount();
+        held.decrementUnlessCreative(added, player);
+        return added > 0;
     }
 
     @Nullable

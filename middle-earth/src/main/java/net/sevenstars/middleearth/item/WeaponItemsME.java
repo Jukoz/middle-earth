@@ -8,6 +8,7 @@ import net.minecraft.item.ToolMaterial;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Rarity;
+import net.minecraft.util.Unit;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.block.registration.BlockRegistryME;
 import net.sevenstars.middleearth.datageneration.content.TranslationEntries;
@@ -16,7 +17,6 @@ import net.sevenstars.middleearth.datageneration.content.tags.Bows;
 import net.sevenstars.middleearth.datageneration.content.tags.Crossbows;
 import net.sevenstars.middleearth.item.dataComponents.FactionDataComponent;
 import net.sevenstars.middleearth.item.items.HeldBannerItem;
-import net.sevenstars.middleearth.item.items.shields.ArtefactCustomShieldItem;
 import net.sevenstars.middleearth.item.items.shields.CustomBannerShieldItem;
 import net.sevenstars.middleearth.item.items.shields.CustomShieldItem;
 import net.sevenstars.middleearth.item.items.shields.CustomSiegeShieldItem;
@@ -26,6 +26,7 @@ import net.sevenstars.middleearth.item.items.weapons.ranged.CustomBowWeaponItem;
 import net.sevenstars.middleearth.item.items.weapons.ranged.CustomCrossbowWeaponItem;
 import net.sevenstars.middleearth.item.items.weapons.ranged.CustomLongbowWeaponItem;
 import net.sevenstars.middleearth.item.items.weapons.utils.ArtefactUtils;
+import net.sevenstars.middleearth.item.utils.GoldNameSettings;
 import net.sevenstars.middleearth.item.utils.ItemGroupsME;
 import net.sevenstars.middleearth.item.utils.RangedWeaponTypesME;
 import net.sevenstars.middleearth.item.utils.ShieldTypesME;
@@ -172,25 +173,25 @@ public class WeaponItemsME {
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)));
 
     public static final Item GONDORIAN_NOBLE_SWORD = registerItemWithModel("gondorian_noble_sword",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL,settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL,settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)), true);
     public static final Item GONDORIAN_NOBLE_LONGSWORD = registerItemWithModel("gondorian_noble_longsword",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)), true);
     public static final Item GONDORIAN_NOBLE_DAGGER = registerItemWithModel("gondorian_noble_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)), false);
     public static final Item GONDORIAN_NOBLE_AXE = registerItemWithModel("gondorian_noble_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)), true);
     public static final Item GONDORIAN_NOBLE_SPEAR = registerItemWithSpearModel("gondorian_noble_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)));
 
     public static final Item GONDORIAN_NOBLE_LONGBOW = registerBigBowItem("gondorian_noble_longbow",
-            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new Item.Settings()
+            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.GONDOR)));
 
     public static final Item GONDORIAN_FOUNTAIN_GUARD_SPEAR = registerItemWithSpearModel("gondorian_fountain_guard_spear",
@@ -249,25 +250,25 @@ public class WeaponItemsME {
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN)));
 
     public static final Item ROHIRRIC_NOBLE_SWORD = registerItemWithModel("rohirric_noble_sword",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN)), true);
     public static final Item ROHIRRIC_NOBLE_LONGSWORD = registerItemWithModel("rohirric_noble_longsword",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN)), true);
     public static final Item ROHIRRIC_NOBLE_DAGGER = registerItemWithModel("rohirric_noble_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN)), false);
     public static final Item ROHIRRIC_NOBLE_AXE = registerItemWithModel("rohirric_noble_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN)), true);
     public static final Item ROHIRRIC_NOBLE_SPEAR = registerItemWithSpearModel("rohirric_noble_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN)));
 
     public static final Item ROHIRRIC_NOBLE_BOW = registerBigBowItem("rohirric_noble_bow",
-            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.NOBLE_BOW, settings), new Item.Settings()
+            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.NOBLE_BOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ROHAN)));
 
     public static final Item ROHIRRIC_SHIELD = registerShield("rohirric_shield",
@@ -323,50 +324,50 @@ public class WeaponItemsME {
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)));
 
     public static final Item DALISH_NOBLE_SWORD = registerItemWithModel("dalish_noble_sword",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), true);
     public static final Item DALISH_NOBLE_LONGSWORD = registerItemWithModel("dalish_noble_longsword",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), true);
     public static final Item DALISH_NOBLE_DAGGER = registerItemWithModel("dalish_noble_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), false);
     public static final Item DALISH_NOBLE_AXE = registerItemWithModel("dalish_noble_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), true);
     public static final Item DALISH_NOBLE_SPEAR = registerItemWithSpearModel("dalish_noble_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)));
 
     public static final Item DALISH_NOBLE_LONGBOW = registerBigBowItem("dalish_noble_longbow",
-            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new Item.Settings()
+            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)));
 
     public static final Item DALISH_HEYDAY_SWORD = registerItemWithModel("dalish_heyday_sword",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), true);
     public static final Item DALISH_HEYDAY_LONGSWORD = registerItemWithModel("dalish_heyday_longsword",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), true);
     public static final Item DALISH_HEYDAY_SCIMITAR = registerItemWithModel("dalish_heyday_scimitar",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), true);
     public static final Item DALISH_HEYDAY_DAGGER = registerItemWithModel("dalish_heyday_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), false);
     public static final Item DALISH_HEYDAY_AXE = registerItemWithModel("dalish_heyday_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)), true);
     public static final Item DALISH_HEYDAY_SPEAR = registerItemWithSpearModel("dalish_heyday_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)));
 
     public static final Item DALISH_HEYDAY_LONGBOW = registerBigBowItem("dalish_heyday_longbow",
-            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new Item.Settings()
+            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.DALE)));
 
     public static final Item DALISH_BLUE_OVAL_SHIELD = registerShield("dalish_blue_oval_shield",
@@ -429,25 +430,25 @@ public class WeaponItemsME {
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LOTHLORIEN)));
 
     public static final Item LORIEN_NOBLE_SWORD = registerItemWithModel("lorien_noble_sword",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LOTHLORIEN)), true);
     public static final Item LORIEN_NOBLE_GLAIVE = registerItemWithModel("lorien_noble_glaive",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LOTHLORIEN)), true);
     public static final Item LORIEN_NOBLE_DAGGER = registerItemWithModel("lorien_noble_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LOTHLORIEN)), false);
     public static final Item LORIEN_NOBLE_AXE = registerItemWithModel("lorien_noble_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LOTHLORIEN)), true);
     public static final Item LORIEN_NOBLE_SPEAR = registerItemWithSpearModel("lorien_noble_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.EDHEL_STEEL, settings.spear(ToolMaterialsME.EDHEL_STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LOTHLORIEN)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LOTHLORIEN)));
 
     public static final Item LORIEN_NOBLE_LONGBOW = registerBigBowItem("lorien_noble_longbow",
-            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new Item.Settings()
+            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LOTHLORIEN)));
 
     public static final Item LORIEN_SHIELD = registerShield("lorien_shield",
@@ -493,27 +494,27 @@ public class WeaponItemsME {
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)));
 
     public static final Item WOODLAND_REALM_NOBLE_SWORD = registerItemWithModel("woodland_realm_noble_sword",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)), true);
     public static final Item WOODLAND_REALM_NOBLE_LONGSWORD = registerItemWithModel("woodland_realm_noble_longsword",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)), true);
     public static final Item WOODLAND_REALM_NOBLE_DAGGER = registerItemWithModel("woodland_realm_noble_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)), false);
     public static final Item WOODLAND_REALM_NOBLE_AXE = registerItemWithModel("woodland_realm_noble_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.EDHEL_STEEL,  settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)), true);
     public static final Item WOODLAND_REALM_NOBLE_SPEAR = registerItemWithSpearModel("woodland_realm_noble_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.EDHEL_STEEL, settings.spear(ToolMaterialsME.EDHEL_STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)));
     public static final Item WOODLAND_REALM_NOBLE_BOW = registerBigBowItem("woodland_realm_noble_bow",
-            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.NOBLE_BOW, settings), new Item.Settings()
+            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.NOBLE_BOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)));
     public static final Item WOODLAND_REALM_NOBLE_LONGBOW = registerBigBowItem("woodland_realm_noble_longbow",
-            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new Item.Settings()
+            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.WOODLAND_REALM)));
 
     public static final Item WOODLAND_REALM_BUCKLER_SHIELD = registerShield("woodland_realm_buckler_shield",
@@ -584,28 +585,28 @@ public class WeaponItemsME {
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)));
 
     public static final Item EREBOR_NOBLE_SWORD = registerItemWithModel("erebor_noble_sword",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)), true);
     public static final Item EREBOR_NOBLE_LONGSWORD = registerItemWithModel("erebor_noble_longsword",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)), true);
     public static final Item EREBOR_NOBLE_DAGGER = registerItemWithModel("erebor_noble_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)), false);
     public static final Item EREBOR_NOBLE_AXE = registerItemWithModel("erebor_noble_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)), true);
     public static final Item EREBOR_NOBLE_SPEAR = registerItemWithSpearModel("erebor_noble_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.KHAZAD_STEEL, settings.spear(ToolMaterialsME.KHAZAD_STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)));
 
     public static final Item EREBOR_NOBLE_BOW = registerBigBowItem("erebor_noble_bow",
-            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.NOBLE_BOW, settings), new Item.Settings()
+            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.NOBLE_BOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)));
     public static final Item EREBOR_NOBLE_CROSSBOW = registerCrossbowItem("erebor_noble_crossbow",
-            (settings) -> new CustomCrossbowWeaponItem(RangedWeaponTypesME.NOBLE_CROSSBOW, settings), new Item.Settings()
+            (settings) -> new CustomCrossbowWeaponItem(RangedWeaponTypesME.NOBLE_CROSSBOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.LONGBEARDS_EREBOR)));
 
     public static final Item EREBOR_SHIELD = registerShield("erebor_shield",
@@ -698,47 +699,48 @@ public class WeaponItemsME {
             new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)));
 
     public static final Item MORDOR_BOW = registerBigBowItem("mordor_bow",
-            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.BOW, settings), new Item.Settings());
+            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.BOW, settings), new Item.Settings()
+                    .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)));
 
     public static final Item MORDOR_ELITE_CLEAVER = registerItemWithModel("mordor_elite_cleaver",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)), true);
     public static final Item MORDOR_ELITE_WARBLADE = registerItemWithModel("mordor_elite_warblade",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)), true);
     public static final Item MORDOR_ELITE_DAGGER = registerItemWithModel("mordor_elite_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)), false);
     public static final Item MORDOR_ELITE_AXE = registerItemWithModel("mordor_elite_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)), true);
     public static final Item MORDOR_ELITE_SPEAR = registerItemWithSpearModel("mordor_elite_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings.spear(ToolMaterialsME.BURZUM_STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)));
 
     public static final Item MORDOR_ELITE_LONGBOW = registerBigBowItem("mordor_elite_longbow",
-            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new Item.Settings()
+            (settings) -> new CustomLongbowWeaponItem(RangedWeaponTypesME.NOBLE_LONGBOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)));
 
     public static final Item BLACK_NUMENOREAN_SWORD = registerItemWithModel("black_numenorean_sword",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)), true);
     public static final Item BLACK_NUMENOREAN_LONGSWORD = registerItemWithModel("black_numenorean_longsword",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)), true);
     public static final Item BLACK_NUMENOREAN_DAGGER = registerItemWithModel("black_numenorean_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)), false);
     public static final Item BLACK_NUMENOREAN_AXE = registerItemWithModel("black_numenorean_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)), true);
     public static final Item BLACK_NUMENOREAN_SPEAR = registerItemWithSpearModel("black_numenorean_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.MORDOR)));
 
     public static final Item MORDOR_WOODEN_SHIELD = registerShield("mordor_wooden_shield",
             (settings) -> new CustomShieldItem(ShieldTypesME.LIGHT_SHIELD, settings), new Item.Settings()
@@ -845,28 +847,28 @@ public class WeaponItemsME {
             new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)));
 
     public static final Item URUK_HAI_FALCHION = registerItemWithModel("uruk_hai_falchion",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)), true);
     public static final Item URUK_HAI_WARBLADE = registerItemWithModel("uruk_hai_warblade",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)), true);
     public static final Item URUK_HAI_KNIFE = registerItemWithModel("uruk_hai_knife",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)), false);
     public static final Item URUK_HAI_AXE = registerItemWithModel("uruk_hai_axe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)), true);
     public static final Item URUK_HAI_SPEAR = registerItemWithSpearModel("uruk_hai_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings.spear(ToolMaterialsME.BURZUM_STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)));
 
     public static final Item URUK_HAI_BOW = registerBigBowItem("uruk_hai_bow",
-            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.BOW, settings), new Item.Settings()
+            (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.BOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)));
     public static final Item URUK_HAI_CROSSBOW = registerCrossbowItem("uruk_hai_crossbow",
-            (settings) -> new CustomCrossbowWeaponItem(RangedWeaponTypesME.NOBLE_CROSSBOW, settings), new Item.Settings()
+            (settings) -> new CustomCrossbowWeaponItem(RangedWeaponTypesME.NOBLE_CROSSBOW, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.ISENGARD)));
 
     public static final Item URUK_HAI_HEATER_SHIELD = registerShield("uruk_hai_heater_shield",
@@ -898,25 +900,25 @@ public class WeaponItemsME {
             (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)), true);
     public static final Item GUNDABAD_ELITE_CLEAVER = registerItemWithModel("gundabad_elite_cleaver",
-            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)), true);
     public static final Item GUNDABAD_WARBLADE = registerItemWithModel("gundabad_warblade",
             (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)), true);
     public static final Item GUNDABAD_ELITE_SCIMITAR = registerItemWithModel("gundabad_elite_scimitar",
-            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)), true);
     public static final Item GUNDABAD_SHANK = registerItemWithModel("gundabad_shank",
             (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)), false);
     public static final Item GUNDABAD_ELITE_DAGGER = registerItemWithModel("gundabad_elite_dagger",
-            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)), false);
     public static final Item GUNDABAD_AXE = registerItemWithModel("gundabad_axe",
             (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)), true);
     public static final Item GUNDABAD_ELITE_BATTLEAXE = registerItemWithModel("gundabad_elite_battleaxe",
-            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new Item.Settings()
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings), new GoldNameSettings()
                     .component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)), true);
     public static final Item GUNDABAD_SPEAR = registerItemWithSpearModel("gundabad_spear",
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings.spear(ToolMaterialsME.BURZUM_STEEL,
@@ -927,7 +929,7 @@ public class WeaponItemsME {
             (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.BURZUM_STEEL, settings.spear(ToolMaterialsME.BURZUM_STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)));
+            new GoldNameSettings().component(DataComponentTypesME.FACTION_DATA, new FactionDataComponent(FactionRegistry.HOBGOBLIN_TRIBES)));
 
     public static final Item GUNDABAD_BOW = registerBigBowItem("gundabad_bow",
             (settings) -> new CustomBowWeaponItem(RangedWeaponTypesME.BOW, settings), new Item.Settings()
@@ -1043,81 +1045,82 @@ public class WeaponItemsME {
 
     //region ARTEFACTS
     public static final Item DAGAMARTH = registerArtefact("dagamarth",
-            (settings) -> new ArtefactCustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("dagamarth")), true);
     public static final Item HERUGRIM = registerArtefact("herugrim",
-            (settings) -> new ArtefactCustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("herugrim")), true);
     public static final Item NAZGUL_SWORD = registerArtefact("nazgul_sword",
-            (settings) -> new ArtefactCustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomSwordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("nazgul_sword")), true);
 
     public static final Item HAMMER_OF_HELM_HAMMERHAND = registerArtefact("hammer_of_helm_hammerhand",
-            (settings) -> new ArtefactCustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("hammer_of_helm_hammerhand")), true);
     public static final Item MACE_OF_SAURON = registerArtefact("mace_of_sauron",
-            (settings) -> new ArtefactCustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomAxeWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("mace_of_sauron")), true);
 
     public static final Item ANGUIREL = registerArtefact("anguirel",
-            (settings) -> new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("anguirel")), true);
     public static final Item GLAMDRING = registerArtefact("glamdring",
-            (settings) ->  new ArtefactCustomGlowingLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) ->  new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("glamdring")), true);
     public static final Item LONG_FORGOTTEN_LONGSWORD = registerArtefact("long_forgotten_longsword",
-            (settings) ->  new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) ->  new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("long_forgotten_longsword")), true);
     public static final Item LONGSWORD_OF_ELDER_KINGS = registerArtefact("longsword_of_elder_kings",
-            (settings) -> new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("longsword_of_elder_kings")), true);
     public static final Item NARSIL = registerArtefact("narsil",
-            (settings) -> new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("narsil")), true);
     public static final Item NOLDORIN_LONGSWORD = registerArtefact("noldorin_longsword",
-            (settings) ->  new ArtefactCustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) ->  new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("noldorin_longsword")), true);
     public static final Item ORCRIST = registerArtefact("orcrist",
-            (settings) -> new ArtefactCustomGlowingLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomLongswordWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("orcrist")), true);
 
     public static final Item BARROW_BLADE = registerArtefact("barrow_blade",
-            (settings) -> new ArtefactCustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("barrow_blade")), false);
     public static final Item MORGUL_KNIFE = registerArtefact("morgul_knife",
             (settings) -> new MorgulKnifeItem(ToolMaterialsME.MORGUL_KNIFE, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("morgul_knife")), false);
     public static final Item STING = registerArtefact("sting",
-            (settings) -> new ArtefactCustomGlowingDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomDaggerWeaponItem(ToolMaterialsME.STEEL, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("sting")), false);
 
     public static final Item AEGLOS = registerItemWithSpearModel("aeglos",
-            (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings.spear(ToolMaterialsME.STEEL,
                     1.05F, 1.075F, 0.5F, 3.0F,
                     7.5F, 6.5F, 5.1F, 10.0F, 4.6F)),
-            new Item.Settings().component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("aeglos")));
+            new Item.Settings().component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("aeglos"))
+                    .component(DataComponentTypesME.SURVIVES_BREAKING, Unit.INSTANCE));
 
-    public static final Item GUARDIAN_OF_THE_GREENWOOD_STAFF = registerItemWithModel("guardian_of_the_greenwood_staff",
-            (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
-            new Item.Settings().rarity(Rarity.EPIC), true);
-    public static final Item KEEPER_OF_ORTHANC_STAFF = registerItemWithModel("keeper_of_orthanc_staff",
-            (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
-            new Item.Settings().rarity(Rarity.EPIC), true);
-    public static final Item WANDERER_STAFF = registerItemWithModel("wanderer_staff",
-            (settings) -> new ArtefactCustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
-            new Item.Settings().rarity(Rarity.EPIC), true);
+    public static final Item GUARDIAN_OF_THE_GREENWOOD_STAFF = registerStaff("guardian_of_the_greenwood_staff",
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
+            new Item.Settings().rarity(Rarity.EPIC));
+    public static final Item KEEPER_OF_ORTHANC_STAFF = registerStaff("keeper_of_orthanc_staff",
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
+            new Item.Settings().rarity(Rarity.EPIC));
+    public static final Item WANDERER_STAFF = registerStaff("wanderer_staff",
+            (settings) -> new CustomSpearWeaponItem(ToolMaterialsME.STEEL, settings),
+            new Item.Settings().rarity(Rarity.EPIC));
 
     public static final Item ANORTHANN = registerShield("anorthann",
-            (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("anorthann")));
     public static final Item CUTHANN = registerShield("cuthann",
-            (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("cuthann")));
     public static final Item SHIELD_OF_DURINS_GUARD = registerShield("shield_of_durins_guard",
-            (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("shield_of_durins_guard")));
     public static final Item SHIELD_OF_THE_KING_UNDER_THE_MOUNTAIN = registerShield("shield_of_the_king_under_the_mountain",
-            (settings) -> new ArtefactCustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
+            (settings) -> new CustomShieldItem(ShieldTypesME.HEAVY_SHIELD, settings), new Item.Settings().rarity(Rarity.EPIC)
                     .component(DataComponentTypes.LORE, ArtefactUtils.getArtefactLore("shield_of_the_king_under_the_mountain")));
     //endregion
 
@@ -1135,6 +1138,12 @@ public class WeaponItemsME {
             SimpleHandheldItemModel.items.add(item);
         }
         return registerItem(item, name);
+    }
+
+    private static Item registerStaff(String name, Function<Item.Settings, Item> factory, Item.Settings settings) {
+        Item item = registerItemWithModel(name, factory, settings, true);
+        SimpleBigItemModel.staffs.add(item);
+        return item;
     }
 
     private static Item registerItemNoModel(String name, Function<Item.Settings, Item> factory) {
@@ -1178,7 +1187,8 @@ public class WeaponItemsME {
     }
 
     private static Item registerArtefact(String name, Function<Item.Settings, Item> factory, Item.Settings settings, boolean isDualModel) {
-        Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name)));
+        Item item = (Item)factory.apply(settings.registryKey(BlockRegistryME.keyOfItem(name))
+                .component(DataComponentTypesME.SURVIVES_BREAKING, Unit.INSTANCE));
         ItemGroupsME.WEAPONS_CONTENTS.add(item.getDefaultStack());
         SimpleArtefactModels.artefacts.add(new SimpleArtefactModels.Artefact(item, isDualModel));
         return registerItem(item, name);

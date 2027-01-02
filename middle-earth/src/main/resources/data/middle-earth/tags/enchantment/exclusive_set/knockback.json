@@ -1,6 +1,6 @@
 {
   "values": [
-    "minecraft:knockback",
+    { "id": "minecraft:knockback", "required": false },
     "middle-earth:celerity",
     "middle-earth:vantage"
   ]

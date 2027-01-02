@@ -1,7 +1,7 @@
 package net.sevenstars.middleearth.config;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.Language;
 import net.sevenstars.api.config.ConfigProvider;
 import net.sevenstars.api.config.SimpleConfig;
 import net.sevenstars.middleearth.MiddleEarth;
@@ -42,28 +42,32 @@ public class ClientConfigME {
         assignClientConfigs();
     }
 
+    private static String translate(String suffix) {
+        return Language.getInstance().get("config.%s.client.%s".formatted(MiddleEarth.MOD_ID, suffix));
+    }
+
     private static void createClientConfigs() {
-        configs.addSection(I18n.translate("config.%s.client.section.title".formatted(MiddleEarth.MOD_ID)));
-        configs.addComment(I18n.translate("config.%s.client.comment.title.line_1".formatted(MiddleEarth.MOD_ID)));
+        configs.addSection(translate("section.title"));
+        configs.addComment(translate("comment.title.line_1"));
         configs.addLineJump();
-        configs.addComment(I18n.translate("config.%s.client.comment.gui".formatted(MiddleEarth.MOD_ID)));
-        configs.addDescription(I18n.translate("config.%s.client.description.gui.line_1".formatted(MiddleEarth.MOD_ID)));
+        configs.addComment(translate("comment.gui"));
+        configs.addDescription(translate("description.gui.line_1"));
         configs.addKeyValuePair(new Pair<>("enableMapOverlay", false), "boolean");
-        configs.addDescription(I18n.translate("config.%s.client.description.gui.line_2".formatted(MiddleEarth.MOD_ID)));
+        configs.addDescription(translate("description.gui.line_2"));
         configs.addKeyValuePair(new Pair<>("enableRegionTitles", true), "boolean");
         configs.addLineJump();
-        configs.addComment(I18n.translate("config.%s.client.comment.npc".formatted(MiddleEarth.MOD_ID)));
-        configs.addDescription(I18n.translate("config.%s.client.description.npc.line_1".formatted(MiddleEarth.MOD_ID)));
+        configs.addComment(translate("comment.npc"));
+        configs.addDescription(translate("description.npc.line_1"));
         configs.addKeyValuePair(new Pair<>("enableSimplifiedCharacterRendering", false), "boolean");
         configs.addLineJump();
-        configs.addComment(I18n.translate("config.%s.client.comment.lod".formatted(MiddleEarth.MOD_ID)));
-        configs.addDescription(I18n.translate("config.%s.client.description.lod.line_1".formatted(MiddleEarth.MOD_ID)));
+        configs.addComment(translate("comment.lod"));
+        configs.addDescription(translate("description.lod.line_1"));
         configs.addKeyValuePair(new Pair<>("npcsArmorDistanceLOD", 48), "int");
-        configs.addDescription(I18n.translate("config.%s.client.description.lod.line_2".formatted(MiddleEarth.MOD_ID)));
+        configs.addDescription(translate("description.lod.line_2"));
         configs.addKeyValuePair(new Pair<>("npcsFeaturesDistanceLOD", 24), "int");
         configs.addLineJump();
-        configs.addComment(I18n.translate("config.%s.client.comment.glint".formatted(MiddleEarth.MOD_ID)));
-        configs.addDescription(I18n.translate("config.%s.client.description.glint.line_1".formatted(MiddleEarth.MOD_ID)));
+        configs.addComment(translate("comment.glint"));
+        configs.addDescription(translate("description.glint.line_1"));
         configs.addKeyValuePair(new Pair<>("disableGlint", true), "boolean");
     }
 
@@ -74,26 +78,24 @@ public class ClientConfigME {
         LOD_NPC_ARMOR_DISTANCE = CONFIG.getOrDefault("npcsArmorDistanceLOD", 48);
         LOD_NPC_FEATURES_DISTANCE = CONFIG.getOrDefault("npcsFeaturesDistanceLOD", 24);
         DISABLE_GLINT = CONFIG.getOrDefault("disableGlint", true);
-        MiddleEarth.LOGGER.logDebugMsg("All client configs (" + configs.getConfigsList().size() + ") have been set properly");
+        MiddleEarth.LOGGER.logDebugMsg("All client configs (" + configs.getEntries().size() + ") have been set properly");
     }
 
     /**
      * /middle_earth config reload
      */
-    public static void reload() {
-        if (CONFIG != null) {
-            CONFIG.reload();
-            assignClientConfigs();
-        }
+    public static boolean reload() {
+        CONFIG.reload();
+        assignClientConfigs();
+        return !CONFIG.isBroken();
     }
 
     /**
      * /middle_earth config reset
      */
-    public static void reset() {
-        if (CONFIG != null) {
-            CONFIG.delete();
-        }
-        registerConfigs();
+    public static boolean reset() {
+        boolean reset = CONFIG.reset();
+        assignClientConfigs();
+        return reset;
     }
 }

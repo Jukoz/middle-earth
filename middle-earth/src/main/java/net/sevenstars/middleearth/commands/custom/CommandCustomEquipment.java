@@ -3,6 +3,7 @@ package net.sevenstars.middleearth.commands.custom;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.component.type.DyedColorComponent;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.commands.CommandRegistryME;
@@ -26,10 +27,11 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
-import java.util.Objects;
+import java.util.Locale;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
+import static net.sevenstars.middleearth.commands.CommandUtils.opLiteral;
 
 public class CommandCustomEquipment {
     private static final String EQUIPMENT = "equipment";
@@ -41,26 +43,29 @@ public class CommandCustomEquipment {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
-                .then(literal(EQUIPMENT)
+                .then(opLiteral(EQUIPMENT)
                     .then(literal(BACK_ATTACHMENT)
                         .then(argument(BACK_ATTACHMENT_VALUE, StringArgumentType.string())
                                 .suggests(new AllBackAttachmentsSuggestionProvider())
                                 .executes(CommandCustomEquipment::setBackAttachment)))));
 
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
-                .then(literal(EQUIPMENT)
+                .then(opLiteral(EQUIPMENT)
                     .then(literal(HELMET_ATTACHMENT)
                         .then(argument(HELMENT_ATTACHMENT_VALUE, StringArgumentType.string())
                                 .suggests(new AllHelmetAttachmentsSuggestionProvider())
                                 .executes(CommandCustomEquipment::setHelmetAttachment)))));
     }
 
-    private static int setBackAttachment(CommandContext<ServerCommandSource> context) {
-        BackAttachmentsME backAttachment = BackAttachmentsME.valueOf(StringArgumentType.getString(context, BACK_ATTACHMENT_VALUE).toUpperCase());
+    private static int setBackAttachment(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        BackAttachmentsME backAttachment = BackAttachmentsME.CODEC.byId(StringArgumentType.getString(context, BACK_ATTACHMENT_VALUE).toLowerCase(Locale.ROOT));
+        if (backAttachment == null) {
+            MutableText sourceText = Text.translatable("command.%s.back_attachment.fail".formatted(MiddleEarth.MOD_ID));
+            context.getSource().sendMessage(sourceText.withColor(ColorsME.ALERT.color));
+            return 0;
+        }
 
-        ItemStack handStack = Objects.requireNonNull(context.getSource().getPlayer()).getInventory().getSelectedStack();
+        ItemStack handStack = context.getSource().getPlayerOrThrow().getInventory().getSelectedStack();
 
         if (handStack.isEmpty()){
             MutableText sourceText = Text.translatable("command.%s.back_attachment.hand_empty".formatted(MiddleEarth.MOD_ID));
@@ -80,10 +85,15 @@ public class CommandCustomEquipment {
         }
     }
 
-    private static int setHelmetAttachment(CommandContext<ServerCommandSource> context) {
-        HelmetAttachmentsME helmetAttachment = HelmetAttachmentsME.valueOf(StringArgumentType.getString(context, HELMENT_ATTACHMENT_VALUE).toUpperCase());
+    private static int setHelmetAttachment(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        HelmetAttachmentsME helmetAttachment = HelmetAttachmentsME.CODEC.byId(StringArgumentType.getString(context, HELMENT_ATTACHMENT_VALUE).toLowerCase(Locale.ROOT));
+        if (helmetAttachment == null) {
+            MutableText sourceText = Text.translatable("command.%s.helmet_attachment.fail".formatted(MiddleEarth.MOD_ID));
+            context.getSource().sendMessage(sourceText.withColor(ColorsME.ALERT.color));
+            return 0;
+        }
 
-        ItemStack handStack = Objects.requireNonNull(context.getSource().getPlayer()).getInventory().getSelectedStack();
+        ItemStack handStack = context.getSource().getPlayerOrThrow().getInventory().getSelectedStack();
 
         if (handStack.isEmpty()){
             MutableText sourceText = Text.translatable("command.%s.helmet_attachment.hand_empty".formatted(MiddleEarth.MOD_ID));

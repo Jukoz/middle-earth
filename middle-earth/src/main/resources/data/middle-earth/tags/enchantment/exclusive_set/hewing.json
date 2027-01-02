@@ -1,5 +1,7 @@
 {
   "values": [
-    "minecraft:fortune"
+    "middle-earth:hewing",
+    "middle-earth:tree_feller",
+    { "id": "minecraft:fortune", "required": false }
   ]
 }

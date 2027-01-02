@@ -62,7 +62,7 @@ public class OvalFoliagePlacer extends FoliagePlacer {
             for(int z = -bounds; z <= bounds; ++z) {
                 for(int y = -baseHeight; y <= baseHeight; ++y) {
                     if (!this.isPositionInvalid(random, x, offset + y, z, radius, false)) {
-                        if (isPointInside(x, y, z, radius)) {
+                        if (isPointInside(random, x, y, z, radius)) {
                             mutable.set(treeNode.getCenter(), x, offset + y, z);
                             placeLeavesBlock(world, placer, random, config, mutable, leaves);
                         }
@@ -93,8 +93,8 @@ public class OvalFoliagePlacer extends FoliagePlacer {
         }
     }
 
-    private boolean isPointInside(int x, int y, int z, int radius) {
-        float randomness = -0.35f + (float) (Math.random() * 0.7f);
+    private boolean isPointInside(Random random, int x, int y, int z, int radius) {
+        float randomness = -0.35f + (float) (random.nextDouble() * 0.7f);
         float squareRadius = (radius + extraSize + randomness) * (radius + extraSize + randomness);
         float squareHeight = (baseHeight + extraSize + randomness) * (baseHeight + extraSize + randomness);
         float deltaX = (float)(x*x) / squareRadius;

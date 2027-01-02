@@ -25,6 +25,7 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -34,7 +35,7 @@ import java.util.List;
 
 public class SackBlock extends BlockWithEntity {
     public static final Identifier CONTENTS_DYNAMIC_DROP_ID;
-    public static final MapCodec<BarrelBlock> CODEC = createCodec(BarrelBlock::new);
+    public static final MapCodec<SackBlock> CODEC = createCodec(SackBlock::new);
     public static final BooleanProperty OPEN;
 
     public SackBlock(Settings settings) {
@@ -103,6 +104,13 @@ public class SackBlock extends BlockWithEntity {
     @Override
     protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
         ItemScatterer.onStateReplaced(state, world, pos);
+    }
+
+    @Override
+    protected void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (world.getBlockEntity(pos) instanceof SackBlockEntity sackBlockEntity) {
+            sackBlockEntity.tick();
+        }
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

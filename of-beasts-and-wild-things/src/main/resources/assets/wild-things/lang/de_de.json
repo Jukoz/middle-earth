@@ -1,0 +1,13 @@
+{
+  "entity.wild-things.deer": "Hirsch",
+  "entity.wild-things.pheasant": "Fasan",
+  "entity.wild-things.snail": "Schnecke",
+  "entity.wild-things.swan": "Schwan",
+  "item.wild-things.cooked_swan": "Gekochter Schwan",
+  "item.wild-things.deer_spawn_egg": "Hirsch-Spawn-Ei",
+  "item.wild-things.pheasant_spawn_egg": "Fasan-Spawn-Ei",
+  "item.wild-things.raw_swan": "Roher Schwan",
+  "item.wild-things.snail_spawn_egg": "Schnecke-Spawn-Ei",
+  "item.wild-things.swan_feather": "Schwanenfeder",
+  "item.wild-things.swan_spawn_egg": "Schwan-Spawn-Ei"
+}

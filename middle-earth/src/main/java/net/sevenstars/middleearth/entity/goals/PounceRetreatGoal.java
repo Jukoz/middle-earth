@@ -88,7 +88,8 @@ public class PounceRetreatGoal extends Goal {
         this.spider.getLookControl().lookAt(this.target.getX(), this.target.getEyeY(), this.target.getZ());
         this.spider.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 200, 1));
 
-        Vec3d backPounce = new Vec3d(1, 1, 1).multiply(-horizontalVelocity);
+        Vec3d backPounce = this.spider.getEntityPos().subtract(this.target.getEntityPos())
+                .getHorizontal().normalize().multiply(this.horizontalVelocity);
         this.spider.setVelocity(backPounce.x, this.verticalVelocity, backPounce.z);
         leaping = true;
         timer = 100;

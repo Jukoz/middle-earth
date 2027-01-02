@@ -1,53 +1,38 @@
 package net.sevenstars.middleearth.features.smithing.gui.shapinganvil;
 
-import net.sevenstars.middleearth.features.smithing.SmithingRecipes;
 import net.sevenstars.middleearth.features.smithing.SmithingScreenHandlers;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.recipe.ServerRecipeManager;
-import net.minecraft.recipe.input.SingleStackRecipeInput;
+import net.minecraft.item.Items;
 import net.minecraft.screen.ArrayPropertyDelegate;
-import net.minecraft.screen.Property;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
-import net.sevenstars.middleearth.features.smithing.network.AnvilIndexPacket;
 import net.sevenstars.middleearth.features.smithing.network.ShapingAnvilRecipePacket;
 import net.sevenstars.middleearth.features.smithing.recipe.AnvilShapingRecipe;
 
 import java.util.List;
 
 public class ShapingAnvilScreenHandler extends ScreenHandler {
-    /**
-     * Run on the client when the anvil's input changes: the client sets it (in MiddleEarthClient) to clear the open
-     * anvil screen's outputs. The handler never names the screen itself, so a dedicated server never loads client
-     * classes through it; there it stays a no-op.
-     */
-    public static volatile Runnable clientInputChanged = () -> {};
-
     private final Inventory inventory;
     private final PropertyDelegate propertyDelegate;
-    protected BlockPos pos;
     private final World world;
-    private List<RecipeEntry<AnvilShapingRecipe>> availableRecipes;
-    private ItemStack outputStack;
+    private Item outputsInput = Items.AIR;
+    private List<ItemStack> outputs = List.of();
+    private ItemStack syncedInput = ItemStack.EMPTY;
     private PlayerEntity player;
-    private Property selectedIndex;
-    private Property recipesSize;
 
-    public ShapingAnvilScreenHandler(int syncId, PlayerInventory playerInventory, BlockPos blockPos) {
-        this(syncId, playerInventory, new SimpleInventory(1), new ArrayPropertyDelegate(2));
-        this.pos = blockPos;
+    public ShapingAnvilScreenHandler(int syncId, PlayerInventory playerInventory) {
+        this(syncId, playerInventory, new SimpleInventory(1), new ArrayPropertyDelegate(1));
     }
 
     public ShapingAnvilScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate delegate) {
@@ -56,27 +41,10 @@ public class ShapingAnvilScreenHandler extends ScreenHandler {
         this.inventory = inventory;
         inventory.onOpen(playerInventory.player);
         this.propertyDelegate = delegate;
-        this.pos = BlockPos.ORIGIN;
         this.world = playerInventory.player.getEntityWorld();
-        this.outputStack = ItemStack.EMPTY;
         this.player = playerInventory.player;
 
-        this.selectedIndex = Property.create();
-        this.recipesSize = Property.create();
-
-        this.addProperty(selectedIndex).set(-1);
-        this.addProperty(recipesSize).set(0);
-
-        this.addSlot(new ShapingAnvilSlot(inventory, 0, 136, 33){
-            @Override
-            public void markDirty() {
-                super.markDirty();
-                if(player.getEntityWorld().isClient()) {
-                    clientInputChanged.run();
-                }
-                ShapingAnvilScreenHandler.this.updateStack(ShapingAnvilScreenHandler.this.inventory);
-            }
-        });
+        this.addSlot(new ShapingAnvilSlot(inventory, 0, 136, 33));
 
         addPlayerInventory(playerInventory);
         addPlayerHotbar(playerInventory);
@@ -111,63 +79,50 @@ public class ShapingAnvilScreenHandler extends ScreenHandler {
         return newStack;
     }
 
-    public BlockPos getPos() {
-        return pos;
-    }
-
-    public void updateScreen(){
-        this.updateStack(this.inventory);
-    }
-
-    public void updateStack(Inventory inventory) {
-        ItemStack input = inventory.getStack(0);
-        if (!this.world.isClient()){
-            ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
-            this.availableRecipes = serverRecipeManager.getAllMatches(SmithingRecipes.ANVIL_SHAPING, new SingleStackRecipeInput(input), this.world).toList();
-            recipesSize.set(this.availableRecipes.size());
-            int index = 0;
-            for(RecipeEntry<AnvilShapingRecipe> recipe : availableRecipes) {
-                ShapingAnvilRecipePacket newPacket = new ShapingAnvilRecipePacket(index++, recipe.value().getOutput());
-                ServerPlayNetworking.send((ServerPlayerEntity) player, newPacket);
-            }
+    // The hammer, a hopper or another player can change the item too
+    @Override
+    public void sendContentUpdates() {
+        super.sendContentUpdates();
+        ItemStack input = this.inventory.getStack(0);
+        if (!ItemStack.areEqual(input, this.syncedInput)) {
+            this.syncedInput = input.copy();
+            this.updateStack();
         }
     }
 
-    public int getAvailableRecipeCount() {
-        int count = 0;
-        ItemStack input = inventory.getStack(0);
-        if (!this.world.isClient()){
-            ServerRecipeManager serverRecipeManager = (ServerRecipeManager) this.world.getRecipeManager();
-            this.availableRecipes = serverRecipeManager.getAllMatches(SmithingRecipes.ANVIL_SHAPING, new SingleStackRecipeInput(input), this.world).toList();
-            count = this.availableRecipes.size();
+    private void updateStack() {
+        ItemStack input = this.inventory.getStack(0);
+        if (this.world instanceof ServerWorld serverWorld){
+            this.setOutputs(input.getItem(), AnvilShapingRecipe.findAll(serverWorld, input).stream().map(recipe -> recipe.value().getOutput()).toList());
+            ServerPlayNetworking.send((ServerPlayerEntity) player, new ShapingAnvilRecipePacket(this.outputsInput, this.outputs));
         }
-        return count;
     }
 
-    public List<RecipeEntry<AnvilShapingRecipe>> getAvailableRecipes() {
-        return availableRecipes;
+    public void setOutputs(Item input, List<ItemStack> outputs) {
+        this.outputsInput = input;
+        this.outputs = outputs;
+    }
+
+    // The list lags behind the slot; the same item always has the same recipes
+    public List<ItemStack> getOutputs() {
+        return this.getSlot(0).getStack().isOf(this.outputsInput) ? this.outputs : List.of();
     }
 
     public int getSelectedRecipe() {
-        return selectedIndex.get();
-    }
-    public void setSelectedRecipe(int index) {
-        selectedIndex.set(index);
-        AnvilIndexPacket anvilIndexPacket = new AnvilIndexPacket(index, getPos().getX(), getPos().getY(), getPos().getZ());
-        ClientPlayNetworking.send(anvilIndexPacket);
+        return propertyDelegate.get(0);
     }
 
+    @Override
     public boolean onButtonClick(PlayerEntity player, int id) {
-        this.player = player;
-        return this.isInBounds(id);
+        if (!this.isInBounds(id)) return false;
+
+        // The anvil's own index, so everyone who has it open sees the same choice
+        propertyDelegate.set(0, id);
+        return true;
     }
 
     private boolean isInBounds(int id) {
-        return id >= 0 && id < this.recipesSize.get();
-    }
-
-    public ItemStack getOutputStack() {
-        return outputStack;
+        return id >= 0 && id < this.getOutputs().size();
     }
 
     public boolean canUse(PlayerEntity player) {

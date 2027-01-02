@@ -5,10 +5,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.particle.ParticleUtil;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -21,6 +20,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import net.sevenstars.middleearth.particles.ParticleTypeRegistryME;
@@ -57,31 +57,42 @@ public class MistweedPlantBlock extends CustomPlantBlock implements Fertilizable
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        Hand hand = Hand.MAIN_HAND;
-        if (!world.isClient() && player.getAbilities().allowModifyWorld) {
-            ItemStack itemStack = player.getStackInHand(hand);
-            if (!state.get(ACTIVE) && itemStack.isIn(ItemTags.AXES)) {
-                activateState(null, state, world, pos);
-            } else if (state.get(ACTIVE) && itemStack.isOf(Items.HONEYCOMB)) {
-                deactivateState(null, state, world, pos);
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        boolean active = state.get(ACTIVE);
+        boolean canToggle = active ? stack.isOf(Items.HONEYCOMB) : stack.isIn(ItemTags.AXES);
+        if (!canToggle || !player.canModifyBlocks()) {
+            return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
+        }
+        if (!world.isClient()) {
+            if (active) {
+                deactivateState(player, state, world, pos);
+                stack.decrementUnlessCreative(1, player);
+            } else {
+                activateState(player, state, world, pos);
+                stack.damage(1, player, hand);
             }
         }
         return ActionResult.SUCCESS;
+    }
+
+    // Its settings come from short grass, which any placed block replaces
+    @Override
+    protected boolean canReplace(BlockState state, ItemPlacementContext context) {
+        return false;
     }
 
     protected static void activateState(@Nullable PlayerEntity player, BlockState state, World world, BlockPos pos) {
         world.setBlockState(pos, state.with(ACTIVE, true), 11);
         world.playSound(null, pos, SoundEvents.ITEM_AXE_WAX_OFF, SoundCategory.BLOCKS, 1.0F, 1.0F);
         world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-        ParticleUtil.spawnParticlesAround(world, pos, 3, 3.0, 1.0, true, ParticleTypes.WAX_OFF);
+        world.syncWorldEvent(WorldEvents.WAX_REMOVED, pos, 0);
     }
 
     protected static void deactivateState(@Nullable PlayerEntity player, BlockState state, World world, BlockPos pos) {
         world.setBlockState(pos, state.with(ACTIVE, false), 11);
-        world.playSound(null, pos, SoundEvents.ITEM_HONEYCOMB_WAX_ON, SoundCategory.BLOCKS, 1.0F, 1.0F);
         world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-        ParticleUtil.spawnParticlesAround(world, pos, 3, 3.0, 1.0, true, ParticleTypes.WAX_ON);
+        // Plays the sound as well
+        world.syncWorldEvent(WorldEvents.BLOCK_WAXED, pos, 0);
     }
 
     public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {

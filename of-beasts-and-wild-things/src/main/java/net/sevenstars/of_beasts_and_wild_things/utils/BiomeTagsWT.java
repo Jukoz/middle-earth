@@ -9,4 +9,5 @@ public class BiomeTagsWT {
     public static TagKey<Biome> SNAIL_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("snail_spawns"));
     public static TagKey<Biome> PHEASANT_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("pheasant_spawns"));
     public static TagKey<Biome> DEER_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("deer_spawns"));
+    public static TagKey<Biome> DARK_CAVE_ANIMAL_SPAWNS = TagKey.of(RegistryKeys.BIOME, OfBeastsAndWildThings.id("dark_cave_animal_spawns"));
 }

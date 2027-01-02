@@ -28,7 +28,6 @@ public class MapBasedBiomePool {
     public static List<RegistryKey<Biome>> mirkwoodSwampBiomes = new ArrayList<>();
     public static List<RegistryKey<Biome>> oasisBiomes = new ArrayList<>();
     public static List<RegistryKey<Biome>> anduinWaterBiomes = new ArrayList<>();
-    public static List<RegistryKey<Biome>> deadMarshesBiomes = new ArrayList<>();
     public static List<RegistryKey<Biome>> mangrovePondBiomes = new ArrayList<>();
 
     public static Color DEFAULT_COLOR = new Color(0x375ac3);
@@ -192,6 +191,7 @@ public class MapBasedBiomePool {
         add(new Color(0x593B38), new MapBasedCustomBiome(BiomeKeyRegistryME.GORGOROTH_DELTA, 6, BiomeDataConfigsME.plainsModifier));
         add(new Color(0x5c935c), new MapBasedCustomBiome(BiomeKeyRegistryME.GREY_PLAINS, 6, BiomeDataConfigsME.landModifier));
         add(new Color(0x557A55), new MapBasedCustomBiome(BiomeKeyRegistryME.GREY_ASHEN_WOODS, 7, BiomeDataConfigsME.landModifier));
+        add(new Color(0x557A57), new MapBasedCustomBiome(BiomeKeyRegistryME.GREY_FOREST, 7, BiomeDataConfigsME.landModifier));
         add(new Color(0x7d7171), new MapBasedCustomBiome(BiomeKeyRegistryME.GREY_MOUNTAINS_BASE, 30, BiomeDataConfigsME.mountainModifier.heightModifier(0.24f)));
         add(new Color(0x6e6262), new MapBasedCustomBiome(BiomeKeyRegistryME.GREY_MOUNTAINS, 61, BiomeDataConfigsME.mountainModifier.heightModifier(0.355f)));
         add(new Color(0x635a5a), new MapBasedCustomBiome(BiomeKeyRegistryME.GREY_MOUNTAINS_PEAKS, 88, BiomeDataConfigsME.mountainModifier.heightModifier(0.59f).noiseModifier(1.3f)));
@@ -417,7 +417,6 @@ public class MapBasedBiomePool {
         wastePondBiomes.add(BiomeKeyRegistryME.TOROGWAITH);
         wastePondBiomes.add(BiomeKeyRegistryME.UDUN);
 
-        deadMarshesBiomes.add(BiomeKeyRegistryME.DEAD_MARSHES);
 
         mangrovePondBiomes.add(BiomeKeyRegistryME.ETHIR_ANDUIN);
 

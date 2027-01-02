@@ -5,9 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
+import net.sevenstars.middleearth.world.chunkgen.map.MiddleEarthHeightMap;
 import net.sevenstars.middleearth.world.map.MiddleEarthMapConfigs;
-import net.sevenstars.middleearth.world.map.MiddleEarthMapUtils;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -96,13 +95,8 @@ public class SpawnData {
     }
 
     public Vector3i getWorldCoordinates() {
-        Vector3i worldCoordinates = new Vector3i((int) coordinates.x, (int) coordinates.y, (int) coordinates.z);
-        if(isDynamic) {
-            int ratio = (MiddleEarthMapConfigs.FULL_MAP_SIZE / MiddleEarthMapConfigs.REGION_SIZE);
-            worldCoordinates.x = worldCoordinates.x * ratio;
-            worldCoordinates.z = worldCoordinates.z * ratio;
-        }
-        return worldCoordinates;
+        int scale = isDynamic ? MiddleEarthMapConfigs.MAP_SCALE : 1;
+        return new Vector3i((int) (coordinates.x * scale), (int) coordinates.y, (int) (coordinates.z * scale));
     }
 
     public boolean isDynamic() {
@@ -110,12 +104,8 @@ public class SpawnData {
     }
 
     public BlockPos getBlockPos() {
-        BlockPos blockPos = new BlockPos((int) coordinates.x, (int) coordinates.y, (int) coordinates.z);
-        if(isDynamic){
-            Vector2d coords = MiddleEarthMapUtils.getInstance().getWorldCoordinateFromInitialMap(coordinates.x, coordinates.z);
-            Vector3i spawnCoordinates =  DimensionRegistryME.getDimensionHeight((int) coords.x, (int) coords.y);
-            blockPos = new BlockPos(spawnCoordinates.x, spawnCoordinates.y, spawnCoordinates.z);
-        }
-        return blockPos;
+        Vector3i world = getWorldCoordinates();
+        int y = isDynamic ? MiddleEarthHeightMap.getGroundHeight(world.x, world.z) + 1 : world.y;
+        return new BlockPos(world.x, y, world.z);
     }
 }

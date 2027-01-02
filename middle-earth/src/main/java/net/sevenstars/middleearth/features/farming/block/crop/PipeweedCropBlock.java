@@ -1,75 +1,56 @@
 package net.sevenstars.middleearth.features.farming.block.crop;
 
-import net.sevenstars.middleearth.features.farming.FarmingItems;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.CropBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
-public class PipeweedCropBlock extends CropBlock {
-    public static final int MAX_AGE = 3;
-    public static final IntProperty AGE = Properties.AGE_3;
-    //protected static final VoxelShape SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 30.0, 14.0);
+import java.util.function.Supplier;
 
+public class PipeweedCropBlock extends SeededCropBlock {
     private static final VoxelShape[] AGE_TO_SHAPE = new VoxelShape[]{
             Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 6.0, 14.0),  // Shape for age 0
             Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 12.0, 14.0), // Shape for age 1
             Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 22.0, 14.0), // Shape for age 2
             Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 30.0, 14.0)  // Shape for age 3
     };
-    public PipeweedCropBlock(Settings settings) {
-        super(settings);
-    }
-    @Override
-    protected ItemConvertible getSeedsItem() {
-        return FarmingItems.PIPEWEED_SEEDS;
-    }
 
-    @Override
-    public IntProperty getAgeProperty() {
-        return AGE;
-    }
-
-    @Override
-    public int getMaxAge() {
-        return MAX_AGE;
-    }
-
-    @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(AGE);
+    public PipeweedCropBlock(Supplier<ItemConvertible> seeds, Settings settings) {
+        super(seeds, settings);
     }
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return AGE_TO_SHAPE[this.getAge(state)];
     }
-    @Override
-    public boolean canGrow(World world, Random random, BlockPos pos, BlockState state) {
-    //actually poorly named method, this is called when the crop is bonemealed- only used for bonemealing item if u take a look :)
-        return super.canGrow(world, random, pos, state);
+
+    // From age 2 on it is taller than one block
+    private int getAgeLimit(BlockView world, BlockPos pos) {
+        return world.getBlockState(pos.up()).isAir() ? this.getMaxAge() : 1;
     }
+
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        //MiddleEarth.LOGGER.logDebugMsg("PipeweedCropBlock randomTick");
-        int currentAge = this.getAge(state);
-        if (world.getBlockState(pos.up()).isAir()) {
+        if (this.getAge(state) < this.getAgeLimit(world, pos)) {
             super.randomTick(state, world, pos, random);
-        } else {
-            if (currentAge < 1) {
-                world.setBlockState(pos, this.withAge(currentAge + 1), 2);
-            }
         }
+    }
+
+    @Override
+    public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
+        return this.getAge(state) < this.getAgeLimit(world, pos);
+    }
+
+    @Override
+    public void applyGrowth(World world, BlockPos pos, BlockState state) {
+        int age = Math.min(this.getAgeLimit(world, pos), this.getAge(state) + this.getGrowthAmount(world));
+        world.setBlockState(pos, this.withAge(age), Block.NOTIFY_LISTENERS);
     }
 }

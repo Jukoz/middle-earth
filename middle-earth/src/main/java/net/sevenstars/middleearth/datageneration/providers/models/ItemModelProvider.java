@@ -15,9 +15,16 @@ import net.minecraft.client.render.item.property.numeric.CrossbowPullProperty;
 import net.minecraft.client.render.item.property.numeric.UseDurationProperty;
 import net.minecraft.client.render.item.property.select.*;
 import net.minecraft.client.render.item.tint.DyeTintSource;
+import net.minecraft.client.render.item.tint.TintSource;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.DyedColorComponent;
+import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemDisplayContext;
+import net.minecraft.item.Items;
+import net.minecraft.item.equipment.EquipmentAsset;
+import net.minecraft.item.equipment.EquipmentAssetKeys;
 import net.minecraft.item.equipment.trim.ArmorTrimAssets;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterials;
@@ -152,6 +159,8 @@ public class ItemModelProvider extends FabricModelProvider {
             registerDyeableArmor(item, itemModelGenerator);
         });
 
+        registerVanillaArmorTrims(itemModelGenerator);
+
         registerPalettedItem(ResourceItemsME.ROD, itemModelGenerator);
         registerPalettedItem(ResourceItemsME.LARGE_ROD, itemModelGenerator);
 
@@ -218,7 +227,7 @@ public class ItemModelProvider extends FabricModelProvider {
 
     public final void registerWeaponBigItemModels(ItemModelGenerator itemModelGenerator, Item item) {
         ItemModel.Unbaked unbakedHand;
-        if (Registries.ITEM.getId(item).getPath().contains("staff")){
+        if (SimpleBigItemModel.staffs.contains(item)){
             unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, CustomItemModels.BIG_WEAPON_STAFF));
         } else {
             unbakedHand = ItemModels.basic(itemModelGenerator.upload(item, CustomItemModels.BIG_WEAPON));
@@ -362,9 +371,53 @@ public class ItemModelProvider extends FabricModelProvider {
         Identifier identifier3 = TextureMap.getSubId(armor, "_overlay");
 
         Models.GENERATED_TWO_LAYERS.upload(identifier, TextureMap.layered(identifier2, identifier3), itemModelGenerator.modelCollector);
-        ItemModel.Unbaked unbaked2 = ItemModels.tinted(identifier, new DyeTintSource(-6265536));
+        ItemModel.Unbaked unbaked2 = ItemModels.tinted(identifier, new DyeTintSource(DyedColorComponent.DEFAULT_COLOR));
 
         itemModelGenerator.output.accept(armor, unbaked2);
+    }
+
+    // The vanilla definitions only know the vanilla trim materials
+    private void registerVanillaArmorTrims(ItemModelGenerator itemModelGenerator) {
+        for (Item item : Registries.ITEM) {
+            EquippableComponent equippable = item.getComponents().get(DataComponentTypes.EQUIPPABLE);
+            if (equippable == null || equippable.assetId().isEmpty() || item == Items.ELYTRA
+                    || !Registries.ITEM.getId(item).getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) continue;
+
+            Identifier trimIdPrefix = switch (equippable.slot()) {
+                case HEAD -> ItemModelGenerator.HELMET_TRIM_ID_PREFIX;
+                case CHEST -> ItemModelGenerator.CHESTPLATE_TRIM_ID_PREFIX;
+                case LEGS -> ItemModelGenerator.LEGGINGS_TRIM_ID_PREFIX;
+                case FEET -> ItemModelGenerator.BOOTS_TRIM_ID_PREFIX;
+                default -> null;
+            };
+            if (trimIdPrefix != null) registerTrimmedArmor(item, equippable.assetId().get(), trimIdPrefix, itemModelGenerator);
+        }
+    }
+
+    private void registerTrimmedArmor(Item item, RegistryKey<EquipmentAsset> equipmentKey, Identifier trimIdPrefix, ItemModelGenerator itemModelGenerator) {
+        boolean leather = equipmentKey == EquipmentAssetKeys.LEATHER;
+        Identifier model = ModelIds.getItemModelId(item);
+        Identifier texture = TextureMap.getId(item);
+        TintSource[] tints = leather ? new TintSource[]{new DyeTintSource(DyedColorComponent.DEFAULT_COLOR)} : new TintSource[0];
+
+        List<SelectItemModel.SwitchCase<RegistryKey<ArmorTrimMaterial>>> cases = new ArrayList<>(TRIM_MATERIALS.size());
+        for (ItemModelGenerator.TrimMaterial trimMaterial : TRIM_MATERIALS) {
+            String suffix = "_" + trimMaterial.assets().base().suffix();
+            Identifier trimmedModel = model.withSuffixedPath(suffix + "_trim");
+            // Vanilla ships the models of its own materials
+            if (!ItemModelGenerator.TRIM_MATERIALS.contains(trimMaterial)) {
+                trimmedModel = MiddleEarth.id(trimmedModel.getPath());
+                Identifier trimTexture = trimIdPrefix.withSuffixedPath(suffix);
+                if (leather) {
+                    itemModelGenerator.uploadArmor(trimmedModel, texture, TextureMap.getSubId(item, "_overlay"), trimTexture);
+                } else {
+                    itemModelGenerator.uploadArmor(trimmedModel, texture, trimTexture);
+                }
+            }
+            cases.add(ItemModels.switchCase(trimMaterial.materialKey(), ItemModels.tinted(trimmedModel, tints)));
+        }
+
+        itemModelGenerator.output.accept(item, ItemModels.select(new TrimMaterialProperty(), ItemModels.tinted(model, tints), cases));
     }
 
     public final void registerPalettedItem(Item item, ItemModelGenerator itemModelGenerator) {

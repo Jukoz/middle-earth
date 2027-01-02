@@ -69,7 +69,7 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
             results.add(new SearchBarResult(Text.translatable(data.getId().toTranslationKey("structure_manager_data")), data.getId(), SearchBarResultType.NORMAL, button -> selectManager(data)));
         }
 
-        this.managerSearchBarWidget = new SearchBarWidget(9, results, x -> updateScreenInformation(), 170);
+        this.managerSearchBarWidget = new SearchBarWidget(9, results, 170);
         addDrawableChild(this.managerSearchBarWidget.getSearchBarToggleButton());
         this.managerSearchBarWidget.getAllButtons().forEach(this::addDrawableChild);
         addDrawableChild(this.managerSearchBarWidget.getScreenClickButton());
@@ -77,7 +77,6 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
         nestCycledSelection = new CycledSelectionWidget(
                 x -> this.updateNestList(-1),
                 x -> this.updateNestList(1),
-                null,
                 CycledSelectionButtonType.GOLD);
         nestCycledSelection.getButtons().forEach(this::addDrawableChild);
         updateNestList(0);
@@ -93,15 +92,13 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
 
     private void updateNestList(int difference) {
         if(this.manager == null || this.manager.getNpcSpawnNest().isEmpty()){
-            nestCycledSelection.enableArrows(false);
-            nestCycledSelection.setText(null);
+            nestCycledSelection.show(null, false);
             return;
         }
 
         var nests = manager.getNpcSpawnNest();
         if(nests == null){
-            nestCycledSelection.enableArrows(false);
-            nestCycledSelection.setText(null);
+            nestCycledSelection.show(null, false);
             return;
         }
 
@@ -123,8 +120,7 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
 
         this.handler.selectNestId(client.player, this.nest.getId());
 
-        this.nestCycledSelection.enableArrows(nests.size() > 1);
-        this.nestCycledSelection.setText(Text.of(this.nest.getId().toTranslationKey()).copy());
+        this.nestCycledSelection.show(Text.translatable(this.nest.getId().toTranslationKey("structure_nest")), nests.size() > 1);
     }
 
     @Override
@@ -232,9 +228,7 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
 
     @Override
     public boolean charTyped(CharInput input) {
-        char chr = (char) input.codepoint();
-        int modifiers = input.modifiers();
-        this.managerSearchBarWidget.charTyped(chr, modifiers);
+        this.managerSearchBarWidget.charTyped(input);
         return super.charTyped(input);
     }
 
@@ -243,9 +237,5 @@ public class StructureNestScreen extends HandledScreen<StructureNestScreenHandle
         this.manager = data;
         this.nest = null;
         updateNestList(0);
-    }
-
-    private void updateScreenInformation() {
-
     }
 }

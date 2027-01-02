@@ -4,13 +4,12 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.sevenstars.middleearth.exceptions.FactionIdentifierException;
 import net.sevenstars.middleearth.registries.DynamicRegistriesME;
-import net.sevenstars.middleearth.resources.datas.common.DispositionType;
-import net.sevenstars.middleearth.resources.datas.common.FactionType;
+import net.sevenstars.middleearth.resources.datas.factions.data.SpawnData;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.Objects;
 
 public class FactionLookup {
     public static List<Faction> getAllFactions(World world) {
@@ -25,15 +24,23 @@ public class FactionLookup {
         return faction;
     }
 
-    public static HashMap<Identifier, Faction> getFactionsByDisposition(World world, DispositionType dispositionType){
-        Stream<Faction> factions = getAllJoinableFaction(world).stream();
-        HashMap<Identifier, Faction> foundFactions = new HashMap<>();
+    // A faction without spawns of its own shares those of its subfactions
+    public static List<SpawnData> getSpawns(World world, Faction faction) {
+        List<SpawnData> spawns = faction.getSpawnData().getSpawnList();
+        if(!spawns.isEmpty() || faction.getSubFactions() == null)
+            return spawns;
+        return getAllFactions(world).stream()
+                .filter(subFaction -> faction.getSubFactions().contains(subFaction.getId()))
+                .flatMap(subFaction -> subFaction.getSpawnData().getSpawnList().stream())
+                .toList();
+    }
 
-        for(Faction faction : factions.filter(x -> x.getDisposition() == dispositionType).toList()){
-            if(faction.getFactionType() == FactionType.FACTION)
-                foundFactions.put(faction.getId(), faction);
-        }
-        return foundFactions;
+    @Nullable
+    public static SpawnData findSpawn(World world, Identifier spawnId) {
+        return getAllFactions(world).stream()
+                .map(faction -> faction.getSpawnData().findSpawn(spawnId))
+                .filter(Objects::nonNull)
+                .findFirst().orElse(null);
     }
 
     public static List<Faction> getAllJoinableFaction(World world) {
