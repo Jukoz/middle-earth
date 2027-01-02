@@ -38,6 +38,11 @@ As of now, the mod is in the Alpha development stage, meaning this project is st
 
 -----
 
+## Server permissions
+Commands can be handed out without OP through permission mods such as LuckPerms, with nodes like `middle-earth.command.faction.join`. To name a player, also grant the same node with `-others` added, such as `middle-earth.command.faction.join-others`. The exception is `middle-earth.command.tp.location`: that command always names a player, so the node alone lets someone teleport anyone. The full list will be on our [wiki][wiki].
+
+-----
+
 ## Credits
 <details open>
 <summary><b>Click to Fold / Unfold</b></summary>
@@ -109,4 +114,5 @@ if you want to participate in the localization, please join our [Discord server]
 
 [github]: https://github.com/Jukoz/middle-earth
 [discord]: https://discord.gg/9yQ7UWkVUz
+[wiki]: https://middleearthmcmod.wiki.gg/wiki/Middle_Earth_Minecraft_Mod_Wiki
 [crowdin]: https://crowdin.com/project/middle-earth-mod

@@ -27,7 +27,7 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
 import static net.sevenstars.middleearth.commands.CommandUtils.ifAlive;
-import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
+import static net.sevenstars.middleearth.commands.CommandUtils.registerPlayerCommand;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendChanged;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendSuccess;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
@@ -45,27 +45,27 @@ public class CommandSpawn {
     private static final String SPAWN_ID = "spawn_id";
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
-        playerCommand(dispatcher, SPAWN_BASE_COMMAND, literal(GET)
+        registerPlayerCommand(dispatcher, SPAWN_BASE_COMMAND, literal(GET)
                 .then(literal(OVERWORLD).executes(forPlayer(CommandSpawn::getOverworldSpawn)))
                 .then(literal(MIDDLE_EARTH).executes(forPlayer(CommandSpawn::getMiddleEarthSpawn))));
 
-        playerCommand(dispatcher, SPAWN_BASE_COMMAND, literal(SET)
+        registerPlayerCommand(dispatcher, SPAWN_BASE_COMMAND, literal(SET)
                 .then(literal(OVERWORLD).then(argument(OVERWORLD_COORD, BlockPosArgumentType.blockPos())
                         .executes(forPlayer(CommandSpawn::setOverworldSpawn))))
                 .then(literal(MIDDLE_EARTH).then(argument(SPAWN_ID, IdentifierArgumentType.identifier())
                         .suggests(new AllAvailableSpawnSuggestionProvider())
                         .executes(forPlayer(CommandSpawn::setMiddleEarthSpawn)))));
 
-        playerCommand(dispatcher, SPAWN_BASE_COMMAND, literal(RESET)
+        registerPlayerCommand(dispatcher, SPAWN_BASE_COMMAND, literal(RESET)
                 .then(literal(OVERWORLD).executes(forPlayer(CommandSpawn::resetOverworldSpawn)))
                 .then(literal(MIDDLE_EARTH).executes(forPlayer(CommandSpawn::resetMiddleEarthSpawn))));
 
-        playerCommand(dispatcher, SPAWN_BASE_COMMAND, literal(TP)
+        registerPlayerCommand(dispatcher, SPAWN_BASE_COMMAND, literal(TP)
                 .then(literal(OVERWORLD).executes(forPlayer(ifAlive(CommandSpawn::teleportToOverworldSpawn))))
                 .then(literal(MIDDLE_EARTH).executes(forPlayer(ifAlive(CommandSpawn::teleportToFactionSpawn)))));
 
         // [TP TO - SPAWN ID]
-        playerCommand(dispatcher, TP, literal(TO)
+        registerPlayerCommand(dispatcher, TP, literal(TO)
                 .then(argument(SPAWN_ID, IdentifierArgumentType.identifier())
                         .suggests(new AllSpawnSuggestionProvider())
                         .executes(forPlayer(ifAlive(CommandSpawn::teleportToSpawn)))));

@@ -25,7 +25,6 @@ import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.sevenstars.middleearth.MiddleEarth;
-import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.commands.suggestions.MapBiomeSuggestionProvider;
 import net.sevenstars.middleearth.world.dimension.DimensionRegistryME;
@@ -43,12 +42,10 @@ public class CommandLocateBiome {
             Text.translatable("command.%s.locate_biome.not_in_middle_earth".formatted(MiddleEarth.MOD_ID)));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
-        dispatcher.register(CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .then(CommandUtils.opLiteral(LOCATE)
-                .then(CommandManager.literal(BIOME)
+        CommandUtils.registerCommand(dispatcher, LOCATE, CommandManager.literal(BIOME)
                 .then(CommandManager.argument(BIOME, IdentifierArgumentType.identifier())
-                .suggests(new MapBiomeSuggestionProvider())
-                .executes(CommandLocateBiome::run)))));
+                        .suggests(new MapBiomeSuggestionProvider())
+                        .executes(CommandLocateBiome::run)));
     }
 
     private static int run(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {

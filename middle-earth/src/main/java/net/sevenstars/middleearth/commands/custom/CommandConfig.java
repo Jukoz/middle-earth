@@ -13,7 +13,10 @@ import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandUtils;
 import net.sevenstars.middleearth.config.ServerConfigME;
 import net.sevenstars.middleearth.network.packets.server2client.PacketConfigAction;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.resources.datas.races.RaceUtil;
+
+import java.util.function.Predicate;
 
 import static net.minecraft.server.command.CommandManager.literal;
 
@@ -24,26 +27,20 @@ public class CommandConfig {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [CONFIG]
-        dispatcher.register(
-                literal(CommandRegistryME.BASE_COMMAND)
-                        .then(literal(CONFIG_BASE_COMMAND)
-                                .then(literal(RELOAD)
-                                        .executes(context -> run(context, false))
-                                )
-                        )
-        );
-
-        dispatcher.register(
-                literal(CommandRegistryME.BASE_COMMAND)
-                        .then(literal(CONFIG_BASE_COMMAND)
-                                .then(literal(RESET)
-                                        .executes(context -> run(context, true))
-                                )
-                        )
-        );
+        registerConfig(dispatcher, RELOAD, false);
+        registerConfig(dispatcher, RESET, true);
     }
 
-    private static int run(CommandContext<ServerCommandSource> context, boolean reset) {
+    // No requires, anyone may change their own client config
+    private static void registerConfig(CommandDispatcher<ServerCommandSource> dispatcher, String name, boolean reset) {
+        Predicate<ServerCommandSource> serverPermission = PermissionsME.command(CONFIG_BASE_COMMAND, name);
+        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
+                .then(literal(CONFIG_BASE_COMMAND)
+                        .then(literal(name)
+                                .executes(context -> run(context, reset, serverPermission)))));
+    }
+
+    private static int run(CommandContext<ServerCommandSource> context, boolean reset, Predicate<ServerCommandSource> serverPermission) {
         ServerCommandSource source = context.getSource();
         ServerPlayerEntity player = source.getPlayer();
 
@@ -52,14 +49,14 @@ public class CommandConfig {
             ServerPlayNetworking.send(player, new PacketConfigAction(reset));
         }
 
-        if (CommandManager.GAMEMASTERS_CHECK.allows(source.getPermissions())) {
+        if (serverPermission.test(source)) {
             boolean succeeded = reset ? ServerConfigME.reset() : ServerConfigME.reload();
             // Whether a race counts outside Middle-earth may have changed
             source.getServer().getPlayerManager().getPlayerList().forEach(RaceUtil::applyRace);
             source.sendMessage(CommandUtils.configResult("server", reset, succeeded));
             return succeeded ? 1 : 0;
         }
-        source.sendMessage(Text.translatable("command.%s.config.needs_op".formatted(MiddleEarth.MOD_ID)));
+        source.sendMessage(Text.translatable("command.%s.config.no_permission".formatted(MiddleEarth.MOD_ID)));
         return player != null ? 1 : 0;
     }
 }

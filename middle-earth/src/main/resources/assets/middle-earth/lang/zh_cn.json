@@ -13029,8 +13029,8 @@
   "command.middle-earth.clear.faction.success": "你的派系数据已成功清除",
   "command.middle-earth.clear.faction.success.player": "已成功清除%s的派系数据",
 
-  "command.middle-earth.open_target.onboarding.success": "已成功打开%s的引导界面",
-  "command.middle-earth.open_target.onboarding.error": "无法打开%s的引导界面，对方已经选择过派系了",
+  "command.middle-earth.open.onboarding.success.player": "已成功打开%s的引导界面",
+  "command.middle-earth.open.onboarding.error.player": "无法打开%s的引导界面，对方已经选择过派系了",
   "command.middle-earth.open.onboarding.error": "无法打开你自己的引导界面，你已经选择过派系了",
 
   "command.middle-earth.get.faction.success": "你的初始派系是%s",

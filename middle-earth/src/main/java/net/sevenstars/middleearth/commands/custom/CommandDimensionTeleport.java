@@ -3,7 +3,6 @@ package net.sevenstars.middleearth.commands.custom;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.PosArgument;
 import net.minecraft.command.argument.Vec3ArgumentType;
 import net.minecraft.server.command.CommandManager;
@@ -12,9 +11,9 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.sevenstars.middleearth.commands.CommandRegistryME;
 import net.sevenstars.middleearth.commands.CommandTarget;
 import net.sevenstars.middleearth.commands.CommandUtils;
+import net.sevenstars.middleearth.permissions.PermissionsME;
 import net.sevenstars.middleearth.utils.ColorsME;
 import net.sevenstars.middleearth.world.dimension.PlayerTravel;
 
@@ -22,11 +21,9 @@ public class CommandDimensionTeleport {
     private static final String TP = "tp";
     private static final String LOCATION = "location";
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
-        dispatcher.register(CommandManager.literal(CommandRegistryME.BASE_COMMAND)
-                .then(CommandUtils.opLiteral(TP)
-                .then(CommandManager.argument(CommandUtils.PLAYER, EntityArgumentType.player())
-                .then(CommandManager.argument(LOCATION, Vec3ArgumentType.vec3())
-                .executes(CommandUtils.forPlayer(CommandUtils.ifAlive(CommandDimensionTeleport::run)))))));
+        // No -others node, this always names a player
+        CommandUtils.registerAfterPlayer(dispatcher, TP, CommandManager.argument(LOCATION, Vec3ArgumentType.vec3())
+                .executes(CommandUtils.forPlayer(CommandUtils.ifAlive(CommandDimensionTeleport::run))), PermissionsME.command(TP, "location"));
     }
 
     public static int run(CommandContext<ServerCommandSource> context, CommandTarget target) {
