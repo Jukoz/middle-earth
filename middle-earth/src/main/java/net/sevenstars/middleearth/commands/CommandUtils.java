@@ -2,8 +2,8 @@ package net.sevenstars.middleearth.commands;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -11,6 +11,7 @@ import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.sevenstars.middleearth.MiddleEarth;
 import net.sevenstars.middleearth.permissions.PermissionsME;
@@ -82,6 +83,11 @@ public class CommandUtils {
         return 0;
     }
 
+    public static int sendError(ServerCommandSource source, MutableText error) {
+        source.sendMessage(error.withColor(ColorsME.ALERT.color));
+        return 0;
+    }
+
     // side is client or server, each has its own config
     public static Text configResult(String side, boolean reset, boolean succeeded) {
         String key = "command.%s.config.%s.%s".formatted(MiddleEarth.MOD_ID, side, reset ? "reset" : "reload");
@@ -118,30 +124,37 @@ public class CommandUtils {
     }
 
     // The permission node comes from the command and the tree's literal
-    public static void command(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
-        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(commandGroup(dispatcher, baseCommand)
-                        .then(tree.requires(PermissionsME.command(baseCommand, tree.getLiteral())))));
+    public static void registerCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
+        registerUnder(dispatcher, baseCommand, tree.requires(PermissionsME.command(baseCommand, tree.getLiteral())));
     }
 
     // The same tree directly under the command and after a player, executed through forPlayer
-    public static void playerCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
-        command(dispatcher, baseCommand, tree);
+    public static void registerPlayerCommand(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, LiteralArgumentBuilder<ServerCommandSource> tree) {
+        registerCommand(dispatcher, baseCommand, tree);
         // The first copy is already built, so the second can get its own requirement
-        afterPlayer(dispatcher, baseCommand, tree, PermissionsME.commandForOthers(baseCommand, tree.getLiteral()));
+        registerAfterPlayer(dispatcher, baseCommand, tree, PermissionsME.commandForOthers(baseCommand, tree.getLiteral()));
     }
 
-    public static void afterPlayer(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, ArgumentBuilder<ServerCommandSource, ?> tree, Predicate<ServerCommandSource> permission) {
-        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(commandGroup(dispatcher, baseCommand)
-                        .then(argument(PLAYER, EntityArgumentType.player())
-                                .requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, baseCommand, PLAYER))
-                                .then(tree.requires(permission)))));
+    public static void registerAfterPlayer(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, ArgumentBuilder<ServerCommandSource, ?> tree, Predicate<ServerCommandSource> permission) {
+        registerUnder(dispatcher, baseCommand, argument(PLAYER, EntityArgumentType.player())
+                .requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, baseCommand, PLAYER))
+                .then(tree.requires(permission)));
+    }
+
+    // For commands that end in an optional player, path is the permission node
+    public static LiteralArgumentBuilder<ServerCommandSource> withOptionalPlayer(LiteralArgumentBuilder<ServerCommandSource> tree, PlayerAction action, String... path) {
+        return tree.executes(forPlayer(action))
+                .then(argument(PLAYER, EntityArgumentType.player())
+                        .requires(PermissionsME.commandForOthers(path))
+                        .executes(forPlayer(action)));
     }
 
     // Brigadier keeps the first requirement when commands merge, so it has to be the same for all of them
-    private static LiteralArgumentBuilder<ServerCommandSource> commandGroup(CommandDispatcher<ServerCommandSource> dispatcher, String command) {
-        return literal(command).requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, command));
+    private static void registerUnder(CommandDispatcher<ServerCommandSource> dispatcher, String baseCommand, ArgumentBuilder<ServerCommandSource, ?> child) {
+        dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
+                .then(literal(baseCommand)
+                        .requires(canUseAnyUnder(dispatcher, CommandRegistryME.BASE_COMMAND, baseCommand))
+                        .then(child)));
     }
 
     // Hides a group with nothing usable in it, looked up late so every subcommand is registered

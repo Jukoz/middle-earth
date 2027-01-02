@@ -9,12 +9,12 @@ import net.sevenstars.middleearth.MiddleEarth;
 import java.util.function.Predicate;
 
 // Every node falls back to OP level 2 when no permission mod sets it
-// Servers store these names, so renaming a command or argument breaks their setup
+// Servers store these names, so renaming a command breaks their setup
 public class PermissionsME {
     private static final PermissionLevel DEFAULT_LEVEL = PermissionLevel.GAMEMASTERS;
 
     public static boolean checkMapTeleport(ServerPlayerEntity player) {
-        return Permissions.check(player, node("map-teleport"), DEFAULT_LEVEL);
+        return Permissions.check(player, "middle-earth.map-teleport", DEFAULT_LEVEL);
     }
 
     public static Predicate<ServerCommandSource> command(String... path) {
@@ -29,10 +29,6 @@ public class PermissionsME {
     }
 
     private static String commandNode(String... path) {
-        return node("command." + String.join(".", path));
-    }
-
-    private static String node(String path) {
-        return MiddleEarth.MOD_ID + "." + path;
+        return MiddleEarth.MOD_ID + ".command." + String.join(".", path);
     }
 }

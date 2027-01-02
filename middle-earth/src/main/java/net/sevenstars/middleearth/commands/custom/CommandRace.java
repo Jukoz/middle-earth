@@ -20,7 +20,7 @@ import net.minecraft.util.Identifier;
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
-import static net.sevenstars.middleearth.commands.CommandUtils.playerCommand;
+import static net.sevenstars.middleearth.commands.CommandUtils.registerPlayerCommand;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendChanged;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendSuccess;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
@@ -34,16 +34,16 @@ public class CommandRace {
     private static final int RACE_COLOR = ColorsME.WARNING.color;
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [GET]
-        playerCommand(dispatcher, RACE_BASE_COMMAND, literal(GET).executes(forPlayer(CommandRace::getRace)));
+        registerPlayerCommand(dispatcher, RACE_BASE_COMMAND, literal(GET).executes(forPlayer(CommandRace::getRace)));
 
         // [SET]
-        playerCommand(dispatcher, RACE_BASE_COMMAND, literal(SET)
+        registerPlayerCommand(dispatcher, RACE_BASE_COMMAND, literal(SET)
                 .then(argument(RACE_ID, IdentifierArgumentType.identifier())
                         .suggests(new AllRaceSuggestionProvider())
                         .executes(forPlayer(CommandRace::setRace))));
 
         // [RESET]
-        playerCommand(dispatcher, RACE_BASE_COMMAND, literal(RESET).executes(forPlayer(CommandRace::resetRace)));
+        registerPlayerCommand(dispatcher, RACE_BASE_COMMAND, literal(RESET).executes(forPlayer(CommandRace::resetRace)));
     }
 
     private static int getRace(CommandContext<ServerCommandSource> context, CommandTarget target) {

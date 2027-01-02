@@ -1,10 +1,8 @@
 package net.sevenstars.middleearth.commands.custom;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,23 +17,17 @@ import net.sevenstars.middleearth.resources.datas.races.Race;
 import net.sevenstars.middleearth.resources.persistent_datas.PlayerDataService;
 import net.sevenstars.middleearth.permissions.PermissionsME;
 
-import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
-import static net.sevenstars.middleearth.commands.CommandUtils.PLAYER;
-import static net.sevenstars.middleearth.commands.CommandUtils.forPlayer;
 import static net.sevenstars.middleearth.commands.CommandUtils.sendWarning;
+import static net.sevenstars.middleearth.commands.CommandUtils.withOptionalPlayer;
 
 public class CommandInformation {
     private static final String INFO_BASE_COMMAND = "info";
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // [INFO]
-        Command<ServerCommandSource> info = forPlayer(CommandInformation::getInfo);
         dispatcher.register(literal(CommandRegistryME.BASE_COMMAND)
-                .then(literal(INFO_BASE_COMMAND).requires(PermissionsME.command(INFO_BASE_COMMAND))
-                .then(argument(PLAYER, EntityArgumentType.player()).requires(PermissionsME.commandForOthers(INFO_BASE_COMMAND)) // With Player Target
-                    .executes(info))
-                .executes(info)));
+                .then(withOptionalPlayer(literal(INFO_BASE_COMMAND).requires(PermissionsME.command(INFO_BASE_COMMAND)), CommandInformation::getInfo, INFO_BASE_COMMAND)));
     }
 
     private static int getInfo(CommandContext<ServerCommandSource> context, CommandTarget target) {

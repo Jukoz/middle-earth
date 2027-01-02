@@ -22,8 +22,8 @@ public class CommandDimensionTeleport {
     private static final String LOCATION = "location";
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
         // No -others node, this always names a player
-        CommandUtils.afterPlayer(dispatcher, TP, CommandManager.argument(LOCATION, Vec3ArgumentType.vec3())
-                .executes(CommandUtils.forPlayer(CommandUtils.ifAlive(CommandDimensionTeleport::run))), PermissionsME.command(TP, LOCATION));
+        CommandUtils.registerAfterPlayer(dispatcher, TP, CommandManager.argument(LOCATION, Vec3ArgumentType.vec3())
+                .executes(CommandUtils.forPlayer(CommandUtils.ifAlive(CommandDimensionTeleport::run))), PermissionsME.command(TP, "location"));
     }
 
     public static int run(CommandContext<ServerCommandSource> context, CommandTarget target) {

@@ -657,7 +657,7 @@ public class TranslationEntries {
             put(of(LangCategory.COMMAND, "config.client.reload.fail"), "Couldn't read all of the Middle-earth CLIENT config. The log says what is wrong.");
             put(of(LangCategory.COMMAND, "config.client.reset.success"), "Reset Middle-earth CLIENT config.");
             put(of(LangCategory.COMMAND, "config.client.reset.fail"), "Couldn't reset the Middle-earth CLIENT config. The log says what is wrong.");
-            put(of(LangCategory.COMMAND, "config.needs_op"), "The Middle-earth SERVER config requires permission.");
+            put(of(LangCategory.COMMAND, "config.no_permission"), "The Middle-earth SERVER config requires permission.");
 
             put(of(LangCategory.COMMAND, "locate_biome.not_in_middle_earth"), "This only works in Middle-earth.");
             put(of(LangCategory.COMMAND, "locate_biome.not_on_map"), "%s is not on the Middle-earth map (it comes from height, water or caves). Use /locate biome instead.");

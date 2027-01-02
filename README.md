@@ -39,7 +39,7 @@ As of now, the mod is in the Alpha development stage, meaning this project is st
 -----
 
 ## Server permissions
-Commands can be handed out without OP through permission mods such as LuckPerms, with nodes like `middle-earth.command.faction.join`. To name a player, also grant the same node with `-others` added, such as `middle-earth.command.faction.join-others`. The full list will be on our [wiki][wiki].
+Commands can be handed out without OP through permission mods such as LuckPerms, with nodes like `middle-earth.command.faction.join`. To name a player, also grant the same node with `-others` added, such as `middle-earth.command.faction.join-others`. The exception is `middle-earth.command.tp.location`: that command always names a player, so the node alone lets someone teleport anyone. The full list will be on our [wiki][wiki].
 
 -----
 

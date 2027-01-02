@@ -42,7 +42,7 @@ public class CommandLocateBiome {
             Text.translatable("command.%s.locate_biome.not_in_middle_earth".formatted(MiddleEarth.MOD_ID)));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
-        CommandUtils.command(dispatcher, LOCATE, CommandManager.literal(BIOME)
+        CommandUtils.registerCommand(dispatcher, LOCATE, CommandManager.literal(BIOME)
                 .then(CommandManager.argument(BIOME, IdentifierArgumentType.identifier())
                         .suggests(new MapBiomeSuggestionProvider())
                         .executes(CommandLocateBiome::run)));
